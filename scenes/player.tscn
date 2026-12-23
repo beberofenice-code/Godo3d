@@ -9,6 +9,8 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/breath.wav" id="7"]
 [ext_resource type="Script" path="res://scripts/lamp.gd" id="8"]
 [ext_resource type="AudioStream" path="res://assets/sounds/battery.wav" id="9"]
+[ext_resource type="Script" path="res://scripts/heart.gd" id="10"]
+[ext_resource type="AudioStream" path="res://assets/sounds/heartbeat.wav" id="11"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
 radius = 0.38
@@ -68,6 +70,13 @@ script = ExtResource("8")
 
 [node name="Click" type="AudioStreamPlayer" parent="Lamp"]
 stream = ExtResource("9")
+bus = &"SFX"
+
+[node name="Heart" type="Node" parent="."]
+script = ExtResource("10")
+
+[node name="Beat" type="AudioStreamPlayer" parent="Heart"]
+stream = ExtResource("11")
 bus = &"SFX"
 
 [node name="Breath" type="AudioStreamPlayer" parent="."]

@@ -55,7 +55,8 @@ The HUD is `scenes/ui/mobile_hud.tscn`, from the sheet `docs/sketches/ui/04_hud_
 The four tiles show what Lukas carries. A red bar marks the thing that fits what he looks at. It is used by itself. Tap a tile to read what it does.
 Lukas can run for 8 s. Then he is out of breath: he only walks for 4 s, and Dr. Jose hears him at 7 m, even standing still or crouched.
 Walking or resting brings it all back in 10 s. A thin line at the top left shows how much is left, and is red while he is out of breath.
-The heart of the sheet is left out until the game has that rule.
+The heart line shows danger, not health (`scripts/heart.gd`): 62 beats a minute when Lukas is alone, faster from 16 m to Dr. Jose on, faster still
+when he listens or searches, and 148 in red when he hunts. It can be heard too. Other enemies only need the group `threats` and a `threat()` from 0 to 1.
 
 The lamp's battery lasts 10 minutes of light and is saved (`scripts/lamp.gd`). Off, it uses nothing. In the last minute the light fades and flickers.
 Empty, it stays at a faint glow. Spares lie at five places, the `Batteries` in `scenes/greybox.tscn`: move or copy them in the editor.
@@ -164,6 +165,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `hud.gd` checks the HUD and the touch buttons. Its parts are `fingers`, `buttons`, `sprint`, `aim`, `satchel` and `sizes`.
 `stamina.gd` checks running out of breath. Its parts are `run`, `heard` and `screen`.
 `lamp.gd` checks the lamp's battery. Its parts are `drain`, `change`, `places` and `saved`.
+`heart.gd` checks the heart line. Its parts are `near`, `hunt` and `screen`.
 `chapel.gd` checks the chapel. Its parts are `crawl`, `room` and `saved`.
 
     godot --headless --path . --import

@@ -48,6 +48,7 @@ var _sway := 0.0
 @onready var measure_ray: RayCast3D = $Head/Camera/MeasureRay
 @onready var hud: Hud = $Hud
 @onready var lamp: Lamp = $Lamp
+@onready var heart: Heart = $Heart
 @onready var _breath: AudioStreamPlayer = $Breath
 @onready var _eyes: Camera3D = $Head/Camera
 @onready var _outside_arm: SpringArm3D = $Head/OutsideArm
@@ -142,6 +143,7 @@ func rest() -> void:
 	stamina = 1.0
 	winded = false
 	_breath.stop()
+	heart.calm()
 
 
 func _bob_head(delta: float) -> void:

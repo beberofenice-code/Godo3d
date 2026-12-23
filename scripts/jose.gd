@@ -39,6 +39,10 @@ const DOOR_WAIT := 1.3
 ## He neither sees nor hears anything this far above him, so the second floor is safe.
 const OTHER_FLOOR := 2.5
 
+## Walking his round, he makes the player's heart beat faster from the first distance on, in m, up to the second.
+const FELT_FROM := 16.0
+const FELT_MOST := 4.0
+
 const HEAD_TILT := deg_to_rad(15.0)
 
 ## Points he walks between, in world space.
@@ -80,6 +84,7 @@ var _bone_glove: int
 
 func _ready() -> void:
 	_start = global_transform
+	add_to_group("threats")
 	_bone_head = _skeleton.find_bone("Head")
 	_bone_tilt = _skeleton.find_bone("NeckTilt")
 	_bone_saw = _skeleton.find_bone("RightHand")
@@ -120,6 +125,18 @@ func hear(at: Vector3, carries: float) -> void:
 	elif state == State.LISTEN or state == State.SEARCH:
 		_last_known = at
 		_waited = 0.0
+
+
+## How much the player should fear him now, from 0 to 1. Up to a half on his round, 1 when he hunts.
+func threat() -> float:
+	if player == null or _other_floor(player.global_position):
+		return 0.0
+	match state:
+		State.HUNT, State.SWING:
+			return 1.0
+		State.LISTEN, State.SEARCH:
+			return 0.65
+	return 0.5 * clampf(inverse_lerp(FELT_FROM, FELT_MOST, global_position.distance_to(player.global_position)), 0.0, 1.0)
 
 
 func _physics_process(delta: float) -> void:

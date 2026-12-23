@@ -163,3 +163,11 @@ save('breath', breath * np.clip((5 - s) * 4, 0, 1), .6, '')
 
 # A battery pushed into the lamp, and its lid.
 save('battery', clank(.6, .05, (520, 1330, 2750), 34, .5) * .6 + clank(.6, .3, (390, 1010, 2100), 30, .5), .6, '')
+
+# One heartbeat, lub and dub. With some higher thud in it, or a phone's speaker would play nothing.
+s = t(.42)
+beat = np.zeros(len(s))
+for at, loud, tone in ((.01, 1, 58), (.19, .7, 72)):
+    k = np.clip(s - at, 0, None)
+    beat += (s >= at) * loud * np.minimum(1, k * 160) * np.exp(-k * 26) * (np.sin(2 * np.pi * tone * k) + .5 * np.sin(2 * np.pi * tone * 2.6 * k) + .25 * np.sin(2 * np.pi * tone * 4.3 * k))
+save('heartbeat', beat * np.clip((.42 - s) * 20, 0, 1), .8, '')
