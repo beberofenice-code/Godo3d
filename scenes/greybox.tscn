@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/level_save.gd" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/01c_third_floor.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/04c_west_wing.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/13_chapel.tscn" id="13"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -44,6 +45,8 @@ environment = SubResource("Environment_1")
 [node name="ThirdFloor" parent="." instance=ExtResource("11")]
 
 [node name="WestWing" parent="." instance=ExtResource("12")]
+
+[node name="Chapel" parent="." instance=ExtResource("13")]
 
 [node name="Mist" parent="." instance=ExtResource("9")]
 

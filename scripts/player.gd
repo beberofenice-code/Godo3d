@@ -13,6 +13,9 @@ enum View { EYES, BEHIND, FRONT }
 const STAND_HEIGHT := 1.78
 const CROUCH_HEIGHT := 1.1
 const EYE_BELOW_TOP := 0.12
+## Flat on the floor, in a crawl gap: how high the eyes are, and how long getting down or up takes.
+const CRAWL_EYE := 0.34
+const CRAWL_DOWN := 0.35
 ## Head bob at full walking speed: how far the eyes sway sideways and dip, in m, and steps per meter.
 const BOB := Vector2(0.014, 0.028)
 const STEPS_PER_METER := 1.35
@@ -119,6 +122,30 @@ func wake_at(at: Vector3, facing: float, low: bool) -> void:
 	velocity = Vector3.ZERO
 	if low != crouched:
 		_set_crouched(low, true)
+
+
+## Through a gap he does not fit through on foot. Nothing else is possible meanwhile. Then he stands as he stood before.
+func crawl(from: Vector3, to: Vector3, seconds: float) -> void:
+	frozen = true
+	velocity = Vector3.ZERO
+	hud.show_prompt("")
+	var stood := not crouched
+	if stood:
+		_set_crouched(true, true)
+	var eye := head.position.y
+	var way := to - from
+	var turn := rotation.y + angle_difference(rotation.y, atan2(-way.x, -way.z))
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_property(self, "global_position", from, CRAWL_DOWN)
+	tween.parallel().tween_property(self, "rotation:y", turn, CRAWL_DOWN)
+	tween.parallel().tween_property(head, "rotation:x", 0.0, CRAWL_DOWN)
+	tween.parallel().tween_property(head, "position:y", CRAWL_EYE, CRAWL_DOWN)
+	tween.tween_property(self, "global_position", to, seconds - 2.0 * CRAWL_DOWN)
+	tween.tween_property(head, "position:y", eye, CRAWL_DOWN)
+	await tween.finished
+	if stood:
+		_set_crouched(false, true)
+	frozen = false
 
 
 func apply_settings() -> void:

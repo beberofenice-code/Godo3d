@@ -131,3 +131,8 @@ buzz = np.sign(np.sin(2 * np.pi * np.cumsum(pitch) / RATE)) * .5 + rng.normal(si
 save('chair_scrape', band(buzz, 300, 3200) * np.minimum(1, s * 30) * np.clip((.62 - s) * 9, 0, 1), .75, '')
 
 save('door_slam', clank(1.8, .01, (62, 97, 151), 5, 1.4) + .5 * clank(1.8, .16, (118, 287, 733), 6) + .3 * clank(1.8, .55, (410, 960, 2210), 12), .95, '')
+
+# Cloth and knees over a floor, for the crawl gap: four pulls.
+s = t(2)
+pulls = sum(np.exp(-((s - at) / .13) ** 2) for at in (.3, .72, 1.14, 1.56))
+save('crawl', band(rng.normal(size=len(s)), 180, 1600) * pulls + .5 * band(rng.normal(size=len(s)), 60, 180) * pulls, .55, '')

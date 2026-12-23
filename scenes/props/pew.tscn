@@ -1,0 +1,33 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Material" path="res://materials/oak.tres" id="1"]
+
+[node name="Pew" type="Node3D"]
+
+[node name="Seat" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.415, 0.22)
+use_collision = true
+size = Vector3(4.1, 0.07, 0.45)
+material = ExtResource("1")
+layers = 128
+
+[node name="Back" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.535, -0.02)
+use_collision = true
+size = Vector3(4.1, 0.83, 0.07)
+material = ExtResource("1")
+layers = 128
+
+[node name="End" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 0.51, 0.2)
+use_collision = true
+size = Vector3(0.08, 1.02, 0.6)
+material = ExtResource("1")
+layers = 128
+
+[node name="End2" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0.51, 0.2)
+use_collision = true
+size = Vector3(0.08, 1.02, 0.6)
+material = ExtResource("1")
+layers = 128

@@ -37,7 +37,7 @@ Escape or the phone's back button goes one screen back.
 
 ## Grey-box
 
-To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c) and the west wing corridors with their stair.
+To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, and the chapel (13).
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -119,7 +119,18 @@ Surgery (12) is a purple wall for now.
 - Second floor: the stair comes out facing the isolation suite and its turning beacon. The children's room is on the left, the red doors to Pedro's floor on the right.
 - The red doors can only be shoved open from the west side. That pushes the barricade away, and the lantern on Pedro's desk burns and saves again.
 
-The cell (11), chapel (13), isolation suite (10) and children's room (09) are purple doors. Nothing walks here yet.
+The cell (11), isolation suite (10) and children's room (09) are purple doors. Nothing walks here yet.
+
+## Chapel
+
+Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off the third floor corridor.
+
+- The oak doors swing out, and pews are stacked behind them. Use the pews to crawl through the gap at the bottom: 2 s, in and out.
+  Any other gap works the same way with `scripts/crawl_gap.gd` and a marker on each side.
+- The lantern on the altar saves the game.
+- The window glows violet, then amber, then nearly dark (`scripts/chapel.gd`), and leaks under the doors.
+- The ceiling is flat, at 3.6 m. The high arches are painted on by `assets/shaders/chapel_vault.gdshader`, seen from the middle of the aisle.
+  Off the aisle they bend, and the pews' shadows lean toward you. No real shadows are used for them, so they cost little on a phone.
 
 ## Tests
 
@@ -127,7 +138,8 @@ The cell (11), chapel (13), isolation suite (10) and children's room (09) are pu
 `lukas.gd` checks his size, animations, feet and views.
 `jose.gd` checks Dr. Jose. Its parts are `body`, `round`, `hunt`, `hide` and `sneak`.
 `landing.gd` checks the way up and the landing. Its parts are `climb`, `pedro`, `dark` and `safe`.
-`third_floor.gd` checks the third floor arrival. Its parts are `climb`, `lever`, `west` and `saved`.
+`third_floor.gd` checks the third floor arrival and the west wing. Its parts are `climb`, `lever`, `west` and `saved`.
+`chapel.gd` checks the chapel. Its parts are `crawl`, `room` and `saved`.
 
     godot --headless --path . --import
     godot --headless --path . --fixed-fps 60 -s tests/walk_opening.gd
@@ -135,3 +147,4 @@ The cell (11), chapel (13), isolation suite (10) and children's room (09) are pu
     godot --headless --path . --fixed-fps 60 -s tests/jose.gd -- hunt
     godot --headless --path . --fixed-fps 60 -s tests/landing.gd -- climb
     godot --headless --path . --fixed-fps 60 -s tests/third_floor.gd -- climb
+    godot --headless --path . --fixed-fps 60 -s tests/chapel.gd -- crawl
