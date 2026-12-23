@@ -1,4 +1,4 @@
-[gd_scene load_steps=137 format=3]
+[gd_scene load_steps=147 format=3]
 
 [ext_resource type="Texture2D" path="res://materials/grid_1m.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
@@ -11,10 +11,17 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/latch.wav" id="9"]
 [ext_resource type="Texture2D" path="res://assets/textures/cracked_glass.png" id="10"]
 [ext_resource type="Script" path="res://scripts/notice.gd" id="11"]
-[ext_resource type="Material" path="res://materials/red.tres" id="12"]
-[ext_resource type="Material" path="res://materials/glass.tres" id="13"]
-[ext_resource type="Material" path="res://materials/rust.tres" id="14"]
-[ext_resource type="Script" path="res://scripts/noisy_floor.gd" id="15"]
+[ext_resource type="Script" path="res://scripts/heart_monitor.gd" id="12"]
+[ext_resource type="Shader" path="res://assets/shaders/heart_world.gdshader" id="13"]
+[ext_resource type="AudioStream" path="res://assets/sounds/heart_beep.wav" id="14"]
+[ext_resource type="AudioStream" path="res://assets/sounds/heart_alarm.wav" id="15"]
+[ext_resource type="AudioStream" path="res://assets/sounds/heart_flat.wav" id="16"]
+[ext_resource type="Script" path="res://scripts/case_note.gd" id="17"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_700.ttf" id="18"]
+[ext_resource type="Material" path="res://materials/red.tres" id="19"]
+[ext_resource type="Material" path="res://materials/glass.tres" id="20"]
+[ext_resource type="Material" path="res://materials/rust.tres" id="21"]
+[ext_resource type="Script" path="res://scripts/noisy_floor.gd" id="22"]
 
 [sub_resource type="StandardMaterial3D" id="Board"]
 albedo_color = Color(0.4196, 0.3294, 0.2392, 1)
@@ -399,6 +406,16 @@ instance_count = 3
 mesh = SubResource("BedsideMonitorBKnobsUnit")
 buffer = PackedFloat32Array(0.035, 0, 0, 0.14, 0, 0.035, 0, 0.1, 0, 0, 0.02, 0.178, 0.035, 0, 0, 0.14, 0, 0.035, 0, 0.02, 0, 0, 0.02, 0.178, 0.035, 0, 0, 0.14, 0, 0.035, 0, -0.06, 0, 0, 0.02, 0.178)
 
+[sub_resource type="QuadMesh" id="HeartQuad"]
+size = Vector2(0.25, 0.21)
+
+[sub_resource type="ShaderMaterial" id="HeartTrace"]
+resource_local_to_scene = true
+shader = ExtResource("13")
+
+[sub_resource type="BoxShape3D" id="OrderBox"]
+size = Vector3(0.4, 0.42, 0.06)
+
 [sub_resource type="BoxMesh" id="BedsideGaugeRailsUnit"]
 material = SubResource("Cabinet")
 
@@ -423,7 +440,7 @@ mesh = SubResource("GaugesUnit")
 buffer = PackedFloat32Array(0.15, 0, 0, 1.9, 0, 0, -0.15, 1.58, 0, 0.05, 0, 0.2, 0.15, 0, 0, 2.3, 0, 0, -0.15, 1.58, 0, 0.05, 0, 0.2, 0.15, 0, 0, 4.4, 0, 0, -0.15, 1.58, 0, 0.05, 0, 0.2, 0.15, 0, 0, 4.8, 0, 0, -0.15, 1.58, 0, 0.05, 0, 0.2)
 
 [sub_resource type="BoxMesh" id="BedsideGaugeNeedlesUnit"]
-material = ExtResource("12")
+material = ExtResource("19")
 
 [sub_resource type="MultiMesh" id="BedsideGaugeNeedles"]
 transform_format = 1
@@ -437,7 +454,7 @@ bottom_radius = 0.5
 height = 1.0
 radial_segments = 12
 rings = 1
-material = ExtResource("13")
+material = ExtResource("20")
 
 [sub_resource type="MultiMesh" id="Bottles"]
 transform_format = 1
@@ -455,7 +472,7 @@ mesh = SubResource("DripStandsStandTubesUnit")
 buffer = PackedFloat32Array(0.024, 0, 0, 0, 0, 1.89, 0, 1.005, 0, 0, 0.024, 0, 0.26, 0, 0, 0, 0, 0.02, 0, 1.94, 0, 0, 0.016, 0, 0.26, 0, 0, 0.13, 0, 0.025, 0, 0.05, 0, 0, 0.025, 0, 0.0803, 0, -0.0238, 0.0402, 0, 0.025, 0, 0.05, 0.2473, 0, 0.0077, 0.1236, -0.2103, 0, -0.0147, -0.1052, 0, 0.025, 0, 0.05, 0.1528, 0, -0.0202, 0.0764, -0.2103, 0, 0.0147, -0.1052, 0, 0.025, 0, 0.05, -0.1528, 0, -0.0202, -0.0764, 0.0803, 0, 0.0238, 0.0402, 0, 0.025, 0, 0.05, -0.2473, 0, 0.0077, -0.1236)
 
 [sub_resource type="BoxMesh" id="DripStandsStandBagUnit"]
-material = ExtResource("13")
+material = ExtResource("20")
 
 [sub_resource type="MultiMesh" id="DripStandsStandBag"]
 transform_format = 1
@@ -476,7 +493,7 @@ mesh = SubResource("DripStandsStand2TubesUnit")
 buffer = PackedFloat32Array(0.024, 0, 0, 0, 0, 1.89, 0, 1.005, 0, 0, 0.024, 0, 0.26, 0, 0, 0, 0, 0.02, 0, 1.94, 0, 0, 0.016, 0, 0.26, 0, 0, 0.13, 0, 0.025, 0, 0.05, 0, 0, 0.025, 0, 0.0803, 0, -0.0238, 0.0402, 0, 0.025, 0, 0.05, 0.2473, 0, 0.0077, 0.1236, -0.2103, 0, -0.0147, -0.1052, 0, 0.025, 0, 0.05, 0.1528, 0, -0.0202, 0.0764, -0.2103, 0, 0.0147, -0.1052, 0, 0.025, 0, 0.05, -0.1528, 0, -0.0202, -0.0764, 0.0803, 0, 0.0238, 0.0402, 0, 0.025, 0, 0.05, -0.2473, 0, 0.0077, -0.1236)
 
 [sub_resource type="BoxMesh" id="DripStandsStand2BagUnit"]
-material = ExtResource("13")
+material = ExtResource("20")
 
 [sub_resource type="MultiMesh" id="DripStandsStand2Bag"]
 transform_format = 1
@@ -501,7 +518,7 @@ mesh = SubResource("WindowsNightUnit")
 buffer = PackedFloat32Array(0.02, 0, 0, 5.98, 0, 1.8, 0, 1.8, 0, 0, 1.2, 2, 0.02, 0, 0, 5.98, 0, 1.8, 0, 1.8, 0, 0, 1.2, 4)
 
 [sub_resource type="BoxMesh" id="WindowsBarsUnit"]
-material = ExtResource("14")
+material = ExtResource("21")
 
 [sub_resource type="MultiMesh" id="WindowsBars"]
 transform_format = 1
@@ -959,10 +976,8 @@ layers = 1024
 multimesh = SubResource("BedsideMonitorAKnobs")
 
 [node name="MonitorB" type="StaticBody3D" parent="Bedside"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 1.75, 0.33)
-script = ExtResource("11")
-prompt = "Look at the heart monitor"
-message = "Dark. There is no power on this floor for it."
+transform = Transform3D(0.788, 0, -0.6157, 0, 1, 0, 0.6157, 0, 0.788, 5.4, 1.75, 0.42)
+script = ExtResource("12")
 
 [node name="Collision" type="CollisionShape3D" parent="Bedside/MonitorB"]
 shape = SubResource("MonitorBBox")
@@ -978,6 +993,81 @@ multimesh = SubResource("BedsideMonitorBGlass")
 [node name="Knobs" type="MultiMeshInstance3D" parent="Bedside/MonitorB"]
 layers = 1024
 multimesh = SubResource("BedsideMonitorBKnobs")
+
+[node name="Screen" type="MeshInstance3D" parent="Bedside/MonitorB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.02, 0.1765)
+visible = false
+mesh = SubResource("HeartQuad")
+material_override = SubResource("HeartTrace")
+layers = 1024
+cast_shadow = 0
+
+[node name="Glow" type="OmniLight3D" parent="Bedside/MonitorB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0, 0.5)
+visible = false
+light_color = Color(0.4196, 1, 0.6392, 1)
+light_energy = 0.7
+light_cull_mask = 1030
+omni_range = 2.2
+
+[node name="Beep" type="AudioStreamPlayer3D" parent="Bedside/MonitorB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+stream = ExtResource("14")
+bus = &"SFX"
+max_distance = 9.0
+unit_size = 2.0
+volume_db = -8.0
+
+[node name="Alarm" type="AudioStreamPlayer3D" parent="Bedside/MonitorB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+stream = ExtResource("15")
+bus = &"SFX"
+max_distance = 30.0
+unit_size = 6.0
+
+[node name="Flat" type="AudioStreamPlayer3D" parent="Bedside/MonitorB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+stream = ExtResource("16")
+bus = &"SFX"
+max_distance = 14.0
+unit_size = 4.0
+
+[node name="Order" type="StaticBody3D" parent="Bedside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0.62, 2.16)
+script = ExtResource("17")
+prompt = "Read the night order"
+
+[node name="Collision" type="CollisionShape3D" parent="Bedside/Order"]
+shape = SubResource("OrderBox")
+
+[node name="Board" type="CSGBox3D" parent="Bedside/Order"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+size = Vector3(0.36, 0.42, 0.01)
+material = SubResource("Board")
+layers = 1024
+
+[node name="Paper" type="CSGBox3D" parent="Bedside/Order"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0.007)
+size = Vector3(0.32, 0.37, 0.003)
+material = SubResource("TickingPlain")
+layers = 1024
+
+[node name="Clip" type="CSGBox3D" parent="Bedside/Order"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0.012)
+size = Vector3(0.12, 0.035, 0.02)
+material = SubResource("Chrome")
+layers = 1024
+
+[node name="Text" type="Label3D" parent="Bedside/Order"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.015, 0.01)
+pixel_size = 0.0008
+double_sided = false
+modulate = Color(0.1255, 0.1412, 0.1647, 1)
+text = "BED B"
+font = ExtResource("18")
+font_size = 32
+outline_size = 0
+layers = 1024
 
 [node name="GaugeRails" type="MultiMeshInstance3D" parent="Bedside"]
 layers = 1024
@@ -1097,7 +1187,7 @@ omni_range = 4.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0.3, 3.75)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("15")
+script = ExtResource("22")
 
 [node name="Collision" type="CollisionShape3D" parent="Creaks"]
 shape = SubResource("CreakBox")

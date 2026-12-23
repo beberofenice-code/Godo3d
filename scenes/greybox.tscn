@@ -65,8 +65,9 @@ script = ExtResource("25")
 [node name="Ward" parent="." node_paths=PackedStringArray("landing") instance=ExtResource("27")]
 landing = NodePath("../Landing")
 
-[node name="Room204" parent="." instance=ExtResource("28")]
+[node name="Room204" parent="." node_paths=PackedStringArray("ward") instance=ExtResource("28")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 4, -7)
+ward = NodePath("../Ward")
 
 [node name="ThirdFloor" parent="." instance=ExtResource("11")]
 

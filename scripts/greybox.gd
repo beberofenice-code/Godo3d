@@ -20,7 +20,7 @@ var work_light := false
 const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
 
 @onready var _waiting_doors: DoubleDoor = $Lobby/Doors/ToWaitingRoom
-@onready var _puzzles: Array[Puzzle] = [$Emergency/TriageBooth/Cabinet, $WaitingRoom/Television/Set, $Pharmacy/Counter/Compound, $Radiology/Lightboxes/Puzzle, $BoilerRoom/Valves]
+@onready var _puzzles: Array[Puzzle] = [$Emergency/TriageBooth/Cabinet, $WaitingRoom/Television/Set, $Pharmacy/Counter/Compound, $Radiology/Lightboxes/Puzzle, $BoilerRoom/Valves, $Room204/Bedside/MonitorB]
 @onready var _card_gates: Array[Gate] = [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]
 @onready var _start := _player.global_transform
 
@@ -30,6 +30,9 @@ func _ready() -> void:
 	_jose.caught_player.connect(_on_player_caught)
 	_waiting_doors.opened.connect(_widen_round)
 	for puzzle in _puzzles:
+		# He hears nothing of the second floor.
+		if puzzle.place().y > 3.0:
+			continue
 		# The whistle in the basement goes through the ceiling.
 		puzzle.alarmed.connect(func() -> void: _jose.hear(puzzle.place() * Vector3(1, 0, 1), Puzzle.ALARM_CARRIES))
 	for door: DoubleDoor in [$Emergency/Quarantine/Doors, $Hallway/Doors/FireDoors, $Lobby/Doors/ToHallway, _waiting_doors, $Pharmacy/CorridorDoor, $Pharmacy/StaffDoor]:

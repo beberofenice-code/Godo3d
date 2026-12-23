@@ -120,7 +120,7 @@ The key hangs in the ward. The nurse is not built yet.
 
 Sheet `docs/sketches/08b_patient_ward.svg`, `scenes/rooms/08b_ward.tscn`, floor at 4.0 m. A corridor leads from the landing to its doors, and on round its south side to room 204.
 
-- The third floor key hangs in the nurses' station at the far end. Taking it puts out the light on the landing (`scripts/ward.gd`).
+- The third floor key hangs in the nurses' station at the far end, in a glass case that mission 06 opens. Taking it puts out the light on the landing (`scripts/ward.gd`).
 - Bed 7 is freshly made, and its call lamp blinks together with number 7 on the panel in the station.
 - Beds 3 and 9 are hiding places. The lockers are cover for whoever crouches, the screens for whoever stands.
 - The hatch of the laundry chute is jammed until the fall from the third floor clears it. Then it is another way down.
@@ -129,7 +129,18 @@ Sheet `docs/sketches/08b_patient_ward.svg`, `scenes/rooms/08b_ward.tscn`, floor 
 Room 204 is sheet `docs/sketches/08_standard_patient_room.svg`, `scenes/rooms/08_patient_room.tscn`. It is built around its own north-west corner, so more rooms are copies of it.
 
 - The red light is the neon sign outside. Loose tiles by the windows creak and carry 15 m.
-- The heart monitors are dark. Mission 06, the puzzle of this room, is not built yet.
+- The heart monitor over bed A is dark. The one over bed B runs, though nobody lies there.
+- Give the room a `ward` only where the mission is, as in `scenes/greybox.tscn`. In a copy without it both monitors are dark.
+
+### Mission 06, the heart monitor
+
+`scripts/heart_monitor.gd`, on `Bedside/MonitorB`. Its alarm keeps the key case in the nurses' station shut (`scripts/key_case.gd`).
+
+- The order at the foot of bed B says how to read the pulse: 300 divided by the squares from one beat to the next.
+- The IV chart in the nurses' station has the drops for each pulse. Pulse, trace and chart differ in every new game.
+- Set pulse and drip, then END ALARM. Keys: 1 and 2 choose, A and D change, E ends the alarm, and Escape steps back.
+- Wrong, and the alarm sounds and clears both. Dr. Jose does not hear it. It is for the night nurse, once she is there.
+- The trace is drawn by `assets/shaders/heart_trace.gdshaderinc`, the same in the room and in the puzzle.
 
 From in here the camera skips the areas that cannot be seen (`NOT_FROM_THERE` in `scripts/lamp_keeper.gd`).
 `python3 tools/build_ward_textures.py` draws the light of the windows and the ticking of the mattresses.
@@ -318,6 +329,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `third_floor.gd` checks the third floor arrival and the west wing. Its parts are `climb`, `lever`, `west` and `saved`.
 `childrens_room.gd` checks the children's room. Its parts are `door`, `tray`, `shoes`, `toys` and `saved`.
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
+`vitals.gd` checks mission 6, the heart monitor. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `ward.gd` checks the ward, its corridor and room 204. Its parts are `way`, `key`, `hide`, `hatch`, `room`, `walls`, `seen` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
 `boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `valves_touch`, `whistle`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.

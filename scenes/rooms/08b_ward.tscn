@@ -1,4 +1,4 @@
-[gd_scene load_steps=197 format=3]
+[gd_scene load_steps=208 format=3]
 
 [ext_resource type="Texture2D" path="res://materials/grid_1m.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
@@ -17,10 +17,15 @@
 [ext_resource type="Script" path="res://scripts/pickup.gd" id="15"]
 [ext_resource type="Material" path="res://materials/yellow.tres" id="16"]
 [ext_resource type="Material" path="res://materials/chrome.tres" id="17"]
-[ext_resource type="Script" path="res://scripts/chute_hatch.gd" id="18"]
-[ext_resource type="Material" path="res://materials/steel.tres" id="19"]
-[ext_resource type="AudioStream" path="res://assets/sounds/creak.wav" id="20"]
-[ext_resource type="Material" path="res://materials/glow_tube.tres" id="21"]
+[ext_resource type="Script" path="res://scripts/key_case.gd" id="18"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_700.ttf" id="19"]
+[ext_resource type="Material" path="res://materials/glow_green.tres" id="20"]
+[ext_resource type="AudioStream" path="res://assets/sounds/lead_lock.wav" id="21"]
+[ext_resource type="Script" path="res://scripts/case_note.gd" id="22"]
+[ext_resource type="Script" path="res://scripts/chute_hatch.gd" id="23"]
+[ext_resource type="Material" path="res://materials/steel.tres" id="24"]
+[ext_resource type="AudioStream" path="res://assets/sounds/creak.wav" id="25"]
+[ext_resource type="Material" path="res://materials/glow_tube.tres" id="26"]
 
 [sub_resource type="StandardMaterial3D" id="Board"]
 albedo_color = Color(0.4196, 0.3294, 0.2392, 1)
@@ -646,6 +651,30 @@ buffer = PackedFloat32Array(0.07, 0, 0, -0.4, 0, 0.07, 0, 0.13, 0, 0, 0.012, 0.0
 
 [sub_resource type="BoxShape3D" id="KeyBox"]
 size = Vector3(0.3, 0.36, 0.14)
+
+[sub_resource type="BoxShape3D" id="KeyCaseBox"]
+size = Vector3(0.58, 0.54, 0.24)
+
+[sub_resource type="BoxMesh" id="KeyCaseSidesUnit"]
+material = SubResource("Locker")
+
+[sub_resource type="MultiMesh" id="KeyCaseSides"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("KeyCaseSidesUnit")
+buffer = PackedFloat32Array(0.58, 0, 0, 0, 0, 0.02, 0, -0.26, 0, 0, 0.22, 0.11, 0.58, 0, 0, 0, 0, 0.02, 0, 0.26, 0, 0, 0.22, 0.11, 0.02, 0, 0, -0.28, 0, 0.54, 0, 0, 0, 0, 0.22, 0.11, 0.02, 0, 0, 0.28, 0, 0.54, 0, 0, 0, 0, 0.22, 0.11)
+
+[sub_resource type="BoxMesh" id="KeyCaseDoorDoorFrameUnit"]
+material = SubResource("Chrome")
+
+[sub_resource type="MultiMesh" id="KeyCaseDoorDoorFrame"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("KeyCaseDoorDoorFrameUnit")
+buffer = PackedFloat32Array(0.58, 0, 0, -0.29, 0, 0.035, 0, -0.25, 0, 0, 0.02, 0, 0.58, 0, 0, -0.29, 0, 0.035, 0, 0.25, 0, 0, 0.02, 0, 0.035, 0, 0, -0.018, 0, 0.54, 0, 0, 0, 0, 0.02, 0, 0.035, 0, 0, -0.562, 0, 0.54, 0, 0, 0, 0, 0.02, 0)
+
+[sub_resource type="BoxShape3D" id="IvChartBox"]
+size = Vector3(0.5, 0.62, 0.06)
 
 [sub_resource type="BoxShape3D" id="HatchBox"]
 size = Vector3(0.84, 0.84, 0.08)
@@ -2038,9 +2067,107 @@ text = "3F"
 font_size = 36
 layers = 32768
 
+[node name="KeyCase" type="StaticBody3D" parent="." node_paths=PackedStringArray("key")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 31.85, 5.5, -15.3)
+script = ExtResource("18")
+key = NodePath("../ThirdFloorKey")
+message = "Locked. The label says: SHUT DURING A PATIENT ALARM. ROOM 204, BED B."
+
+[node name="Collision" type="CollisionShape3D" parent="KeyCase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12)
+shape = SubResource("KeyCaseBox")
+
+[node name="Sides" type="MultiMeshInstance3D" parent="KeyCase"]
+layers = 32768
+multimesh = SubResource("KeyCaseSides")
+
+[node name="Door" type="Node3D" parent="KeyCase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0, 0.225)
+
+[node name="DoorFrame" type="MultiMeshInstance3D" parent="KeyCase/Door"]
+layers = 32768
+multimesh = SubResource("KeyCaseDoorDoorFrame")
+
+[node name="Glass" type="CSGBox3D" parent="KeyCase/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0, 0)
+size = Vector3(0.52, 0.47, 0.006)
+material = ExtResource("13")
+layers = 32768
+cast_shadow = 0
+
+[node name="Label" type="CSGBox3D" parent="KeyCase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0.02)
+size = Vector3(0.58, 0.15, 0.01)
+material = SubResource("Sheets")
+layers = 32768
+
+[node name="LabelText" type="Label3D" parent="KeyCase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0.03)
+pixel_size = 0.0009
+double_sided = false
+modulate = Color(0.3529, 0.1098, 0.0706, 1)
+text = "SHUT DURING A PATIENT ALARM
+ROOM 204, BED B"
+font = ExtResource("19")
+font_size = 34
+outline_size = 0
+layers = 32768
+
+[node name="Red" type="CSGBox3D" parent="KeyCase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.32, 0.02)
+size = Vector3(0.05, 0.05, 0.03)
+material = SubResource("CallRed")
+layers = 32768
+cast_shadow = 0
+
+[node name="Green" type="CSGBox3D" parent="KeyCase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.32, 0.02)
+size = Vector3(0.05, 0.05, 0.03)
+material = ExtResource("20")
+layers = 32768
+cast_shadow = 0
+
+[node name="Latch" type="AudioStreamPlayer3D" parent="KeyCase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+stream = ExtResource("21")
+bus = &"SFX"
+max_distance = 30.0
+unit_size = 6.0
+
+[node name="IvChart" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 31.84, 5.5, -13)
+script = ExtResource("22")
+prompt = "Read the IV chart"
+
+[node name="Collision" type="CollisionShape3D" parent="IvChart"]
+shape = SubResource("IvChartBox")
+
+[node name="Paper" type="CSGBox3D" parent="IvChart"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+size = Vector3(0.46, 0.6, 0.006)
+material = SubResource("Sheets")
+layers = 32768
+
+[node name="Clip" type="CSGBox3D" parent="IvChart"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.29, 0.01)
+size = Vector3(0.14, 0.04, 0.02)
+material = SubResource("Chrome")
+layers = 32768
+
+[node name="Text" type="Label3D" parent="IvChart"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.006)
+pixel_size = 0.0011
+double_sided = false
+modulate = Color(0.1255, 0.1412, 0.1647, 1)
+text = "IV CHART"
+font = ExtResource("19")
+font_size = 48
+outline_size = 0
+layers = 32768
+
 [node name="Hatch" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 5.7, -7.17)
-script = ExtResource("18")
+script = ExtResource("23")
 refusal = "Jammed. The shaft is packed tight with sheets."
 
 [node name="Collision" type="CollisionShape3D" parent="Hatch"]
@@ -2052,7 +2179,7 @@ shape = SubResource("HatchBox")
 [node name="Plate" type="CSGBox3D" parent="Hatch/Flap"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
 size = Vector3(0.76, 0.76, 0.03)
-material = ExtResource("19")
+material = ExtResource("24")
 layers = 32768
 
 [node name="Grip" type="CSGBox3D" parent="Hatch/Flap"]
@@ -2087,7 +2214,7 @@ layers = 32768
 
 [node name="Creak" type="AudioStreamPlayer3D" parent="Hatch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
-stream = ExtResource("20")
+stream = ExtResource("25")
 bus = &"SFX"
 max_distance = 14.0
 unit_size = 4.0
@@ -2316,7 +2443,7 @@ layers = 512
 [node name="TubeA" type="CSGBox3D" parent="Corridor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 7.14, -6.6)
 size = Vector3(0.14, 0.06, 1.2)
-material = ExtResource("21")
+material = ExtResource("26")
 layers = 512
 cast_shadow = 0
 

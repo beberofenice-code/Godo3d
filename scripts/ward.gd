@@ -1,7 +1,7 @@
 class_name Ward
 extends Node3D
-## The patient ward on the second floor, sheet 08b. The key of the third floor hangs in the nurses' station; whoever takes
-## it finds the landing dark. Bed 7 calls, and the lamp on the panel in the station blinks with it.
+## The patient ward on the second floor, sheet 08b. The key of the third floor hangs in the nurses' station, in a case
+## that mission 06 opens. Whoever takes it finds the landing dark. Bed 7 calls, and the lamp on the panel in the station blinks with it.
 ## The night nurse is not built yet.
 
 ## Two blinks, then a rest, in s.
@@ -16,6 +16,8 @@ var _was_lit := false
 
 @onready var hatch: ChuteHatch = $Hatch
 @onready var doors: DoubleDoor = $Doors
+@onready var iv_chart: CaseNote = $IvChart
+@onready var key_case: KeyCase = $KeyCase
 @onready var _key: Pickup = $ThirdFloorKey
 @onready var _lamps: Array[Node] = [$CallLamp, $CallPanel/Bed7Lamp]
 @onready var _tick: AudioStreamPlayer3D = $CallPanel/Tick

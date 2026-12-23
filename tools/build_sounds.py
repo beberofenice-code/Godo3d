@@ -357,3 +357,11 @@ save('lead_lock', clank(1.6, .05, (88, 176, 410), 7, .9) + .7 * clank(1.6, .55, 
 s = t(2.2)
 strike = np.mod(s, .052)
 save('clock_bell', np.exp(-strike * 22) * (np.sin(2 * np.pi * 2240 * s) + .8 * np.sin(2 * np.pi * 3390 * s) + .5 * np.sin(2 * np.pi * 5230 * s)) * (1 + .3 * np.sin(2 * np.pi * 9 * s)) * np.clip((2.2 - s) * 6, 0, 1), .9, '')
+
+# The heart monitor: one beep for each beat, its alarm, and the long tone at the end.
+s = t(.14)
+save('heart_beep', np.sin(2 * np.pi * 988 * s) * np.clip(s * 300, 0, 1) * np.clip((.12 - s) * 60, 0, 1), .4, '')
+s = t(2.2)
+save('heart_alarm', np.tanh(2.2 * np.sin(2 * np.pi * np.where(np.mod(s, .36) < .18, 1480, 1110) * s)) * np.clip((2.2 - s) * 20, 0, 1), .8, '')
+s = t(3)
+save('heart_flat', np.sin(2 * np.pi * 988 * s) * np.clip(s * 300, 0, 1) * np.clip((3 - s) / 1.6, 0, 1), .4, '')

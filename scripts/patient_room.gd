@@ -7,13 +7,21 @@ const STUTTER := [1.0, 0.25, 0.9, 0.15, 1.0]
 const STEP := 0.07
 
 @export var neon: StandardMaterial3D
+## Only for room 204: its mission belongs to the ward.
+@export var ward: Ward
 
 var _wait := 2.0
 var _step := -1
 
+@onready var monitor: HeartMonitor = $Bedside/MonitorB
 @onready var _light: SpotLight3D = $Neon
 @onready var _full := _light.light_energy
 @onready var _glow := neon.albedo_color
+
+
+func _ready() -> void:
+	if ward:
+		monitor.set_up(ward, $Bedside/Order)
 
 
 func _process(delta: float) -> void:
