@@ -146,14 +146,9 @@ script = ExtResource("7")
 prompt = "Service door"
 message = "To the rear corridor, 04b. Not built yet."
 
-[node name="DiagnosticsDoor" type="CSGBox3D" parent="Doors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 1.1, -10.8)
-use_collision = true
-size = Vector3(2.2, 2.2, 0.1)
-material = ExtResource("8")
-script = ExtResource("7")
-prompt = "Diagnostics"
-message = "To Radiology, 06. Not built yet."
+[node name="DiagnosticsDoors" parent="Doors" instance=ExtResource("10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -10.8)
+prompt = "Push the doors to Diagnostics"
 
 [node name="FireDoors" parent="Doors" instance=ExtResource("10")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 0, -9)
@@ -239,6 +234,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.2, -9)
 light_color = Color(0.851, 0.949, 0.9176, 1)
 light_energy = 1.1
 omni_range = 5.5
+light_cull_mask = 4294180863
 
 [node name="DeadTube" type="CSGBox3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3.565, -9)
@@ -260,6 +256,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3.2, -9)
 light_color = Color(0.851, 0.949, 0.9176, 1)
 light_energy = 1.1
 omni_range = 5.5
+light_cull_mask = 4294180863
 
 [node name="DeadTube3" type="CSGBox3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 3.565, -9)
@@ -281,6 +278,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 3.2, -9)
 light_color = Color(0.851, 0.949, 0.9176, 1)
 light_energy = 1.1
 omni_range = 5.5
+light_cull_mask = 4294180863
 
 [node name="DeadTube5" type="CSGBox3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 3.565, -9)

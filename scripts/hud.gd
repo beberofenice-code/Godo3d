@@ -12,6 +12,8 @@ const ROOMS := {
 	"15 LAUNDRY": AABB(Vector3(8, -4.5, -10), Vector3(10.15, 3.4, 8)),
 	"04 BASEMENT STAIR": AABB(Vector3(18.15, -4.5, -7), Vector3(6, 7.2, 2.7)),
 	"04 BASEMENT": AABB(Vector3(18.15, -4.5, -4.3), Vector3(12, 3.2, 2.6)),
+	"06 X-RAY": AABB(Vector3(14, -1, -15), Vector3(9.85, 4, 4)),
+	"06 MRI": AABB(Vector3(14, -1, -23), Vector3(9.85, 4, 8)),
 	"04 HALLWAY": AABB(Vector3(8, -1, -11), Vector3(16, 4, 4)),
 	"01 LOBBY": AABB(Vector3(-8, -1, -14), Vector3(16, 4, 14)),
 	"01b LANDING": AABB(Vector3(-10, 3, -14), Vector3(20, 4, 14)),

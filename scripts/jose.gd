@@ -31,6 +31,9 @@ const LISTEN_TIME := 0.8
 const FOLLOW_TIME := 1.0
 const SEARCH_TIME := 4.0
 const PATROL_PAUSE := 1.5
+## He gives up getting to a sound after this long. Lured, he may come from the far end of the floor.
+const SEARCH_WALK := 20.0
+const LURED_WALK := 45.0
 ## Stuck behind something for this long, he gives up and does not look for a while.
 const GIVE_UP_TIME := 6.0
 const IGNORE_TIME := 8.0
@@ -59,6 +62,9 @@ var _unseen := INF
 var _waited := 0.0
 var _stuck := 0.0
 var _ignoring := 0.0
+var _lured := false
+## Where he still has to look, after the place he is going to.
+var _leads: Array[Vector3] = []
 var _door_wait := 0.0
 var _door_blocked := false
 var _tilt := HEAD_TILT
@@ -113,6 +119,17 @@ func reset() -> void:
 	_unseen = INF
 	_ignoring = 0.0
 	_enter(State.PATROL)
+
+
+## A crash the whole floor hears. He searches these places in turn, unless he is after the player already.
+func lure(places: Array[Vector3]) -> void:
+	if state == State.HUNT or state == State.SWING:
+		return
+	_ignoring = 0.0
+	_enter(State.LISTEN)
+	_lured = true
+	_leads = places.duplicate()
+	_last_known = _leads.pop_front()
 
 
 ## Something made a sound that carries this many metres.
@@ -208,6 +225,9 @@ func _enter(next: State) -> void:
 	state = next
 	_waited = 0.0
 	_stuck = 0.0
+	if next != State.LISTEN and next != State.SEARCH:
+		_lured = false
+		_leads.clear()
 	match next:
 		State.LISTEN:
 			_set_tilt(-_tilt)
@@ -233,13 +253,18 @@ func _patrol() -> Vector3:
 
 ## Goes to where he last saw or heard the player, then looks about.
 func _search(delta: float) -> Vector3:
-	if _flat_distance(_last_known) > 0.6 and _stuck < 1.5 and _waited < 20.0:
+	if _flat_distance(_last_known) > 0.6 and _stuck < 1.5 and _waited < (LURED_WALK if _lured else SEARCH_WALK):
 		if not _agent.is_navigation_finished() or _agent.target_position.distance_to(_last_known) > 0.5:
 			return _toward(_last_known, WALK_SPEED)
 	_stuck += delta
 	rotation.y += sin(_stuck * 2.2) * 0.9 * delta
 	if _stuck > SEARCH_TIME:
-		_resume_patrol()
+		if _leads:
+			_last_known = _leads.pop_front()
+			_stuck = 0.0
+			_waited = 0.0
+		else:
+			_resume_patrol()
 	return Vector3.ZERO
 
 

@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://scenes/rooms/12_surgery_suite.tscn" id="18"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/15_laundry_room.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/16_boiler_room.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/06_radiology.tscn" id="21"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -96,6 +97,9 @@ player = NodePath("../Player")
 laundry = NodePath("../LaundryRoom")
 lobby_doors = NodePath("../Lobby/Elevators/WestDoors")
 landing_doors = NodePath("../Landing/Elevators/WestDoors")
+
+[node name="Radiology" parent="." node_paths=PackedStringArray("player") instance=ExtResource("21")]
+player = NodePath("../Player")
 
 [node name="Mist" parent="." instance=ExtResource("9")]
 

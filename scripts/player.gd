@@ -33,11 +33,14 @@ var crouched := false
 var frozen := false
 ## 1 is fresh, 0 is out of breath.
 var stamina := 1.0
+## Where he hides now, or null. He is frozen too, but can look about.
+var hidden_in: HidingPlace
 var winded := false
 var view := View.EYES
 ## Set by the touch stick; keyboard input is added to it.
 var touch_move := Vector2.ZERO
 
+var _lamp_was_on := false
 var _stride := 0.0
 var _sway := 0.0
 
@@ -74,18 +77,26 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func look(amount: Vector2) -> void:
-	if frozen:
+	if frozen and not hidden_in:
 		return
 	amount *= Settings.value("sensitivity")
 	if Settings.value("invert_y"):
 		amount.y = -amount.y
 	rotate_y(-amount.x)
 	head.rotation.x = clampf(head.rotation.x - amount.y, -1.45, 1.45)
+	if hidden_in:
+		var ahead := hidden_in.inside.global_rotation.y
+		rotation.y = ahead + clampf(angle_difference(ahead, rotation.y), -HidingPlace.LOOK.x, HidingPlace.LOOK.x)
+		head.rotation.x = clampf(head.rotation.x, -HidingPlace.LOOK.y, HidingPlace.LOOK.y)
 
 
 func _physics_process(delta: float) -> void:
 	if frozen:
 		_use_breath(false, delta)
+		if hidden_in:
+			hud.show_target("Crawl out", "", false)
+			if Input.is_action_just_pressed("interact"):
+				_come_out()
 		return
 	if Settings.value("crouch") == "hold":
 		if Input.is_action_pressed("crouch") != crouched:
@@ -184,6 +195,31 @@ func crawl(from: Vector3, to: Vector3, seconds: float) -> void:
 	await tween.finished
 	if stood:
 		_set_crouched(false, true)
+	frozen = false
+
+
+## Into a hiding place, with the lamp off.
+func hide_in(place: HidingPlace) -> void:
+	if not crouched:
+		_set_crouched(true, true)
+	_lamp_was_on = flashlight.visible
+	flashlight.visible = false
+	lukas.set_lamp(false)
+	hud.show_prompt("")
+	await bend(place.inside.global_position, place.inside.global_rotation.y, 0.0, place.eye, HidingPlace.SECONDS)
+	hidden_in = place
+
+
+func _come_out() -> void:
+	if not hidden_in.way_out_is_clear():
+		hud.show_message("He is right there. Wait.")
+		return
+	var place := hidden_in
+	hidden_in = null
+	hud.show_prompt("")
+	await bend(place.outside.global_position, rotation.y, 0.0, CROUCH_HEIGHT - EYE_BELOW_TOP, HidingPlace.SECONDS)
+	flashlight.visible = _lamp_was_on and lamp.charge > 0.0
+	lukas.set_lamp(flashlight.visible)
 	frozen = false
 
 

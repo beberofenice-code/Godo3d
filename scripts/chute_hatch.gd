@@ -24,12 +24,17 @@ func get_prompt(_player: Player) -> String:
 func interact(player: Player) -> void:
 	if _tween and _tween.is_running():
 		return
+	swing()
+	if may_enter:
+		entered.emit()
+	else:
+		player.hud.show_message(refusal)
+
+
+## The flap lifts and falls shut.
+func swing() -> void:
 	_creak.play()
 	_tween = create_tween().set_trans(Tween.TRANS_SINE)
 	_tween.tween_property(_flap, "rotation:x", LIFT, 0.5)
 	_tween.tween_interval(1.4)
 	_tween.tween_property(_flap, "rotation:x", 0.0, 0.35)
-	if may_enter:
-		entered.emit()
-	else:
-		player.hud.show_message(refusal)

@@ -1,7 +1,7 @@
 class_name LaundryRoom
 extends Node3D
-## The laundry room, sheet 15, and the chute that ends in it. The hatch in the first floor hallway takes him down once and
-## then snaps shut: the only way on is west, to the boilers. The fall from the third floor takes the sheets that jam the
+## The laundry room, sheet 15, and the chute that ends in it. The hatch in the first floor hallway is stuck until the
+## clang in the MRI (06) shakes it loose. It takes him down once and snaps shut: the only way on is west, to the boilers. The fall from the third floor takes the sheets that jam the
 ## chute down with him. From then on both hatches stay open, and the key of the stair hangs by the morgue.
 
 enum Fall { NONE, CLIMBING, FALLING, DOWN }
@@ -23,12 +23,16 @@ const STEPS_FROM := 23.0
 const STEPS_TO := 8.0
 const PUDDLE_REACH := 0.6
 const SPLASH_EVERY := 0.55
+const STUCK := "Stuck fast. It would take a hard knock to shake it loose."
+const HELD := "Shut tight. Something down there holds it."
 
 @export var player: Player
 @export var suite: SurgerySuite
 
 ## The sheets are out of the chute.
 var clear := false
+## The hatch in the hallway is no longer stuck.
+var loose := false
 ## He came down from the first floor hallway, and the hatch snapped shut.
 var snapped := false
 ## The growth has the west door.
@@ -68,7 +72,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_time += delta
 	_bulb.rotation = Vector3(sin(_time * 1.9) * 0.07, 0.0, sin(_time * 2.3 + 0.8) * 0.12)
-	hatch.may_enter = clear or not snapped
+	hatch.may_enter = clear or (loose and not snapped)
+	hatch.refusal = HELD if snapped else STUCK
 	suite.hatch.may_enter = clear or suite.holds
 	if fall == Fall.FALLING:
 		_fall(delta)
@@ -85,15 +90,23 @@ func is_inside() -> bool:
 
 
 func save_state() -> Dictionary:
-	return {"clear": clear, "cart": cart.blocks, "snapped": snapped}
+	return {"clear": clear, "cart": cart.blocks, "snapped": snapped, "loose": loose}
 
 
 func load_state(state: Dictionary) -> void:
 	snapped = state.get("snapped") == true
+	# In saves from before the MRI was built it was never stuck.
+	loose = state.get("loose", true) == true
 	if state.get("clear") == true:
 		_take_sheets_away()
 	if state.get("cart") == true:
 		cart.put_by_the_door()
+
+
+## The clang in the MRI does it.
+func shake_loose() -> void:
+	loose = true
+	hatch.swing()
 
 
 ## BoilerRoom calls it, when the power is on.

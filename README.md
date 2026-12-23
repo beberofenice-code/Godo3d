@@ -37,7 +37,7 @@ Escape or the phone's back button goes one screen back.
 
 ## Grey-box
 
-To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12), the chapel (13), the laundry room (15) with the chute and the basement stair, and the boiler room (16) with the west elevator.
+To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the X-ray booth and MRI (06), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12), the chapel (13), the laundry room (15) with the chute and the basement stair, and the boiler room (16) with the west elevator.
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -149,13 +149,26 @@ Sheet `docs/sketches/09_pediatric_ward_room.svg`, `scenes/rooms/09_childrens_roo
 Sheet `docs/sketches/15_laundry_chute_room.svg`, `scenes/rooms/15_laundry_room.tscn`, in the basement under the hallway, floor at -4 m.
 
 - The chute really runs from the third floor to the basement, 12 m. The hatch in the first floor hallway takes him down once and snaps shut behind him. The fall from the third floor takes the jammed sheets along, and from then on both hatches stay open (`scripts/laundry_room.gd`).
-  On the sheets the scan in the MRI (06) shakes the hallway hatch loose. That is not built, so for now it is open from the start.
+  The hallway hatch is stuck until the clang in the MRI (06) shakes it loose.
 - On the first visit the west door, to the boilers, is the only way on.
 - The lantern by the carts saves. Steps cross the hallway above for 20 s.
 - Way out: east door, corridor, locked stair gate, up to the hallway by a door that only opens from the stair side. On the sheets the gate's key is in the morgue, 14. That is not built, so for now the key hangs beside the morgue doors, but only after the fall from the third floor. Before it, he could pass the boiler room by.
 - The stair gate is at X 23.2 instead of 21, so that two flights fit and the stair ends at the hallway door of sheet 04.
 - The loose cart rolls in front of the east door and back. Nothing down here hunts him yet.
 - `assets/models/growth_west_door.res` on the west door comes from `tools/build_growth.gd`.
+
+## The X-ray booth and the MRI
+
+Sheet `docs/sketches/06_radiology_mri_suite.svg`, `scenes/rooms/06_radiology.tscn`, north of the hallway behind the Diagnostics doors.
+
+- The key of the pharmacy cage hangs on the magnet, among surgical tools. Taking it makes the tools slip and slam back (`scripts/radiology.gd`). The clang shakes the laundry hatch in the hallway loose.
+- Dr. Jose hears it wherever he is. He goes to the Diagnostics doors, then searches both ends of the booth (`Jose.lure()`), and walks his round again.
+- The lead door of the scanner chamber shuts by itself, and he cannot open it. He does not see through the lead glass either.
+- Under the console there is a hiding place (`scripts/hiding_place.gd`): USE to crawl in, look about, USE to crawl out. In there he is neither seen nor heard, and the lamp is off. It does not work while Dr. Jose hunts, and there is no way out while he stands before it.
+- The cage itself is in the pharmacy (05), which is not built. So the key opens nothing yet, and the keycard still lies in the lobby.
+- The films carry no patient number yet: the puzzle of mission 4 is not built.
+- The table of the scanner is 0.35 m shorter than on the sheet. Otherwise he does not fit between it and the window.
+- `tools/build_films.gd` cuts the films and the cracks in the glass out of the sheet.
 
 ## The boiler room and the west elevator
 
@@ -224,6 +237,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
 `boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.
+`radiology.gd` checks the X-ray booth and the MRI. Its parts are `way`, `clang`, `hide`, `walls` and `saved`.
 `isolation.gd` checks the isolation suite. Its parts are `enter`, `turns`, `window` and `saved`.
 `cell.gd` checks the padded cell. Its parts are `enter`, `close`, `bolt`, `change` and `saved`.
 `hud.gd` checks the HUD and the touch buttons. Its parts are `fingers`, `buttons`, `sprint`, `aim`, `satchel` and `sizes`.

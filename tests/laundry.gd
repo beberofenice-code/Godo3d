@@ -124,8 +124,12 @@ func _test_hallway() -> void:
 	await _look(Vector3(17, 1.3, -7.4))
 	check(player.interaction_target() == room.hatch, "the hatch in the hallway")
 	await _use()
+	check("Stuck fast" in _message() and not player.frozen, "is stuck")
+	room.shake_loose()
+	await _wait(150)
+	await _use()
 	await _wait(60 * 7)
-	check(player.global_position.y < -3.5 and not player.frozen, "takes him down at once")
+	check(player.global_position.y < -3.5 and not player.frozen, "takes him down once it is loose")
 	check(room.snapped and not room.clear and "snaps shut" in _message(), "and snaps shut behind him")
 	check((room._bundles[0] as Node3D).visible and not room.suite.hatch.may_enter, "the sheets above still jam the chute")
 	player.global_position = Vector3(17, 0.02, -8.6)
@@ -216,7 +220,7 @@ func _test_saved() -> void:
 	SaveGame.erase()
 	_load()
 	await _wait(10)
-	check(not room.clear and room.hatch.may_enter and not room.suite.hatch.may_enter and not room.cart.blocks, "a new game starts with the hallway hatch open and the one above jammed")
+	check(not room.clear and not room.hatch.may_enter and not room.suite.hatch.may_enter and not room.cart.blocks, "a new game starts with both hatches jammed")
 
 
 func check(ok: bool, what: String) -> void:

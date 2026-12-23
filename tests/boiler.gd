@@ -47,10 +47,12 @@ func _run() -> void:
 
 ## The whole way, on foot.
 func _test_trip() -> void:
+	laundry.shake_loose()
+	await _wait(140)
 	player.global_position = Vector3(17, 0.02, -8.6)
 	await _look(Vector3(17, 1.3, -7.4))
 	await _use()
-	check(player.frozen, "the first floor hatch is open from the start")
+	check(player.frozen, "the first floor hatch, once the clang has shaken it loose")
 	await _until(func() -> bool: return laundry.fall == LaundryRoom.Fall.NONE, 600)
 	check(absf(player.global_position.y + 4.0) < 0.1 and laundry.snapped and not laundry.clear, "down in the laundry, and the hatch snaps shut")
 	check((laundry._bundles[0] as Node3D).visible and not laundry.suite.hatch.may_enter, "the sheets still jam the chute higher up")

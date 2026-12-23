@@ -293,3 +293,14 @@ save('elevator_hum', np.sin(2 * np.pi * 50 * s) + .5 * np.sin(2 * np.pi * 100 * 
 s = t(1.6)
 save('elevator_bell', np.exp(-s * 3.2) * (np.sin(2 * np.pi * 1046 * s) + .4 * np.sin(2 * np.pi * 2110 * s) * np.exp(-s * 4)), .45, '')
 save('breaker_trip', clank(1.2, .02, (96, 240, 610), 11, 1.2) + .4 * clank(1.2, .3, (70, 133), 7), .9, '')
+
+# The MRI: the cold pump of the magnet, two chirps a round (loops), and all the steel on its rim slamming back at once.
+s = t(2)
+chirp = np.zeros(len(s))
+for at, f in ((.1, 410), (.6, 330), (1.1, 410), (1.6, 330)):
+    chirp += band(rng.normal(size=len(s)), f, f * 2.6) * np.exp(-((s - at - .12) / .075) ** 2)
+save('magnet_loop', chirp + .35 * np.sin(2 * np.pi * 60 * s) + .2 * np.sin(2 * np.pi * 120 * s), .5, '')
+bell = clank(3.2, .0, (143, 318, 507, 811), 2.2, 1.5)
+for at in (.018, .03, .055, .07, .11):
+    bell = bell + .45 * clank(3.2, at, tuple(rng.uniform(600, 2900, 4)), 9)
+save('clang', bell, .98, '')

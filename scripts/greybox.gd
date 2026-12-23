@@ -7,6 +7,8 @@ extends Node3D
 ## How far the sound of a door carries, in m.
 const DOOR_NOISE := 16.0
 const BLACKOUT := 2.5
+## Where the clang in the MRI draws Dr. Jose: the doors in the hallway, then both ends of the booth.
+const CLANG_LEADS: Array[Vector3] = [Vector3(22, 0, -9.3), Vector3(21.6, 0, -12.4), Vector3(16.2, 0, -12.8)]
 
 var work_light := false
 
@@ -23,6 +25,11 @@ func _ready() -> void:
 	_jose.caught_player.connect(_on_player_caught)
 	for door: DoubleDoor in [$Emergency/Quarantine/Doors, $Hallway/Doors/FireDoors, $Lobby/Doors/ToHallway]:
 		door.opened.connect(_jose.hear.bind(door.global_position, DOOR_NOISE))
+	var diagnostics: DoubleDoor = $Hallway/Doors/DiagnosticsDoors
+	diagnostics.opened.connect(_jose.hear.bind(diagnostics.global_position, DOOR_NOISE))
+	var radiology: Radiology = $Radiology
+	radiology.clanged.connect(_jose.lure.bind(CLANG_LEADS))
+	radiology.clanged.connect(($LaundryRoom as LaundryRoom).shake_loose)
 	for gate in _card_gates:
 		gate.opened.connect(_jose.hear.bind(gate.global_position, DOOR_NOISE))
 	var basement: OneWayDoor = $LaundryRoom/HallwayDoor

@@ -115,6 +115,7 @@ light_color = Color(0.5608, 0.698, 0.8196, 1)
 light_energy = 5.0
 spot_range = 11.0
 spot_angle = 42.0
+light_cull_mask = 4294180863
 
 [node name="Quarantine" type="Node3D" parent="."]
 
@@ -161,7 +162,7 @@ font_size = 40
 [node name="ExitGlow" type="OmniLight3D" parent="Quarantine"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, 2.4, -9)
 light_color = Color(0.8196, 0.2039, 0.1686, 1)
-light_cull_mask = 4294950911
+light_cull_mask = 4294164479
 light_energy = 2.2
 omni_range = 8
 
@@ -296,6 +297,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.25, 1.5, -9.05)
 light_color = Color(1, 0.8235, 0.3412, 1)
 light_energy = 0.35
 omni_range = 1.6
+light_cull_mask = 4294180863
 
 [node name="Shower" type="Node3D" parent="."]
 
