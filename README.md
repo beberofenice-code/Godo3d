@@ -6,7 +6,8 @@ The design sheets are in `docs/sketches/`. All of them share one origin: the fro
 ## Menus
 
 Open the project in Godot 4.8 and press F5. The main menu leads to the map select, the character select, the loading screen and the hospital.
-They follow the sheets `docs/sketches/ui/00` to `04` and are in `scenes/ui/`, with colors and fonts in `assets/menu/menu_theme.tres`.
+They follow the sheets `docs/sketches/ui/00` to `04_pause_menu` and are in `scenes/ui/`, with colors and fonts in `assets/menu/menu_theme.tres`.
+The sheet `04_hud_touch_controls.svg` is the plan for the in-game HUD and touch buttons. It is not built yet.
 
 - Main menu: the corridor on the right is live 3D, `scenes/ui/menu_corridor.tscn`.
 - Map select: one card for each `.tres` in `maps/` that is listed in `maps` on `scenes/ui/map_select.tscn`. A locked map shows nothing of itself.
