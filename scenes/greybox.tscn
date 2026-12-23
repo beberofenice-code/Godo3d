@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/mist.tscn" id="9"]
 
 [ext_resource type="Script" path="res://scripts/level_save.gd" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/01c_third_floor.tscn" id="11"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -38,6 +39,8 @@ environment = SubResource("Environment_1")
 [node name="Lobby" parent="." instance=ExtResource("4")]
 
 [node name="Landing" parent="." instance=ExtResource("8")]
+
+[node name="ThirdFloor" parent="." instance=ExtResource("11")]
 
 [node name="Mist" parent="." instance=ExtResource("9")]
 

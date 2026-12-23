@@ -5,6 +5,7 @@ extends CanvasLayer
 const SLOT := preload("res://scenes/ui/item_slot.tscn")
 const SLOTS := 4
 const SECOND_FLOOR_Y := 3.0
+const THIRD_FLOOR_Y := 7.0
 
 @export_file("*.tscn") var main_menu_scene := ""
 
@@ -107,7 +108,7 @@ func _fill() -> void:
 	# "01b LANDING" on the sheets is LANDING here.
 	var room := Hud.room_at(at)
 	%Room.text = room.get_slice(" ", 1) if " " in room else "WAIPU HOSPITAL"
-	%Floor.text = "SECOND FLOOR" if at.y > SECOND_FLOOR_Y else "FIRST FLOOR"
+	%Floor.text = "THIRD FLOOR" if at.y > THIRD_FLOOR_Y else "SECOND FLOOR" if at.y > SECOND_FLOOR_Y else "FIRST FLOOR"
 	for slot in _slots.get_children():
 		_slots.remove_child(slot)
 		slot.queue_free()

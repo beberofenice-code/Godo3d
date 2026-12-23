@@ -13,6 +13,8 @@ var work_light := false
 @onready var _environment: Environment = $WorldEnvironment.environment
 @onready var _player: Player = $Player
 @onready var _jose: Jose = $Jose
+@onready var _landing: Landing = $Landing
+@onready var _third_floor: ThirdFloor = $ThirdFloor
 @onready var _saving: LevelSave = $Saving
 @onready var _start := _player.global_transform
 
@@ -25,8 +27,22 @@ func _ready() -> void:
 	for gate: Gate in [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]:
 		gate.opened.connect(_jose.hear.bind(gate.global_position, DOOR_NOISE))
 	($Landing/Pedro as Pedro).player = _player
+	_join_west_stair()
 	# After _start is set, which stays the ambulance doors.
 	_saving.resume()
+
+
+## The west wing is not built, so its stair joins 01b and 01c directly.
+func _join_west_stair() -> void:
+	var up: WestStair = _third_floor.get_node("WestDoors/ToWestStair")
+	up.arrival = Vector3(-8.0, 4.02, -9.0)
+	up.facing = -PI / 2.0
+	up.arrival_message = "The doors give. You are back on the second floor."
+	up.used.connect(_landing.open_west)
+	var down := _landing.west_doors
+	down.arrival = Vector3(-9.0, 8.02, -9.0)
+	down.facing = -PI / 2.0
+	down.arrival_message = "The third floor, behind the bars."
 
 
 func _process(_delta: float) -> void:

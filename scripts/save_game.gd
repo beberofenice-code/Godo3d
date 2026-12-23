@@ -33,8 +33,9 @@ static func read() -> Dictionary:
 	if json.parse(FileAccess.get_file_as_string(path)) != OK or json.data is not Dictionary:
 		return {}
 	var data: Dictionary = json.data
-	# Saves from before the character select screen are all his.
+	# Older saves lack these two. They are all his.
 	data.get_or_add("character", GameSession.DEFAULT_CHARACTER)
+	data.get_or_add("states", {})
 	return data if _is_good(data) else {}
 
 
@@ -65,6 +66,8 @@ static func _is_good(data: Dictionary) -> bool:
 	for key: String in ["items", "open", "taken"]:
 		if data.get(key) is not Array or not data[key].all(func(entry: Variant) -> bool: return entry is String):
 			return false
+	if data.states is not Dictionary or not data.states.values().all(func(entry: Variant) -> bool: return entry is Dictionary):
+		return false
 	var at: Variant = data.get("position")
 	if at is not Array or at.size() != 3 or not at.all(func(entry: Variant) -> bool: return entry is float):
 		return false

@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/lantern.gd" id="18"]
 [ext_resource type="Material" path="res://materials/glow_lantern.tres" id="19"]
 [ext_resource type="PackedScene" path="res://scenes/characters/pedro.tscn" id="20"]
+[ext_resource type="Script" path="res://scripts/west_stair.gd" id="26"]
 [ext_resource type="Script" path="res://scripts/landing.gd" id="21"]
 [ext_resource type="Script" path="res://scripts/desk_radio.gd" id="22"]
 [ext_resource type="Script" path="res://scripts/temporary_ward.gd" id="23"]
@@ -142,51 +143,44 @@ material = ExtResource("3")
 layers = 16
 
 [node name="StairwellWallNorth" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, -14.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, -14.15)
 use_collision = true
-size = Vector3(9.9, 1.2, 0.3)
+size = Vector3(9.9, 0.8, 0.3)
 material = ExtResource("3")
 layers = 16
 
-[node name="StairwellRoof" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.5, -11.5)
-use_collision = true
-size = Vector3(9.9, 0.2, 5.6)
-material = ExtResource("2")
-layers = 16
-
 [node name="StairWall" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.875, 6.1, -11.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.875, 5.9, -11.35)
 use_collision = true
-size = Vector3(0.15, 4.6, 5.3)
+size = Vector3(0.15, 4.2, 5.3)
 material = ExtResource("3")
 layers = 16
 
 [node name="StairHeader" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.575, 7.475, -8.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.575, 7.175, -8.75)
 use_collision = true
-size = Vector3(2.75, 1.85, 0.1)
+size = Vector3(2.75, 1.25, 0.1)
 material = ExtResource("3")
 layers = 16
 
 [node name="StairWall2" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.875, 6.1, -11.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.875, 5.9, -11.35)
 use_collision = true
-size = Vector3(0.15, 4.6, 5.3)
+size = Vector3(0.15, 4.2, 5.3)
 material = ExtResource("3")
 layers = 16
 
 [node name="StairHeader2" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.575, 7.475, -8.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.575, 7.175, -8.75)
 use_collision = true
-size = Vector3(2.75, 1.85, 0.1)
+size = Vector3(2.75, 1.25, 0.1)
 material = ExtResource("3")
 layers = 16
 
 [node name="StairHeaderMiddle" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.9, -9.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, -9.75)
 use_collision = true
-size = Vector3(4.4, 1, 0.1)
+size = Vector3(4.4, 0.4, 0.1)
 material = ExtResource("3")
 layers = 16
 
@@ -620,65 +614,65 @@ layers = 16
 [node name="Elevators" type="Node3D" parent="."]
 
 [node name="Back" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -11.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, -11.925)
 use_collision = true
-size = Vector3(4.4, 4.8, 0.15)
+size = Vector3(4.4, 4.4, 0.15)
 material = ExtResource("3")
 layers = 16
 
 [node name="Middle" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -10.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, -10.9)
 use_collision = true
-size = Vector3(0.2, 4.8, 1.9)
+size = Vector3(0.2, 4.4, 1.9)
 material = ExtResource("3")
 layers = 16
 
 [node name="Side" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, 6, -10.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, 5.8, -10.9)
 use_collision = true
-size = Vector3(0.15, 4.8, 1.9)
+size = Vector3(0.15, 4.4, 1.9)
 material = ExtResource("3")
 layers = 16
 
 [node name="Side2" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.125, 6, -10.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.125, 5.8, -10.9)
 use_collision = true
-size = Vector3(0.15, 4.8, 1.9)
+size = Vector3(0.15, 4.4, 1.9)
 material = ExtResource("3")
 layers = 16
 
 [node name="Front" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 6, -9.875)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 5.8, -9.875)
 use_collision = true
-size = Vector3(0.5, 4.8, 0.15)
+size = Vector3(0.5, 4.4, 0.15)
 material = ExtResource("3")
 layers = 16
 
 [node name="Front2" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 7.265, -9.875)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 7.065, -9.875)
 use_collision = true
-size = Vector3(1.2, 2.27, 0.15)
+size = Vector3(1.2, 1.87, 0.15)
 material = ExtResource("3")
 layers = 16
 
 [node name="Front3" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -9.875)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, -9.875)
 use_collision = true
-size = Vector3(1, 4.8, 0.15)
+size = Vector3(1, 4.4, 0.15)
 material = ExtResource("3")
 layers = 16
 
 [node name="Front4" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 7.265, -9.875)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 7.065, -9.875)
 use_collision = true
-size = Vector3(1.2, 2.27, 0.15)
+size = Vector3(1.2, 1.87, 0.15)
 material = ExtResource("3")
 layers = 16
 
 [node name="Front5" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 6, -9.875)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 5.8, -9.875)
 use_collision = true
-size = Vector3(0.5, 4.8, 0.15)
+size = Vector3(0.5, 4.4, 0.15)
 material = ExtResource("3")
 layers = 16
 
@@ -787,20 +781,10 @@ size = Vector3(9.6, 0.2, 2)
 material = ExtResource("1")
 layers = 16
 
-[node name="ToThirdFloor" type="CSGBox3D" parent="StairsUp"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 7.2, -12.03)
-use_collision = true
-size = Vector3(1.3, 2.4, 0.06)
-material = ExtResource("16")
-script = ExtResource("9")
-prompt = "Stairs to the third floor"
-message = "Up to 01c. Not built yet."
-layers = 16
-
 [node name="HalfLandingWest" type="CSGBox3D" parent="StairsUp"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 7.2, -12.03)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 8.6, -12.03)
 use_collision = true
-size = Vector3(2.6, 2.4, 0.06)
+size = Vector3(2.6, 5.2, 0.06)
 material = ExtResource("3")
 layers = 16
 
@@ -883,16 +867,10 @@ layers = 16
 [node name="Collision" type="CollisionShape3D" parent="StairsUp/FlightWest/Ramp"]
 shape = SubResource("ConvexPolygonShape3D_2")
 
-[node name="NextFlight" type="CSGBox3D" parent="StairsUp/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 0.8552, 0.5183, 0, -0.5183, 0.8552, -2.85, 7, -10.35)
-size = Vector3(1.3, 0.2, 3.8588)
-material = ExtResource("1")
-layers = 16
-
 [node name="Mesh" type="CSGBox3D" parent="StairsUp/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 6.2, -10.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 6, -10.35)
 use_collision = true
-size = Vector3(0.02, 4.4, 3.3)
+size = Vector3(0.02, 4, 3.3)
 material = ExtResource("11")
 layers = 16
 
@@ -982,16 +960,10 @@ layers = 16
 [node name="Collision" type="CollisionShape3D" parent="StairsUp/FlightEast/Ramp"]
 shape = SubResource("ConvexPolygonShape3D_3")
 
-[node name="NextFlight" type="CSGBox3D" parent="StairsUp/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 0.8552, 0.5183, 0, -0.5183, 0.8552, 2.85, 7, -10.35)
-size = Vector3(1.3, 0.2, 3.8588)
-material = ExtResource("1")
-layers = 16
-
 [node name="Mesh" type="CSGBox3D" parent="StairsUp/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 6.2, -10.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 6, -10.35)
 use_collision = true
-size = Vector3(0.02, 4.4, 3.3)
+size = Vector3(0.02, 4, 3.3)
 material = ExtResource("11")
 layers = 16
 
@@ -1367,9 +1339,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.15, 5.1, -9)
 use_collision = true
 size = Vector3(0.1, 2.2, 2.2)
 material = ExtResource("16")
-script = ExtResource("9")
-prompt = "West wing doors"
-message = "Barricaded. They could only be shoved open from the other side."
+script = ExtResource("26")
+prompt = "Go up the west stair (temporary, the west wing is not built)"
+shut_message = "Barricaded. They could only be shoved open from the other side."
 layers = 16
 
 [node name="Plank" type="CSGBox3D" parent="Doors"]

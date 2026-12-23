@@ -2,12 +2,13 @@ class_name Hud
 extends CanvasLayer
 ## Prompt, messages, and a readout for checking sizes against the sheets.
 
-## Corner and size in m. The second floor is at Y 4.
+## Corner and size in m. The second floor is at Y 4, the third at Y 8.
 const ROOMS := {
 	"03 EMERGENCY": AABB(Vector3(24, -1, -22), Vector3(22, 4, 16)),
 	"04 HALLWAY": AABB(Vector3(8, -1, -11), Vector3(16, 4, 4)),
 	"01 LOBBY": AABB(Vector3(-8, -1, -14), Vector3(16, 4, 14)),
 	"01b LANDING": AABB(Vector3(-10, 3, -14), Vector3(20, 4, 14)),
+	"01c PSYCHIATRY": AABB(Vector3(-10, 7, -14), Vector3(20, 4.2, 14)),
 }
 
 const MESSAGE_SIZE := 22

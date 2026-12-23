@@ -1,4 +1,4 @@
-"""Makes placeholder sounds in assets/characters/{jose,pedro}/sounds and assets/menu/sounds. Replace them with recordings later.
+"""Makes placeholder sounds in assets/characters/{jose,pedro}/sounds, assets/menu/sounds and assets/sounds. Replace them with recordings later.
 
     python3 tools/build_sounds.py        (needs numpy)
 """
@@ -111,3 +111,23 @@ put(12, keys, .3)
 for n in range(4):
     put(12.5 + n * .42, step, .4 - n * .08)
 save('pedro_call', call, .8, 'menu')
+
+# The third floor: a release lever, a barred gate on its rail, a chair dragged over vinyl, steel doors thrown open.
+def clank(length, at, tones, decay, noise=.6):
+    s = t(length)
+    k = np.clip(s - at, 0, None)
+    return (s >= at) * np.exp(-k * decay) * (sum(np.sin(2 * np.pi * f * k) for f in tones) / len(tones) + noise * band(rng.normal(size=len(s)), 400, 4000) * np.exp(-k * 60))
+
+
+save('lever', clank(.7, .02, (310, 742, 1190), 22) * .5 + clank(.7, .3, (180, 415, 1310), 14), .8, '')
+
+s = t(1.4)
+roll = band(rng.normal(size=len(s)), 300, 2600) * (.5 + .5 * np.sin(2 * np.pi * 17 * s) ** 2) * np.minimum(1, s * 12) * np.clip((1.12 - s) * 12, 0, 1)
+save('gate_slide', roll * .5 + clank(1.4, 1.1, (140, 366, 905, 1720), 9) * 1.4, .8, '')
+
+s = t(.62)
+pitch = 240 + 70 * np.sin(np.pi * s / .62) + band(rng.normal(size=len(s)), 5, 60) * 160
+buzz = np.sign(np.sin(2 * np.pi * np.cumsum(pitch) / RATE)) * .5 + rng.normal(size=len(s)) * .5
+save('chair_scrape', band(buzz, 300, 3200) * np.minimum(1, s * 30) * np.clip((.62 - s) * 9, 0, 1), .75, '')
+
+save('door_slam', clank(1.8, .01, (62, 97, 151), 5, 1.4) + .5 * clank(1.8, .16, (118, 287, 733), 6) + .3 * clank(1.8, .55, (410, 960, 2210), 12), .95, '')

@@ -52,7 +52,8 @@ func _show_save() -> void:
 	_new_game.visible = not save.is_empty()
 	%SaveNote.visible = not save.is_empty()
 	if save:
-		%SaveNote.text = "%s, %s" % [save.lantern, save.floor]
+		var place := "%s, %s" % [save.lantern, save.floor]
+		%SaveNote.text = place.left(1).to_upper() + place.substr(1)
 		%AskNewText.text = "This erases your save at %s." % save.lantern
 
 

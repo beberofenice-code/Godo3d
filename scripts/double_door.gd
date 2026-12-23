@@ -9,6 +9,8 @@ signal opened
 @export var required_item := ""
 @export var item_prompt := ""
 @export var locked_message := "Locked."
+## Off: only a script opens them. Using them says the locked message.
+@export var opens_by_hand := true
 ## The item is used up when the doors open.
 @export var item_breaks := false
 @export var opened_message := ""
@@ -31,6 +33,9 @@ func get_prompt(player: Player) -> String:
 
 func interact(player: Player) -> void:
 	if is_open:
+		return
+	if not opens_by_hand:
+		player.hud.show_message(locked_message)
 		return
 	if required_item:
 		if not player.items.has(required_item):

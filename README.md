@@ -37,7 +37,7 @@ Escape or the phone's back button goes one screen back.
 
 ## Grey-box
 
-To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01) and the second floor landing (01b).
+To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b) and the third floor arrival (01c).
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -99,15 +99,29 @@ The ward (08b) is not built, so for now its door hands you the key (`scripts/tem
 
 `python3 tools/build_pedro.py` builds his model and overwrites the `.glb`.
 
+## Third floor arrival
+
+Sheet `docs/sketches/01c_third_floor_arrival.svg`, `scenes/rooms/01c_third_floor.tscn`, floor at 8.0 m. The key gate on the landing leads up to it.
+
+- The lever in the observation booth opens the sliding gate in the bars, and unlocks the surgery doors.
+- Something then pushes at the surgery doors. The chair under the handles holds for 20 s (`HOLDS` in `scripts/third_floor.gd`), then they stand open. Nothing comes through: this floor has no enemy yet.
+- Pulled shut from the west side, the gate locks and the lever comes back up.
+- The lantern past the bars saves the game.
+
+The west wing is not built, so its doors are a short black screen (`scripts/west_stair.gd`) that brings you out through the barricade
+on the second floor. After that the lantern on Pedro's desk burns and saves again. Surgery (12) is a purple wall for now.
+
 ## Tests
 
 `walk_opening.gd` walks the opening from the ambulance doors to the red gate on the lobby stairs.
 `lukas.gd` checks his size, animations, feet and views.
 `jose.gd` checks Dr. Jose. Its parts are `body`, `round`, `hunt`, `hide` and `sneak`.
 `landing.gd` checks the way up and the landing. Its parts are `climb`, `pedro`, `dark` and `safe`.
+`third_floor.gd` checks the third floor arrival. Its parts are `climb`, `lever`, `west` and `saved`.
 
     godot --headless --path . --import
     godot --headless --path . --fixed-fps 60 -s tests/walk_opening.gd
     godot --headless --path . --fixed-fps 60 -s tests/lukas.gd
     godot --headless --path . --fixed-fps 60 -s tests/jose.gd -- hunt
     godot --headless --path . --fixed-fps 60 -s tests/landing.gd -- climb
+    godot --headless --path . --fixed-fps 60 -s tests/third_floor.gd -- climb

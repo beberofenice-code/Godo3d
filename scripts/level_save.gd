@@ -2,6 +2,8 @@ class_name LevelSave
 extends Node
 ## Saves the level when the player comes near a lit lantern: where he is, what he carries, which doors are open
 ## and which things are taken. A dark lantern saves nothing.
+##
+## A node with more to remember has save_state(), which returns a Dictionary, and load_state(state).
 
 ## How near, in m, on the lantern's own floor.
 const REACH := 2.0
@@ -20,6 +22,7 @@ var _near: Lantern
 ## Doors and gates, and things that can be taken, by their path in the level.
 var _doors := {}
 var _things := {}
+var _stateful := {}
 
 
 func _ready() -> void:
@@ -52,6 +55,9 @@ func resume() -> void:
 	for path: String in data.taken:
 		if _things.has(path):
 			_things[path].queue_free()
+	for path: String in data.states:
+		if _stateful.has(path):
+			_stateful[path].load_state(data.states[path])
 	player.items.assign(data.items)
 	player.wake_at(Vector3(data.position[0], data.position[1], data.position[2]), data.facing, data.crouched)
 	# He wakes beside it. That is no new visit.
@@ -70,6 +76,8 @@ func go_back() -> bool:
 
 
 func _find(node: Node) -> void:
+	if node.has_method("save_state"):
+		_stateful[str(owner.get_path_to(node))] = node
 	if node is Lantern and node.save_name:
 		_lanterns.append(node)
 	elif node is DoubleDoor or node is Gate:
@@ -90,6 +98,9 @@ func _lantern_in_reach() -> Lantern:
 
 func _save(lantern: Lantern) -> void:
 	var at := player.global_position
+	var states := {}
+	for path: String in _stateful:
+		states[path] = _stateful[path].save_state()
 	var result := SaveGame.write({
 		"map": map_id,
 		"character": GameSession.character_id(),
@@ -101,6 +112,7 @@ func _save(lantern: Lantern) -> void:
 		"items": player.items,
 		"open": _doors.keys().filter(func(path: String) -> bool: return _doors[path].is_open),
 		"taken": _things.keys().filter(func(path: String) -> bool: return not is_instance_valid(_things[path])),
+		"states": states,
 	})
 	if result == OK:
 		_is_ours = true
