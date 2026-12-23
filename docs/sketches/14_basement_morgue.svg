@@ -227,8 +227,8 @@
 <text x="385" y="421.7" font-size="10.5" fill="#c9a94a" text-anchor="middle" font-weight="bold">6</text>
 <circle cx="314.9" cy="341.6" r="9" fill="#0d1114" stroke="#b8e3ff" stroke-width="1.2"/>
 <text x="314.9" y="345.4" font-size="10.5" fill="#b8e3ff" text-anchor="middle" font-weight="bold">7</text>
-<circle cx="327.1" cy="436.2" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="327.1" y="440" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">8</text>
+<circle cx="327.1" cy="436.2" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="327.1" y="440" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">8</text>
 <circle cx="485.6" cy="332.5" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
 <text x="485.6" y="336.3" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">9</text>
 <circle cx="186.8" cy="295.9" r="9" fill="#0d1114" stroke="#7ab8b8" stroke-width="1.2"/>
@@ -249,7 +249,7 @@
 <text x="26" y="567.6" font-size="11" fill="#ff8a7a">toe tag of the body in drawer 4. The tubes die and steps come.</text>
 <text x="26" y="583.4" font-size="11" fill="#ffd257">Hide in drawer 3 (#04): they search for 15 s, the cold hurts at 20.</text>
 <text x="26" y="599.2" font-size="11" fill="#ff8a7a">When you slide out, drawer 4 (#11) is empty. Doors 1 still open.</text>
-<text x="26" y="615" font-size="11" fill="#c8d6e5">Back 9 m to the stair gate, which then stays open for good.</text>
+<text x="26" y="615" font-size="11" fill="#ffd257">Take saw 8 too: it cuts the boards off the lobby doors, 01d.</text>
 <rect x="538" y="46" width="848" height="582" fill="#161b20" stroke="#59646d"/>
 <text x="550" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B DRAWER WALL AND COLD MIST</text>
 <text x="550" y="83" font-size="11" fill="#8fb2d1">interior elevation looking north / south wall cut away / eye 1.6 m / back wall 66 px = 1 m</text>
@@ -1473,8 +1473,8 @@
 <text x="1327.8" y="578.8" font-size="10.5" fill="#c9a94a" text-anchor="middle" font-weight="bold">6</text>
 <circle cx="1040.4" cy="281" r="9" fill="#0d1114" stroke="#b8e3ff" stroke-width="1.2"/>
 <text x="1040.4" y="284.8" font-size="10.5" fill="#b8e3ff" text-anchor="middle" font-weight="bold">7</text>
-<circle cx="1161.2" cy="407.9" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1161.2" y="411.7" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">8</text>
+<circle cx="1161.2" cy="407.9" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="1161.2" y="411.7" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">8</text>
 <circle cx="1082.4" cy="194.3" r="9" fill="#0d1114" stroke="#7ab8b8" stroke-width="1.2"/>
 <text x="1082.4" y="198.1" font-size="10.5" fill="#7ab8b8" text-anchor="middle" font-weight="bold">10</text>
 <circle cx="562" cy="488.2" r="9" fill="#0d1114" stroke="#a9dcd8" stroke-width="1.2"/>
@@ -1528,10 +1528,10 @@
 <text x="51" y="869.4" font-size="10.5" fill="#8fb2d1">dial at 1.75 / swings a little</text>
 <text x="354" y="860.4" font-size="10.5" fill="#c8d6e5" text-anchor="end">(37.8, -5)</text>
 <path d="M26 874.4L354 874.4" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="373" cy="683" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="373" y="686.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">8</text>
-<text x="389" y="680" font-size="11" fill="#c8d6e5">Bone-saw tray, on wheels</text>
-<text x="389" y="693" font-size="10.5" fill="#8fb2d1">0.8 x 0.5 x 0.88</text>
+<circle cx="373" cy="683" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="373" y="686.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">8</text>
+<text x="389" y="680" font-size="11" fill="#c8d6e5">Bone saw, on a wheeled tray</text>
+<text x="389" y="693" font-size="10.5" fill="#8fb2d1">take it: opens the way out, 01d</text>
 <text x="692" y="684" font-size="10.5" fill="#c8d6e5" text-anchor="end">(38.1, -3.4)</text>
 <path d="M364 698L692 698" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="373" cy="712.4" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>

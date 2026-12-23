@@ -1720,7 +1720,7 @@
 <circle cx="35" cy="696" r="9" fill="#12161a" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="35" y="699.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">1</text>
 <text x="52" y="693" font-size="11.5" fill="#c8d6e5">Main doors, boarded shut</text>
-<text x="52" y="705.5" font-size="11" fill="#8fb2d1">2.2 wide / sealed, no way in or out</text>
+<text x="52" y="705.5" font-size="11" fill="#8fb2d1">2.2 wide / sealed until the end, 01d</text>
 <text x="462" y="700" font-size="11" fill="#c8d6e5" text-anchor="end">(0, 0)</text>
 <path d="M26 709.5L462 709.5" stroke="#3a424a" stroke-width="0.7" fill="none"/>
 <circle cx="35" cy="724.5" r="9" fill="#12161a" stroke="#c8d6e5" stroke-width="1.2"/>
