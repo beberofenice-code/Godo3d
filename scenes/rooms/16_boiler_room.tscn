@@ -53,6 +53,8 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/boiler_answers.wav" id="51"]
 [ext_resource type="AudioStream" path="res://assets/sounds/veins_slither.wav" id="52"]
 [ext_resource type="AudioStream" path="res://assets/sounds/bulkhead_slam.wav" id="53"]
+[ext_resource type="Script" path="res://scripts/lantern.gd" id="54"]
+[ext_resource type="Material" path="res://materials/glow_lantern.tres" id="55"]
 
 [sub_resource type="ShaderMaterial" id="CrawlSkin"]
 shader = ExtResource("5")
@@ -2586,6 +2588,57 @@ light_color = Color(0.8353, 0.8863, 0.8627, 1)
 light_energy = 0.8
 light_cull_mask = 131074
 omni_range = 2.6
+
+[node name="Lantern" type="Node3D" parent="Elevator/Car"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.3, -0.55)
+script = ExtResource("54")
+lit = false
+energy = 0.5
+save_name = "the elevator lantern"
+save_floor = "elevator"
+
+[node name="Base" type="CSGBox3D" parent="Elevator/Car/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+size = Vector3(0.16, 0.05, 0.16)
+material = SubResource("Black")
+layers = 196625
+cast_shadow = 0
+
+[node name="Cap" type="CSGBox3D" parent="Elevator/Car/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+size = Vector3(0.14, 0.04, 0.14)
+material = SubResource("Black")
+layers = 196625
+cast_shadow = 0
+
+[node name="Hook" type="CSGBox3D" parent="Elevator/Car/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+size = Vector3(0.012, 0.26, 0.012)
+material = SubResource("Black")
+layers = 196625
+cast_shadow = 0
+
+[node name="Arm" type="CSGBox3D" parent="Elevator/Car/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, -0.15)
+size = Vector3(0.03, 0.03, 0.32)
+material = SubResource("Black")
+layers = 196625
+cast_shadow = 0
+
+[node name="Flame" type="CSGBox3D" parent="Elevator/Car/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+size = Vector3(0.1, 0.2, 0.1)
+material = ExtResource("55")
+layers = 196625
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="Elevator/Car/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0.1)
+light_color = Color(1, 0.7686, 0.4196, 1)
+light_energy = 0.5
+light_cull_mask = 131074
+omni_range = 3.0
+omni_attenuation = 1.2
 
 [node name="Button" type="StaticBody3D" parent="Elevator/Car"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.86, 1.3, 0.25)

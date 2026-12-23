@@ -442,3 +442,7 @@ wet = band(rng.normal(size=len(s)), 250, 2600) * (.35 + .65 * np.abs(np.sin(2 * 
 save('veins_slither', wet + .4 * np.sin(2 * np.pi * 55 * s) * (.5 + .5 * np.sin(2 * np.pi * 2.5 * s)), .7, '')
 s = t(2.2)
 save('bulkhead_slam', np.tanh(2 * (sum(np.sin(2 * np.pi * f * s) * np.exp(-s * d) for f, d in ((58, 6), (97, 5), (213, 3.4), (391, 2.6), (742, 3.2))) * .5 + band(rng.normal(size=len(s)), 80, 3000) * np.exp(-s * 22))), .95, '')
+
+# The ceiling tubes of the lobby, when circuit 1F is on.
+s = t(2)
+save('tube_hum', sum(np.sin(2 * np.pi * 100 * h * s + h) / h ** .7 for h in (1, 2, 3, 4, 7)) + .5 * band(rng.normal(size=len(s)), 3000, 7000) * (np.sin(2 * np.pi * 3.5 * s) > .8), .4, '')

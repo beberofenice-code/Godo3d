@@ -250,8 +250,14 @@ Mission 10, step 3, the run (`scripts/vein_crawl.gd`):
 - After about 6 s they cut off the straight way, and only the north loop is left. After about 10 s they are at the bulkhead door.
 - Standing in them for 0.4 s, he is caught and wakes up at the last lantern, which is the one in the laundry.
 - Once he is through, the door slams and the boiler room stays shut for good. Nothing in it is needed after that.
-- The elevator does not go to the lobby yet.
 - The ways the veins take are `WAYS` in the script. `growth_crawl.res` is made from them, so run `tools/build_growth.gd` again after changing them.
+
+Mission 10, step 4, the ride (`scripts/elevator.gd`, `scripts/circuit_lights.gd`):
+
+- Once he is out of the boiler room, the lantern in the car burns. It saves when he comes near, and once more in the lobby before the doors open. A game continued from there starts in the car.
+- With B1 and 1F on, the car goes to the lobby and back down as often as he likes.
+- Circuit 1F lights the ceiling tubes in the lobby. They catch one after the other when he arrives by car. The last one never stops flickering.
+- The MRI, the frequency and the way out through the front doors are not built yet.
 
 ### Mission 09, the autopsy report
 

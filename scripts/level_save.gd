@@ -38,6 +38,14 @@ func _physics_process(_delta: float) -> void:
 	_near = near
 
 
+## Now, and not only when he comes near.
+func save_here() -> void:
+	var near := _lantern_in_reach()
+	if near:
+		_save(near)
+		_near = near
+
+
 ## Puts the level back as it was saved. The level calls it once everything is ready.
 func resume() -> void:
 	if not SaveGame.resuming:

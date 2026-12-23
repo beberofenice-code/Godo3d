@@ -118,13 +118,15 @@ func load_state(state: Dictionary) -> void:
 	if state.get("sealed") == true:
 		crawl.seal()
 		door.hold_shut()
+		elevator.lantern.lit = true
 	var charge: Variant = state.get("charge")
 	if charge is float and charge >= 0.0:
 		charger.put_in(minf(charge, 1.0))
 	var on: Variant = state.get("on")
 	if on is Array:
 		for circuit: Variant in on:
-			if circuit is String:
+			# 1F holds only after the run.
+			if circuit is String and (circuit != "1F" or state.get("sealed") == true):
 				grid.turn_on(circuit)
 	_show_board(true)
 	cut = state.get("cut") == true
@@ -185,6 +187,7 @@ func _on_lever_cut(_player: Player, lever: BreakerLever) -> void:
 
 func _on_escaped() -> void:
 	door.slam()
+	elevator.lantern.lit = true
 	_show_growth()
 	player.hud.show_message("The door slams behind you. The car is up ahead.")
 

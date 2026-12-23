@@ -2,12 +2,16 @@ class_name Elevator
 extends Node3D
 ## The west car, 7 on sheet 16. It hangs 1.35 m above the lobby floor until circuit B1 is on: then it comes down to the
 ## basement when it is called, and takes him up to the second floor if 2F is on too. Once he has walked away from it up
-## there B1 trips, and the car sinks back.
+## there B1 trips, and the car sinks back. In mission 10, with B1 and 1F on, it takes him to the lobby, and its lantern
+## burns.
 
-enum At { STUCK, BASEMENT, UPSTAIRS }
+## Up in the lobby, before the doors open.
+signal at_lobby
+
+enum At { STUCK, BASEMENT, UPSTAIRS, LOBBY }
 
 ## Where the car's floor is, by At.
-const HEIGHTS: Array[float] = [1.35, -4.0, 4.0]
+const HEIGHTS: Array[float] = [1.35, -4.0, 4.0, 0.0]
 const SPEED := 1.3
 const PICKS_UP := 1.1
 const CABLES_FROM := 8.4
@@ -38,6 +42,7 @@ var _speed := 0.0
 @onready var basement_doors: ElevatorDoors = $BasementDoors
 @onready var call_button: PushButton = $CallButton
 @onready var car_button: PushButton = $Car/Button
+@onready var lantern: Lantern = $Car/Lantern
 @onready var _light: OmniLight3D = $Car/Light
 @onready var _tube: Node3D = $Car/Tube
 @onready var _cables: Node3D = $Cables
@@ -69,19 +74,25 @@ func is_inside() -> bool:
 
 
 func save_state() -> Dictionary:
-	return {"moved": place != At.STUCK or moving, "spent": spent}
+	return {
+		"moved": place != At.STUCK or moving, "spent": spent, "lobby": place == At.LOBBY and not moving,
+		"open": place == At.BASEMENT and basement_doors.is_open(),
+	}
 
 
 func load_state(state: Dictionary) -> void:
 	spent = state.get("spent") == true
 	if state.get("moved") != true:
 		return
-	place = At.BASEMENT
+	place = At.LOBBY if state.get("lobby") == true else At.BASEMENT
 	_put_car(HEIGHTS[place])
 	_leave_lobby()
 	if spent:
 		_close_landing()
-	else:
+	if place == At.LOBBY:
+		_open_lobby()
+		car_doors.slide(1.0)
+	elif not spent or state.get("open") == true:
 		car_doors.slide(1.0, true)
 		basement_doors.slide(1.0, true)
 	_show_power()
@@ -105,10 +116,14 @@ func _on_car_button(_by: Player) -> void:
 		return
 	if not grid.is_on("B1"):
 		player.hud.show_message("The buttons are dark. Circuit B1 is off.")
-	elif place == At.BASEMENT and not grid.is_on("2F"):
-		player.hud.show_message("2 stays dark. Circuit 2F is off.")
+	elif place != At.BASEMENT:
+		_go(At.BASEMENT)
+	elif grid.is_on("2F"):
+		_go(At.UPSTAIRS)
+	elif grid.is_on("1F"):
+		_go(At.LOBBY)
 	else:
-		_go(At.UPSTAIRS if place == At.BASEMENT else At.BASEMENT)
+		player.hud.show_message("2 stays dark. Circuit 2F is off.")
 
 
 ## Shuts, rides and opens.
@@ -123,12 +138,20 @@ func _go(to: At) -> void:
 			basement_doors.slide(0.0)
 		At.UPSTAIRS:
 			landing_doors.slide(0.0)
+		At.LOBBY:
+			_leave_lobby(false)
 	await car_doors.slide(0.0)
 	await _ride(HEIGHTS[to])
 	place = to
 	_bell.play()
 	Settings.buzz(40)
-	(basement_doors if to == At.BASEMENT else landing_doors).slide(1.0)
+	if to == At.LOBBY:
+		moving = false
+		at_lobby.emit()
+		moving = true
+		_open_lobby()
+	else:
+		(basement_doors if to == At.BASEMENT else landing_doors).slide(1.0)
 	await car_doors.slide(1.0)
 	moving = false
 
@@ -165,8 +188,13 @@ func _has_left() -> bool:
 	return at.z > LEFT_AT or absf(at.x - MIDDLE.x) > 1.9 or absf(at.y - car.position.y) > 1.5
 
 
-func _leave_lobby() -> void:
-	lobby_doors.slide(0.0, true)
+func _open_lobby() -> void:
+	lobby_doors.message = ""
+	lobby_doors.slide(1.0)
+
+
+func _leave_lobby(at_once := true) -> void:
+	lobby_doors.slide(0.0, at_once)
 	lobby_doors.message = "Shut. The car has gone down to the basement."
 
 

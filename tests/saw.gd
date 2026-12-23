@@ -1,9 +1,10 @@
 extends SceneTree
 ## Mission 10, with real input: the bone saw from the morgue cuts the west door of the laundry free, is charged beside the
 ## breaker board, and cuts two levers free. Then the
-## veins crawl after him, and he runs for the bulkhead door.
+## veins crawl after him, and he runs for the bulkhead door,
+## and the car takes him to the lobby.
 ##   godot --headless --path . --fixed-fps 60 -s tests/saw.gd -- way
-##   (parts: way, stop, saved, charge, levers, board_saved, run, blocked, caught, sealed)
+##   (parts: way, stop, saved, charge, levers, board_saved, run, blocked, caught, sealed, ride, ride_saved)
 
 const AT_DOOR := Vector3(9.2, -3.98, -8.3)
 const AT_BOARD := Vector3(-22.9, -3.98, -14.7)
@@ -38,7 +39,7 @@ func _run() -> void:
 	await _wait(10)
 	_put_jose_away()
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["way", "stop", "saved", "charge", "levers", "board_saved", "run", "blocked", "caught", "sealed"]):
+	for part: String in args if args else PackedStringArray(["way", "stop", "saved", "charge", "levers", "board_saved", "run", "blocked", "caught", "sealed", "ride", "ride_saved"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.erase()
@@ -308,6 +309,70 @@ func _test_sealed() -> void:
 	SaveGame.write(data)
 	await _load_again()
 	check(boilers.crawl.state == VeinCrawl.State.ASLEEP and not boilers.door.held, "an old save has no veins on the catwalks")
+
+
+## Past the slammed door, with the car at the bottom, as mission 5 left it.
+func _after_the_run() -> void:
+	await _at_the_board()
+	var car := boilers.elevator
+	car.load_state({"moved": true, "spent": true})
+	await _ready_to_run()
+	check(not car.lantern.lit, "the lantern in the car is dark until he is out")
+	player.global_position = Vector3(-9.0, -3.98, -8.2)
+	await _wait(40)
+
+
+func _test_ride() -> void:
+	await _after_the_run()
+	var car := boilers.elevator
+	var lights: CircuitLights = level.get_node("Lobby/CeilingLights")
+	check(car.lantern.lit and lights.on, "then it burns, and circuit 1F lights the lobby")
+	await _go([Vector2(-0.4, -8.8)])
+	await _look(car.call_button.global_position)
+	await _use()
+	await _wait(80)
+	check(car.basement_doors.is_open(), "the car opens")
+	await _go([Vector2(-1.1, -9.0), Vector2(-1.1, -10.9)])
+	await _wait(5)
+	check(SaveGame.exists() and SaveGame.read().lantern == "the elevator lantern", "its lantern saves")
+	SaveGame.erase()
+	await _look(car.car_button.global_position)
+	await _use()
+	var ticks := await _until(func() -> bool: return SaveGame.exists(), 900)
+	check(car.place == Elevator.At.LOBBY and car.lobby_doors.gap < 0.05, "up in %.1f s, and saved before the doors open" % (ticks / 60.0))
+	check(SaveGame.read().states["BoilerRoom/Elevator"].lobby == true, "the save knows where the car is")
+	await _until(func() -> bool: return not car.moving, 300)
+	check(car.lobby_doors.is_open() and absf(player.global_position.y) < 0.1, "they open to the lobby")
+	await _go([Vector2(-1.1, -8.8), Vector2(-3.4, -8.4)])
+	check(Hud.room_at(player.global_position) == "01 LOBBY", "he walks out into the lobby")
+	await _wait(200)
+	check(lights.get_node("Fixture2/Light").visible, "the tubes have caught")
+	await _go([Vector2(-1.1, -8.8), Vector2(-1.1, -10.9)])
+	await _look(car.car_button.global_position)
+	await _use()
+	await _until(func() -> bool: return not car.moving, 900)
+	check(car.place == Elevator.At.BASEMENT and not car.lobby_doors.is_open() and car.basement_doors.is_open(), "it goes down again too")
+
+
+func _test_ride_saved() -> void:
+	await _after_the_run()
+	var car := boilers.elevator
+	car.car_doors.slide(1.0, true)
+	car.basement_doors.slide(1.0, true)
+	player.global_position = Vector3(-1.1, -3.98, -10.9)
+	await _wait(10)
+	await _load_again()
+	car = boilers.elevator
+	check(car.lantern.lit and car.basement_doors.is_open() and car.is_inside(), "saved at the bottom: the doors stand open")
+	car.car_button.interact(player)
+	await _until(func() -> bool: return car.place == Elevator.At.LOBBY, 900)
+	await _load_again()
+	car = boilers.elevator
+	check(car.place == Elevator.At.LOBBY and car.is_inside() and absf(player.global_position.y) < 0.1, "saved at the top: he wakes in the car")
+	await _wait(80)
+	check(car.lobby_doors.is_open() and car.car_doors.is_open() and (level.get_node("Lobby/CeilingLights") as CircuitLights).on, "it opens to the lit lobby")
+	await _go([Vector2(-1.1, -8.6)])
+	check(player.global_position.z > -9.0, "and he can walk out")
 
 
 func _until(done: Callable, most: int) -> int:

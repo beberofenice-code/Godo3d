@@ -71,6 +71,14 @@ func _ready() -> void:
 	basement.opened.connect(_jose.hear.bind(basement.global_position, DOOR_NOISE))
 	($BoilerRoom as BoilerRoom).generator.started.connect(_wake_readers)
 	($Landing/Pedro as Pedro).player = _player
+	var boilers: BoilerRoom = $BoilerRoom
+	var lobby_lights: CircuitLights = $Lobby/CeilingLights
+	boilers.grid.changed.connect(func() -> void:
+		if lobby_lights.on != boilers.grid.is_on("1F"):
+			lobby_lights.switch(not lobby_lights.on))
+	boilers.elevator.at_lobby.connect(func() -> void:
+		_saving.save_here()
+		lobby_lights.catch_one_by_one())
 	# After _start is set, which stays the ambulance doors.
 	_saving.resume()
 	($Morgue as Morgue).settle()
