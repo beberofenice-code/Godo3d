@@ -127,6 +127,10 @@ func _test_way() -> void:
 	check(player.items.has(BoneSaw.EMPTY) and not player.items.has(BoneSaw.FULL), "the saw is dead")
 	await _wait(150)
 	check(exterior.visible, "the doors stand open")
+	# Row by row: turn and size, with the middle in the fourth place.
+	var rows := (exterior.get_node("Boarding") as MultiMeshInstance3D).multimesh.buffer
+	var boards_out := range(0, rows.size(), 12).filter(func(i: int) -> bool: return absf(rows[i + 3]) > 9.9 or rows[i + 11] > 0.3)
+	check(boards_out.size() == 22 and rows.size() == 22 * 12, "no board of the front hangs inside")
 	var gone := nurse.global_position
 	await _go([Vector2(0, 1.5), Vector2(0, 5.0)])
 	await _wait(40)
