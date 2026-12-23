@@ -37,7 +37,7 @@ Escape or the phone's back button goes one screen back.
 
 ## Grey-box
 
-To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b) and the third floor arrival (01c).
+To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c) and the west wing corridors with their stair.
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -108,8 +108,18 @@ Sheet `docs/sketches/01c_third_floor_arrival.svg`, `scenes/rooms/01c_third_floor
 - Pulled shut from the west side, the gate locks and the lever comes back up.
 - The lantern past the bars saves the game.
 
-The west wing is not built, so its doors are a short black screen (`scripts/west_stair.gd`) that brings you out through the barricade
-on the second floor. After that the lantern on Pedro's desk burns and saves again. Surgery (12) is a purple wall for now.
+Surgery (12) is a purple wall for now.
+
+## West wing and its stair
+
+`scenes/rooms/04c_west_wing.tscn`, from the corridor kit on sheet 04 and the maps on sheets 01c, 09, 10, 11 and 13.
+
+- Third floor: 10 m straight west from the open doors, then round the corner to the chapel. The padded cell is the first door on the left.
+- The west stair, 3 x 5.4 m, runs from the third floor to the second only.
+- Second floor: the stair comes out facing the isolation suite and its turning beacon. The children's room is on the left, the red doors to Pedro's floor on the right.
+- The red doors can only be shoved open from the west side. That pushes the barricade away, and the lantern on Pedro's desk burns and saves again.
+
+The cell (11), chapel (13), isolation suite (10) and children's room (09) are purple doors. Nothing walks here yet.
 
 ## Tests
 

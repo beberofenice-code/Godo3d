@@ -1,4 +1,4 @@
-[gd_scene load_steps=46 format=3]
+[gd_scene load_steps=45 format=3]
 
 [ext_resource type="Script" path="res://scripts/third_floor.gd" id="1"]
 [ext_resource type="Material" path="res://materials/floor.tres" id="2"]
@@ -30,10 +30,9 @@
 [ext_resource type="PackedScene" path="res://scenes/props/therapy_chair.tscn" id="28"]
 [ext_resource type="AudioStream" path="res://assets/sounds/chair_scrape.wav" id="29"]
 [ext_resource type="AudioStream" path="res://assets/sounds/door_slam.wav" id="30"]
-[ext_resource type="Script" path="res://scripts/west_stair.gd" id="31"]
-[ext_resource type="Material" path="res://materials/wood.tres" id="32"]
-[ext_resource type="Script" path="res://scripts/lantern.gd" id="33"]
-[ext_resource type="Material" path="res://materials/glow_lantern.tres" id="34"]
+[ext_resource type="Material" path="res://materials/wood.tres" id="31"]
+[ext_resource type="Script" path="res://scripts/lantern.gd" id="32"]
+[ext_resource type="Material" path="res://materials/glow_lantern.tres" id="33"]
 
 [sub_resource type="StandardMaterial3D" id="Brick"]
 albedo_color = Color(0.4157, 0.2275, 0.1686, 1)
@@ -1533,15 +1532,6 @@ layers = 32
 
 [node name="WestDoors" type="Node3D" parent="."]
 
-[node name="ToWestStair" type="CSGBox3D" parent="WestDoors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 9.1, -9)
-use_collision = true
-size = Vector3(0.1, 2.2, 2.2)
-material = ExtResource("27")
-layers = 32
-script = ExtResource("31")
-prompt = "Go down the west stair (temporary, the west wing is not built)"
-
 [node name="Leaf" type="CSGBox3D" parent="WestDoors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.55, 9.09, -10.15)
 use_collision = true
@@ -1569,12 +1559,12 @@ layers = 32
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.35, 8.225, -6)
 use_collision = true
 size = Vector3(0.4, 0.45, 0.4)
-material = ExtResource("32")
+material = ExtResource("31")
 layers = 32
 
 [node name="Lantern" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.35, 8.45, -6)
-script = ExtResource("33")
+script = ExtResource("32")
 save_name = "the psychiatry lantern"
 save_floor = "third floor"
 
@@ -1595,7 +1585,7 @@ cast_shadow = 0
 [node name="Flame" type="CSGBox3D" parent="Lantern"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 size = Vector3(0.1, 0.2, 0.1)
-material = ExtResource("34")
+material = ExtResource("33")
 layers = 32
 cast_shadow = 0
 
@@ -1603,7 +1593,7 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 light_color = Color(1, 0.7686, 0.4196, 1)
 light_energy = 2.2
-light_cull_mask = 34
+light_cull_mask = 98
 shadow_enabled = true
 shadow_bias = 0.05
 omni_range = 8.0

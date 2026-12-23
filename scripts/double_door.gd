@@ -18,11 +18,19 @@ signal opened
 @export var remove_on_open: Node3D
 @export_range(0.0, 170.0) var open_degrees := 95.0
 
+## Empty: steel.
+@export var leaf_material: Material
+
 var is_open := false
 
 @onready var _left: Node3D = $LeafLeft
 @onready var _right: Node3D = $LeafRight
 @onready var _occluder: OccluderInstance3D = $Occluder
+
+
+func _ready() -> void:
+	for leaf: Node3D in [_left, _right]:
+		(leaf.get_node("Mesh") as MeshInstance3D).material_override = leaf_material
 
 
 func get_prompt(player: Player) -> String:

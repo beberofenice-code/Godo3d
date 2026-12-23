@@ -72,6 +72,9 @@ func _test_climb() -> void:
 	await _go([Vector2(-7.4, -7.0)])
 	await _push(Vector2(-12, -9), 90)
 	check(player.global_position.x > -10.0, "west wing doors are blocked")
+	var west: BarricadedDoors = level.get_node("Landing").west_doors
+	west.interact(player)
+	check(not west.is_open and "Barricaded" in _message(), "and cannot be opened from this side")
 	await _go([Vector2(-7.0, -5.4), Vector2(8.2, -5.4), Vector2(8.6, -9)])
 	await _push(Vector2(12, -9), 90)
 	check(player.global_position.x < 10.2, "ward door is shut")

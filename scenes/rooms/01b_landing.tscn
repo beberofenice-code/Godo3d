@@ -20,7 +20,10 @@
 [ext_resource type="Script" path="res://scripts/lantern.gd" id="18"]
 [ext_resource type="Material" path="res://materials/glow_lantern.tres" id="19"]
 [ext_resource type="PackedScene" path="res://scenes/characters/pedro.tscn" id="20"]
-[ext_resource type="Script" path="res://scripts/west_stair.gd" id="26"]
+[ext_resource type="Script" path="res://scripts/barricaded_doors.gd" id="26"]
+[ext_resource type="PackedScene" path="res://scenes/props/double_door.tscn" id="30"]
+[ext_resource type="Material" path="res://materials/red.tres" id="31"]
+[ext_resource type="AudioStream" path="res://assets/sounds/door_slam.wav" id="32"]
 [ext_resource type="Script" path="res://scripts/landing.gd" id="21"]
 [ext_resource type="Script" path="res://scripts/desk_radio.gd" id="22"]
 [ext_resource type="Script" path="res://scripts/temporary_ward.gd" id="23"]
@@ -1334,15 +1337,20 @@ layers = 16
 
 [node name="Doors" type="Node3D" parent="."]
 
-[node name="ToWestWing" type="CSGBox3D" parent="Doors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.15, 5.1, -9)
-use_collision = true
-size = Vector3(0.1, 2.2, 2.2)
-material = ExtResource("16")
+[node name="ToWestWing" parent="Doors" instance=ExtResource("30")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.15, 4, -9)
 script = ExtResource("26")
-prompt = "Go up the west stair (temporary, the west wing is not built)"
-shut_message = "Barricaded. They could only be shoved open from the other side."
-layers = 16
+prompt = "West wing doors"
+locked_message = "Barricaded. They could only be shoved open from the other side."
+opened_message = "The barricade gives way. Someone has lit the lantern."
+open_degrees = 85.0
+leaf_material = ExtResource("31")
+
+[node name="Shove" type="AudioStreamPlayer3D" parent="Doors/ToWestWing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+stream = ExtResource("32")
+bus = &"SFX"
+max_distance = 30.0
 
 [node name="Plank" type="CSGBox3D" parent="Doors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.955, 5, -9)

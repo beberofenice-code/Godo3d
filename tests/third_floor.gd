@@ -145,20 +145,58 @@ func _test_west() -> void:
 	check(save.get("floor") == "third floor", "the lantern saves the game")
 	check(save.get("states", {}).get("ThirdFloor", {}).get("gate_open") == false, "with the gate shut")
 
-	await _go([Vector2(-8.6, -9)])
-	await _look(Vector3(-10.2, 9.1, -9))
+	# The corridor, its corner, and the arm to the chapel.
+	await _go([Vector2(-8.6, -9), Vector2(-14.25, -8.6)])
+	check(Hud.room_at(player.global_position) == "04 WEST WING", "readout says 04 WEST WING")
+	await _look(Vector3(-14.25, 9.5, -7.4))
 	await _use()
-	await _wait(140)
-	check(not player.frozen and absf(player.global_position.y - 4.0) < 0.1, "the west stair leads to the second floor")
-	check(landing.west_open and level.get_node("Landing/GuardDesk/Lantern").lit, "the barricade is open and the lantern burns again")
-	check(not level.get_node("Landing/Pedro").visible, "Pedro is still gone")
+	check("11" in _message(), "the padded cell says it is not built")
+	await _go([Vector2(-18.4, -9), Vector2(-18.4, -13.6), Vector2(-26, -13.4)])
+	await _look(Vector3(-26, 9.3, -12))
+	await _use()
+	check("chapel" in _message(), "round the corner is the chapel")
+	await _push(Vector2(-26, -5), 60)
+	check(player.global_position.z < -12.0, "its doors are shut")
+	await _go([Vector2(-26, -13.6)])
+	await _push(Vector2(-40, -13.6), 240)
+	check(player.global_position.x > -32.0 and player.is_on_floor(), "the corridor ends at a wall")
+
+	# Down the stair.
+	await _go([Vector2(-18.4, -13.6), Vector2(-18.5, -9), Vector2(-18.5, -6.75)])
+	check(Hud.room_at(player.global_position) == "04 WEST STAIR", "readout says 04 WEST STAIR")
+	await _push(Vector2(-19.6, -3), 90)
+	check(absf(player.global_position.y - 8.0) < 0.1, "the mesh keeps him from falling down the well")
+	await _go([Vector2(-17.7, -6.75), Vector2(-17.7, -2.55)])
+	check(absf(player.global_position.y - 6.0) < 0.1, "half landing is at 6.0 m")
+	await _go([Vector2(-19.3, -2.55), Vector2(-19.3, -6.75)])
+	check(absf(player.global_position.y - 4.0) < 0.1, "the stair ends on the second floor at 4.0 m")
+	await _go([Vector2(-18.6, -6.75), Vector2(-18.7, -8.8)])
+	await _look(Vector3(-18.8, 5.3, -10.1))
+	await _use()
+	check("10" in _message(), "he steps out facing the isolation suite")
+	await _go([Vector2(-23.9, -9.4)])
+	await _look(Vector3(-25.1, 5.3, -9.9))
+	await _use()
+	check("09" in _message(), "on the left is the children's room")
+	await _push(Vector2(-40, -8.4), 60)
+	check(player.global_position.x > -25.0, "that end is closed")
+	check(not landing.west_open and not landing.get_node("GuardDesk/Lantern").lit, "the landing is still dark and barricaded")
+
+	# Shove the red doors open from behind.
+	await _go([Vector2(-18.5, -8.7), Vector2(-11.3, -9)])
+	await _look(Vector3(-10.15, 5.1, -8.7))
+	check(landing.west_doors.get_prompt(player) == "Shove the doors open", "the red doors can be shoved from here")
+	await _use()
+	await _wait(100)
+	check(landing.west_open and landing.get_node("GuardDesk/Lantern").lit, "the barricade is pushed aside and the lantern burns again")
+	check(not landing.get_node("Pedro").visible, "Pedro is still gone")
 	await _go([Vector2(-7.4, -9), Vector2(-6.6, -5.4), Vector2(4.9, -5.4)])
 	check(SaveGame.read().get("floor") == "second floor", "Pedro's lantern saves again")
-	await _go([Vector2(-6.6, -5.4), Vector2(-7.4, -9), Vector2(-8.6, -9)])
-	await _look(Vector3(-10.15, 5.1, -9))
-	await _use()
-	await _wait(140)
-	check(absf(player.global_position.y - 8.0) < 0.1 and player.global_position.x < -6.0, "and the stair leads back up")
+
+	# And all the way back up.
+	await _go([Vector2(-6.6, -5.4), Vector2(-7.4, -9), Vector2(-18.5, -8.7), Vector2(-18.6, -6.75), Vector2(-19.3, -6.75), Vector2(-19.3, -2.55),
+			Vector2(-17.7, -2.55), Vector2(-17.7, -6.75), Vector2(-18.5, -6.75), Vector2(-18.5, -9), Vector2(-8.6, -9)])
+	check(absf(player.global_position.y - 8.0) < 0.1, "and the same way leads back up to the third floor")
 
 
 ## Everything is as it was after CONTINUE.
@@ -184,17 +222,25 @@ func _test_saved() -> void:
 	var pause: Node = player.find_children("*", "PauseMenu", true, false).front()
 	pause.pause()
 	check(pause.get_node("%Floor").text == "THIRD FLOOR" and pause.get_node("%Room").text == "PSYCHIATRY", "the pause menu names the place")
+	pause.resume()
+	player.global_position = Vector3(-14, 4.02, -8.7)
+	pause.pause()
+	check(pause.get_node("%Floor").text == "SECOND FLOOR" and pause.get_node("%Room").text == "WEST WING", "also in the west wing")
+	pause.resume()
+	player.global_position = Vector3(-8.6, 8.02, -6.4)
 	paused = false
 
 	# Now with the gate shut and the west side open.
 	floor3.gate.close()
-	landing.open_west()
+	landing.west_doors.open()
 	player.global_position = Vector3(-8.6, 8.02, -11.0)
 	await _wait(80)
 	player.global_position = Vector3(-8.6, 8.02, -6.4)
 	await _wait(5)
 	await _again()
 	check(not floor3.gate.is_open and not floor3.lever.is_down and floor3.released, "the shut gate stays shut")
+	var doors: BarricadedDoors = level.get_node("Landing").west_doors
+	check(doors.is_open and level.get_node("Landing/Doors/Bookcase").position.z < -11.0, "the red doors too")
 	check(level.get_node("Landing").west_open and level.get_node("Landing/GuardDesk/Lantern").lit, "the barricade stays open")
 
 

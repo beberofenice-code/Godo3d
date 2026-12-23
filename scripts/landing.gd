@@ -10,10 +10,21 @@ extends Node3D
 		if is_node_ready():
 			_show_dark()
 
+const SHOVE_TIME := 0.8
+## Where the barricade ends up: which thing, its place, its turn in degrees.
+const PUSHED := [
+	["Bookcase", Vector3(-9.6, 4.95, -11.1), Vector3.ZERO],
+	["BedFrame", Vector3(-9.85, 4.95, -6.6), Vector3.ZERO],
+	["Crate", Vector3(-8.4, 4.425, -6.6), Vector3(0, 20, 0)],
+	["Plank", Vector3(-7.9, 4.03, -10.7), Vector3(0, 25, 90)],
+	["Plank2", Vector3(-7.4, 4.03, -7.2), Vector3(0, -40, 90)],
+]
+
 ## The barricade is out of the way.
 var west_open := false
 
-@onready var west_doors: WestStair = $Doors/ToWestWing
+@onready var west_doors: BarricadedDoors = $Doors/ToWestWing
+@onready var _doors: Node3D = $Doors
 @onready var _pedro: Pedro = $Pedro
 @onready var _lantern: Lantern = $GuardDesk/Lantern
 @onready var _smoke: CPUParticles3D = $GuardDesk/Lantern/Smoke
@@ -21,20 +32,31 @@ var west_open := false
 
 
 func _ready() -> void:
+	west_doors.opened.connect(open_west)
 	_show_dark()
 
 
-func open_west() -> void:
+## Out of the way of the doors, and the lantern burns again.
+func open_west(at_once := false) -> void:
 	if west_open:
 		return
 	west_open = true
-	west_doors.is_shut = false
-	for plank: Node3D in [$Doors/Plank, $Doors/Plank2]:
-		plank.queue_free()
-	($Doors/Bookcase as Node3D).position = Vector3(-9.6, 4.95, -11.1)
-	var bed: Node3D = $Doors/BedFrame
-	bed.position = Vector3(-9.85, 4.95, -6.6)
-	bed.rotation = Vector3.ZERO
+	if not west_doors.is_open:
+		west_doors.open(true)
+	var tween := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE)
+	for thing: Array in PUSHED:
+		var node: Node3D = _doors.get_node(thing[0])
+		var turn: Vector3 = thing[2] * PI / 180.0
+		if thing[0].begins_with("Plank"):
+			(node as CSGBox3D).use_collision = false
+		if at_once:
+			node.position = thing[1]
+			node.rotation = turn
+		else:
+			tween.tween_property(node, "position", thing[1], SHOVE_TIME)
+			tween.tween_property(node, "rotation", turn, SHOVE_TIME)
+	if at_once:
+		tween.kill()
 	_show_dark()
 
 
@@ -45,7 +67,7 @@ func save_state() -> Dictionary:
 func load_state(state: Dictionary) -> void:
 	dark = state.get("dark") == true
 	if state.get("west_open") == true:
-		open_west()
+		open_west(true)
 
 
 func _show_dark() -> void:
