@@ -26,6 +26,10 @@ const INFO := {
 		"name": "Diagnostics key", "does": "Unlocks the doors to X-ray and MRI, off the hallway.",
 		"icon": preload("res://assets/menu/icons/key.svg"),
 	},
+	"film_4": {
+		"name": "X-ray film 4", "does": "Belongs on the lightbox in the X-ray booth.",
+		"icon": preload("res://assets/menu/icons/film.svg"),
+	},
 	"key_stair": {
 		"name": "Basement stair key", "does": "Unlocks the gate at the foot of the basement stair.",
 		"icon": preload("res://assets/menu/icons/key.svg"),

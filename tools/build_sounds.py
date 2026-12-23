@@ -344,3 +344,11 @@ save('drawer', band(rng.normal(size=len(s)), 180, 1500) * np.clip(s * 9, 0, 1) *
 s = t(2.2)
 strike = np.mod(s, .085)
 save('drawer_bell', np.exp(-strike * 14) * (np.sin(2 * np.pi * 1870 * s) + .7 * np.sin(2 * np.pi * 2960 * s) + .4 * np.sin(2 * np.pi * 4410 * s)) * np.clip((2.2 - s) * 5, 0, 1), .9, '')
+
+# The film puzzle: a film slides, clips on, the buzzer of the number panel, and the lock of the lead door.
+s = t(.35)
+save('film_slide', band(rng.normal(size=len(s)), 1200, 5200) * np.sin(np.pi * s / .35) ** 2 * (1 + .5 * np.sin(2 * np.pi * 31 * s)), .3, '')
+save('film_clip', clank(.3, .02, (1240, 2380, 3900), 48, .8), .55, '')
+s = t(2.2)
+save('buzzer', np.tanh(3 * np.sin(2 * np.pi * 118 * s) + 1.6 * np.sin(2 * np.pi * 236 * s) + .8 * np.sin(2 * np.pi * 355 * s)) * (np.mod(s, .74) < .56) * np.clip((2.2 - s) * 20, 0, 1), .85, '')
+save('lead_lock', clank(1.6, .05, (88, 176, 410), 7, .9) + .7 * clank(1.6, .55, (64, 130, 298), 6, 1), .9, '')

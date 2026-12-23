@@ -172,7 +172,7 @@ func _test_effects() -> void:
 
 	Settings.change("outlines", true)
 	await _frames(20)
-	var card: Pickup = current_scene.get_node("Pharmacy").find_children("*", "Pickup", true, false)[0]
+	var card: Pickup = current_scene.get_node("Pharmacy/Cage/Keycard")
 	check(_edged(card), "an edge on the keycard")
 	var size: Vector3 = card.get_node("OutlineFrame").get_aabb().size
 	check(size.length() < 0.5, "that fits it: %.2f m" % size.length())

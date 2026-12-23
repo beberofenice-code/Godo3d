@@ -20,6 +20,10 @@ const WAIT := 4.0
 ## Where he may stand after stepping back: the least and most distance from the hinge, along the shut leaf.
 @export var stand := Vector2(0.5, 1.0)
 
+## Stays shut until a script unlocks it.
+@export var locked := false
+@export_multiline var locked_message := ""
+
 var is_open := false
 
 var _since := 0.0
@@ -64,7 +68,7 @@ func open() -> void:
 
 ## What he reads when it stays shut. Empty: it opens.
 func _refusal() -> String:
-	return ""
+	return locked_message if locked else ""
 
 
 func _physics_process(delta: float) -> void:

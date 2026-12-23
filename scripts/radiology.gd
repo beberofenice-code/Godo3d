@@ -52,6 +52,9 @@ func save_state() -> Dictionary:
 
 func load_state(state: Dictionary) -> void:
 	spent = state.get("spent") == true
+	# In a save from before the films were a puzzle he has been in there.
+	if spent:
+		($AirlockDoor as SwingDoor).locked = false
 
 
 ## Old tubes: steady, with a short stutter now and then.

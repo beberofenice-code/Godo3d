@@ -206,7 +206,20 @@ Sheet `docs/sketches/06_radiology_mri_suite.svg`, `scenes/rooms/06_radiology.tsc
 - The lead door of the scanner chamber shuts by itself, and he cannot open it. He does not see through the lead glass either.
 - Under the console there is a hiding place (`scripts/hiding_place.gd`): USE to crawl in, look about, USE to crawl out. In there he is neither seen nor heard, and the lamp is off. It does not work while Dr. Jose hunts, and there is no way out while he stands before it.
 - The cage itself is in the pharmacy (05), see the section before this one.
-- The films carry no patient number yet: the puzzle of mission 4 is not built.
+- The lead door is locked until the film puzzle on the last lightbox is solved.
+
+### The film puzzle
+
+Mission 04 of `docs/sketches/systems/08_ten_puzzle_missions_blueprint.svg`. The code is in `scripts/xray_films.gd`.
+
+- Film 1 is clipped on, films 2 and 3 have slipped, and film 4 is in the pocket of a lead apron. Each has a part of one chest and some strokes of a patient number.
+- Drag a film near its place and it clips on. All four together show the number. Keys: 1 to 4 choose a film, WASD moves it, then the number keys type the number, E calls it, and Escape steps back.
+- The right number unlocks the lead door to the magnet, where the key of the pharmacy cage hangs.
+- A wrong number sounds a buzzer that Dr. Jose hears from 24 m, and film 4 slips again. He can come into the booth.
+- `python3 tools/build_xrays.py` draws the films.
+
+### More about both rooms
+
 - The table of the scanner is 0.35 m shorter than on the sheet. Otherwise he does not fit between it and the window.
 - `tools/build_films.gd` cuts the films and the cracks in the glass out of the sheet.
 
@@ -278,6 +291,8 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
 `boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.
 `lamps.gd` checks which lamps with shadows are on in which room.
+`xray.gd` checks the film puzzle. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
+
 `compound.gd` checks the scale puzzle. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 
 `television.gd` checks the television puzzle and the puzzle frame. Its parts are `way`, `touch`, `wrong`, `caught`, `answers` and `saved`.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=113 format=3]
+[gd_scene load_steps=135 format=3]
 
 [ext_resource type="Texture2D" path="res://materials/grid_1m.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/xray_films.png" id="2"]
@@ -8,12 +8,18 @@
 [ext_resource type="Script" path="res://scripts/swing_door.gd" id="6"]
 [ext_resource type="AudioStream" path="res://assets/sounds/creak.wav" id="7"]
 [ext_resource type="AudioStream" path="res://assets/sounds/seal.wav" id="8"]
-[ext_resource type="Material" path="res://materials/red.tres" id="9"]
-[ext_resource type="Script" path="res://scripts/hiding_place.gd" id="10"]
-[ext_resource type="Script" path="res://scripts/pickup.gd" id="11"]
-[ext_resource type="AudioStream" path="res://assets/sounds/magnet_loop.wav" id="12"]
-[ext_resource type="AudioStream" path="res://assets/sounds/clatter.wav" id="13"]
-[ext_resource type="AudioStream" path="res://assets/sounds/clang.wav" id="14"]
+[ext_resource type="Script" path="res://scripts/xray_films.gd" id="9"]
+[ext_resource type="Texture2D" path="res://assets/textures/xray_puzzle.png" id="10"]
+[ext_resource type="AudioStream" path="res://assets/sounds/film_slide.wav" id="11"]
+[ext_resource type="AudioStream" path="res://assets/sounds/film_clip.wav" id="12"]
+[ext_resource type="AudioStream" path="res://assets/sounds/buzzer.wav" id="13"]
+[ext_resource type="AudioStream" path="res://assets/sounds/lead_lock.wav" id="14"]
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="15"]
+[ext_resource type="Material" path="res://materials/red.tres" id="16"]
+[ext_resource type="Script" path="res://scripts/hiding_place.gd" id="17"]
+[ext_resource type="AudioStream" path="res://assets/sounds/magnet_loop.wav" id="18"]
+[ext_resource type="AudioStream" path="res://assets/sounds/clatter.wav" id="19"]
+[ext_resource type="AudioStream" path="res://assets/sounds/clang.wav" id="20"]
 
 [sub_resource type="StandardMaterial3D" id="BoothWall"]
 albedo_color = Color(0.3725, 0.4392, 0.4275, 1)
@@ -263,6 +269,89 @@ size = Vector3(1.1, 2, 0.05)
 size = Vector2(3, 1.3)
 material = SubResource("Films")
 
+[sub_resource type="BoxShape3D" id="PuzzleBox"]
+size = Vector3(0.74, 1.7, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="EmptyBox"]
+shading_mode = 0
+albedo_color = Color(0.7216, 0.8902, 1, 1)
+
+[sub_resource type="QuadMesh" id="EmptyQuad"]
+size = Vector2(0.7, 1.24)
+material = SubResource("EmptyBox")
+
+[sub_resource type="StandardMaterial3D" id="PuzzleFilm1"]
+transparency = 1
+shading_mode = 0
+render_priority = 1
+albedo_texture = ExtResource("10")
+uv1_scale = Vector3(0.25, 1, 1)
+uv1_offset = Vector3(0, 0, 0)
+
+[sub_resource type="QuadMesh" id="PuzzleQuad1"]
+size = Vector2(0.5, 0.625)
+material = SubResource("PuzzleFilm1")
+
+[sub_resource type="StandardMaterial3D" id="PuzzleFilm2"]
+transparency = 1
+shading_mode = 0
+render_priority = 2
+albedo_texture = ExtResource("10")
+uv1_scale = Vector3(0.25, 1, 1)
+uv1_offset = Vector3(0.25, 0, 0)
+
+[sub_resource type="QuadMesh" id="PuzzleQuad2"]
+size = Vector2(0.5, 0.625)
+material = SubResource("PuzzleFilm2")
+
+[sub_resource type="StandardMaterial3D" id="PuzzleFilm3"]
+transparency = 1
+shading_mode = 0
+render_priority = 3
+albedo_texture = ExtResource("10")
+uv1_scale = Vector3(0.25, 1, 1)
+uv1_offset = Vector3(0.5, 0, 0)
+
+[sub_resource type="QuadMesh" id="PuzzleQuad3"]
+size = Vector2(0.5, 0.625)
+material = SubResource("PuzzleFilm3")
+
+[sub_resource type="StandardMaterial3D" id="PuzzleFilm4"]
+transparency = 1
+shading_mode = 0
+render_priority = 4
+albedo_texture = ExtResource("10")
+uv1_scale = Vector3(0.25, 1, 1)
+uv1_offset = Vector3(0.75, 0, 0)
+
+[sub_resource type="QuadMesh" id="PuzzleQuad4"]
+size = Vector2(0.5, 0.625)
+material = SubResource("PuzzleFilm4")
+
+[sub_resource type="BoxMesh" id="LightboxesPuzzleNumberKeysUnit"]
+material = SubResource("Switch")
+
+[sub_resource type="MultiMesh" id="LightboxesPuzzleNumberKeys"]
+transform_format = 1
+instance_count = 10
+mesh = SubResource("LightboxesPuzzleNumberKeysUnit")
+buffer = PackedFloat32Array(0.03, 0, 0, -0.09, 0, 0.03, 0, -0.88, 0, 0, 0.01, 0.034, 0.03, 0, 0, -0.045, 0, 0.03, 0, -0.88, 0, 0, 0.01, 0.034, 0.03, 0, 0, 0, 0, 0.03, 0, -0.88, 0, 0, 0.01, 0.034, 0.03, 0, 0, 0.045, 0, 0.03, 0, -0.88, 0, 0, 0.01, 0.034, 0.03, 0, 0, 0.09, 0, 0.03, 0, -0.88, 0, 0, 0.01, 0.034, 0.03, 0, 0, -0.09, 0, 0.03, 0, -0.83, 0, 0, 0.01, 0.034, 0.03, 0, 0, -0.045, 0, 0.03, 0, -0.83, 0, 0, 0.01, 0.034, 0.03, 0, 0, 0, 0, 0.03, 0, -0.83, 0, 0, 0.01, 0.034, 0.03, 0, 0, 0.045, 0, 0.03, 0, -0.83, 0, 0, 0.01, 0.034, 0.03, 0, 0, 0.09, 0, 0.03, 0, -0.83, 0, 0, 0.01, 0.034)
+
+[sub_resource type="BoxShape3D" id="Film4Box"]
+size = Vector3(0.34, 0.42, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="Film4Sheet"]
+cull_mode = 2
+shading_mode = 0
+albedo_texture = ExtResource("10")
+albedo_color = Color(0.6235, 0.7529, 0.8314, 1)
+uv1_scale = Vector3(0.25, 1, 1)
+uv1_offset = Vector3(0.75, 0, 0)
+
+[sub_resource type="QuadMesh" id="Film4Quad"]
+size = Vector2(0.2, 0.25)
+material = SubResource("Film4Sheet")
+
 [sub_resource type="BoxMesh" id="ApronsRodUnit"]
 material = SubResource("Instrument")
 
@@ -339,7 +428,7 @@ mesh = SubResource("ConsoleDialsUnit")
 buffer = PackedFloat32Array(0.17, 0, 0, 18.295, 0, 0.0114, -0.0545, 1.0074, 0, 0.0038, 0.161, -14.3982, 0.17, 0, 0, 18.515, 0, 0.0114, -0.0545, 1.0074, 0, 0.0038, 0.161, -14.3982, 0.17, 0, 0, 19.93, 0, 0.0114, -0.0545, 1.0074, 0, 0.0038, 0.161, -14.3982, 0.17, 0, 0, 20.15, 0, 0.0114, -0.0545, 1.0074, 0, 0.0038, 0.161, -14.3982)
 
 [sub_resource type="BoxMesh" id="ConsoleNeedlesUnit"]
-material = ExtResource("9")
+material = ExtResource("16")
 
 [sub_resource type="MultiMesh" id="ConsoleNeedles"]
 transform_format = 1
@@ -713,6 +802,8 @@ sync_to_physics = false
 script = ExtResource("6")
 degrees = 95.0
 prompt = "Open the lead door"
+locked = true
+locked_message = "Locked. The panel by the lightboxes wants a patient number."
 
 [node name="Collision" type="CollisionShape3D" parent="AirlockDoor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
@@ -807,6 +898,123 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.7, 1.65, -14.745)
 mesh = SubResource("FilmQuad")
 layers = 262144
 cast_shadow = 0
+
+[node name="Puzzle" type="StaticBody3D" parent="Lightboxes" node_paths=PackedStringArray("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 1.65, -14.74)
+script = ExtResource("9")
+door = NodePath("../../AirlockDoor")
+
+[node name="Collision" type="CollisionShape3D" parent="Lightboxes/Puzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+shape = SubResource("PuzzleBox")
+
+[node name="Light" type="MeshInstance3D" parent="Lightboxes/Puzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.004)
+mesh = SubResource("EmptyQuad")
+layers = 262144
+cast_shadow = 0
+
+[node name="Shown" type="Node3D" parent="Lightboxes/Puzzle"]
+
+[node name="Film1" type="MeshInstance3D" parent="Lightboxes/Puzzle/Shown"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008)
+mesh = SubResource("PuzzleQuad1")
+layers = 262144
+cast_shadow = 0
+
+[node name="Film2" type="MeshInstance3D" parent="Lightboxes/Puzzle/Shown"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
+mesh = SubResource("PuzzleQuad2")
+layers = 262144
+cast_shadow = 0
+
+[node name="Film3" type="MeshInstance3D" parent="Lightboxes/Puzzle/Shown"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.016)
+mesh = SubResource("PuzzleQuad3")
+layers = 262144
+cast_shadow = 0
+
+[node name="Film4" type="MeshInstance3D" parent="Lightboxes/Puzzle/Shown"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+mesh = SubResource("PuzzleQuad4")
+layers = 262144
+cast_shadow = 0
+
+[node name="NumberPanel" type="CSGBox3D" parent="Lightboxes/Puzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.86, 0)
+size = Vector3(0.36, 0.18, 0.06)
+material = SubResource("Panel")
+layers = 262144
+
+[node name="NumberKeys" type="MultiMeshInstance3D" parent="Lightboxes/Puzzle"]
+layers = 262144
+multimesh = SubResource("LightboxesPuzzleNumberKeys")
+
+[node name="NumberLamp" type="CSGBox3D" parent="Lightboxes/Puzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, -0.83, 0.034)
+size = Vector3(0.025, 0.025, 0.01)
+material = SubResource("RedLamp")
+layers = 262144
+
+[node name="NumberText" type="Label3D" parent="Lightboxes/Puzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.79, 0.0315)
+pixel_size = 0.0006
+double_sided = false
+modulate = Color(0.9333, 0.9529, 0.9725, 1)
+text = "PATIENT No."
+font_size = 32
+outline_size = 0
+layers = 262144
+
+[node name="Slide" type="AudioStreamPlayer3D" parent="Lightboxes/Puzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+stream = ExtResource("11")
+bus = &"SFX"
+max_distance = 8.0
+unit_size = 2.0
+
+[node name="Clip" type="AudioStreamPlayer3D" parent="Lightboxes/Puzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+stream = ExtResource("12")
+bus = &"SFX"
+max_distance = 10.0
+unit_size = 2.0
+
+[node name="Buzzer" type="AudioStreamPlayer3D" parent="Lightboxes/Puzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, 0.1)
+stream = ExtResource("13")
+bus = &"SFX"
+max_distance = 30.0
+unit_size = 6.0
+
+[node name="Release" type="AudioStreamPlayer3D" parent="AirlockDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1, 0)
+stream = ExtResource("14")
+bus = &"SFX"
+max_distance = 30.0
+unit_size = 6.0
+
+[node name="Film4" type="StaticBody3D" parent="."]
+transform = Transform3D(0.9877, 0.1564, 0, -0.1564, 0.9877, 0, 0, 0, 1, 21.65, 1.3, -14.69)
+script = ExtResource("15")
+item = "film_4"
+prompt = "Take the film from the pocket"
+taken_message = "X-ray film 4. It belongs on the lightbox."
+
+[node name="Collision" type="CollisionShape3D" parent="Film4"]
+shape = SubResource("Film4Box")
+
+[node name="Sheet" type="MeshInstance3D" parent="Film4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("Film4Quad")
+layers = 262144
+cast_shadow = 0
+
+[node name="Pocket" type="CSGBox3D" parent="Film4"]
+transform = Transform3D(0.9877, -0.1564, 0, 0.1564, 0.9877, 0, 0, 0, 1, 0, -0.06, 0.008)
+size = Vector3(0.24, 0.15, 0.012)
+material = SubResource("Strap")
+layers = 262144
 
 [node name="Aprons" type="Node3D" parent="."]
 
@@ -905,7 +1113,7 @@ layers = 262144
 multimesh = SubResource("ConsoleLamps")
 
 [node name="Hiding" type="StaticBody3D" parent="Console" node_paths=PackedStringArray("inside", "outside")]
-script = ExtResource("10")
+script = ExtResource("17")
 prompt = "Hide under the console"
 inside = NodePath("../Inside")
 outside = NodePath("../Outside")
@@ -1385,7 +1593,7 @@ layers = 524288
 
 [node name="Key" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.7006, 1.8291, -17.33)
-script = ExtResource("11")
+script = ExtResource("15")
 item = "key_cage"
 prompt = "Pull the key off the magnet"
 taken_message = "The key to the pharmacy cage. It comes off with a jerk."
@@ -1460,21 +1668,21 @@ omni_attenuation = 1.1
 
 [node name="Hum" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 1.35, -18)
-stream = ExtResource("12")
+stream = ExtResource("18")
 bus = &"SFX"
 max_distance = 14.0
 unit_size = 3.0
 
 [node name="Slide" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.7006, 1.8291, -17.33)
-stream = ExtResource("13")
+stream = ExtResource("19")
 bus = &"SFX"
 max_distance = 14.0
 unit_size = 4.0
 
 [node name="Clang" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.7006, 1.8291, -17.33)
-stream = ExtResource("14")
+stream = ExtResource("20")
 bus = &"SFX"
 max_distance = 60.0
 unit_size = 14.0

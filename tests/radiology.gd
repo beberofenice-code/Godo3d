@@ -69,6 +69,10 @@ func _test_way() -> void:
 	var airlock: SwingDoor = room.get_node("AirlockDoor")
 	check(player.interaction_target() == airlock, "the lead door")
 	await _use()
+	check("patient number" in _message() and not airlock.is_open, "is locked")
+	# tests/xray.gd finds the number.
+	airlock.locked = false
+	await _use()
 	await _wait(90)
 	check(airlock.is_open and not player.frozen, "opens toward him")
 	await _go([Vector2(22.95, -15.9), Vector2(20.4, -15.65), Vector2(18.2, -15.65), Vector2(18.2, -16.5)])
