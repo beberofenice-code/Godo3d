@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" path="res://assets/textures/tapes.png" id="5"]
 [ext_resource type="Script" path="res://scripts/waiting_room.gd" id="6"]
 [ext_resource type="Material" path="res://materials/night.tres" id="7"]
-[ext_resource type="Script" path="res://scripts/notice.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/television.gd" id="9"]
 [ext_resource type="AudioStream" path="res://assets/sounds/tape_in.wav" id="10"]
 [ext_resource type="AudioStream" path="res://assets/sounds/tv_howl.wav" id="11"]
@@ -17,6 +16,8 @@
 [ext_resource type="Script" path="res://scripts/case_note.gd" id="15"]
 [ext_resource type="Script" path="res://scripts/pickup.gd" id="16"]
 [ext_resource type="AudioStream" path="res://assets/sounds/drip.wav" id="17"]
+[ext_resource type="Script" path="res://scripts/double_door.gd" id="c4"]
+[ext_resource type="AudioStream" path="res://assets/sounds/chain_pull.wav" id="c5"]
 
 [sub_resource type="StandardMaterial3D" id="Board"]
 albedo_color = Color(0.4196, 0.3294, 0.2392, 1)
@@ -237,24 +238,6 @@ size = Vector3(0.2, 1.4, 1.2)
 [sub_resource type="StandardMaterial3D" id="DoorGreen"]
 albedo_color = Color(0.3569, 0.4196, 0.3765, 1)
 roughness = 0.6
-
-[sub_resource type="BoxMesh" id="CafeteriaTrimUnit"]
-material = SubResource("Chrome")
-
-[sub_resource type="MultiMesh" id="CafeteriaTrim"]
-transform_format = 1
-instance_count = 5
-mesh = SubResource("CafeteriaTrimUnit")
-buffer = PackedFloat32Array(0.012, 0, 0, -13, 0, 2.2, 0, 1.1, 0, 0, 0.01, -11.945, 0.9, 0, 0, -13.55, 0, 0.3, 0, 0.25, 0, 0, 0.015, -11.9425, 0.9, 0, 0, -12.45, 0, 0.3, 0, 0.25, 0, 0, 0.015, -11.9425, 0.06, 0, 0, -13.15, 0, 0.25, 0, 1.075, 0, 0, 0.05, -11.925, 0.06, 0, 0, -12.85, 0, 0.25, 0, 1.075, 0, 0, 0.05, -11.925)
-
-[sub_resource type="BoxMesh" id="CafeteriaPanesUnit"]
-material = SubResource("Black")
-
-[sub_resource type="MultiMesh" id="CafeteriaPanes"]
-transform_format = 1
-instance_count = 2
-mesh = SubResource("CafeteriaPanesUnit")
-buffer = PackedFloat32Array(0.34, 0, 0, -13.55, 0, 0.6, 0, 1.65, 0, 0, 0.015, -11.9425, 0.34, 0, 0, -12.45, 0, 0.6, 0, 1.65, 0, 0, 0.015, -11.9425)
 
 [sub_resource type="StandardMaterial3D" id="SignGreen"]
 albedo_color = Color(0.1059, 0.1412, 0.1255, 1)
@@ -720,6 +703,65 @@ size = Vector3(0.1, 3.5, 5.7)
 [sub_resource type="BoxOccluder3D" id="Wall6"]
 size = Vector3(0.1, 1.3, 2.2)
 
+[sub_resource type="StandardMaterial3D" id="ChainSteel"]
+albedo_color = Color(0.349, 0.3922, 0.4235, 1)
+metallic = 0.5
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="CafeteriaChainLinksUnit"]
+material = SubResource("ChainSteel")
+
+[sub_resource type="MultiMesh" id="CafeteriaChainLinks"]
+transform_format = 1
+instance_count = 22
+mesh = SubResource("CafeteriaChainLinksUnit")
+buffer = PackedFloat32Array(0.085, 0, 0, -13.3, 0, 0.035, 0, 1.07, 0, 0, 0.02, -12.13, 0.0814, -0.0101, 0, -13.225, 0, 0, -0.02, 1.1092, 0.0246, 0.0335, 0, -12.142, 0.0808, -0.0109, 0, -13.15, 0.0265, 0.0333, 0, 1.1187, 0, 0, 0.02, -12.13, 0.0849, -0.0017, 0, -13.075, 0, 0, -0.02, 1.0914, 0.0042, 0.035, 0, -12.142, 0.0821, 0.0091, 0, -13, -0.0222, 0.0338, 0, 1.0479, 0, 0, 0.02, -12.13, 0.0803, 0.0115, 0, -12.925, -0, 0, -0.02, 1.0211, -0.0279, 0.0331, 0, -12.142, 0.0846, 0.0034, 0, -12.85, -0.0083, 0.0348, 0, 1.0314, 0, 0, 0.02, -12.13, 0.0828, -0.008, 0, -12.775, 0, 0, -0.02, 1.0708, 0.0193, 0.0341, 0, -12.142, 0.08, -0.0118, 0, -12.7, 0.0288, 0.0329, 0, 1.1097, 0, 0, 0.02, -12.13, 0.0773, 0.0083, 0, -13.28, -0.0207, 0.0309, 0, 0.97, 0, 0, 0.02, -12.135, 0.0773, 0.0083, 0, -13.21, -0, 0, -0.02, 0.9485, -0.0207, 0.0309, 0, -12.135, 0.0773, 0.0083, 0, -13.14, -0.0207, 0.0309, 0, 0.94, 0, 0, 0.02, -12.135, 0.0773, 0.0083, 0, -13.07, -0, 0, -0.02, 0.9497, -0.0207, 0.0309, 0, -12.135, 0.0773, 0.0083, 0, -13, -0.0207, 0.0309, 0, 0.9718, 0, 0, 0.02, -12.135, 0.0773, 0.0083, 0, -12.93, -0, 0, -0.02, 0.9927, -0.0207, 0.0309, 0, -12.135, 0.0773, 0.0083, 0, -12.86, -0.0207, 0.0309, 0, 0.9999, 0, 0, 0.02, -12.135, 0.0773, 0.0083, 0, -12.79, -0, 0, -0.02, 0.9889, -0.0207, 0.0309, 0, -12.135, 0.0773, 0.0083, 0, -12.72, -0.0207, 0.0309, 0, 0.9665, 0, 0, 0.02, -12.135, 0.03, 0, 0, -13, 0, 0.075, 0, 0.92, 0, 0, 0.02, -12.14, 0, 0, 0.02, -12.99, 0, 0.075, 0, 0.855, -0.03, 0, 0, -12.14, 0.03, 0, 0, -13, 0, 0.075, 0, 0.79, 0, 0, 0.02, -12.14, 0, 0, 0.02, -12.99, 0, 0.075, 0, 0.725, -0.03, 0, 0, -12.14)
+
+[sub_resource type="BoxMesh" id="CafeteriaDoorsLeaf"]
+size = Vector3(1.08, 2.18, 0.06)
+
+[sub_resource type="BoxShape3D" id="CafeteriaDoorsBox"]
+size = Vector3(1.12, 2.18, 0.06)
+
+[sub_resource type="BoxMesh" id="CafeteriaDoorsLeafLeftCafeteriaDoorsTrim0Unit"]
+material = SubResource("Chrome")
+
+[sub_resource type="MultiMesh" id="CafeteriaDoorsLeafLeftCafeteriaDoorsTrim0"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("CafeteriaDoorsLeafLeftCafeteriaDoorsTrim0Unit")
+buffer = PackedFloat32Array(0.98, 0, 0, 0.55, 0, 0.3, 0, 0.24, 0, 0, 0.07, 0, 0.05, 0, 0, 0.98, 0, 0.22, 0, 1.05, 0, 0, 0.12, 0)
+
+[sub_resource type="BoxMesh" id="CafeteriaDoorsLeafLeftCafeteriaDoorsPane0Unit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="CafeteriaDoorsLeafLeftCafeteriaDoorsPane0"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("CafeteriaDoorsLeafLeftCafeteriaDoorsPane0Unit")
+buffer = PackedFloat32Array(0.352, 0, 0, 0.55, 0, 0.5, 0, 1.6, 0, 0, 0.07, 0)
+
+[sub_resource type="BoxMesh" id="CafeteriaDoorsLeafRightCafeteriaDoorsTrim1Unit"]
+material = SubResource("Chrome")
+
+[sub_resource type="MultiMesh" id="CafeteriaDoorsLeafRightCafeteriaDoorsTrim1"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("CafeteriaDoorsLeafRightCafeteriaDoorsTrim1Unit")
+buffer = PackedFloat32Array(0.98, 0, 0, -0.55, 0, 0.3, 0, 0.24, 0, 0, 0.07, 0, 0.05, 0, 0, -0.98, 0, 0.22, 0, 1.05, 0, 0, 0.12, 0)
+
+[sub_resource type="BoxMesh" id="CafeteriaDoorsLeafRightCafeteriaDoorsPane1Unit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="CafeteriaDoorsLeafRightCafeteriaDoorsPane1"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("CafeteriaDoorsLeafRightCafeteriaDoorsPane1Unit")
+buffer = PackedFloat32Array(0.352, 0, 0, -0.55, 0, 0.5, 0, 1.6, 0, 0, 0.07, 0)
+
+[sub_resource type="BoxOccluder3D" id="CafeteriaDoorsOccluder"]
+size = Vector3(2.2, 2.2, 0.06)
+
 [node name="WaitingRoom" type="Node3D"]
 script = ExtResource("6")
 screen = SubResource("Static")
@@ -1181,23 +1223,75 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.7, -3.3)
 [node name="Collision" type="CollisionShape3D" parent="Windows/WestPane2"]
 shape = SubResource("WindowsWestPaneBox")
 
-[node name="CafeteriaDoors" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 1.1, -12)
-use_collision = true
-size = Vector3(2.2, 2.2, 0.1)
-material = SubResource("DoorGreen")
-layers = 262144
-script = ExtResource("8")
+[node name="CafeteriaChain" type="Node3D" parent="."]
+
+[node name="Links" type="MultiMeshInstance3D" parent="CafeteriaChain"]
+layers = 4096
+multimesh = SubResource("CafeteriaChainLinks")
+
+[node name="CafeteriaDoors" type="Node3D" parent="." node_paths=PackedStringArray("remove_on_open")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -12)
+script = ExtResource("c4")
+leaf_material = SubResource("DoorGreen")
+remove_on_open = NodePath("../CafeteriaChain")
 prompt = "Cafeteria"
-message = "Chained from the other side. To the cafeteria, 07. Not built yet."
+bolted = true
+bolted_message = "Chained from the other side."
+opened_message = "You unhook the chain. It rattles to the floor."
+step_to = Vector3(0, 0, -1.7)
 
-[node name="CafeteriaTrim" type="MultiMeshInstance3D" parent="."]
-layers = 262144
-multimesh = SubResource("CafeteriaTrim")
+[node name="LeafLeft" type="AnimatableBody3D" parent="CafeteriaDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, 0)
+sync_to_physics = false
 
-[node name="CafeteriaPanes" type="MultiMeshInstance3D" parent="."]
-layers = 262144
-multimesh = SubResource("CafeteriaPanes")
+[node name="Mesh" type="MeshInstance3D" parent="CafeteriaDoors/LeafLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.1, 0)
+mesh = SubResource("CafeteriaDoorsLeaf")
+layers = 266240
+
+[node name="Collision" type="CollisionShape3D" parent="CafeteriaDoors/LeafLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.1, 0)
+shape = SubResource("CafeteriaDoorsBox")
+
+[node name="CafeteriaDoorsTrim0" type="MultiMeshInstance3D" parent="CafeteriaDoors/LeafLeft"]
+layers = 266240
+multimesh = SubResource("CafeteriaDoorsLeafLeftCafeteriaDoorsTrim0")
+
+[node name="CafeteriaDoorsPane0" type="MultiMeshInstance3D" parent="CafeteriaDoors/LeafLeft"]
+layers = 266240
+multimesh = SubResource("CafeteriaDoorsLeafLeftCafeteriaDoorsPane0")
+
+[node name="LeafRight" type="AnimatableBody3D" parent="CafeteriaDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 0)
+sync_to_physics = false
+
+[node name="Mesh" type="MeshInstance3D" parent="CafeteriaDoors/LeafRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.1, 0)
+mesh = SubResource("CafeteriaDoorsLeaf")
+layers = 266240
+
+[node name="Collision" type="CollisionShape3D" parent="CafeteriaDoors/LeafRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.1, 0)
+shape = SubResource("CafeteriaDoorsBox")
+
+[node name="CafeteriaDoorsTrim1" type="MultiMeshInstance3D" parent="CafeteriaDoors/LeafRight"]
+layers = 266240
+multimesh = SubResource("CafeteriaDoorsLeafRightCafeteriaDoorsTrim1")
+
+[node name="CafeteriaDoorsPane1" type="MultiMeshInstance3D" parent="CafeteriaDoors/LeafRight"]
+layers = 266240
+multimesh = SubResource("CafeteriaDoorsLeafRightCafeteriaDoorsPane1")
+
+[node name="Occluder" type="OccluderInstance3D" parent="CafeteriaDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+occluder = SubResource("CafeteriaDoorsOccluder")
+
+[node name="Rattle" type="AudioStreamPlayer3D" parent="CafeteriaDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.15)
+stream = ExtResource("c5")
+bus = &"SFX"
+max_distance = 18.0
+unit_size = 3.0
 
 [node name="CafeteriaSign" type="CSGBox3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 2.55, -11.82)
@@ -1555,7 +1649,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.7, 0.6, -8.45)
 stream = ExtResource("14")
 bus = &"SFX"
 max_distance = 9.0
-unit_size = 1.5.0
+unit_size = 1.5
 volume_db = -6.0
 
 [node name="PlayCorner" type="Node3D" parent="."]

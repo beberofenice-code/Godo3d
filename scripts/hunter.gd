@@ -7,6 +7,8 @@ signal caught_player
 
 enum State { PATROL, LISTEN, SEARCH, HUNT, SWING, WATCH }
 
+## Walls, doors and furniture, and the cover over the cafeteria tables, which only stops eyes.
+const SIGHT_STOPS := 1 | 16
 const TURN_SPEED := 5.0
 const BLEND := 0.25
 
@@ -224,9 +226,9 @@ func _other_floor(at: Vector3) -> bool:
 	return absf(at.y - _start.origin.y) > OTHER_FLOOR
 
 
-## No wall or door between two points.
+## No wall or door between two points, and no table to crouch behind.
 func _clear(from: Vector3, to: Vector3) -> bool:
-	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1)).is_empty()
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, SIGHT_STOPS)).is_empty()
 
 
 func _enter(next: State) -> void:

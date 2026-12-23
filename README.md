@@ -299,8 +299,24 @@ Sheets `docs/sketches/02_main_waiting_room.svg` and `docs/sketches/05_pharmacy_d
 - Once the doors of the waiting room stand open, Dr. Jose looks in on his round. The corridor door stops him until you unlock it. Then he comes in too, but he does not fit under the shutter and cannot open the bolt. After you leave by the staff door he can get in.
 - The spotlight in the cage has real shadows, thrown by hidden wires thicker than the mesh.
 - The corridor door is locked until you have the key from the television puzzle.
-- The cafeteria doors (07) stay shut.
+- The cafeteria doors are chained from the other side, see below.
 - `python3 tools/build_waiting_textures.py` makes the mold and the peeled paint.
+
+## The rear corridor and the cafeteria
+
+Sheets `docs/sketches/04b_rear_corridor_loop.svg` and `docs/sketches/07_hospital_cafeteria.svg`, scenes `scenes/rooms/04b_rear_corridor.tscn` and `scenes/rooms/07_cafeteria.tscn`. The short corridor to the waiting room is part of the cafeteria scene.
+
+- The way: the service door in the hallway, the rear corridor, the fire doors, the cafeteria. The chain on the waiting room doors comes off from the cafeteria side. Then the ground floor is a loop.
+- The service door is 1.2 m wide instead of the 1.0 m on the sheet, so that Dr. Jose fits through.
+- The fire doors in the corridor (`scripts/fire_doors.gd`) can be shut again, and nobody sees through them. Dr. Jose pushes them open.
+- The puddle carries 15 m, crouched 6 m. There is room to walk round it.
+- Crouched behind a table or a linen cart nobody sees him. The tables have an extra shape on collision layer 5 that only stops eyes.
+- The freezer door stands ajar, too narrow to get in. Pull it wider. The generator fuse lies on the shelf. It has no use yet: the yard generator is outside, where the game does not go.
+- Once the cafeteria doors have been opened, Dr. Jose looks in there on his round. While the chain is on he comes and goes by the rear corridor. After that a `NavigationLink3D` lets him take the shorter way.
+- The moonlight on the floor is painted on with flat shapes, not with the light projector on the sheet, so that it also shows in the Compatibility renderer.
+- Both rooms use the render layer of surgery (4096), which is two floors up.
+
+`tests/scenes.gd` checks that no scene file loses a node when it is loaded.
 
 ## The television puzzle and the puzzle frame
 

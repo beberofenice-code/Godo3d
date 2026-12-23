@@ -42,6 +42,10 @@ const INFO := {
 		"name": "Bone saw, empty", "does": "The battery is dead. It has a plug, for a charger.",
 		"icon": preload("res://assets/menu/icons/bone_saw.svg"),
 	},
+	"generator_fuse": {
+		"name": "Generator fuse", "does": "For the yard generator. Ice cold.",
+		"icon": preload("res://assets/menu/icons/fuse.svg"),
+	},
 	"key_3f": {
 		"name": "Third floor key", "does": "Unlocks the gate on the second floor landing.",
 		"icon": preload("res://assets/menu/icons/key.svg"),

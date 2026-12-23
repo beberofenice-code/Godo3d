@@ -22,8 +22,12 @@ var work_light := false
 @onready var _saving: LevelSave = $Saving
 ## Once the doors of the waiting room stand open, his round takes him in there too.
 const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
+## The same for the cafeteria, from either end. He takes the shorter way round.
+const CAFETERIA := Vector3(-12.0, 0, -20.0)
 
 @onready var _waiting_doors: DoubleDoor = $Lobby/Doors/ToWaitingRoom
+@onready var _rear: RearCorridor = $RearCorridor
+@onready var _cafeteria: Cafeteria = $Cafeteria
 @onready var _puzzles: Array[Puzzle] = [$Emergency/TriageBooth/Cabinet, $WaitingRoom/Television/Set, $Pharmacy/Counter/Compound, $Radiology/Lightboxes/Puzzle, $BoilerRoom/Valves, $Room204/Bedside/MonitorB, $ChildrensRoom/Tray/Cassette, $Chapel/Window/Rose, $Morgue/Report, $Radiology/Console/Tuner]
 @onready var _card_gates: Array[Gate] = [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]
 @onready var _start := _player.global_transform
@@ -36,6 +40,7 @@ func _ready() -> void:
 	($BoilerRoom as BoilerRoom).crawl.caught_player.connect(_on_player_caught.bind("The veins let go of you there."))
 	_nurse.caught_player.connect(_on_player_caught.bind("The nurse carried you back."))
 	_waiting_doors.opened.connect(_widen_round)
+	_cafeteria.fire_doors.opened.connect(_widen_round)
 	for puzzle in _puzzles:
 		# He hears nothing of the second floor. That is for the night nurse.
 		if puzzle is CassettePlayer:
@@ -53,7 +58,7 @@ func _ready() -> void:
 			continue
 		# The whistle in the basement goes through the ceiling.
 		puzzle.alarmed.connect(func() -> void: _jose.hear(puzzle.place() * Vector3(1, 0, 1), Puzzle.ALARM_CARRIES))
-	for door: DoubleDoor in [$Emergency/Quarantine/Doors, $Hallway/Doors/FireDoors, $Lobby/Doors/ToHallway, _waiting_doors, $Pharmacy/CorridorDoor, $Pharmacy/StaffDoor]:
+	for door: DoubleDoor in [$Emergency/Quarantine/Doors, $Hallway/Doors/FireDoors, $Lobby/Doors/ToHallway, _waiting_doors, $Pharmacy/CorridorDoor, $Pharmacy/StaffDoor, _rear.service_door, _rear.fire_doors, _cafeteria.fire_doors, _cafeteria.to_waiting_room, _cafeteria.chained_doors]:
 		door.opened.connect(_jose.hear.bind(door.global_position, DOOR_NOISE))
 	var landing: Landing = $Landing
 	landing.third_floor_gate.opened.connect(func() -> void:
@@ -99,8 +104,8 @@ func _ready() -> void:
 	# One number for all puzzles of a night. The boiler room makes it and saves it.
 	for puzzle in _puzzles:
 		puzzle.night = ($BoilerRoom as BoilerRoom).valves.night
-	if _waiting_doors.is_open:
-		_widen_round()
+	_cafeteria.settle()
+	_widen_round()
 
 
 func _process(_delta: float) -> void:
@@ -109,8 +114,10 @@ func _process(_delta: float) -> void:
 
 
 func _widen_round() -> void:
-	if not _jose.patrol.has(WAITING_ROOM):
+	if _waiting_doors.is_open and not _jose.patrol.has(WAITING_ROOM):
 		_jose.patrol.append(WAITING_ROOM)
+	if _cafeteria.fire_doors.is_open and not _jose.patrol.has(CAFETERIA):
+		_jose.patrol.append(CAFETERIA)
 
 
 ## Wired straight to the generator, not to a circuit of the board.

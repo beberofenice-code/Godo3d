@@ -1,6 +1,7 @@
 class_name DoubleDoor
 extends Node3D
-## A 2.2 x 2.2 m door pair, or one leaf of it, left or right. Swings toward its own -Z. Opens once and stays open.
+## A 2.2 x 2.2 m door pair, or one leaf of it, left or right. Swings toward its own -Z. Opens once and stays open, but
+## see fire_doors.gd.
 
 signal opened
 
@@ -33,6 +34,8 @@ const SWEEP := 1.8
 var is_open := false
 ## Shut for good by slam_shut().
 var slammed := false
+
+var _tween: Tween
 
 @onready var _left: Node3D = get_node_or_null("LeafLeft")
 @onready var _right: Node3D = get_node_or_null("LeafRight")
@@ -93,14 +96,27 @@ func slam_shut(why: String) -> void:
 	locked_message = why
 	if not is_open:
 		return
+	await shut(0.4)
+
+
+func shut(seconds: float) -> void:
 	is_open = false
-	var tween := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	var tween := _swing()
 	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	for leaf: Node3D in [_left, _right]:
 		if leaf:
-			tween.tween_property(leaf, "rotation:y", 0.0, 0.4)
-	await tween.finished
+			tween.tween_property(leaf, "rotation:y", 0.0, seconds)
+	# Not tween.finished: whoever opens them meanwhile stops this one.
+	await get_tree().create_timer(seconds, false, true).timeout
 	_occluder.visible = not is_open
+
+
+## A new swing stops the one before it.
+func _swing() -> Tween:
+	if _tween:
+		_tween.kill()
+	_tween = create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	return _tween
 
 
 ## At once: no swing and no noise, for a loaded save.
@@ -118,7 +134,7 @@ func open(at_once := false) -> void:
 		if _right:
 			_right.rotation.y = deg_to_rad(-open_degrees)
 		return
-	var tween := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	var tween := _swing()
 	tween.set_trans(Tween.TRANS_SINE)
 	if _left:
 		tween.tween_property(_left, "rotation:y", deg_to_rad(open_degrees), 1.2)

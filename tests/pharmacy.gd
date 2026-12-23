@@ -55,7 +55,7 @@ func _test_way() -> void:
 	check(Hud.room_at(player.global_position) == "02 WAITING ROOM", "readout says 02 WAITING ROOM")
 	await _look(Vector3(-13, 1.2, -12))
 	await _use()
-	check("Chained" in _message(), "the cafeteria stays shut")
+	check("Chained" in _message(), "the cafeteria is chained from the other side")
 	await _go([Vector2(-15.2, -9.7), Vector2(-17.6, -8.6), Vector2(-18.3, -6.2)])
 	await _look(Vector3(-20, 1.2, -6))
 	var door: DoubleDoor = room.get_node("CorridorDoor")

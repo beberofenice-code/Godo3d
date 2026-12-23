@@ -18,6 +18,9 @@ func _initialize() -> void:
 	# Doors stand open in the bake. Who walks there opens them or stops at them.
 	for leaf: Node3D in level.find_children("Leaf*", "AnimatableBody3D", true, false):
 		var door: DoubleDoor = leaf.get_parent()
+		if door.bolted and door.remove_on_open:
+			# Chained. A NavigationLink3D joins the two sides once the chain is off.
+			continue
 		leaf.rotation.y = deg_to_rad(door.open_degrees if leaf.name == "LeafLeft" else -door.open_degrees)
 	for door: SwingDoor in level.find_children("Door", "SwingDoor", true, false):
 		door.rotation.y += deg_to_rad(door.degrees)

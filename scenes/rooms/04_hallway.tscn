@@ -6,8 +6,6 @@
 [ext_resource type="Material" path="res://materials/red.tres" id="4"]
 [ext_resource type="Material" path="res://materials/green.tres" id="5"]
 [ext_resource type="Material" path="res://materials/blue.tres" id="6"]
-[ext_resource type="Script" path="res://scripts/notice.gd" id="7"]
-[ext_resource type="Material" path="res://materials/todo.tres" id="8"]
 [ext_resource type="Material" path="res://materials/steel.tres" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/props/double_door.tscn" id="10"]
 [ext_resource type="Material" path="res://materials/chrome.tres" id="11"]
@@ -32,21 +30,21 @@ size = Vector3(15.55, 0.2, 4)
 material = ExtResource("2")
 
 [node name="WallNorth" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 1.8, -10.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.55, 1.8, -10.8)
 use_collision = true
-size = Vector3(2.6, 3.6, 0.4)
+size = Vector3(2.5, 3.6, 0.4)
 material = ExtResource("3")
 
 [node name="WallNorthLintel" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 2.85, -10.8)
 use_collision = true
-size = Vector3(1, 1.5, 0.4)
+size = Vector3(1.2, 1.5, 0.4)
 material = ExtResource("3")
 
 [node name="WallNorth2" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.4, 1.8, -10.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.45, 1.8, -10.8)
 use_collision = true
-size = Vector3(9, 3.6, 0.4)
+size = Vector3(8.9, 3.6, 0.4)
 material = ExtResource("3")
 
 [node name="WallNorthLintel2" type="CSGBox3D" parent="Shell"]
@@ -136,15 +134,6 @@ size = Vector3(0.15, 0.008, 1.525)
 material = ExtResource("6")
 
 [node name="Doors" type="Node3D" parent="."]
-
-[node name="ServiceDoor" type="CSGBox3D" parent="Doors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 1.05, -10.8)
-use_collision = true
-size = Vector3(1, 2.1, 0.1)
-material = ExtResource("8")
-script = ExtResource("7")
-prompt = "Service door"
-message = "To the rear corridor, 04b. Not built yet."
 
 [node name="DiagnosticsDoors" parent="Doors" instance=ExtResource("10")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -10.8)
@@ -239,7 +228,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.2, -9)
 light_color = Color(0.851, 0.949, 0.9176, 1)
 light_energy = 1.1
 omni_range = 5.5
-light_cull_mask = 4294180863
+light_cull_mask = 4294176767
 
 [node name="DeadTube" type="CSGBox3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3.565, -9)
@@ -261,7 +250,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3.2, -9)
 light_color = Color(0.851, 0.949, 0.9176, 1)
 light_energy = 1.1
 omni_range = 5.5
-light_cull_mask = 4294180863
+light_cull_mask = 4294176767
 
 [node name="DeadTube3" type="CSGBox3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 3.565, -9)
@@ -283,7 +272,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 3.2, -9)
 light_color = Color(0.851, 0.949, 0.9176, 1)
 light_energy = 1.1
 omni_range = 5.5
-light_cull_mask = 4294180863
+light_cull_mask = 4294176767
 
 [node name="DeadTube5" type="CSGBox3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 3.565, -9)

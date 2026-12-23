@@ -36,6 +36,8 @@
 [ext_resource type="PackedScene" path="res://scenes/rooms/14_morgue.tscn" id="31"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/00_exterior.tscn" id="32"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ending_screen.tscn" id="33"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/04b_rear_corridor.tscn" id="34"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/07_cafeteria.tscn" id="35"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -136,6 +138,11 @@ player = NodePath("../Player")
 [node name="Pharmacy" parent="." node_paths=PackedStringArray("player") instance=ExtResource("23")]
 player = NodePath("../Player")
 
+[node name="RearCorridor" parent="." instance=ExtResource("34")]
+
+[node name="Cafeteria" parent="." node_paths=PackedStringArray("chained_doors") instance=ExtResource("35")]
+chained_doors = NodePath("../WaitingRoom/CafeteriaDoors")
+
 [node name="Mist" parent="." instance=ExtResource("9")]
 
 [node name="Player" parent="." instance=ExtResource("5")]
@@ -171,7 +178,7 @@ player = NodePath("../Player")
 [node name="Exterior" parent="." node_paths=PackedStringArray("environment", "ending", "rooms") instance=ExtResource("32")]
 environment = NodePath("../WorldEnvironment")
 ending = NodePath("../Ending")
-rooms = [NodePath("../Hallway"), NodePath("../Landing"), NodePath("../Ward"), NodePath("../Room204"), NodePath("../ThirdFloor"), NodePath("../WestWing"), NodePath("../Chapel"), NodePath("../PaddedCell"), NodePath("../IsolationSuite"), NodePath("../ChildrensRoom"), NodePath("../SurgerySuite"), NodePath("../LaundryRoom"), NodePath("../Morgue"), NodePath("../BoilerRoom"), NodePath("../Radiology"), NodePath("../WaitingRoom"), NodePath("../Pharmacy"), NodePath("../Mist")]
+rooms = [NodePath("../Hallway"), NodePath("../Landing"), NodePath("../Ward"), NodePath("../Room204"), NodePath("../ThirdFloor"), NodePath("../WestWing"), NodePath("../Chapel"), NodePath("../PaddedCell"), NodePath("../IsolationSuite"), NodePath("../ChildrensRoom"), NodePath("../SurgerySuite"), NodePath("../LaundryRoom"), NodePath("../Morgue"), NodePath("../BoilerRoom"), NodePath("../Radiology"), NodePath("../WaitingRoom"), NodePath("../Pharmacy"), NodePath("../RearCorridor"), NodePath("../Cafeteria"), NodePath("../Mist")]
 
 [node name="Ending" parent="." instance=ExtResource("33")]
 

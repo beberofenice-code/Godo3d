@@ -20,6 +20,8 @@ const ROOMS := {
 	"05 PHARMACY": AABB(Vector3(-32, -1, -16), Vector3(10, 4, 8)),
 	"04 WEST CORRIDOR": AABB(Vector3(-32, -1, -8), Vector3(12, 4, 3.8)),
 	"01 LOBBY": AABB(Vector3(-8, -1, -14), Vector3(16, 4, 14)),
+	"07 CAFETERIA": AABB(Vector3(-26, -1, -28), Vector3(16, 4, 16)),
+	"04b REAR CORRIDOR": AABB(Vector3(-10, -1, -22), Vector3(24, 4, 11)),
 	"08b EAST WARD": AABB(Vector3(14, 3, -16), Vector3(18, 4.3, 9)),
 	"08 ROOM 204": AABB(Vector3(26, 3, -7), Vector3(6, 4.3, 5)),
 	"04 EAST WING": AABB(Vector3(10, 3, -10.7), Vector3(16, 4.3, 8)),
