@@ -205,8 +205,10 @@
 <path d="M80 393.5L49.5 395" stroke="#ff9f6b" stroke-width="4" fill="none"/>
 <path d="M80 454.5L49.5 453" stroke="#ff9f6b" stroke-width="4" fill="none"/>
 <path d="M75.4 393.5L75.4 454.5" stroke="#ff9f6b" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
-<path d="M31.2 424L153.2 424L189.8 262.3L250.8 253.2" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="6 3"/>
-<path d="M258.7 252L251.5 258.1L250.1 248.3Z" fill="#7fd0c0"/>
+<path d="M31.2 424L153.2 424L183.7 271.5L202 250.2" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="6 3"/>
+<path d="M207.2 244.1L205.8 253.4L198.2 246.9Z" fill="#7fd0c0"/>
+<path d="M224.9 210.5L231 215.1" stroke="#ffd257" stroke-width="2" fill="none"/>
+<circle cx="231" cy="215.1" r="4.5" fill="#ffd257" stroke="#0a0c0e"/>
 <circle cx="98.3" cy="379.8" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
 <text x="98.3" y="383.6" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">1</text>
 <circle cx="342.3" cy="198.3" r="9" fill="#0d1114" stroke="#7ab8b8" stroke-width="1.2"/>
@@ -237,15 +239,17 @@
 <text x="357.6" y="476.6" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">12</text>
 <circle cx="244.7" cy="137.3" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="244.7" y="141.1" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">13</text>
+<circle cx="246.2" cy="218.1" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="246.2" y="221.9" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">14</text>
 <rect x="98.8" y="445.5" width="66" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
 <text x="131.8" y="458.5" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">FROM 15</text>
 <path d="M26 516L514 516" stroke="#39434a" stroke-width="1" fill="none"/>
 <text x="26" y="536" font-size="11" fill="#8fb2d1">Drawers count from the bottom left: 01 to 05, 06 to 10, 11 to 15.</text>
-<text x="26" y="551.8" font-size="11" fill="#ffd257">Drawer 3 (#04) is your size and it closes: a hiding place, 20 s</text>
-<text x="26" y="567.6" font-size="11" fill="#ffd257">before the cold starts to hurt you.</text>
-<text x="26" y="583.4" font-size="11" fill="#ff8a7a">Hide once, and when you slide out, drawer 4 (#11) is empty.</text>
-<text x="26" y="599.2" font-size="11" fill="#c8d6e5">Doors 1 shut behind you but always open again: no trap here.</text>
-<text x="26" y="615" font-size="11" fill="#8fb2d1">It is a dead end. Nothing forces you in, only the board 9 pays.</text>
+<text x="26" y="551.8" font-size="11" fill="#ffd257">Board 9 says it: STAIR KEY, WITH CASE 11. Take key 14 from the</text>
+<text x="26" y="567.6" font-size="11" fill="#ff8a7a">toe tag of the body in drawer 4. The tubes die and steps come.</text>
+<text x="26" y="583.4" font-size="11" fill="#ffd257">Hide in drawer 3 (#04): they search for 15 s, the cold hurts at 20.</text>
+<text x="26" y="599.2" font-size="11" fill="#ff8a7a">When you slide out, drawer 4 (#11) is empty. Doors 1 still open.</text>
+<text x="26" y="615" font-size="11" fill="#c8d6e5">Back 9 m to the stair gate, which then stays open for good.</text>
 <rect x="538" y="46" width="848" height="582" fill="#161b20" stroke="#59646d"/>
 <text x="550" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B DRAWER WALL AND COLD MIST</text>
 <text x="550" y="83" font-size="11" fill="#8fb2d1">interior elevation looking north / south wall cut away / eye 1.6 m / back wall 66 px = 1 m</text>
@@ -1317,6 +1321,11 @@
 <text x="915.3" y="412.4" font-size="11.5" fill="#1a1408" text-anchor="middle" font-weight="bold">04</text>
 <path d="M905.2 417.9L925.4 417.9" stroke="#0a0c0e" stroke-width="6" fill="none"/>
 <path d="M905.2 417.9L925.4 417.9" stroke="#dfe8e8" stroke-width="3.6" fill="none"/>
+<path d="M767.4 307.2L770.4 327.2" stroke="#0a0c0e" stroke-width="3" fill="none"/>
+<path d="M767.4 307.2L770.4 327.2" stroke="#e9e0c4" stroke-width="1.6" fill="none"/>
+<path d="M762.4 327.2L778.4 327.2L778.4 345.2L762.4 345.2Z" fill="#e9e0c4" stroke="#0a0c0e"/>
+<circle cx="770.4" cy="334.2" r="3.6" fill="none" stroke="#a07a10" stroke-width="2"/>
+<path d="M770.4 337.2L770.4 343.2" stroke="#a07a10" stroke-width="2" fill="none"/>
 <path d="M752.1 516.4L753.6 518L757.3 519.2L762.6 520.1L769.2 520.4L776.2 520.1L783 519.2L788.9 518L793.3 516.4L795.9 417.1L795.7 418L794.1 416.3L790.4 415.6L785.2 415.2L779 415.1L772.3 415.2L765.7 415.6L759.9 416.3L755.4 417.1L752.7 418Z" fill="#8d9a9d" stroke="#0a0c0e" stroke-width="1"/>
 <path d="M795.7 418L793.3 419L788.9 419.9L783 420.6L776.2 421L769.2 421.2L762.6 421L757.3 420.6L753.6 419.9L752.1 419L752.7 418L755.4 417.1L759.9 416.3L765.7 415.6L772.3 415.2L779 415.1L785.2 415.2L790.4 415.6L794.1 416.3L795.9 417.1Z" fill="#a4aeb1" stroke="#0a0c0e" stroke-width="1"/>
 <path d="M784 487L784.2 485.9L785.2 487.9L787.9 488.7L791.7 489.2L796.3 489.4L801.2 489.2L805.9 488.7L809.9 487.9L812.8 487L814.4 485.9L814.5 397.1L814.4 397.6L813.1 396.6L810.4 396.2L806.7 395.9L802.2 395.9L797.5 395.9L792.9 396.2L789 396.6L786 397.1L784.2 397.6Z" fill="#8d9a9d" stroke="#0a0c0e" stroke-width="1"/>
@@ -1470,6 +1479,8 @@
 <text x="1082.4" y="198.1" font-size="10.5" fill="#7ab8b8" text-anchor="middle" font-weight="bold">10</text>
 <circle cx="562" cy="488.2" r="9" fill="#0d1114" stroke="#a9dcd8" stroke-width="1.2"/>
 <text x="562" y="492" font-size="10.5" fill="#a9dcd8" text-anchor="middle" font-weight="bold">11</text>
+<circle cx="746.4" cy="343.2" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="746.4" y="347" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">14</text>
 </g>
 <rect x="550" y="92" width="824" height="520" fill="none" stroke="#59646d"/>
 <rect x="14" y="638" width="690" height="250" fill="#161b20" stroke="#59646d"/>
@@ -1526,7 +1537,7 @@
 <circle cx="373" cy="712.4" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
 <text x="373" y="716.2" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">9</text>
 <text x="389" y="709.4" font-size="11" fill="#c8d6e5">1988 case-log chalkboard</text>
-<text x="389" y="722.4" font-size="10.5" fill="#8fb2d1">2.4 x 1.2 / case 11 has no name</text>
+<text x="389" y="722.4" font-size="10.5" fill="#8fb2d1">2.4 x 1.2 / where the key is</text>
 <text x="692" y="713.4" font-size="10.5" fill="#c8d6e5" text-anchor="end">(44, -6)</text>
 <path d="M364 727.4L692 727.4" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="373" cy="741.8" r="9" fill="#0d1114" stroke="#7ab8b8" stroke-width="1.2"/>
@@ -1553,6 +1564,12 @@
 <text x="389" y="840" font-size="10.5" fill="#8fb2d1">2.3 deep / motor hum</text>
 <text x="692" y="831" font-size="10.5" fill="#c8d6e5" text-anchor="end">(36, -12.2)</text>
 <path d="M364 845L692 845" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="373" cy="859.4" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="373" y="863.2" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">14</text>
+<text x="389" y="856.4" font-size="11" fill="#c8d6e5">Stair key, on the toe tag</text>
+<text x="389" y="869.4" font-size="10.5" fill="#8fb2d1">opens the gate to 04 for good</text>
+<text x="692" y="860.4" font-size="10.5" fill="#c8d6e5" text-anchor="end">(34.7, -10)</text>
+<path d="M364 874.4L692 874.4" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <rect x="714" y="638" width="350" height="250" fill="#161b20" stroke="#59646d"/>
 <text x="726" y="658" font-size="14" fill="#c8d6e5" font-weight="bold">C BASEMENT</text>
 <text x="824.7" y="658" font-size="11" fill="#8fb2d1">8 px = 1 m</text>
@@ -1573,13 +1590,17 @@
 <path d="M863.6 724L863.6 706.4" stroke="#ff9f6b" stroke-width="1.5" fill="none"/>
 <path d="M859.6 708L867.6 708L863.6 701.6Z" fill="#ff9f6b"/>
 <text x="870.8" y="711.2" font-size="10.5" fill="#ff9f6b">to 04</text>
+<path d="M841.2 746.4L850.8 746.4" stroke="#ff8a7a" stroke-width="4" fill="none"/>
+<path d="M842 750.4L850 750.4L850 757.4L842 757.4Z" fill="#ff8a7a" stroke="#0a0c0e"/>
+<path d="M843.5 750.4v-3q2.5 -3.5 5 0v3" fill="none" stroke="#ff8a7a" stroke-width="1.5"/>
+<circle cx="953.2" cy="700" r="4" fill="#ffd257" stroke="#0a0c0e"/>
 <path d="M918 748L918 764" stroke="#ff9f6b" stroke-width="3" fill="none"/>
 <path d="M822 751.2L822 760.8" stroke="#ff9f6b" stroke-width="3" fill="none"/>
 <path d="M742 711.2L742 720.8" stroke="#ff8a7a" stroke-width="3" fill="none"/>
 <path d="M814 735.2L814 756L942 756" fill="none" stroke="#7fd0c0" stroke-width="1.8" stroke-dasharray="5 3"/>
-<text x="726" y="806" font-size="10.5" fill="#c8d6e5">From laundry 15 the east corridor runs 12 m to</text>
-<text x="726" y="821.5" font-size="10.5" fill="#c8d6e5">these doors. Stairs up to 04 are on the way, so</text>
-<text x="726" y="837" font-size="10.5" fill="#ffd257">you pass the exit before you find the morgue.</text>
+<text x="726" y="806" font-size="10.5" fill="#c8d6e5">From laundry 15 you pass the stair gate first.</text>
+<text x="726" y="821.5" font-size="10.5" fill="#ff8a7a">It is locked. The corridor goes on, 12 m in all,</text>
+<text x="726" y="837" font-size="10.5" fill="#ffd257">to these doors. Come back here with the key.</text>
 <text x="726" y="852.5" font-size="10.5" fill="#8fb2d1">It lies under the ED, 03, and the yard beside it.</text>
 <rect x="1074" y="638" width="312" height="250" fill="#161b20" stroke="#59646d"/>
 <text x="1086" y="658" font-size="14" fill="#ff9f6b" font-weight="bold">GODOT SETUP</text>
@@ -1589,7 +1610,7 @@
 <text x="1086" y="716.6" font-size="10" fill="#a9dcd8">Player legs: soft-fade the quads near camera.</text>
 <text x="1086" y="729.8" font-size="10" fill="#ffd257">Drawer 3: reuse the hide state from 06.</text>
 <text x="1086" y="743" font-size="10" fill="#7ab8b8">Tubes: 2 real lights, the rest only emissive.</text>
-<text x="1086" y="756.2" font-size="10" fill="#ff8a7a">Drawer 4: swap to empty while you hide.</text>
+<text x="1086" y="756.2" font-size="10" fill="#ff8a7a">Key 14 starts it. Swap drawer 4 as you hide.</text>
 <text x="1086" y="795" font-size="12.5" fill="#c8d6e5" font-weight="bold">PALETTE</text>
 <rect x="1086" y="804" width="20" height="34" fill="#7ab8b8" stroke="#aab6bf" stroke-width="0.8" rx="3"/>
 <text x="1112" y="818" font-size="10.5" fill="#c8d6e5">Tubes</text>
