@@ -2048,7 +2048,7 @@
 <circle cx="454" cy="662" r="8.5" fill="#0e1215" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="454" y="665.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">7</text>
 <text x="470" y="658" font-size="11.5" fill="#c8d6e5">Cage gate, padlocked</text>
-<text x="470" y="673" font-size="11" fill="#8fb2d1">0.9 x 2.1 / key in Diagnostics</text>
+<text x="470" y="673" font-size="11" fill="#8fb2d1">0.9 x 2.1 / key in 06_radiology</text>
 <text x="842" y="662" font-size="11" fill="#c8d6e5" text-anchor="end">(-25, -14.7)</text>
 <path d="M446 679L842 679" stroke="#39434a" stroke-width="0.8" fill="none"/>
 <circle cx="454" cy="696" r="8.5" fill="#0e1215" stroke="#c8d6e5" stroke-width="1.2"/>

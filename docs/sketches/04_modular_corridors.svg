@@ -1375,7 +1375,7 @@
 <path d="M1190 735.8L1302 735.8" fill="none" stroke="#3f7a52" stroke-width="3.36" stroke-linejoin="round" stroke-dasharray="26 2 14 1"/>
 <path d="M1190 728L1239 728L1246 721L1246 672" fill="none" stroke="#37658c" stroke-width="3.36" stroke-linejoin="round" stroke-dasharray="26 2 14 1"/>
 <path d="M1215.2 672L1276.8 672" stroke="#ff9f6b" stroke-width="5" fill="none"/>
-<text x="1250" y="663" font-size="10" fill="#ff9f6b" text-anchor="middle" font-weight="bold">DIAGNOSTICS</text>
+<text x="1250" y="663" font-size="10" fill="#ff9f6b" text-anchor="middle" font-weight="bold">DIAGNOSTICS, 06</text>
 <path d="M1033.6 684.5L1041.4 739.9L1063.6 736.8L1055.8 681.4Z" fill="#76828b" stroke="#e4ebf0" stroke-width="1"/>
 <path d="M1034.9 685.7L1042.3 738.4L1046.8 737.8L1039.4 685.1Z" fill="#cfd8dd"/>
 <path d="M1039.9 689.2L1055.5 687.1" fill="none" stroke="#e4ebf0" stroke-width="1.4"/>
@@ -1456,7 +1456,7 @@
 <text x="846" y="739" font-size="10" fill="#ff9f6b" text-anchor="end">LOBBY</text>
 <text x="1310" y="724" font-size="13" fill="#ff9f6b" font-weight="bold">03</text>
 <text x="1310" y="739" font-size="10" fill="#ff9f6b">EMERG.</text>
-<text x="782" y="820" font-size="10.5" fill="#8fb2d1">Diagnostics: X 10-24, Z -16 to -11, holds the 05 cage key. Doors to 03 unlock from 03.</text>
+<text x="782" y="820" font-size="10.5" fill="#8fb2d1">Diagnostics = sheet 06, X 14-24, Z -23 to -11, holds 05 cage key. 03 doors unlock from 03.</text>
 <rect x="782" y="834" width="28" height="42" fill="#4a5b53" stroke="#a9b9c9" stroke-width="1" rx="3"/>
 <text x="816" y="850" font-size="11" fill="#c8d6e5">Tile</text>
 <text x="816" y="867" font-size="11" fill="#8fb2d1" font-weight="bold">#4a5b53</text>
