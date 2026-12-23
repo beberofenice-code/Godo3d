@@ -160,6 +160,7 @@ func _test_toys() -> void:
 	player.global_position = Vector3(-27.5, 4.02, -9.6)
 	await _look(tape.global_position + Vector3(0, 0.12, 0))
 	check(player.interaction_target() == tape, "he can use the cassette player")
+	tape.solved = true
 	await _use()
 	check(tape._tape.playing and tape.get_prompt(player) == "Stop the tape", "it plays")
 	await _use()

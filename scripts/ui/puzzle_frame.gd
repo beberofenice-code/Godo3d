@@ -8,6 +8,8 @@ extends CanvasLayer
 const FADE := 0.15
 ## Dr. Jose drags his chain below here, and the night nurse hums above it.
 const SECOND_FLOOR := 3.0
+## West of here nobody hums, but somebody walks.
+const WEST_WING := -10.0
 
 var _puzzle: Puzzle
 var _player: Player
@@ -41,7 +43,8 @@ func open(puzzle: Puzzle, player: Player) -> void:
 	_place.add_child(_work)
 	_work.setup(puzzle)
 	_title.text = puzzle.title()
-	_live.text = "NOT PAUSED · LISTEN FOR %s" % ("THE CHAIN" if puzzle.place().y < SECOND_FLOOR else "THE HUMMING")
+	var at := puzzle.place()
+	_live.text = "NOT PAUSED · LISTEN FOR %s" % ("THE CHAIN" if at.y < SECOND_FLOOR else "FOOTSTEPS" if at.x < WEST_WING else "THE HUMMING")
 	_notebook.current = puzzle.mission()
 	puzzle.changed.connect(_show_step)
 	_show_step()

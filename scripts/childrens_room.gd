@@ -2,6 +2,7 @@ class_name ChildrensRoom
 extends Node3D
 ## The children's room. The chair rocks while he looks elsewhere. Once he has rolled the tray, someone has heard it:
 ## a pair of shoes stands outside the door, and only shows in the low glass. When he looks again they are gone.
+## A wrong song on the cassette player, mission 07, brings them back.
 
 enum Visitor { NONE, COMING, THERE, GONE }
 
@@ -37,7 +38,9 @@ var _rock_at := 0.0
 
 
 func _ready() -> void:
-	tray.rolled.connect(_on_tray_rolled)
+	tray.rolled.connect(_visit)
+	# A wrong song brings the visitor back.
+	($Tray/Cassette as CassettePlayer).alarmed.connect(_visit)
 
 
 func _physics_process(delta: float) -> void:
@@ -74,7 +77,9 @@ func is_inside() -> bool:
 	return at.y > 3.5 and at.y < 7.0 and at.x < -25.1 and at.x > -32.0 and at.z > -12.0 and at.z < -7.0
 
 
-func _on_tray_rolled() -> void:
+func _visit() -> void:
+	if visitor == Visitor.THERE:
+		return
 	visitor = Visitor.COMING
 	_wait = COMES_AFTER
 

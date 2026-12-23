@@ -24,7 +24,7 @@ var work_light := false
 const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
 
 @onready var _waiting_doors: DoubleDoor = $Lobby/Doors/ToWaitingRoom
-@onready var _puzzles: Array[Puzzle] = [$Emergency/TriageBooth/Cabinet, $WaitingRoom/Television/Set, $Pharmacy/Counter/Compound, $Radiology/Lightboxes/Puzzle, $BoilerRoom/Valves, $Room204/Bedside/MonitorB]
+@onready var _puzzles: Array[Puzzle] = [$Emergency/TriageBooth/Cabinet, $WaitingRoom/Television/Set, $Pharmacy/Counter/Compound, $Radiology/Lightboxes/Puzzle, $BoilerRoom/Valves, $Room204/Bedside/MonitorB, $ChildrensRoom/Tray/Cassette]
 @onready var _card_gates: Array[Gate] = [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]
 @onready var _start := _player.global_transform
 
@@ -36,6 +36,9 @@ func _ready() -> void:
 	_waiting_doors.opened.connect(_widen_round)
 	for puzzle in _puzzles:
 		# He hears nothing of the second floor. That is for the night nurse.
+		if puzzle is CassettePlayer:
+			# It brings the visitor to the door, see scripts/childrens_room.gd.
+			continue
 		if puzzle is HeartMonitor:
 			puzzle.alarmed.connect(_nurse.call_to.bind(BESIDE_BED_B))
 			continue

@@ -124,7 +124,7 @@ Sheet `docs/sketches/08b_patient_ward.svg`, `scenes/rooms/08b_ward.tscn`, floor 
 - Bed 7 is freshly made, and its call lamp blinks together with number 7 on the panel in the station.
 - Beds 3 and 9 are hiding places. The lockers are cover for whoever crouches, the screens for whoever stands.
 - The hatch of the laundry chute is jammed until the fall from the third floor clears it. Then it is another way down.
-- The night nurse is not built yet, so nothing hunts here. The moonlight is only light so far: she will see better in it.
+- The night nurse walks here and sees better in the moonlight, see below.
 
 Room 204 is sheet `docs/sketches/08_standard_patient_room.svg`, `scenes/rooms/08_patient_room.tscn`. It is built around its own north-west corner, so more rooms are copies of it.
 
@@ -181,7 +181,7 @@ Surgery (12) is a purple wall for now.
 - Second floor: the stair comes out facing the isolation suite and its turning beacon. The children's room is on the left, the red doors to Pedro's floor on the right.
 - The red doors can only be shoved open from the west side. That pushes the barricade away, and the lantern on Pedro's desk burns and saves again.
 
-The children's room (09) is a purple door. Nothing walks here yet.
+Nothing walks here yet.
 
 ## The children's room
 
@@ -190,8 +190,19 @@ Sheet `docs/sketches/09_pediatric_ward_room.svg`, `scenes/rooms/09_childrens_roo
 - The door swings in and shuts by itself (`scripts/swing_door.gd`, which the airlock doors also use). Its glass is 0.35 to 1.05 m high: crouch to look through.
 - The night lamp throws the shadow of the nursery mobile on the ceiling. Only the mobile and Lukas block that lamp. Nudge the crib and the shadow walks (`scripts/crib.gd`).
 - The tray fills the gap between crib and bed. Rolling it aside is loud and is saved (`scripts/rolling_tray.gd`). A spare battery stands on the floor behind it. Afterwards a pair of shoes stands outside the door, seen only through the low glass, once.
-- The cassette player plays a dragging lullaby. The chair rocks while you look elsewhere.
+- The chair rocks while you look elsewhere.
 - The mural, `assets/textures/forest_mural.png`, is the one drawn on the sheet.
+
+### Mission 07, the lullaby
+
+`scripts/cassette_player.gd`, on `Tray/Cassette`. It works with the tray in its place and rolled aside.
+
+- The tape runs at the wrong speed. Turn the dial until the dots of the strobe stand still. Only then do the four notes stand on their lines, so it can be solved without sound.
+- The chalk dots on the mural, 1 to 5, give each animal its note (`scripts/mural_marks.gd`). Press the four animals of the song in order.
+- Speed, dots and song differ in every new game. Keys: A and D turn the dial, 1 to 5 press an animal, and Escape steps back.
+- Wrong, and the tape screams and the shoes come back outside the door. They do no harm. Dr. Jose and the night nurse do not hear it.
+- Right, and the sealed glass in the mural slides down (`scripts/mural_niche.gd`). The drawing behind it, from `tools/build_drawing.py`, puts the clue "count the rings" for mission 08 in the notebook.
+- The red doors to the landing do not wait for this mission.
 
 ## The laundry room and the chute
 
@@ -347,6 +358,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
 `nurse.gd` checks the night nurse. Its parts are `body`, `round`, `senses`, `hunt`, `out`, `hide`, `alarm`, `puzzle`, `reset`, `gate`, `unlocked`, `again` and `landing`.
 `vitals.gd` checks mission 6, the heart monitor. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
+`lullaby.gd` checks mission 7, the cassette player. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `ward.gd` checks the ward, its corridor and room 204. Its parts are `way`, `key`, `hide`, `hatch`, `room`, `walls`, `seen` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
 `boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `valves_touch`, `whistle`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.

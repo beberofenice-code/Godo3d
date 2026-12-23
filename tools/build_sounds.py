@@ -388,3 +388,12 @@ wail = 620 + 260 * np.sin(2 * np.pi * .9 * s) + 90 * np.sin(2 * np.pi * 3.1 * s)
 phase = 2 * np.pi * np.cumsum(wail) / RATE
 save('gate_squeal', np.tanh(2 * (np.sin(phase) + .6 * np.sin(2.02 * phase) + .4 * np.sin(3.01 * phase))) * (.55 + .45 * np.sin(2 * np.pi * 23 * s)) * np.clip(s * 12, 0, 1) * np.clip((1.5 - s) * 5, 0, 1), .8, '')
 save('gate_lock', clank(.9, .02, (210, 430, 980), 16, .9) + .7 * clank(.9, .24, (320, 760, 1530), 26, .6), .8, '')
+
+# Mission 07: one note of the music box, the tape screaming, and the pane in the mural.
+s = t(1.1)
+save('box_note', (np.exp(-s * 4.5) * np.sin(2 * np.pi * 523.25 * s) + .35 * np.exp(-s * 9) * np.sin(2 * np.pi * 523.25 * 3.01 * s) + .25 * np.exp(-s * 3.4) * np.sin(2 * np.pi * 261.6 * s)) * np.clip(s * 400, 0, 1) * np.clip((1.1 - s) * 8, 0, 1), .7, '')
+s = t(2.1)
+rise = 2 * np.pi * np.cumsum(500 + 1500 * np.clip(s / .5, 0, 1) ** 2 + 260 * np.sin(2 * np.pi * 11 * s) - 1300 * np.clip((s - 1.2) / .9, 0, 1)) / RATE
+save('tape_scream', np.tanh(2.5 * (np.sin(rise) + .6 * np.sin(1.5 * rise) + .3 * rng.normal(size=len(s)))) * np.clip(s * 20, 0, 1) * np.clip((2.1 - s) * 3, 0, 1), .9, '')
+s = t(1.5)
+save('glass_slide', (band(rng.normal(size=len(s)), 500, 2600) * (.6 + .4 * np.sin(2 * np.pi * 17 * s)) + .3 * np.sin(2 * np.pi * np.cumsum(1300 + 120 * np.sin(2 * np.pi * 4 * s)) / RATE)) * np.clip(s * 6, 0, 1) * np.clip((1.4 - s) * 8, 0, 1), .5, '')
