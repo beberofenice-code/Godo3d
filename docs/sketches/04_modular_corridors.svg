@@ -1429,6 +1429,9 @@
 <rect x="935.2" y="672" width="28" height="11.2" fill="#0b0e10"/>
 <path d="M935.2 677.6L963.2 677.6" stroke="#ff9f6b" stroke-width="5" fill="none"/>
 <text x="949.2" y="663" font-size="10" fill="#ff9f6b" text-anchor="middle" font-weight="bold">REAR, 04b</text>
+<rect x="1265.6" y="772.8" width="28" height="11.2" fill="#0b0e10"/>
+<path d="M1265.6 778.4L1293.6 778.4" stroke="#ff9f6b" stroke-width="5" fill="none"/>
+<text x="1251.6" y="801" font-size="10" fill="#ff9f6b" text-anchor="middle" font-weight="bold">FROM 15</text>
 <rect x="865.2" y="691.6" width="33.6" height="8.4" fill="#d9f2ea" stroke="#d9f2ea" stroke-width="1" fill-opacity="0.85"/>
 <rect x="921.2" y="691.6" width="33.6" height="8.4" fill="none" stroke="#aab6bf" stroke-width="1" stroke-dasharray="3 2"/>
 <rect x="977.2" y="753.2" width="33.6" height="8.4" fill="none" stroke="#aab6bf" stroke-width="1" stroke-dasharray="3 2"/>
@@ -1467,7 +1470,7 @@
 <text x="846" y="739" font-size="10" fill="#ff9f6b" text-anchor="end">LOBBY</text>
 <text x="1310" y="724" font-size="13" fill="#ff9f6b" font-weight="bold">03</text>
 <text x="1310" y="739" font-size="10" fill="#ff9f6b">EMERG.</text>
-<text x="782" y="820" font-size="10.5" fill="#8fb2d1">06 holds the 05 cage key. 03 doors unlock from 03. REAR door: X 11.4, loop to 07, see 04b.</text>
+<text x="782" y="820" font-size="10.5" fill="#8fb2d1">06 holds the 05 cage key. 03 doors unlock from 03. The door from 15 opens this way only.</text>
 <rect x="782" y="834" width="28" height="42" fill="#4a5b53" stroke="#a9b9c9" stroke-width="1" rx="3"/>
 <text x="816" y="850" font-size="11" fill="#c8d6e5">Tile</text>
 <text x="816" y="867" font-size="11" fill="#8fb2d1" font-weight="bold">#4a5b53</text>
