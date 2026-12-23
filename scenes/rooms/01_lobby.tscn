@@ -240,48 +240,48 @@ font_size = 36
 [node name="Turnstiles" type="Node3D" parent="."]
 
 [node name="Post" type="CSGBox3D" parent="Turnstiles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.5, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.725, 0.5, -1.5)
 use_collision = true
 size = Vector3(0.25, 1, 1)
 material = ExtResource("11")
 
 [node name="Post2" type="CSGBox3D" parent="Turnstiles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.5, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.575, 0.5, -1.5)
 use_collision = true
 size = Vector3(0.25, 1, 1)
 material = ExtResource("11")
 
 [node name="Post3" type="CSGBox3D" parent="Turnstiles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.5, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.575, 0.5, -1.5)
 use_collision = true
 size = Vector3(0.25, 1, 1)
 material = ExtResource("11")
 
 [node name="Post4" type="CSGBox3D" parent="Turnstiles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.5, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.725, 0.5, -1.5)
 use_collision = true
 size = Vector3(0.25, 1, 1)
 material = ExtResource("11")
 
 [node name="Arm" type="CSGBox3D" parent="Turnstiles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.075, 0.86, -1.5)
-size = Vector3(0.6, 0.04, 0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.24, 0.86, -1.5)
+size = Vector3(0.72, 0.04, 0.04)
 material = ExtResource("11")
 
 [node name="Arm2" type="CSGBox3D" parent="Turnstiles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.86, -1.5)
-size = Vector3(0.6, 0.04, 0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.86, -1.5)
+size = Vector3(0.72, 0.04, 0.04)
 material = ExtResource("11")
 
 [node name="Arm3" type="CSGBox3D" parent="Turnstiles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.925, 0.86, -1.5)
-size = Vector3(0.6, 0.04, 0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.06, 0.86, -1.5)
+size = Vector3(0.72, 0.04, 0.04)
 material = ExtResource("11")
 
 [node name="RailSide" type="CSGBox3D" parent="Turnstiles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1125, 0.5, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.225, 0.5, -1.5)
 use_collision = true
-size = Vector3(0.975, 1, 0.06)
+size = Vector3(0.75, 1, 0.06)
 material = ExtResource("11")
 
 [node name="RailFront" type="CSGBox3D" parent="Turnstiles"]
@@ -291,9 +291,9 @@ size = Vector3(0.06, 1, 1.5)
 material = ExtResource("11")
 
 [node name="RailSide2" type="CSGBox3D" parent="Turnstiles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1125, 0.5, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.225, 0.5, -1.5)
 use_collision = true
-size = Vector3(0.975, 1, 0.06)
+size = Vector3(0.75, 1, 0.06)
 material = ExtResource("11")
 
 [node name="RailFront2" type="CSGBox3D" parent="Turnstiles"]

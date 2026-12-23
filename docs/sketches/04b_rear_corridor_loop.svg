@@ -160,8 +160,8 @@
 <text x="1130.8" y="394" font-size="11" fill="#ffd257" text-anchor="middle" font-weight="bold">CUTTERS</text>
 <circle cx="990" cy="384" r="6" fill="#ff8a7a" stroke="#0d1114" stroke-width="1.5"/>
 <path d="M990 384L946 374" stroke="#ff8a7a" stroke-width="1.1" fill="none"/>
-<rect x="917" y="365" width="54" height="18" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.3" rx="3"/>
-<text x="944" y="378" font-size="11" fill="#ff8a7a" text-anchor="middle" font-weight="bold">ENEMY</text>
+<rect x="909" y="365" width="70" height="18" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.3" rx="3"/>
+<text x="944" y="378" font-size="11" fill="#ff8a7a" text-anchor="middle" font-weight="bold">DR. JOSE</text>
 <rect x="934.9" y="413" width="84.1" height="40.6" fill="#1b2123" stroke="#aab6bf" stroke-width="0.8"/>
 <path d="M1000.1 413L1014.6 413" stroke="#ff9f6b" stroke-width="4" fill="none"/>
 <path d="M1007.4 436.2V417.4" fill="none" stroke="#ff9f6b" stroke-width="1.4"/>
@@ -180,7 +180,7 @@
 <circle cx="438" cy="552" r="5.5" fill="#ffd257"/>
 <text x="450" y="556" font-size="11" fill="#c8d6e5">item to find</text>
 <circle cx="558" cy="552" r="6" fill="#ff8a7a"/>
-<text x="570" y="556" font-size="11" fill="#c8d6e5">enemy goes here after the 06 clang</text>
+<text x="570" y="556" font-size="11" fill="#c8d6e5">Jose goes here after the 06 clang</text>
 <rect x="822" y="545" width="22" height="14" fill="#1f4640" stroke="#7fd0c0" stroke-width="1.6"/>
 <text x="852" y="556" font-size="11" fill="#c8d6e5">new on this sheet</text>
 <rect x="14" y="580" width="640" height="306" fill="#161b20" stroke="#59646d"/>
@@ -323,5 +323,5 @@
 <text x="1046" y="834" font-size="13" fill="#ff9f6b" font-weight="bold">GODOT</text>
 <text x="1046" y="850" font-size="11" fill="#c8d6e5">Occluders on doors 1, 2 and 3. Link the</text>
 <text x="1046" y="864" font-size="11" fill="#c8d6e5">loop as one NavigationRegion3D, so the</text>
-<text x="1046" y="878" font-size="11" fill="#c8d6e5">enemy can pick either way round.</text>
+<text x="1046" y="878" font-size="11" fill="#c8d6e5">Dr. Jose can pick either way round.</text>
 </svg>

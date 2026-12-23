@@ -2119,5 +2119,5 @@
 <text x="906" y="848" font-size="10.5" fill="#ffb35c">Jaw: 0 to 14 deg, driven by the volume of his voice line. No lip shapes.</text>
 <text x="906" y="863.2" font-size="10.5" fill="#c8d6e5">Radio: on LeftShoulder. Keys: on Hips, 1 spring bone. Cap: on Head.</text>
 <text x="906" y="878.4" font-size="10.5" fill="#c8d6e5">Rig him standing straight. The hunch is his idle pose, not the rest pose.</text>
-<text x="906" y="893.6" font-size="10.5" fill="#ff8a7a">Capsule 0.80: the 0.75 turnstile lanes on 01 stop him too. 0.90 fits both.</text>
+<text x="906" y="893.6" font-size="10.5" fill="#ffd257">Capsule 0.80 fits the 0.90 lobby turnstiles. He waits at desk 11 on 01b.</text>
 </svg>
