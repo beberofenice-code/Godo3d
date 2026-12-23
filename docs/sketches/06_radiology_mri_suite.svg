@@ -113,6 +113,7 @@
 <circle cx="336.7" cy="430.6" r="1.5" fill="#e6d38a"/>
 <circle cx="274" cy="462.9" r="9" fill="#2a3338" stroke="#aab6bf" stroke-width="1.2"/>
 <circle cx="338.6" cy="491.4" r="9" fill="#2a3338" stroke="#aab6bf" stroke-width="1.2"/>
+<rect x="293" y="417.3" width="45.6" height="24.7" fill="#06090b" fill-opacity="0.8" stroke="#7fd0c0" stroke-width="1.8" stroke-dasharray="3 2"/>
 <rect x="95.4" y="198.8" width="22.8" height="76" fill="#46525a" stroke="#dbe4ea" stroke-width="1"/>
 <path d="M95.4 223.5L118.2 223.5" stroke="#dbe4ea" stroke-width="0.8" fill="none"/>
 <path d="M95.4 248.2L118.2 248.2" stroke="#dbe4ea" stroke-width="0.8" fill="none"/>
@@ -179,6 +180,8 @@
 <text x="222.7" y="333.7" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">11</text>
 <circle cx="106.8" cy="183.6" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="106.8" y="187.4" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">12</text>
+<circle cx="315.8" cy="456.4" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="315.8" y="460.2" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">13</text>
 <text x="448.8" y="128.5" font-size="11" fill="#c8d6e5" text-anchor="end" font-weight="bold">SCANNER CHAMBER</text>
 <text x="99.2" y="529.4" font-size="11" fill="#c8d6e5" font-weight="bold">OPERATOR BOOTH</text>
 <path d="M482 100L482 404" stroke="#8fb2d1" stroke-width="0.9" fill="none"/>
@@ -1080,13 +1083,23 @@
 <path d="M1202.4 389.9L1203.8 384.9" stroke="#f1f5f7" stroke-width="2.2" fill="none"/>
 <circle cx="1202.4" cy="389.9" r="1.5" fill="#0d1114"/>
 <path d="M831.2 504.2L937.1 504.2L937.1 403.1L831.2 403.1Z" fill="#b8e3ff" fill-opacity="0.08"/>
+<clipPath id="kn"><rect x="1072.4" y="412.5" width="141.2" height="91.8"/></clipPath>
+<g clip-path="url(#kn)">
+<path d="M1072.4 504.2L1213.6 504.2L1213.6 412.5L1072.4 412.5Z" fill="#030506"/>
+<path d="M1072.4 504.2L1213.6 504.2L1170.2 474L1051.6 474Z" fill="#161e22"/>
+<path d="M1213.6 504.2L1170.2 474L1170.2 397L1213.6 412.5Z" fill="#1c272c"/>
+<path d="M1051.6 474L1170.2 474L1170.2 397L1051.6 397Z" fill="#070b0d"/>
+</g>
+<path d="M1072.4 504.2L1213.6 504.2L1213.6 412.5L1072.4 412.5Z" fill="none" stroke="#7fd0c0" stroke-width="1.6"/>
 <path d="M999.6 420q34 -14 68 0l5 66q-39 12 -78 0z" fill="#14191c" stroke="#4c5a62" stroke-width="1.6"/>
 <path d="M991.6 492q42 -14 84 0l4 14q-46 12 -92 0z" fill="#1b2226" stroke="#4c5a62" stroke-width="1.6"/>
 <path d="M1033.6 508L1033.6 582" stroke="#39434a" stroke-width="7" fill="none"/>
 <path d="M1000.6 422q10 -5 22 -7" fill="none" stroke="#b8e3ff" stroke-width="2" opacity="0.6"/>
 <rect x="538" y="92" width="836" height="440" fill="url(#vig)"/>
-<circle cx="1201.8" cy="451.3" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1201.8" y="455.1" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="878.3" cy="451.3" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="878.3" y="455.1" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="1143" cy="454.8" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1143" y="458.6" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">13</text>
 <circle cx="1144.8" cy="256.9" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="1144.8" y="260.7" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">3</text>
 <circle cx="829.9" cy="223.3" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -1121,78 +1134,84 @@
 <rect x="14" y="650" width="748" height="236" fill="#161b20" stroke="#59646d"/>
 <text x="26" y="671" font-size="14" fill="#c8d6e5" font-weight="bold">SCHEDULE</text>
 <text x="120" y="671" font-size="11" fill="#8fb2d1">sizes in m / centre at (X, Z)</text>
-<circle cx="35" cy="698" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="35" y="701.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">1</text>
-<text x="52" y="695" font-size="11.5" fill="#c8d6e5">Doors from the 04 hallway</text>
-<text x="52" y="709" font-size="11" fill="#8fb2d1">2.2 wide / Diagnostics branch</text>
-<text x="376" y="699" font-size="11" fill="#c8d6e5" text-anchor="end">(22, -11)</text>
-<path d="M26 714L376 714" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="730" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="35" y="733.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">2</text>
-<text x="52" y="727" font-size="11.5" fill="#c8d6e5">Analog toggle consoles</text>
-<text x="52" y="741" font-size="11" fill="#8fb2d1">3.4 x 0.7 x 1.1</text>
-<text x="376" y="731" font-size="11" fill="#c8d6e5" text-anchor="end">(19.2, -14.4)</text>
-<path d="M26 746L376 746" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="762" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="35" y="765.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">3</text>
-<text x="52" y="759" font-size="11.5" fill="#c8d6e5">Lead-glass window, cracked</text>
-<text x="52" y="773" font-size="11" fill="#8fb2d1">3.5 x 1.6, sill 0.9</text>
-<text x="376" y="763" font-size="11" fill="#c8d6e5" text-anchor="end">(19.2, -15)</text>
-<path d="M26 778L376 778" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="794" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="35" y="797.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">4</text>
-<text x="52" y="791" font-size="11.5" fill="#c8d6e5">X-ray lightboxes, bank of 4</text>
-<text x="52" y="805" font-size="11" fill="#8fb2d1">3.0 x 1.3, sill 1.0</text>
-<text x="376" y="795" font-size="11" fill="#c8d6e5" text-anchor="end">(15.7, -15)</text>
-<path d="M26 810L376 810" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="826" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="35" y="829.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">5</text>
-<text x="52" y="823" font-size="11.5" fill="#c8d6e5">Lead aprons, 3 on hooks</text>
-<text x="52" y="837" font-size="11" fill="#8fb2d1">hooks at 1.9</text>
-<text x="376" y="827" font-size="11" fill="#c8d6e5" text-anchor="end">(21.7, -15)</text>
-<path d="M26 842L376 842" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="858" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="35" y="861.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">6</text>
-<text x="52" y="855" font-size="11.5" fill="#c8d6e5">Airlock door, lead-lined</text>
-<text x="52" y="869" font-size="11" fill="#8fb2d1">1.2 x 2.1</text>
-<text x="376" y="859" font-size="11" fill="#c8d6e5" text-anchor="end">(23, -15)</text>
-<path d="M26 874L376 874" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="403" cy="698" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="403" y="701.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">7</text>
-<text x="420" y="695" font-size="11.5" fill="#c8d6e5">MRI magnet, 1980s</text>
-<text x="420" y="709" font-size="11" fill="#8fb2d1">2.6 x 3.2 x 2.6</text>
-<text x="744" y="699" font-size="11" fill="#c8d6e5" text-anchor="end">(19, -19)</text>
-<path d="M394 714L744 714" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="403" cy="730" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="403" y="733.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">8</text>
-<text x="420" y="727" font-size="11.5" fill="#c8d6e5">Bore and slide table</text>
-<text x="420" y="741" font-size="11" fill="#8fb2d1">1.0 bore / table 0.6 wide</text>
-<text x="744" y="731" font-size="11" fill="#c8d6e5" text-anchor="end">(19, -16.7)</text>
-<path d="M394 746L744 746" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="403" cy="762" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="403" y="765.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">9</text>
-<text x="420" y="759" font-size="11.5" fill="#c8d6e5">Power cables, detached</text>
-<text x="420" y="773" font-size="11" fill="#8fb2d1">0.12 thick, 4 runs</text>
-<text x="744" y="763" font-size="11" fill="#c8d6e5" text-anchor="end">(16.2, -17.5)</text>
-<path d="M394 778L744 778" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="403" cy="794" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="403" y="797.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">10</text>
-<text x="420" y="791" font-size="11.5" fill="#c8d6e5">Surgical tools on the rim</text>
-<text x="420" y="805" font-size="11" fill="#8fb2d1">held by the magnet</text>
-<text x="744" y="795" font-size="11" fill="#c8d6e5" text-anchor="end">(19, -17.4)</text>
-<path d="M394 810L744 810" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="403" cy="826" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
-<text x="403" y="829.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">11</text>
-<text x="420" y="823" font-size="11.5" fill="#c8d6e5">Key to the 05 cage</text>
-<text x="420" y="837" font-size="11" fill="#8fb2d1">1.8 high / sets off clang</text>
-<text x="744" y="827" font-size="11" fill="#c8d6e5" text-anchor="end">(18.7, -17.4)</text>
-<path d="M394 842L744 842" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="403" cy="858" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="403" y="861.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">12</text>
-<text x="420" y="855" font-size="11.5" fill="#c8d6e5">Power cabinet, dead</text>
-<text x="420" y="869" font-size="11" fill="#8fb2d1">2.0 x 0.6 x 2.0</text>
-<text x="744" y="859" font-size="11" fill="#c8d6e5" text-anchor="end">(14.6, -19.4)</text>
-<path d="M394 874L744 874" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="695" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="698.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">1</text>
+<text x="52" y="692" font-size="11.5" fill="#c8d6e5">Doors from the 04 hallway</text>
+<text x="52" y="705" font-size="11" fill="#8fb2d1">2.2 wide / Diagnostics branch</text>
+<text x="376" y="696" font-size="11" fill="#c8d6e5" text-anchor="end">(22, -11)</text>
+<path d="M26 709L376 709" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="722.6" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="726.4" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">2</text>
+<text x="52" y="719.6" font-size="11.5" fill="#c8d6e5">Analog toggle consoles</text>
+<text x="52" y="732.6" font-size="11" fill="#8fb2d1">3.4 x 0.7 x 1.1</text>
+<text x="376" y="723.6" font-size="11" fill="#c8d6e5" text-anchor="end">(19.2, -14.4)</text>
+<path d="M26 736.6L376 736.6" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="750.2" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="754" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">3</text>
+<text x="52" y="747.2" font-size="11.5" fill="#c8d6e5">Lead-glass window, cracked</text>
+<text x="52" y="760.2" font-size="11" fill="#8fb2d1">3.5 x 1.6, sill 0.9</text>
+<text x="376" y="751.2" font-size="11" fill="#c8d6e5" text-anchor="end">(19.2, -15)</text>
+<path d="M26 764.2L376 764.2" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="777.8" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="781.6" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">4</text>
+<text x="52" y="774.8" font-size="11.5" fill="#c8d6e5">X-ray lightboxes, bank of 4</text>
+<text x="52" y="787.8" font-size="11" fill="#8fb2d1">3.0 x 1.3, sill 1.0</text>
+<text x="376" y="778.8" font-size="11" fill="#c8d6e5" text-anchor="end">(15.7, -15)</text>
+<path d="M26 791.8L376 791.8" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="805.4" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="809.2" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">5</text>
+<text x="52" y="802.4" font-size="11.5" fill="#c8d6e5">Lead aprons, 3 on hooks</text>
+<text x="52" y="815.4" font-size="11" fill="#8fb2d1">hooks at 1.9</text>
+<text x="376" y="806.4" font-size="11" fill="#c8d6e5" text-anchor="end">(21.7, -15)</text>
+<path d="M26 819.4L376 819.4" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="833" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="836.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">6</text>
+<text x="52" y="830" font-size="11.5" fill="#c8d6e5">Airlock door, lead-lined</text>
+<text x="52" y="843" font-size="11" fill="#8fb2d1">1.2 x 2.1</text>
+<text x="376" y="834" font-size="11" fill="#c8d6e5" text-anchor="end">(23, -15)</text>
+<path d="M26 847L376 847" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="860.6" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="864.4" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">7</text>
+<text x="52" y="857.6" font-size="11.5" fill="#c8d6e5">MRI magnet, 1980s</text>
+<text x="52" y="870.6" font-size="11" fill="#8fb2d1">2.6 x 3.2 x 2.6</text>
+<text x="376" y="861.6" font-size="11" fill="#c8d6e5" text-anchor="end">(19, -19)</text>
+<path d="M26 874.6L376 874.6" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="403" cy="695" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="403" y="698.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">8</text>
+<text x="420" y="692" font-size="11.5" fill="#c8d6e5">Bore and slide table</text>
+<text x="420" y="705" font-size="11" fill="#8fb2d1">1.0 bore / table 0.6 wide</text>
+<text x="744" y="696" font-size="11" fill="#c8d6e5" text-anchor="end">(19, -16.7)</text>
+<path d="M394 709L744 709" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="403" cy="722.6" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="403" y="726.4" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">9</text>
+<text x="420" y="719.6" font-size="11.5" fill="#c8d6e5">Power cables, detached</text>
+<text x="420" y="732.6" font-size="11" fill="#8fb2d1">0.12 thick, 4 runs</text>
+<text x="744" y="723.6" font-size="11" fill="#c8d6e5" text-anchor="end">(16.2, -17.5)</text>
+<path d="M394 736.6L744 736.6" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="403" cy="750.2" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="403" y="754" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">10</text>
+<text x="420" y="747.2" font-size="11.5" fill="#c8d6e5">Surgical tools on the rim</text>
+<text x="420" y="760.2" font-size="11" fill="#8fb2d1">held by the magnet</text>
+<text x="744" y="751.2" font-size="11" fill="#c8d6e5" text-anchor="end">(19, -17.4)</text>
+<path d="M394 764.2L744 764.2" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="403" cy="777.8" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="403" y="781.6" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">11</text>
+<text x="420" y="774.8" font-size="11.5" fill="#c8d6e5">Key to the 05 cage</text>
+<text x="420" y="787.8" font-size="11" fill="#8fb2d1">1.8 high / sets off clang</text>
+<text x="744" y="778.8" font-size="11" fill="#c8d6e5" text-anchor="end">(18.7, -17.4)</text>
+<path d="M394 791.8L744 791.8" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="403" cy="805.4" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="403" y="809.2" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">12</text>
+<text x="420" y="802.4" font-size="11.5" fill="#c8d6e5">Power cabinet, dead</text>
+<text x="420" y="815.4" font-size="11" fill="#8fb2d1">2.0 x 0.6 x 2.0</text>
+<text x="744" y="806.4" font-size="11" fill="#c8d6e5" text-anchor="end">(14.6, -19.4)</text>
+<path d="M394 819.4L744 819.4" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="403" cy="833" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="403" y="836.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">13</text>
+<text x="420" y="830" font-size="11.5" fill="#c8d6e5">Hiding place under console</text>
+<text x="420" y="843" font-size="11" fill="#8fb2d1">1.2 x 0.65 x 0.8 / enter crouched</text>
+<text x="744" y="834" font-size="11" fill="#c8d6e5" text-anchor="end">(20.1, -14.3)</text>
+<path d="M394 847L744 847" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <rect x="772" y="650" width="312" height="236" fill="#161b20" stroke="#59646d"/>
 <text x="784" y="671" font-size="14" fill="#c8d6e5" font-weight="bold">BORE RIM DETAIL</text>
 <text x="784" y="687" font-size="10.5" fill="#8fb2d1">take the key: tools slip, slam back, CLANG</text>
@@ -1261,7 +1280,7 @@
 <text x="1106" y="724.8" font-size="10.5" fill="#c8d6e5">Light: one OmniLight3D, no shadow.</text>
 <text x="1106" y="737.4" font-size="10.5" fill="#c8d6e5">Tools: animated meshes, no physics.</text>
 <text x="1106" y="750" font-size="10.5" fill="#ffd257">Clang: AudioStreamPlayer3D at 11, once.</text>
-<text x="1106" y="762.6" font-size="10.5" fill="#ffd257">Then send the enemy to (22, -9).</text>
+<text x="1106" y="762.6" font-size="10.5" fill="#ffd257">Enemy: (22, -9), then searches booth.</text>
 <text x="1106" y="779" font-size="13" fill="#c8d6e5" font-weight="bold">PALETTE</text>
 <rect x="1106" y="784" width="22" height="40" fill="#b8e3ff" stroke="#a9b9c9" rx="3"/>
 <text x="1133" y="800" font-size="10" fill="#c8d6e5">Lightbox</text>
