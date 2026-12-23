@@ -70,7 +70,9 @@ static func how_far_out(at: Vector3) -> float:
 	return 1.0 if at.z > (0.3 if absf(at.x) < 10.0 else FRONT) else 0.0
 
 
+## The lantern beside the generator burns from now on, and saves.
 func power() -> void:
+	($Lantern as Lantern).lit = true
 	exterior.tint_windows(26.0, 32.0, 5.9, MONITOR_GLOW)
 
 

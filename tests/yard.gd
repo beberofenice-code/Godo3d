@@ -1,7 +1,7 @@
 extends SceneTree
 ## The yard outside the ambulance doors, with real input: the door, the way to the generator, the shut gate, the ambulance.
 ##   godot --headless --path . --fixed-fps 60 -s tests/yard.gd -- way
-##   (parts: way, east, light, jose, heard, saved)
+##   (parts: way, east, light, jose, heard, lantern, saved)
 
 const AT_DOOR := Vector3(38.3, 0.02, -7.4)
 
@@ -37,7 +37,7 @@ func _load() -> void:
 func _run() -> void:
 	await _wait(10)
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["way", "east", "light", "jose", "heard", "saved"]):
+	for part: String in args if args else PackedStringArray(["way", "east", "light", "jose", "heard", "lantern", "saved"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.erase()
@@ -77,6 +77,7 @@ func _test_way() -> void:
 	check(yard.generator.running and yard.generator.get_node("Engine").playing and not player.frozen, "5 s start it: " + _message())
 	check((level.get_node("Ward") as Ward).powered and box.feeding, "and the ward has power")
 	check(jose.is_guarding(), "Dr. Jose has heard it")
+	check((yard.get_node("Lantern") as Lantern).lit and SaveGame.read().get("lantern") == "the yard lantern", "the lantern burns, and saves")
 	await _look(yard.generator.get_node("Crank").global_position)
 	await _use()
 	check("roars" in _message(), _message())
@@ -191,6 +192,30 @@ func _test_heard() -> void:
 	player.global_position = Vector3(14.3, -3.98, -6.4)
 	await _until(func() -> bool: return not jose.is_guarding(), 60 * 40)
 	check(jose.patrol == own, "then he goes back to his own round")
+
+
+## Caught on the way back: he wakes beside the generator, and Dr. Jose guards the doors again.
+func _test_lantern() -> void:
+	yard.doors.open(true)
+	player.items.append(FuseBox.FUSE)
+	box.interact(player)
+	player.global_position = Vector3(-38.5, 0.02, -9.3)
+	await _wait(30)
+	check(not SaveGame.exists(), "dark, the lantern saves nothing")
+	yard.generator.run()
+	await _wait(30)
+	check(SaveGame.exists(), "burning, it saves")
+	player.global_position = Vector3(38.3, 0.02, -8)
+	await _wait(5)
+	jose.caught_player.emit()
+	await _wait(60 * 4)
+	level = current_scene
+	player = level.get_node("Player")
+	jose = level.get_node("Jose")
+	yard = level.get_node("Yard")
+	check(player.global_position.distance_to(Vector3(-38.5, 0, -9.3)) < 0.5, "he wakes beside it: " + _message())
+	check(yard.generator.running and yard.outside and yard.doors.is_open and not player.frozen, "the engine still runs")
+	check(jose.is_guarding(), "and Dr. Jose comes to Emergency again")
 
 
 func _test_saved() -> void:

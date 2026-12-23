@@ -131,6 +131,9 @@ func _ready() -> void:
 	# In a save from before the fuse box, mission 6 may be solved already.
 	if room_204.monitor.solved or _fuse_box.was_enough:
 		yard.generator.run()
+	# Woken beside the generator, he still has to get past Dr. Jose.
+	if yard.generator.running and not room_204.monitor.solved and Yard.how_far_out(_player.global_position) > 0.0:
+		_jose.guard(_emergency_round, WAITS_FOR_HIM)
 	_cafeteria.settle()
 	_widen_round()
 

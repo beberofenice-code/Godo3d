@@ -1,4 +1,4 @@
-[gd_scene load_steps=147 format=3]
+[gd_scene load_steps=150 format=3]
 
 [ext_resource type="Texture2D" path="res://materials/grid_1m.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
@@ -12,6 +12,9 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/engine_cough.wav" id="10"]
 [ext_resource type="AudioStream" path="res://assets/sounds/engine_start.wav" id="11"]
 [ext_resource type="AudioStream" path="res://assets/sounds/engine_loop.wav" id="12"]
+[ext_resource type="Script" path="res://scripts/lantern.gd" id="13"]
+[ext_resource type="Material" path="res://materials/dark.tres" id="14"]
+[ext_resource type="Material" path="res://materials/glow_lantern.tres" id="15"]
 
 [sub_resource type="StandardMaterial3D" id="Concrete"]
 albedo_color = Color(0.2275, 0.2588, 0.2902, 1)
@@ -922,6 +925,42 @@ stream = ExtResource("12")
 bus = &"SFX"
 max_distance = 45.0
 unit_size = 7.0
+
+[node name="Lantern" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 0.03, -10.5)
+script = ExtResource("13")
+lit = false
+save_name = "the yard lantern"
+save_floor = "outside"
+
+[node name="Base" type="CSGBox3D" parent="Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+size = Vector3(0.16, 0.05, 0.16)
+material = ExtResource("14")
+layers = 2048
+cast_shadow = 0
+
+[node name="Cap" type="CSGBox3D" parent="Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+size = Vector3(0.14, 0.04, 0.14)
+material = ExtResource("14")
+layers = 2048
+cast_shadow = 0
+
+[node name="Flame" type="CSGBox3D" parent="Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+size = Vector3(0.1, 0.2, 0.1)
+material = ExtResource("15")
+layers = 2048
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.7686, 0.4196, 1)
+light_energy = 2.2
+light_cull_mask = 2052
+omni_range = 5.0
+omni_attenuation = 1.2
 
 [node name="CableRun" type="MultiMeshInstance3D" parent="."]
 layers = 2048
