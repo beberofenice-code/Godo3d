@@ -187,3 +187,36 @@ for at, tone in ((.05, 2150), (.09, 2620), (.13, 1890), (.17, 2380)):
     wobble = np.cumsum(tone + 260 * k + band(rng.normal(size=len(s)), 8, 40) * 900) / RATE
     nails += drag * (.5 + .5 * (np.sin(2 * np.pi * 61 * k + tone) > -.3)) * np.sin(2 * np.pi * wobble)
 save('nails', nails + .35 * band(rng.normal(size=len(s)), 2500, 7000) * np.clip((1 - s) * 3, 0, 1) * np.minimum(1, s * 10), .45, '')
+
+# The children's room: a door closer, a steel tray on bad wheels, a wooden creak, shoes in the corridor, a tape.
+s = t(1.1)
+save('latch', .5 * band(rng.normal(size=len(s)), 200, 1400) * np.exp(-((s - .3) / .2) ** 2) + clank(1.1, .7, (170, 420, 980), 22, .8), .6, '')
+s = t(1.5)
+rattle = np.zeros(len(s))
+for at in np.sort(rng.uniform(.02, 1.32, 34)):
+    k = np.clip(s - at, 0, None)
+    rattle += (s >= at) * np.exp(-k * rng.uniform(30, 70)) * rng.uniform(.3, 1) * (np.sin(2 * np.pi * rng.uniform(900, 1500) * k) + .7 * np.sin(2 * np.pi * rng.uniform(2200, 3900) * k))
+squeal = np.sin(2 * np.pi * np.cumsum(1750 + 240 * np.sin(2 * np.pi * 3.1 * s)) / RATE) * np.clip(np.sin(2 * np.pi * 2.6 * s), 0, 1) ** 2
+save('tray', rattle + .5 * squeal * np.clip((1.35 - s) * 8, 0, 1) + band(rng.normal(size=len(s)), 120, 900) * .5 * np.clip((1.35 - s) * 8, 0, 1), .95, '')
+s = t(.8)
+creak = sum(np.exp(-np.clip(s - at, 0, None) * 160) * (s >= at) * np.sin(2 * np.pi * (300 + 260 * at) * np.clip(s - at, 0, None)) for at in np.cumsum(rng.uniform(.012, .034, 26)))
+save('creak', band(creak, 200, 2200), .5, '')
+s = t(3)
+shoes = np.zeros(len(s))
+for i, at in enumerate((.1, .72, 1.36, 2.02, 2.3)):
+    k = np.clip(s - at, 0, None)
+    shoes += (s >= at) * (.45 + .13 * i) * (np.exp(-k * 38) * np.sin(2 * np.pi * 135 * k) + .5 * np.exp(-k * 90) * band(rng.normal(size=len(s)), 700, 3200))
+save('shoes', shoes, .7, '')
+# Brahms' lullaby (1868) on a music box, from a tape that drags more and more.
+C = {'F': 65, 'G': 67, 'Ab': 68, 'Bb': 70, 'c': 72, 'd': 74, 'eb': 75}
+TUNE = [('G', .5), ('G', .5), ('Bb', 1.5), ('G', .5), ('G', 1), ('Bb', 2), ('G', .5), ('Bb', .5), ('eb', 1), ('d', 1.5), ('c', .5), ('c', 1), ('Bb', 1), ('F', .5), ('G', .5), ('Ab', 1), ('F', 1), ('F', .5), ('G', .5), ('Ab', 2), ('F', .5), ('Ab', .5), ('d', .5), ('c', .5), ('Bb', 1), ('d', 1), ('eb', 3)]
+s = t(26)
+speed = 1 + .012 * np.sin(2 * np.pi * .9 * s) + .007 * np.sin(2 * np.pi * 5.3 * s) - .3 * np.clip((s - 15) / 11, 0, 1) ** 1.5
+tape = np.cumsum(speed) / RATE
+box, beat = np.zeros(len(s)), .6
+for name, length in TUNE:
+    k = np.clip(tape - beat, 0, None)
+    pitch = 440 * 2 ** ((C[name] + 12 - 69) / 12)
+    box += (tape >= beat) * (np.exp(-k * 3.2) * np.sin(2 * np.pi * pitch * k) + .35 * np.exp(-k * 7) * np.sin(2 * np.pi * pitch * 3.01 * k) + .3 * np.exp(-k * 2.4) * np.sin(2 * np.pi * pitch / 2 * k))
+    beat += length * .74
+save('lullaby', (band(box, 300, 3400) + .05 * band(rng.normal(size=len(s)), 1500, 5000)) * np.clip(s * 4, 0, 1) * np.clip((25.8 - s) * 3, 0, 1), .6, '')

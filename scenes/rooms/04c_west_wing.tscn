@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Material" path="res://materials/floor.tres" id="1"]
 [ext_resource type="Material" path="res://materials/ceiling.tres" id="2"]
@@ -14,9 +14,6 @@
 [ext_resource type="Material" path="res://materials/mesh.tres" id="12"]
 [ext_resource type="Script" path="res://scripts/beacon.gd" id="13"]
 [ext_resource type="Material" path="res://materials/glow_amber.tres" id="14"]
-[ext_resource type="Script" path="res://scripts/notice.gd" id="15"]
-[ext_resource type="Material" path="res://materials/todo.tres" id="16"]
-[ext_resource type="Material" path="res://materials/glass.tres" id="17"]
 
 [sub_resource type="ConvexPolygonShape3D" id="FlightHighShape"]
 points = PackedVector3Array(-18.45, 5.8, -3.1, -18.45, 6, -3.1, -18.45, 8, -5.9417, -18.45, 8, -6.2, -18.45, 7.8, -6.2, -17, 5.8, -3.1, -17, 6, -3.1, -17, 8, -5.9417, -17, 8, -6.2, -17, 7.8, -6.2)
@@ -756,39 +753,6 @@ size = Vector3(1.7, 1.3, 0.02)
 material = ExtResource("4")
 layers = 64
 
-[node name="Wall5" type="CSGBox3D" parent="SecondFloor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.1, 5.6, -10.65)
-use_collision = true
-size = Vector3(0.2, 3.2, 0.3)
-material = ExtResource("3")
-layers = 64
-
-[node name="Tiles5" type="CSGBox3D" parent="SecondFloor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.99, 4.65, -10.65)
-size = Vector3(0.02, 1.3, 0.3)
-material = ExtResource("4")
-layers = 64
-
-[node name="Lintel2" type="CSGBox3D" parent="SecondFloor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.1, 6.65, -9.9)
-use_collision = true
-size = Vector3(0.2, 1.1, 1.2)
-material = ExtResource("3")
-layers = 64
-
-[node name="Wall6" type="CSGBox3D" parent="SecondFloor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.1, 5.6, -8.25)
-use_collision = true
-size = Vector3(0.2, 3.2, 2.1)
-material = ExtResource("3")
-layers = 64
-
-[node name="Tiles6" type="CSGBox3D" parent="SecondFloor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.99, 4.65, -8.25)
-size = Vector3(0.02, 1.3, 2.1)
-material = ExtResource("4")
-layers = 64
-
 [node name="SuiteEnd" type="CSGBox3D" parent="SecondFloor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.9, 5.6, -10.3)
 use_collision = true
@@ -803,25 +767,25 @@ size = Vector3(0.2, 3.2, 0.6)
 material = ExtResource("3")
 layers = 64
 
-[node name="Tiles7" type="CSGBox3D" parent="SecondFloor"]
+[node name="Tiles5" type="CSGBox3D" parent="SecondFloor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.7, 4.65, -9.99)
 size = Vector3(0.6, 1.3, 0.02)
 material = ExtResource("4")
 layers = 64
 
-[node name="Tiles8" type="CSGBox3D" parent="SecondFloor"]
+[node name="Tiles6" type="CSGBox3D" parent="SecondFloor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 4.65, -9.99)
 size = Vector3(1.6, 1.3, 0.02)
 material = ExtResource("4")
 layers = 64
 
-[node name="Tiles9" type="CSGBox3D" parent="SecondFloor"]
+[node name="Tiles7" type="CSGBox3D" parent="SecondFloor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7, 4.65, -9.99)
 size = Vector3(1.4, 1.3, 0.02)
 material = ExtResource("4")
 layers = 64
 
-[node name="Tiles10" type="CSGBox3D" parent="SecondFloor"]
+[node name="Tiles8" type="CSGBox3D" parent="SecondFloor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4.45, -9.99)
 size = Vector3(3.2, 0.9, 0.02)
 material = ExtResource("4")
@@ -860,22 +824,6 @@ light_energy = 5.0
 light_cull_mask = 66
 spot_range = 9.0
 spot_angle = 34.0
-
-[node name="ToPediatric" type="CSGBox3D" parent="SecondFloor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.07, 5.05, -9.9)
-use_collision = true
-size = Vector3(0.1, 2.1, 1.2)
-material = ExtResource("16")
-layers = 64
-script = ExtResource("15")
-prompt = "Children's room"
-message = "A children's room, 09. Not built yet."
-
-[node name="LowPane" type="CSGBox3D" parent="SecondFloor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.02, 4.7, -9.9)
-size = Vector3(0.02, 0.7, 0.8)
-material = ExtResource("17")
-layers = 64
 
 [node name="SignPediatric" type="Label3D" parent="SecondFloor"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24.97, 6.45, -9.4)

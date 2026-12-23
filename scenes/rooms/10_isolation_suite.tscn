@@ -659,6 +659,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.4, 4, -10.08)
 sync_to_physics = false
 script = ExtResource("16")
 degrees = -105.0
+prompt = "Turn the wheel"
 
 [node name="Collision" type="CollisionShape3D" parent="Airlock/Outer"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
@@ -881,6 +882,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -17.48, 4, -11.6)
 sync_to_physics = false
 script = ExtResource("16")
 degrees = 105.0
+prompt = "Turn the wheel"
 
 [node name="Collision" type="CollisionShape3D" parent="Airlock/Inner"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)

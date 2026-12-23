@@ -37,7 +37,7 @@ Escape or the phone's back button goes one screen back.
 
 ## Grey-box
 
-To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the isolation suite (10), the padded cell (11) and the chapel (13).
+To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11) and the chapel (13).
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -133,6 +133,16 @@ Surgery (12) is a purple wall for now.
 
 The children's room (09) is a purple door. Nothing walks here yet.
 
+## The children's room
+
+Sheet `docs/sketches/09_pediatric_ward_room.svg`, `scenes/rooms/09_childrens_room.tscn`, at the west end of the second floor corridor.
+
+- The door swings in and shuts by itself (`scripts/swing_door.gd`, which the airlock doors also use). Its glass is 0.35 to 1.05 m high: crouch to look through.
+- The night lamp throws the shadow of the nursery mobile on the ceiling. Only the mobile and Lukas block that lamp. Nudge the crib and the shadow walks (`scripts/crib.gd`).
+- The tray fills the gap between crib and bed. Rolling it aside is loud and is saved (`scripts/rolling_tray.gd`). Afterwards a pair of shoes stands outside the door, seen only through the low glass, once.
+- The cassette player plays a dragging lullaby. The chair rocks while you look elsewhere.
+- The mural, `assets/textures/forest_mural.png`, is the one drawn on the sheet.
+
 ## Isolation suite
 
 Sheet `docs/sketches/10_bio_isolation_suite.svg`, `scenes/rooms/10_isolation_suite.tscn`, facing the foot of the west stair on the second floor.
@@ -172,6 +182,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `jose.gd` checks Dr. Jose. Its parts are `body`, `round`, `hunt`, `hide` and `sneak`.
 `landing.gd` checks the way up and the landing. Its parts are `climb`, `pedro`, `dark` and `safe`.
 `third_floor.gd` checks the third floor arrival and the west wing. Its parts are `climb`, `lever`, `west` and `saved`.
+`childrens_room.gd` checks the children's room. Its parts are `door`, `tray`, `shoes`, `toys` and `saved`.
 `isolation.gd` checks the isolation suite. Its parts are `enter`, `turns`, `window` and `saved`.
 `cell.gd` checks the padded cell. Its parts are `enter`, `close`, `bolt`, `change` and `saved`.
 `hud.gd` checks the HUD and the touch buttons. Its parts are `fingers`, `buttons`, `sprint`, `aim`, `satchel` and `sizes`.
