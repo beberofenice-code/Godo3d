@@ -123,7 +123,7 @@ size = Vector2(7.7, 1.6621)
 [sub_resource type="BoxShape3D" id="GalleryBenchBodyBox"]
 size = Vector3(3.3, 0.42, 0.4)
 
-[sub_resource type="BoxShape3D" id="GalleryBenchBodyBox"]
+[sub_resource type="BoxShape3D" id="GalleryBenchBodyBox2"]
 size = Vector3(3.3, 0.24, 0.4)
 
 [sub_resource type="BoxShape3D" id="RecorderBox"]
@@ -1232,7 +1232,7 @@ layers = 4096
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.25, 10.32, -12.95)
 
 [node name="Collision" type="CollisionShape3D" parent="Gallery/BenchBody2"]
-shape = SubResource("GalleryBenchBodyBox")
+shape = SubResource("GalleryBenchBodyBox2")
 
 [node name="BenchLeg4" type="CSGBox3D" parent="Gallery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.8, 10.295, -12.95)

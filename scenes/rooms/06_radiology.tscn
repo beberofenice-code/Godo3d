@@ -465,7 +465,7 @@ size = Vector3(1.2, 0.8, 0.64)
 radius = 0.25
 height = 1.0
 
-[sub_resource type="CylinderShape3D" id="ChairBox"]
+[sub_resource type="CylinderShape3D" id="ChairBox2"]
 radius = 0.25
 height = 1.0
 
@@ -1293,7 +1293,7 @@ layers = 262144
 
 [node name="Collision" type="CollisionShape3D" parent="Chair2/Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-shape = SubResource("ChairBox")
+shape = SubResource("ChairBox2")
 
 [node name="Magnet" type="CSGCombiner3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 1.35, -19)

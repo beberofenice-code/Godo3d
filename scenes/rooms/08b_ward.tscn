@@ -218,7 +218,7 @@ buffer = PackedFloat32Array(-1.1276, 0.2873, 0, 15.2, 0.4104, 0.7893, 0, 6.2, -0
 size = Vector2(1, 1)
 material = SubResource("Mold")
 
-[sub_resource type="MultiMesh" id="Mold"]
+[sub_resource type="MultiMesh" id="MoldParts"]
 transform_format = 1
 instance_count = 4
 mesh = SubResource("MoldUnit")
@@ -574,12 +574,12 @@ buffer = PackedFloat32Array(0.026, 0, 0, -0.24, 0, 0.7, 0, 0.65, 0, 0, 0.026, 0.
 [sub_resource type="BoxShape3D" id="Wheelchair2BodyBox"]
 size = Vector3(0.62, 0.9, 0.8)
 
-[sub_resource type="StandardMaterial3D" id="Leatherette"]
+[sub_resource type="StandardMaterial3D" id="Leatherette2"]
 albedo_color = Color(0.2941, 0.2275, 0.2, 1)
 roughness = 0.6
 
 [sub_resource type="BoxMesh" id="Wheelchair2SeatUnit"]
-material = SubResource("Leatherette")
+material = SubResource("Leatherette2")
 
 [sub_resource type="MultiMesh" id="Wheelchair2Seat"]
 transform_format = 1
@@ -1226,7 +1226,7 @@ multimesh = SubResource("Peeled")
 [node name="Mold" type="MultiMeshInstance3D" parent="Shell"]
 layers = 32768
 cast_shadow = 0
-multimesh = SubResource("Mold")
+multimesh = SubResource("MoldParts")
 
 [node name="CeilingStains" type="MultiMeshInstance3D" parent="Shell"]
 layers = 32768

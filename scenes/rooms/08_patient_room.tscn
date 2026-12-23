@@ -172,7 +172,7 @@ buffer = PackedFloat32Array(0.8457, -0.2309, 0, 0.8, 0.3078, 0.6343, 0, 2.4, 0, 
 size = Vector2(1, 1)
 material = SubResource("Mold")
 
-[sub_resource type="MultiMesh" id="Mold"]
+[sub_resource type="MultiMesh" id="MoldParts"]
 transform_format = 1
 instance_count = 3
 mesh = SubResource("MoldUnit")
@@ -707,7 +707,7 @@ multimesh = SubResource("Peeled")
 [node name="Mold" type="MultiMeshInstance3D" parent="Shell"]
 layers = 1024
 cast_shadow = 0
-multimesh = SubResource("Mold")
+multimesh = SubResource("MoldParts")
 
 [node name="Door" type="AnimatableBody3D" parent="."]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.075, 0, 1.4)

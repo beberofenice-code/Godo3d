@@ -571,13 +571,13 @@ instance_count = 10
 mesh = SubResource("PipesClampsUnit")
 buffer = PackedFloat32Array(0.1, 0, 0, -27.4, 0, 0.38, 0, -0.98, 0, 0, 0.38, -7, 0.1, 0, 0, -24.6, 0, 0.38, 0, -0.98, 0, 0, 0.38, -7, 0.1, 0, 0, -21.1, 0, 0.38, 0, -0.98, 0, 0, 0.38, -7, 0.1, 0, 0, -17.6, 0, 0.38, 0, -0.98, 0, 0, 0.38, -7, 0.1, 0, 0, -14.1, 0, 0.38, 0, -0.98, 0, 0, 0.38, -7, 0.1, 0, 0, -10.6, 0, 0.38, 0, -0.98, 0, 0, 0.38, -7, 0.024, 0, 0, -24.6, 0, 0.38, 0, -0.79, 0, 0, 0.024, -7, 0.024, 0, 0, -21.1, 0, 0.38, 0, -0.79, 0, 0, 0.024, -7, 0.024, 0, 0, -17.6, 0, 0.38, 0, -0.79, 0, 0, 0.024, -7, 0.024, 0, 0, -14.1, 0, 0.38, 0, -0.79, 0, 0, 0.024, -7)
 
-[sub_resource type="BoxMesh" id="PipesClampsUnit"]
+[sub_resource type="BoxMesh" id="PipesClampsUnit2"]
 material = SubResource("Iron")
 
-[sub_resource type="MultiMesh" id="PipesClamps"]
+[sub_resource type="MultiMesh" id="PipesClamps2"]
 transform_format = 1
 instance_count = 10
-mesh = SubResource("PipesClampsUnit")
+mesh = SubResource("PipesClampsUnit2")
 buffer = PackedFloat32Array(0.1, 0, 0, -27.4, 0, 0.3, 0, -0.92, 0, 0, 0.3, -9.7, 0.1, 0, 0, -24.6, 0, 0.3, 0, -0.92, 0, 0, 0.3, -9.7, 0.1, 0, 0, -21.1, 0, 0.3, 0, -0.92, 0, 0, 0.3, -9.7, 0.1, 0, 0, -17.6, 0, 0.3, 0, -0.92, 0, 0, 0.3, -9.7, 0.1, 0, 0, -14.1, 0, 0.3, 0, -0.92, 0, 0, 0.3, -9.7, 0.1, 0, 0, -10.6, 0, 0.3, 0, -0.92, 0, 0, 0.3, -9.7, 0.024, 0, 0, -24.6, 0, 0.32, 0, -0.76, 0, 0, 0.024, -9.7, 0.024, 0, 0, -21.1, 0, 0.32, 0, -0.76, 0, 0, 0.024, -9.7, 0.024, 0, 0, -17.6, 0, 0.32, 0, -0.76, 0, 0, 0.024, -9.7, 0.024, 0, 0, -14.1, 0, 0.32, 0, -0.76, 0, 0, 0.024, -9.7)
 
 [sub_resource type="BoxMesh" id="CorridorClampsUnit"]
@@ -2190,7 +2190,7 @@ layers = 32768
 
 [node name="Clamps2" type="MultiMeshInstance3D" parent="Pipes"]
 layers = 32768
-multimesh = SubResource("PipesClamps")
+multimesh = SubResource("PipesClamps2")
 
 [node name="Veins" type="MeshInstance3D" parent="Shell"]
 mesh = ExtResource("29")

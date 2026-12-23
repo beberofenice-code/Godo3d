@@ -27,13 +27,21 @@ They follow the sheets `docs/sketches/ui/00` to `04_pause_menu` and are in `scen
 - Settings: opens from the main menu and the pause menu. Read a value with `Settings.value("haptics")`; the list is in `scripts/ui/settings.gd`.
   A node in the group `settings` gets `apply_settings()` after each change. Only APPLY & SAVE writes `user://settings.cfg`.
 - Put every sound on the `SFX` or `Ambience` bus, so its volume slider reaches it.
-- For haptics on Android, tick the VIBRATE permission when you make the export preset.
 
 Escape or the phone's back button goes one screen back.
 
     godot --headless --path . --fixed-fps 60 -s tests/menus.gd
     godot --headless --path . --fixed-fps 60 -s tests/settings.gd
     godot --headless --path . --fixed-fps 60 -s tests/saving.gd
+
+## Android test app
+
+`tools/build_android.sh BetterToBeOut.apk` builds it with the `Android` preset in `export_presets.cfg`; what it needs is at its top. It runs on 64-bit phones with Android 7 or newer.
+
+- A phone only installs an update signed with the same key, so keep the keystore the script makes. It is not in the project. For a store, make another key.
+- Raise `version/code` in the preset for each app you hand out.
+- Leave `editor/export/convert_text_resources_to_binary` off in the project settings. Switched on, the exported scenes lost their lists of texts and places in Godot 4.8, such as the choices on the settings screen.
+- `python3 tools/build_icon.py` draws the icon.
 
 ## Grey-box
 
