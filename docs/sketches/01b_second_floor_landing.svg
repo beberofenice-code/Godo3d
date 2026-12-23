@@ -331,19 +331,19 @@
 <text x="26" y="551" font-size="13" fill="#c8d6e5" font-weight="bold">C ORDER OF PLAY</text>
 <circle cx="35" cy="565" r="7" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="568.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">1</text>
-<text x="50" y="569" font-size="11" fill="#c8d6e5">Come up from the 01 gates. Lantern light falls on the locked gate, 2.</text>
+<text x="50" y="569" font-size="11" fill="#c8d6e5">Come up from 01. The lantern shows gate 2, locked. West is blocked.</text>
 <circle cx="35" cy="580.6" r="7" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="584.1" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">2</text>
-<text x="50" y="584.6" font-size="11" fill="#8fb2d1">West is blocked, the shaft drops: go through the ward corridor.</text>
+<text x="50" y="584.6" font-size="11" fill="#8fb2d1">08b: take the third floor key. Come back by the doors or the chute.</text>
 <circle cx="35" cy="596.2" r="7" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="599.7" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">3</text>
-<text x="50" y="600.2" font-size="11" fill="#c8d6e5">08b: take the third floor key. Come back by the doors or the chute.</text>
+<text x="50" y="600.2" font-size="11" fill="#c8d6e5">The lantern is out. Gate 2 squeals: the nurse leaves the ward, 13.</text>
 <circle cx="35" cy="611.8" r="7" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="615.3" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">4</text>
-<text x="50" y="615.8" font-size="11" fill="#8fb2d1">The lantern is out. Gate 2 squeals: the nurse leaves the ward, 13.</text>
+<text x="50" y="615.8" font-size="11" fill="#8fb2d1">Lock it and climb to 3F. The west stair leads back behind doors 6.</text>
 <circle cx="35" cy="627.4" r="7" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="630.9" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">5</text>
-<text x="50" y="631.4" font-size="11" fill="#c8d6e5">Lock it, climb to 3F. The west stair leads back behind doors 6.</text>
+<text x="50" y="631.4" font-size="11" fill="#c8d6e5">Shove doors 6 open: the lantern burns again, the nurse is gone.</text>
 <rect x="642" y="46" width="744" height="594" fill="#161b20" stroke="#59646d"/>
 <text x="654" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B VIEW NORTH TO THE STAIRS</text>
 <text x="654" y="83" font-size="11" fill="#8fb2d1">one-point perspective / eye 1.6 m / camera 1.5 m outside, south wall cut away</text>
@@ -1031,7 +1031,7 @@
 <text x="1173" y="561" font-size="11.5" fill="#c8d6e5">Shafts</text>
 <text x="1173" y="577" font-size="10.5" fill="#8fb2d1">stairs, elevators stay black</text>
 <text x="654" y="606" font-size="11" fill="#8fb2d1">Numbers match the plan. The windows, 9, are behind the viewer and look down on the ambulance lot.</text>
-<text x="654" y="624" font-size="11" fill="#8fb2d1">Shown on the first visit: lantern lit, no enemy, a safe place. On the return it is dark, see D.</text>
+<text x="654" y="624" font-size="11" fill="#8fb2d1">Shown on the first visit: lantern lit, no enemy, a safe place. Return: dark, see D. Then lit again.</text>
 <rect x="14" y="650" width="748" height="236" fill="#161b20" stroke="#59646d"/>
 <text x="26" y="671" font-size="14" fill="#c8d6e5" font-weight="bold">SCHEDULE</text>
 <text x="120" y="671" font-size="11" fill="#8fb2d1">sizes in m / centre at (X, Z), main one where several</text>
@@ -1098,7 +1098,7 @@
 <circle cx="403" cy="777.8" r="9" fill="#0d1114" stroke="#ffc46b" stroke-width="1.2"/>
 <text x="403" y="781.6" font-size="10.5" fill="#ffc46b" text-anchor="middle" font-weight="bold">11</text>
 <text x="420" y="774.8" font-size="11.5" fill="#c8d6e5">Guard desk, lit lantern</text>
-<text x="420" y="787.8" font-size="11" fill="#8fb2d1">1.8 x 0.8 x 0.8</text>
+<text x="420" y="787.8" font-size="11" fill="#8fb2d1">1.8 x 0.8 x 0.8 / relit at step 5</text>
 <text x="744" y="778.8" font-size="11" fill="#c8d6e5" text-anchor="end">(6.3, -6.8)</text>
 <path d="M394 791.8L744 791.8" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="403" cy="805.4" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -1243,8 +1243,8 @@
 <text x="1106" y="687" font-size="10" fill="#c8d6e5">Occluders: elevator core, stair walls.</text>
 <text x="1106" y="699.8" font-size="10" fill="#c8d6e5">None on gate 2 or mesh 12: see-through.</text>
 <text x="1106" y="712.6" font-size="10" fill="#ffd257">Gate 2: AnimatableBody3D. No key_3f: rattle.</text>
-<text x="1106" y="725.4" font-size="10" fill="#c8d6e5">Lantern: OmniLight3D, off with key_3f.</text>
-<text x="1106" y="738.2" font-size="10" fill="#ff8a7a">Nurse: starts on the squeal, runs 2 m/s.</text>
+<text x="1106" y="725.4" font-size="10" fill="#c8d6e5">Lantern: off with key_3f, on at doors 6.</text>
+<text x="1106" y="738.2" font-size="10" fill="#ff8a7a">Nurse: from the squeal, 2 m/s. Then to 08b.</text>
 <text x="1106" y="751" font-size="10" fill="#ff8a7a">Lock: hold 1 s. Save when the key turns.</text>
 <text x="1106" y="763.8" font-size="10" fill="#c8d6e5">Shaft 5: invisible StaticBody3D wall.</text>
 <text x="1106" y="781" font-size="13" fill="#c8d6e5" font-weight="bold">PALETTE</text>

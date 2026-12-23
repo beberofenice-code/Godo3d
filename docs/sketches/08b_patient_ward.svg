@@ -1259,7 +1259,7 @@
 <text x="808" y="801" font-size="11" fill="#c8d6e5">A chase ends at the chute or in hiding</text>
 <text x="808" y="815" font-size="10.5" fill="#8fb2d1">it never follows down the chute</text>
 <text x="784" y="846" font-size="10.5" fill="#8fb2d1">Slow and sure in here. It leaves the ward once,</text>
-<text x="784" y="861" font-size="10.5" fill="#8fb2d1">for gate 01b. Speeds and times: first guesses.</text>
+<text x="784" y="861" font-size="10.5" fill="#8fb2d1">for gate 01b, then returns. Speeds: guesses.</text>
 <rect x="1094" y="650" width="292" height="236" fill="#161b20" stroke="#59646d"/>
 <text x="1106" y="671" font-size="14" fill="#ff9f6b" font-weight="bold">GODOT SETUP</text>
 <text x="1106" y="688" font-size="10.5" fill="#c8d6e5">Occluders: doors 1, end walls. Not 5, 7, 9.</text>
