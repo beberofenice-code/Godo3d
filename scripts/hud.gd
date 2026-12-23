@@ -12,6 +12,7 @@ const ROOMS := {
 @onready var _prompt: Label = $Prompt
 @onready var _message: Label = $Message
 @onready var _readout: Label = $Readout
+@onready var _crosshair: ColorRect = $Crosshair
 @onready var _timer: Timer = $MessageTimer
 
 
@@ -33,6 +34,10 @@ func show_prompt(text: String) -> void:
 func show_message(text: String) -> void:
 	_message.text = text
 	_timer.start()
+
+
+func show_crosshair(shown: bool) -> void:
+	_crosshair.visible = shown
 
 
 static func room_at(at: Vector3) -> String:

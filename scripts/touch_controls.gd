@@ -11,6 +11,7 @@ const BUTTONS := {
 	"crouch": ["CROUCH", Vector2(-110, -120)],
 	"flashlight": ["LIGHT", Vector2(-70, -370)],
 	"work_light": ["WORK", Vector2(-180, -370)],
+	"change_view": ["VIEW", Vector2(-290, -370)],
 }
 
 var _stick_finger := -1

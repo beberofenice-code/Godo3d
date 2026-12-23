@@ -1,31 +1,41 @@
 class_name Player
 extends CharacterBody3D
-## First-person walker for the grey-box. Sizes match the sheets: eye at 1.6 m.
+## Lukas, seen through his own eyes. Sizes match his sheet: 1.78 m tall, eye at 1.66 m.
 
 @export var walk_speed := 2.4
 @export var run_speed := 4.2
 @export var crouch_speed := 1.2
 @export var mouse_sensitivity := 0.0025
 
-const STAND_HEIGHT := 1.75
+## Where the player looks from. The outside views are for checking the character.
+enum View { EYES, BEHIND, FRONT }
+
+const STAND_HEIGHT := 1.78
 const CROUCH_HEIGHT := 1.1
-const EYE_BELOW_TOP := 0.15
+const EYE_BELOW_TOP := 0.12
 
 var items: Array[String] = []
 var crouched := false
+var view := View.EYES
 ## Set by the touch stick; keyboard input is added to it.
 var touch_move := Vector2.ZERO
 
 @onready var head: Node3D = $Head
+@onready var lukas: Lukas = $Lukas
 @onready var flashlight: SpotLight3D = $Head/Camera/Flashlight
 @onready var ray: RayCast3D = $Head/Camera/InteractRay
 @onready var measure_ray: RayCast3D = $Head/Camera/MeasureRay
 @onready var hud: Hud = $Hud
+@onready var _eyes: Camera3D = $Head/Camera
+@onready var _outside_arm: SpringArm3D = $Head/OutsideArm
+@onready var _outside: Camera3D = $Head/OutsideArm/Camera
 @onready var _collision: CollisionShape3D = $Collision
 @onready var _capsule: CapsuleShape3D = _collision.shape
 
 
 func _ready() -> void:
+	_outside_arm.add_excluded_object(get_rid())
+	_show_view()
 	if not DisplayServer.is_touchscreen_available():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -49,6 +59,10 @@ func _physics_process(delta: float) -> void:
 		_set_crouched(not crouched)
 	if Input.is_action_just_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
+		lukas.set_lamp(flashlight.visible)
+	if Input.is_action_just_pressed("change_view"):
+		view = ((view + 1) % View.size()) as View
+		_show_view()
 
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") + touch_move
 	input = input.limit_length(1.0)
@@ -63,6 +77,7 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	move_and_slide()
+	lukas.move(global_basis.inverse() * get_real_velocity(), crouched, delta)
 
 	var target := interaction_target()
 	hud.show_prompt(target.get_prompt(self) if target else "")
@@ -85,6 +100,14 @@ func distance_ahead() -> float:
 	if not measure_ray.is_colliding():
 		return -1.0
 	return measure_ray.global_position.distance_to(measure_ray.get_collision_point())
+
+
+func _show_view() -> void:
+	var outside := view != View.EYES
+	_outside_arm.rotation.y = PI if view == View.FRONT else 0.0
+	(_outside if outside else _eyes).make_current()
+	lukas.set_seen(outside)
+	hud.show_crosshair(not outside)
 
 
 func _set_crouched(value: bool) -> void:
