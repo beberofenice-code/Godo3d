@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" width="1400" height="900" font-family="'DejaVu Sans Mono',Menlo,Consolas,monospace" role="img" aria-labelledby="t d">
-<title id="t">09 Second floor landing</title>
+<title id="t">01b Second floor landing</title>
 <desc id="d">Landing plan with stairs down, the locked gate to the third floor, a view north, and a detail of the gate.</desc>
 <style>.fl{animation:fl 6s infinite}@keyframes fl{0%,40%,56%,100%{opacity:1}46%{opacity:.7}50%{opacity:.88}}@media(prefers-reduced-motion:reduce){.fl{animation:none}}</style>
 <defs>
@@ -11,8 +11,8 @@
 <marker id="rt" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7fd0c0"/></marker>
 </defs>
 <rect x="0" y="0" width="1400" height="900" fill="#0d1114"/>
-<text x="20" y="31" font-size="19" fill="#c8d6e5" font-weight="bold">09 SECOND FLOOR LANDING</text>
-<text x="310" y="31" font-size="12" fill="#8fb2d1">FLOOR AT +4.0 m / 20 x 14 x 3.2 m / 2 m GRID</text>
+<text x="20" y="31" font-size="19" fill="#c8d6e5" font-weight="bold">01b SECOND FLOOR LANDING</text>
+<text x="322" y="31" font-size="12" fill="#8fb2d1">FLOOR AT +4.0 m / 20 x 14 x 3.2 m / 2 m GRID</text>
 <text x="1380" y="31" font-size="12" fill="#8fb2d1" text-anchor="end">GODOT 4.8 / 1 UNIT = 1 m / SAME ORIGIN AS SHEET 00</text>
 <rect x="14" y="46" width="616" height="594" fill="#161b20" stroke="#59646d"/>
 <text x="26" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">A LANDING PLAN</text>
@@ -290,8 +290,8 @@
 <text x="522.2" y="295" font-size="10.5" fill="#ffc46b" text-anchor="middle" font-weight="bold">11</text>
 <circle cx="401.3" cy="206.7" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="401.3" y="210.5" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">12</text>
-<rect x="521.6" y="170.4" width="48" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
-<text x="545.6" y="183.4" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">TO 08</text>
+<rect x="518.6" y="170.4" width="54" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
+<text x="545.6" y="183.4" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">TO 08b</text>
 <rect x="405.9" y="121.1" width="48" height="18" fill="#0d1114" stroke="#ffd257" stroke-width="1.3" rx="3"/>
 <text x="429.9" y="134.1" font-size="11" fill="#ffd257" text-anchor="middle" font-weight="bold">TO 3F</text>
 <rect x="282" y="266.6" width="80" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
@@ -305,9 +305,9 @@
 <path d="M579 498L585 492" stroke="#8fb2d1" stroke-width="1.3" fill="none"/>
 <text x="322" y="491" font-size="11" fill="#c8d6e5" text-anchor="middle">20 m</text>
 <path d="M26 516L58 516" stroke="#7fd0c0" stroke-width="2" fill="none" stroke-dasharray="7 4" marker-end="url(#rt)"/>
-<text x="66" y="520" font-size="11" fill="#c8d6e5">first visit: up, then on to 08</text>
+<text x="66" y="520" font-size="11" fill="#c8d6e5">first visit: up, then on to 08b</text>
 <path d="M290 516L322 516" stroke="#ffd257" stroke-width="2" fill="none" stroke-dasharray="3 4"/>
-<text x="330" y="520" font-size="11" fill="#c8d6e5">second visit: back from 08 with the key</text>
+<text x="330" y="520" font-size="11" fill="#c8d6e5">second visit: back from 08b, with key</text>
 <path d="M26 532L618 532" stroke="#39434a" stroke-width="1" fill="none"/>
 <text x="26" y="551" font-size="13" fill="#c8d6e5" font-weight="bold">C ORDER OF PLAY</text>
 <circle cx="35" cy="567" r="7.5" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
@@ -318,7 +318,7 @@
 <text x="50" y="588" font-size="11" fill="#8fb2d1">West is blocked, the shaft drops: the ward corridor is the only way.</text>
 <circle cx="35" cy="601" r="7.5" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="604.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">3</text>
-<text x="50" y="605" font-size="11" fill="#c8d6e5">08: take the third floor key. Return by the doors, or by the chute.</text>
+<text x="50" y="605" font-size="11" fill="#c8d6e5">08b: take the third floor key. Return by the doors, or by the chute.</text>
 <circle cx="35" cy="618" r="7.5" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="621.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">4</text>
 <text x="50" y="622" font-size="11" fill="#8fb2d1">Unlock gate 2 and climb: half landing at +6.0, third floor at +8.0.</text>
@@ -1022,7 +1022,7 @@
 <circle cx="35" cy="729" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
 <text x="35" y="732.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">2</text>
 <text x="52" y="726" font-size="11.5" fill="#c8d6e5">Third floor gate, locked</text>
-<text x="52" y="739" font-size="11" fill="#8fb2d1">1.3 x 2.5 / opens with 08 key</text>
+<text x="52" y="739" font-size="11" fill="#8fb2d1">1.3 x 2.5 / opens with 08b key</text>
 <text x="376" y="730" font-size="11" fill="#c8d6e5" text-anchor="end">(4.15, -8.7)</text>
 <path d="M26 745L376 745" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="35" cy="760" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -1051,8 +1051,8 @@
 <path d="M26 869L376 869" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="403" cy="698" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
 <text x="403" y="701.8" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">7</text>
-<text x="420" y="695" font-size="11.5" fill="#c8d6e5">Corridor to 08_ward</text>
-<text x="420" y="708" font-size="11" fill="#8fb2d1">3.2 wide / one piece A, 4 m</text>
+<text x="420" y="695" font-size="11.5" fill="#c8d6e5">Corridor to 08b ward and 08</text>
+<text x="420" y="708" font-size="11" fill="#8fb2d1">3.2 wide / piece C: 08 turns south</text>
 <text x="744" y="699" font-size="11" fill="#c8d6e5" text-anchor="end">(10, -9)</text>
 <path d="M394 714L744 714" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="403" cy="729" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -1064,7 +1064,7 @@
 <circle cx="403" cy="760" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="403" y="763.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">9</text>
 <text x="420" y="757" font-size="11.5" fill="#c8d6e5">Barred windows, 10</text>
-<text x="420" y="770" font-size="11" fill="#8fb2d1">1.2 x 1.7, sill 0.9</text>
+<text x="420" y="770" font-size="11" fill="#8fb2d1">1.2 x 1.8, sill 0.9</text>
 <text x="744" y="761" font-size="11" fill="#c8d6e5" text-anchor="end">(-1, 0)</text>
 <path d="M394 776L744 776" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="403" cy="791" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -1139,7 +1139,7 @@
 <text x="940" y="718" font-size="10" fill="#c8d6e5" font-weight="normal">Bars, 0.13 apart:</text>
 <text x="940" y="736" font-size="10" fill="#8fb2d1" font-weight="normal">stairs in plain view</text>
 <text x="940" y="766" font-size="10" fill="#ffd257" font-weight="bold">Lock, 1.2 high</text>
-<text x="940" y="784" font-size="10" fill="#8fb2d1" font-weight="normal">needs the 08 key</text>
+<text x="940" y="784" font-size="10" fill="#8fb2d1" font-weight="normal">needs the 08b key</text>
 <text x="940" y="814" font-size="10" fill="#c8d6e5" font-weight="normal">Opens inward</text>
 <text x="940" y="832" font-size="10" fill="#8fb2d1" font-weight="normal">one loud hinge squeal</text>
 </g>

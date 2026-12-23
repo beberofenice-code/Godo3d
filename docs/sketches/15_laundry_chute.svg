@@ -1364,7 +1364,7 @@
 <text x="1106" y="671" font-size="14" fill="#ff9f6b" font-weight="bold">GODOT SETUP</text>
 <text x="1106" y="687" font-size="10.5" fill="#c8d6e5">Occluders: doors 9, 12, stair box, not 8.</text>
 <text x="1106" y="699.6" font-size="10.5" fill="#c8d6e5">Drop: fade, move player to 2. No damage.</text>
-<text x="1106" y="712.2" font-size="10.5" fill="#c8d6e5">Load 15 when hatch 04 F or 08 is used.</text>
+<text x="1106" y="712.2" font-size="10.5" fill="#c8d6e5">Load 15 when hatch 04 F or 08b is used.</text>
 <text x="1106" y="724.8" font-size="10.5" fill="#ffd257">Door 12: opens only from a stair-side</text>
 <text x="1106" y="737.4" font-size="10.5" fill="#ffd257">Area3D, then closes by itself.</text>
 <text x="1106" y="750" font-size="10.5" fill="#ff8a7a">Steps 14: 3D sound on the enemy, low-pass.</text>
