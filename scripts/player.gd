@@ -33,6 +33,8 @@ var crouched := false
 var frozen := false
 ## 1 is fresh, 0 is out of breath.
 var stamina := 1.0
+## How far a step on the floor under him can be heard, in m, where that floor is noisy.
+var loud_floor := 0.0
 ## Where he hides now, or null. He is frozen too, but can look about.
 var hidden_in: HidingPlace
 var winded := false
@@ -266,9 +268,10 @@ func noise() -> float:
 	var least := BREATH_NOISE if winded else 0.0
 	if speed < 0.3:
 		return least
+	least = maxf(least, loud_floor * (0.4 if crouched else 1.0))
 	if crouched:
 		return maxf(1.5, least)
-	return 12.0 if speed > (walk_speed + run_speed) / 2.0 else maxf(5.0, least)
+	return maxf(12.0, least) if speed > (walk_speed + run_speed) / 2.0 else maxf(5.0, least)
 
 
 ## The node in reach that can be used, or null. Looks up from the collider that was hit.

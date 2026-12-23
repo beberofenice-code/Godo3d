@@ -16,6 +16,10 @@ var work_light := false
 @onready var _player: Player = $Player
 @onready var _jose: Jose = $Jose
 @onready var _saving: LevelSave = $Saving
+## Once the doors of the waiting room stand open, his round takes him in there too.
+const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
+
+@onready var _waiting_doors: DoubleDoor = $Lobby/Doors/ToWaitingRoom
 @onready var _card_gates: Array[Gate] = [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]
 @onready var _start := _player.global_transform
 
@@ -23,7 +27,8 @@ var work_light := false
 func _ready() -> void:
 	_environment.ambient_light_energy = dark_ambient
 	_jose.caught_player.connect(_on_player_caught)
-	for door: DoubleDoor in [$Emergency/Quarantine/Doors, $Hallway/Doors/FireDoors, $Lobby/Doors/ToHallway]:
+	_waiting_doors.opened.connect(_widen_round)
+	for door: DoubleDoor in [$Emergency/Quarantine/Doors, $Hallway/Doors/FireDoors, $Lobby/Doors/ToHallway, _waiting_doors, $Pharmacy/CorridorDoor, $Pharmacy/StaffDoor]:
 		door.opened.connect(_jose.hear.bind(door.global_position, DOOR_NOISE))
 	var diagnostics: DoubleDoor = $Hallway/Doors/DiagnosticsDoors
 	diagnostics.opened.connect(_jose.hear.bind(diagnostics.global_position, DOOR_NOISE))
@@ -38,11 +43,18 @@ func _ready() -> void:
 	($Landing/Pedro as Pedro).player = _player
 	# After _start is set, which stays the ambulance doors.
 	_saving.resume()
+	if _waiting_doors.is_open:
+		_widen_round()
 
 
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("work_light"):
 		toggle_work_light()
+
+
+func _widen_round() -> void:
+	if not _jose.patrol.has(WAITING_ROOM):
+		_jose.patrol.append(WAITING_ROOM)
 
 
 ## Wired straight to the generator, not to a circuit of the board.

@@ -304,3 +304,19 @@ bell = clank(3.2, .0, (143, 318, 507, 811), 2.2, 1.5)
 for at in (.018, .03, .055, .07, .11):
     bell = bell + .45 * clank(3.2, at, tuple(rng.uniform(600, 2900, 4)), 9)
 save('clang', bell, .98, '')
+
+# The waiting room: a television without a signal and the vending machine (both loop), a drip. The pharmacy: pill bottles
+# rolling underfoot.
+s = t(3)
+hiss = band(rng.normal(size=len(s)), 900, 7000) * (.8 + .2 * band(rng.normal(size=len(s)), .5, 9) / .02 * .02)
+save('tv_static', hiss + .12 * np.sin(2 * np.pi * 50 * s) + .06 * np.sin(2 * np.pi * 7800 * s), .35, '')
+s = t(2)
+save('vending_hum', np.sin(2 * np.pi * 50 * s) + .6 * np.sin(2 * np.pi * 100 * s) + .25 * np.sin(2 * np.pi * 250 * s) + .2 * band(rng.normal(size=len(s)), 150, 900), .4, '')
+s = t(.35)
+save('drip', np.sin(2 * np.pi * (900 + 1500 * s) * s) * np.exp(-s * 26) + .4 * np.sin(2 * np.pi * (520 + 900 * s) * s) * np.exp(-((s - .09) / .03) ** 2), .5, '')
+s = t(.7)
+roll = np.zeros(len(s))
+for at in np.sort(rng.uniform(0, .45, 16)):
+    k = np.clip(s - at, 0, None)
+    roll += (s >= at) * rng.uniform(.3, 1) * np.exp(-k * rng.uniform(35, 80)) * (np.sin(2 * np.pi * rng.uniform(700, 1500) * k) + .5 * band(rng.normal(size=len(s)), 1500, 6000))
+save('bottles', roll, .8, '')

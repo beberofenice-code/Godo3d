@@ -334,7 +334,7 @@ func _check_door() -> void:
 	var door := leaf.get_parent() as DoubleDoor if leaf else null
 	if door == null or door.is_open:
 		return
-	if door.required_item:
+	if door.required_item or door.bars(self):
 		_door_blocked = true
 	else:
 		# Set first, so he ignores the sound of his own door.

@@ -37,7 +37,7 @@ Escape or the phone's back button goes one screen back.
 
 ## Grey-box
 
-To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the X-ray booth and MRI (06), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12), the chapel (13), the laundry room (15) with the chute and the basement stair, and the boiler room (16) with the west elevator.
+To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the X-ray booth and MRI (06), the lobby (01), the waiting room (02), the pharmacy (05) with its corridor, the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12), the chapel (13), the laundry room (15) with the chute and the basement stair, and the boiler room (16) with the west elevator.
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -96,8 +96,7 @@ After moving walls or furniture, bake where he can walk again:
 
 ## Second floor landing and Pedro
 
-The red gates on the lobby stairs open with the upper floors keycard. It belongs in the pharmacy cage (05), which is not built,
-so for now it lies on the reception counter. Delete `TemporaryKeycard` in `scenes/rooms/01_lobby.tscn` when 05 is built.
+The red gates on the lobby stairs open with the upper floors keycard. It lies in the cage in the pharmacy (05).
 The card readers are dead until the generator in the boiler room (16) runs. From above, both gates open with a push (`scripts/gate.gd`).
 Dr. Jose never goes past the gates, and neither sees nor hears you on the second floor.
 
@@ -157,6 +156,18 @@ Sheet `docs/sketches/15_laundry_chute_room.svg`, `scenes/rooms/15_laundry_room.t
 - The loose cart rolls in front of the east door and back. Nothing down here hunts him yet.
 - `assets/models/growth_west_door.res` on the west door comes from `tools/build_growth.gd`.
 
+## The waiting room and the pharmacy
+
+Sheets `docs/sketches/02_main_waiting_room.svg` and `docs/sketches/05_pharmacy_dispensary.svg`, scenes `scenes/rooms/02_waiting_room.tscn` and `scenes/rooms/05_pharmacy.tscn`. The corridor between them is part of the pharmacy scene.
+
+- The way: lobby, waiting room, corridor, under the bent shutter (`scripts/crawl_gap.gd`). The staff door is bolted from the inside and is the way out.
+- The key from the MRI opens the cage and stays in the padlock. The upper floors keycard lies on the cabinet in it.
+- Pill bottles on the floor (`scripts/noisy_floor.gd`): a step on them carries 15 m, crouched 6 m.
+- Once the doors of the waiting room stand open, Dr. Jose looks in on his round. He opens the corridor door too, but he does not fit under the shutter and cannot open the bolt. After you leave by the staff door he can get in.
+- The spotlight in the cage has real shadows, thrown by hidden wires thicker than the mesh. It is off while Lukas is east of X -18.
+- The cafeteria doors (07) stay shut. The television and the pharmacist's counter have no puzzle yet.
+- `python3 tools/build_waiting_textures.py` makes the mold and the peeled paint.
+
 ## The X-ray booth and the MRI
 
 Sheet `docs/sketches/06_radiology_mri_suite.svg`, `scenes/rooms/06_radiology.tscn`, north of the hallway behind the Diagnostics doors.
@@ -165,7 +176,7 @@ Sheet `docs/sketches/06_radiology_mri_suite.svg`, `scenes/rooms/06_radiology.tsc
 - Dr. Jose hears it wherever he is. He goes to the Diagnostics doors, then searches both ends of the booth (`Jose.lure()`), and walks his round again.
 - The lead door of the scanner chamber shuts by itself, and he cannot open it. He does not see through the lead glass either.
 - Under the console there is a hiding place (`scripts/hiding_place.gd`): USE to crawl in, look about, USE to crawl out. In there he is neither seen nor heard, and the lamp is off. It does not work while Dr. Jose hunts, and there is no way out while he stands before it.
-- The cage itself is in the pharmacy (05), which is not built. So the key opens nothing yet, and the keycard still lies in the lobby.
+- The cage itself is in the pharmacy (05), see the section before this one.
 - The films carry no patient number yet: the puzzle of mission 4 is not built.
 - The table of the scanner is 0.35 m shorter than on the sheet. Otherwise he does not fit between it and the window.
 - `tools/build_films.gd` cuts the films and the cracks in the glass out of the sheet.
@@ -237,6 +248,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
 `boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.
+`pharmacy.gd` checks the waiting room and the pharmacy. Its parts are `way`, `noise`, `round`, `chase`, `waiting_walls`, `walls` and `saved`.
 `radiology.gd` checks the X-ray booth and the MRI. Its parts are `way`, `clang`, `hide`, `walls` and `saved`.
 `isolation.gd` checks the isolation suite. Its parts are `enter`, `turns`, `window` and `saved`.
 `cell.gd` checks the padded cell. Its parts are `enter`, `close`, `bolt`, `change` and `saved`.

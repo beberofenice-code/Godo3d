@@ -1,6 +1,6 @@
 class_name DoubleDoor
 extends Node3D
-## A 2.2 x 2.2 m door pair. Swings toward its own -Z. Opens once and stays open.
+## A 2.2 x 2.2 m door pair, or one leaf of it, left or right. Swings toward its own -Z. Opens once and stays open.
 
 signal opened
 
@@ -18,25 +18,40 @@ signal opened
 @export var remove_on_open: Node3D
 @export_range(0.0, 170.0) var open_degrees := 95.0
 
+## Bolted: only opens for somebody on its -Z side. After that it is open for all.
+@export var bolted := false
+@export var bolted_message := ""
+## Where he steps back to when it swings toward him, seen from the door. Zero: he stays where he is.
+@export var step_to := Vector3.ZERO
+
+## Nearer than this on its -Z side he is in its way.
+const SWEEP := 1.8
+
 ## Empty: steel.
 @export var leaf_material: Material
 
 var is_open := false
 
-@onready var _left: Node3D = $LeafLeft
-@onready var _right: Node3D = $LeafRight
+@onready var _left: Node3D = get_node_or_null("LeafLeft")
+@onready var _right: Node3D = get_node_or_null("LeafRight")
 @onready var _occluder: OccluderInstance3D = $Occluder
 
 
 func _ready() -> void:
 	for leaf: Node3D in [_left, _right]:
-		(leaf.get_node("Mesh") as MeshInstance3D).material_override = leaf_material
+		if leaf:
+			(leaf.get_node("Mesh") as MeshInstance3D).material_override = leaf_material
 
 
 func get_prompt(player: Player) -> String:
 	if is_open:
 		return ""
 	return item_prompt if required_item and player.items.has(required_item) else prompt
+
+
+## The bolt keeps this one out.
+func bars(who: Node3D) -> bool:
+	return bolted and not is_open and to_local(who.global_position).z > 0.0
 
 
 ## For the HUD: what it takes to open this.
@@ -50,12 +65,20 @@ func interact(player: Player) -> void:
 	if not opens_by_hand:
 		player.hud.show_message(locked_message)
 		return
+	if bars(player):
+		player.hud.show_message(bolted_message)
+		return
 	if required_item:
 		if not player.items.has(required_item):
 			player.hud.show_message(locked_message)
 			return
 		if item_breaks:
 			player.items.erase(required_item)
+	var at := to_local(player.global_position)
+	if step_to and at.z < 0.0 and Vector2(at.x, at.z).length() < SWEEP:
+		await player.step_back(to_global(step_to) + Vector3.UP * at.y, 0.5)
+		if is_open:
+			return
 	open()
 	if opened_message:
 		player.hud.show_message(opened_message)
@@ -68,11 +91,15 @@ func open(at_once := false) -> void:
 	if remove_on_open:
 		remove_on_open.queue_free()
 	if at_once:
-		_left.rotation.y = deg_to_rad(open_degrees)
-		_right.rotation.y = deg_to_rad(-open_degrees)
+		if _left:
+			_left.rotation.y = deg_to_rad(open_degrees)
+		if _right:
+			_right.rotation.y = deg_to_rad(-open_degrees)
 		return
 	var tween := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.set_trans(Tween.TRANS_SINE)
-	tween.tween_property(_left, "rotation:y", deg_to_rad(open_degrees), 1.2)
-	tween.tween_property(_right, "rotation:y", deg_to_rad(-open_degrees), 1.2)
+	if _left:
+		tween.tween_property(_left, "rotation:y", deg_to_rad(open_degrees), 1.2)
+	if _right:
+		tween.tween_property(_right, "rotation:y", deg_to_rad(-open_degrees), 1.2)
 	opened.emit()

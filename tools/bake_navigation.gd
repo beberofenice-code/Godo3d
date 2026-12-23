@@ -32,7 +32,7 @@ func _initialize() -> void:
 	map.agent_max_slope = 45.0
 	map.region_min_size = 20.0
 	# First floor only. The card gates count as shut, so he never goes up.
-	map.filter_baking_aabb = AABB(Vector3(-20, -1, -30), Vector3(80, 4.9, 40))
+	map.filter_baking_aabb = AABB(Vector3(-33, -1, -30), Vector3(93, 4.9, 40))
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(map, source, level)
 	NavigationServer3D.bake_from_source_geometry_data(map, source)
