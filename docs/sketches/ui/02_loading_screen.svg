@@ -1,0 +1,367 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 950" width="1600" height="950" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" role="img" aria-labelledby="t d">
+<title id="t">BetterToBeOut: loading screen, Pedro's last radio call</title>
+<desc id="d">Loading screen mockup for a landscape phone. A guard's radio stands on the lobby counter with its red transmit light on, while subtitles show Pedro's last call. A progress bar runs along the bottom. Below: the ready and failed states, the Godot node tree and the call timing.</desc>
+<defs>
+<filter id="b3" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="3"/></filter><filter id="b14" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter><filter id="b5" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter>
+<radialGradient id="led"><stop offset="0" stop-color="#d93829" stop-opacity=".75"/><stop offset=".35" stop-color="#d93829" stop-opacity=".26"/><stop offset="1" stop-color="#d93829" stop-opacity="0"/></radialGradient>
+<linearGradient id="vig"><stop offset="0" stop-color="#090c10"/><stop offset=".38" stop-color="#090c10" stop-opacity=".96"/><stop offset=".62" stop-color="#090c10" stop-opacity=".12"/><stop offset="1" stop-color="#090c10" stop-opacity=".2"/></linearGradient>
+<linearGradient id="low" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090c10" stop-opacity="0"/><stop offset=".6" stop-color="#090c10" stop-opacity=".94"/><stop offset="1" stop-color="#090c10"/></linearGradient>
+<linearGradient id="body"><stop offset="0" stop-color="#3a4147"/><stop offset=".12" stop-color="#262c31"/><stop offset="1" stop-color="#14191d"/></linearGradient>
+<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b242b"/><stop offset="1" stop-color="#0c1116"/></linearGradient>
+<clipPath id="scr"><rect width="1440" height="665" rx="44"/></clipPath>
+</defs>
+<rect width="1600" height="950" fill="#0d1114"/>
+<text x="80" y="28" font-size="16" fill="#e4ebf0" font-weight="bold">UI 02  LOADING</text>
+<text x="236" y="28" font-size="12" fill="#7a8896">Pedro's last call / landscape phone 19.5 : 9 / screen 1440 x 665 px</text>
+<text x="1520" y="28" font-size="12" fill="#7a8896" text-anchor="end">GODOT 4.8 / BETWEEN UI 01 AND THE GAME</text>
+<rect x="71" y="35" width="1458" height="683" fill="#05070a" rx="52" stroke="#39434a" stroke-width="1.5"/>
+<g transform="translate(80 44)">
+<g clip-path="url(#scr)">
+<rect x="0" y="0" width="1440" height="665" fill="#090c10"/>
+<g id="lobby" filter="url(#b5)">
+<rect x="560" y="0" width="880" height="430" fill="#10181e"/>
+<path d="M560 0L560 430" stroke="#0b1116" stroke-width="2"/>
+<path d="M640 0L640 430" stroke="#0b1116" stroke-width="2"/>
+<path d="M720 0L720 430" stroke="#0b1116" stroke-width="2"/>
+<path d="M800 0L800 430" stroke="#0b1116" stroke-width="2"/>
+<path d="M880 0L880 430" stroke="#0b1116" stroke-width="2"/>
+<path d="M960 0L960 430" stroke="#0b1116" stroke-width="2"/>
+<path d="M1040 0L1040 430" stroke="#0b1116" stroke-width="2"/>
+<path d="M1120 0L1120 430" stroke="#0b1116" stroke-width="2"/>
+<path d="M1200 0L1200 430" stroke="#0b1116" stroke-width="2"/>
+<path d="M1280 0L1280 430" stroke="#0b1116" stroke-width="2"/>
+<path d="M1360 0L1360 430" stroke="#0b1116" stroke-width="2"/>
+<path d="M1440 0L1440 430" stroke="#0b1116" stroke-width="2"/>
+<rect x="560" y="300" width="880" height="130" fill="#0d1419"/>
+<path d="M560 300L1440 300" stroke="#1d2830" stroke-width="3"/>
+<rect x="700" y="96" width="250" height="334" fill="#0a0f13" stroke="#26333c" stroke-width="5"/>
+<rect x="716" y="112" width="105" height="318" fill="#141f27"/>
+<rect x="829" y="112" width="105" height="318" fill="#141f27"/>
+<rect x="730" y="136" width="77" height="120" fill="#2b3f4e"/>
+<path d="M730 156L807 156" stroke="#1a2831" stroke-width="1"/>
+<path d="M730 176L807 176" stroke="#1a2831" stroke-width="1"/>
+<path d="M730 196L807 196" stroke="#1a2831" stroke-width="1"/>
+<path d="M730 216L807 216" stroke="#1a2831" stroke-width="1"/>
+<path d="M730 236L807 236" stroke="#1a2831" stroke-width="1"/>
+<rect x="843" y="136" width="77" height="120" fill="#2b3f4e"/>
+<path d="M843 156L920 156" stroke="#1a2831" stroke-width="1"/>
+<path d="M843 176L920 176" stroke="#1a2831" stroke-width="1"/>
+<path d="M843 196L920 196" stroke="#1a2831" stroke-width="1"/>
+<path d="M843 216L920 216" stroke="#1a2831" stroke-width="1"/>
+<path d="M843 236L920 236" stroke="#1a2831" stroke-width="1"/>
+<path d="M690 181L960 199L960 221L690 203Z" fill="#2e2620" stroke="#14100d"/>
+<path d="M690 274L960 250L960 272L690 296Z" fill="#2e2620" stroke="#14100d"/>
+<path d="M690 330L960 346L960 368L690 352Z" fill="#2e2620" stroke="#14100d"/>
+<rect x="1240" y="150" width="130" height="280" fill="#0b1115" stroke="#1f2a32" stroke-width="3"/>
+<rect x="1252" y="164" width="30" height="40" fill="#16212a"/>
+<rect x="1290" y="164" width="30" height="40" fill="#16212a"/>
+<rect x="1328" y="164" width="30" height="40" fill="#16212a"/>
+<rect x="1252" y="216" width="30" height="40" fill="#16212a"/>
+<rect x="1290" y="216" width="30" height="40" fill="#16212a"/>
+<rect x="1328" y="216" width="30" height="40" fill="#16212a"/>
+<rect x="1252" y="268" width="30" height="40" fill="#16212a"/>
+<rect x="1290" y="268" width="30" height="40" fill="#16212a"/>
+<rect x="1328" y="268" width="30" height="40" fill="#16212a"/>
+<rect x="1252" y="320" width="30" height="40" fill="#16212a"/>
+<rect x="1290" y="320" width="30" height="40" fill="#16212a"/>
+<rect x="1328" y="320" width="30" height="40" fill="#16212a"/>
+<path d="M985 262L1040 256L1048 372L990 376Z" fill="#060a0d" stroke="#222e37" stroke-width="2"/>
+<path d="M978 384L1062 378L1076 402L972 406Z" fill="#070b0e" stroke="#222e37" stroke-width="2"/>
+</g>
+<path d="M560 428L1440 428L1440 665L500 665Z" fill="url(#top)"/>
+<path d="M560 428L1440 428" stroke="#33424d" stroke-width="2"/>
+<circle cx="1092" cy="224" r="330" fill="url(#led)"/>
+<ellipse cx="1156" cy="488" rx="210" ry="30" fill="#030507" opacity="0.8" filter="url(#b14)"/>
+<ellipse cx="1100" cy="530" rx="190" ry="34" fill="#d93829" opacity="0.22" filter="url(#b14)"/>
+<path d="M806 470L962 456L990 548L822 566Z" fill="#6e7169" stroke="#161b1e"/>
+<path d="M806 470L962 456L965 466L808 481Z" fill="#3a4147"/>
+<path d="M822 494L952 482" stroke="#33393c" stroke-width="1.6"/>
+<path d="M824.6 505L955.4 493" stroke="#33393c" stroke-width="1.6"/>
+<path d="M827.2 516L958.8 504" stroke="#33393c" stroke-width="1.6"/>
+<path d="M829.8 527L962.2 515" stroke="#33393c" stroke-width="1.6"/>
+<path d="M832.4 538L893.6 526" stroke="#33393c" stroke-width="1.6"/>
+<path d="M835 549L897 537" stroke="#33393c" stroke-width="1.6"/>
+<path d="M884 538L912 531" stroke="#d93829" stroke-width="2.4"/>
+<ellipse cx="1300" cy="500" rx="34" ry="10" fill="none" stroke="#3c2c20" stroke-width="4" opacity="0.8"/>
+<g id="radio" transform="translate(1150 420) rotate(-3)">
+<path d="M52 -262L74 -262L86 -418L76 -420Z" fill="#15191c" stroke="#05070a" stroke-width="2"/>
+<path d="M57 -262L79 -416" stroke="#4a535a" stroke-width="2"/>
+<rect x="44" y="-280" width="38" height="24" fill="#101417" stroke="#05070a" stroke-width="2"/>
+<path d="M44 -275L82 -275" stroke="#363e44" stroke-width="1.4"/>
+<path d="M44 -269L82 -269" stroke="#363e44" stroke-width="1.4"/>
+<path d="M44 -263L82 -263" stroke="#363e44" stroke-width="1.4"/>
+<rect x="-84" y="-278" width="52" height="24" fill="#1b2024" stroke="#05070a" stroke-width="2"/>
+<path d="M-78 -277L-78 -255" stroke="#454f56" stroke-width="2"/>
+<path d="M-70 -277L-70 -255" stroke="#454f56" stroke-width="2"/>
+<path d="M-62 -277L-62 -255" stroke="#454f56" stroke-width="2"/>
+<path d="M-54 -277L-54 -255" stroke="#454f56" stroke-width="2"/>
+<path d="M-46 -277L-46 -255" stroke="#454f56" stroke-width="2"/>
+<path d="M-38 -277L-38 -255" stroke="#454f56" stroke-width="2"/>
+<path d="M-112 -256L104 -256L112 -238L106 86L-104 86L-116 -238Z" fill="url(#body)" stroke="#05070a" stroke-width="3"/>
+<path d="M-112 -256L104 -256L112 -238L-116 -238Z" fill="#465058"/>
+<rect x="-128" y="-166" width="18" height="104" fill="#8f2b23" rx="3" stroke="#05070a" stroke-width="2"/>
+<path d="M-124 -160L-124 -68" stroke="#d0584b" stroke-width="2"/>
+<circle cx="-72" cy="-208" r="44" fill="url(#led)"/>
+<circle cx="-72" cy="-208" r="9" fill="#ff5a48" stroke="#ffd0c8" stroke-width="2"/>
+<circle cx="-74" cy="-210" r="3" fill="#ffffff"/>
+<text x="-50" y="-202" font-size="17" fill="#ff9a8c" font-weight="bold">TX</text>
+<path d="M22 -220q8 12 0 24" fill="none" stroke="#ff9a8c" stroke-width="2.4" opacity="0.95"/>
+<path d="M35 -220q8 12 0 24" fill="none" stroke="#ff9a8c" stroke-width="2.4" opacity="0.7"/>
+<path d="M48 -220q8 12 0 24" fill="none" stroke="#ff9a8c" stroke-width="2.4" opacity="0.44999999999999996"/>
+<rect x="-88" y="-176" width="170" height="150" fill="#0c1013" rx="6" stroke="#05070a" stroke-width="2"/>
+<circle cx="-74" cy="-161" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-53.6" cy="-161" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-33.2" cy="-161" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-12.8" cy="-161" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="7.6" cy="-161" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="28" cy="-161" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="48.4" cy="-161" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="68.8" cy="-161" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-74" cy="-141" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-53.6" cy="-141" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-33.2" cy="-141" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-12.8" cy="-141" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="7.6" cy="-141" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="28" cy="-141" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="48.4" cy="-141" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="68.8" cy="-141" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-74" cy="-121" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-53.6" cy="-121" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-33.2" cy="-121" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-12.8" cy="-121" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="7.6" cy="-121" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="28" cy="-121" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="48.4" cy="-121" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="68.8" cy="-121" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-74" cy="-101" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-53.6" cy="-101" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-33.2" cy="-101" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-12.8" cy="-101" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="7.6" cy="-101" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="28" cy="-101" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="48.4" cy="-101" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="68.8" cy="-101" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-74" cy="-81" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-53.6" cy="-81" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-33.2" cy="-81" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-12.8" cy="-81" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="7.6" cy="-81" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="28" cy="-81" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="48.4" cy="-81" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="68.8" cy="-81" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-74" cy="-61" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-53.6" cy="-61" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-33.2" cy="-61" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-12.8" cy="-61" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="7.6" cy="-61" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="28" cy="-61" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="48.4" cy="-61" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="68.8" cy="-61" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-74" cy="-41" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-53.6" cy="-41" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-33.2" cy="-41" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="-12.8" cy="-41" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="7.6" cy="-41" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="28" cy="-41" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="48.4" cy="-41" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<circle cx="68.8" cy="-41" r="5.6" fill="#050708" stroke="#3a444b" stroke-width="1.3"/>
+<path d="M20 -176L34 -140L22 -118L46 -92L40 -70" fill="none" stroke="#8d9aa2" stroke-width="2"/>
+<rect x="-62" y="-4" width="120" height="32" fill="#a9b4ba" rx="3" stroke="#05070a" stroke-width="2"/>
+<text x="-2" y="17.5" font-size="17" fill="#14191d" text-anchor="middle" font-weight="bold">CHANNEL 4</text>
+<path d="M-94 46L-60 78" stroke="#4d575e" stroke-width="2"/>
+<path d="M60 50L88 66" stroke="#4d575e" stroke-width="1.6"/>
+<path d="M-108 -238L-104 84" fill="none" stroke="#d93829" stroke-width="3" opacity="0.55"/>
+</g>
+<rect x="0" y="0" width="1440" height="665" fill="url(#vig)"/>
+<rect x="0" y="440" width="1440" height="225" fill="url(#low)"/>
+<g id="transmission">
+<text x="110" y="102" font-size="12.5" fill="#7a8896" letter-spacing="3">BETTER TO BE OUT // INCOMING CALL</text>
+<path d="M9.7 -0.7 1.3 -42.6 1.2 -42.8Q1.2 -43.4 1.9 -43.4H9.5Q10.2 -43.4 10.3 -42.7L13.8 -20.4Q13.9 -20.1 14 -20.1Q14.1 -20.1 14.2 -20.4L17.5 -42.7Q17.6 -43.4 18.4 -43.4H24.6Q25.4 -43.4 25.4 -42.7L29.1 -20.4Q29.1 -20.1 29.3 -20.1Q29.4 -20.1 29.4 -20.4L32.6 -42.7Q32.7 -43.4 33.4 -43.4H40.7Q41.5 -43.4 41.4 -42.6L33.5 -0.7Q33.5 0 32.7 0H26Q25.3 0 25.2 -0.7L21.6 -23.6Q21.5 -23.9 21.4 -23.9Q21.3 -23.9 21.2 -23.6L17.9 -0.7Q17.9 0 17.1 0H10.5Q9.8 0 9.7 -0.7ZM66.9 -0.7 65.9 -6.6Q65.9 -6.9 65.5 -6.9H57.6Q57.3 -6.9 57.3 -6.6L56.3 -0.7Q56.2 0 55.5 0H48.2Q47.4 0 47.6 -0.8L56.7 -42.7Q56.8 -43.4 57.5 -43.4H65.9Q66.6 -43.4 66.7 -42.7L75.7 -0.8L75.8 -0.6Q75.8 0 75.1 0H67.7Q66.9 0 66.9 -0.7ZM58.7 -13.7H64.3Q64.6 -13.7 64.6 -14L61.7 -30.9Q61.6 -31.1 61.5 -31.1Q61.3 -31.1 61.3 -30.9L58.5 -14Q58.5 -13.7 58.7 -13.7ZM83.3 -0.7V-42.7Q83.3 -43 83.5 -43.2Q83.8 -43.4 84.1 -43.4H91.3Q91.6 -43.4 91.9 -43.2Q92.1 -43 92.1 -42.7V-0.7Q92.1 -0.4 91.9 -0.2Q91.6 0 91.3 0H84.1Q83.8 0 83.5 -0.2Q83.3 -0.4 83.3 -0.7ZM126.5 -30.3Q126.5 -24.5 123.4 -21Q120.3 -17.5 115.2 -17.5H110.6Q110.3 -17.5 110.3 -17.2V-0.7Q110.3 -0.4 110.1 -0.2Q109.8 0 109.5 0H102.3Q102 0 101.7 -0.2Q101.5 -0.4 101.5 -0.7V-42.7Q101.5 -43 101.7 -43.2Q102 -43.5 102.3 -43.5H114.8Q118.2 -43.5 120.9 -41.8Q123.5 -40.1 125 -37.1Q126.5 -34.1 126.5 -30.3ZM117.7 -30.1Q117.7 -32.8 116.5 -34.3Q115.3 -35.9 113.3 -35.9H110.6Q110.3 -35.9 110.3 -35.6V-24.7Q110.3 -24.4 110.6 -24.4H113.3Q115.3 -24.4 116.5 -25.9Q117.7 -27.4 117.7 -30.1ZM134.2 -12.3V-42.7Q134.2 -43 134.5 -43.2Q134.7 -43.4 135 -43.4H142.2Q142.5 -43.4 142.8 -43.2Q143 -43 143 -42.7V-11.5Q143 -9.5 144 -8.2Q145 -7 146.6 -7Q148.2 -7 149.1 -8.2Q150.1 -9.5 150.1 -11.5V-42.7Q150.1 -43 150.3 -43.2Q150.5 -43.4 150.9 -43.4H158.1Q158.4 -43.4 158.6 -43.2Q158.8 -43 158.8 -42.7V-12.3Q158.8 -6.5 155.5 -3Q152.1 0.5 146.6 0.5Q141 0.5 137.6 -3Q134.2 -6.5 134.2 -12.3ZM200.8 -43.4H208.1Q208.4 -43.4 208.6 -43.2Q208.8 -43 208.8 -42.7V-0.7Q208.8 -0.4 208.6 -0.2Q208.4 0 208.1 0H200.8Q200.5 0 200.3 -0.2Q200.1 -0.4 200.1 -0.7V-17.7Q200.1 -18 199.8 -18H193.6Q193.3 -18 193.3 -17.7V-0.7Q193.3 -0.4 193 -0.2Q192.8 0 192.5 0H185.3Q185 0 184.7 -0.2Q184.5 -0.4 184.5 -0.7V-42.7Q184.5 -43 184.7 -43.2Q185 -43.4 185.3 -43.4H192.5Q192.8 -43.4 193 -43.2Q193.3 -43 193.3 -42.7V-25.8Q193.3 -25.5 193.6 -25.5H199.8Q200.1 -25.5 200.1 -25.8V-42.7Q200.1 -43 200.3 -43.2Q200.5 -43.4 200.8 -43.4ZM217.7 -11.8V-31.6Q217.7 -37.2 221.1 -40.5Q224.5 -43.9 230.2 -43.9Q235.9 -43.9 239.3 -40.5Q242.8 -37.2 242.8 -31.6V-11.8Q242.8 -6.2 239.3 -2.9Q235.9 0.5 230.2 0.5Q224.5 0.5 221.1 -2.9Q217.7 -6.2 217.7 -11.8ZM234 -11.4V-32Q234 -34 233 -35.2Q231.9 -36.4 230.2 -36.4Q228.4 -36.4 227.4 -35.2Q226.4 -34 226.4 -32V-11.4Q226.4 -9.4 227.4 -8.2Q228.4 -7 230.2 -7Q231.9 -7 233 -8.2Q234 -9.4 234 -11.4ZM250.7 -10.8V-12.6Q250.7 -13 251 -13.2Q251.2 -13.4 251.5 -13.4H258.6Q258.9 -13.4 259.1 -13.2Q259.4 -13 259.4 -12.6V-11.3Q259.4 -9.4 260.3 -8.2Q261.3 -7 262.8 -7Q264.3 -7 265.3 -8.1Q266.3 -9.2 266.3 -11Q266.3 -12.9 265.1 -14.2Q263.8 -15.6 260.2 -18.2Q257.1 -20.4 255.2 -22.1Q253.3 -23.9 251.9 -26.4Q250.6 -29 250.6 -32.3Q250.6 -37.6 253.8 -40.7Q257.1 -43.9 262.5 -43.9Q268 -43.9 271.3 -40.6Q274.6 -37.3 274.6 -32V-30.5Q274.6 -30.2 274.4 -30Q274.2 -29.8 273.9 -29.8H266.7Q266.4 -29.8 266.2 -30Q266 -30.2 266 -30.5V-32.2Q266 -34.1 265 -35.2Q264.1 -36.4 262.5 -36.4Q261 -36.4 260.1 -35.3Q259.2 -34.2 259.2 -32.3Q259.2 -30.4 260.3 -29Q261.5 -27.6 265 -25Q268.8 -22.2 270.8 -20.4Q272.7 -18.7 273.8 -16.5Q274.9 -14.4 274.9 -11.4Q274.9 -6 271.6 -2.7Q268.2 0.5 262.8 0.5Q259.2 0.5 256.4 -0.9Q253.7 -2.4 252.2 -4.9Q250.7 -7.5 250.7 -10.8ZM308 -30.3Q308 -24.5 304.9 -21Q301.8 -17.5 296.8 -17.5H292.1Q291.8 -17.5 291.8 -17.2V-0.7Q291.8 -0.4 291.6 -0.2Q291.4 0 291.1 0H283.8Q283.5 0 283.3 -0.2Q283.1 -0.4 283.1 -0.7V-42.7Q283.1 -43 283.3 -43.2Q283.5 -43.5 283.8 -43.5H296.3Q299.7 -43.5 302.4 -41.8Q305.1 -40.1 306.5 -37.1Q308 -34.1 308 -30.3ZM299.3 -30.1Q299.3 -32.8 298 -34.3Q296.8 -35.9 294.9 -35.9H292.1Q291.8 -35.9 291.8 -35.6V-24.7Q291.8 -24.4 292.1 -24.4H294.9Q296.8 -24.4 298 -25.9Q299.3 -27.4 299.3 -30.1ZM316 -0.7V-42.7Q316 -43 316.2 -43.2Q316.4 -43.4 316.7 -43.4H324Q324.3 -43.4 324.5 -43.2Q324.7 -43 324.7 -42.7V-0.7Q324.7 -0.4 324.5 -0.2Q324.3 0 324 0H316.7Q316.4 0 316.2 -0.2Q316 -0.4 316 -0.7ZM359 -42.7V-36.6Q359 -36.3 358.8 -36.1Q358.6 -35.9 358.3 -35.9H350.5Q350.2 -35.9 350.2 -35.6V-0.7Q350.2 -0.4 350 -0.2Q349.8 0 349.5 0H342.2Q341.9 0 341.7 -0.2Q341.5 -0.4 341.5 -0.7V-35.6Q341.5 -35.9 341.2 -35.9H333.7Q333.4 -35.9 333.2 -36.1Q333 -36.3 333 -36.6V-42.7Q333 -43 333.2 -43.2Q333.4 -43.4 333.7 -43.4H358.3Q358.6 -43.4 358.8 -43.2Q359 -43 359 -42.7ZM384.7 -0.7 383.7 -6.6Q383.7 -6.9 383.3 -6.9H375.4Q375.1 -6.9 375.1 -6.6L374.1 -0.7Q374 0 373.3 0H366Q365.2 0 365.4 -0.8L374.5 -42.7Q374.6 -43.4 375.3 -43.4H383.7Q384.3 -43.4 384.5 -42.7L393.5 -0.8L393.6 -0.6Q393.6 0 392.9 0H385.5Q384.7 0 384.7 -0.7ZM376.5 -13.7H382.1Q382.4 -13.7 382.4 -14L379.5 -30.9Q379.4 -31.1 379.3 -31.1Q379.1 -31.1 379.1 -30.9L376.3 -14Q376.3 -13.7 376.5 -13.7ZM401.1 -0.7V-42.7Q401.1 -43 401.3 -43.2Q401.6 -43.4 401.9 -43.4H409.1Q409.4 -43.4 409.6 -43.2Q409.9 -43 409.9 -42.7V-7.8Q409.9 -7.5 410.2 -7.5H423.2Q423.5 -7.5 423.7 -7.3Q423.9 -7.1 423.9 -6.8V-0.7Q423.9 -0.4 423.7 -0.2Q423.5 0 423.2 0H401.9Q401.6 0 401.3 -0.2Q401.1 -0.4 401.1 -0.7Z" transform="translate(109 166)" fill="#eef3f8"/>
+<rect x="110" y="184" width="424" height="3" fill="#d93829"/>
+<circle cx="115" cy="214" r="4.5" fill="#d93829"/>
+<text x="130" y="218.5" font-size="13" fill="#9aa7b4">PEDRO, NIGHT SECURITY · GROUND LOBBY</text>
+<rect x="110" y="264.7" width="2.6" height="6.7" fill="#d93829"/>
+<rect x="115" y="263.2" width="2.6" height="9.5" fill="#d93829"/>
+<rect x="120" y="259" width="2.6" height="18" fill="#d93829"/>
+<rect x="125" y="258.7" width="2.6" height="18.5" fill="#d93829"/>
+<rect x="130" y="258.2" width="2.6" height="19.6" fill="#d93829"/>
+<rect x="135" y="253.6" width="2.6" height="28.8" fill="#d93829"/>
+<rect x="140" y="248.1" width="2.6" height="39.8" fill="#d93829"/>
+<rect x="145" y="251.8" width="2.6" height="32.5" fill="#d93829"/>
+<rect x="150" y="255.8" width="2.6" height="24.4" fill="#d93829"/>
+<rect x="155" y="263" width="2.6" height="9.9" fill="#d93829"/>
+<rect x="160" y="261.7" width="2.6" height="12.6" fill="#d93829"/>
+<rect x="165" y="259.8" width="2.6" height="16.4" fill="#d93829"/>
+<rect x="170" y="258.4" width="2.6" height="19.2" fill="#d93829"/>
+<rect x="175" y="257.9" width="2.6" height="20.2" fill="#d93829"/>
+<rect x="180" y="256.5" width="2.6" height="23" fill="#d93829"/>
+<rect x="185" y="250" width="2.6" height="36.1" fill="#d93829"/>
+<rect x="190" y="253.5" width="2.6" height="29" fill="#d93829"/>
+<rect x="195" y="256.9" width="2.6" height="22.2" fill="#d93829"/>
+<rect x="200" y="260.1" width="2.6" height="15.7" fill="#d93829"/>
+<rect x="205" y="264.7" width="2.6" height="6.5" fill="#d93829"/>
+<rect x="210" y="263.3" width="2.6" height="9.4" fill="#d93829"/>
+<rect x="215" y="261.5" width="2.6" height="12.9" fill="#d93829"/>
+<rect x="220" y="261.6" width="2.6" height="12.8" fill="#d93829"/>
+<rect x="225" y="262.5" width="2.6" height="10.9" fill="#d93829"/>
+<rect x="230" y="261" width="2.6" height="13.9" fill="#d93829"/>
+<rect x="235" y="263.5" width="2.6" height="9" fill="#d93829"/>
+<rect x="240" y="260.3" width="2.6" height="15.3" fill="#d93829"/>
+<rect x="245" y="260.4" width="2.6" height="15.2" fill="#d93829"/>
+<rect x="250" y="262.6" width="2.6" height="10.7" fill="#d93829"/>
+<rect x="255" y="264" width="2.6" height="8" fill="#d93829"/>
+<rect x="260" y="260.1" width="2.6" height="15.9" fill="#d93829"/>
+<rect x="265" y="260.4" width="2.6" height="15.2" fill="#d93829"/>
+<rect x="270" y="249.9" width="2.6" height="36.1" fill="#d93829"/>
+<rect x="275" y="248.6" width="2.6" height="38.8" fill="#d93829"/>
+<rect x="280" y="251.9" width="2.6" height="32.2" fill="#d93829"/>
+<rect x="285" y="255.8" width="2.6" height="24.5" fill="#d93829"/>
+<rect x="290" y="252.3" width="2.6" height="31.5" fill="#d93829"/>
+<rect x="295" y="259" width="2.6" height="18" fill="#d93829"/>
+<rect x="300" y="262.2" width="2.6" height="11.6" fill="#d93829"/>
+<rect x="305" y="258.1" width="2.6" height="19.8" fill="#d93829"/>
+<rect x="310" y="256.7" width="2.6" height="22.7" fill="#d93829"/>
+<rect x="315" y="255.3" width="2.6" height="25.5" fill="#d93829"/>
+<rect x="320" y="252.2" width="2.6" height="31.6" fill="#d93829"/>
+<rect x="325" y="254.4" width="2.6" height="27.2" fill="#d93829"/>
+<rect x="330" y="258.5" width="2.6" height="19.1" fill="#d93829"/>
+<rect x="335" y="259.1" width="2.6" height="17.9" fill="#d93829"/>
+<rect x="340" y="258.3" width="2.6" height="19.4" fill="#d93829"/>
+<rect x="345" y="264.5" width="2.6" height="7" fill="#d93829"/>
+<rect x="350" y="264.8" width="2.6" height="6.3" fill="#d93829"/>
+<rect x="355" y="261.7" width="2.6" height="12.7" fill="#d93829"/>
+<rect x="360" y="263.2" width="2.6" height="9.7" fill="#2c3642"/>
+<rect x="365" y="262.9" width="2.6" height="10.2" fill="#2c3642"/>
+<rect x="370" y="263.5" width="2.6" height="9" fill="#2c3642"/>
+<rect x="375" y="262.8" width="2.6" height="10.5" fill="#2c3642"/>
+<rect x="380" y="258.5" width="2.6" height="19" fill="#2c3642"/>
+<rect x="385" y="262.6" width="2.6" height="10.9" fill="#2c3642"/>
+<rect x="390" y="262.2" width="2.6" height="11.7" fill="#2c3642"/>
+<rect x="395" y="264.6" width="2.6" height="6.9" fill="#2c3642"/>
+<rect x="400" y="260.9" width="2.6" height="14.2" fill="#2c3642"/>
+<rect x="405" y="260.2" width="2.6" height="15.6" fill="#2c3642"/>
+<rect x="410" y="257.1" width="2.6" height="21.8" fill="#2c3642"/>
+<rect x="415" y="250.9" width="2.6" height="34.2" fill="#2c3642"/>
+<rect x="420" y="254.6" width="2.6" height="26.8" fill="#2c3642"/>
+<rect x="425" y="252.1" width="2.6" height="31.8" fill="#2c3642"/>
+<rect x="430" y="250.3" width="2.6" height="35.3" fill="#2c3642"/>
+<rect x="435" y="260.6" width="2.6" height="14.7" fill="#2c3642"/>
+<rect x="440" y="263.5" width="2.6" height="9.1" fill="#2c3642"/>
+<rect x="445" y="263.5" width="2.6" height="9" fill="#2c3642"/>
+<rect x="450" y="256.6" width="2.6" height="22.7" fill="#2c3642"/>
+<rect x="455" y="254.4" width="2.6" height="27.1" fill="#2c3642"/>
+<rect x="460" y="256.6" width="2.6" height="22.9" fill="#2c3642"/>
+<rect x="465" y="255.2" width="2.6" height="25.6" fill="#2c3642"/>
+<rect x="470" y="257.6" width="2.6" height="20.9" fill="#2c3642"/>
+<rect x="475" y="256.5" width="2.6" height="23" fill="#2c3642"/>
+<rect x="480" y="261.9" width="2.6" height="12.2" fill="#2c3642"/>
+<rect x="485" y="260.3" width="2.6" height="15.4" fill="#2c3642"/>
+<rect x="490" y="262.2" width="2.6" height="11.6" fill="#2c3642"/>
+<rect x="495" y="260.8" width="2.6" height="14.4" fill="#2c3642"/>
+<rect x="500" y="261.1" width="2.6" height="13.9" fill="#2c3642"/>
+<rect x="505" y="260.6" width="2.6" height="14.9" fill="#2c3642"/>
+<rect x="510" y="265.2" width="2.6" height="5.7" fill="#2c3642"/>
+<rect x="515" y="263.6" width="2.6" height="8.8" fill="#2c3642"/>
+<rect x="359" y="238" width="1.6" height="60" fill="#eef3f8"/>
+<text x="110" y="338" font-size="17" fill="#64707d">This is Pedro, front lobby.</text>
+<text x="110" y="368" font-size="17" fill="#64707d">Is anyone still on this channel?</text>
+<text x="110" y="404" font-size="21" fill="#ffffff" font-weight="bold">The front doors will not open.</text>
+</g>
+<g id="footer">
+<text x="110" y="520" font-size="12.5" fill="#d93829" font-weight="bold" letter-spacing="2">TIP</text>
+<text x="156" y="520" font-size="14" fill="#9aa7b4">Turn your light off and crouch. Dr. Jose must come much closer to see you.</text>
+<text x="110" y="566" font-size="12.5" fill="#7a8896" letter-spacing="3">LOADING</text>
+<text x="1330" y="566" font-size="16" fill="#eef3f8" text-anchor="end" font-weight="bold">62%</text>
+<rect x="110" y="580" width="1220" height="6" fill="#2c3642" rx="3"/>
+<rect x="110" y="580" width="756.4" height="6" fill="#d93829" opacity="0.6" filter="url(#b3)"/>
+<rect x="110" y="580" width="756.4" height="6" fill="#d93829" rx="3"/>
+</g>
+<g id="annotations" opacity=".9">
+<path d="M64 0L64 665" stroke="#6fc7d6" stroke-width="1.1" stroke-dasharray="7 5" opacity="0.75"/>
+<path d="M1376 0L1376 665" stroke="#6fc7d6" stroke-width="1.1" stroke-dasharray="7 5" opacity="0.75"/>
+<path d="M64 644L1376 644" stroke="#6fc7d6" stroke-width="1" stroke-dasharray="7 5" opacity="0.45"/>
+<rect x="8" y="280.5" width="21" height="104" fill="#000000" rx="10.5" stroke="#2c3642"/>
+<text x="110" y="612" font-size="10.5" fill="#6fc7d6">real progress from the loader, never a fake timer</text>
+<text x="534" y="272" font-size="10.5" fill="#6fc7d6">moves with his voice</text>
+<text x="534" y="400" font-size="10.5" fill="#6fc7d6">subtitle size S / M / L</text>
+<text x="534" y="414" font-size="10.5" fill="#6fc7d6">from UI 03</text>
+<text x="1262" y="176" font-size="10.5" fill="#6fc7d6">light on only</text>
+<text x="1262" y="190" font-size="10.5" fill="#6fc7d6">while he talks</text>
+</g>
+</g>
+<rect x="0" y="0" width="1440" height="665" fill="none" rx="44" stroke="#39434a" stroke-width="1.2"/>
+</g>
+<rect x="80" y="730" width="500" height="206" fill="#12171c" stroke="#2c3642"/>
+<text x="94" y="753" font-size="12.5" fill="#e4ebf0" font-weight="bold">THE OTHER TWO STATES</text>
+<text x="566" y="753" font-size="10.5" fill="#7a8896" text-anchor="end">the bar area changes, the rest stays</text>
+<rect x="94" y="766" width="228" height="105" fill="#090c10" rx="10" stroke="#39434a"/>
+<text x="106" y="784" font-size="10.5" fill="#6fe39a" font-weight="bold" letter-spacing="1.5">READY</text>
+<rect x="338" y="766" width="228" height="105" fill="#090c10" rx="10" stroke="#39434a"/>
+<text x="350" y="784" font-size="10.5" fill="#ffb35c" font-weight="bold" letter-spacing="1.5">FAILED</text>
+<rect x="108" y="796" width="200" height="3" fill="#d93829"/>
+<rect x="108" y="810" width="200" height="46" fill="#141a22" stroke="#2c3642"/>
+<rect x="108" y="810" width="3" height="46" fill="#d93829"/>
+<path d="M9.3 -15.1V-13.5Q9.3 -13.4 9.3 -13.3Q9.2 -13.2 9.1 -13.2H6.3Q6.2 -13.2 6.2 -13.1V-0.3Q6.2 -0.2 6.1 -0.1Q6 0 5.9 0H3.9Q3.8 0 3.7 -0.1Q3.6 -0.2 3.6 -0.3V-13.1Q3.6 -13.2 3.5 -13.2H0.9Q0.8 -13.2 0.7 -13.3Q0.6 -13.4 0.6 -13.5V-15.1Q0.6 -15.2 0.7 -15.3Q0.8 -15.4 0.9 -15.4H9.1Q9.2 -15.4 9.3 -15.3Q9.3 -15.2 9.3 -15.1ZM19.3 -0.2 18.9 -2.6Q18.9 -2.7 18.7 -2.7H15.5Q15.4 -2.7 15.4 -2.6L15 -0.2Q15 0 14.7 0H12.7Q12.4 0 12.5 -0.3L15.7 -15.2Q15.8 -15.4 16 -15.4H18.3Q18.6 -15.4 18.6 -15.2L21.9 -0.3V-0.2Q21.9 0 21.6 0H19.6Q19.3 0 19.3 -0.2ZM15.9 -4.7H18.3Q18.5 -4.7 18.5 -4.8L17.2 -11.7Q17.2 -11.8 17.1 -11.8Q17.1 -11.8 17 -11.7L15.8 -4.8Q15.8 -4.7 15.9 -4.7ZM33.9 -10.9Q33.9 -8.9 32.8 -7.7Q31.8 -6.5 30.1 -6.5H28.2Q28.1 -6.5 28.1 -6.4V-0.3Q28.1 -0.2 28 -0.1Q27.9 0 27.8 0H25.8Q25.7 0 25.6 -0.1Q25.5 -0.2 25.5 -0.3V-15.2Q25.5 -15.3 25.6 -15.3Q25.7 -15.4 25.8 -15.4H29.9Q31.1 -15.4 32 -14.8Q32.9 -14.3 33.4 -13.2Q33.9 -12.2 33.9 -10.9ZM31.3 -10.8Q31.3 -11.9 30.8 -12.6Q30.3 -13.2 29.5 -13.2H28.2Q28.1 -13.2 28.1 -13.1V-8.6Q28.1 -8.5 28.2 -8.5H29.5Q30.3 -8.5 30.8 -9.1Q31.3 -9.7 31.3 -10.8ZM52.6 -15.1V-13.5Q52.6 -13.4 52.5 -13.3Q52.4 -13.2 52.3 -13.2H49.5Q49.4 -13.2 49.4 -13.1V-0.3Q49.4 -0.2 49.3 -0.1Q49.3 0 49.1 0H47.1Q47 0 46.9 -0.1Q46.9 -0.2 46.9 -0.3V-13.1Q46.9 -13.2 46.8 -13.2H44.1Q44 -13.2 43.9 -13.3Q43.8 -13.4 43.8 -13.5V-15.1Q43.8 -15.2 43.9 -15.3Q44 -15.4 44.1 -15.4H52.3Q52.4 -15.4 52.5 -15.3Q52.6 -15.2 52.6 -15.1ZM56.3 -4V-11.4Q56.3 -13.3 57.5 -14.4Q58.6 -15.6 60.5 -15.6Q62.4 -15.6 63.6 -14.4Q64.7 -13.3 64.7 -11.4V-4Q64.7 -2.1 63.6 -1Q62.4 0.2 60.5 0.2Q58.6 0.2 57.5 -1Q56.3 -2.1 56.3 -4ZM62.2 -3.9V-11.5Q62.2 -12.3 61.7 -12.9Q61.2 -13.4 60.5 -13.4Q59.8 -13.4 59.3 -12.9Q58.8 -12.3 58.8 -11.5V-3.9Q58.8 -3.1 59.3 -2.5Q59.8 -2 60.5 -2Q61.2 -2 61.7 -2.5Q62.2 -3.1 62.2 -3.9ZM83 -13.2H78.3Q78.2 -13.2 78.2 -13.1V-8.9Q78.2 -8.8 78.3 -8.8H81.1Q81.2 -8.8 81.3 -8.7Q81.4 -8.7 81.4 -8.6V-6.9Q81.4 -6.8 81.3 -6.7Q81.2 -6.6 81.1 -6.6H78.3Q78.2 -6.6 78.2 -6.5V-2.3Q78.2 -2.2 78.3 -2.2H83Q83.2 -2.2 83.2 -2.1Q83.3 -2 83.3 -1.9V-0.3Q83.3 -0.2 83.2 -0.1Q83.2 0 83 0H75.9Q75.8 0 75.7 -0.1Q75.6 -0.2 75.6 -0.3V-15.1Q75.6 -15.2 75.7 -15.3Q75.8 -15.4 75.9 -15.4H83Q83.2 -15.4 83.2 -15.3Q83.3 -15.2 83.3 -15.1V-13.5Q83.3 -13.4 83.2 -13.3Q83.2 -13.2 83 -13.2ZM93.9 -15.4H95.9Q96 -15.4 96.1 -15.3Q96.2 -15.2 96.2 -15.1V-0.3Q96.2 -0.2 96.1 -0.1Q96 0 95.9 0H93.6Q93.4 0 93.3 -0.2L90 -9.5Q90 -9.6 90 -9.6Q89.9 -9.6 89.9 -9.5L89.9 -0.3Q89.9 -0.2 89.9 -0.1Q89.8 0 89.7 0H87.7Q87.6 0 87.5 -0.1Q87.4 -0.2 87.4 -0.3V-15.1Q87.4 -15.2 87.5 -15.3Q87.6 -15.4 87.7 -15.4H89.9Q90.2 -15.4 90.2 -15.2L93.5 -5.9Q93.5 -5.9 93.6 -5.9Q93.7 -5.9 93.7 -5.9V-15.1Q93.7 -15.2 93.7 -15.3Q93.8 -15.4 93.9 -15.4ZM108.9 -15.1V-13.5Q108.9 -13.4 108.8 -13.3Q108.8 -13.2 108.7 -13.2H105.9Q105.8 -13.2 105.8 -13.1V-0.3Q105.8 -0.2 105.7 -0.1Q105.6 0 105.5 0H103.5Q103.4 0 103.3 -0.1Q103.2 -0.2 103.2 -0.3V-13.1Q103.2 -13.2 103.1 -13.2H100.5Q100.3 -13.2 100.3 -13.3Q100.2 -13.4 100.2 -13.5V-15.1Q100.2 -15.2 100.3 -15.3Q100.3 -15.4 100.5 -15.4H108.7Q108.8 -15.4 108.8 -15.3Q108.9 -15.2 108.9 -15.1ZM120.3 -13.2H115.6Q115.5 -13.2 115.5 -13.1V-8.9Q115.5 -8.8 115.6 -8.8H118.4Q118.5 -8.8 118.6 -8.7Q118.6 -8.7 118.6 -8.6V-6.9Q118.6 -6.8 118.6 -6.7Q118.5 -6.6 118.4 -6.6H115.6Q115.5 -6.6 115.5 -6.5V-2.3Q115.5 -2.2 115.6 -2.2H120.3Q120.4 -2.2 120.5 -2.1Q120.6 -2 120.6 -1.9V-0.3Q120.6 -0.2 120.5 -0.1Q120.4 0 120.3 0H113.2Q113.1 0 113 -0.1Q112.9 -0.2 112.9 -0.3V-15.1Q112.9 -15.2 113 -15.3Q113.1 -15.4 113.2 -15.4H120.3Q120.4 -15.4 120.5 -15.3Q120.6 -15.2 120.6 -15.1V-13.5Q120.6 -13.4 120.5 -13.3Q120.4 -13.2 120.3 -13.2ZM130.5 -0.2 128.6 -6.5Q128.6 -6.6 128.5 -6.6H127.3Q127.2 -6.6 127.2 -6.5V-0.3Q127.2 -0.2 127.1 -0.1Q127.1 0 127 0H124.9Q124.8 0 124.8 -0.1Q124.7 -0.2 124.7 -0.3V-15.1Q124.7 -15.2 124.8 -15.3Q124.8 -15.4 124.9 -15.4H129.1Q130.2 -15.4 131.1 -14.8Q132 -14.3 132.5 -13.3Q133 -12.2 133 -10.9Q133 -9.5 132.5 -8.6Q132 -7.6 131 -7.1Q130.9 -7 130.9 -6.9L133.1 -0.3Q133.1 -0.3 133.1 -0.2Q133.1 0 132.9 0H130.8Q130.5 0 130.5 -0.2ZM127.2 -13.1V-8.7Q127.2 -8.6 127.3 -8.6H128.7Q129.5 -8.6 130 -9.2Q130.5 -9.8 130.5 -10.9Q130.5 -11.9 130 -12.6Q129.5 -13.2 128.7 -13.2H127.3Q127.2 -13.2 127.2 -13.1Z" transform="translate(126 840.7)" fill="#ffffff"/>
+<path d="M272 833h18m-6 -6l6 6l-6 6" fill="none" stroke="#ffffff" stroke-width="2"/>
+<text x="352" y="802" font-size="10.5" fill="#9aa7b4">Could not load the hospital.</text>
+<rect x="352" y="812" width="98" height="44" fill="#0e1319" stroke="#2c3642"/>
+<path d="M4.8 0H1.4Q1.2 0 1.2 -0.2V-13.8Q1.2 -14 1.4 -14H4.5Q6.3 -14 7.4 -13.1Q8.4 -12.1 8.4 -10.3Q8.4 -8.1 6.8 -7.3Q6.7 -7.2 6.8 -7.2Q7.6 -6.7 8.1 -5.9Q8.5 -5 8.5 -3.8Q8.5 -2 7.5 -1Q6.5 0 4.8 0ZM3.2 -12.3V-8Q3.2 -7.9 3.2 -7.9H4.5Q5.5 -7.9 6 -8.5Q6.5 -9.1 6.5 -10.1Q6.5 -11.2 6 -11.8Q5.5 -12.3 4.5 -12.3H3.2Q3.2 -12.3 3.2 -12.3ZM6.6 -4.1Q6.6 -5.2 6.1 -5.9Q5.6 -6.5 4.6 -6.5H3.2Q3.2 -6.5 3.2 -6.4V-1.8Q3.2 -1.7 3.2 -1.7H4.6Q5.5 -1.7 6.1 -2.3Q6.6 -2.9 6.6 -4.1ZM17.6 -0.2 17.2 -2.5Q17.2 -2.5 17.1 -2.5Q17.1 -2.6 17.1 -2.6H13.8Q13.8 -2.6 13.8 -2.5Q13.7 -2.5 13.7 -2.5L13.3 -0.2Q13.3 0 13.1 0H11.6Q11.5 0 11.4 -0.1Q11.4 -0.1 11.4 -0.2L14.4 -13.8Q14.4 -14 14.6 -14H16.4Q16.6 -14 16.6 -13.8L19.6 -0.2V-0.2Q19.6 0 19.4 0H17.8Q17.7 0 17.6 -0.2ZM14.1 -4.1H16.8Q16.8 -4.1 16.8 -4.2L15.5 -11.3Q15.5 -11.3 15.4 -11.3Q15.4 -11.3 15.4 -11.3L14.1 -4.2Q14.1 -4.1 14.1 -4.1ZM22.8 -3.5V-10.6Q22.8 -12.2 23.8 -13.2Q24.8 -14.2 26.4 -14.2Q28 -14.2 29 -13.2Q30 -12.2 30 -10.6V-10.2Q30 -10 29.8 -10L28.3 -10Q28.1 -10 28.1 -10.2V-10.7Q28.1 -11.5 27.6 -12Q27.2 -12.5 26.4 -12.5Q25.6 -12.5 25.2 -12Q24.7 -11.5 24.7 -10.7V-3.3Q24.7 -2.5 25.2 -2Q25.6 -1.5 26.4 -1.5Q27.2 -1.5 27.6 -2Q28.1 -2.5 28.1 -3.3V-3.8Q28.1 -4 28.3 -4L29.8 -4Q30 -4 30 -3.8V-3.5Q30 -1.8 29 -0.8Q28 0.2 26.4 0.2Q24.8 0.2 23.8 -0.8Q22.8 -1.8 22.8 -3.5ZM34.1 -0.2V-13.8Q34.1 -14 34.3 -14H35.8Q36 -14 36 -13.8V-7.8Q36 -7.7 36.1 -7.7Q36.1 -7.7 36.1 -7.8L39.5 -13.9Q39.6 -14 39.8 -14H41.4Q41.5 -14 41.6 -13.9Q41.6 -13.9 41.6 -13.8L38.5 -8.2Q38.5 -8.1 38.5 -8.1L41.8 -0.2L41.8 -0.2Q41.8 0 41.7 0H40Q39.8 0 39.8 -0.2L37.2 -6.4Q37.2 -6.5 37.1 -6.4L36.1 -4.8Q36 -4.8 36 -4.7V-0.2Q36 0 35.8 0H34.3Q34.1 0 34.1 -0.2Z" transform="translate(379.9 841)" fill="#9aa7b4"/>
+<rect x="456" y="812" width="98" height="44" fill="#141a22" stroke="#2c3642"/>
+<rect x="456" y="812" width="3" height="44" fill="#d93829"/>
+<path d="M6.4 -0.2 4.7 -5.9Q4.6 -6 4.6 -6H3.5Q3.4 -6 3.4 -5.9V-0.2Q3.4 -0.1 3.3 -0.1Q3.3 0 3.2 0H1.3Q1.2 0 1.1 -0.1Q1.1 -0.1 1.1 -0.2V-13.8Q1.1 -13.9 1.1 -13.9Q1.2 -14 1.3 -14H5.1Q6.1 -14 7 -13.5Q7.8 -13 8.2 -12.1Q8.7 -11.1 8.7 -9.9Q8.7 -8.7 8.2 -7.8Q7.7 -6.9 6.8 -6.4Q6.8 -6.4 6.8 -6.3L8.7 -0.3Q8.8 -0.2 8.8 -0.2Q8.8 0 8.5 0H6.6Q6.4 0 6.4 -0.2ZM3.4 -11.9V-7.9Q3.4 -7.8 3.5 -7.8H4.7Q5.4 -7.8 5.9 -8.4Q6.3 -8.9 6.3 -9.9Q6.3 -10.9 5.9 -11.4Q5.4 -12 4.7 -12H3.5Q3.4 -12 3.4 -11.9ZM19 -12H14.7Q14.6 -12 14.6 -11.9V-8.1Q14.6 -8 14.7 -8H17.3Q17.4 -8 17.5 -7.9Q17.5 -7.9 17.5 -7.8V-6.2Q17.5 -6.1 17.5 -6.1Q17.4 -6 17.3 -6H14.7Q14.6 -6 14.6 -5.9V-2.1Q14.6 -2 14.7 -2H19Q19.1 -2 19.2 -1.9Q19.3 -1.9 19.3 -1.8V-0.2Q19.3 -0.1 19.2 -0.1Q19.1 0 19 0H12.5Q12.4 0 12.4 -0.1Q12.3 -0.1 12.3 -0.2V-13.8Q12.3 -13.9 12.4 -13.9Q12.4 -14 12.5 -14H19Q19.1 -14 19.2 -13.9Q19.3 -13.9 19.3 -13.8V-12.2Q19.3 -12.1 19.2 -12.1Q19.1 -12 19 -12ZM30.4 -13.8V-12.2Q30.4 -12.1 30.4 -12.1Q30.3 -12 30.2 -12H27.6Q27.5 -12 27.5 -11.9V-0.2Q27.5 -0.1 27.5 -0.1Q27.4 0 27.3 0H25.5Q25.4 0 25.3 -0.1Q25.2 -0.1 25.2 -0.2V-11.9Q25.2 -12 25.1 -12H22.7Q22.6 -12 22.6 -12.1Q22.5 -12.1 22.5 -12.2V-13.8Q22.5 -13.9 22.6 -13.9Q22.6 -14 22.7 -14H30.2Q30.3 -14 30.4 -13.9Q30.4 -13.9 30.4 -13.8ZM39.3 -0.2 37.6 -5.9Q37.6 -6 37.5 -6H36.5Q36.4 -6 36.4 -5.9V-0.2Q36.4 -0.1 36.3 -0.1Q36.2 0 36.1 0H34.3Q34.2 0 34.1 -0.1Q34 -0.1 34 -0.2V-13.8Q34 -13.9 34.1 -13.9Q34.2 -14 34.3 -14H38Q39.1 -14 39.9 -13.5Q40.7 -13 41.2 -12.1Q41.6 -11.1 41.6 -9.9Q41.6 -8.7 41.1 -7.8Q40.7 -6.9 39.8 -6.4Q39.7 -6.4 39.7 -6.3L41.7 -0.3Q41.7 -0.2 41.7 -0.2Q41.7 0 41.5 0H39.6Q39.4 0 39.3 -0.2ZM36.4 -11.9V-7.9Q36.4 -7.8 36.5 -7.8H37.7Q38.4 -7.8 38.8 -8.4Q39.3 -8.9 39.3 -9.9Q39.3 -10.9 38.8 -11.4Q38.4 -12 37.7 -12H36.5Q36.4 -12 36.4 -11.9ZM47.6 -0.3V-5.7L47.6 -5.8L44.8 -13.7Q44.8 -13.8 44.8 -13.8Q44.8 -14 45 -14H46.9Q47.1 -14 47.2 -13.8L48.7 -8.7Q48.7 -8.6 48.7 -8.6Q48.8 -8.6 48.8 -8.7L50.3 -13.8Q50.4 -14 50.6 -14H52.5Q52.6 -14 52.7 -13.9Q52.7 -13.9 52.7 -13.7L49.9 -5.8L49.9 -5.7V-0.3Q49.9 -0.2 49.8 -0.1Q49.8 0 49.7 0H47.8Q47.7 0 47.6 -0.1Q47.6 -0.2 47.6 -0.3Z" transform="translate(479.4 841)" fill="#ffffff"/>
+<text x="94" y="890" font-size="10.5" fill="#6fc7d6">READY: a tap anywhere enters, even while Pedro talks.</text>
+<text x="94" y="905" font-size="10.5" fill="#6fc7d6">Nobody has to wait for the call to end.</text>
+<text x="94" y="920" font-size="10.5" fill="#6fc7d6">Buttons are 78 px high on the phone, like UI 00, 01, 03.</text>
+<rect x="594" y="730" width="478" height="206" fill="#12171c" stroke="#2c3642"/>
+<text x="608" y="753" font-size="12.5" fill="#e4ebf0" font-weight="bold">LOADINGSCREEN.TSCN</text>
+<text x="1058" y="753" font-size="10.5" fill="#7a8896" text-anchor="end">reads MapData from UI 01</text>
+<text x="610" y="775" font-size="11" fill="#eef3f8" font-weight="bold">CanvasLayer<tspan fill="#c5d0d8" font-weight="normal"> [LoadingScreen]</tspan></text>
+<text x="1058" y="775" font-size="10" fill="#7a8896" text-anchor="end">layer = 30</text>
+<path d="M616 779L616 787.5" stroke="#46525a" stroke-width="1"/>
+<path d="M616 787.5L625 787.5" stroke="#46525a" stroke-width="1"/>
+<text x="628" y="791.5" font-size="11" fill="#8fb2d1" font-weight="bold">TextureRect<tspan fill="#c5d0d8" font-weight="normal"> [LobbyRadio]</tspan></text>
+<text x="1058" y="791.5" font-size="10" fill="#7a8896" text-anchor="end">one still picture</text>
+<path d="M616 779L616 804" stroke="#46525a" stroke-width="1"/>
+<path d="M616 804L625 804" stroke="#46525a" stroke-width="1"/>
+<text x="628" y="808" font-size="11" fill="#8fb2d1" font-weight="bold">AudioStreamPlayer<tspan fill="#c5d0d8" font-weight="normal"> [PedroCall]</tspan></text>
+<text x="1058" y="808" font-size="10" fill="#7a8896" text-anchor="end">own bus, radio filter</text>
+<path d="M616 779L616 820.5" stroke="#46525a" stroke-width="1"/>
+<path d="M616 820.5L625 820.5" stroke="#46525a" stroke-width="1"/>
+<text x="628" y="824.5" font-size="11" fill="#6fe39a" font-weight="bold">MarginContainer<tspan fill="#c5d0d8" font-weight="normal"> [SafeArea64]</tspan></text>
+<path d="M634 828.5L634 837" stroke="#46525a" stroke-width="1"/>
+<path d="M634 837L643 837" stroke="#46525a" stroke-width="1"/>
+<text x="646" y="841" font-size="11" fill="#6fe39a" font-weight="bold">VBoxContainer<tspan fill="#c5d0d8" font-weight="normal"></tspan></text>
+<text x="1058" y="841" font-size="10" fill="#7a8896" text-anchor="end">Call, Tip, Footer</text>
+<path d="M652 845L652 853.5" stroke="#46525a" stroke-width="1"/>
+<path d="M652 853.5L661 853.5" stroke="#46525a" stroke-width="1"/>
+<text x="664" y="857.5" font-size="11" fill="#6fe39a" font-weight="bold">ProgressBar<tspan fill="#c5d0d8" font-weight="normal"> [Bar]</tspan></text>
+<text x="1058" y="857.5" font-size="10" fill="#7a8896" text-anchor="end">swaps with Ready / Failed</text>
+<path d="M608 868L1058 868" stroke="#39434a" stroke-width="1"/>
+<text x="608" y="884" font-size="10.5" fill="#8fb2d1">Start</text>
+<text x="658" y="884" font-size="10.5" fill="#c5d0d8">ResourceLoader.load_threaded_request(entry_scene_path)</text>
+<text x="608" y="898.5" font-size="10.5" fill="#8fb2d1">Bar</text>
+<text x="658" y="898.5" font-size="10.5" fill="#c5d0d8">load_threaded_get_status(path, progress)</text>
+<text x="608" y="913" font-size="10.5" fill="#8fb2d1">Enter</text>
+<text x="658" y="913" font-size="10.5" fill="#c5d0d8">fade to black, change_scene_to_packed()</text>
+<text x="608" y="927.5" font-size="10.5" fill="#8fb2d1">Today</text>
+<text x="658" y="927.5" font-size="10.5" fill="#c5d0d8">the test level loads in 0.1 s here. Phone not tested.</text>
+<rect x="1086" y="730" width="434" height="206" fill="#12171c" stroke="#2c3642"/>
+<text x="1100" y="753" font-size="12.5" fill="#e4ebf0" font-weight="bold">THE CALL</text>
+<text x="1506" y="753" font-size="10.5" fill="#7a8896" text-anchor="end">about 14 s, plays once</text>
+<text x="1130" y="777" font-size="11" fill="#8fb2d1" text-anchor="end">0.0</text>
+<text x="1146" y="777" font-size="11.5" fill="#7a8896">(static)</text>
+<text x="1130" y="795" font-size="11" fill="#8fb2d1" text-anchor="end">1.0</text>
+<text x="1146" y="795" font-size="11.5" fill="#c5d0d8">This is Pedro, front lobby.</text>
+<text x="1130" y="813" font-size="11" fill="#8fb2d1" text-anchor="end">3.5</text>
+<text x="1146" y="813" font-size="11.5" fill="#c5d0d8">Is anyone still on this channel?</text>
+<text x="1130" y="831" font-size="11" fill="#8fb2d1" text-anchor="end">6.5</text>
+<text x="1146" y="831" font-size="11.5" fill="#c5d0d8">The front doors will not open.</text>
+<text x="1130" y="849" font-size="11" fill="#8fb2d1" text-anchor="end">9.0</text>
+<text x="1146" y="849" font-size="11.5" fill="#c5d0d8">The doctor is still making his rounds.</text>
+<text x="1130" y="867" font-size="11" fill="#8fb2d1" text-anchor="end">12.0</text>
+<text x="1146" y="867" font-size="11.5" fill="#7a8896">(keys jingle, steps, static)</text>
+<path d="M1100 878L1506 878" stroke="#39434a" stroke-width="1"/>
+<text x="1100" y="895" font-size="10.5" fill="#6fc7d6">The words are a draft. The voice is not recorded yet.</text>
+<text x="1100" y="910" font-size="10.5" fill="#6fc7d6">Subtitles off: hide the lines, keep the wave.</text>
+<text x="1100" y="925" font-size="10.5" fill="#6fc7d6">He takes the radio and keys with him when he leaves.</text>
+</svg>
