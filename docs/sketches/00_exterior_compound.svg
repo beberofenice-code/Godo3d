@@ -2637,10 +2637,11 @@
 <path d="M465 455L527 503" stroke="#9bb8d3" stroke-width="2.4" fill="none" marker-end="url(#ar)"/>
 </g>
 <rect x="450" y="440" width="500" height="400" fill="none" stroke="#9bb8d3" stroke-width="1.2"/>
-<path d="M693 598L700 586L707 598Z" fill="#c8d6e5" stroke="#14181f" stroke-width="1"/>
+<path d="M693.5 586.5L706.5 598.5" stroke="#8996a1" stroke-width="3" fill="none"/>
+<path d="M693.5 598.5L706.5 586.5" stroke="#8996a1" stroke-width="3" fill="none"/>
 <path d="M888 568L895 556L902 568Z" fill="#ff8a7a" stroke="#14181f" stroke-width="1"/>
-<rect x="666" y="556" width="68" height="18" fill="#14181f" stroke="#c8d6e5" stroke-width="1.4" rx="3"/>
-<text x="700" y="569" font-size="11" fill="#c8d6e5" text-anchor="middle" font-weight="bold">SCENE 01</text>
+<rect x="666" y="556" width="68" height="18" fill="#14181f" stroke="#aab6bf" stroke-width="1.4" rx="3"/>
+<text x="700" y="569" font-size="11" fill="#aab6bf" text-anchor="middle" font-weight="bold">SCENE 01</text>
 <rect x="859" y="529" width="68" height="18" fill="#14181f" stroke="#ff8a7a" stroke-width="1.4" rx="3"/>
 <text x="893" y="542" font-size="11" fill="#ff8a7a" text-anchor="middle" font-weight="bold">SCENE 03</text>
 <circle cx="595" cy="555" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -2705,17 +2706,17 @@
 <text x="26" y="438" font-size="14" fill="#c8d6e5" font-weight="bold">02 SITE PLAN (TOP-DOWN)</text>
 <text x="26" y="455" font-size="11" fill="#9bb8d3">Hilltop lot 100 x 80 m / grid 2 m, bold 10 m</text>
 <text x="26" y="471" font-size="11" fill="#9bb8d3">Origin: main doors. +X east, +Z south</text>
-<text x="26" y="496" font-size="12" fill="#c8d6e5" font-weight="bold">ENTRY PORTALS</text>
-<rect x="26" y="504" width="376" height="62" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2" rx="3"/>
-<path d="M38 542L48 524L58 542Z" fill="#c8d6e5"/>
-<text x="70" y="522" font-size="12" fill="#c8d6e5" font-weight="bold">INTERIOR SCENE 01</text>
-<text x="70" y="539" font-size="11.5" fill="#c8d6e5">Main Portico → Lobby</text>
-<text x="70" y="556" font-size="11" fill="#9bb8d3">pos (0, 0, 0) / opening 2.2 x 2.6 m</text>
-<rect x="26" y="574" width="376" height="62" fill="#14181f" stroke="#ff8a7a" stroke-width="1.2" rx="3"/>
-<path d="M38 612L48 594L58 612Z" fill="#ff8a7a"/>
-<text x="70" y="592" font-size="12" fill="#ff8a7a" font-weight="bold">INTERIOR SCENE 03</text>
-<text x="70" y="609" font-size="11.5" fill="#c8d6e5">Ambulance Bay → Emergency Dept</text>
-<text x="70" y="626" font-size="11" fill="#9bb8d3">pos (39, 0, -6) / opening 2.8 x 2.6 m</text>
+<text x="26" y="496" font-size="12" fill="#c8d6e5" font-weight="bold">WAY IN + SEALED DOORS</text>
+<rect x="26" y="574" width="376" height="62" fill="#14181f" stroke="#8996a1" stroke-width="1.2" rx="3"/>
+<path d="M38 612L48 594L58 612Z" fill="#8996a1"/>
+<text x="70" y="592" font-size="12" fill="#8996a1" font-weight="bold">INTERIOR SCENE 01 / SEALED</text>
+<text x="70" y="609" font-size="11.5" fill="#c8d6e5">Main Portico, boarded: no way in</text>
+<text x="70" y="626" font-size="11" fill="#9bb8d3">pos (0, 0, 0) / doors 2.2 x 2.6 m</text>
+<rect x="26" y="504" width="376" height="62" fill="#14181f" stroke="#ff8a7a" stroke-width="1.2" rx="3"/>
+<path d="M38 542L48 524L58 542Z" fill="#ff8a7a"/>
+<text x="70" y="522" font-size="12" fill="#ff8a7a" font-weight="bold">INTERIOR SCENE 03 / START</text>
+<text x="70" y="539" font-size="11.5" fill="#c8d6e5">Ambulance Bay → Emergency Dept</text>
+<text x="70" y="556" font-size="11" fill="#9bb8d3">pos (39, 0, -6) / opening 2.8 x 2.6 m</text>
 <text x="26" y="662" font-size="12" fill="#c8d6e5" font-weight="bold">LIGHT + ATMOSPHERE</text>
 <path d="M30 674L56 692" stroke="#9bb8d3" stroke-width="2.4" fill="none" marker-end="url(#ar)"/>
 <text x="70" y="682" font-size="11.5" fill="#c8d6e5">Moonlight, from north-west, behind building</text>
