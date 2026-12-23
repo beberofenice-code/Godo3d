@@ -36,6 +36,8 @@ func _load() -> void:
 
 
 func _put_jose_away() -> void:
+	# The night nurse has tests of its own, tests/nurse.gd.
+	level.get_node("Nurse").process_mode = Node.PROCESS_MODE_DISABLED
 	jose.process_mode = Node.PROCESS_MODE_DISABLED
 	jose.position.y = -20.0
 

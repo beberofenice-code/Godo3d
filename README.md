@@ -132,6 +132,19 @@ Room 204 is sheet `docs/sketches/08_standard_patient_room.svg`, `scenes/rooms/08
 - The heart monitor over bed A is dark. The one over bed B runs, though nobody lies there.
 - Give the room a `ward` only where the mission is, as in `scenes/greybox.tscn`. In a copy without it both monitors are dark.
 
+### The night nurse
+
+`scenes/characters/nurse.tscn` and `scripts/night_nurse.gd`, from sheets 08b, 01b and 01d. What it shares with Dr. Jose is in `scripts/hunter.gd`.
+
+- It stands in the nurses' station until the player comes into the ward. Then it hums and walks round the lockers at 0.8 m/s. At bed 7 it stops for 6 s with its back turned.
+- It sees 13 m in moonlight or by the player's own lamp, 2 m in the dark, and through the station's glass. The lockers cover a crouched player.
+- It hears running and loud floors, not walking. When the humming stops, it has noticed something.
+- It hunts at 2.8 m/s: faster than walking, slower than running. It stops at the ward doors.
+- The alarm of mission 06 calls it to room 204 at 2 m/s, through closed doors. The bathroom there, with the lamp off, is out of its sight. Then it goes back to the ward. It never comes onto the landing.
+- The visit to the third floor gate, sheet 01b, is not built yet.
+
+`python3 tools/build_nurse.py` builds the model. After moving walls or furniture, run `tools/bake_navigation.gd` again: it bakes both floors.
+
 ### Mission 06, the heart monitor
 
 `scripts/heart_monitor.gd`, on `Bedside/MonitorB`. Its alarm keeps the key case in the nurses' station shut (`scripts/key_case.gd`).
@@ -139,7 +152,7 @@ Room 204 is sheet `docs/sketches/08_standard_patient_room.svg`, `scenes/rooms/08
 - The order at the foot of bed B says how to read the pulse: 300 divided by the squares from one beat to the next.
 - The IV chart in the nurses' station has the drops for each pulse. Pulse, trace and chart differ in every new game.
 - Set pulse and drip, then END ALARM. Keys: 1 and 2 choose, A and D change, E ends the alarm, and Escape steps back.
-- Wrong, and the alarm sounds and clears both. Dr. Jose does not hear it. It is for the night nurse, once she is there.
+- Wrong, and the alarm sounds and clears both. Dr. Jose does not hear it. The night nurse does, and comes.
 - The trace is drawn by `assets/shaders/heart_trace.gdshaderinc`, the same in the room and in the puzzle.
 
 From in here the camera skips the areas that cannot be seen (`NOT_FROM_THERE` in `scripts/lamp_keeper.gd`).
@@ -329,6 +342,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `third_floor.gd` checks the third floor arrival and the west wing. Its parts are `climb`, `lever`, `west` and `saved`.
 `childrens_room.gd` checks the children's room. Its parts are `door`, `tray`, `shoes`, `toys` and `saved`.
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
+`nurse.gd` checks the night nurse. Its parts are `body`, `round`, `senses`, `hunt`, `out`, `hide`, `alarm`, `puzzle` and `reset`.
 `vitals.gd` checks mission 6, the heart monitor. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `ward.gd` checks the ward, its corridor and room 204. Its parts are `way`, `key`, `hide`, `hatch`, `room`, `walls`, `seen` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.

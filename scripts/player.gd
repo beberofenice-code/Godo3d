@@ -222,7 +222,7 @@ func see_layers(layers: int) -> void:
 
 func _come_out() -> void:
 	if not hidden_in.way_out_is_clear():
-		hud.show_message("He is right there. Wait.")
+		hud.show_message("Somebody is right there. Wait.")
 		return
 	var place := hidden_in
 	hidden_in = null

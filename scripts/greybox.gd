@@ -10,11 +10,15 @@ const BLACKOUT := 2.5
 ## Where the clang in the MRI draws Dr. Jose: the doors in the hallway, then both ends of the booth.
 const CLANG_LEADS: Array[Vector3] = [Vector3(22, 0, -9.3), Vector3(21.6, 0, -12.4), Vector3(16.2, 0, -12.8)]
 
+## Where the alarm of the heart monitor calls the night nurse to.
+const BESIDE_BED_B := Vector3(29.65, 4, -5.5)
+
 var work_light := false
 
 @onready var _environment: Environment = $WorldEnvironment.environment
 @onready var _player: Player = $Player
 @onready var _jose: Jose = $Jose
+@onready var _nurse: NightNurse = $Nurse
 @onready var _saving: LevelSave = $Saving
 ## Once the doors of the waiting room stand open, his round takes him in there too.
 const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
@@ -27,11 +31,13 @@ const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
 
 func _ready() -> void:
 	_environment.ambient_light_energy = dark_ambient
-	_jose.caught_player.connect(_on_player_caught)
+	_jose.caught_player.connect(_on_player_caught.bind("He dragged you back."))
+	_nurse.caught_player.connect(_on_player_caught.bind("The nurse carried you back."))
 	_waiting_doors.opened.connect(_widen_round)
 	for puzzle in _puzzles:
-		# He hears nothing of the second floor.
-		if puzzle.place().y > 3.0:
+		# He hears nothing of the second floor. That is for the night nurse.
+		if puzzle is HeartMonitor:
+			puzzle.alarmed.connect(_nurse.call_to.bind(BESIDE_BED_B))
 			continue
 		# The whistle in the basement goes through the ceiling.
 		puzzle.alarmed.connect(func() -> void: _jose.hear(puzzle.place() * Vector3(1, 0, 1), Puzzle.ALARM_CARRIES))
@@ -82,7 +88,7 @@ func toggle_work_light() -> void:
 
 ## Black screen, then back to the last lantern, as it was saved there.
 ## Before the first save: to the ambulance doors, and doors and items stay as they were.
-func _on_player_caught() -> void:
+func _on_player_caught(how: String) -> void:
 	if _player.puzzle:
 		_player.puzzle.step_back()
 	_player.frozen = true
@@ -96,6 +102,7 @@ func _on_player_caught() -> void:
 	_player.head.rotation = Vector3.ZERO
 	_player.rest()
 	_jose.reset()
+	_nurse.reset()
 	_player.frozen = false
 	_player.hud.show_black(false)
-	_player.hud.show_message("You wake up at the ambulance doors. He dragged you back.")
+	_player.hud.show_message("You wake up at the ambulance doors. " + how)

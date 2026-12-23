@@ -2,12 +2,20 @@ class_name Ward
 extends Node3D
 ## The patient ward on the second floor, sheet 08b. The key of the third floor hangs in the nurses' station, in a case
 ## that mission 06 opens. Whoever takes it finds the landing dark. Bed 7 calls, and the lamp on the panel in the station blinks with it.
-## The night nurse is not built yet.
+## The night nurse walks here, see scripts/night_nurse.gd.
 
 ## Two blinks, then a rest, in s.
 const BEAT := 3.2
 const LIT_FOR := 0.35
 const SECOND_AT := 0.75
+const FLOOR := 4.0
+
+## The moonlight on the floor: from each window it falls this far into the ward, and this far east for each m.
+const WINDOWS_X: Array[float] = [15.0, 17.0, 19.0, 21.0, 23.0, 25.0, 27.0]
+const WINDOW_HALF := 0.6
+const WINDOW_Z := -15.85
+const MOON_REACH := 2.6
+const MOON_EAST := 0.85 / 0.72
 
 @export var landing: Landing
 
@@ -38,6 +46,19 @@ func _process(delta: float) -> void:
 		lamp.visible = lit
 	if lit:
 		_tick.play()
+
+
+## On one of the bright patches under the windows.
+func in_moonlight(at: Vector3) -> bool:
+	var into := at.z - WINDOW_Z
+	if into < 0.0 or into > MOON_REACH or absf(at.y - global_position.y - FLOOR) > 1.5:
+		return false
+	var from := at.x - into * MOON_EAST
+	return WINDOWS_X.any(func(window: float) -> bool: return absf(from - window) < WINDOW_HALF)
+
+
+func is_glass(node: Object) -> bool:
+	return node is Node and (node as Node).name.begins_with("Glass") and is_ancestor_of(node)
 
 
 ## In a save from before the ward was built he has it already.

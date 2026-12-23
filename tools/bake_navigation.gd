@@ -1,41 +1,51 @@
 extends SceneTree
-## Bakes where Dr. Jose can walk. Run it again after moving walls or furniture:
+## Bakes where Dr. Jose can walk on the first floor, and the night nurse in the east wing of the second. Run it again after moving walls or furniture:
 ##   godot --headless --path . -s tools/bake_navigation.gd
 
-const OUT := "res://scenes/greybox_navigation.res"
+const FIRST_FLOOR := "res://scenes/greybox_navigation.res"
+const EAST_WING := "res://scenes/ward_navigation.res"
 
 
 func _initialize() -> void:
 	var level: Node3D = load("res://scenes/greybox.tscn").instantiate()
-	for name: String in ["Player", "Jose"]:
+	for name: String in ["Player", "Jose", "Nurse"]:
 		var body := level.get_node_or_null(name)
 		if body:
 			level.remove_child(body)
 			body.free()
 	level.set_script(null)
 	root.add_child(level)
-	# Doors stand open in the bake. Jose opens or stops at them himself.
+	# Doors stand open in the bake. Who walks there opens them or stops at them.
 	for leaf: Node3D in level.find_children("Leaf*", "AnimatableBody3D", true, false):
 		var door: DoubleDoor = leaf.get_parent()
 		leaf.rotation.y = deg_to_rad(door.open_degrees if leaf.name == "LeafLeft" else -door.open_degrees)
+	for door: SwingDoor in level.find_children("Door", "SwingDoor", true, false):
+		door.rotation.y += deg_to_rad(door.degrees)
 	for i in 3:
 		await physics_frame
 
+	# The card gates count as shut, so he never goes up.
+	var done := _bake(level, FIRST_FLOOR, AABB(Vector3(-33, -1, -30), Vector3(93, 4.9, 40)), 0.45, 1.9)
+	# From the corner of the landing on. It is thin enough for the gap behind bed A.
+	done = _bake(level, EAST_WING, AABB(Vector3(10.4, 3.9, -16), Vector3(21.6, 2.8, 13.5)), 0.3, 1.8) and done
+	quit(0 if done else 1)
+
+
+func _bake(level: Node3D, out: String, place: AABB, radius: float, height: float) -> bool:
 	var map := NavigationMesh.new()
 	map.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	map.geometry_collision_mask = 1
 	map.cell_size = 0.05
 	map.cell_height = 0.05
-	map.agent_radius = 0.45
-	map.agent_height = 1.9
+	map.agent_radius = radius
+	map.agent_height = height
 	map.agent_max_climb = 0.25
 	map.agent_max_slope = 45.0
 	map.region_min_size = 20.0
-	# First floor only. The card gates count as shut, so he never goes up.
-	map.filter_baking_aabb = AABB(Vector3(-33, -1, -30), Vector3(93, 4.9, 40))
+	map.filter_baking_aabb = place
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(map, source, level)
 	NavigationServer3D.bake_from_source_geometry_data(map, source)
-	print("%d polygons, %d corners" % [map.get_polygon_count(), map.get_vertices().size()])
-	ResourceSaver.save(map, OUT)
-	quit(0 if map.get_polygon_count() else 1)
+	print("%s: %d polygons, %d corners" % [out, map.get_polygon_count(), map.get_vertices().size()])
+	ResourceSaver.save(map, out)
+	return map.get_polygon_count() > 0

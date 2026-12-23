@@ -13,4 +13,4 @@ func open() -> void:
 
 
 func _refusal() -> String:
-	return bolted_message if _from_hinge().z < 0.0 else ""
+	return bolted_message if _from_hinge(_opener).z < 0.0 else ""

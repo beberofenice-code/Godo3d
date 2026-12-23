@@ -274,6 +274,8 @@ func _message() -> String:
 	return (player.get_node("Hud/Message") as Label).text
 
 func _put_jose_away() -> void:
+	# The night nurse has tests of its own, tests/nurse.gd.
+	level.get_node("Nurse").process_mode = Node.PROCESS_MODE_DISABLED
 	level.get_node("Jose").process_mode = Node.PROCESS_MODE_DISABLED
 	level.get_node("Jose").position.y = -20.0
 

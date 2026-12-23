@@ -24,7 +24,7 @@ func interact(player: Player) -> void:
 		return
 	for threat in get_tree().get_nodes_in_group("threats"):
 		if threat.threat() >= 1.0:
-			player.hud.show_message("Not while he is after you. He would only drag you out.")
+			player.hud.show_message("Not while you are being chased. You would only be dragged out.")
 			return
 	player.hide_in(self)
 

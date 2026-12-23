@@ -1,4 +1,4 @@
-"""Makes placeholder sounds in assets/characters/{jose,pedro}/sounds, assets/menu/sounds and assets/sounds. Replace them with recordings later.
+"""Makes placeholder sounds in assets/characters/{jose,nurse,pedro}/sounds, assets/menu/sounds and assets/sounds. Replace them with recordings later.
 
     python3 tools/build_sounds.py        (needs numpy)
 """
@@ -365,3 +365,19 @@ s = t(2.2)
 save('heart_alarm', np.tanh(2.2 * np.sin(2 * np.pi * np.where(np.mod(s, .36) < .18, 1480, 1110) * s)) * np.clip((2.2 - s) * 20, 0, 1), .8, '')
 s = t(3)
 save('heart_flat', np.sin(2 * np.pi * 988 * s) * np.clip(s * 300, 0, 1) * np.clip((3 - s) / 1.6, 0, 1), .4, '')
+
+# The night nurse: a hard heel on lino, a hummed tune on the round, a long breath in when it notices, and the hands.
+s = t(.16)
+save('step', np.exp(-s * 55) * (np.sin(2 * np.pi * 310 * s) + .5 * np.sin(2 * np.pi * 690 * s)) + band(rng.normal(size=len(s)), 900, 4500) * np.exp(-s * 120) * .7, .6, 'characters/nurse')
+hum = np.zeros(int(RATE * 9.6))
+for at, note, long in ((0, 0, 1.4), (1.6, 3, .7), (2.4, 2, 1.4), (4.0, -2, .7), (4.8, 0, 1.4), (6.4, -5, 2.4)):
+    s = t(long)
+    f = 233 * 2 ** (note / 12) * (1 + .006 * np.sin(2 * np.pi * 5.1 * s))
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    voice = (np.sin(phase) + .35 * np.sin(2 * phase) + .12 * np.sin(3 * phase) + .10 * band(rng.normal(size=len(s)), 300, 1200)) * np.clip(s * 6, 0, 1) * np.clip((long - s) * 4, 0, 1)
+    hum[int(at * RATE):][:len(s)] += voice
+save('hum', hum, .45, 'characters/nurse')
+s = t(1.1)
+save('gasp', band(rng.normal(size=len(s)), 900, 3800) * (s / 1.1) ** 1.6 * np.clip((1.1 - s) * 18, 0, 1) * (1 + .4 * np.sin(2 * np.pi * 27 * s)), .7, 'characters/nurse')
+s = t(.6)
+save('grab', band(rng.normal(size=len(s)), 250, 2600) * np.exp(-((s - .26) / .10) ** 2) + 1.2 * (s > .36) * np.exp(-np.clip(s - .36, 0, None) * 26) * np.sin(2 * np.pi * 96 * s), .8, 'characters/nurse')

@@ -109,6 +109,7 @@ alignment = 0
 script = ExtResource("4")
 
 [node name="Live" type="Label" parent="Screen/Safe/Rows/Top"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_vertical = 4

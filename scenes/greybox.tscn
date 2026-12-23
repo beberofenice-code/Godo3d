@@ -31,6 +31,9 @@
 [ext_resource type="PackedScene" path="res://scenes/rooms/08b_ward.tscn" id="27"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/08_patient_room.tscn" id="28"]
 
+[ext_resource type="PackedScene" path="res://scenes/characters/nurse.tscn" id="29"]
+[ext_resource type="NavigationMesh" path="res://scenes/ward_navigation.res" id="30"]
+
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
 background_color = Color(0.02, 0.03, 0.04, 1)
@@ -141,6 +144,15 @@ navigation_mesh = ExtResource("7")
 [node name="Jose" parent="." node_paths=PackedStringArray("player") instance=ExtResource("6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.02, -2.9)
 patrol = PackedVector3Array(-4, 0, -8, 5.6, 0, -8.2, 9.4, 0, -9, 18.2, 0, -9, 9.4, 0, -9, 5.6, 0, -8.2, 5.4, 0, -2.9, -4, 0, -2.9)
+player = NodePath("../Player")
+
+[node name="WardNavigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("30")
+
+[node name="Nurse" parent="." node_paths=PackedStringArray("ward", "player") instance=ExtResource("29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 4.02, -13.7)
+ward = NodePath("../Ward")
+patrol = PackedVector3Array(26.7, 4, -13, 17.7, 4, -13, 17.7, 4, -10, 20, 4, -10, 26.7, 4, -10)
 player = NodePath("../Player")
 
 [node name="Saving" type="Node" parent="." node_paths=PackedStringArray("player")]

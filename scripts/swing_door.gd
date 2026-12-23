@@ -1,7 +1,7 @@
 class_name SwingDoor
 extends AnimatableBody3D
 ## A door that opens from both sides and shuts by itself. It never shuts on him, and he steps back when it opens
-## toward him. The hinge is the origin and the leaf runs along +X, 1.2 m.
+## toward him. The night nurse opens it too. The hinge is the origin and the leaf runs along +X, 1.2 m.
 
 signal shut
 
@@ -29,7 +29,9 @@ var is_open := false
 var _since := 0.0
 var _closing := false
 var _side := 1.0
-var _player: Player
+## Whoever opened it last, and everybody who ever did: it does not shut on any of them.
+var _opener: Node3D
+var _people: Array[Node3D] = []
 var _tween: Tween
 
 @onready var _closed := transform
@@ -44,24 +46,44 @@ func get_prompt(_by: Player) -> String:
 func interact(player: Player) -> void:
 	if is_open:
 		return
-	_player = player
+	_comes(player)
 	var why_not := _refusal()
 	if why_not:
 		player.hud.show_message(why_not)
 		return
-	var at := _from_hinge()
-	if _in_the_way() and -at.z * signf(degrees) > 0.0:
+	await _make_room(player)
+	open()
+
+
+## Somebody else opens it. A player who stands behind it steps back.
+func open_for(who: Node3D, player: Player) -> void:
+	_comes(player)
+	_comes(who)
+	if not player.frozen:
+		await _make_room(player)
+	if not is_open:
+		open()
+
+
+func _comes(who: Node3D) -> void:
+	_opener = who
+	if not _people.has(who):
+		_people.append(who)
+
+
+func _make_room(player: Player) -> void:
+	var at := _from_hinge(player)
+	if _blocks(player) and -at.z * signf(degrees) > 0.0:
 		_turn.play()
 		var clear := Vector3(clampf(at.x, stand.x, stand.y), 0.0, -signf(degrees) * CLEAR)
 		await player.step_back(_closed_in_world() * clear + Vector3.UP * (player.global_position.y - global_position.y), 0.5)
-	open()
 
 
 func open() -> void:
 	is_open = true
 	_closing = false
 	_since = 0.0
-	_side = signf(_from_hinge().z)
+	_side = signf(_from_hinge(_opener).z)
 	_turn.play()
 	_swing(degrees, SWING)
 
@@ -86,15 +108,15 @@ func _physics_process(delta: float) -> void:
 	if _tween.is_running():
 		return
 	_since += delta
-	if _in_the_way() or (signf(_from_hinge().z) == _side and _since < WAIT):
+	if _in_the_way() or (signf(_from_hinge(_opener).z) == _side and _since < WAIT):
 		return
 	_closing = true
 	_swing(0.0, SWING)
 
 
-## Where he is, seen from the hinge of the closed door.
-func _from_hinge() -> Vector3:
-	var at := _closed_in_world().affine_inverse() * _player.global_position
+## Where somebody is, seen from the hinge of the closed door.
+func _from_hinge(who: Node3D) -> Vector3:
+	var at := _closed_in_world().affine_inverse() * who.global_position
 	at.y = 0.0
 	return at
 
@@ -104,7 +126,11 @@ func _closed_in_world() -> Transform3D:
 
 
 func _in_the_way() -> bool:
-	var at := _from_hinge()
+	return _people.any(_blocks)
+
+
+func _blocks(who: Node3D) -> bool:
+	var at := _from_hinge(who)
 	return at.length() < SWEEP and -at.z * signf(degrees) > -DOORWAY
 
 
