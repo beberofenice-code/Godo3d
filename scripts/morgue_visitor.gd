@@ -18,7 +18,7 @@ const LOOKS_AT := Vector3(36.8, FLOOR, -8.3)
 
 const WAITS := 1.5
 const WALK := 1.5
-const HUNT := 3.4
+const HUNT := 4.4
 ## It hurries from this near on, if he has not hidden.
 const FINDS := 6.0
 const REACH := 1.1

@@ -260,7 +260,7 @@
 </g>
 <text x="286" y="120" font-size="10.5" fill="#eef3f7" text-anchor="start">carried</text>
 <text x="240" y="139" font-size="10.5" fill="#eef3f7" text-anchor="start" font-weight="bold">-25% Walk Speed</text>
-<text x="240" y="154" font-size="10.5" fill="#ff8a7a" text-anchor="start">2.4 to 1.8 m/s</text>
+<text x="240" y="154" font-size="10.5" fill="#ff8a7a" text-anchor="start">3.4 to 2.55 m/s</text>
 <path d="M350 140L412.8 167.5" stroke="#d93829" stroke-width="1"/>
 <rect x="462" y="98" width="236" height="54" fill="#090c10" rx="3" stroke="#33404c" fill-opacity="0.94"/>
 <text x="470" y="113" font-size="10.5" fill="#eef3f7" text-anchor="start" font-weight="bold">Generator Fuel Can / Car Battery</text>

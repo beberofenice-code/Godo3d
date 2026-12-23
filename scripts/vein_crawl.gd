@@ -13,8 +13,8 @@ const FLOOR := -4.0
 ## The veins creep over the spur in front of the furnace first, and then they are quick. In s, and in m along the way.
 const WAITS := 1.0
 const SPUR := 2.1
-const CUTS_OFF := 5.5
-const SPEED := 1.8
+const CUTS_OFF := 4.5
+const SPEED := 2.3
 ## The farthest point, where they meet on the north loop. UV.x 1 in assets/models/growth_crawl.res.
 const FARTHEST := 20.0
 ## Their tips are thin: they hold him only this far behind the front.

@@ -3,9 +3,9 @@ extends Node3D
 ## Lukas's body. The model faces +Z in its own file, so Model is turned to face -Z like the player.
 
 ## Speeds, in m/s, at which the feet of each animation match the floor.
-const WALK_SPEED := 2.4
-const RUN_SPEED := 4.2
-const CROUCH_SPEED := 1.2
+const WALK_SPEED := 3.4
+const RUN_SPEED := 5.4
+const CROUCH_SPEED := 1.8
 const BLEND := 0.2
 ## How far the body turns toward a sideways step.
 const MAX_TURN := deg_to_rad(50.0)

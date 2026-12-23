@@ -56,7 +56,7 @@ func _test_fingers() -> void:
 	_touch_at(3, Vector2(500, 300), false)
 	_touch_at(2, Vector2.ZERO, false)
 	await _steps(20)
-	check(player.velocity.length() < 2.6 and player.velocity.length() > 1.0, "letting SPRINT go: he walks on")
+	check(player.velocity.length() < 3.5 and player.velocity.length() > 1.4, "letting SPRINT go: he walks on")
 	_touch_at(0, Vector2(250, 390), false)
 	await _steps(20)
 	check(player.velocity.length() < 0.05, "letting the stick go: he stops")

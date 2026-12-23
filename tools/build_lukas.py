@@ -266,10 +266,10 @@ def still(seconds, hip, lean, elbow, hip_pitch, ankles, head, frames=36, spread=
 
 takes = {
     'Idle': still(4., .908, 4, 14, 0, {'Left': legs.flat(.035), 'Right': legs.flat(-.045)}, 0, look=9),
-    'Walk': moving(2.4, .62, .55, .33, .862, .012, .06, -14, 38, 6, 24, 24, 9, phase=.13),
-    'Run': moving(4.2, .56, .36, .34, .845, -.022, .20, -4, 46, 14, 40, 82, 14, phase=.10),
+    'Walk': moving(3.4, .50, .48, .33, .862, .012, .06, -14, 38, 6, 24, 24, 9, phase=.13),
+    'Run': moving(5.4, .50, .31, .34, .845, -.022, .20, -4, 46, 14, 40, 82, 14, phase=.10),
     'CrouchIdle': still(4., .365, 34, 48, 16, {'Left': legs.flat(.17), 'Right': legs.flat(-.13, 42)}, 4, spread=6),
-    'CrouchWalk': moving(1.2, .60, .56, .31, .455, .008, .05, -4, 26, 50, 10, 58, 5, hip_pitch=18, spread=6, head=4),
+    'CrouchWalk': moving(1.8, .48, .50, .31, .455, .008, .05, -4, 26, 50, 10, 58, 5, hip_pitch=18, spread=6, head=4),
 }
 animations = {}
 print(f'{m.count} triangles, {len(sk.names)} bones')

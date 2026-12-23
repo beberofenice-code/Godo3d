@@ -22,6 +22,8 @@ const LURED_WALK := 45.0
 const GIVE_UP_TIME := 6.0
 const IGNORE_TIME := 8.0
 const DOOR_WAIT := 1.3
+## How near it comes while it strikes, in m.
+const COMES_CLOSE := 1.1
 ## Woken by the end of the tone, it needs this long to see and hear again.
 const COMES_ROUND := 3.0
 
@@ -48,6 +50,8 @@ var hunt_speed := 2.0
 ## The speeds that the animations Walk and Hunt are made for.
 var walk_pace := 1.0
 var hunt_pace := 2.0
+## Faster than this it moves as in a hunt.
+var hunts_above := 1.5
 ## How near it must be to strike.
 var reach := 1.5
 ## The animation of State.SWING.
@@ -185,7 +189,7 @@ func _physics_process(delta: float) -> void:
 		State.HUNT:
 			wanted = _hunt(delta)
 		State.SWING:
-			_strike(delta)
+			wanted = _strike(delta)
 		State.WATCH:
 			wanted = _watch(delta)
 
@@ -194,9 +198,17 @@ func _physics_process(delta: float) -> void:
 	_place_parts(delta)
 
 
-## What it does with the player in reach, until it hunts again.
-func _strike(_delta: float) -> void:
-	pass
+## What it does with the player in reach, until it hunts again. Returns where it still wants to go.
+func _strike(_delta: float) -> Vector3:
+	return Vector3.ZERO
+
+
+## While it raises its arm it keeps up with somebody who walks away. Who runs still gets away.
+func _follow_through() -> Vector3:
+	var wanted := _toward(player.global_position, hunt_speed)
+	if _agent.is_navigation_finished() or _flat_distance(player.global_position) < COMES_CLOSE:
+		return Vector3.ZERO
+	return wanted
 
 
 ## Only for the night nurse, at the third floor gate.
@@ -225,6 +237,8 @@ func _enter(next: State) -> void:
 		_lured = false
 		_leads.clear()
 	if next == State.SWING:
+		# Not at the pace of its last steps.
+		_animations.speed_scale = 1.0
 		_animations.play(strike, 0.1)
 
 
@@ -353,7 +367,7 @@ func _animate() -> void:
 	var speed := _speed()
 	var title := _still()
 	var pace := 1.0
-	if speed > (walk_pace + hunt_pace) / 2.0:
+	if speed > hunts_above:
 		title = "Hunt"
 		pace = speed / hunt_pace
 	elif speed > 0.25:

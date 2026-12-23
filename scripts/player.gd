@@ -1,14 +1,18 @@
 class_name Player
 extends CharacterBody3D
-## Lukas, seen through his own eyes. Sizes match his sheet: 1.78 m tall, eye at 1.66 m.
+## Lukas, seen through his own eyes. Sizes match his sheet: 1.78 m tall, eye at 1.66 m. Speeds are those of sheet
+## characters/04.
 
-@export var walk_speed := 2.4
-@export var run_speed := 4.2
-@export var crouch_speed := 1.2
+@export var walk_speed := 3.4
+@export var run_speed := 5.4
+@export var crouch_speed := 1.8
 @export var mouse_sensitivity := 0.0025
 
 ## Where the player looks from. The outside views are for checking the character.
 enum View { EYES, BEHIND, FRONT }
+
+## How fast he starts, stops and turns, in m/s per second.
+const GRIP := 32.0
 
 const STAND_HEIGHT := 1.78
 const CROUCH_HEIGHT := 1.1
@@ -18,7 +22,7 @@ const CRAWL_EYE := 0.34
 const CRAWL_DOWN := 0.35
 ## Head bob at full walking speed: how far the eyes sway sideways and dip, in m, and steps per meter.
 const BOB := Vector2(0.014, 0.028)
-const STEPS_PER_METER := 1.35
+const STEPS_PER_METER := 1.18
 
 ## Seconds he can run for, and seconds from out of breath to fresh again.
 const RUN_FOR := 8.0
@@ -124,8 +128,8 @@ func _physics_process(delta: float) -> void:
 	elif running:
 		speed = run_speed
 	var direction := global_basis * Vector3(input.x, 0.0, input.y)
-	velocity.x = move_toward(velocity.x, direction.x * speed, 20.0 * delta)
-	velocity.z = move_toward(velocity.z, direction.z * speed, 20.0 * delta)
+	velocity.x = move_toward(velocity.x, direction.x * speed, GRIP * delta)
+	velocity.z = move_toward(velocity.z, direction.z * speed, GRIP * delta)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	move_and_slide()

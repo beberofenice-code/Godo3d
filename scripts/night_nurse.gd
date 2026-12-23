@@ -12,8 +12,8 @@ const WALK_SPEED := 0.8
 ## To an alarm or a sound, and back to the ward.
 const HURRY_SPEED := 2.0
 ## Faster than the player walks, slower than the player runs.
-const HUNT_SPEED := 2.8
-const HUNT_PACE := 2.4
+const HUNT_SPEED := 3.8
+const HUNT_PACE := 3.2
 
 const EYES := 1.65
 ## How far it sees, in m: somebody in the light, in the dark, and in the dark when it is after them already.
@@ -91,6 +91,7 @@ func _init() -> void:
 	hunt_speed = HUNT_SPEED
 	walk_pace = WALK_SPEED
 	hunt_pace = HUNT_PACE
+	hunts_above = (WALK_SPEED + HURRY_SPEED) / 2.0
 	reach = REACH
 	strike = "Grab"
 
@@ -390,11 +391,12 @@ func _place_parts(delta: float) -> void:
 	_skeleton.set_bone_pose_rotation(_bone_turn, Quaternion(Vector3.UP, _look.x) * Quaternion(Vector3.RIGHT, -_look.y))
 
 
-func _strike(delta: float) -> void:
+func _strike(delta: float) -> Vector3:
 	var at := _animations.current_animation_position if _animations.current_animation == strike else INF
 	if at < GRAB_START:
 		_turn_to(player.global_position, delta)
-	elif at <= GRAB_END:
+		return _follow_through()
+	if at <= GRAB_END:
 		if not player.is_away() and _flat_distance(player.global_position) < GRASP and _angle_to(player.global_position) < 0.9 \
 				and _clear(global_position + Vector3.UP * 1.3, player.global_position + Vector3.UP * 0.8):
 			_ignoring = IGNORE_TIME
@@ -402,3 +404,4 @@ func _strike(delta: float) -> void:
 			caught_player.emit()
 	elif at == INF:
 		_enter(State.HUNT)
+	return Vector3.ZERO

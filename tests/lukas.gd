@@ -31,15 +31,15 @@ func _run() -> void:
 	var hand := _at("LeftHand")
 	check(hand.x < 0.0, "left hand is on the player's left")
 
-	await _gait([], "Walk", 2.4)
-	await _gait(["run"], "Run", 4.2)
+	await _gait([], "Walk", 3.4)
+	await _gait(["run"], "Run", 5.4)
 	Input.action_press("crouch")
 	await _wait(2)
 	Input.action_release("crouch")
 	await _wait(40)
 	check(player.lukas.current_animation() == "CrouchIdle", "crouches with CrouchIdle")
 	check(_at("Head").y < 1.0, "head is low when crouched: %.2f" % _at("Head").y)
-	await _gait([], "CrouchWalk", 1.2)
+	await _gait([], "CrouchWalk", 1.8)
 
 	Input.action_press("flashlight")
 	await _wait(2)

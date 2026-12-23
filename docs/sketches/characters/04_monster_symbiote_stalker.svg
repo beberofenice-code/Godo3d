@@ -936,7 +936,7 @@
 <text x="1022" y="314" font-size="11" fill="#c5d0d8" text-anchor="start">6 m ahead: caught after 15 s. 13 m ahead: after 20 s.</text>
 <text x="1022" y="329" font-size="11" fill="#c5d0d8" text-anchor="start">So running alone does not save you. A door, a corner or noise does.</text>
 <text x="1022" y="344" font-size="11" fill="#c5d0d8" text-anchor="start">A snare hit costs 1.5 m if it halves your speed: 2.7 s of sprint.</text>
-<text x="1022" y="359" font-size="11" fill="#d99b38" text-anchor="start">Built today: crouch 1.2, walk 2.4, run 4.2. Not changed yet.</text>
+<text x="1022" y="359" font-size="11" fill="#d99b38" text-anchor="start">Built: crouch, walk and sprint as above. Dr. Jose hunts at 4.40.</text>
 <rect x="1010" y="380" width="576" height="418" fill="#141a22" stroke="#33404c"/>
 <text x="1022" y="401" font-size="13.5" fill="#eef3f7" text-anchor="start" font-weight="bold">C APPEARANCE LOOP WHILE YOU DO MISSIONS</text>
 <text x="1574" y="401" font-size="10.5" fill="#8e9ba8" text-anchor="end">MenaceDirector.gd</text>

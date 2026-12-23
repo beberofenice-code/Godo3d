@@ -2202,5 +2202,5 @@
 <text x="906" y="889.8" font-size="10.5" fill="#ff8a7a">Navigation: agent radius 0.45, height 1.9, cells 0.05 or doors close.</text>
 <text x="906" y="903.4" font-size="10.5" fill="#dceeff">Lamp: SpotLight3D 9 deg, 16 m, shadows. Its cone mesh ignores fog.</text>
 <text x="906" y="917" font-size="10.5" fill="#c8d6e5">Fog density 0.2 hides his body past 8 m, even in the flashlight.</text>
-<text x="906" y="930.6" font-size="10.5" fill="#c8d6e5">Speed: walk 1.9, hunt 3.4 m/s. Lukas walks 2.4, runs 4.2.</text>
+<text x="906" y="930.6" font-size="10.5" fill="#c8d6e5">Speed: walk 2.7, hunt 4.4 m/s. Lukas walks 3.4, runs 5.4.</text>
 </svg>

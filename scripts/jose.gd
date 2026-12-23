@@ -1,12 +1,13 @@
 class_name Jose
 extends Hunter
-## Dr. Jose, the first floor stalker. Sizes and speeds match his sheet, characters/03.
+## Dr. Jose, the first floor stalker. Sizes match his sheet, characters/03. He is slower than the player's run and
+## faster than his walk, but not as fast as the creature on sheet characters/04.
 ##
 ## He walks his round until he sees or hears the player, stops and listens, then comes.
 ## He pushes unlocked double doors open. Locked doors and the turnstiles stop him.
 
-const WALK_SPEED := 1.9
-const HUNT_SPEED := 3.4
+const WALK_SPEED := 2.7
+const HUNT_SPEED := 4.4
 
 ## How far he sees, in m: his lamp's reach, or the outline he can make out when the player's light is off.
 const SEE_LIT := 15.0
@@ -44,6 +45,7 @@ func _init() -> void:
 	hunt_speed = HUNT_SPEED
 	walk_pace = WALK_SPEED
 	hunt_pace = HUNT_SPEED
+	hunts_above = (WALK_SPEED + HUNT_SPEED) / 2.0
 	reach = REACH
 	strike = "Swing"
 
@@ -92,17 +94,19 @@ func _enter(next: State) -> void:
 			_swing.play(0.0)
 
 
-func _strike(delta: float) -> void:
+func _strike(delta: float) -> Vector3:
 	var at := _animations.current_animation_position if _animations.current_animation == "Swing" else INF
 	if at < CUT_START:
 		_turn_to(player.global_position, delta)
-	elif at <= CUT_END:
+		return _follow_through()
+	if at <= CUT_END:
 		if _saw.overlaps_body(player) and _clear(global_position + Vector3.UP * 1.4, player.global_position + Vector3.UP * 0.9):
 			_ignoring = IGNORE_TIME
 			_enter(State.PATROL)
 			caught_player.emit()
 	elif at == INF:
 		_enter(State.HUNT)
+	return Vector3.ZERO
 
 
 ## Things that ride on his bones.

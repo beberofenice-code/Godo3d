@@ -89,7 +89,7 @@ He walks a round through the lobby and the hallway, and pushes doors open unless
 
 - He sees your light up to 15 m ahead, or you without it up to 8 m. Crouching makes both 40 percent shorter.
 - He hears running at 12 m, walking at 5 m, crouching at 1.5 m, and doors at 16 m.
-- He hunts at 3.4 m/s. You run at 4.2, for 8 s at most, and walk at 2.4. Out of breath, you are heard at 7 m.
+- He walks at 2.7 m/s and hunts at 4.4. You run at 5.4, for 8 s at most, walk at 3.4 and crouch at 1.8, as on the sheet of the creature, `characters/04`. While he raises the saw he keeps up with somebody who walks, so only running, a door or a hiding place helps. The night nurse grabs the same way. Out of breath, you are heard at 7 m.
 - The turnstiles and the triage booth's doorway are too narrow for him. If he cannot reach you, he gives up after a while.
 - If the saw hits you, you go back to the last lantern that saved, and the level is again as it was then.
   Before the first save you wake up at the ambulance doors, and doors and items stay as they were.
@@ -139,7 +139,7 @@ Room 204 is sheet `docs/sketches/08_standard_patient_room.svg`, `scenes/rooms/08
 - It stands in the nurses' station until the player comes into the ward. Then it hums and walks round the lockers at 0.8 m/s. At bed 7 it stops for 6 s with its back turned.
 - It sees 13 m in moonlight or by the player's own lamp, 2 m in the dark, and through the station's glass. The lockers cover a crouched player.
 - It hears running and loud floors, not walking. When the humming stops, it has noticed something.
-- It hunts at 2.8 m/s: faster than walking, slower than running. It stops at the ward doors.
+- It hunts at 3.8 m/s: faster than walking, slower than running. It stops at the ward doors.
 - The alarm of mission 06 calls it to room 204 at 2 m/s, through closed doors. The bathroom there, with the lamp off, is out of its sight. Then it goes back to the ward.
 - With the landing dark, the squeal of the third floor gate calls it too (`scripts/stair_gate.gd`, sheet 01b). It starts beside the ward doors, unseen, and is at the gate about 8 s later.
 - From the stairs, hold USE for 1 s to lock the gate. The nurse stands at the bars, and its head follows the player up. Left open, it comes up as far as the half landing. The key opens the gate from both sides.

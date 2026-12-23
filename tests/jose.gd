@@ -1,7 +1,7 @@
 extends SceneTree
 ## Checks Dr. Jose's size, round, senses, hunt and what stops him. One part per run, so they can run side by side:
 ##   godot --headless --path . --fixed-fps 60 -s tests/jose.gd -- body
-##   (parts: body, round, hunt, hide, sneak)
+##   (parts: body, round, hunt, hide, sneak, escape)
 
 var level: Node
 var player: Player
@@ -20,7 +20,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await _wait(10)
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["body", "round", "hunt", "hide", "sneak"]):
+	for part: String in args if args else PackedStringArray(["body", "round", "hunt", "hide", "sneak", "escape"]):
 		await call("_test_" + part)
 	print("%d failed" % failures)
 	quit(1 if failures else 0)
@@ -43,7 +43,7 @@ func _test_body() -> void:
 		await _wait(1)
 		lowest = minf(lowest, (jose.get_node("Chain") as JoseChain).lowest() - jose.global_position.y)
 		var ball := skeleton.global_transform * skeleton.get_bone_global_pose(toes).origin
-		if i > 60 and ball.y - jose.global_position.y < 0.042 and jose.get_real_velocity().length() > 1.85:
+		if i > 60 and ball.y - jose.global_position.y < 0.042 and jose.get_real_velocity().length() > Jose.WALK_SPEED - 0.05:
 			if planted == Vector3.INF:
 				planted = ball
 			slide = maxf(slide, Vector2(ball.x - planted.x, ball.z - planted.z).length())
@@ -96,7 +96,7 @@ func _test_hunt() -> void:
 		await _wait(1)
 		ticks += 1
 		top_speed = maxf(top_speed, jose.get_real_velocity().length())
-	check(absf(top_speed - 3.4) < 0.1, "hunts at 3.4 m/s: %.2f" % top_speed)
+	check(absf(top_speed - Jose.HUNT_SPEED) < 0.1, "hunts at 4.4 m/s: %.2f" % top_speed)
 	check(caught[0], "the saw catches a player who stands still, after %.1f s" % (ticks / 60.0))
 	check(player.frozen, "the player is held while the screen is black")
 	await _wait(60 * 4)
@@ -157,6 +157,32 @@ func _test_hide() -> void:
 	check(not jose.can_see_player(), "does not see him there with the light off")
 
 
+## Right behind him in the hallway: a walk is not enough, a run is.
+func _test_escape() -> void:
+	level.get_node("Hallway/Doors/FireDoors").open(true)
+	level.get_node("Emergency/Quarantine/Doors").open(true)
+	var caught := [false]
+	jose.caught_player.connect(func() -> void: caught[0] = true)
+	for run: bool in [true, false]:
+		_put(Vector3(22.0, 0.02, -9), -PI / 2)
+		_place_jose(Vector3(20.1, 0.02, -9), -PI / 2)
+		await _wait(2)
+		jose._enter(Hunter.State.HUNT)
+		Input.action_press("move_forward")
+		if run:
+			Input.action_press("run")
+		var ticks := 0
+		while not caught[0] and player.global_position.x < 33.0 and ticks < 300:
+			await _wait(1)
+			ticks += 1
+		Input.action_release("move_forward")
+		Input.action_release("run")
+		if run:
+			check(not caught[0] and player.global_position.x > 32.9, "a runner gets away, with %.1f m" % player.global_position.distance_to(jose.global_position))
+		else:
+			check(caught[0] and ticks > 27, "a walker does not: %.1f s, with time to see the saw come" % (ticks / 60.0))
+
+
 ## A careful player gets by: light off, wait out of the way until he turns back, follow him, then the stairs.
 func _test_sneak() -> void:
 	var caught := [false]
@@ -174,7 +200,7 @@ func _test_sneak() -> void:
 	check(jose.state == Jose.State.PATROL, "he comes to the fire doors without noticing")
 	await _until(func() -> bool: return jose.global_position.x < 14.0, 30)
 	await _follow([Vector2(24.8, -9), Vector2(18.2, -8.6), Vector2(16.2, -7.95), Vector2(12.4, -7.95), Vector2(9.4, -9), Vector2(6.6, -9)], 6.0)
-	await _follow([Vector2(5.8, -7.6), Vector2(4.15, -8.0), Vector2(4.15, -10.5)], 0.0)
+	await _follow([Vector2(5.8, -7.6), Vector2(4.15, -8.0), Vector2(4.15, -10.5)], 5.3)
 	check(not caught[0] and jose.state == Jose.State.PATROL, "a careful player reaches the stairs unseen")
 	check(player.global_position.y > 0.8, "and is on the stairs: %.1f m up" % player.global_position.y)
 
