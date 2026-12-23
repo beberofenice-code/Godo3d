@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/greybox.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/03_emergency.tscn" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/characters/jose.tscn" id="6"]
 [ext_resource type="NavigationMesh" path="res://scenes/greybox_navigation.res" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/01b_landing.tscn" id="8"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -31,6 +32,8 @@ environment = SubResource("Environment_1")
 [node name="Hallway" parent="." instance=ExtResource("3")]
 
 [node name="Lobby" parent="." instance=ExtResource("4")]
+
+[node name="Landing" parent="." instance=ExtResource("8")]
 
 [node name="Player" parent="." instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0.02, -7.2)

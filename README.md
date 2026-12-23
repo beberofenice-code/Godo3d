@@ -5,7 +5,7 @@ The design sheets are in `docs/sketches/`. All of them share one origin: the fro
 
 ## Grey-box
 
-Open the project in Godot 4.8 and press F5. Built so far: Emergency (03), the hallway (04) and the lobby (01).
+Open the project in Godot 4.8 and press F5. Built so far: Emergency (03), the hallway (04), the lobby (01) and the second floor landing (01b).
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -44,18 +44,33 @@ He walks a round through the lobby and the hallway, and pushes doors open unless
 - The turnstiles and the triage booth's doorway are too narrow for him. If he cannot reach you, he gives up after a while.
 - If the saw hits you, you wake up at the ambulance doors. Doors and items stay as they were.
 
-`python3 tools/build_jose.py` builds his model and `python3 tools/build_sounds.py` his placeholder sounds. Both overwrite their files.
+`python3 tools/build_jose.py` builds his model and `python3 tools/build_sounds.py` the placeholder sounds for him and Pedro. Both overwrite their files.
 After moving walls or furniture, bake where he can walk again:
 
     godot --headless --path . -s tools/bake_navigation.gd
+
+## Second floor landing and Pedro
+
+The red gates on the lobby stairs open with the upper floors keycard. It belongs in the pharmacy cage (05), which is not built,
+so for now it lies on the reception counter. Delete `TemporaryKeycard` in `scenes/rooms/01_lobby.tscn` when 05 is built.
+Dr. Jose never goes past the gates, and neither sees nor hears you on the second floor.
+
+Pedro is the night guard, sheet `docs/sketches/characters/02_char_pedro.svg`: 1.74 m tall, `scenes/characters/pedro.tscn`.
+He stands at his desk with the lantern. Use him to talk. His lines are the `lines` list on his scene, with one recording each in `voices`.
+The recordings are mumbled placeholders. The jaw follows their volume, so import new ones with Compress Mode set to PCM.
+His cap is its own part: turn `cap_on` off to hide it.
+
+`python3 tools/build_pedro.py` builds his model and overwrites the `.glb`.
 
 ## Tests
 
 `walk_opening.gd` walks the opening from the ambulance doors to the red gate on the lobby stairs.
 `lukas.gd` checks his size, animations, feet and views.
 `jose.gd` checks Dr. Jose. Its parts are `body`, `round`, `hunt`, `hide` and `sneak`.
+`landing.gd` checks the way up and the landing. Its parts are `climb`, `pedro` and `safe`.
 
     godot --headless --path . --import
     godot --headless --path . --fixed-fps 60 -s tests/walk_opening.gd
     godot --headless --path . --fixed-fps 60 -s tests/lukas.gd
     godot --headless --path . --fixed-fps 60 -s tests/jose.gd -- hunt
+    godot --headless --path . --fixed-fps 60 -s tests/landing.gd -- climb

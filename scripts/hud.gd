@@ -2,10 +2,12 @@ class_name Hud
 extends CanvasLayer
 ## Prompt, messages, and a readout for checking sizes against the sheets.
 
+## Corner and size in m. The second floor is at Y 4.
 const ROOMS := {
-	"03 EMERGENCY": Rect2(24, -22, 22, 16),
-	"04 HALLWAY": Rect2(8, -11, 16, 4),
-	"01 LOBBY": Rect2(-8, -14, 16, 14),
+	"03 EMERGENCY": AABB(Vector3(24, -1, -22), Vector3(22, 4, 16)),
+	"04 HALLWAY": AABB(Vector3(8, -1, -11), Vector3(16, 4, 4)),
+	"01 LOBBY": AABB(Vector3(-8, -1, -14), Vector3(16, 4, 14)),
+	"01b LANDING": AABB(Vector3(-10, 3, -14), Vector3(20, 4, 14)),
 }
 
 @onready var _player: Player = owner
@@ -47,6 +49,6 @@ func show_black(shown: bool) -> void:
 
 static func room_at(at: Vector3) -> String:
 	for room: String in ROOMS:
-		if ROOMS[room].has_point(Vector2(at.x, at.z)):
+		if ROOMS[room].has_point(at):
 			return room
 	return "OUTSIDE"

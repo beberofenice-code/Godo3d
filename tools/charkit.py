@@ -306,6 +306,7 @@ def leg(hip, ankle, l1, l2):
 
 def write_glb(path, name, mesh, skeleton, animations, materials, free=()):
     """animations: {name: (seconds, [(rotations, root offset), ...])}, first frame = last frame for loops.
+    mesh: a Mesh, or {node name: Mesh} for parts that can be hidden on their own.
     free: bones the animations leave alone, so a script can turn them."""
     blob, views, accessors = bytearray(), [], []
 
@@ -321,26 +322,33 @@ def write_glb(path, name, mesh, skeleton, animations, materials, free=()):
         accessors.append(acc)
         return len(accessors) - 1
 
-    primitives = []
-    for mi, mat in enumerate(materials):
-        tris = mesh.tris[mat]
-        # Corners that match in every way are shared, so the file stays small.
-        seen, index, pos, nor, col, joi, wei = {}, [], [], [], [], [], []
-        for p, n, c, w in tris:
-            for q, ws in zip(p, w):
-                top = sorted(((v, skeleton.index[b]) for b, v in ws.items() if v > .001), reverse=True)[:4]
-                total = sum(v for v, _ in top)
-                top += [(0, 0)] * (4 - len(top))
-                key = (*np.round(q, 5), *np.round(n, 3), *np.round(c, 4), *[(round(v, 3), b) for v, b in top])
-                if key not in seen:
-                    seen[key] = len(pos)
-                    pos.append(q); nor.append(n); col.append([*c, 1])
-                    joi.append([b for _, b in top]); wei.append([v / total for v, _ in top])
-                index.append(seen[key])
-        primitives.append({'attributes': {
-            'POSITION': add(pos, 'VEC3', 5126, 34962, True), 'NORMAL': add(nor, 'VEC3', 5126, 34962),
-            'COLOR_0': add(col, 'VEC4', 5126, 34962), 'JOINTS_0': add(joi, 'VEC4', 5121, 34962),
-            'WEIGHTS_0': add(wei, 'VEC4', 5126, 34962)}, 'indices': add(index, 'SCALAR', 5123, 34963), 'material': mi})
+    def build(part):
+        primitives = []
+        for mi, mat in enumerate(materials):
+            if mat not in part.tris:
+                continue
+            tris = part.tris[mat]
+            # Corners that match in every way are shared, so the file stays small.
+            seen, index, pos, nor, col, joi, wei = {}, [], [], [], [], [], []
+            for p, n, c, w in tris:
+                for q, ws in zip(p, w):
+                    top = sorted(((v, skeleton.index[b]) for b, v in ws.items() if v > .001), reverse=True)[:4]
+                    total = sum(v for v, _ in top)
+                    top += [(0, 0)] * (4 - len(top))
+                    key = (*np.round(q, 5), *np.round(n, 3), *np.round(c, 4), *[(round(v, 3), b) for v, b in top])
+                    if key not in seen:
+                        seen[key] = len(pos)
+                        pos.append(q); nor.append(n); col.append([*c, 1])
+                        joi.append([b for _, b in top]); wei.append([v / total for v, _ in top])
+                    index.append(seen[key])
+            primitives.append({'attributes': {
+                'POSITION': add(pos, 'VEC3', 5126, 34962, True), 'NORMAL': add(nor, 'VEC3', 5126, 34962),
+                'COLOR_0': add(col, 'VEC4', 5126, 34962), 'JOINTS_0': add(joi, 'VEC4', 5121, 34962),
+                'WEIGHTS_0': add(wei, 'VEC4', 5126, 34962)}, 'indices': add(index, 'SCALAR', 5123, 34963), 'material': mi})
+        return primitives
+
+    parts = mesh if isinstance(mesh, dict) else {name: mesh}
+    meshes = [{'name': n, 'primitives': build(part)} for n, part in parts.items()]
 
     nodes = []
     for i, n in enumerate(skeleton.names):
@@ -349,7 +357,8 @@ def write_glb(path, name, mesh, skeleton, animations, materials, free=()):
         kids = [j for j, q in enumerate(skeleton.parent) if q == i]
         nodes.append({'name': n, 'translation': np.round(t, 6).tolist(), **({'children': kids} if kids else {})})
     roots = [i for i, q in enumerate(skeleton.parent) if q < 0]
-    nodes.append({'name': name, 'mesh': 0, 'skin': 0})
+    own = len(nodes)
+    nodes += [{'name': n, 'mesh': i, 'skin': 0} for i, n in enumerate(parts)]
     inverse = []
     for p in skeleton.pivot:
         m = np.eye(4)
@@ -377,8 +386,8 @@ def write_glb(path, name, mesh, skeleton, animations, materials, free=()):
         anims.append({'name': title, 'samplers': samplers, 'channels': channels})
 
     doc = {'asset': {'version': '2.0', 'generator': 'tools/charkit.py'}, 'scene': 0,
-           'scenes': [{'name': name, 'nodes': roots + [len(nodes) - 1]}], 'nodes': nodes,
-           'meshes': [{'name': name, 'primitives': primitives}], 'skins': skins, 'animations': anims,
+           'scenes': [{'name': name, 'nodes': roots + list(range(own, len(nodes)))}], 'nodes': nodes,
+           'meshes': meshes, 'skins': skins, 'animations': anims,
            'materials': list(materials.values()), 'accessors': accessors, 'bufferViews': views}
     while len(blob) % 4:
         blob.append(0)

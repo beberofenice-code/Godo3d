@@ -21,6 +21,9 @@ func _ready() -> void:
 	_jose.caught_player.connect(_on_player_caught)
 	for door: DoubleDoor in [$Emergency/Quarantine/Doors, $Hallway/Doors/FireDoors, $Lobby/Doors/ToHallway]:
 		door.opened.connect(_jose.hear.bind(door.global_position, DOOR_NOISE))
+	for gate: Gate in [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]:
+		gate.opened.connect(_jose.hear.bind(gate.global_position, DOOR_NOISE))
+	($Landing/Pedro as Pedro).player = _player
 
 
 func _process(_delta: float) -> void:

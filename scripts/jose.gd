@@ -36,6 +36,9 @@ const GIVE_UP_TIME := 6.0
 const IGNORE_TIME := 8.0
 const DOOR_WAIT := 1.3
 
+## He neither sees nor hears anything this far above him, so the second floor is safe.
+const OTHER_FLOOR := 2.5
+
 const HEAD_TILT := deg_to_rad(15.0)
 
 ## Points he walks between, in world space.
@@ -109,7 +112,7 @@ func reset() -> void:
 
 ## Something made a sound that carries this many metres.
 func hear(at: Vector3, carries: float) -> void:
-	if _ignoring > 0.0 or _door_wait > 0.0 or global_position.distance_to(at) > carries:
+	if _ignoring > 0.0 or _door_wait > 0.0 or global_position.distance_to(at) > carries or _other_floor(at):
 		return
 	if state == State.PATROL:
 		_last_known = at
@@ -160,7 +163,7 @@ func _physics_process(delta: float) -> void:
 
 
 func can_see_player() -> bool:
-	if player == null or player.frozen or _ignoring > 0.0:
+	if player == null or player.frozen or _ignoring > 0.0 or _other_floor(player.global_position):
 		return false
 	var eye := global_position + Vector3.UP * 1.93
 	var to := player.global_position - global_position
@@ -173,6 +176,10 @@ func can_see_player() -> bool:
 	if flat.length() > 0.5 and (-global_basis.z).angle_to(flat) > SEE_ANGLE:
 		return false
 	return _clear(eye, player.head.global_position) or _clear(eye, player.global_position + Vector3.UP * 0.7)
+
+
+func _other_floor(at: Vector3) -> bool:
+	return at.y - _start.origin.y > OTHER_FLOOR
 
 
 ## No wall or door between two points.

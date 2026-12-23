@@ -1,4 +1,4 @@
-"""Makes placeholder sounds for Dr. Jose in assets/characters/jose/sounds. Replace them with recordings later.
+"""Makes placeholder sounds in assets/characters/{jose,pedro}/sounds. Replace them with recordings later.
 
     python3 tools/build_sounds.py        (needs numpy)
 """
@@ -7,10 +7,9 @@ import wave
 
 import numpy as np
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'characters', 'jose', 'sounds')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'characters')
 RATE = 22050
 rng = np.random.default_rng(205)
-os.makedirs(OUT, exist_ok=True)
 
 
 def t(seconds):
@@ -23,9 +22,11 @@ def band(x, low, high):
     return np.fft.irfft(np.fft.rfft(x) * np.exp(-(np.clip(low - f, 0, None) / (low * .3)) ** 2) * np.exp(-(np.clip(f - high, 0, None) / (high * .3)) ** 2), len(x))
 
 
-def save(name, x, peak):
+def save(name, x, peak, who='jose'):
+    folder = os.path.join(OUT, who, 'sounds')
+    os.makedirs(folder, exist_ok=True)
     x = x / np.abs(x).max() * peak
-    with wave.open(os.path.join(OUT, name + '.wav'), 'wb') as f:
+    with wave.open(os.path.join(folder, name + '.wav'), 'wb') as f:
         f.setnchannels(1), f.setsampwidth(2), f.setframerate(RATE)
         f.writeframes((x * 32767).astype('<i2').tobytes())
 
@@ -56,3 +57,33 @@ save('neck_snap', band(snap, 250, 5000), .8)
 # The saw through the air.
 s = t(.55)
 save('swing', band(rng.normal(size=len(s)), 350, 2600) * np.exp(-((s - .2) / .085) ** 2) + .12 * np.sin(2 * np.pi * 2900 * s) * np.exp(-((s - .26) / .1) ** 2), .8)
+
+# Pedro's key ring.
+s = t(.9)
+keys = np.zeros(len(s))
+for _ in range(16):
+    at, f, size = rng.uniform(0, .45), rng.uniform(2600, 7200), rng.uniform(.3, 1)
+    k = np.clip(s - at, 0, None)
+    keys += (s >= at) * size * np.exp(-k * rng.uniform(18, 45)) * (np.sin(2 * np.pi * f * k) + .5 * np.sin(2 * np.pi * f * 1.37 * k))
+save('keys', keys, .5, 'pedro')
+
+# Pedro's lines, mumbled without words, with the click of his radio at both ends.
+for n, syllables in enumerate((19, 23, 22, 12)):
+    s = t(.35 + syllables * .19)
+    level, pitch, a, b = (np.zeros(len(s)) for _ in range(4))
+    for i in range(syllables):
+        at, size = .2 + i * .19, 0 if i % 8 == 7 else rng.uniform(.55, 1)
+        level += size * np.exp(-((s - at - .07) / .055) ** 2)
+        here = (s >= at - .03) & (s < at + .16)
+        pitch[here], a[here], b[here] = 104 + 16 * np.cos(i * 1.7) - 14 * i / syllables, rng.uniform(320, 720), rng.uniform(950, 1900)
+    pitch[pitch == 0], a[a == 0], b[b == 0] = 95, 450, 1200
+    smooth = np.ones(900) / 900
+    pitch, a, b = (np.convolve(np.pad(v, 450, 'edge'), smooth, 'same')[450:-450] for v in (pitch, a, b))
+    phase, voice = 2 * np.pi * np.cumsum(pitch) / RATE, np.zeros(len(s))
+    for h in range(1, 28):
+        f = h * pitch
+        voice += np.sin(h * phase) / h * (.15 + 1.6 * np.exp(-((f - a) / 130) ** 2) + 1.1 * np.exp(-((f - b) / 190) ** 2))
+    voice = voice * level + band(rng.normal(size=len(s)), 900, 2600) * level * .05
+    for at in (.02, len(s) / RATE - .06):
+        voice += (s >= at) * np.exp(-np.clip(s - at, 0, None) * 120) * rng.normal(size=len(s)) * .5
+    save(f'line_{n + 1}', band(voice, 220, 3000), .8, 'pedro')

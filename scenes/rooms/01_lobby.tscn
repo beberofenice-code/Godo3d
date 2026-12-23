@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Material" path="res://materials/floor.tres" id="1"]
 [ext_resource type="Material" path="res://materials/ceiling.tres" id="2"]
@@ -17,6 +17,23 @@
 [ext_resource type="Material" path="res://materials/glow_red.tres" id="15"]
 [ext_resource type="Material" path="res://materials/glow_amber.tres" id="16"]
 [ext_resource type="Material" path="res://materials/glow_tube.tres" id="17"]
+[ext_resource type="Script" path="res://scripts/gate.gd" id="18"]
+[ext_resource type="Material" path="res://materials/glow_green.tres" id="19"]
+[ext_resource type="Material" path="res://materials/mesh.tres" id="20"]
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="21"]
+[ext_resource type="Material" path="res://materials/item.tres" id="22"]
+
+[sub_resource type="BoxShape3D" id="GateBox"]
+size = Vector3(1.3, 2.2, 0.06)
+
+[sub_resource type="BoxShape3D" id="CardBox"]
+size = Vector3(0.16, 0.08, 0.16)
+
+[sub_resource type="ConvexPolygonShape3D" id="UpperRampWest"]
+points = PackedVector3Array(-3.5, 2, -12.275, -3.5, 2, -8.7, -3.5, 4, -8.975, -3.5, 4, -8.7, -2.2, 2, -12.275, -2.2, 2, -8.7, -2.2, 4, -8.975, -2.2, 4, -8.7)
+
+[sub_resource type="ConvexPolygonShape3D" id="UpperRampEast"]
+points = PackedVector3Array(2.2, 2, -12.275, 2.2, 2, -8.7, 2.2, 4, -8.975, 2.2, 4, -8.7, 3.5, 2, -12.275, 3.5, 2, -8.7, 3.5, 4, -8.975, 3.5, 4, -8.7)
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_1"]
 points = PackedVector3Array(-4.8, 0, -8.425, -4.8, 0, -12, -4.8, 2, -12, -4.8, 2, -11.725, -3.5, 0, -8.425, -3.5, 0, -12, -3.5, 2, -12, -3.5, 2, -11.725)
@@ -35,39 +52,33 @@ size = Vector3(16.6, 0.2, 14.6)
 material = ExtResource("1")
 
 [node name="Ceiling" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.55, 3.9, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.55, 3.7, -7)
 use_collision = true
-size = Vector3(3.5, 0.6, 14.6)
+size = Vector3(3.5, 0.2, 14.6)
 material = ExtResource("2")
 
 [node name="Ceiling2" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.55, 3.9, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.55, 3.7, -7)
 use_collision = true
-size = Vector3(3.5, 0.6, 14.6)
+size = Vector3(3.5, 0.2, 14.6)
 material = ExtResource("2")
 
 [node name="Ceiling3" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, -4.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, -4.2)
 use_collision = true
-size = Vector3(9.6, 0.6, 9)
+size = Vector3(9.6, 0.2, 9)
 material = ExtResource("2")
 
 [node name="Ceiling4" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, -10.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, -9.25)
 use_collision = true
-size = Vector3(4.4, 0.6, 3.3)
+size = Vector3(4.4, 0.2, 1.1)
 material = ExtResource("2")
 
-[node name="StairwellCap" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, -11.5)
-use_collision = true
-size = Vector3(9.6, 0.2, 5.6)
-material = ExtResource("3")
-
 [node name="WallNorth" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -14.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -14.15)
 use_collision = true
-size = Vector3(16.6, 4.2, 0.3)
+size = Vector3(16.6, 3.8, 0.3)
 material = ExtResource("4")
 
 [node name="WallSouth" type="CSGBox3D" parent="Shell"]
@@ -658,6 +669,11 @@ use_collision = true
 size = Vector3(1.3, 2, 3.3)
 material = ExtResource("4")
 
+[node name="UpperRamp" type="StaticBody3D" parent="GrandStair/FlightWest"]
+
+[node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightWest/UpperRamp"]
+shape = SubResource("UpperRampWest")
+
 [node name="Handrail" type="CSGBox3D" parent="GrandStair/FlightWest"]
 transform = Transform3D(1, 0, 0, 0, 0.8552, -0.5183, 0, 0.5183, 0.8552, -4.83, 1.55, -10.35)
 use_collision = true
@@ -670,20 +686,33 @@ use_collision = true
 size = Vector3(0.06, 1, 2)
 material = ExtResource("11")
 
-[node name="CardGate" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 3.1, -12)
-use_collision = true
+[node name="CardGate" type="AnimatableBody3D" parent="GrandStair/FlightWest" node_paths=PackedStringArray("reader", "reader_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2, -12)
+script = ExtResource("18")
+prompt = "Card gate"
+required_item = "keycard"
+item_prompt = "Use the keycard"
+locked_message = "The reader glows red. It wants a keycard."
+opened_message = "The reader turns green. The gate swings in."
+open_degrees = 88
+reader = NodePath("../Reader")
+reader_light = NodePath("../ReaderGlow")
+reader_open_material = ExtResource("19")
+
+[node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightWest/CardGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.1, 0)
+shape = SubResource("GateBox")
+
+[node name="Panel" type="CSGBox3D" parent="GrandStair/FlightWest/CardGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.1, 0)
 size = Vector3(1.3, 2.2, 0.06)
 material = ExtResource("13")
-script = ExtResource("6")
-prompt = "Card gate"
-message = "The reader glows red. It wants a keycard."
 
 [node name="CardGateSide" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 2.6, -11.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 3, -10.35)
 use_collision = true
-size = Vector3(0.06, 3.2, 1.6)
-material = ExtResource("13")
+size = Vector3(0.02, 2, 3.3)
+material = ExtResource("20")
 
 [node name="Reader" type="CSGBox3D" parent="GrandStair/FlightWest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 3.09, -11.93)
@@ -829,6 +858,11 @@ use_collision = true
 size = Vector3(1.3, 2, 3.3)
 material = ExtResource("4")
 
+[node name="UpperRamp" type="StaticBody3D" parent="GrandStair/FlightEast"]
+
+[node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightEast/UpperRamp"]
+shape = SubResource("UpperRampEast")
+
 [node name="Handrail" type="CSGBox3D" parent="GrandStair/FlightEast"]
 transform = Transform3D(1, 0, 0, 0, 0.8552, -0.5183, 0, 0.5183, 0.8552, 4.83, 1.55, -10.35)
 use_collision = true
@@ -841,20 +875,33 @@ use_collision = true
 size = Vector3(0.06, 1, 2)
 material = ExtResource("11")
 
-[node name="CardGate" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 3.1, -12)
-use_collision = true
+[node name="CardGate" type="AnimatableBody3D" parent="GrandStair/FlightEast" node_paths=PackedStringArray("reader", "reader_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2, -12)
+script = ExtResource("18")
+prompt = "Card gate"
+required_item = "keycard"
+item_prompt = "Use the keycard"
+locked_message = "The reader glows red. It wants a keycard."
+opened_message = "The reader turns green. The gate swings in."
+open_degrees = -88
+reader = NodePath("../Reader")
+reader_light = NodePath("../ReaderGlow")
+reader_open_material = ExtResource("19")
+
+[node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightEast/CardGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 1.1, 0)
+shape = SubResource("GateBox")
+
+[node name="Panel" type="CSGBox3D" parent="GrandStair/FlightEast/CardGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 1.1, 0)
 size = Vector3(1.3, 2.2, 0.06)
 material = ExtResource("13")
-script = ExtResource("6")
-prompt = "Card gate"
-message = "The reader glows red. It wants a keycard."
 
 [node name="CardGateSide" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 2.6, -11.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3, -10.35)
 use_collision = true
-size = Vector3(0.06, 3.2, 1.6)
-material = ExtResource("13")
+size = Vector3(0.02, 2, 3.3)
+material = ExtResource("20")
 
 [node name="Reader" type="CSGBox3D" parent="GrandStair/FlightEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 3.09, -11.93)
@@ -879,6 +926,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 2.45, -11.4)
 light_color = Color(0.8784, 0.6627, 0.3451, 1)
 light_energy = 1.4
 omni_range = 7
+light_cull_mask = 4294967279
 
 [node name="MapBoard" type="CSGBox3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 1.8, -13.96)
@@ -890,6 +938,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 1.9, -13.2)
 light_color = Color(0.851, 0.949, 0.9176, 1)
 light_energy = 0.7
 omni_range = 4
+light_cull_mask = 4294967279
 
 [node name="MoonShaft" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 0.788, 0.6157, 0, -0.6157, 0.788, -4.5, 3.3, -0.15)
@@ -897,6 +946,7 @@ light_color = Color(0.5608, 0.698, 0.8196, 1)
 light_energy = 4.0
 spot_range = 10.0
 spot_angle = 32.0
+light_cull_mask = 4294967279
 
 [node name="MoonShaft2" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 0.788, 0.6157, 0, -0.6157, 0.788, 4.5, 3.3, -0.15)
@@ -904,3 +954,29 @@ light_color = Color(0.5608, 0.698, 0.8196, 1)
 light_energy = 4.0
 spot_range = 10.0
 spot_angle = 32.0
+light_cull_mask = 4294967279
+
+[node name="TemporaryKeycard" type="Node3D" parent="."]
+editor_description = "Stands in for the keycard in the pharmacy cage, sheet 05. Delete it when 05 is built."
+
+[node name="Keycard" type="StaticBody3D" parent="TemporaryKeycard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.13, -6.32)
+script = ExtResource("21")
+item = "keycard"
+prompt = "Take the keycard (temporary, belongs in 05)"
+taken_message = "Upper floors keycard. It opens the red gates on the stairs."
+
+[node name="Collision" type="CollisionShape3D" parent="TemporaryKeycard/Keycard"]
+shape = SubResource("CardBox")
+
+[node name="Card" type="CSGBox3D" parent="TemporaryKeycard/Keycard"]
+transform = Transform3D(0.966, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.966, 0, -0.022, 0)
+size = Vector3(0.09, 0.01, 0.057)
+material = ExtResource("22")
+
+[node name="Hint" type="OmniLight3D" parent="TemporaryKeycard/Keycard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.1)
+light_color = Color(1, 0.8235, 0.3412, 1)
+light_energy = 0.35
+light_cull_mask = 4294967279
+omni_range = 1.6
