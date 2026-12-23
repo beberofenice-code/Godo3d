@@ -2205,17 +2205,17 @@
 <rect x="1074" y="287" width="214" height="6" fill="#525d66" stroke="#7d8992" stroke-width="0.7"/>
 <rect x="1075" y="287" width="12" height="63" fill="#05070a" opacity="0.5"/>
 <rect x="1105" y="302" width="130" height="48" fill="#0b0d10" stroke="#59646d" stroke-width="0.8"/>
-<rect x="1153" y="307" width="54" height="43" fill="#2a3138" stroke="#75838f"/>
-<rect x="1156" y="311" width="48" height="39" fill="#1a0b0a"/>
-<g transform="rotate(-5 1166.5 349)">
-<rect x="1156" y="312" width="21" height="37" fill="#34505a" stroke="#a9b9c9" stroke-width="1.2" fill-opacity="0.75"/>
-<path d="M1156 332.4L1177 332.4" stroke="#a9b9c9" stroke-width="1" fill="none"/>
-<path d="M1162.3 317l4 7l-5 5l6 8M1166.3 324l6 -3" fill="none" stroke="#c8d6e5" stroke-width="0.7"/>
+<rect x="1156" y="307" width="48" height="43" fill="#2a3138" stroke="#75838f"/>
+<rect x="1159" y="311" width="42" height="39" fill="#1a0b0a"/>
+<g transform="rotate(-5 1168 349)">
+<rect x="1159" y="312" width="18" height="37" fill="#34505a" stroke="#a9b9c9" stroke-width="1.2" fill-opacity="0.75"/>
+<path d="M1159 332.4L1177 332.4" stroke="#a9b9c9" stroke-width="1" fill="none"/>
+<path d="M1164.4 317l4 7l-5 5l6 8M1168.4 324l6 -3" fill="none" stroke="#c8d6e5" stroke-width="0.7"/>
 </g>
-<g transform="rotate(0 1194 350)">
-<rect x="1184" y="312" width="20" height="38" fill="#34505a" stroke="#a9b9c9" stroke-width="1.2" fill-opacity="0.75"/>
-<path d="M1184 332.9L1204 332.9" stroke="#a9b9c9" stroke-width="1" fill="none"/>
-<path d="M1190 317l4 7l-5 5l6 8M1194 324l6 -3" fill="none" stroke="#c8d6e5" stroke-width="0.7"/>
+<g transform="rotate(0 1192 350)">
+<rect x="1183" y="312" width="18" height="38" fill="#34505a" stroke="#a9b9c9" stroke-width="1.2" fill-opacity="0.75"/>
+<path d="M1183 332.9L1201 332.9" stroke="#a9b9c9" stroke-width="1" fill="none"/>
+<path d="M1188.4 317l4 7l-5 5l6 8M1192.4 324l6 -3" fill="none" stroke="#c8d6e5" stroke-width="0.7"/>
 </g>
 <rect x="1109" y="302" width="5" height="48" fill="#6b7781" stroke="#20262c" stroke-width="0.5"/>
 <rect x="1108.5" y="336.5" width="6" height="13" fill="#96593d"/>
@@ -2419,8 +2419,10 @@
 <path d="M750 590L810 636.4L920 636.4L920 566.4L860 520L860 590Z" fill="#05070a"/>
 <path d="M860 570L881 586.3L951 586.3L951 536.3L930 520L930 570Z" fill="#05070a"/>
 <path d="M590 520L611 536.3L671 536.3L671 486.3L650 470L650 520Z" fill="#05070a"/>
+<path d="M820 520L841 536.3L951 536.3L951 506.3L930 490L930 520Z" fill="#05070a"/>
 </g>
 <rect x="590" y="470" width="60" height="50" fill="url(#roof)" stroke="#c8d6e5" stroke-width="1.6"/>
+<rect x="820" y="490" width="110" height="30" fill="url(#roof)" stroke="#c8d6e5" stroke-width="1.6"/>
 <rect x="540" y="520" width="110" height="70" fill="url(#roof)" stroke="#c8d6e5" stroke-width="1.6"/>
 <rect x="750" y="520" width="110" height="70" fill="url(#roof)" stroke="#c8d6e5" stroke-width="1.6"/>
 <rect x="860" y="520" width="70" height="50" fill="url(#roof)" stroke="#c8d6e5" stroke-width="1.6"/>
@@ -2583,12 +2585,12 @@
 <circle cx="790" cy="485" r="15" fill="#4f5d54" fill-opacity="0.2" stroke="#7f9186" stroke-width="0.7" stroke-dasharray="3 3"/>
 <path d="M790 485L797.4 486.1L804.9 483.3M797.4 486.1l3.5 4.9M790 485L793.2 491.8L797.4 498M793.2 491.8l-2.1 5.6M790 485L787.3 492L789.6 500M787.3 492l-5.5 2.3M790 485L783 487.6L778.5 494.7M783 487.6l-5.4 -2.6M790 485L783 482.2L775.1 483M783 482.2l-2.3 -5.6M790 485L790.3 477.5L786.8 470.4M790.3 477.5l4.5 -4M790 485L796 480.5L804 479.5M796 480.5l5.9 1" fill="none" stroke="#a3aea2" stroke-width="1"/>
 <circle cx="790" cy="485" r="1.8" fill="#a3aea2"/>
-<circle cx="840" cy="470" r="18" fill="#4f5d54" fill-opacity="0.2" stroke="#7f9186" stroke-width="0.7" stroke-dasharray="3 3"/>
-<path d="M840 470L848.1 474L856 478.3M848.1 474l2.2 6.9M840 470L841.8 478.8L837 487.8M841.8 478.8l-4.1 5.9M840 470L834 476.7L829.4 484.5M834 476.7l-7.2 0.3M840 470L831.1 468.6L823.1 463.7M831.1 468.6l-4.1 -5.9M840 470L836.3 461.8L833.3 453.3M836.3 461.8l2.7 -6.7M840 470L845 462.5L849.5 454.7M845 462.5l7.1 -1.3M840 470L848.2 466.2L855.9 461.5M848.2 466.2l6.7 2.6" fill="none" stroke="#a3aea2" stroke-width="1"/>
-<circle cx="840" cy="470" r="1.8" fill="#a3aea2"/>
-<circle cx="885" cy="485" r="16" fill="#4f5d54" fill-opacity="0.2" stroke="#7f9186" stroke-width="0.7" stroke-dasharray="3 3"/>
-<path d="M885 485L892.4 488L900.2 489.9M892.4 488l2.4 5.9M885 485L887.6 492.6L894.9 497.5M887.6 492.6l-2.9 5.7M885 485L878.9 490.1L873.6 496.2M878.9 490.1l-6.4 -0.7M885 485L877.2 483.3L871.9 475.8M877.2 483.3l-3.4 -5.4M885 485L880.3 478.6L881.3 469.4M880.3 478.6l1.1 -6.3M885 485L886.8 477.2L882.8 469.2M886.8 477.2l5.5 -3.3M885 485L892.6 482.4L900.3 480.2M892.6 482.4l5.7 2.9" fill="none" stroke="#a3aea2" stroke-width="1"/>
-<circle cx="885" cy="485" r="1.8" fill="#a3aea2"/>
+<circle cx="840" cy="468" r="16" fill="#4f5d54" fill-opacity="0.2" stroke="#7f9186" stroke-width="0.7" stroke-dasharray="3 3"/>
+<path d="M840 468L847.2 471.6L854.2 475.4M847.2 471.6l2 6.1M840 468L841.6 475.8L837.4 483.8M841.6 475.8l-3.6 5.3M840 468L834.7 474L830.6 480.9M834.7 474l-6.4 0.3M840 468L832.1 466.7L825 462.4M832.1 466.7l-3.7 -5.2M840 468L836.8 460.7L834.1 453.1M836.8 460.7l2.4 -5.9M840 468L844.4 461.3L848.4 454.4M844.4 461.3l6.3 -1.2M840 468L847.3 464.6L854.1 460.4M847.3 464.6l6 2.3" fill="none" stroke="#a3aea2" stroke-width="1"/>
+<circle cx="840" cy="468" r="1.8" fill="#a3aea2"/>
+<circle cx="882.5" cy="467.5" r="15" fill="#4f5d54" fill-opacity="0.2" stroke="#7f9186" stroke-width="0.7" stroke-dasharray="3 3"/>
+<path d="M882.5 467.5L889.4 470.3L896.8 472.1M889.4 470.3l2.3 5.6M882.5 467.5L884.9 474.6L891.8 479.3M884.9 474.6l-2.7 5.3M882.5 467.5L876.7 472.3L871.8 478M876.7 472.3l-6 -0.6M882.5 467.5L875.2 465.9L870.3 458.8M875.2 465.9l-3.2 -5.1M882.5 467.5L878.1 461.5L879 452.9M878.1 461.5l1 -5.9M882.5 467.5L884.2 460.2L880.4 452.6M884.2 460.2l5.1 -3.1M882.5 467.5L889.6 465L896.8 463M889.6 465l5.4 2.7" fill="none" stroke="#a3aea2" stroke-width="1"/>
+<circle cx="882.5" cy="467.5" r="1.8" fill="#a3aea2"/>
 <circle cx="920" cy="470" r="15" fill="#4f5d54" fill-opacity="0.2" stroke="#7f9186" stroke-width="0.7" stroke-dasharray="3 3"/>
 <path d="M920 470L925.8 474.7L933.4 476.7M925.8 474.7l0.5 6M920 470L919.2 477.5L914.5 483.9M919.2 477.5l-4.7 3.7M920 470L914.6 475.2L908.7 479.8M914.6 475.2l-6 -0.2M920 470L912.8 468L905.2 467.9M912.8 468l-2.9 -5.3M920 470L916.5 463.4L910.6 458.3M916.5 463.4l1.9 -5.7M920 470L922.2 462.8L924.5 455.7M922.2 462.8l5.3 -2.7M920 470L927.2 467.9L933.4 463.3M927.2 467.9l5.2 3" fill="none" stroke="#a3aea2" stroke-width="1"/>
 <circle cx="920" cy="470" r="1.8" fill="#a3aea2"/>
@@ -2659,6 +2661,8 @@
 <text x="615" y="821.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">L</text>
 <circle cx="620" cy="495" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="620" y="498.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">M</text>
+<circle cx="875" cy="505" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="875" y="508.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">N</text>
 <text x="450" y="434" font-size="10" fill="#9bb8d3" text-anchor="middle">-50</text>
 <text x="500" y="434" font-size="10" fill="#9bb8d3" text-anchor="middle">-40</text>
 <text x="550" y="434" font-size="10" fill="#9bb8d3" text-anchor="middle">-30</text>
@@ -2703,7 +2707,7 @@
 <path d="M38 612L48 594L58 612Z" fill="#ff8a7a"/>
 <text x="70" y="592" font-size="12" fill="#ff8a7a" font-weight="bold">INTERIOR SCENE 03</text>
 <text x="70" y="609" font-size="11.5" fill="#c8d6e5">Ambulance Bay → Emergency Dept</text>
-<text x="70" y="626" font-size="11" fill="#9bb8d3">pos (39, 0, -6) / opening 3.2 x 2.6 m</text>
+<text x="70" y="626" font-size="11" fill="#9bb8d3">pos (39, 0, -6) / opening 2.8 x 2.6 m</text>
 <text x="26" y="662" font-size="12" fill="#c8d6e5" font-weight="bold">LIGHT + ATMOSPHERE</text>
 <path d="M30 674L56 692" stroke="#9bb8d3" stroke-width="2.4" fill="none" marker-end="url(#ar)"/>
 <text x="70" y="682" font-size="11.5" fill="#c8d6e5">Moonlight, from north-west, behind building</text>
@@ -2731,81 +2735,87 @@
 <text x="26" y="852" font-size="11" fill="#9bb8d3">Drawn 5 px = 1 m. Shadows cast at the moon angle.</text>
 <text x="994" y="438" font-size="14" fill="#c8d6e5" font-weight="bold">SCHEDULE</text>
 <text x="994" y="455" font-size="11" fill="#9bb8d3">Size W x D (x H) in m / centre at (X, Z)</text>
-<circle cx="1003" cy="479" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1003" y="482.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">A</text>
-<text x="1020" y="476" font-size="11.5" fill="#c8d6e5">West ward wing, 3 floors</text>
-<text x="1020" y="489" font-size="11" fill="#9bb8d3">22 x 14 x 12</text>
-<text x="1374" y="483" font-size="11" fill="#c8d6e5" text-anchor="end">(-21, -9)</text>
-<path d="M994 494L1374 494" stroke="#3a424a" stroke-width="0.7" fill="none"/>
-<circle cx="1003" cy="508" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1003" y="511.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">B</text>
-<text x="1020" y="505" font-size="11.5" fill="#c8d6e5">Main block, 4 floors</text>
-<text x="1020" y="518" font-size="11" fill="#9bb8d3">20 x 18 x 16</text>
-<text x="1374" y="512" font-size="11" fill="#c8d6e5" text-anchor="end">(0, -9)</text>
-<path d="M994 523L1374 523" stroke="#3a424a" stroke-width="0.7" fill="none"/>
-<circle cx="1003" cy="537" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1003" y="540.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">C</text>
-<text x="1020" y="534" font-size="11.5" fill="#c8d6e5">East ward wing, 3 floors</text>
-<text x="1020" y="547" font-size="11" fill="#9bb8d3">22 x 14 x 12</text>
-<text x="1374" y="541" font-size="11" fill="#c8d6e5" text-anchor="end">(21, -9)</text>
-<path d="M994 552L1374 552" stroke="#3a424a" stroke-width="0.7" fill="none"/>
-<circle cx="1003" cy="566" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1003" y="569.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">D</text>
-<text x="1020" y="563" font-size="11.5" fill="#c8d6e5">Emergency Dept, set back</text>
-<text x="1020" y="576" font-size="11" fill="#9bb8d3">14 x 10 x 4.2</text>
-<text x="1374" y="570" font-size="11" fill="#c8d6e5" text-anchor="end">(39, -11)</text>
-<path d="M994 581L1374 581" stroke="#3a424a" stroke-width="0.7" fill="none"/>
-<circle cx="1003" cy="595" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1003" y="598.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">E</text>
-<text x="1020" y="592" font-size="11.5" fill="#c8d6e5">Portico, 4 columns</text>
-<text x="1020" y="605" font-size="11" fill="#9bb8d3">10 x 4 x 8</text>
-<text x="1374" y="599" font-size="11" fill="#c8d6e5" text-anchor="end">(0, 2)</text>
-<path d="M994 610L1374 610" stroke="#3a424a" stroke-width="0.7" fill="none"/>
-<circle cx="1003" cy="624" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1003" y="627.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">F</text>
-<text x="1020" y="621" font-size="11.5" fill="#c8d6e5">Diesel generator, rusted</text>
-<text x="1020" y="634" font-size="11" fill="#9bb8d3">5 x 2.6</text>
-<text x="1374" y="628" font-size="11" fill="#c8d6e5" text-anchor="end">(-40.5, -11.7)</text>
-<path d="M994 639L1374 639" stroke="#3a424a" stroke-width="0.7" fill="none"/>
-<circle cx="1003" cy="653" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1003" y="656.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">G</text>
-<text x="1020" y="650" font-size="11.5" fill="#c8d6e5">Oxygen tank, horizontal</text>
-<text x="1020" y="663" font-size="11" fill="#9bb8d3">4.5 x 1.8</text>
-<text x="1374" y="657" font-size="11" fill="#c8d6e5" text-anchor="end">(-40.3, -6.7)</text>
-<path d="M994 668L1374 668" stroke="#3a424a" stroke-width="0.7" fill="none"/>
-<circle cx="1003" cy="682" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1003" y="685.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">H</text>
-<text x="1020" y="679" font-size="11.5" fill="#c8d6e5">Abandoned ambulance</text>
-<text x="1020" y="692" font-size="11" fill="#9bb8d3">6 x 2.3</text>
-<text x="1374" y="686" font-size="11" fill="#c8d6e5" text-anchor="end">(37, 14)</text>
-<path d="M994 697L1374 697" stroke="#3a424a" stroke-width="0.7" fill="none"/>
-<circle cx="1003" cy="711" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1003" y="714.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">J</text>
-<text x="1020" y="708" font-size="11.5" fill="#c8d6e5">Cracked asphalt lot</text>
-<text x="1020" y="721" font-size="11" fill="#9bb8d3">38 x 27</text>
-<text x="1374" y="715" font-size="11" fill="#c8d6e5" text-anchor="end">(27, 25.5)</text>
-<path d="M994 726L1374 726" stroke="#3a424a" stroke-width="0.7" fill="none"/>
-<circle cx="1003" cy="740" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1003" y="743.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">K</text>
-<text x="1020" y="737" font-size="11.5" fill="#c8d6e5">South gate, stone posts</text>
-<text x="1020" y="750" font-size="11" fill="#9bb8d3">8 clear</text>
-<text x="1374" y="744" font-size="11" fill="#c8d6e5" text-anchor="end">(0, 46)</text>
-<path d="M994 755L1374 755" stroke="#3a424a" stroke-width="0.7" fill="none"/>
-<circle cx="1003" cy="769" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1003" y="772.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">L</text>
-<text x="1020" y="766" font-size="11.5" fill="#c8d6e5">Bent wrought-iron fence</text>
-<text x="1020" y="779" font-size="11" fill="#9bb8d3">96 x 76</text>
-<text x="1374" y="773" font-size="11" fill="#c8d6e5" text-anchor="end">(0, 8)</text>
-<path d="M994 784L1374 784" stroke="#3a424a" stroke-width="0.7" fill="none"/>
-<circle cx="1003" cy="798" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="1003" y="801.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">M</text>
-<text x="1020" y="795" font-size="11.5" fill="#c8d6e5">Cafeteria, rear extension</text>
-<text x="1020" y="808" font-size="11" fill="#9bb8d3">12 x 10 x 4.2</text>
-<text x="1374" y="802" font-size="11" fill="#c8d6e5" text-anchor="end">(-16, -21)</text>
-<path d="M994 813L1374 813" stroke="#3a424a" stroke-width="0.7" fill="none"/>
-<text x="994" y="832" font-size="11" fill="#9bb8d3">Widths and heights follow the brief. Depths,</text>
-<text x="994" y="848" font-size="11" fill="#9bb8d3">setbacks, prop sizes and positions are proposed.</text>
-<text x="994" y="864" font-size="11" fill="#9bb8d3">Fence is collapsed at X 48, Z 16 to 22.</text>
+<circle cx="1003" cy="477" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1003" y="480.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">A</text>
+<text x="1020" y="474" font-size="11.5" fill="#c8d6e5">West ward wing, 3 floors</text>
+<text x="1020" y="486.5" font-size="11" fill="#9bb8d3">22 x 14 x 12</text>
+<text x="1374" y="481" font-size="11" fill="#c8d6e5" text-anchor="end">(-21, -9)</text>
+<path d="M994 491L1374 491" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<circle cx="1003" cy="504" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1003" y="507.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">B</text>
+<text x="1020" y="501" font-size="11.5" fill="#c8d6e5">Main block, 4 floors</text>
+<text x="1020" y="513.5" font-size="11" fill="#9bb8d3">20 x 18 x 16</text>
+<text x="1374" y="508" font-size="11" fill="#c8d6e5" text-anchor="end">(0, -9)</text>
+<path d="M994 518L1374 518" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<circle cx="1003" cy="531" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1003" y="534.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">C</text>
+<text x="1020" y="528" font-size="11.5" fill="#c8d6e5">East ward wing, 3 floors</text>
+<text x="1020" y="540.5" font-size="11" fill="#9bb8d3">22 x 14 x 12</text>
+<text x="1374" y="535" font-size="11" fill="#c8d6e5" text-anchor="end">(21, -9)</text>
+<path d="M994 545L1374 545" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<circle cx="1003" cy="558" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1003" y="561.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">D</text>
+<text x="1020" y="555" font-size="11.5" fill="#c8d6e5">Emergency Dept, set back</text>
+<text x="1020" y="567.5" font-size="11" fill="#9bb8d3">14 x 10 x 4.2</text>
+<text x="1374" y="562" font-size="11" fill="#c8d6e5" text-anchor="end">(39, -11)</text>
+<path d="M994 572L1374 572" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<circle cx="1003" cy="585" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1003" y="588.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">E</text>
+<text x="1020" y="582" font-size="11.5" fill="#c8d6e5">Portico, 4 columns</text>
+<text x="1020" y="594.5" font-size="11" fill="#9bb8d3">10 x 4 x 8</text>
+<text x="1374" y="589" font-size="11" fill="#c8d6e5" text-anchor="end">(0, 2)</text>
+<path d="M994 599L1374 599" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<circle cx="1003" cy="612" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1003" y="615.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">F</text>
+<text x="1020" y="609" font-size="11.5" fill="#c8d6e5">Diesel generator, rusted</text>
+<text x="1020" y="621.5" font-size="11" fill="#9bb8d3">5 x 2.6</text>
+<text x="1374" y="616" font-size="11" fill="#c8d6e5" text-anchor="end">(-40.5, -11.7)</text>
+<path d="M994 626L1374 626" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<circle cx="1003" cy="639" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1003" y="642.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">G</text>
+<text x="1020" y="636" font-size="11.5" fill="#c8d6e5">Oxygen tank, horizontal</text>
+<text x="1020" y="648.5" font-size="11" fill="#9bb8d3">4.5 x 1.8</text>
+<text x="1374" y="643" font-size="11" fill="#c8d6e5" text-anchor="end">(-40.3, -6.7)</text>
+<path d="M994 653L1374 653" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<circle cx="1003" cy="666" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1003" y="669.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">H</text>
+<text x="1020" y="663" font-size="11.5" fill="#c8d6e5">Abandoned ambulance</text>
+<text x="1020" y="675.5" font-size="11" fill="#9bb8d3">6 x 2.3</text>
+<text x="1374" y="670" font-size="11" fill="#c8d6e5" text-anchor="end">(37, 14)</text>
+<path d="M994 680L1374 680" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<circle cx="1003" cy="693" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1003" y="696.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">J</text>
+<text x="1020" y="690" font-size="11.5" fill="#c8d6e5">Cracked asphalt lot</text>
+<text x="1020" y="702.5" font-size="11" fill="#9bb8d3">38 x 27</text>
+<text x="1374" y="697" font-size="11" fill="#c8d6e5" text-anchor="end">(27, 25.5)</text>
+<path d="M994 707L1374 707" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<circle cx="1003" cy="720" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1003" y="723.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">K</text>
+<text x="1020" y="717" font-size="11.5" fill="#c8d6e5">South gate, stone posts</text>
+<text x="1020" y="729.5" font-size="11" fill="#9bb8d3">8 clear</text>
+<text x="1374" y="724" font-size="11" fill="#c8d6e5" text-anchor="end">(0, 46)</text>
+<path d="M994 734L1374 734" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<circle cx="1003" cy="747" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1003" y="750.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">L</text>
+<text x="1020" y="744" font-size="11.5" fill="#c8d6e5">Bent wrought-iron fence</text>
+<text x="1020" y="756.5" font-size="11" fill="#9bb8d3">96 x 76</text>
+<text x="1374" y="751" font-size="11" fill="#c8d6e5" text-anchor="end">(0, 8)</text>
+<path d="M994 761L1374 761" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<circle cx="1003" cy="774" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1003" y="777.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">M</text>
+<text x="1020" y="771" font-size="11.5" fill="#c8d6e5">Cafeteria, rear extension</text>
+<text x="1020" y="783.5" font-size="11" fill="#9bb8d3">12 x 10 x 4.2</text>
+<text x="1374" y="778" font-size="11" fill="#c8d6e5" text-anchor="end">(-16, -21)</text>
+<path d="M994 788L1374 788" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<circle cx="1003" cy="801" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="1003" y="804.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">N</text>
+<text x="1020" y="798" font-size="11.5" fill="#c8d6e5">Emergency Dept, rear extension</text>
+<text x="1020" y="810.5" font-size="11" fill="#9bb8d3">22 x 6 x 4.2</text>
+<text x="1374" y="805" font-size="11" fill="#c8d6e5" text-anchor="end">(35, -19)</text>
+<path d="M994 815L1374 815" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<text x="994" y="836" font-size="11" fill="#9bb8d3">Widths and heights follow the brief. Depths,</text>
+<text x="994" y="851" font-size="11" fill="#9bb8d3">setbacks, prop sizes and positions are proposed.</text>
+<text x="994" y="866" font-size="11" fill="#9bb8d3">Fence is collapsed at X 48, Z 16 to 22.</text>
 <rect x="14" y="878" width="1372" height="64" fill="#171c24" stroke="#59646d"/>
 <text x="26" y="898" font-size="12" fill="#c8d6e5" font-weight="bold">PALETTE</text>
 <text x="26" y="914" font-size="12" fill="#c8d6e5" font-weight="bold">+ LIGHT</text>
