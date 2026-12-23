@@ -453,3 +453,28 @@ save('mri_tone', (sum(np.sin(2 * np.pi * f * s) * a for f, a in ((40, .9), (60, 
 s = t(2.2)
 rise = 2 * np.pi * np.cumsum(170 + 520 * np.clip(s / .7, 0, 1) ** 2 + 24 * np.sin(2 * np.pi * 7 * s)) / RATE
 save('mri_howl', np.tanh(2.4 * (np.sin(rise) + .5 * np.sin(1.507 * rise) + .3 * band(rng.normal(size=len(s)), 300, 3000))) * np.clip(s * 9, 0, 1) * np.clip((2.15 - s) * 3, 0, 1), .85, '')
+
+# The ending: a board comes down, the front doors open, the car falls, the shutter comes down, the monitors light up, the
+# wind outside, a window lights, a pen writes, and the cut to black.
+s = t(1.1)
+wood = lambda at, f: (s > at) * np.exp(-np.clip(s - at, 0, 9) * 24) * (np.sin(2 * np.pi * f * s) + .8 * band(rng.normal(size=len(s)), 200, 3500))
+save('board_snap', 1.2 * wood(0, 310) + .5 * wood(.06, 480) + wood(.47, 130) + .6 * wood(.58, 170) + .3 * wood(.7, 150), .85, '')
+s = t(2.6)
+turn = 2 * np.pi * np.cumsum(92 + 40 * np.sin(2 * np.pi * .7 * s) + 16 * np.sin(2 * np.pi * 2.9 * s)) / RATE
+save('door_groan', np.tanh(1.6 * sum(np.sin(turn * h + h) / h for h in range(1, 9))) * (.4 + .6 * np.abs(np.sin(2 * np.pi * 1.7 * s))) * np.clip(s * 6, 0, 1) * np.clip((2.5 - s) * 2, 0, 1), .7, '')
+s = t(3)
+hit = np.clip(s - .95, 0, 9)
+save('car_falls', np.tanh(2 * (band(rng.normal(size=len(s)), 700, 5000) * (s < .95) * (.2 + s) + (s > .95) * (sum(np.sin(2 * np.pi * f * s) * np.exp(-hit * d) for f, d in ((44, 3), (71, 3.5), (163, 3), (322, 2.4))) + .8 * band(rng.normal(size=len(s)), 60, 4000) * np.exp(-hit * 7)))), .95, '')
+s = t(1.5)
+hit = np.clip(s - .34, 0, 9)
+save('shutter_falls', band(rng.normal(size=len(s)), 900, 6000) * (s < .34) * (.4 + .6 * (np.sin(2 * np.pi * 34 * s) > 0)) + (s > .34) * (sum(np.sin(2 * np.pi * f * s) * np.exp(-hit * d) for f, d in ((187, 6), (411, 5), (893, 7), (1530, 9))) + .7 * band(rng.normal(size=len(s)), 150, 5000) * np.exp(-hit * 18)), .9, '')
+s = t(1.6)
+save('monitors_on', sum((s > k) * np.exp(-np.clip(s - k, 0, 9) * 9) * (np.sin(2 * np.pi * 90 * s) + .5 * band(rng.normal(size=len(s)), 1500, 7000)) for k in (0, .21, .5)) + .12 * np.sin(2 * np.pi * 7800 * s) * np.clip(1.5 - s, 0, 1), .6, '')
+s = t(6)
+save('night_wind', band(rng.normal(size=len(s)), 90, 620) * (1 + .5 * np.sin(2 * np.pi * s / 6) + .3 * np.sin(2 * np.pi * s / 2 + 1)), .5, '')
+s = t(.5)
+save('window_on', np.exp(-s * 40) * band(rng.normal(size=len(s)), 800, 5000) + .3 * np.sin(2 * np.pi * 120 * s) * np.exp(-s * 7), .5, '')
+s = t(.3)
+save('pen', band(rng.normal(size=len(s)), 1800, 7000) * np.abs(np.sin(2 * np.pi * 7 * s)) * np.exp(-s * 5), .4, '')
+s = t(1.6)
+save('cut_to_black', np.tanh(3 * np.sin(2 * np.pi * (52 - 10 * s) * s)) * np.exp(-s * 3.4) + .5 * band(rng.normal(size=len(s)), 60, 1200) * np.exp(-s * 20), .9, '')

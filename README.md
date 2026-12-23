@@ -13,7 +13,7 @@ They follow the sheets `docs/sketches/ui/00` to `04_pause_menu` and are in `scen
   Waipu Hospital opens the grey-box, until its own first scene is built. Change `entry_scene_path` in `maps/waipu_hospital.tres` then.
 - Character select: one card for each `.tres` in `characters/` that is listed in `characters` on `scenes/ui/character_select.tscn`.
   Pedro and Jose are locked until the game is finished as Lukas, and until they have a story: give them a `model_scene` then.
-  The ending must call `Progress.finish("lukas")`. That is kept in `user://progress.cfg`, which NEW GAME does not touch.
+  The last screen of the ending calls `Progress.finish()`. That is kept in `user://progress.cfg`, which NEW GAME does not touch.
   The meters and the faster repair are words only so far. The level always starts Lukas; who was picked is in `GameSession.selected_character`.
 - Loading: the bar is the loader's real progress. Pedro's call is a mumbled placeholder. To replace it, import the recording with
   Compress Mode set to PCM, or the sound wave stays flat, and set `line_times` on `scenes/ui/loading_screen.tscn` to when he says each line.
@@ -257,7 +257,7 @@ Mission 10, step 4, the ride (`scripts/elevator.gd`, `scripts/circuit_lights.gd`
 - Once he is out of the boiler room, the lantern in the car burns. It saves when he comes near, and once more in the lobby before the doors open. A game continued from there starts in the car.
 - With B1 and 1F on, the car goes to the lobby and back down as often as he likes.
 - Circuit 1F lights the ceiling tubes in the lobby. They catch one after the other when he arrives by car. The last one never stops flickering.
-- The way out through the front doors is not built yet.
+-
 
 Mission 10, step 5, the tone (`scripts/mri_tuner.gd`, `scripts/front_doors.gd`, `tests/tone.gd`). The sheet gives the dials and the frequency. What the tone does is our own.
 
@@ -268,6 +268,16 @@ Mission 10, step 5, the tone (`scripts/mri_tuner.gd`, `scripts/front_doors.gd`, 
 - Right, and for 60 s the growth lets go of the boards, and Dr. Jose and the night nurse sleep where they stand (`Hunter.sleep`). He can squeeze past them. The last 10 s the tone sinks and wavers. After it they need 3 s to come round.
 - It can be sent as often as he likes. A save keeps the dials, not the tone.
 - Keys: A and D turn the frequency, W and S the amplitude, E sends, Escape steps back.
+
+Mission 10, step 6, the ending (sheet 01d, `scripts/way_out.gd`, `scripts/front_doors.gd`, `tests/way_out.gd`). One clock drives it: the seconds the saw has run, 40 on a full battery.
+
+- Hold USE at the front doors. Five boards, 6 s each. Every start costs 0.4 s of battery on top. Let go, and the cut stays.
+- First bite: both side doors slam for good, and the tone no longer runs out. On the sheet they lock when he leaves the car, but he has to reach the MRI first.
+- 6 s: the monitors show CASE 14. 12 s: the elevator falls, with its lantern. 18 s: the east card gate opens and the night nurse comes down. 24 s: the shutter of the desk falls.
+- The saw drowns the tone, so the nurse walks only while it runs, 0.8 m/s, and then needs 3 s in the turnstile. With an empty battery it walks on. If he leaves the doors it follows him.
+- Caught: back to the lantern in the car, with a full saw and five boards. Nothing of the ending is saved.
+- Outside (`scripts/exterior.gd`, `scenes/rooms/00_exterior.tscn`, sheet 00): 46 m to the south gate, no enemy. The doors shut behind him, and one window after another lights. It is lighter than on the sheet, for phones.
+- At the gate the toe tag writes the name of whoever is played (`scripts/ui/ending_screen.gd`). Then black, and the main menu. The save stays.
 
 ### Mission 09, the autopsy report
 

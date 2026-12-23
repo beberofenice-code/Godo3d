@@ -7,6 +7,8 @@ const FULL := "bone_saw"
 const EMPTY := "bone_saw_empty"
 
 @export_flags_3d_render var room_layers := 1
+## What flies off the blade. Empty: bits of the growth.
+@export var dust: Material
 
 var running := false
 
@@ -23,6 +25,7 @@ func _ready() -> void:
 	sound.loop_end = int(sound.get_length() * sound.mix_rate)
 	for part: VisualInstance3D in find_children("*", "VisualInstance3D", true, false):
 		part.layers = room_layers
+	_bits.material_override = dust
 
 
 func _process(delta: float) -> void:

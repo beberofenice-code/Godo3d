@@ -4,7 +4,7 @@ class_name Progress
 static var path := "user://progress.cfg"
 
 
-## The ending calls this. It is not built yet, so nothing does.
+## The ending calls this, see scripts/ui/ending_screen.gd.
 static func finish(character_id: String) -> Error:
 	var file := _read()
 	file.set_value("finished", character_id, true)

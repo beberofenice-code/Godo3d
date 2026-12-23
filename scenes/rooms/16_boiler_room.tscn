@@ -55,6 +55,7 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/bulkhead_slam.wav" id="53"]
 [ext_resource type="Script" path="res://scripts/lantern.gd" id="54"]
 [ext_resource type="Material" path="res://materials/glow_lantern.tres" id="55"]
+[ext_resource type="AudioStream" path="res://assets/sounds/car_falls.wav" id="90"]
 
 [sub_resource type="ShaderMaterial" id="CrawlSkin"]
 shader = ExtResource("5")
@@ -2847,3 +2848,11 @@ occluder = SubResource("Wall7")
 [node name="Occluder9" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -1.1, -8.2)
 occluder = SubResource("Wall8")
+
+[node name="Falls" type="AudioStreamPlayer3D" parent="Elevator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10.95)
+stream = ExtResource("90")
+volume_db = 4.0
+bus = &"SFX"
+max_distance = 60.0
+unit_size = 8.0

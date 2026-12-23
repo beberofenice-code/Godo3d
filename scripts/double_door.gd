@@ -31,6 +31,8 @@ const SWEEP := 1.8
 @export var leaf_material: Material
 
 var is_open := false
+## Shut for good by slam_shut().
+var slammed := false
 
 @onready var _left: Node3D = get_node_or_null("LeafLeft")
 @onready var _right: Node3D = get_node_or_null("LeafRight")
@@ -84,9 +86,29 @@ func interact(player: Player) -> void:
 		player.hud.show_message(opened_message)
 
 
+## In the ending. Nobody opens it any more.
+func slam_shut(why: String) -> void:
+	slammed = true
+	opens_by_hand = false
+	locked_message = why
+	if not is_open:
+		return
+	is_open = false
+	var tween := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for leaf: Node3D in [_left, _right]:
+		if leaf:
+			tween.tween_property(leaf, "rotation:y", 0.0, 0.4)
+	await tween.finished
+	_occluder.visible = not is_open
+
+
 ## At once: no swing and no noise, for a loaded save.
 func open(at_once := false) -> void:
 	is_open = true
+	if slammed:
+		slammed = false
+		opens_by_hand = true
 	_occluder.visible = false
 	if remove_on_open:
 		remove_on_open.queue_free()

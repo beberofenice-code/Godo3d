@@ -143,6 +143,7 @@ func _on_player_caught(how: String) -> void:
 	_player.rest()
 	_jose.reset()
 	_nurse.reset()
+	($Lobby/WayOut as WayOut).reset()
 	($Radiology as Radiology).tuner.stop()
 	if ($BoilerRoom as BoilerRoom).crawl.state != VeinCrawl.State.SEALED:
 		($BoilerRoom as BoilerRoom).settle_down()

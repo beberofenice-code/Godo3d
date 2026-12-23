@@ -50,6 +50,7 @@ var _speed := 0.0
 @onready var _hum: AudioStreamPlayer3D = $Car/Hum
 @onready var _bell: AudioStreamPlayer3D = $Car/Bell
 @onready var _trip: AudioStreamPlayer3D = $Car/Trip
+@onready var _falls: AudioStreamPlayer3D = $Falls
 
 
 func _ready() -> void:
@@ -181,6 +182,24 @@ func _sink_back() -> void:
 	await _ride(HEIGHTS[At.BASEMENT])
 	place = At.BASEMENT
 	moving = false
+
+
+## The ending, sheet 01d: the cables give way, and the lantern goes with the car.
+func fall() -> void:
+	moving = true
+	lantern.lit = false
+	lobby_doors.message = "The car has fallen. There is no way back."
+	lobby_doors.slide(0.0)
+	car_doors.slide(0.0, true)
+	_falls.play()
+	Settings.buzz(400)
+	grid.turn_off("B1")
+	var speed := 0.0
+	while car.position.y > HEIGHTS[At.BASEMENT]:
+		await get_tree().physics_frame
+		speed += 9.8 * get_physics_process_delta_time()
+		_put_car(maxf(HEIGHTS[At.BASEMENT], car.position.y - speed * get_physics_process_delta_time()))
+	place = At.BASEMENT
 
 
 func _has_left() -> bool:

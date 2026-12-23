@@ -28,6 +28,26 @@
 [ext_resource type="Script" path="res://scripts/front_doors.gd" id="32"]
 [ext_resource type="ArrayMesh" path="res://assets/models/growth_front_doors.res" id="33"]
 [ext_resource type="Shader" path="res://assets/shaders/growth.gdshader" id="34"]
+[ext_resource type="PackedScene" path="res://scenes/props/bone_saw.tscn" id="35"]
+[ext_resource type="AudioStream" path="res://assets/sounds/board_snap.wav" id="36"]
+[ext_resource type="AudioStream" path="res://assets/sounds/saw_dies.wav" id="37"]
+[ext_resource type="AudioStream" path="res://assets/sounds/door_groan.wav" id="38"]
+[ext_resource type="AudioStream" path="res://assets/sounds/bulkhead_slam.wav" id="39"]
+[ext_resource type="AudioStream" path="res://assets/sounds/shutter_falls.wav" id="40"]
+[ext_resource type="AudioStream" path="res://assets/sounds/monitors_on.wav" id="41"]
+[ext_resource type="Script" path="res://scripts/way_out.gd" id="42"]
+
+[sub_resource type="BoxMesh" id="FrontLeaf"]
+material = ExtResource("7")
+size = Vector3(1.09, 2.58, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="CrtOn"]
+shading_mode = 0
+albedo_color = Color(0.055, 0.2, 0.12, 1)
+
+[sub_resource type="QuadMesh" id="CrtFace"]
+material = SubResource("CrtOn")
+size = Vector2(0.38, 0.32)
 
 [sub_resource type="ShaderMaterial" id="DoorGrowthSkin"]
 shader = ExtResource("34")
@@ -199,7 +219,7 @@ material = ExtResource("5")
 
 [node name="Doors" type="Node3D" parent="."]
 
-[node name="MainDoors" type="CSGBox3D" parent="Doors" node_paths=PackedStringArray("mesh")]
+[node name="MainDoors" type="CSGBox3D" parent="Doors" node_paths=PackedStringArray("mesh", "boards", "saw", "leaves")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.15)
 use_collision = true
 size = Vector3(2.2, 2.6, 0.2)
@@ -207,6 +227,9 @@ material = ExtResource("7")
 script = ExtResource("32")
 skin = SubResource("DoorGrowthSkin")
 mesh = NodePath("../Growth")
+boards = [NodePath("../Board5"), NodePath("../Board4"), NodePath("../Board3"), NodePath("../Board2"), NodePath("../Board")]
+saw = NodePath("../Saw")
+leaves = NodePath("../FrontLeaves")
 prompt = "Front doors"
 message = "Boarded shut from the inside. Five boards, long screws."
 
@@ -241,6 +264,62 @@ material_override = SubResource("DoorGrowthSkin")
 extra_cull_margin = 0.2
 cast_shadow = 0
 mesh = ExtResource("33")
+
+[node name="Snap" type="AudioStreamPlayer3D" parent="Doors/MainDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)
+stream = ExtResource("36")
+volume_db = 0.0
+bus = &"SFX"
+max_distance = 30.0
+unit_size = 5.0
+
+[node name="SawDies" type="AudioStreamPlayer3D" parent="Doors/MainDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)
+stream = ExtResource("37")
+volume_db = 0.0
+bus = &"SFX"
+max_distance = 30.0
+unit_size = 5.0
+
+[node name="Groan" type="AudioStreamPlayer3D" parent="Doors/MainDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+stream = ExtResource("38")
+volume_db = 2.0
+bus = &"SFX"
+max_distance = 40.0
+unit_size = 6.0
+
+[node name="Slam" type="AudioStreamPlayer3D" parent="Doors/MainDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+stream = ExtResource("39")
+volume_db = 0.0
+bus = &"SFX"
+max_distance = 60.0
+unit_size = 8.0
+
+[node name="Saw" parent="Doors" instance=ExtResource("35")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2.2, -0.1)
+visible = false
+dust = ExtResource("8")
+
+[node name="FrontLeaves" type="Node3D" parent="Doors"]
+visible = false
+
+[node name="Left" type="Node3D" parent="Doors/FrontLeaves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, 0.25)
+
+[node name="Leaf" type="MeshInstance3D" parent="Doors/FrontLeaves/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.3, 0)
+layers = 2049
+mesh = SubResource("FrontLeaf")
+
+[node name="Right" type="Node3D" parent="Doors/FrontLeaves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 0.25)
+
+[node name="Leaf" type="MeshInstance3D" parent="Doors/FrontLeaves/Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.3, 0)
+layers = 2049
+mesh = SubResource("FrontLeaf")
 
 [node name="ToHallway" parent="Doors" instance=ExtResource("9")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.15, 0, -9)
@@ -429,6 +508,59 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.725, 1.3, -4)
 use_collision = true
 size = Vector3(0.45, 0.4, 0.44)
 material = ExtResource("12")
+
+[node name="Screen" type="MeshInstance3D" parent="Reception/Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.226)
+visible = false
+cast_shadow = 0
+mesh = SubResource("CrtFace")
+
+[node name="Text" type="Label3D" parent="Reception/Monitor/Screen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.004)
+pixel_size = 0.0025
+modulate = Color(0.65, 1, 0.82, 1)
+outline_size = 0
+text = "CASE
+14"
+font_size = 44
+
+[node name="Screen" type="MeshInstance3D" parent="Reception/Monitor2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.226)
+visible = false
+cast_shadow = 0
+mesh = SubResource("CrtFace")
+
+[node name="Text" type="Label3D" parent="Reception/Monitor2/Screen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.004)
+pixel_size = 0.0025
+modulate = Color(0.65, 1, 0.82, 1)
+outline_size = 0
+text = "CASE
+14"
+font_size = 44
+
+[node name="Screen" type="MeshInstance3D" parent="Reception/Monitor3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.226)
+visible = false
+cast_shadow = 0
+mesh = SubResource("CrtFace")
+
+[node name="Text" type="Label3D" parent="Reception/Monitor3/Screen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.004)
+pixel_size = 0.0025
+modulate = Color(0.65, 1, 0.82, 1)
+outline_size = 0
+text = "CASE
+14"
+font_size = 44
+
+[node name="CrtGlow" type="OmniLight3D" parent="Reception"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.5, -4.2)
+visible = false
+light_color = Color(0.35, 1, 0.6, 1)
+light_energy = 1.4
+light_cull_mask = 4294082543
+omni_range = 4.5
 
 [node name="Shutter" type="CSGBox3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 2.325, -3.6)
@@ -1074,3 +1206,22 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
 size = Vector3(1.5, 0.04, 0.16)
 cast_shadow = 0
+
+[node name="WayOut" type="Node" parent="."]
+script = ExtResource("42")
+
+[node name="MonitorsOn" type="AudioStreamPlayer3D" parent="WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 1.3, -5)
+stream = ExtResource("41")
+volume_db = 0.0
+bus = &"SFX"
+max_distance = 25.0
+unit_size = 4.0
+
+[node name="ShutterFalls" type="AudioStreamPlayer3D" parent="WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -3.6)
+stream = ExtResource("40")
+volume_db = 0.0
+bus = &"SFX"
+max_distance = 40.0
+unit_size = 6.0

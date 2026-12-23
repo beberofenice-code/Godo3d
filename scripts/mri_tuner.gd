@@ -31,8 +31,11 @@ var right_strength := 82
 var frequency := 150
 var strength := 10
 var sounding := 0.0
+## The ending has begun: the tone does not run out any more.
+var holding := false
 
 @onready var _tone: AudioStreamPlayer3D = $Tone
+@onready var _tone_db := _tone.volume_db
 @onready var _howl: AudioStreamPlayer3D = $Howl
 @onready var _screen: MeshInstance3D = $Screen/Picture
 @onready var _glow: OmniLight3D = $Screen/Glow
@@ -126,6 +129,20 @@ func stop() -> void:
 	tone_ended.emit()
 
 
+func hold() -> void:
+	holding = true
+	_tone.pitch_scale = 1.0
+
+
+func release() -> void:
+	holding = false
+
+
+## The saw is louder.
+func drown(on: bool) -> void:
+	_tone.volume_db = _tone_db - (20.0 if on else 0.0)
+
+
 func save_state() -> Dictionary:
 	return {"frequency": frequency, "strength": strength, "solved": solved}
 
@@ -143,7 +160,7 @@ func load_state(state: Dictionary) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if sounding <= 0.0:
+	if sounding <= 0.0 or holding:
 		return
 	var before := sounding
 	sounding -= delta

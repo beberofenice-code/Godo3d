@@ -34,6 +34,8 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/nurse.tscn" id="29"]
 [ext_resource type="NavigationMesh" path="res://scenes/ward_navigation.res" id="30"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/14_morgue.tscn" id="31"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/00_exterior.tscn" id="32"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ending_screen.tscn" id="33"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -165,3 +167,23 @@ player = NodePath("../Player")
 script = ExtResource("10")
 map_id = "waipu_hospital"
 player = NodePath("../Player")
+
+[node name="Exterior" parent="." node_paths=PackedStringArray("environment", "ending", "rooms") instance=ExtResource("32")]
+environment = NodePath("../WorldEnvironment")
+ending = NodePath("../Ending")
+rooms = [NodePath("../Hallway"), NodePath("../Landing"), NodePath("../Ward"), NodePath("../Room204"), NodePath("../ThirdFloor"), NodePath("../WestWing"), NodePath("../Chapel"), NodePath("../PaddedCell"), NodePath("../IsolationSuite"), NodePath("../ChildrensRoom"), NodePath("../SurgerySuite"), NodePath("../LaundryRoom"), NodePath("../Morgue"), NodePath("../BoilerRoom"), NodePath("../Radiology"), NodePath("../WaitingRoom"), NodePath("../Pharmacy"), NodePath("../Mist")]
+
+[node name="Ending" parent="." instance=ExtResource("33")]
+
+[node name="WayOut" parent="Lobby" index="99" node_paths=PackedStringArray("player", "doors", "side_doors", "elevator", "gate", "nurse", "tuner", "reception", "exterior")]
+player = NodePath("../../Player")
+doors = NodePath("../Doors/MainDoors")
+side_doors = [NodePath("../Doors/ToHallway"), NodePath("../Doors/ToWaitingRoom")]
+elevator = NodePath("../../BoilerRoom/Elevator")
+gate = NodePath("../GrandStair/FlightEast/CardGate")
+nurse = NodePath("../../Nurse")
+tuner = NodePath("../../Radiology/Console/Tuner")
+reception = NodePath("../Reception")
+exterior = NodePath("../../Exterior")
+
+[editable path="Lobby"]

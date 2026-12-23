@@ -62,6 +62,19 @@ var awake := false
 ## An alarm called it out, and it is not back yet.
 var called := false
 
+## In m, from the turnstile to a man at the boards.
+const TAKES_FROM := 1.6
+
+## The ending, sheet 01d: it comes down the stairs, but only while `walks` is set, and stands like a statue otherwise.
+var walks := false
+var coming := false
+
+var _way: Curve3D
+var _come := 0.0
+var _lane := Vector3.ZERO
+var _lane_time := 0.0
+var _in_lane := 0.0
+var _took := false
 var _gate: StairGate
 var _alone := 0.0
 var _bone_turn := -1
@@ -91,6 +104,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if coming:
+		_come_on(delta)
+		return
 	if not awake:
 		if not _is_in(WARD, player.global_position):
 			return
@@ -104,6 +120,71 @@ func _physics_process(delta: float) -> void:
 	if _gate and state != State.WATCH and state != State.SWING and _gate.keeps_from(player):
 		_enter(State.WATCH)
 	super(delta)
+
+
+## Along these points at walking speed, then so long in the turnstile, and then it has him.
+func come_down(way: Array[Vector3], lane: Vector3, in_turnstile: float) -> void:
+	asleep = false
+	coming = true
+	_hum.stop()
+	_way = Curve3D.new()
+	for point in way:
+		_way.add_point(point)
+	_lane = lane
+	_lane_time = in_turnstile
+	_come = 0.0
+	_in_lane = 0.0
+	_took = false
+	collision_layer = 0
+	global_position = way[0]
+	rotation.y = PI
+	_animations.play("Walk", 0.0)
+	_gasp.play()
+
+
+## In m, from here to the turnstile.
+func way_left() -> float:
+	return _way.get_baked_length() - _come
+
+
+func _come_on(delta: float) -> void:
+	if _took:
+		if not _animations.is_playing():
+			coming = false
+			caught_player.emit()
+		return
+	_animations.speed_scale = 1.0 if walks else 0.0
+	if not walks:
+		_place_parts(delta)
+		return
+	var before := global_position
+	if way_left() > 0.0:
+		_come = minf(_way.get_baked_length(), _come + WALK_SPEED * delta)
+		global_position = _way.sample_baked(_come)
+	elif _in_lane < _lane_time:
+		_in_lane = minf(_lane_time, _in_lane + delta)
+		global_position = _way.sample_baked(_come).lerp(_lane, _in_lane / _lane_time)
+	elif _flat_distance(player.global_position) > TAKES_FROM:
+		# He has walked away from the doors. The way of Dr. Jose leads round the desk.
+		_agent.navigation_layers = 1
+		_agent.target_position = player.global_position
+		global_position = global_position.move_toward(_agent.get_next_path_position() * Vector3(1, 0, 1), WALK_SPEED * delta)
+	else:
+		_took = true
+		player.frozen = true
+		_turn_to(player.global_position, 1.0)
+		_animations.speed_scale = 1.0
+		_animations.play(strike, 0.1)
+		_grab.play()
+		return
+	var step := global_position - before
+	if Vector2(step.x, step.z).length() > 0.0001:
+		rotation.y = rotate_toward(rotation.y, atan2(-step.x, -step.z), 3.0 * delta)
+	_place_parts(delta)
+	var foot := int(_animations.current_animation_position / _animations.current_animation_length * 2.0) % 2
+	if foot != _step:
+		_step = foot
+		_steps.play()
 
 
 func wake() -> void:
@@ -146,6 +227,10 @@ func come_to_gate(gate: StairGate) -> void:
 
 ## Back in the station, waiting.
 func reset() -> void:
+	coming = false
+	walks = false
+	_agent.navigation_layers = 2
+	collision_layer = 4
 	super()
 	awake = false
 	called = false
@@ -155,6 +240,8 @@ func reset() -> void:
 
 
 func threat() -> float:
+	if coming:
+		return 1.0 if walks else 0.65
 	return super() if awake and (_is_in(_ground(), player.global_position) or _is_in(EAST_WING, player.global_position)) else 0.0
 
 
@@ -296,7 +383,7 @@ func _place_parts(delta: float) -> void:
 	if state == State.WATCH and _flat_distance(AT_BARS) < 0.4:
 		var way := global_basis.inverse() * (player.head.global_position - (global_position + Vector3.UP * EYES))
 		to = Vector2(atan2(-way.x, -way.z), atan2(way.y, Vector2(way.x, way.z).length())).clamp(-HEAD_TURNS, HEAD_TURNS)
-	elif asleep:
+	elif asleep or coming and not walks:
 		to = Vector2(0.0, -0.7)
 	_look = _look.lerp(to, 1.0 - exp(-4.0 * delta))
 	# The model faces the other way round.
