@@ -40,11 +40,11 @@ func get_prompt(_by: Player) -> String:
 func interact(player: Player) -> void:
 	if is_open:
 		return
+	_player = player
 	var why_not := _refusal()
 	if why_not:
 		player.hud.show_message(why_not)
 		return
-	_player = player
 	var at := _from_hinge()
 	if _in_the_way() and -at.z * signf(degrees) > 0.0:
 		_turn.play()

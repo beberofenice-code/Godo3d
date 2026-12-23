@@ -1,5 +1,5 @@
 extends SceneTree
-## Makes the growth in the operating theatre, assets/models/growth.res:
+## Makes the growth in the operating theatre, assets/models/growth.res, and on the laundry's west door:
 ##   godot --headless --path . -s tools/build_growth.gd
 ## World coordinates of the third floor. UV.x is where along it a point lies, 0 to 1, UV2.x is the thickness.
 
@@ -51,11 +51,27 @@ func _initialize() -> void:
 	for y: float in [8.7, 9.15, 9.6]:
 		var over: Array[Vector3] = [Vector3(14.2, y, -9.35), Vector3(14.28, y + 0.12, -8.8), Vector3(14.26, y - 0.06, -8.2), Vector3(14.2, y + 0.1, -7.65)]
 		_tube(_smooth(over, 6), 0.88, 0.99, 0.03, 0.014)
+	_save("growth")
+	# In the laundry room, sheet 15, it has grown over the west door.
+	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 9:
+		var z := -8.85 + 0.21 * i
+		var up: Array[Vector3] = [Vector3(8.3 + 0.1 * (i % 3), -3.97, z + _rng.randf_range(-0.3, 0.3)), Vector3(8.1, -3.7, z), Vector3(8.06, -2.9, z + _rng.randf_range(-0.3, 0.3)), Vector3(8.06, -2.2, z + _rng.randf_range(-0.35, 0.35)), Vector3(8.05, -1.6, z + _rng.randf_range(-0.4, 0.4))]
+		_tube(_smooth(up, 6), 0.0, 0.95, 0.055, 0.014)
+	for i in 6:
+		var y := -3.6 + 0.32 * i
+		var over: Array[Vector3] = [Vector3(8.05, y, -9.0), Vector3(8.1, y + _rng.randf_range(-0.2, 0.2), -8.4), Vector3(8.09, y + _rng.randf_range(-0.2, 0.2), -7.7), Vector3(8.05, y + _rng.randf_range(-0.2, 0.2), -7.0)]
+		_tube(_smooth(over, 6), 0.1, 0.95, 0.045, 0.014)
+	_save("growth_west_door")
+	quit()
+
+
+func _save(title: String) -> void:
 	_tool.index()
 	DirAccess.make_dir_recursive_absolute("res://assets/models")
-	var error := ResourceSaver.save(_tool.commit(), "res://assets/models/growth.res", ResourceSaver.FLAG_COMPRESS)
-	print("%d triangles, %s" % [_count, error_string(error)])
-	quit(error)
+	var error := ResourceSaver.save(_tool.commit(), "res://assets/models/%s.res" % title, ResourceSaver.FLAG_COMPRESS)
+	print("%s: %d triangles, %s" % [title, _count, error_string(error)])
+	_count = 0
 
 
 ## Round the pedestal and up under the table.

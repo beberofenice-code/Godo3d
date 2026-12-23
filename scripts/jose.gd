@@ -196,7 +196,7 @@ func can_see_player() -> bool:
 
 
 func _other_floor(at: Vector3) -> bool:
-	return at.y - _start.origin.y > OTHER_FLOOR
+	return absf(at.y - _start.origin.y) > OTHER_FLOOR
 
 
 ## No wall or door between two points.

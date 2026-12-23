@@ -1,10 +1,15 @@
 class_name ChuteHatch
 extends StaticBody3D
-## The flap of the laundry chute in the scrub alcove. Room 15, where it ends, is not built yet.
+## A flap of the laundry chute. It faces -Z. LaundryRoom does the fall; whoever owns the hatch says when he may go in.
 
-signal tried
+signal entered
 
 const LIFT := deg_to_rad(70.0)
+
+## What he reads as long as he may not go in.
+@export_multiline var refusal := ""
+
+var may_enter := false
 
 var _tween: Tween
 
@@ -13,7 +18,7 @@ var _tween: Tween
 
 
 func get_prompt(_player: Player) -> String:
-	return "Look down the laundry chute"
+	return "Climb into the laundry chute" if may_enter else "Laundry chute"
 
 
 func interact(player: Player) -> void:
@@ -22,7 +27,9 @@ func interact(player: Player) -> void:
 	_creak.play()
 	_tween = create_tween().set_trans(Tween.TRANS_SINE)
 	_tween.tween_property(_flap, "rotation:x", LIFT, 0.5)
-	_tween.tween_interval(1.6)
+	_tween.tween_interval(1.4)
 	_tween.tween_property(_flap, "rotation:x", 0.0, 0.35)
-	player.hud.show_message("It falls all the way down to the laundry, 15. Not built yet.")
-	tried.emit()
+	if may_enter:
+		entered.emit()
+	else:
+		player.hud.show_message(refusal)

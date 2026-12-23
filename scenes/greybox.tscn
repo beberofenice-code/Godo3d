@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://scenes/rooms/10_isolation_suite.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/09_childrens_room.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/12_surgery_suite.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/15_laundry_room.tscn" id="19"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -84,6 +85,10 @@ player = NodePath("../Player")
 
 [node name="SurgerySuite" parent="." node_paths=PackedStringArray("player") instance=ExtResource("18")]
 player = NodePath("../Player")
+
+[node name="LaundryRoom" parent="." node_paths=PackedStringArray("player", "suite") instance=ExtResource("19")]
+player = NodePath("../Player")
+suite = NodePath("../SurgerySuite")
 
 [node name="Mist" parent="." instance=ExtResource("9")]
 

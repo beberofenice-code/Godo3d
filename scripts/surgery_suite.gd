@@ -2,7 +2,7 @@ class_name SurgerySuite
 extends Node3D
 ## The operating theatre, sheet 12. The growth sleeps round the table. Somebody at the table wakes it, or instruments
 ## that are kicked over the floor. Then it grows to the door of the alcove and holds that shut.
-## Until room 15 is built, a look down the chute makes it let go of the door again.
+## The laundry chute is the way out: LaundryRoom calls release() when he is down.
 
 const TABLE := Vector3(22, 8, -8.2)
 ## How near the table he wakes it, in m.
@@ -43,7 +43,6 @@ var _flicker := 0.0
 func _ready() -> void:
 	($SterileDoors as SterileDoors).player = player
 	add_to_group("threats")
-	hatch.tried.connect(_on_hatch_tried)
 	_show_growth()
 
 
@@ -94,7 +93,7 @@ func save_state() -> Dictionary:
 	return {"awake": awake, "tape": recorder.played}
 
 
-## Nothing is saved in here, so it has let go of the door by then.
+## Nothing is saved while it holds the door.
 func load_state(state: Dictionary) -> void:
 	if state.get("tape") == true:
 		recorder.set_played()
@@ -106,14 +105,15 @@ func load_state(state: Dictionary) -> void:
 		_show_growth()
 
 
-func _on_hatch_tried() -> void:
-	if not holds or door.is_open:
+## He has got away. It draws back, and the door stands open for when he returns.
+func release() -> void:
+	if not holds:
 		return
 	holds = false
 	_aim = LET_GO
-	await get_tree().create_timer(1.8, false, true).timeout
+	grown = LET_GO
+	_show_growth()
 	door.let_go()
-	player.hud.show_message("Behind you, the growth lets go of the door.")
 
 
 func _step_on_tools() -> void:

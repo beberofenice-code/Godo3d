@@ -62,9 +62,27 @@ size = Vector3(0.75, 3.6, 0.4)
 material = ExtResource("3")
 
 [node name="WallSouth" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 1.8, -7.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.45, 1.8, -7.2)
 use_collision = true
-size = Vector3(14.4, 3.6, 0.4)
+size = Vector3(8.3, 3.6, 0.4)
+material = ExtResource("3")
+
+[node name="WallSouthEast" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.05, 1.8, -7.2)
+use_collision = true
+size = Vector3(5.3, 3.6, 0.4)
+material = ExtResource("3")
+
+[node name="WallSouthBelow" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.45, -7.2)
+use_collision = true
+size = Vector3(0.8, 0.9, 0.4)
+material = ExtResource("3")
+
+[node name="WallSouthAbove" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 2.65, -7.2)
+use_collision = true
+size = Vector3(0.8, 1.9, 0.4)
 material = ExtResource("3")
 
 [node name="WallSouthLintel" type="CSGBox3D" parent="Shell"]
@@ -137,27 +155,9 @@ script = ExtResource("7")
 prompt = "Diagnostics"
 message = "To Radiology, 06. Not built yet."
 
-[node name="BasementDoor" type="CSGBox3D" parent="Doors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2, 1.05, -7.2)
-use_collision = true
-size = Vector3(1, 2.1, 0.1)
-material = ExtResource("9")
-script = ExtResource("7")
-prompt = "Steel door"
-message = "No handle on this side. It only opens from the basement stairs, 15."
-
 [node name="FireDoors" parent="Doors" instance=ExtResource("10")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 0, -9)
 prompt = "Push the fire doors"
-
-[node name="ChuteHatch" type="CSGBox3D" parent="Doors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 1.3, -7.41)
-use_collision = true
-size = Vector3(0.8, 0.8, 0.06)
-material = ExtResource("11")
-script = ExtResource("7")
-prompt = "Laundry chute"
-message = "Packed tight with bedsheets. Nothing gets down there."
 
 [node name="LabelRear" type="Label3D" parent="Doors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 2.3, -10.57)

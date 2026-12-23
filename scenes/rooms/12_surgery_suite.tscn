@@ -581,23 +581,23 @@ layers = 4096
 [node name="Shaft" type="Node3D" parent="Alcove"]
 
 [node name="West" type="CSGBox3D" parent="Alcove/Shaft"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.35, 7.65, -6.375)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.35, 8.6, -6.375)
 use_collision = true
-size = Vector3(0.1, 4.3, 0.95)
+size = Vector3(0.1, 2.4, 0.95)
 material = ExtResource("11")
 layers = 4096
 
 [node name="East" type="CSGBox3D" parent="Alcove/Shaft"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.65, 7.65, -6.375)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.65, 8.6, -6.375)
 use_collision = true
-size = Vector3(0.1, 4.3, 0.95)
+size = Vector3(0.1, 2.4, 0.95)
 material = ExtResource("11")
 layers = 4096
 
 [node name="South" type="CSGBox3D" parent="Alcove/Shaft"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 7.65, -5.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 8.6, -5.95)
 use_collision = true
-size = Vector3(1.4, 4.3, 0.1)
+size = Vector3(1.4, 2.4, 0.1)
 material = ExtResource("11")
 layers = 4096
 
@@ -958,6 +958,7 @@ occluder = SubResource("SterileBox")
 [node name="Hatch" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 9.35, -7.17)
 script = ExtResource("19")
+refusal = "It goes down a very long way. Not while there is another way out."
 
 [node name="Collision" type="CollisionShape3D" parent="Hatch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)

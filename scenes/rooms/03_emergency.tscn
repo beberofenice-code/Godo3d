@@ -161,6 +161,7 @@ font_size = 40
 [node name="ExitGlow" type="OmniLight3D" parent="Quarantine"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, 2.4, -9)
 light_color = Color(0.8196, 0.2039, 0.1686, 1)
+light_cull_mask = 4294950911
 light_energy = 2.2
 omni_range = 8
 

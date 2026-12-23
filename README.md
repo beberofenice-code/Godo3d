@@ -37,7 +37,7 @@ Escape or the phone's back button goes one screen back.
 
 ## Grey-box
 
-To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12) and the chapel (13).
+To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12), the chapel (13) and the laundry room (15) with the chute and the basement stair.
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -143,13 +143,24 @@ Sheet `docs/sketches/09_pediatric_ward_room.svg`, `scenes/rooms/09_childrens_roo
 - The cassette player plays a dragging lullaby. The chair rocks while you look elsewhere.
 - The mural, `assets/textures/forest_mural.png`, is the one drawn on the sheet.
 
+## The laundry room and the chute
+
+Sheet `docs/sketches/15_laundry_chute_room.svg`, `scenes/rooms/15_laundry_room.tscn`, in the basement under the hallway, floor at -4 m.
+
+- The chute really runs from the third floor to the basement, 12 m. The first fall takes the jammed sheets down with him, and frees the hatch in the first floor hallway as well (`scripts/laundry_room.gd`).
+- The lantern by the carts saves. Steps cross the hallway above for 20 s.
+- Way out: east door, corridor, locked stair gate, up to the hallway by a door that only opens from the stair side. On the sheets the gate's key is in the morgue, 14. That is not built, so for now the key hangs beside the morgue doors.
+- The stair gate is at X 23.2 instead of 21, so that two flights fit and the stair ends at the hallway door of sheet 04.
+- The loose cart rolls in front of the east door and back. Nothing down here hunts him yet.
+- `assets/models/growth_west_door.res` on the west door comes from `tools/build_growth.gd`.
+
 ## The surgery suite
 
 Sheet `docs/sketches/12_operating_room_suite.svg`, `scenes/rooms/12_surgery_suite.tscn`, behind the steel doors of the third floor.
 
 - The growth sleeps round the table. Coming within 1.9 m of the table wakes it, and so does walking over the instruments on the floor. Crouched, he steps over them in silence (`scripts/surgery_suite.gd`).
 - Awake, it slams the door of the scrub alcove, grows for 6 s and holds the door shut. It does not hurt him.
-- The way out is meant to be the laundry chute, down to 15. That room is not built, so for now a look down the chute makes the growth let go of the door.
+- The way out is the laundry chute, down to 15. When he has gone the growth lets go of the door.
 - The corridor turns north to a stair up to the viewing gallery. The ceiling there is 1.6 m high: crouch. The tape in the recorder tells what wakes the growth, once (`scripts/reel_recorder.gd`).
 - The stair is 3.6 m long instead of the 2 m on the sheet, which would be too steep to walk.
 - `tools/build_growth.gd` makes `assets/models/growth.res`. `assets/shaders/growth.gdshader` shows it from the drain up to `grown`, 0 to 1.
@@ -195,6 +206,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `third_floor.gd` checks the third floor arrival and the west wing. Its parts are `climb`, `lever`, `west` and `saved`.
 `childrens_room.gd` checks the children's room. Its parts are `door`, `tray`, `shoes`, `toys` and `saved`.
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
+`laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
 `isolation.gd` checks the isolation suite. Its parts are `enter`, `turns`, `window` and `saved`.
 `cell.gd` checks the padded cell. Its parts are `enter`, `close`, `bolt`, `change` and `saved`.
 `hud.gd` checks the HUD and the touch buttons. Its parts are `fingers`, `buttons`, `sprint`, `aim`, `satchel` and `sizes`.

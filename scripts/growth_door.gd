@@ -3,7 +3,6 @@ extends AnimatableBody3D
 ## The door into the scrub alcove. It stands open until the growth slams it, and stays shut as long as that holds it.
 
 const SLAM := 0.35
-const OPENS := 1.6
 
 @export_range(0.0, 170.0) var open_degrees := 110.0
 
@@ -37,10 +36,12 @@ func slam() -> void:
 	Settings.buzz(120)
 
 
+## At once and in silence: he is not there to see it.
 func let_go() -> void:
 	is_open = true
-	_creak.play()
-	_turn(_open_angle(), OPENS)
+	if _tween:
+		_tween.kill()
+	rotation.y = _open_angle()
 
 
 func _open_angle() -> float:

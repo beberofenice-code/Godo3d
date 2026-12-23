@@ -24,6 +24,8 @@ func _ready() -> void:
 		door.opened.connect(_jose.hear.bind(door.global_position, DOOR_NOISE))
 	for gate: Gate in [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]:
 		gate.opened.connect(_jose.hear.bind(gate.global_position, DOOR_NOISE))
+	var basement: OneWayDoor = $LaundryRoom/HallwayDoor
+	basement.opened.connect(_jose.hear.bind(basement.global_position, DOOR_NOISE))
 	($Landing/Pedro as Pedro).player = _player
 	# After _start is set, which stays the ambulance doors.
 	_saving.resume()

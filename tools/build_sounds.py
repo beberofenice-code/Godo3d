@@ -249,3 +249,15 @@ throat = np.sign(np.sin(2 * np.pi * np.cumsum(pitch) / RATE)) * .5 + .5 * (np.cu
 mumble = band(throat, 380, 760) + .6 * band(throat, 1050, 1500)
 mumble *= syllable * pause
 save('tape_voice', np.tanh(mumble / np.abs(mumble).max() * 2) + .1 * band(rng.normal(size=len(s)), 900, 4500), .5, '')
+
+# The laundry chute: rushing down a metal tube, landing in sheets, a puddle.
+s = t(4)
+rush = band(rng.normal(size=len(s)), 180, 1500) * (.35 + .65 * np.clip(s / 1.5, 0, 1)) * (1 + .4 * np.sin(2 * np.pi * 7.3 * s))
+for at in np.arange(.25, 3.9, .19):
+    k = np.clip(s - at, 0, None)
+    rush += (s >= at) * rng.uniform(.3, 1) * np.exp(-k * 24) * (np.sin(2 * np.pi * 212 * k) + .6 * np.sin(2 * np.pi * 517 * k)) * 1.4
+save('chute', rush * np.clip(s * 6, 0, 1), .85, '')
+s = t(.9)
+save('landing', np.exp(-s * 9) * np.sin(2 * np.pi * (62 - 20 * s) * s) + .6 * band(rng.normal(size=len(s)), 90, 900) * np.exp(-s * 8), .95, '')
+s = t(.6)
+save('splash', band(rng.normal(size=len(s)), 500, 3200) * np.exp(-s * 11) + .5 * np.sin(2 * np.pi * (420 + 700 * s) * s) * np.exp(-((s - .16) / .05) ** 2), .55, '')

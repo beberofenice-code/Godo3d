@@ -14,6 +14,10 @@ const INFO := {
 		"name": "Spare battery", "does": "For the lamp. Tap it in the game, or press R, to put it in.",
 		"icon": preload("res://assets/menu/icons/battery.svg"),
 	},
+	"key_stair": {
+		"name": "Basement stair key", "does": "Unlocks the gate at the foot of the basement stair.",
+		"icon": preload("res://assets/menu/icons/key.svg"),
+	},
 	"key_3f": {
 		"name": "Third floor key", "does": "Unlocks the gate on the second floor landing.",
 		"icon": preload("res://assets/menu/icons/key.svg"),
