@@ -226,8 +226,8 @@
 </g>
 <rect x="60.9" y="171.2" width="76" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
 <text x="98.9" y="184.2" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">WEST WING</text>
-<rect x="400.8" y="171.2" width="76" height="18" fill="#0d1114" stroke="#ff5a48" stroke-width="1.3" rx="3"/>
-<text x="438.8" y="184.2" font-size="11" fill="#ff5a48" text-anchor="middle" font-weight="bold">EAST WARD</text>
+<rect x="405.8" y="171.2" width="66" height="18" fill="#0d1114" stroke="#ff5a48" stroke-width="1.3" rx="3"/>
+<text x="438.8" y="184.2" font-size="11" fill="#ff5a48" text-anchor="middle" font-weight="bold">SURGERY</text>
 <rect x="343.7" y="240.5" width="86" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
 <text x="386.7" y="253.5" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">UP FROM 01b</text>
 <circle cx="338.7" cy="189" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
@@ -281,7 +281,7 @@
 <circle cx="35" cy="568" r="7.5" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="571.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">5</text>
 <text x="50" y="572" font-size="11" fill="#c8d6e5">Go through and pull gate 6 shut: it locks. Doors 9 now</text>
-<text x="50" y="587" font-size="11" fill="#c8d6e5">stand open. Nothing comes out. West doors, then down to 09.</text>
+<text x="50" y="587" font-size="11" fill="#c8d6e5">stand open. Nothing comes out. West doors, then down to 2F.</text>
 <rect x="538" y="46" width="848" height="562" fill="#161b20" stroke="#59646d"/>
 <text x="550" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B VIEW WEST ACROSS THE HALL</text>
 <text x="550" y="83" font-size="11" fill="#8fb2d1">one-point perspective / eye 1.6 m / from the east wall, which is cut away / doors 9 and chair 10 are to the right</text>
@@ -1330,7 +1330,7 @@
 <path d="M366 678L690 678" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="375" cy="692.4" r="9" fill="#0d1114" stroke="#ff5a48" stroke-width="1.2"/>
 <text x="375" y="696.2" font-size="10.5" fill="#ff5a48" text-anchor="middle" font-weight="bold">9</text>
-<text x="391" y="689.4" font-size="11" fill="#c8d6e5">East ward doors, steel</text>
+<text x="391" y="689.4" font-size="11" fill="#c8d6e5">Surgery doors, steel</text>
 <text x="391" y="702.4" font-size="10.5" fill="#8fb2d1">2.2 x 2.1 / same lever</text>
 <text x="690" y="693.4" font-size="10.5" fill="#c8d6e5" text-anchor="end">(10, -9)</text>
 <path d="M366 707.4L690 707.4" stroke="#39434a" stroke-width="0.7" fill="none"/>
@@ -1372,26 +1372,33 @@
 <rect x="864" y="654" width="120" height="108" fill="#1b2225" stroke="#4b575f"/>
 <rect x="864" y="678" width="120" height="84" fill="#56655f" stroke="#aab6bf" stroke-width="1"/>
 <rect x="895.2" y="678" width="57.6" height="31.8" fill="#232b2e"/>
-<rect x="780" y="698.4" width="84" height="19.2" fill="#2d3639"/>
-<rect x="780" y="666" width="18" height="32.4" fill="#3a3f35" stroke="#ffd257" stroke-width="1.6"/>
-<path d="M780 672L798 672" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
-<path d="M780 677.4L798 677.4" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
-<path d="M780 682.8L798 682.8" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
-<path d="M780 688.2L798 688.2" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
-<path d="M780 693.6L798 693.6" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
+<rect x="804" y="698.4" width="60" height="19.2" fill="#2d3639"/>
+<rect x="804" y="670.8" width="19.2" height="27.6" fill="#2d3639"/>
+<rect x="732" y="670.8" width="72" height="19.2" fill="#2d3639"/>
+<rect x="732" y="690" width="72" height="60" fill="#232c31" stroke="#6b777f"/>
+<text x="768" y="724" font-size="10" fill="#aab6bf" text-anchor="middle" font-weight="bold">13</text>
+<rect x="825" y="717.6" width="27" height="27" fill="#232c31" stroke="#6b777f"/>
+<text x="838.5" y="735.1" font-size="10" fill="#aab6bf" text-anchor="middle" font-weight="bold">11</text>
+<rect x="1008" y="678" width="36" height="60" fill="#232c31" stroke="#6b777f"/>
+<text x="1026" y="712" font-size="10" fill="#aab6bf" text-anchor="middle" font-weight="bold">12</text>
+<rect x="804" y="717.6" width="18" height="32.4" fill="#3a3f35" stroke="#ffd257" stroke-width="1.6"/>
+<path d="M804 723L822 723" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
+<path d="M804 728.4L822 728.4" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
+<path d="M804 733.8L822 733.8" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
+<path d="M804 739.2L822 739.2" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
+<path d="M804 744.6L822 744.6" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
 <path d="M888 678L888 762" stroke="#dbe4ea" stroke-width="2" fill="none" stroke-dasharray="2 1.6"/>
 <path d="M984 700.8L984 715.2" stroke="#ff5a48" stroke-width="3.4" fill="none"/>
-<path d="M941.1 702L941.1 720.6L874.8 720.6L874.8 708L789 708L789 690" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="6 3"/>
-<path d="M784.8 691.2L793.2 691.2L789 681.6Z" fill="#7fd0c0"/>
-<text x="801.6" y="686" font-size="10" fill="#ffd257" font-weight="bold">DOWN TO 09</text>
+<path d="M941.1 702L941.1 720.6L874.8 720.6L874.8 708L813 708L813 728.4" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="6 3"/>
+<path d="M808.8 727.2L817.2 727.2L813 736.8Z" fill="#7fd0c0"/>
+<text x="800.4" y="762" font-size="10" fill="#ffd257" font-weight="bold">DOWN TO 2F</text>
 <text x="936" y="746.4" font-size="12" fill="#f1f6f9" text-anchor="middle" font-weight="bold">01c</text>
-<text x="1014" y="712" font-size="10" fill="#ff8a7a" text-anchor="middle" font-weight="bold">EAST</text>
-<text x="726" y="782" font-size="10.5" fill="#c8d6e5">West: a straight corridor, 11 m, from the 04 kit,</text>
-<text x="726" y="796.6" font-size="10.5" fill="#c8d6e5">then the west stair, 3 x 5.4 at (-22.5, -13.3).</text>
-<text x="726" y="811.2" font-size="10.5" fill="#8fb2d1">It comes out in the 2F west wing, beside room 09.</text>
-<text x="726" y="825.8" font-size="10.5" fill="#ff8a7a">East: the locked psychiatric ward, not drawn yet.</text>
+<text x="726" y="782" font-size="10.5" fill="#c8d6e5">West: a straight corridor, 10 m, from the 04 kit,</text>
+<text x="726" y="796.6" font-size="10.5" fill="#c8d6e5">then the west stair, 3 x 5.4 at (-18.5, -4.7).</text>
+<text x="726" y="811.2" font-size="10.5" fill="#8fb2d1">It comes out on 2F facing 10, with 09 on the left.</text>
+<text x="726" y="825.8" font-size="10.5" fill="#ff8a7a">East: surgery, sheet 12, and the chute down to 15.</text>
 <text x="726" y="840.4" font-size="10.5" fill="#ff8a7a">Doors 9 stand open once the lever is pulled.</text>
-<text x="726" y="855" font-size="10.5" fill="#8fb2d1">Rooms off the west corridor are free for later.</text>
+<text x="726" y="855" font-size="10.5" fill="#8fb2d1">On the way west: padded cell 11, chapel 13.</text>
 <rect x="1074" y="618" width="312" height="250" fill="#161b20" stroke="#59646d"/>
 <text x="1086" y="639" font-size="14" fill="#ff9f6b" font-weight="bold">GODOT SETUP</text>
 <text x="1086" y="657" font-size="10" fill="#ff9f6b">Occluders: core walls, doors 9. Not 5, 6, 7.</text>

@@ -189,7 +189,7 @@
 <circle cx="1175" cy="84" r="9" fill="#0f1316" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="1175" y="87.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">F</text>
 <text x="1189" y="88" font-size="11.5" fill="#c8d6e5" font-weight="bold">LAUNDRY CHUTE WALL</text>
-<text x="1167" y="303" font-size="11" fill="#c8d6e5">Hatch 0.8 m, shaft 1.2 x 0.75.</text>
+<text x="1167" y="303" font-size="11" fill="#c8d6e5">Hatch 0.8 m, round shaft 0.9.</text>
 <text x="1167" y="317" font-size="11" fill="#8fb2d1">One-way, down only, to 15.</text>
 <path d="M48 98L48 258" stroke="#8fb2d1" stroke-width="0.9" fill="none"/>
 <path d="M43 98L53 98" stroke="#8fb2d1" stroke-width="0.7" fill="none"/>
