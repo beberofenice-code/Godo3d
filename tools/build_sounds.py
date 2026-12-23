@@ -381,3 +381,10 @@ s = t(1.1)
 save('gasp', band(rng.normal(size=len(s)), 900, 3800) * (s / 1.1) ** 1.6 * np.clip((1.1 - s) * 18, 0, 1) * (1 + .4 * np.sin(2 * np.pi * 27 * s)), .7, 'characters/nurse')
 s = t(.6)
 save('grab', band(rng.normal(size=len(s)), 250, 2600) * np.exp(-((s - .26) / .10) ** 2) + 1.2 * (s > .36) * np.exp(-np.clip(s - .36, 0, None) * 26) * np.sin(2 * np.pi * 96 * s), .8, 'characters/nurse')
+
+# The gate to the third floor: dry hinges, and the bolt of its lock.
+s = t(1.5)
+wail = 620 + 260 * np.sin(2 * np.pi * .9 * s) + 90 * np.sin(2 * np.pi * 3.1 * s)
+phase = 2 * np.pi * np.cumsum(wail) / RATE
+save('gate_squeal', np.tanh(2 * (np.sin(phase) + .6 * np.sin(2.02 * phase) + .4 * np.sin(3.01 * phase))) * (.55 + .45 * np.sin(2 * np.pi * 23 * s)) * np.clip(s * 12, 0, 1) * np.clip((1.5 - s) * 5, 0, 1), .8, '')
+save('gate_lock', clank(.9, .02, (210, 430, 980), 16, .9) + .7 * clank(.9, .24, (320, 760, 1530), 26, .6), .8, '')

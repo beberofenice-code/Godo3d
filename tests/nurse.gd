@@ -1,7 +1,7 @@
 extends SceneTree
 ## The night nurse of the ward: model, round, senses, hunt, and the alarm in room 204.
 ##   godot --headless --path . --fixed-fps 60 -s tests/nurse.gd -- round
-##   (parts: body, round, senses, hunt, out, hide, alarm, puzzle, reset)
+##   (parts: body, round, senses, hunt, out, hide, alarm, puzzle, reset, gate, unlocked, again, landing)
 
 ## In the bathroom of room 204.
 const DARK_CORNER := Vector3(27.1, 4.02, -2.6)
@@ -38,7 +38,7 @@ func _load() -> void:
 func _run() -> void:
 	await _wait(10)
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["body", "round", "senses", "hunt", "out", "hide", "alarm", "puzzle", "reset"]):
+	for part: String in args if args else PackedStringArray(["body", "round", "senses", "hunt", "out", "hide", "alarm", "puzzle", "reset", "gate", "unlocked", "again", "landing"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.erase()
@@ -338,6 +338,187 @@ func _test_reset() -> void:
 	_load()
 	await _wait(10)
 	check(ward.doors.is_open and not nurse.awake, "after CONTINUE the ward is open, and it waits in the station")
+
+
+## With the key, back from the ward.
+func _to_the_gate() -> StairGate:
+	ward.doors.open(true)
+	nurse.wake()
+	player.items.append("key_3f")
+	(level.get_node("Landing") as Landing).dark = true
+	player.flashlight.visible = false
+	player.global_position = Vector3(4.15, 4.02, -7.5)
+	await _look(Vector3(4.15, 5.2, -8.7))
+	var gate := (level.get_node("Landing") as Landing).third_floor_gate
+	check(player.interaction_target() == gate and gate.get_prompt(player) == "Unlock the gate", "the gate to the third floor")
+	return gate
+
+
+## Sheet 01b, step 4: the squeal, the lock, the climb, and the nurse at the bars. With real input.
+func _test_gate() -> void:
+	var gate := await _to_the_gate()
+	_put_nurse(Vector3(26, 4.02, -13), Vector3(20, 4, -13))
+	await _use()
+	check(gate.is_open and gate._squeal.playing, "the key turns, the hinges squeal")
+	check(nurse.called and nurse.global_position.distance_to(NightNurse.BESIDE_DOORS) < 0.5, "the nurse comes, from beside the ward doors")
+	var eyes: Camera3D = player.get_node("Head/Camera")
+	var blocked := PhysicsRayQueryParameters3D.create(eyes.global_position, nurse.global_position + Vector3.UP * 1.6, 1)
+	check(not player.get_world_3d().direct_space_state.intersect_ray(blocked).is_empty(), "where he cannot see it appear")
+	var start := Engine.get_physics_frames()
+	var arrives := [0.0]
+	var watch := func() -> void:
+		if not arrives[0] and nurse._flat_distance(Vector3(4.15, 4, -7.9)) < 0.7:
+			arrives[0] = (Engine.get_physics_frames() - start) / 60.0
+	physics_frame.connect(watch)
+	await _wait(70)
+	await _go([Vector2(4.05, -9.5)])
+	check(gate.get_prompt(player) == "Hold to lock the gate", "he is through")
+	await _look(Vector3(4.15, 5.2, -8.66))
+	check(player.interaction_target() == gate, "he finds the gate behind him")
+	# Too short.
+	Input.action_press("interact")
+	await _wait(25)
+	check(gate._held > 0.2 and absf(gate.rotation.y - gate._shut) > 0.1, "it swings while he holds")
+	Input.action_release("interact")
+	await _wait(45)
+	check(gate.is_open and absf(rad_to_deg(gate.rotation.y - gate._shut) - 95.0) < 1.0, "let go too early, it swings back")
+	Input.action_press("interact")
+	await _wait(66)
+	Input.action_release("interact")
+	check(not gate.is_open and is_equal_approx(gate.rotation.y, gate._shut), "held for 1 s, it is locked, after %.1f s" % ((Engine.get_physics_frames() - start) / 60.0))
+	check(await _until(func() -> bool: return arrives[0] > 0.0, 8), "the nurse is there after %.1f s" % arrives[0])
+	check(arrives[0] > 5.0 and arrives[0] < 9.0, "in time to be feared, not to catch him")
+	await _wait(60)
+	check(nurse.state == Hunter.State.WATCH and nurse._animations.current_animation == "Bars" and caught == 0, "it stands at the bars, a hand round one")
+	check((-nurse.global_basis.z).dot(Vector3.FORWARD) > 0.97 and nurse.global_position.z < -7.9 and nurse.global_position.z > -8.35, "facing them, at Z %.2f" % nurse.global_position.z)
+	check(nurse.threat() > 0.6 and nurse.threat() < 1.0, "his heart beats fast")
+	await _go([Vector2(4.1, -12.4)])
+	var up := nurse._look.y
+	check(up > 0.1, "its head follows him up: %.0f degrees" % rad_to_deg(up))
+	await _go([Vector2(2.85, -13)])
+	await _wait(30)
+	check(nurse._look.x > 0.1, "and to the side: %.0f degrees" % rad_to_deg(nurse._look.x))
+	await _go([Vector2(2.85, -8.4)])
+	check(player.global_position.y > 7.9, "he is on the third floor")
+	check(await _until(func() -> bool: return nurse.state == Hunter.State.PATROL, 8), "it turns away")
+	check(await _until(func() -> bool: return not nurse.called, 25), "and goes back to the ward")
+	check(not gate.is_open and caught == 0, "the gate stays locked")
+	physics_frame.disconnect(watch)
+
+
+## He leaves the gate open: it comes up after him.
+func _test_unlocked() -> void:
+	var gate := await _to_the_gate()
+	await _use()
+	await _wait(80)
+	await _go([Vector2(4.05, -10.6)])
+	player.flashlight.visible = true
+	var highest := 0.0
+	var ticks := 0
+	while caught == 0 and ticks < 60 * 15:
+		await _wait(1)
+		ticks += 1
+		highest = maxf(highest, nurse.global_position.y)
+	check(caught == 1 and gate.is_open, "he waits on the stairs with the gate open, and it takes him after %.1f s" % (ticks / 60.0))
+	check(highest > 4.3, "on the stairs, at %.1f m" % highest)
+	await create_timer(3.0).timeout
+	await _wait(10)
+	# On the third floor he is rid of it.
+	caught = 0
+	gate.open(true)
+	nurse.wake()
+	nurse.come_to_gate(gate)
+	player.global_position = Vector3(4.05, 6.02, -12.9)
+	_put_nurse(Vector3(4.15, 4.02, -7.9), Vector3(4.15, 4, -12))
+	nurse._last_known = player.global_position
+	nurse._unseen = 0.0
+	nurse._enter(Hunter.State.HUNT)
+	await _go([Vector2(2.85, -13), Vector2(2.85, -8.4)])
+	highest = 0.0
+	for i in 60 * 10:
+		await _wait(1)
+		highest = maxf(highest, nurse.global_position.y)
+	check(caught == 0 and highest < 6.7, "it follows no higher than the half landing: %.1f m" % highest)
+	check(await _until(func() -> bool: return not nurse.called, 40), "and goes back to the ward")
+
+
+## He opens it again with the nurse behind it. And it cannot be shut on the nurse.
+func _test_again() -> void:
+	var gate := await _to_the_gate()
+	gate.open(true)
+	nurse.come_to_gate(gate)
+	player.global_position = Vector3(4.05, 4.4, -9.5)
+	_put_nurse(Vector3(4.15, 4.02, -8.3), Vector3(4.15, 4, -7))
+	nurse.process_mode = Node.PROCESS_MODE_DISABLED
+	await _look(Vector3(4.15, 5.2, -8.66))
+	await _use()
+	check(gate.is_open and gate._by == null and "Too late" in _message(), "it is in the doorway: too late to lock it")
+	_put_nurse(Vector3(4.15, 4.02, -5.5), Vector3(4.15, 4, -9))
+	Input.action_press("interact")
+	await _wait(70)
+	Input.action_release("interact")
+	check(not gate.is_open, "locked")
+	nurse.process_mode = Node.PROCESS_MODE_INHERIT
+	check(await _until(func() -> bool: return nurse.state == Hunter.State.WATCH and nurse._flat_distance(NightNurse.AT_BARS) < 0.1, 6), "it comes to the bars")
+	await _look(Vector3(4.15, 5.2, -8.66))
+	check(gate.get_prompt(player) == "Unlock the gate", "he can unlock it from the inside")
+	await _use()
+	check(gate.is_open, "he does")
+	check(await _until(func() -> bool: return caught == 1, 6), "and it has him")
+	await create_timer(3.0).timeout
+	await _wait(10)
+	check(not nurse.awake and nurse._gate == null and nurse.state == Hunter.State.PATROL, "then it is back in the station")
+	# Not for ever.
+	gate._by = player
+	gate._lock()
+	nurse.come_to_gate(gate)
+	player.global_position = Vector3(4.05, 4.9, -10.2)
+	_put_nurse(NightNurse.AT_BARS, Vector3(4.15, 4, -12))
+	await _wait(60 * 20)
+	check(nurse.state == Hunter.State.WATCH, "it is patient")
+	check(await _until(func() -> bool: return nurse.state == Hunter.State.PATROL, 8), "but leaves in the end")
+	check(await _until(func() -> bool: return not nurse.called, 30), "for the ward")
+
+
+## Out on the landing it finds him by his lamp. With the lantern burning again it does not come at all.
+func _test_landing() -> void:
+	var gate := await _to_the_gate()
+	await _use()
+	player.global_position = Vector3(-7, 4.02, -4)
+	check(await _until(func() -> bool: return nurse.state == Hunter.State.PATROL, 20), "he hides in the dark on the landing, and it gives up")
+	check(caught == 0, "without him")
+	check(await _until(func() -> bool: return not nurse.called, 20), "and is back in the ward")
+	gate.rotation.y = gate._shut
+	gate.is_open = false
+	player.global_position = Vector3(4.15, 4.02, -5.4)
+	player.flashlight.visible = true
+	gate.interact(player)
+	check(nurse.called, "it squeals again")
+	check(await _until(func() -> bool: return nurse.state == Hunter.State.HUNT, 12), "his lamp gives him away on the landing")
+	check(await _until(func() -> bool: return caught == 1, 12), "and it has him")
+	await create_timer(3.0).timeout
+	await _wait(10)
+	gate.rotation.y = gate._shut
+	gate.is_open = false
+	(level.get_node("Landing") as Landing).open_west(true)
+	nurse.wake()
+	player.global_position = Vector3(4.15, 4.02, -7.5)
+	gate.interact(player)
+	await _wait(10)
+	check(gate.is_open and not nurse.called, "with the west doors open the nurse stays in the ward")
+	# Saved shut and locked.
+	SaveGame.erase()
+	gate.rotation.y = gate._shut
+	gate.is_open = false
+	player.global_position = Vector3(-8.6, 8.02, -6.4)
+	await _wait(5)
+	check(SaveGame.exists(), "he saves on the third floor")
+	level.free()
+	SaveGame.resuming = true
+	_load()
+	await _wait(10)
+	gate = (level.get_node("Landing") as Landing).third_floor_gate
+	check(not gate.is_open and is_equal_approx(gate.rotation.y, gate._shut) and not nurse.awake, "after CONTINUE the gate is still locked")
 
 
 func check(ok: bool, what: String) -> void:

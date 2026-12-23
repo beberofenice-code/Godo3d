@@ -16,7 +16,7 @@ OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'characters', 'nur
 DRESS, APRON, STAIN, CAP, BAND, SKIN, VOID, SHOE, STOCKING, WATCH = '#1d242b', '#7f8883', '#4c3a30', '#d5dcda', '#6d1f1f', '#8b9594', '#050607', '#15171a', '#3c4347', '#a9aeb0'
 
 bones = [('Hips', None, (0, .98, 0)), ('Spine', 'Hips', (0, 1.08, 0)), ('Chest', 'Spine', (0, 1.20, -.005)), ('UpperChest', 'Chest', (0, 1.33, -.01)),
-         ('Neck', 'UpperChest', (0, 1.47, -.01)), ('Head', 'Neck', (0, 1.58, .01))]
+         ('Neck', 'UpperChest', (0, 1.47, -.01)), ('HeadTurn', 'Neck', (0, 1.55, 0)), ('Head', 'HeadTurn', (0, 1.58, .01))]
 for side, s in (('Left', 1), ('Right', -1)):
     bones += [(side + 'Shoulder', 'UpperChest', (s * .04, 1.43, -.01)), (side + 'UpperArm', side + 'Shoulder', (s * .165, 1.42, -.015)),
               (side + 'LowerArm', side + 'UpperArm', (s * .20, 1.12, -.02)), (side + 'Hand', side + 'LowerArm', (s * .215, .84, .01))]
@@ -185,6 +185,16 @@ def still(seconds, lean, arms, elbow, look, tilt, sway, busy=0., frames=48):
     return seconds, out, worst
 
 
+def at_bars(seconds=6., frames=48):
+    """One long hand round a bar of the gate, half a metre ahead."""
+    _, out, worst = still(seconds, 5, 3, 10, 0, 10, .4, frames=frames)
+    for r, _ in out:
+        r['RightUpperArm'] = euler(x=-62, z=-6)
+        r['RightLowerArm'] = euler(x=-38)
+        r['RightHand'] = euler(x=16, y=0)
+    return seconds, out, worst
+
+
 def grab(seconds=1.3, frames=39):
     """Both hands come up and close. They hold from 0.4 to 0.65 s."""
     keys = [(0, 8, 62, 18, 10, 0), (.28, -4, 96, 52, 14, 0), (.45, 20, 92, 6, 0, .12), (.70, 22, 84, 14, 0, .13), (1.3, 6, 10, 8, 0, 0)]
@@ -208,6 +218,7 @@ takes = {
     'Walk': moving(.8, 1.2, .62, .29, .915, .006, .05, -8, 24, 3, 4, 12, 3, 9),
     'Hunt': moving(2.4, .74, .45, .37, .880, .012, .12, -8, 42, 13, 58, 22, 5, -14),
     'Grab': grab(),
+    'Bars': at_bars(),
 }
 animations = {}
 print(f'{m.count} triangles, {len(sk.names)} bones')
@@ -220,5 +231,5 @@ for title, (seconds, frames, worst) in takes.items():
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 plain = lambda name, rough: {'name': name, 'doubleSided': True, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': rough}}
-write_glb(OUT, 'Nurse', m, sk, animations, {'body': plain('Body', .85), 'void': plain('Void', 1)})
+write_glb(OUT, 'Nurse', m, sk, animations, {'body': plain('Body', .85), 'void': plain('Void', 1)}, free=('HeadTurn',))
 print(f'{os.path.getsize(OUT) / 1024:.0f} KB')

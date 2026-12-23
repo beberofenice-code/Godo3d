@@ -4,7 +4,9 @@ extends Hunter
 ## Then it walks round the linen lockers, stops at bed 7 with its back turned, and walks on.
 ##
 ## It sees the player in the moonlight, or by their own lamp. In the dark it only sees somebody very near. It hears running
-## and loud floors, not walking. It hunts no farther than the ward doors, unless an alarm has called it out of the ward.
+## and loud floors, not walking. It hunts no farther than the ward doors, unless an alarm has called it out of
+## the ward. The squeal of the third floor gate calls it out onto the landing, sheet 01b. Locked out, it stands at the bars
+## and watches the player climb.
 
 const WALK_SPEED := 0.8
 ## To an alarm or a sound, and back to the ward.
@@ -41,12 +43,29 @@ const WARD := AABB(Vector3(14.15, 3, -15.85), Vector3(17.7, 3, 8.7))
 ## When an alarm has called it: the corridor and room 204 too, up to the landing.
 const EAST_WING := AABB(Vector3(10.6, 3, -15.85), Vector3(21.3, 3, 13.1))
 
+## When the third floor gate has squealed: the landing, and the stairs behind the gate up to the half landing.
+const LANDING := AABB(Vector3(-9.9, 3, -15.85), Vector3(41.8, 3.4, 15.9))
+## It comes from beside the ward doors, however far off it was, so that it takes as long as on the sheet.
+const BESIDE_DOORS := Vector3(15.1, 4.02, -11.5)
+const AT_GATE := Vector3(4.15, 4, -7.9)
+const AT_BARS := Vector3(4.15, 4, -8.12)
+## It watches until he is this high up or this long gone, but not for ever.
+const LOST_ABOVE := 7.0
+const WATCHES_ON := 2.5
+const WATCHES_MOST := 25.0
+const HEAD_TURNS := Vector2(1.1, 0.8)
+
 @export var ward: Ward
 
 ## The player has been in the ward, or an alarm has rung.
 var awake := false
 ## An alarm called it out, and it is not back yet.
 var called := false
+
+var _gate: StairGate
+var _alone := 0.0
+var _bone_turn := -1
+var _look := Vector2.ZERO
 
 @onready var _hum: AudioStreamPlayer3D = $Hum
 @onready var _gasp: AudioStreamPlayer3D = $Gasp
@@ -65,6 +84,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
+	_bone_turn = _skeleton.find_bone("HeadTurn")
 	var tune: AudioStreamWAV = _hum.stream
 	tune.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	tune.loop_end = int(tune.get_length() * tune.mix_rate)
@@ -75,6 +95,14 @@ func _physics_process(delta: float) -> void:
 		if not _is_in(WARD, player.global_position):
 			return
 		wake()
+	if _gate:
+		# Unlocked again, it swings into the nurse. That must not shove it out of the way.
+		if _gate.is_open:
+			add_collision_exception_with(_gate)
+		else:
+			remove_collision_exception_with(_gate)
+	if _gate and state != State.WATCH and state != State.SWING and _gate.keeps_from(player):
+		_enter(State.WATCH)
 	super(delta)
 
 
@@ -95,17 +123,39 @@ func call_to(place: Vector3) -> void:
 	lure(places)
 
 
+func _forget_gate() -> void:
+	if _gate:
+		remove_collision_exception_with(_gate)
+	_gate = null
+
+
+## The squeal of the third floor gate. It comes, whatever it was doing.
+func come_to_gate(gate: StairGate) -> void:
+	if not awake:
+		wake()
+	if global_position.x > BESIDE_DOORS.x or global_position.z > WARD.end.z and global_position.x > WARD.position.x:
+		global_position = BESIDE_DOORS
+		velocity = Vector3.ZERO
+	_gate = gate
+	called = true
+	if state == State.WATCH or state == State.HUNT or state == State.SWING:
+		return
+	var places: Array[Vector3] = [AT_GATE]
+	lure(places)
+
+
 ## Back in the station, waiting.
 func reset() -> void:
 	super()
 	awake = false
 	called = false
+	_forget_gate()
 	_hum.stop()
 	_animations.play("Idle")
 
 
 func threat() -> float:
-	return super() if awake and _is_in(EAST_WING, player.global_position) else 0.0
+	return super() if awake and (_is_in(_ground(), player.global_position) or _is_in(EAST_WING, player.global_position)) else 0.0
 
 
 func hear(at: Vector3, carries: float) -> void:
@@ -147,6 +197,8 @@ func _clear(from: Vector3, to: Vector3) -> bool:
 
 
 func _ground() -> AABB:
+	if _gate:
+		return LANDING
 	return EAST_WING if called else WARD
 
 
@@ -163,6 +215,9 @@ func _enter(next: State) -> void:
 		State.LISTEN:
 			_hum.stop()
 			_gasp.play()
+		State.WATCH:
+			_hum.stop()
+			_alone = 0.0
 		State.SWING:
 			_grab.play()
 
@@ -170,6 +225,7 @@ func _enter(next: State) -> void:
 func _patrol() -> Vector3:
 	if called and _is_in(WARD, global_position):
 		called = false
+		_forget_gate()
 	walk_speed = HURRY_SPEED if called else WALK_SPEED
 	var target := patrol[_patrol_index]
 	if _flat_distance(target) > 0.35 and _stuck < 3.0:
@@ -193,7 +249,49 @@ func _hunt(delta: float) -> Vector3:
 
 
 func _still() -> String:
+	if state == State.WATCH:
+		return "Bars" if _flat_distance(AT_BARS) < 0.2 else "Idle"
 	return "Tend" if state == State.PATROL and _patrol_index == BED_7 and _flat_distance(patrol[BED_7]) < 0.5 else "Idle"
+
+
+## At the bars, until he is out of sight. If he unlocks the gate again, it is on him.
+func _watch(delta: float) -> Vector3:
+	if not _gate.is_open and _gate.is_on_stairs(player) and player.global_position.y < LOST_ABOVE:
+		_alone = 0.0
+	else:
+		_alone += delta
+	if _gate.is_open or _alone > 0.0 and _is_in(LANDING, player.global_position) and not _gate.is_on_stairs(player):
+		_last_known = player.global_position
+		_unseen = 0.0
+		_enter(State.HUNT)
+		return Vector3.ZERO
+	if _alone > WATCHES_ON or _waited > WATCHES_MOST:
+		_leave()
+		return Vector3.ZERO
+	var far := _flat_distance(AT_BARS)
+	if far > 0.6:
+		return _toward(AT_BARS, HURRY_SPEED)
+	if far > 0.06 and _stuck < 1.0:
+		return (AT_BARS - global_position * Vector3(1, 0, 1) - Vector3(0, AT_BARS.y, 0)).normalized() * WALK_SPEED
+	_turn_to(AT_BARS + Vector3.FORWARD, delta)
+	return Vector3.ZERO
+
+
+## Back to the ward. He may stay on the stairs, it has seen enough.
+func _leave() -> void:
+	_forget_gate()
+	_resume_patrol()
+
+
+## At the bars its head follows him up the stairs.
+func _place_parts(delta: float) -> void:
+	var to := Vector2.ZERO
+	if state == State.WATCH and _flat_distance(AT_BARS) < 0.4:
+		var way := global_basis.inverse() * (player.head.global_position - (global_position + Vector3.UP * EYES))
+		to = Vector2(atan2(-way.x, -way.z), atan2(way.y, Vector2(way.x, way.z).length())).clamp(-HEAD_TURNS, HEAD_TURNS)
+	_look = _look.lerp(to, 1.0 - exp(-4.0 * delta))
+	# The model faces the other way round.
+	_skeleton.set_bone_pose_rotation(_bone_turn, Quaternion(Vector3.UP, _look.x) * Quaternion(Vector3.RIGHT, -_look.y))
 
 
 func _strike(delta: float) -> void:

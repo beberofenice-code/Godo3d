@@ -140,8 +140,11 @@ Room 204 is sheet `docs/sketches/08_standard_patient_room.svg`, `scenes/rooms/08
 - It sees 13 m in moonlight or by the player's own lamp, 2 m in the dark, and through the station's glass. The lockers cover a crouched player.
 - It hears running and loud floors, not walking. When the humming stops, it has noticed something.
 - It hunts at 2.8 m/s: faster than walking, slower than running. It stops at the ward doors.
-- The alarm of mission 06 calls it to room 204 at 2 m/s, through closed doors. The bathroom there, with the lamp off, is out of its sight. Then it goes back to the ward. It never comes onto the landing.
-- The visit to the third floor gate, sheet 01b, is not built yet.
+- The alarm of mission 06 calls it to room 204 at 2 m/s, through closed doors. The bathroom there, with the lamp off, is out of its sight. Then it goes back to the ward.
+- With the landing dark, the squeal of the third floor gate calls it too (`scripts/stair_gate.gd`, sheet 01b). It starts beside the ward doors, unseen, and is at the gate about 8 s later.
+- From the stairs, hold USE for 1 s to lock the gate. The nurse stands at the bars, and its head follows the player up. Left open, it comes up as far as the half landing. The key opens the gate from both sides.
+- Once the west doors are open and the lantern burns again, it stays in the ward.
+- It has a walk map of its own, on navigation layer 2.
 
 `python3 tools/build_nurse.py` builds the model. After moving walls or furniture, run `tools/bake_navigation.gd` again: it bakes both floors.
 
@@ -342,7 +345,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `third_floor.gd` checks the third floor arrival and the west wing. Its parts are `climb`, `lever`, `west` and `saved`.
 `childrens_room.gd` checks the children's room. Its parts are `door`, `tray`, `shoes`, `toys` and `saved`.
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
-`nurse.gd` checks the night nurse. Its parts are `body`, `round`, `senses`, `hunt`, `out`, `hide`, `alarm`, `puzzle` and `reset`.
+`nurse.gd` checks the night nurse. Its parts are `body`, `round`, `senses`, `hunt`, `out`, `hide`, `alarm`, `puzzle`, `reset`, `gate`, `unlocked`, `again` and `landing`.
 `vitals.gd` checks mission 6, the heart monitor. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `ward.gd` checks the ward, its corridor and room 204. Its parts are `way`, `key`, `hide`, `hatch`, `room`, `walls`, `seen` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.

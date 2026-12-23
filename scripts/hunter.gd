@@ -5,7 +5,7 @@ extends CharacterBody3D
 
 signal caught_player
 
-enum State { PATROL, LISTEN, SEARCH, HUNT, SWING }
+enum State { PATROL, LISTEN, SEARCH, HUNT, SWING, WATCH }
 
 const TURN_SPEED := 5.0
 const BLEND := 0.25
@@ -124,7 +124,7 @@ func threat() -> float:
 	match state:
 		State.HUNT, State.SWING:
 			return 1.0
-		State.LISTEN, State.SEARCH:
+		State.LISTEN, State.SEARCH, State.WATCH:
 			return 0.65
 	return 0.5 * clampf(inverse_lerp(FELT_FROM, FELT_MOST, global_position.distance_to(player.global_position)), 0.0, 1.0)
 
@@ -163,6 +163,8 @@ func _physics_process(delta: float) -> void:
 			wanted = _hunt(delta)
 		State.SWING:
 			_strike(delta)
+		State.WATCH:
+			wanted = _watch(delta)
 
 	_move(wanted, delta)
 	_animate()
@@ -172,6 +174,11 @@ func _physics_process(delta: float) -> void:
 ## What it does with the player in reach, until it hunts again.
 func _strike(_delta: float) -> void:
 	pass
+
+
+## Only for the night nurse, at the third floor gate.
+func _watch(_delta: float) -> Vector3:
+	return Vector3.ZERO
 
 
 func can_see_player() -> bool:

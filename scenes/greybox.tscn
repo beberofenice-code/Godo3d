@@ -148,6 +148,7 @@ player = NodePath("../Player")
 
 [node name="WardNavigation" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("30")
+navigation_layers = 2
 
 [node name="Nurse" parent="." node_paths=PackedStringArray("ward", "player") instance=ExtResource("29")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 4.02, -13.7)

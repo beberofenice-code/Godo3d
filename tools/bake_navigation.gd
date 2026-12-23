@@ -1,5 +1,5 @@
 extends SceneTree
-## Bakes where Dr. Jose can walk on the first floor, and the night nurse in the east wing of the second. Run it again after moving walls or furniture:
+## Bakes where Dr. Jose can walk on the first floor, and the night nurse in the second. Run it again after moving walls or furniture:
 ##   godot --headless --path . -s tools/bake_navigation.gd
 
 const FIRST_FLOOR := "res://scenes/greybox_navigation.res"
@@ -26,8 +26,12 @@ func _initialize() -> void:
 
 	# The card gates count as shut, so he never goes up.
 	var done := _bake(level, FIRST_FLOOR, AABB(Vector3(-33, -1, -30), Vector3(93, 4.9, 40)), 0.45, 1.9)
-	# From the corner of the landing on. It is thin enough for the gap behind bed A.
-	done = _bake(level, EAST_WING, AABB(Vector3(10.4, 3.9, -16), Vector3(21.6, 2.8, 13.5)), 0.3, 1.8) and done
+	# From the landing on, with the third floor gate open, up to the half landing. It is thin enough for the gap behind bed A.
+	var gate: Gate = level.get_node("Landing/ThirdFloorGate")
+	gate.rotation.y = deg_to_rad(gate.open_degrees)
+	for i in 3:
+		await physics_frame
+	done = _bake(level, EAST_WING, AABB(Vector3(-10, 3.9, -16), Vector3(42, 2.6, 16)), 0.3, 1.8) and done
 	quit(0 if done else 1)
 
 

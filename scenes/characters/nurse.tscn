@@ -27,6 +27,7 @@ shape = SubResource("Capsule")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Agent" type="NavigationAgent3D" parent="."]
+navigation_layers = 2
 path_desired_distance = 0.3
 target_desired_distance = 0.3
 path_max_distance = 1.0

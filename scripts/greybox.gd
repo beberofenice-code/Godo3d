@@ -43,6 +43,11 @@ func _ready() -> void:
 		puzzle.alarmed.connect(func() -> void: _jose.hear(puzzle.place() * Vector3(1, 0, 1), Puzzle.ALARM_CARRIES))
 	for door: DoubleDoor in [$Emergency/Quarantine/Doors, $Hallway/Doors/FireDoors, $Lobby/Doors/ToHallway, _waiting_doors, $Pharmacy/CorridorDoor, $Pharmacy/StaffDoor]:
 		door.opened.connect(_jose.hear.bind(door.global_position, DOOR_NOISE))
+	var landing: Landing = $Landing
+	landing.third_floor_gate.opened.connect(func() -> void:
+		# On the return only, sheet 01b: with the lantern burning again, the nurse stays in the ward.
+		if landing.dark and not landing.west_open:
+			_nurse.come_to_gate(landing.third_floor_gate))
 	var diagnostics: DoubleDoor = $Hallway/Doors/DiagnosticsDoors
 	diagnostics.opened.connect(_jose.hear.bind(diagnostics.global_position, DOOR_NOISE))
 	var radiology: Radiology = $Radiology

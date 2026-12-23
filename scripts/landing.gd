@@ -24,6 +24,7 @@ const PUSHED := [
 var west_open := false
 
 @onready var west_doors: BarricadedDoors = $Doors/ToWestWing
+@onready var third_floor_gate: StairGate = $ThirdFloorGate
 @onready var _doors: Node3D = $Doors
 @onready var _pedro: Pedro = $Pedro
 @onready var _lantern: Lantern = $GuardDesk/Lantern

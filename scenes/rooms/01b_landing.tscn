@@ -12,7 +12,9 @@
 [ext_resource type="Material" path="res://materials/green.tres" id="10"]
 [ext_resource type="Material" path="res://materials/mesh.tres" id="11"]
 [ext_resource type="Material" path="res://materials/chrome.tres" id="12"]
-[ext_resource type="Script" path="res://scripts/gate.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/stair_gate.gd" id="13"]
+[ext_resource type="AudioStream" path="res://assets/sounds/gate_squeal.wav" id="40"]
+[ext_resource type="AudioStream" path="res://assets/sounds/gate_lock.wav" id="41"]
 [ext_resource type="Material" path="res://materials/iron.tres" id="14"]
 [ext_resource type="Material" path="res://materials/wood.tres" id="15"]
 [ext_resource type="Material" path="res://materials/todo.tres" id="16"]
@@ -944,7 +946,7 @@ size = Vector3(0.06, 1, 1.1)
 material = ExtResource("12")
 layers = 16
 
-[node name="ThirdFloorGate" type="AnimatableBody3D" parent="."]
+[node name="ThirdFloorGate" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("doorway")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 4, -8.66)
 script = ExtResource("13")
 prompt = "Third floor gate"
@@ -953,6 +955,32 @@ item_prompt = "Unlock the gate"
 locked_message = "Locked. It wants the third floor key."
 opened_message = "The key turns. The hinges squeal."
 open_degrees = 95
+stairs = AABB(2.1, 3.9, -14, 2.8, 5.2, 5.4)
+doorway = NodePath("Doorway/Collision")
+
+[node name="Doorway" type="StaticBody3D" parent="ThirdFloorGate"]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 5.25, -8.66)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="ThirdFloorGate/Doorway"]
+shape = SubResource("BoxShape3D_4")
+disabled = true
+
+[node name="Squeal" type="AudioStreamPlayer3D" parent="ThirdFloorGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+stream = ExtResource("40")
+unit_size = 6.0
+max_distance = 30.0
+bus = &"SFX"
+
+[node name="LockSound" type="AudioStreamPlayer3D" parent="ThirdFloorGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.11, 1.2, 0)
+stream = ExtResource("41")
+unit_size = 5.0
+max_distance = 20.0
+bus = &"SFX"
 
 [node name="Collision" type="CollisionShape3D" parent="ThirdFloorGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 1.25, 0)
