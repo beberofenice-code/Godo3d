@@ -141,6 +141,7 @@ Sheet `docs/sketches/10_bio_isolation_suite.svg`, `scenes/rooms/10_isolation_sui
 - They shut by themselves (`scripts/airlock_door.gd`). You can see through their portholes.
 - A fan runs behind the wall and pulls the curtains in. When the inner door opens it stops, and the curtains hang still.
 - Each time you look away from the window there is one more set of scratches on the inside, from 5 up to 14 (`scripts/isolation_suite.gd`). They are saved.
+- A spare battery lies on the bed.
 - The scratches are one picture, `assets/textures/scratches.png`, made by `tools/build_scratches.py`.
 
 ## Padded cell
