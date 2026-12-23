@@ -17,6 +17,10 @@ const SEE_CROUCHED := 0.6
 const SEE_ANGLE := deg_to_rad(55.0)
 
 const REACH := 1.6
+## The half landing of the lobby stairs is behind the card gates, which stop him. The rear corridor is as near to it, but
+## on the other side of a wall. So he goes to the nearer gate, mirrored for the west flight.
+const HALF_LANDING := AABB(Vector3(-4.85, 1.7, -14.0), Vector3(9.7, 2.6, 5.3))
+const GATE := Vector3(4.15, 1.5, -11.2)
 ## Seconds into the Swing animation when the saw cuts.
 const CUT_START := 0.45
 const CUT_END := 0.75
@@ -82,6 +86,12 @@ func can_see_player() -> bool:
 	if flat.length() > 0.5 and (-global_basis.z).angle_to(flat) > SEE_ANGLE:
 		return false
 	return _clear(eye, player.head.global_position) or _clear(eye, player.global_position + Vector3.UP * 0.7)
+
+
+func _way_to(target: Vector3) -> Vector3:
+	if not HALF_LANDING.has_point(target):
+		return target
+	return Vector3(GATE.x if target.x > 0.0 else -GATE.x, GATE.y, GATE.z)
 
 
 func _enter(next: State) -> void:

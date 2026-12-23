@@ -261,7 +261,7 @@ func _patrol() -> Vector3:
 ## Goes to where it last saw or heard the player, then looks about.
 func _search(delta: float) -> Vector3:
 	if _flat_distance(_last_known) > 0.6 and _stuck < 1.5 and _waited < (LURED_WALK if _lured else SEARCH_WALK):
-		if not _agent.is_navigation_finished() or _agent.target_position.distance_to(_last_known) > 0.5:
+		if not _agent.is_navigation_finished() or _agent.target_position.distance_to(_way_to(_last_known)) > 0.5:
 			return _toward(_last_known, search_speed)
 	_stuck += delta
 	rotation.y += sin(_stuck * 2.2) * 0.9 * delta
@@ -308,8 +308,14 @@ func _resume_patrol() -> void:
 			_patrol_index = i
 
 
+## Where it goes to get at a place it cannot walk to.
+func _way_to(target: Vector3) -> Vector3:
+	return target
+
+
 ## The velocity that follows the path to a point. Zero while it waits for a door.
 func _toward(target: Vector3, speed: float) -> Vector3:
+	target = _way_to(target)
 	if _agent.target_position.distance_to(target) > 0.25:
 		_agent.target_position = target
 	_check_door()

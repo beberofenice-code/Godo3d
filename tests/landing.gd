@@ -228,17 +228,19 @@ func _test_safe() -> void:
 		highest = maxf(highest, point.y)
 	check(highest < 2.3, "no path leads him upstairs: highest point %.1f m" % highest)
 	# Led to the open gate, he still stays below it.
-	player.global_position = Vector3(2.85, 2.02, -13.2)
-	jose.global_position = Vector3(4.15, 0.02, -7.6)
-	jose.rotation.y = 0.0
-	player.frozen = true
-	jose._last_known = player.global_position
-	jose._enter(Jose.State.SEARCH)
-	var farthest := 0.0
-	for i in 900:
-		await physics_frame
-		farthest = minf(farthest, jose.global_position.z)
-	check(farthest > -12.0, "he stops at the open card gate: Z %.1f" % farthest)
+	for side: float in [1.0, -1.0]:
+		player.frozen = false
+		player.global_position = Vector3(2.85 * side, 2.02, -13.2)
+		jose.global_position = Vector3(4.15 * side, 0.02, -7.6)
+		jose.rotation.y = 0.0
+		player.frozen = true
+		jose._last_known = player.global_position
+		jose._enter(Jose.State.SEARCH)
+		var farthest := 0.0
+		for i in 900:
+			await physics_frame
+			farthest = minf(farthest, jose.global_position.z)
+		check(farthest > -12.0 and farthest < -10.0, "he stops at the open card gate: Z %.1f" % farthest)
 
 
 func check(ok: bool, what: String) -> void:
