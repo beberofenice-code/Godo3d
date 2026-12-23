@@ -8,6 +8,7 @@
 <radialGradient id="sg"><stop offset="0" stop-color="#8fb2d1" stop-opacity=".3"/><stop offset="1" stop-color="#8fb2d1" stop-opacity="0"/></radialGradient>
 <radialGradient id="vig" cx=".45" cy=".48" r=".78"><stop offset=".5" stop-color="#0d1114" stop-opacity="0"/><stop offset="1" stop-color="#040607" stop-opacity=".85"/></radialGradient>
 <pattern id="wall" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#59646d"/><path d="M0 0V6" stroke="#8996a1" stroke-width="1.2"/></pattern>
+<radialGradient id="lg"><stop offset="0" stop-color="#ffb95e" stop-opacity=".8"/><stop offset=".4" stop-color="#ffb95e" stop-opacity=".24"/><stop offset="1" stop-color="#ffb95e" stop-opacity="0"/></radialGradient>
 <clipPath id="fr"><rect x="550" y="92" width="824" height="500"/></clipPath><clipPath id="pl"><rect x="56" y="112" width="440" height="308"/></clipPath>
 </defs>
 <rect x="0" y="0" width="1400" height="880" fill="#0d1114"/>
@@ -191,6 +192,8 @@
 <rect x="140.5" y="252.8" width="7" height="28.6" fill="#3a1a16" stroke="#ff9f6b" stroke-width="2"/>
 <path d="M152.4 250.6L152.4 226.4" stroke="#ff9f6b" stroke-width="1.3" fill="none"/>
 <path d="M148.4 228.6L156.3 228.6L152.4 219.8Z" fill="#ff9f6b"/>
+<circle cx="70.3" cy="288" r="40" fill="url(#lg)" clip-path="url(#pl)"/>
+<circle cx="70.3" cy="288" r="4.4" fill="#ffd38a" stroke="#0b0e10" stroke-width="1.2"/>
 <rect x="148.4" y="340.8" width="79.2" height="75.9" fill="#26352f" stroke="#a9dbe8" stroke-width="2.2"/>
 <rect x="199" y="337.5" width="19.8" height="6.6" fill="#26352f"/>
 <rect x="150.6" y="389.2" width="70.4" height="15.4" fill="#5f6d68" stroke="#0b0e10" stroke-width="0.8"/>
@@ -258,6 +261,8 @@
 <text x="430" y="406.2" font-size="10.5" fill="#8fb2d1" text-anchor="middle" font-weight="bold">13</text>
 <circle cx="78" cy="244" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
 <text x="78" y="247.8" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">14</text>
+<circle cx="86.8" cy="303.4" r="9" fill="#0d1114" stroke="#ffb95e" stroke-width="1.2"/>
+<text x="86.8" y="307.2" font-size="10.5" fill="#ffb95e" text-anchor="middle" font-weight="bold">15</text>
 <path d="M26 446L56 446" stroke="#7fd0c0" stroke-width="2" fill="none" stroke-dasharray="6 3"/>
 <text x="64" y="450" font-size="11" fill="#c8d6e5">to the lever</text>
 <path d="M164 446L194 446" stroke="#ffd257" stroke-width="2" fill="none" stroke-dasharray="3 3"/>
@@ -280,8 +285,10 @@
 <text x="50" y="554" font-size="11" fill="#ff8a7a">Behind you chair 10 starts to scrape. It holds for 20 s.</text>
 <circle cx="35" cy="568" r="7.5" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="571.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">5</text>
-<text x="50" y="572" font-size="11" fill="#c8d6e5">Go through and pull gate 6 shut: it locks. Doors 9 now</text>
-<text x="50" y="587" font-size="11" fill="#c8d6e5">stand open. Nothing comes out. West doors, then down to 2F.</text>
+<text x="50" y="572" font-size="11" fill="#c8d6e5">Pull gate 6 shut: it locks. Doors 9 stand open, all quiet.</text>
+<circle cx="35" cy="586" r="7.5" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
+<text x="35" y="589.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">6</text>
+<text x="50" y="590" font-size="11" fill="#ffb95e">Lantern 15 burns here: the game saves. Then west, down to 2F.</text>
 <rect x="538" y="46" width="848" height="562" fill="#161b20" stroke="#59646d"/>
 <text x="550" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B VIEW WEST ACROSS THE HALL</text>
 <text x="550" y="83" font-size="11" fill="#8fb2d1">one-point perspective / eye 1.6 m / from the east wall, which is cut away / doors 9 and chair 10 are to the right</text>
@@ -770,6 +777,12 @@
 <path d="M81.9 19.8L60.8 12.6L69.4 288.9L75.7 268.1Z" fill="#0d1112" opacity="0.6"/>
 <path d="M371.7 118.8L366.5 117L368.6 288.8L370.1 276.2Z" fill="#0d1112" opacity="0.6"/>
 <path d="M778.5 257.7L777.5 257.4L777.9 277.8L778.2 307Z" fill="#0d1112" opacity="0.6"/>
+<circle cx="1001.3" cy="366.1" r="62" fill="url(#lg)"/>
+<rect x="996.8" y="372.3" width="8.9" height="2.7" fill="#3b3026" stroke="#07090a"/>
+<rect x="997.9" y="362.9" width="6.7" height="9.3" fill="#ffd38a" stroke="#07090a"/>
+<circle cx="1001.3" cy="368.3" r="2" fill="#fff6dc"/>
+<rect x="996.8" y="360.3" width="8.9" height="2.7" fill="#3b3026" stroke="#07090a"/>
+<path d="M997.3 360.7Q1001.3 351.8 1005.3 360.7" fill="none" stroke="#8a765c" stroke-width="1.4"/>
 <path d="M1343.4 385.6L1343.4 250.4" stroke="#07090a" stroke-width="2.5999999999999996" fill="none"/>
 <path d="M1343.4 385.6L1343.4 250.4" stroke="#8d9a9d" stroke-width="1.2" fill="none"/>
 <path d="M1337.1 385.6L1337.1 250.4" stroke="#07090a" stroke-width="2.5999999999999996" fill="none"/>
@@ -1275,6 +1288,8 @@
 <text x="562" y="304.9" font-size="10.5" fill="#8fb2d1" text-anchor="middle" font-weight="bold">13</text>
 <circle cx="1103.5" cy="312.8" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
 <text x="1103.5" y="316.6" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">14</text>
+<circle cx="979.3" cy="373.8" r="9" fill="#0d1114" stroke="#ffb95e" stroke-width="1.2"/>
+<text x="979.3" y="377.6" font-size="10.5" fill="#ffb95e" text-anchor="middle" font-weight="bold">15</text>
 </g>
 <rect x="550" y="92" width="824" height="500" fill="none" stroke="#59646d"/>
 <rect x="14" y="618" width="690" height="250" fill="#161b20" stroke="#59646d"/>
@@ -1408,7 +1423,7 @@
 <text x="1086" y="709.8" font-size="10" fill="#ffd257">Lever 8: signal "released" to 6, 9 and 10.</text>
 <text x="1086" y="723" font-size="10" fill="#ff8a7a">Chair 10: AudioStreamPlayer3D, behind you.</text>
 <text x="1086" y="736.2" font-size="10" fill="#ff8a7a">Lamps: emissive mesh, one OmniLight3D each.</text>
-<text x="1086" y="749.4" font-size="10" fill="#c8d6e5">Save once gate 6 has locked behind the player.</text>
+<text x="1086" y="749.4" font-size="10" fill="#c8d6e5">Lantern 15 (-9.35, -6): save within 2 m of it.</text>
 <text x="1086" y="775" font-size="12.5" fill="#c8d6e5" font-weight="bold">PALETTE</text>
 <rect x="1086" y="784" width="20" height="34" fill="#6f7668" stroke="#aab6bf" stroke-width="0.8" rx="3"/>
 <text x="1112" y="798" font-size="10.5" fill="#c8d6e5">Plaster</text>

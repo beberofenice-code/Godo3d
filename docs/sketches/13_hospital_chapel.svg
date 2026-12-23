@@ -5,7 +5,7 @@
 <defs>
 <radialGradient id="vig" cx=".5" cy=".48" r=".78"><stop offset=".55" stop-color="#0d1114" stop-opacity="0"/><stop offset="1" stop-color="#040607" stop-opacity=".82"/></radialGradient>
 <pattern id="wall" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#59646d"/><path d="M0 0V6" stroke="#8996a1" stroke-width="1.2"/></pattern>
-<radialGradient id="vg"><stop offset="0" stop-color="#9a6cc0" stop-opacity="0.6"/><stop offset=".45" stop-color="#9a6cc0" stop-opacity="0.17"/><stop offset="1" stop-color="#9a6cc0" stop-opacity="0"/></radialGradient><radialGradient id="ag"><stop offset="0" stop-color="#c28438" stop-opacity="0.6"/><stop offset=".45" stop-color="#c28438" stop-opacity="0.17"/><stop offset="1" stop-color="#c28438" stop-opacity="0"/></radialGradient><clipPath id="fr"><rect x="550" y="92" width="824" height="500"/></clipPath><linearGradient id="up" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6d5388"/><stop offset=".55" stop-color="#46355c"/><stop offset="1" stop-color="#251c33"/></linearGradient></defs>
+<radialGradient id="lg"><stop offset="0" stop-color="#ffb95e" stop-opacity=".8"/><stop offset=".4" stop-color="#ffb95e" stop-opacity=".24"/><stop offset="1" stop-color="#ffb95e" stop-opacity="0"/></radialGradient><radialGradient id="vg"><stop offset="0" stop-color="#9a6cc0" stop-opacity="0.6"/><stop offset=".45" stop-color="#9a6cc0" stop-opacity="0.17"/><stop offset="1" stop-color="#9a6cc0" stop-opacity="0"/></radialGradient><radialGradient id="ag"><stop offset="0" stop-color="#c28438" stop-opacity="0.6"/><stop offset=".45" stop-color="#c28438" stop-opacity="0.17"/><stop offset="1" stop-color="#c28438" stop-opacity="0"/></radialGradient><clipPath id="fr"><rect x="550" y="92" width="824" height="500"/></clipPath><linearGradient id="up" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6d5388"/><stop offset=".55" stop-color="#46355c"/><stop offset="1" stop-color="#251c33"/></linearGradient></defs>
 <rect x="0" y="0" width="1400" height="880" fill="#0d1114"/>
 <text x="20" y="31" font-size="19" fill="#c8d6e5" font-weight="bold">13 INTERFAITH CHAPEL</text>
 <text x="271" y="31" font-size="12" fill="#8fb2d1">3F SOUTH-WEST / 12 x 10 x 3.6 m / 2 m GRID / FLOOR AT +8.0 m</text>
@@ -136,6 +136,8 @@
 <path d="M272.4 424.4L276.9 440.4" stroke="#5e2121" stroke-width="2" fill="none"/>
 <path d="M282 424.4L285.8 440.4" stroke="#5e2121" stroke-width="2" fill="none"/>
 <path d="M291.6 424.4L294.8 440.4" stroke="#5e2121" stroke-width="2" fill="none"/>
+<circle cx="285.2" cy="432.4" r="44" fill="url(#lg)"/>
+<circle cx="285.2" cy="432.4" r="5" fill="#ffd38a" stroke="#0b0e10" stroke-width="1.2"/>
 <rect x="208.4" y="470.8" width="115.2" height="11.2" fill="#6d4c85" stroke="#b794d6" stroke-width="2"/>
 <rect x="214.8" y="472.1" width="25.6" height="8.3" fill="#c28438"/>
 <rect x="253.2" y="472.1" width="25.6" height="8.3" fill="#c28438"/>
@@ -220,15 +222,18 @@
 <text x="254.8" y="436.2" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">13</text>
 <circle cx="93.2" cy="461.2" r="9" fill="#0d1114" stroke="#8fb2d1" stroke-width="1.2"/>
 <text x="93.2" y="465" font-size="10.5" fill="#8fb2d1" text-anchor="middle" font-weight="bold">14</text>
+<circle cx="298" cy="408.4" r="9" fill="#0d1114" stroke="#ffb95e" stroke-width="1.2"/>
+<text x="298" y="412.2" font-size="10.5" fill="#ffb95e" text-anchor="middle" font-weight="bold">15</text>
 <rect x="333.4" y="117.8" width="121.2" height="18" fill="#0d1114" stroke="#8fb2d1" stroke-width="1.3" rx="3"/>
 <text x="394" y="130.8" font-size="11" fill="#8fb2d1" text-anchor="middle" font-weight="bold">3F WEST CORRIDOR</text>
 <path d="M26 498L514 498" stroke="#39434a" stroke-width="1" fill="none"/>
-<text x="26" y="518" font-size="11" fill="#ff9f6b">Doors 1 swing out, so you find the pews, not the room.</text>
-<text x="26" y="533.6" font-size="11" fill="#ffd257">Way in and out: crawl gap 3, 0.6 x 0.5, 2 s each time.</text>
-<text x="26" y="549.2" font-size="11" fill="#c8d6e5">Staff built this to keep something out. The bedrolls are cold,</text>
-<text x="26" y="564.8" font-size="11" fill="#ff8a7a">and nobody left by the door.</text>
-<text x="26" y="580.4" font-size="11" fill="#8fb2d1">South wall: a false wall 0.35 deep covers the old windows,</text>
-<text x="26" y="596" font-size="11" fill="#8fb2d1">which still show lit or dark from outside, as on sheet 00.</text>
+<text x="26" y="515" font-size="11" fill="#ff9f6b">Doors 1 swing out, so you find the pews, not the room.</text>
+<text x="26" y="529.4" font-size="11" fill="#ffd257">Way in and out: crawl gap 3, 0.6 x 0.5, 2 s each time.</text>
+<text x="26" y="543.8" font-size="11" fill="#c8d6e5">Staff built this to keep something out. The bedrolls are cold,</text>
+<text x="26" y="558.2" font-size="11" fill="#ff8a7a">and nobody left by the door.</text>
+<text x="26" y="572.6" font-size="11" fill="#ffb95e">Yet lantern 15 still burns on the altar. Reach it: the game saves.</text>
+<text x="26" y="587" font-size="11" fill="#8fb2d1">South wall: a false wall 0.35 deep covers the old windows,</text>
+<text x="26" y="601.4" font-size="11" fill="#8fb2d1">which still show lit or dark from outside, as on sheet 00.</text>
 <rect x="538" y="46" width="848" height="562" fill="#161b20" stroke="#59646d"/>
 <text x="550" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B SHADOWS THAT DO NOT FIT</text>
 <text x="550" y="83" font-size="11" fill="#8fb2d1">on the centre line, looking south / eye 1.6 m / door wall and barricade 2 cut away / back wall 37 px = 1 m</text>
@@ -631,6 +636,12 @@
 <path d="M986.8 491.4L937.2 466.6" stroke="#a83a34" stroke-width="3" fill="none"/>
 <path d="M986.8 466.6L937.2 491.4" stroke="#a83a34" stroke-width="3" fill="none"/>
 <path d="M965.3 458.7L972.3 453.7L982.3 454.7L983.3 459.7L974.3 461.7Z" fill="#e9e0c4" stroke="#0a0c0e"/>
+<circle cx="937.8" cy="448.8" r="64" fill="url(#lg)"/>
+<rect x="932.8" y="455.9" width="10.1" height="3" fill="#3b3026" stroke="#07090a"/>
+<rect x="934" y="445.3" width="7.6" height="10.6" fill="#ffd38a" stroke="#07090a"/>
+<circle cx="937.8" cy="451.3" r="2.3" fill="#fff6dc"/>
+<rect x="932.8" y="442.3" width="10.1" height="3" fill="#3b3026" stroke="#07090a"/>
+<path d="M933.3 442.8Q937.8 432.7 942.3 442.8" fill="none" stroke="#8a765c" stroke-width="1.4"/>
 <path d="M1219.5 525L1016.5 525L1026.8 530L1268.6 530Z" fill="#0b0710" opacity="0.6"/>
 <path d="M1217.1 502.4L1016 502.4L1014.2 500.6L1208.9 500.6Z" fill="#594a40" stroke="#0a0c0e" stroke-width="1"/>
 <path d="M1016 505.9L1014.2 503.9L1014.2 500.6L1016 502.4Z" fill="#34281f" stroke="#0a0c0e" stroke-width="1"/>
@@ -800,6 +811,8 @@
 <text x="962" y="518.2" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">7</text>
 <circle cx="938.9" cy="479" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
 <text x="938.9" y="482.8" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">8</text>
+<circle cx="903.8" cy="448" r="9" fill="#0d1114" stroke="#ffb95e" stroke-width="1.2"/>
+<text x="903.8" y="451.8" font-size="10.5" fill="#ffb95e" text-anchor="middle" font-weight="bold">15</text>
 <circle cx="903.9" cy="394.2" r="9" fill="#0d1114" stroke="#b794d6" stroke-width="1.2"/>
 <text x="903.9" y="398" font-size="10.5" fill="#b794d6" text-anchor="middle" font-weight="bold">9</text>
 <circle cx="1248.6" cy="395.3" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -925,7 +938,7 @@
 <path d="M805.2 747.7L825 747.7" stroke="#ffd257" stroke-width="0.7" fill="none" opacity="0.6"/>
 <path d="M891 720.6L877.8 707.4L815.8 707.4L815.8 677L765.6 677L765.6 687.6" fill="none" stroke="#7fd0c0" stroke-width="1.8" stroke-dasharray="5 3"/>
 <path d="M897.6 674.4L897.6 766.8" stroke="#dbe4ea" stroke-width="1.6" fill="none" stroke-dasharray="2 1.6"/>
-<text x="726" y="786" font-size="10.5" fill="#c8d6e5">Optional room, past 11 and round the corner.</text>
+<text x="726" y="786" font-size="10.5" fill="#c8d6e5">Optional, past 11. Open again by car after 16.</text>
 <text x="726" y="801.5" font-size="10.5" fill="#b794d6">Its glow leaks through gap 3 onto the corridor</text>
 <text x="726" y="817" font-size="10.5" fill="#f0bd72">floor: violet, then amber, then dark.</text>
 <text x="726" y="832.5" font-size="10.5" fill="#ffd257">The west stair moved to (-18.5, -4.7) to make</text>
@@ -939,6 +952,7 @@
 <text x="1086" y="709.8" font-size="10" fill="#ff8a7a">the flat ceiling from the aisle viewpoint.</text>
 <text x="1086" y="723" font-size="10" fill="#ff8a7a">Off the aisle it bends: that is the scare.</text>
 <text x="1086" y="736.2" font-size="10" fill="#b794d6">Lightbox: 1 violet + 1 amber omni, out of step.</text>
+<text x="1086" y="749.4" font-size="10" fill="#ffb95e">Lantern 15 (-25.4, -3.4): save within 2 m of it.</text>
 <text x="1086" y="775" font-size="12.5" fill="#c8d6e5" font-weight="bold">PALETTE</text>
 <rect x="1086" y="784" width="20" height="34" fill="#6d4c85" stroke="#aab6bf" stroke-width="0.8" rx="3"/>
 <text x="1112" y="798" font-size="10.5" fill="#c8d6e5">Violet</text>
