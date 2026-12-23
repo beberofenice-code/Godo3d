@@ -34,6 +34,14 @@ const INFO := {
 		"name": "Basement stair key", "does": "Unlocks the gate at the foot of the basement stair.",
 		"icon": preload("res://assets/menu/icons/key.svg"),
 	},
+	"bone_saw": {
+		"name": "Bone saw", "does": "Gets through the growth. The battery holds for one long cut.",
+		"icon": preload("res://assets/menu/icons/bone_saw.svg"),
+	},
+	"bone_saw_empty": {
+		"name": "Bone saw, empty", "does": "The battery is dead. It has a plug for a socket.",
+		"icon": preload("res://assets/menu/icons/bone_saw.svg"),
+	},
 	"key_3f": {
 		"name": "Third floor key", "does": "Unlocks the gate on the second floor landing.",
 		"icon": preload("res://assets/menu/icons/key.svg"),

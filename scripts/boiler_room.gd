@@ -5,6 +5,7 @@ extends Node3D
 ## board holds its levers. With B1 and 2F on the elevator runs, and growth shuts the way back.
 
 const GROWS_IN := 12.0
+const WITHERS_IN := 4.0
 ## East of this, down here, the growth would shut him in with no way out. It waits until he has gone.
 const GROWS_FROM := 2.0
 const EMBERS := 0.22
@@ -22,6 +23,8 @@ const LIT := 1.0
 
 ## The way back is shut.
 var grown := false
+## The saw has cut it off at the west door of the laundry. It does not come back.
+var cut := false
 
 var _growth := 0.0
 var _due := false
@@ -47,6 +50,7 @@ func _ready() -> void:
 	elevator.lobby_doors = lobby_doors
 	elevator.landing_doors = landing_doors
 	generator.started.connect(_on_started)
+	laundry.west_door.cut_free.connect(_wither)
 	grid.changed.connect(_show_board)
 	for lever: BreakerLever in levers:
 		lever.pulled.connect(_on_lever.bind(lever))
@@ -71,10 +75,15 @@ func _physics_process(delta: float) -> void:
 	if grown and _growth < 1.0:
 		_growth = minf(1.0, _growth + delta / GROWS_IN)
 		_show_growth()
+	elif cut and _growth > 0.0:
+		_growth = maxf(0.0, _growth - delta / WITHERS_IN)
+		_show_growth()
+		if _growth == 0.0:
+			_barrier.set_deferred("disabled", true)
 
 
 func save_state() -> Dictionary:
-	return {"running": generator.running, "on": grid.active, "grown": grown or _due}
+	return {"running": generator.running, "on": grid.active, "grown": grown or _due, "cut": cut}
 
 
 func load_state(state: Dictionary) -> void:
@@ -88,11 +97,13 @@ func load_state(state: Dictionary) -> void:
 			if circuit is String:
 				grid.turn_on(circuit)
 	_show_board(true)
-	if state.get("grown") == true:
+	cut = state.get("cut") == true
+	if state.get("grown") == true and not cut:
 		grown = true
 		_growth = 1.0
 		_show_growth()
 		_put_barrier()
+	_show_growth()
 	_loading = false
 
 
@@ -107,7 +118,7 @@ func _on_lever(_by: Player, lever: BreakerLever) -> void:
 	if not generator.running:
 		player.hud.show_message("Dead. Nothing feeds the board.")
 	elif lever.overgrown:
-		player.hud.show_message("Veins hold the lever down. A saw could cut them.")
+		player.hud.show_message("Veins hold the lever down. " + ("The saw could cut them, if it had power." if player.items.has(WestDoor.EMPTY_SAW) else "A saw could cut them."))
 	elif not valves.solved:
 		lever.fall_back()
 		valves.read_plate()
@@ -116,7 +127,7 @@ func _on_lever(_by: Player, lever: BreakerLever) -> void:
 		grid.turn_off(lever.circuit)
 	else:
 		grid.turn_on(lever.circuit)
-		if grid.is_on("B1") and grid.is_on("2F"):
+		if grid.is_on("B1") and grid.is_on("2F") and not cut:
 			_due = true
 			player.hud.show_message("B1 and 2F are on. Something in the corridor starts to move.")
 		else:
@@ -134,17 +145,24 @@ func _shut_the_way_back() -> void:
 	_growth_sound.play()
 
 
+func _wither() -> void:
+	cut = true
+	grown = false
+	_due = false
+	_growth_sound.play()
+
+
 func _put_barrier() -> void:
 	_barrier.set_deferred("disabled", false)
 	laundry.grow_over_west_door()
 
 
 func _show_growth() -> void:
-	_growth_mesh.visible = grown
+	_growth_mesh.visible = _growth > 0.0
 	# Nothing behind it needs drawing once it is thick.
 	(_growth_mesh.get_node("Occluder") as Node3D).visible = _growth >= 1.0
 	corridor_growth.set_shader_parameter("grown", 1.1 * _growth)
-	veins.set_shader_parameter("awake", 0.45 if grown else 0.12)
+	veins.set_shader_parameter("awake", 0.45 if grown or cut else 0.12)
 
 
 func _show_board(at_once := false) -> void:

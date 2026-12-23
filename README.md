@@ -227,7 +227,14 @@ Sheet `docs/sketches/14_basement_morgue.svg`, `scenes/rooms/14_morgue.tscn`, 14 
 - Drawer 04, right below, hides him (`scripts/morgue_drawer.gd`). It searches for 15 s. The cold drives him out at 20 s. Out too early, it stops and listens, then comes back.
 - Caught, he is back at the last lantern, without the key. If he reaches the laundry or the stair he has got away.
 - Afterwards drawer 14 is empty, and prints of bare feet lead to the doors. One weak tube burns.
-- The bone saw on the tray is for mission 10 and cannot be taken yet.
+- The bone saw on the tray can be taken. It is the first step of mission 10.
+
+Mission 10, step 1, the west door (`scripts/west_door.gd`, `tests/saw.gd`):
+
+- With the saw, holding USE for 6 s cuts the growth off the laundry's west door. Letting go keeps what is cut, and so does the save.
+- Then the growth in the corridor withers in 4 s, and the way to the boiler room is open for good (`cut` in `scripts/boiler_room.gd`).
+- The saw is empty after that (`bone_saw_empty`). Charging it at the breaker board and cutting the levers free are not built yet.
+- The sounds `saw_loop` and `saw_dies` come from `tools/build_sounds.py`.
 
 ### Mission 09, the autopsy report
 

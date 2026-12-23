@@ -9,20 +9,19 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/cold_drawer.wav" id="7"]
 [ext_resource type="Script" path="res://scripts/case_note.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/pickup.gd" id="9"]
-[ext_resource type="Script" path="res://scripts/notice.gd" id="10"]
-[ext_resource type="AudioStream" path="res://assets/sounds/drip.wav" id="11"]
-[ext_resource type="PackedScene" path="res://scenes/props/double_door.tscn" id="12"]
-[ext_resource type="Script" path="res://scripts/double_door.gd" id="13"]
-[ext_resource type="AudioStream" path="res://assets/sounds/ice_crack.wav" id="14"]
-[ext_resource type="AudioStream" path="res://assets/sounds/tubes_die.wav" id="15"]
-[ext_resource type="Script" path="res://scripts/morgue_visitor.gd" id="16"]
-[ext_resource type="AudioStream" path="res://assets/sounds/bare_step.wav" id="17"]
-[ext_resource type="AudioStream" path="res://assets/sounds/cold_breath.wav" id="18"]
-[ext_resource type="Script" path="res://scripts/sealed_drawer.gd" id="19"]
-[ext_resource type="Script" path="res://scripts/autopsy_report.gd" id="20"]
-[ext_resource type="AudioStream" path="res://assets/sounds/dial_tick.wav" id="21"]
-[ext_resource type="AudioStream" path="res://assets/sounds/buzzer.wav" id="22"]
-[ext_resource type="AudioStream" path="res://assets/sounds/lead_lock.wav" id="23"]
+[ext_resource type="AudioStream" path="res://assets/sounds/drip.wav" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/props/double_door.tscn" id="11"]
+[ext_resource type="Script" path="res://scripts/double_door.gd" id="12"]
+[ext_resource type="AudioStream" path="res://assets/sounds/ice_crack.wav" id="13"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tubes_die.wav" id="14"]
+[ext_resource type="Script" path="res://scripts/morgue_visitor.gd" id="15"]
+[ext_resource type="AudioStream" path="res://assets/sounds/bare_step.wav" id="16"]
+[ext_resource type="AudioStream" path="res://assets/sounds/cold_breath.wav" id="17"]
+[ext_resource type="Script" path="res://scripts/sealed_drawer.gd" id="18"]
+[ext_resource type="Script" path="res://scripts/autopsy_report.gd" id="19"]
+[ext_resource type="AudioStream" path="res://assets/sounds/dial_tick.wav" id="20"]
+[ext_resource type="AudioStream" path="res://assets/sounds/buzzer.wav" id="21"]
+[ext_resource type="AudioStream" path="res://assets/sounds/lead_lock.wav" id="22"]
 
 [sub_resource type="StandardMaterial3D" id="Tile"]
 albedo_color = Color(0.2745, 0.3765, 0.3608, 1)
@@ -345,6 +344,9 @@ transform_format = 1
 instance_count = 3
 mesh = SubResource("ToolTrayToolsUnit")
 buffer = PackedFloat32Array(0.0196, 0, 0.0499, -0.28, 0, 0.012, 0, 0.885, -0.0042, 0, 0.2348, 0.08, 0.0159, 0, -0.0209, -0.2, 0, 0.012, 0, 0.885, 0.0017, 0, 0.1989, 0.06, 0.0299, 0, 0.0126, -0.12, 0, 0.012, 0, 0.885, -0.0021, 0, 0.1796, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoneSawBox"]
+size = Vector3(0.5, 0.18, 0.3)
 
 [sub_resource type="BoxShape3D" id="BoardBox"]
 size = Vector3(2.4, 1.2, 0.08)
@@ -1286,9 +1288,6 @@ layers = 128
 
 [node name="ToolTray" type="Node3D" parent="."]
 transform = Transform3D(0.9703, 0, -0.2419, 0, 1, 0, 0.2419, 0, 0.9703, 38.1, -4, -3.4)
-script = ExtResource("10")
-prompt = "Look at the saw"
-message = "An electric bone saw. The battery still holds a charge, but there is nothing to cut yet."
 
 [node name="Block" type="StaticBody3D" parent="ToolTray"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
@@ -1304,7 +1303,20 @@ multimesh = SubResource("ToolTrayFrame")
 layers = 128
 multimesh = SubResource("ToolTrayTools")
 
-[node name="SawGrip" type="CSGCylinder3D" parent="ToolTray"]
+[node name="BoneSaw" type="StaticBody3D" parent="."]
+transform = Transform3D(0.9703, 0, -0.2419, 0, 1, 0, 0.2419, 0, 0.9703, 38.1, -4, -3.4)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("9")
+item = "bone_saw"
+prompt = "Take the bone saw"
+taken_message = "A bone saw. The battery holds for one long cut."
+
+[node name="Collision" type="CollisionShape3D" parent="BoneSaw"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.95, 0.05)
+shape = SubResource("BoneSawBox")
+
+[node name="SawGrip" type="CSGCylinder3D" parent="BoneSaw"]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.18, 0.93, 0.04)
 radius = 0.035
 height = 0.26
@@ -1312,13 +1324,13 @@ sides = 10
 material = SubResource("SawBody")
 layers = 128
 
-[node name="SawHead" type="CSGBox3D" parent="ToolTray"]
+[node name="SawHead" type="CSGBox3D" parent="BoneSaw"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.935, 0.04)
 size = Vector3(0.07, 0.07, 0.08)
 material = SubResource("Steel")
 layers = 128
 
-[node name="Blade" type="CSGCylinder3D" parent="ToolTray"]
+[node name="Blade" type="CSGCylinder3D" parent="BoneSaw"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.02, 0.935, 0.09)
 radius = 0.075
 height = 0.006
@@ -1485,7 +1497,7 @@ layers = 128
 
 [node name="Drip" type="AudioStreamPlayer3D" parent="Sink"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.8, 0)
-stream = ExtResource("11")
+stream = ExtResource("10")
 volume_db = -8.0
 autoplay = true
 bus = &"SFX"
@@ -1507,7 +1519,7 @@ text = "COLD STORAGE"
 font_size = 56
 layers = 128
 
-[node name="Doors" parent="." instance=ExtResource("12")]
+[node name="Doors" parent="." instance=ExtResource("11")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30.1, -4, -3)
 prompt = "Cold steel doors"
 locked_message = "Ice on the handles. Frozen solid. It would take a hard knock to crack it."
@@ -1518,14 +1530,14 @@ step_to = Vector3(0, 0, -1.9)
 
 [node name="Ice" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -2.9, -3)
-stream = ExtResource("14")
+stream = ExtResource("13")
 bus = &"SFX"
 max_distance = 20.0
 unit_size = 4.0
 
 [node name="TubesDie" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, -1.4, -7)
-stream = ExtResource("15")
+stream = ExtResource("14")
 bus = &"SFX"
 max_distance = 30.0
 unit_size = 8.0
@@ -1537,19 +1549,19 @@ visible = false
 cast_shadow = 0
 
 [node name="Visitor" type="Node3D" parent="." node_paths=PackedStringArray("drawer")]
-script = ExtResource("16")
+script = ExtResource("15")
 drawer = NodePath("../Drawer04")
 
 [node name="Steps" type="AudioStreamPlayer3D" parent="Visitor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
-stream = ExtResource("17")
+stream = ExtResource("16")
 bus = &"SFX"
 max_distance = 26.0
 unit_size = 4.0
 
 [node name="Breath" type="AudioStreamPlayer3D" parent="Visitor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
-stream = ExtResource("18")
+stream = ExtResource("17")
 bus = &"SFX"
 max_distance = 10.0
 unit_size = 2.0
@@ -1576,7 +1588,7 @@ mouse_filter = 2
 [node name="Drawer10" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("lamp", "note")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.6, -3.32, -10.99)
 sync_to_physics = false
-script = ExtResource("19")
+script = ExtResource("18")
 lamp = NodePath("Flap/Lamp")
 lamp_open = SubResource("LampGreen")
 note = NodePath("Note")
@@ -1677,7 +1689,7 @@ omni_range = 0.8
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.4, -2.6, -10.96)
 collision_layer = 8
 collision_mask = 0
-script = ExtResource("20")
+script = ExtResource("19")
 board = NodePath("../Board")
 tag = NodePath("../ToeTag")
 organ_scale = NodePath("../Scale")
@@ -1873,21 +1885,21 @@ cast_shadow = 0
 
 [node name="Tick" type="AudioStreamPlayer3D" parent="Report"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
-stream = ExtResource("21")
+stream = ExtResource("20")
 bus = &"SFX"
 max_distance = 8.0
 unit_size = 2.0
 
 [node name="Buzzer" type="AudioStreamPlayer3D" parent="Report"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
-stream = ExtResource("22")
+stream = ExtResource("21")
 bus = &"SFX"
 max_distance = 30.0
 unit_size = 8.0
 
 [node name="Release" type="AudioStreamPlayer3D" parent="Report"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
-stream = ExtResource("23")
+stream = ExtResource("22")
 bus = &"SFX"
 max_distance = 16.0
 unit_size = 4.0

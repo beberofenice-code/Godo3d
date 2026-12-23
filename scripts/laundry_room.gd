@@ -37,8 +37,6 @@ var clear := false
 var loose := false
 ## He came down from the first floor hallway, and the hatch snapped shut.
 var snapped := false
-## The growth has the west door.
-var west_shut := false
 var fall := Fall.NONE
 
 var _speed := 0.0
@@ -52,7 +50,6 @@ var _time := 0.0
 @onready var hatch: ChuteHatch = $HallwayHatch
 @onready var cart: LaundryCart = $LooseCart
 @onready var west_door: WestDoor = $WestDoor
-@onready var _west_growth: MeshInstance3D = $Shell/Growth
 @onready var _snap: AudioStreamPlayer3D = $Snap
 @onready var _bundles: Array[Node] = $Bundles.get_children()
 @onready var _puddles: Array[Node] = $Puddles.get_children()
@@ -67,7 +64,10 @@ func _ready() -> void:
 	hatch.entered.connect(_drop.bind(hatch))
 	suite.hatch.entered.connect(_drop.bind(suite.hatch))
 	ward.hatch.entered.connect(_drop.bind(ward.hatch))
-	_west_growth.visible = false
+	# The saw can be heard upstairs.
+	west_door.bitten.connect(func() -> void:
+		_steps_left = STEPS_FOR
+		_next_step = 1.5)
 
 
 func _physics_process(delta: float) -> void:
@@ -92,13 +92,15 @@ func is_inside() -> bool:
 
 
 func save_state() -> Dictionary:
-	return {"clear": clear, "cart": cart.blocks, "snapped": snapped, "loose": loose}
+	return {"clear": clear, "cart": cart.blocks, "snapped": snapped, "loose": loose, "cut": west_door.cut}
 
 
 func load_state(state: Dictionary) -> void:
 	snapped = state.get("snapped") == true
 	# In saves from before the MRI was built it was never stuck.
 	loose = state.get("loose", true) == true
+	var cut: Variant = state.get("cut")
+	west_door.cut = clampf(cut, 0.0, 1.0) if cut is float else 0.0
 	if state.get("clear") == true:
 		_take_sheets_away()
 	if state.get("cart") == true:
@@ -113,9 +115,7 @@ func shake_loose() -> void:
 
 ## BoilerRoom calls it, when the power is on.
 func grow_over_west_door() -> void:
-	west_shut = true
 	west_door.grown = true
-	_west_growth.visible = true
 
 
 ## In at a hatch: he climbs in feet first, and falls.

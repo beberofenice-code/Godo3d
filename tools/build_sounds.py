@@ -420,3 +420,10 @@ s = t(1.4)
 save('tubes_die', (np.sign(np.sin(2 * np.pi * 100 * s)) * .35 + band(rng.normal(size=len(s)), 2000, 6000)) * np.exp(-s * 5) + 1.2 * np.sin(2 * np.pi * (150 - 55 * s) * s) * np.exp(-s * 3.2), .8, '')
 s = t(4)
 save('cold_breath', band(rng.normal(size=len(s)), 280, 1300) * (np.exp(-((s - .9) / .4) ** 2) + .7 * np.exp(-((s - 2.5) / .55) ** 2)), .5, '')
+
+# Mission 10: the bone saw in wet growth, and its battery giving out.
+s = t(1)
+save('saw_loop', np.tanh(1.5 * sum(np.sin(2 * np.pi * 112 * h * s + h) / h for h in range(1, 14)) * (1 + .25 * np.sin(2 * np.pi * 9 * s))) + .9 * band(rng.normal(size=len(s)), 600, 4200) * (.6 + .4 * np.sin(2 * np.pi * 14 * s)), .7, '')
+s = t(1.8)
+turn = 2 * np.pi * np.cumsum(112 * np.clip(1 - s / 1.5, 0, 1) ** .7 * (1 - .45 * (np.sin(2 * np.pi * 4.2 * s) > .55))) / RATE
+save('saw_dies', np.tanh(1.5 * sum(np.sin(turn * h + h) / h for h in range(1, 12))) * np.clip((1.45 - s) * 3, 0, 1), .7, '')
