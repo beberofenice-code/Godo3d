@@ -98,6 +98,14 @@ Sheet 01, `scenes/rooms/01_lobby.tscn`.
 - Like Emergency it has occluders, and so has the second floor landing, which is seen up the stairs.
 - Pedro's lantern reaches down here. Its shadow has to stay the cube kind: the cheaper dual paraboloid lets the light through the ceiling.
 
+## Main hallway
+
+Sheet 04, `scenes/rooms/04_hallway.tscn`, from the lobby to Emergency.
+
+- `python3 tools/build_hallway_textures.py` makes the worn stripe paint, the burst plaster and the wired glass, `assets/textures/hw_*.png`. Tiles, plaster and floor are those of Emergency.
+- The gurneys and file boxes are solid as skins of faces (`ConcavePolygonShape3D`), like the stair rail in the lobby: Dr. Jose squeezes past here, and he hangs on the edges of a `BoxShape3D`.
+- The middle lamp stutters now and then (`scripts/failing_tube.gd`). It is only a picture: nobody sees or hears better by it.
+
 ## Lukas
 
 The player is Lukas, sheet `docs/sketches/characters/01_char_lukas.svg`: 1.78 m tall, 0.76 m wide, eyes at 1.66 m.
