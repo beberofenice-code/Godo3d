@@ -265,8 +265,8 @@
 <path d="M384.4 378.8L446.8 378.8" stroke="#e4ebf0" stroke-width="2.4" fill="none"/>
 <path d="M386.2 427.1L446.8 412L450.2 425.7L389.6 440.8Z" fill="#5e6b6a" stroke="#c5d0d8" stroke-width="1"/>
 <path d="M389.6 440.8L450.2 425.7" stroke="#e4ebf0" stroke-width="2.4" fill="none"/>
-<path d="M396.1 247L396.1 327.6L535.2 327.6L535.2 234L569 234" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="7 4" stroke-linejoin="round" marker-end="url(#rt)"/>
-<path d="M247.9 247L247.9 327.6L392.2 327.6" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="7 4" stroke-linejoin="round"/>
+<path d="M392.2 327.6L535.2 327.6L535.2 234L569 234" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="7 4" stroke-linejoin="round" marker-end="url(#rt)"/>
+<path d="M293.4 243L293.4 252L268 252L268 327.6L392.2 327.6" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="7 4" stroke-linejoin="round"/>
 <ellipse cx="571.6" cy="256.4" rx="3.6" ry="1.7" fill="#ff8a7a" stroke="#0a0c0e" stroke-width=".6" transform="rotate(180 571.6 256.4)"/>
 <ellipse cx="559.6" cy="250.6" rx="3.6" ry="1.7" fill="#ff8a7a" stroke="#0a0c0e" stroke-width=".6" transform="rotate(180 559.6 250.6)"/>
 <ellipse cx="547.6" cy="256.4" rx="3.6" ry="1.7" fill="#ff8a7a" stroke="#0a0c0e" stroke-width=".6" transform="rotate(180 547.6 256.4)"/>
@@ -335,7 +335,7 @@
 <text x="26" y="551" font-size="13" fill="#c8d6e5" font-weight="bold">C ORDER OF PLAY</text>
 <circle cx="35" cy="565" r="7" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="568.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">1</text>
-<text x="50" y="569" font-size="11" fill="#c8d6e5">Come up from 01. Meet Pedro by the lantern. Gate 2 is locked.</text>
+<text x="50" y="569" font-size="11" fill="#c8d6e5">Car 7 brings you up from 16. Pedro, his lantern. Gate 2 is locked.</text>
 <circle cx="35" cy="580.6" r="7" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="584.1" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">2</text>
 <text x="50" y="584.6" font-size="11" fill="#8fb2d1">08b: take the third floor key. Come back by the doors: its chute is jammed.</text>
@@ -1303,7 +1303,7 @@
 <circle cx="35" cy="695" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
 <text x="35" y="698.8" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">1</text>
 <text x="52" y="692" font-size="11.5" fill="#c8d6e5">Stairs down to 01, two sides</text>
-<text x="52" y="705" font-size="11" fill="#8fb2d1">1.3 wide / arrive at Z -8.7</text>
+<text x="52" y="705" font-size="11" fill="#8fb2d1">to the 01 gates: push, no card</text>
 <text x="376" y="696" font-size="11" fill="#c8d6e5" text-anchor="end">(2.9, -10.4)</text>
 <path d="M26 709L376 709" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="35" cy="722.6" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>

@@ -19,6 +19,25 @@
 <rect x="14" y="46" width="646" height="596" fill="#171c21" stroke="#59646d"/>
 <text x="26" y="67" font-size="14" fill="#c8d6e5" font-weight="bold">A FLOOR PLAN + OCCLUSION PORTALS</text>
 <text x="26" y="83" font-size="11" fill="#8fb2d1">32 px = 1 m / grid 2 m / north up / stair arrows point up</text>
+<rect x="424" y="53" width="226" height="60" fill="#12161a" stroke="#59646d" rx="3"/>
+<text x="432" y="67" font-size="10.5" fill="#c8d6e5" font-weight="bold">13  CARD READER</text>
+<rect x="432" y="75" width="12" height="22" fill="#0a0c0e" stroke="#aab6bf" rx="1.5"/>
+<circle cx="438" cy="82" r="3.4" fill="#2a3238" stroke="#59646d" stroke-width=".6"/>
+<path d="M435 91H441" stroke="#59646d" stroke-width="1.4"/>
+<text x="449" y="86" font-size="10.5" fill="#c8d6e5">dead</text>
+<text x="432" y="108" font-size="10.5" fill="#8fb2d1">before M05</text>
+<circle cx="522" cy="86" r="11" fill="#ff5a48" opacity=".22"/>
+<rect x="516" y="75" width="12" height="22" fill="#0a0c0e" stroke="#aab6bf" rx="1.5"/>
+<circle cx="522" cy="82" r="3.4" fill="#ff5a48" stroke="#59646d" stroke-width=".6"/>
+<path d="M519 91H525" stroke="#59646d" stroke-width="1.4"/>
+<text x="533" y="86" font-size="10.5" fill="#c8d6e5">red</text>
+<text x="533" y="108" font-size="10.5" fill="#8fb2d1">powered</text>
+<circle cx="595" cy="86" r="11" fill="#6fe39a" opacity=".22"/>
+<rect x="589" y="75" width="12" height="22" fill="#0a0c0e" stroke="#aab6bf" rx="1.5"/>
+<circle cx="595" cy="82" r="3.4" fill="#6fe39a" stroke="#59646d" stroke-width=".6"/>
+<path d="M592 91H598" stroke="#59646d" stroke-width="1.4"/>
+<text x="606" y="86" font-size="10.5" fill="#c8d6e5">green</text>
+<text x="606" y="108" font-size="10.5" fill="#8fb2d1">card</text>
 <rect x="84.4" y="130.4" width="531.2" height="467.2" fill="#66727c" stroke="#aab6bf" stroke-width="1"/>
 <rect x="94" y="140" width="512" height="448" fill="#20272a"/>
 <rect x="94" y="172" width="32" height="32" fill="#2a3234"/>
@@ -1768,7 +1787,7 @@
 <circle cx="491" cy="724.5" r="9" fill="#12161a" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="491" y="728.3" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">9</text>
 <text x="508" y="721.5" font-size="11.5" fill="#c8d6e5">Elevators, pried open, no way up</text>
-<text x="508" y="734" font-size="11" fill="#8fb2d1">west car stuck, runs after 16 / east empty</text>
+<text x="508" y="734" font-size="11" fill="#8fb2d1">west car stuck, runs from M05 / east empty</text>
 <text x="918" y="728.5" font-size="11" fill="#c8d6e5" text-anchor="end">(0, -9.8)</text>
 <path d="M482 738L918 738" stroke="#3a424a" stroke-width="0.7" fill="none"/>
 <circle cx="491" cy="753" r="9" fill="#12161a" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -1791,10 +1810,12 @@
 <path d="M482 823.5L918 823.5" stroke="#3a424a" stroke-width="0.7" fill="none"/>
 <circle cx="491" cy="838.5" r="9" fill="#12161a" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="491" y="842.3" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">13</text>
-<text x="508" y="835.5" font-size="11.5" fill="#c8d6e5">Card-reader gates, 2, red = locked</text>
+<text x="508" y="835.5" font-size="11.5" fill="#c8d6e5">Card-reader gates, 2, dead at first</text>
 <text x="508" y="848" font-size="11" fill="#8fb2d1">1.3 x 2.2 high / keycard in 05 cage</text>
 <text x="918" y="842.5" font-size="11" fill="#c8d6e5" text-anchor="end">(-4.2, -12) (4.2, -12)</text>
 <path d="M482 852L918 852" stroke="#3a424a" stroke-width="0.7" fill="none"/>
+<text x="508" y="867" font-size="10.5" fill="#ff9f6b">M05: generator 16 wakes the readers for good. Drawn powered.</text>
+<text x="508" y="881" font-size="10.5" fill="#8fb2d1">An opened gate stays open. From upstairs, just push it.</text>
 <rect x="940" y="650" width="446" height="238" fill="#171c21" stroke="#59646d"/>
 <text x="952" y="671" font-size="13" fill="#ff9f6b" font-weight="bold">PORTALS (5, 6)</text>
 <text x="952" y="689" font-size="11" fill="#c8d6e5">OccluderInstance3D with BoxOccluder3D, 2.2 x 2.2 x 0.1,</text>

@@ -98,6 +98,7 @@ After moving walls or furniture, bake where he can walk again:
 
 The red gates on the lobby stairs open with the upper floors keycard. It belongs in the pharmacy cage (05), which is not built,
 so for now it lies on the reception counter. Delete `TemporaryKeycard` in `scenes/rooms/01_lobby.tscn` when 05 is built.
+On the sheets the card readers are dead until the generator in the boiler room (16) runs, in mission 5. The game does not do that yet: build it with 16.
 Dr. Jose never goes past the gates, and neither sees nor hears you on the second floor.
 
 Pedro is the night guard, sheet `docs/sketches/characters/02_char_pedro.svg`: 1.74 m tall, `scenes/characters/pedro.tscn`.

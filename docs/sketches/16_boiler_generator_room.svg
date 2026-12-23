@@ -404,7 +404,7 @@
 <rect x="26" y="504" width="30" height="14" fill="none" stroke="#7fd0c0" stroke-width="1.2" rx="2"/>
 <text x="41" y="514.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">M05</text>
 <text x="64" y="515" font-size="10.5" fill="#ffd257">Door 6 of 15 is still clear: 18 m west to door 1.</text>
-<text x="64" y="531.6" font-size="10.5" fill="#c8d6e5">Cross the grates to platform 3. Crank generator 3 for 5 s.</text>
+<text x="64" y="531.6" font-size="10.5" fill="#c8d6e5">Cross to platform 3, crank generator 3 for 5 s: 01 gates wake.</text>
 <text x="64" y="548.2" font-size="10.5" fill="#d9a92b">Valves 8, on chains: 200 PSI, or the whistle blows at 220.</text>
 <text x="64" y="564.8" font-size="10.5" fill="#ff3b30">Board 4: B1 + 2F on. Veins hold the 1F and 3F levers down.</text>
 <text x="64" y="581.4" font-size="10.5" fill="#ff9f6b">Growth shuts the way to 15. Ride car 7 up to 2F, for M06.</text>
