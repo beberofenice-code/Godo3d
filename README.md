@@ -59,7 +59,7 @@ The heart line shows danger, not health (`scripts/heart.gd`): 62 beats a minute 
 when he listens or searches, and 148 in red when he hunts. It can be heard too. Other enemies only need the group `threats` and a `threat()` from 0 to 1.
 
 The lamp's battery lasts 10 minutes of light and is saved (`scripts/lamp.gd`). Off, it uses nothing. In the last minute the light fades and flickers.
-Empty, it stays at a faint glow. Spares lie at five places, the `Batteries` in `scenes/greybox.tscn`: move or copy them in the editor.
+Empty, it stays at a faint glow. Spares lie at six places, the `Batteries` in `scenes/greybox.tscn`: move or copy them in the editor.
 They share one tile. Tap it, or press R, to change the battery. While the lamp is still good he keeps the spare.
 
 Heavy grid lines are 1 m apart. The top left corner shows your position in sheet
@@ -139,7 +139,7 @@ Sheet `docs/sketches/09_pediatric_ward_room.svg`, `scenes/rooms/09_childrens_roo
 
 - The door swings in and shuts by itself (`scripts/swing_door.gd`, which the airlock doors also use). Its glass is 0.35 to 1.05 m high: crouch to look through.
 - The night lamp throws the shadow of the nursery mobile on the ceiling. Only the mobile and Lukas block that lamp. Nudge the crib and the shadow walks (`scripts/crib.gd`).
-- The tray fills the gap between crib and bed. Rolling it aside is loud and is saved (`scripts/rolling_tray.gd`). Afterwards a pair of shoes stands outside the door, seen only through the low glass, once.
+- The tray fills the gap between crib and bed. Rolling it aside is loud and is saved (`scripts/rolling_tray.gd`). A spare battery stands on the floor behind it. Afterwards a pair of shoes stands outside the door, seen only through the low glass, once.
 - The cassette player plays a dragging lullaby. The chair rocks while you look elsewhere.
 - The mural, `assets/textures/forest_mural.png`, is the one drawn on the sheet.
 

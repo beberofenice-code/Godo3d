@@ -111,7 +111,7 @@ func _save(lantern: Lantern) -> void:
 		"crouched": player.crouched,
 		"items": player.items,
 		"open": _doors.keys().filter(func(path: String) -> bool: return _doors[path].is_open),
-		"taken": _things.keys().filter(func(path: String) -> bool: return not is_instance_valid(_things[path])),
+		"taken": _things.keys().filter(func(path: String) -> bool: return not is_instance_valid(_things[path]) or _things[path].is_queued_for_deletion()),
 		"states": states,
 	})
 	if result == OK:

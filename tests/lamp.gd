@@ -115,7 +115,8 @@ func _test_change() -> void:
 func _test_places() -> void:
 	await _enter_game()
 	var spares := current_scene.get_node("Batteries").get_children()
-	check(spares.size() == 5, "5 spares")
+	check(spares.size() == 6, "6 spares")
+	(current_scene.get_node("ChildrensRoom/Tray") as RollingTray).put_aside()
 	for spare: Pickup in spares:
 		var taken := false
 		var title := spare.name

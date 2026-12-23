@@ -84,6 +84,7 @@ func _test_tray() -> void:
 	await _wait(5)
 	await _push(Vector2(-27.5, -30), 90)
 	check(player.global_position.z > -10.4, "the tray fills the gap")
+	check(_spots_in_reach() == 0, "the battery behind it is out of reach from everywhere")
 	await _look(Vector3(-27.5, 4.4, -10.7))
 	check(player.interaction_target() == room.tray, "he can use it from close by")
 	await _use()
@@ -91,8 +92,13 @@ func _test_tray() -> void:
 	check(room.tray.is_aside and not player.frozen, "it rolls aside")
 	check(player.global_position.z > -9.4, "he stepped out of its way")
 	check(player.interaction_target() != room.tray or room.tray.get_prompt(player) == "", "it is done")
-	await _go([Vector2(-27.5, -9.2), Vector2(-27.5, -11.5)])
-	check(player.global_position.z < -11.3, "he gets between the crib and the bed")
+	await _go([Vector2(-27.5, -9.2), Vector2(-27.5, -11.1)])
+	check(player.global_position.z < -10.9, "he gets between the crib and the bed")
+	await _go([Vector2(-27.5, -10.9)])
+	await _look(_battery().global_position + Vector3(0, 0.08, 0))
+	check(player.interaction_target() == _battery(), "there is a battery on the floor")
+	await _use()
+	check(player.items.count("battery") == 1 and not level.has_node("Batteries/Children"), "he takes it")
 	await _go([Vector2(-27.5, -9.2)])
 	await _go([Vector2(-29.6, -9.0), Vector2(-29.6, -11.0)])
 	check(true, "and still gets between the cribs")
@@ -179,6 +185,7 @@ func _test_toys() -> void:
 func _test_saved() -> void:
 	_put_jose_away()
 	room.tray.put_aside()
+	_battery().interact(player)
 	player.global_position = Vector3(-8.6, 8.02, -6.4)
 	await _wait(5)
 	check(SaveGame.exists(), "saved at the psychiatry lantern")
@@ -187,12 +194,51 @@ func _test_saved() -> void:
 	_load()
 	await _wait(10)
 	check(room.tray.is_aside and room.tray.position.distance_to((room.get_node("TrayAside") as Node3D).position) < 0.01, "the tray is still aside")
+	check(player.items.has("battery") and not level.has_node("Batteries/Children"), "and the battery is still his")
 	check(room.visitor == ChildrensRoom.Visitor.GONE, "and the visitor does not come twice")
 	level.free()
 	SaveGame.erase()
 	_load()
 	await _wait(10)
 	check(not room.tray.is_aside, "a new game starts with it in the gap")
+	check(level.has_node("Batteries/Children"), "and the battery behind it")
+
+
+func _battery() -> Pickup:
+	return level.get_node("Batteries/Children")
+
+
+## From how many places in the room he could take the battery, standing or crouched.
+func _spots_in_reach() -> int:
+	var space := player.get_world_3d().direct_space_state
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.28
+	shape.height = 0.8
+	var aim := _battery().global_position
+	var stands := 0
+	var found := 0
+	for x in range(-318, -252, 2):
+		for z in range(-118, -71, 2):
+			# The closed pocket behind the tray, where he cannot get to.
+			if x > -281 and x < -269 and z < -109:
+				continue
+			var body := PhysicsShapeQueryParameters3D.new()
+			body.shape = shape
+			body.transform.origin = Vector3(x / 10.0, 4.45, z / 10.0)
+			body.exclude = [player.get_rid()]
+			if space.intersect_shape(body, 1):
+				continue
+			stands += 1
+			for eye: float in [5.0, 5.6, 5.7]:
+				for at: Vector3 in [Vector3(0, 0.03, 0), Vector3(0, 0.18, 0), Vector3(0.09, 0.1, 0), Vector3(-0.09, 0.1, 0), Vector3(0, 0.1, 0.09)]:
+					var from := Vector3(x / 10.0, eye, z / 10.0)
+					var to := from + (aim + at - from).normalized() * player.ray.target_position.length()
+					var ray := PhysicsRayQueryParameters3D.create(from, to, player.ray.collision_mask, [player.get_rid()])
+					var hit := space.intersect_ray(ray)
+					if hit and hit.collider == _battery():
+						found += 1
+	check(stands > 200, "looked from %d places" % stands)
+	return found
 
 
 func _angle() -> float:
