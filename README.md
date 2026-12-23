@@ -53,7 +53,7 @@ After moving walls or furniture, bake where he can walk again:
 
 `walk_opening.gd` walks the opening from the ambulance doors to the red gate on the lobby stairs.
 `lukas.gd` checks his size, animations, feet and views.
-`jose.gd` checks Dr. Jose. Its parts are `body`, `round`, `hunt` and `hide`.
+`jose.gd` checks Dr. Jose. Its parts are `body`, `round`, `hunt`, `hide` and `sneak`.
 
     godot --headless --path . --import
     godot --headless --path . --fixed-fps 60 -s tests/walk_opening.gd

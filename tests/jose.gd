@@ -1,7 +1,7 @@
 extends SceneTree
 ## Checks Dr. Jose's size, round, senses, hunt and what stops him. One part per run, so they can run side by side:
 ##   godot --headless --path . --fixed-fps 60 -s tests/jose.gd -- body
-##   (parts: body, round, hunt, hide)
+##   (parts: body, round, hunt, hide, sneak)
 
 var level: Node
 var player: Player
@@ -20,7 +20,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await _wait(10)
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["body", "round", "hunt", "hide"]):
+	for part: String in args if args else PackedStringArray(["body", "round", "hunt", "hide", "sneak"]):
 		await call("_test_" + part)
 	print("%d failed" % failures)
 	quit(1 if failures else 0)
@@ -155,6 +155,52 @@ func _test_hide() -> void:
 	check(jose.can_see_player(), "sees a light at 11.5 m")
 	player.flashlight.visible = false
 	check(not jose.can_see_player(), "does not see him there with the light off")
+
+
+## A careful player gets by: light off, wait out of the way until he turns back, follow him, then the stairs.
+func _test_sneak() -> void:
+	var caught := [false]
+	jose.caught_player.connect(func() -> void: caught[0] = true)
+	level.get_node("Emergency/Quarantine/Doors").open()
+	Input.action_press("flashlight")
+	await _wait(2)
+	Input.action_release("flashlight")
+	_put(Vector3(21.2, 0.02, -9), PI / 2)
+	# Open the fire doors while he is far off in the lobby, then step back into Emergency.
+	await _until(func() -> bool: return jose.global_position.x < 3.0, 40)
+	level.get_node("Hallway/Doors/FireDoors").open()
+	await _follow([Vector2(24.8, -9), Vector2(25.2, -7)], 0.0)
+	await _until(func() -> bool: return jose.global_position.x > 17.0, 60)
+	check(jose.state == Jose.State.PATROL, "he comes to the fire doors without noticing")
+	await _until(func() -> bool: return jose.global_position.x < 14.0, 30)
+	await _follow([Vector2(24.8, -9), Vector2(18.2, -8.6), Vector2(16.2, -7.95), Vector2(12.4, -7.95), Vector2(9.4, -9), Vector2(6.6, -9)], 6.0)
+	await _follow([Vector2(5.8, -7.6), Vector2(4.15, -8.0), Vector2(4.15, -10.5)], 0.0)
+	check(not caught[0] and jose.state == Jose.State.PATROL, "a careful player reaches the stairs unseen")
+	check(player.global_position.y > 0.8, "and is on the stairs: %.1f m up" % player.global_position.y)
+
+
+## Walks from point to point, standing still while he is nearer than gap.
+func _follow(points: Array, gap: float) -> void:
+	for point: Vector2 in points:
+		for i in 60 * 30:
+			var at := Vector2(player.global_position.x, player.global_position.z)
+			if at.distance_to(point) < 0.15 or player.frozen:
+				break
+			player.rotation.y = atan2(at.x - point.x, at.y - point.y)
+			if player.global_position.distance_to(jose.global_position) > gap:
+				Input.action_press("move_forward")
+			else:
+				Input.action_release("move_forward")
+			await physics_frame
+		Input.action_release("move_forward")
+
+
+func _until(done: Callable, seconds: int) -> void:
+	for i in seconds * 60:
+		if done.call():
+			return
+		await physics_frame
+	check(false, "waited %d s for nothing, he is at %.1v" % [seconds, jose.global_position])
 
 
 ## How far short of the goal the path stops.
