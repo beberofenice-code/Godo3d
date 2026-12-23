@@ -1,14 +1,9 @@
 [gd_scene load_steps=42 format=3]
 
-[ext_resource type="Texture2D" path="res://materials/grid_1m.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/textures/peeled_paint.png" id="3"]
 [ext_resource type="Script" path="res://scripts/fuse_box.gd" id="4"]
 [ext_resource type="Material" path="res://materials/glow_red.tres" id="5"]
 [ext_resource type="Material" path="res://materials/glow_green.tres" id="6"]
 [ext_resource type="AudioStream" path="res://assets/sounds/breaker_trip.wav" id="7"]
-[ext_resource type="AudioStream" path="res://assets/sounds/engine_start.wav" id="8"]
-[ext_resource type="AudioStream" path="res://assets/sounds/engine_loop.wav" id="9"]
 
 [sub_resource type="StandardMaterial3D" id="Case"]
 albedo_color = Color(0.3647, 0.4157, 0.4392, 1)
@@ -295,11 +290,3 @@ stream = ExtResource("7")
 bus = &"SFX"
 max_distance = 16.0
 unit_size = 3.0
-
-[node name="Start" type="AudioStreamPlayer3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -1.5)
-stream = ExtResource("8")
-bus = &"SFX"
-max_distance = 26.0
-unit_size = 5.0
-volume_db = -7.0

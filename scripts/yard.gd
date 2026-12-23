@@ -69,7 +69,6 @@ static func how_far_out(at: Vector3) -> float:
 
 
 func power() -> void:
-	generator.run()
 	exterior.tint_windows(26.0, 32.0, 5.9, MONITOR_GLOW)
 
 

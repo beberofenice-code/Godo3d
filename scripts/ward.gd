@@ -2,7 +2,7 @@ class_name Ward
 extends Node3D
 ## The patient ward on the second floor, sheet 08b. The key of the third floor hangs in the nurses' station, in a case
 ## that mission 06 opens. Whoever takes it finds the landing dark. Bed 7 calls, and the lamp on the panel in the station blinks with it.
-## All that, and the tubes in the corridor, only once the fuse is in the box in Emergency, see fuse_box.gd.
+## All that, and the tubes in the corridor, only once the generator in the yard runs, see yard_generator.gd.
 ## The night nurse walks here, see scripts/night_nurse.gd.
 
 ## Two blinks, then a rest, in s.

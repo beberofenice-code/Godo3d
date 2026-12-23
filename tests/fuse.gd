@@ -86,7 +86,11 @@ func _test_way() -> void:
 	box.clunked.connect(func() -> void: heard[0] = true)
 	await _use()
 	check(box.on and not player.items.has(FuseBox.FUSE), "the fuse goes in: " + _message())
-	check(heard[0] and box.get_prompt(player) == "", "it clunks, and is done")
+	check(heard[0] and not box.feeding and not _lamps().has(true), "it clunks, but the ward stays dark")
+	check("crank" in case_file.lines[6], "the notebook: " + case_file.lines[6])
+	var generator: YardGenerator = level.get_node("Yard/Generator")
+	generator.run()
+	check(box.feeding and box.get_prompt(player) == "", "with the generator the box turns green")
 	check(not _lamps().has(false) and await _bed_7_blinks(), "the ward has light")
 	player.global_position = AT_MONITOR
 	await _look(monitor.global_position)
@@ -97,11 +101,13 @@ func _test_way() -> void:
 func _test_saved() -> void:
 	player.items.append(FuseBox.FUSE)
 	box.interact(player)
+	(level.get_node("Yard/Generator") as YardGenerator).run()
 	player.global_position = Vector3(14.3, -3.98, -6.4)
 	await _wait(60)
 	check(SaveGame.exists(), "saved in the laundry")
 	await _load_again()
 	check(box.on and not _lamps().has(false) and player.items.is_empty(), "the power stays on")
+	check(box.feeding, "and the box is green")
 	check(jose.state == Hunter.State.PATROL, "and Dr. Jose did not hear it again")
 	await _start_over()
 	check(not box.on and not _lamps().has(true), "a new game starts without it")
@@ -118,6 +124,13 @@ func _test_old() -> void:
 		SaveGame.write(data)
 		await _load_again()
 		check(box.on == solved and ward.key_case.is_open == solved, "mission 6 %s: the power is %s" % ["solved" if solved else "open", "on" if box.on else "off"])
+	# From the short time when the fuse alone was enough.
+	var fuse_only := SaveGame.read()
+	fuse_only.states["Emergency/FuseBox"] = {"on": true}
+	fuse_only.states.erase("Yard/Generator")
+	SaveGame.write(fuse_only)
+	await _load_again()
+	check(box.feeding and not _lamps().has(false), "with only the fuse in the power is on")
 	# The key taken, in a save from before the key case as well.
 	var older := SaveGame.read()
 	older.states.erase("Emergency/FuseBox")

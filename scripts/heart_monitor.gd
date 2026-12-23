@@ -28,11 +28,12 @@ var first := 1
 var pulse := 0
 var drip := 0
 
-## The fuse is in the box in Emergency, see fuse_box.gd.
+## The fuse is in the box in Emergency and the generator in the yard runs, see fuse_box.gd.
 var powered := false
 ## He has looked at it while it was dark, or read where the spare fuse is.
 var seen_dark := false
 var knows_fuse := false
+var fuse_in := false
 var knows_order := false
 var knows_chart := false
 var sweep := 0.0
@@ -63,6 +64,11 @@ func power(on: bool) -> void:
 	powered = on and key_case != null
 	_screen.visible = powered
 	_glow.visible = powered
+	_pin()
+
+
+func take_fuse() -> void:
+	fuse_in = true
 	_pin()
 
 
@@ -114,7 +120,8 @@ func interact(player: Player) -> void:
 	if not powered:
 		seen_dark = true
 		_pin()
-		player.hud.show_message("Dark. The ward has no power. A plate on the wall: FUSE BOX, AMBULANCE DOORS.")
+		player.hud.show_message("Still dark. The generator in the yard has to be cranked." if fuse_in
+				else "Dark. The ward has no power. A plate on the wall: FUSE BOX, AMBULANCE DOORS.")
 		return
 	if solved:
 		player.hud.show_message("A flat line. The bed is as empty as before.")
@@ -196,6 +203,8 @@ func _pin() -> void:
 	if solved:
 		_case_file.pin(mission(), "%d a minute, %d drops" % [right_pulse(), right_drip()])
 		_case_file.finish(mission())
+	elif not powered and fuse_in:
+		_case_file.pin(mission(), "crank the generator, yard west")
 	elif not powered and knows_fuse:
 		_case_file.pin(mission(), "ward fuse: cafeteria freezer")
 	elif not powered and seen_dark:

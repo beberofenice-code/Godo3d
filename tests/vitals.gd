@@ -33,12 +33,12 @@ func _load() -> void:
 	ward = level.get_node("Ward")
 	frame = level.get_node("PuzzleFrame")
 	case_file = level.get_node("CaseFile")
-	# The way to the fuse is in tests/fuse.gd.
-	var box: FuseBox = level.get_node("Emergency/FuseBox")
+	# The way to the power is in tests/fuse.gd and tests/yard.gd.
+	var generator: YardGenerator = level.get_node("Yard/Generator")
 	if level.is_node_ready():
-		box.switch_on(true)
+		generator.run()
 	else:
-		level.ready.connect(box.switch_on.bind(true))
+		level.ready.connect(generator.run)
 
 
 func _put_jose_away() -> void:

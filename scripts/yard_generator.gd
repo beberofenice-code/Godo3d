@@ -1,42 +1,58 @@
 class_name YardGenerator
-extends StaticBody3D
-## Generator F in the yard, sheet 00. The fuse box beside the ambulance doors starts it, see fuse_box.gd.
+extends Generator
+## Generator F in the yard, sheet 00. It feeds the ward. The crank does nothing until its fuse is in the box beside the
+## ambulance doors, see fuse_box.gd.
 
 const SHAKE := 0.006
 
-var running := false
+var fused := false
 
 var _time := 0.0
 
 @onready var _housing: Node3D = $Housing
-@onready var _engine: AudioStreamPlayer3D = $Engine
-
-
-func _ready() -> void:
-	var loop: AudioStreamWAV = _engine.stream
-	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	loop.loop_end = int(loop.get_length() * loop.mix_rate)
-	set_process(false)
+@onready var _red: Node3D = $Housing/Red
+@onready var _smoke: CPUParticles3D = $Smoke
 
 
 func _process(delta: float) -> void:
-	_time += delta
-	_housing.position = Vector3(sin(_time * 71.0), absf(sin(_time * 53.0)), sin(_time * 61.0)) * SHAKE
+	super(delta)
+	if running:
+		_time += delta
+		_housing.position = Vector3(sin(_time * 71.0), absf(sin(_time * 53.0)), sin(_time * 61.0)) * SHAKE
 
 
-func get_prompt(_player: Player) -> String:
-	return "Look at the generator"
+func put_fuse_in() -> void:
+	fused = true
+	_red.visible = not running
+
+
+func get_prompt(player: Player) -> String:
+	return super(player) if fused and not running else "" if _busy else "Look at the generator"
 
 
 func interact(player: Player) -> void:
-	player.hud.show_message("It roars and shakes, all on its own. A cable runs up the wall to the second floor." if running
-			else "Cold and dead. The plate says: FUSE BOX BY THE AMBULANCE DOORS.")
+	if running:
+		player.hud.show_message("It roars and shakes, all on its own. A cable runs up the wall to the second floor.")
+	elif not fused:
+		player.hud.show_message("The crank turns, but nothing sparks. The plate says: FUSE BOX BY THE AMBULANCE DOORS.")
+	else:
+		await super(player)
+		if running:
+			player.hud.show_message("It catches and roars. Up on the second floor the ward has power.")
 
 
 func run() -> void:
-	running = true
-	_engine.play()
-	$Glow.visible = true
-	$Housing/Green.visible = true
-	($Smoke as CPUParticles3D).emitting = true
-	set_process(true)
+	if running:
+		return
+	super()
+	_red.visible = false
+	_smoke.emitting = true
+
+
+func save_state() -> Dictionary:
+	return {"running": running}
+
+
+func load_state(state: Dictionary) -> void:
+	if state.get("running") == true:
+		run()

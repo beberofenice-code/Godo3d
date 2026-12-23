@@ -129,7 +129,7 @@ Sheet `docs/sketches/08b_patient_ward.svg`, `scenes/rooms/08b_ward.tscn`, floor 
 Room 204 is sheet `docs/sketches/08_standard_patient_room.svg`, `scenes/rooms/08_patient_room.tscn`. It is built around its own north-west corner, so more rooms are copies of it.
 
 - The red light is the neon sign outside. Loose tiles by the windows creak and carry 15 m.
-- With the fuse in (see "The fuse box and the power of the ward") the heart monitor over bed A shows a flat line. The one over bed B shows a beating heart, though nobody lies there.
+- With the generator running (see "The fuse box and the power of the ward") the heart monitor over bed A shows a flat line. The one over bed B shows a beating heart, though nobody lies there.
 - Give the room a `ward` only where the mission is, as in `scenes/greybox.tscn`. In a copy without it both monitors are dark.
 
 ### The night nurse
@@ -320,17 +320,17 @@ Sheets `docs/sketches/04b_rear_corridor_loop.svg` and `docs/sketches/07_hospital
 
 `scenes/props/fuse_box.tscn` and `scripts/fuse_box.gd`, on the wall beside the ambulance doors. The generator it starts is out in the yard, see below.
 
-- Without the fuse the ward has no power: the corridor tubes, the call lamp of bed 7, the lamps on the key case and both heart monitors in room 204 are dark. Mission 06 cannot be started. Moonlight, neon and the red light at the end of the corridor stay.
+- Until the generator runs the ward has no power: the corridor tubes, the call lamp of bed 7, the lamps on the key case and both heart monitors in room 204 are dark. Mission 06 cannot be started. Moonlight, neon and the red light at the end of the corridor stay.
 - The note in the box says where the spare fuse is. It and the dark monitor both write a line for mission 06 in the notebook.
-- Putting the fuse in is loud, and Dr. Jose hears it. It uses the fuse up, and the power stays on.
-- In a save from before the fuse box the power is on if mission 06 is solved or the key is taken.
+- Putting the fuse in is loud, and Dr. Jose hears it. It uses the fuse up. The box stays red until the generator in the yard has been cranked. After that the power stays on.
+- In a save from before the fuse box the power is on if mission 06 is solved or the key is taken. In one from before the crank, the fuse is enough.
 
 ### The yard
 
 Sheet `docs/sketches/00_exterior_compound.svg`, scene `scenes/rooms/00b_yard.tscn`, script `scripts/yard.gd`. The front of the building, the fence and the south gate are those of the ending, `00_exterior.tscn`.
 
 - The way: push the west leaf of the ambulance doors into the wall (`scripts/ambulance_doors.gd`). It is loud, Dr. Jose hears it, and the door stays open. Then about 90 m along the front to the generator at the west end (`scripts/yard_generator.gd`).
-- The generator is dead until the fuse is in the box. Then it runs, smokes and roars, and the windows of room 204 glow green.
+- The generator is dead until the fuse is in the box. Then hold USE for 5 s to crank it, as in the boiler room (`scripts/generator.gd`). Letting go loses it all. Once it has caught it runs, smokes and roars, and the windows of room 204 glow green.
 - Nobody hunts out here. Dr. Jose sees out through the open doors and comes as far as them.
 - The south gate is chained until the ending, when it stands open. Behind the fallen fence in the east the hill drops.
 - A spare battery lies in the back of the ambulance.

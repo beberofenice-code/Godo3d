@@ -101,6 +101,11 @@ func _ready() -> void:
 	var yard: Yard = $Yard
 	yard.doors.slid.connect(_jose.hear.bind(yard.doors.global_position, DOOR_NOISE))
 	_fuse_box.switched_on.connect(func() -> void:
+		yard.generator.put_fuse_in()
+		room_204.monitor.take_fuse())
+	yard.generator.started.connect(func() -> void:
+		_fuse_box.switch_on(true)
+		_fuse_box.feed()
 		($Ward as Ward).power(true)
 		room_204.power(true)
 		yard.power())
@@ -115,8 +120,8 @@ func _ready() -> void:
 	for puzzle in _puzzles:
 		puzzle.night = ($BoilerRoom as BoilerRoom).valves.night
 	# In a save from before the fuse box, mission 6 may be solved already.
-	if room_204.monitor.solved:
-		_fuse_box.switch_on(true)
+	if room_204.monitor.solved or _fuse_box.was_enough:
+		yard.generator.run()
 	_cafeteria.settle()
 	_widen_round()
 
