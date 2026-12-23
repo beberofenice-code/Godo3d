@@ -5,7 +5,7 @@
 <defs>
 <radialGradient id="vig" cx=".5" cy=".48" r=".78"><stop offset=".55" stop-color="#0d1114" stop-opacity="0"/><stop offset="1" stop-color="#040607" stop-opacity=".82"/></radialGradient>
 <pattern id="wall" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#59646d"/><path d="M0 0V6" stroke="#8996a1" stroke-width="1.2"/></pattern>
-<radialGradient id="dg"><stop offset="0" stop-color="#cfe0ea" stop-opacity="0.6"/><stop offset=".45" stop-color="#cfe0ea" stop-opacity="0.17"/><stop offset="1" stop-color="#cfe0ea" stop-opacity="0"/></radialGradient><radialGradient id="rg"><stop offset="0" stop-color="#ff5a48" stop-opacity="0.55"/><stop offset=".45" stop-color="#ff5a48" stop-opacity="0.15"/><stop offset="1" stop-color="#ff5a48" stop-opacity="0"/></radialGradient><radialGradient id="sg"><stop offset="0" stop-color="#e0a958" stop-opacity="0.5"/><stop offset=".45" stop-color="#e0a958" stop-opacity="0.14"/><stop offset="1" stop-color="#e0a958" stop-opacity="0"/></radialGradient><clipPath id="fr"><rect x="550" y="92" width="824" height="500"/></clipPath></defs>
+<radialGradient id="lg"><stop offset="0" stop-color="#ffb95e" stop-opacity=".8"/><stop offset=".4" stop-color="#ffb95e" stop-opacity=".24"/><stop offset="1" stop-color="#ffb95e" stop-opacity="0"/></radialGradient><radialGradient id="dg"><stop offset="0" stop-color="#cfe0ea" stop-opacity="0.6"/><stop offset=".45" stop-color="#cfe0ea" stop-opacity="0.17"/><stop offset="1" stop-color="#cfe0ea" stop-opacity="0"/></radialGradient><radialGradient id="rg"><stop offset="0" stop-color="#ff5a48" stop-opacity="0.55"/><stop offset=".45" stop-color="#ff5a48" stop-opacity="0.15"/><stop offset="1" stop-color="#ff5a48" stop-opacity="0"/></radialGradient><radialGradient id="sg"><stop offset="0" stop-color="#e0a958" stop-opacity="0.5"/><stop offset=".45" stop-color="#e0a958" stop-opacity="0.14"/><stop offset="1" stop-color="#e0a958" stop-opacity="0"/></radialGradient><clipPath id="fr"><rect x="550" y="92" width="824" height="500"/></clipPath></defs>
 <rect x="0" y="0" width="1400" height="1030" fill="#0d1114"/>
 <text x="20" y="31" font-size="19" fill="#c8d6e5" font-weight="bold">01d THE WAY OUT</text>
 <text x="213.8" y="31" font-size="12" fill="#8fb2d1">LOBBY, POWER BACK ON / FLOOR AT 0.0 m / SAME ROOM AS SHEET 01</text>
@@ -230,6 +230,10 @@
 <text x="246.5" y="147.2" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">FROM 16</text>
 <rect x="292" y="486.8" width="94" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
 <text x="339" y="499.8" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">TO THE GATE</text>
+<circle cx="231" cy="178.2" r="34" fill="url(#lg)"/>
+<circle cx="231" cy="178.2" r="4.4" fill="#ffd38a" stroke="#0b0e10" stroke-width="1.2"/>
+<circle cx="205.2" cy="189.5" r="9" fill="#0d1114" stroke="#ffb95e" stroke-width="1.2"/>
+<text x="205.2" y="193.3" font-size="10.5" fill="#ffb95e" text-anchor="middle" font-weight="bold">11</text>
 <circle cx="230.2" cy="448.2" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
 <text x="230.2" y="452.1" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">1</text>
 <circle cx="234" cy="403.2" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
@@ -251,11 +255,12 @@
 <circle cx="399" cy="445.8" r="9" fill="#0d1114" stroke="#8fb2d1" stroke-width="1.2"/>
 <text x="399" y="449.6" font-size="10.5" fill="#8fb2d1" text-anchor="middle" font-weight="bold">9</text>
 <path d="M26 512L514 512" stroke="#39434a" stroke-width="1" fill="none"/>
-<text x="26" y="531" font-size="11" fill="#ffd257">Starts when car 7 brings you up from 16: power on, saw 2 charged.</text>
-<text x="26" y="547.5" font-size="11" fill="#ffd257">Come by the 04 stairs instead and the lobby stays dark and quiet.</text>
-<text x="26" y="564" font-size="11" fill="#ff8a7a">Doors 5 lock as you step out. In 04, the doors to Emergency are</text>
-<text x="26" y="580.5" font-size="11" fill="#ff8a7a">chained again, and the bolt cutters broke at the start.</text>
-<text x="26" y="597" font-size="11" fill="#c8d6e5">So the front doors are the only way out.</text>
+<text x="26" y="528" font-size="11" fill="#ffd257">Starts when car 7 brings you up from 16: power on, saw 2 charged.</text>
+<text x="26" y="542.6" font-size="11" fill="#ffb95e">Lantern 11 hangs in the car: the game saves before it opens.</text>
+<text x="26" y="557.2" font-size="11" fill="#ffd257">Come by the 04 stairs instead and the lobby stays dark and quiet.</text>
+<text x="26" y="571.8" font-size="11" fill="#ff8a7a">Doors 5 lock as you step out. In 04, the doors to Emergency are</text>
+<text x="26" y="586.4" font-size="11" fill="#ff8a7a">chained again, and the bolt cutters broke at the start.</text>
+<text x="26" y="601" font-size="11" fill="#c8d6e5">So the front doors are the only way out.</text>
 <rect x="538" y="46" width="848" height="562" fill="#161b20" stroke="#59646d"/>
 <text x="550" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B THE FRONT DOORS, THREE BOARDS DOWN</text>
 <text x="550" y="83" font-size="11" fill="#8fb2d1">looking south from the desk, which is cut away / eye 1.6 m / door wall 80 px = 1 m / shadow 3 is behind you</text>
@@ -939,60 +944,66 @@
 <text x="51" y="833" font-size="10.5" fill="#8fb2d1">2.2 x 2.6 / opens outward</text>
 <text x="354" y="824" font-size="10.5" fill="#c8d6e5" text-anchor="end">(0, 0)</text>
 <path d="M26 838L354 838" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="860" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
-<text x="35" y="863.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">2</text>
-<text x="51" y="857" font-size="11" fill="#c8d6e5">Bone saw, from morgue 14</text>
-<text x="51" y="870" font-size="10.5" fill="#8fb2d1">charged at board 4 of 16</text>
-<text x="354" y="861" font-size="10.5" fill="#c8d6e5" text-anchor="end">carried</text>
-<path d="M26 875L354 875" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="897" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
-<text x="35" y="900.8" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">3</text>
-<text x="51" y="894" font-size="11" fill="#c8d6e5">Night nurse, from the 2F ward</text>
-<text x="51" y="907" font-size="10.5" fill="#8fb2d1">walks only while the saw runs</text>
-<text x="354" y="898" font-size="10.5" fill="#c8d6e5" text-anchor="end">(4.2, -12)</text>
-<path d="M26 912L354 912" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="934" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="35" y="937.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">4</text>
-<text x="51" y="931" font-size="11" fill="#c8d6e5">Turnstiles</text>
-<text x="51" y="944" font-size="10.5" fill="#8fb2d1">hold it for 3 s</text>
-<text x="354" y="935" font-size="10.5" fill="#c8d6e5" text-anchor="end">(0, -1.5)</text>
-<path d="M26 949L354 949" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="971" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
-<text x="35" y="974.8" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">5</text>
-<text x="51" y="968" font-size="11" fill="#c8d6e5">Side doors, both pairs</text>
-<text x="51" y="981" font-size="10.5" fill="#8fb2d1">lock as you leave the car</text>
-<text x="354" y="972" font-size="10.5" fill="#c8d6e5" text-anchor="end">(8, -9)</text>
-<path d="M26 986L354 986" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="373" cy="823" r="9" fill="#0d1114" stroke="#6fe39a" stroke-width="1.2"/>
-<text x="373" y="826.8" font-size="10.5" fill="#6fe39a" text-anchor="middle" font-weight="bold">6</text>
-<text x="389" y="820" font-size="11" fill="#c8d6e5">CRTs, 3, on their own</text>
-<text x="389" y="833" font-size="10.5" fill="#8fb2d1">each shows: CASE 11</text>
-<text x="692" y="824" font-size="10.5" fill="#c8d6e5" text-anchor="end">(1.9, -5)</text>
+<circle cx="35" cy="855" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="35" y="858.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">2</text>
+<text x="51" y="852" font-size="11" fill="#c8d6e5">Bone saw, from morgue 14</text>
+<text x="51" y="865" font-size="10.5" fill="#8fb2d1">charged at board 4 of 16</text>
+<text x="354" y="856" font-size="10.5" fill="#c8d6e5" text-anchor="end">carried</text>
+<path d="M26 870L354 870" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="887" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
+<text x="35" y="890.8" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">3</text>
+<text x="51" y="884" font-size="11" fill="#c8d6e5">Night nurse, from the 2F ward</text>
+<text x="51" y="897" font-size="10.5" fill="#8fb2d1">walks only while the saw runs</text>
+<text x="354" y="888" font-size="10.5" fill="#c8d6e5" text-anchor="end">(4.2, -12)</text>
+<path d="M26 902L354 902" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="919" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="922.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">4</text>
+<text x="51" y="916" font-size="11" fill="#c8d6e5">Turnstiles</text>
+<text x="51" y="929" font-size="10.5" fill="#8fb2d1">hold it for 3 s</text>
+<text x="354" y="920" font-size="10.5" fill="#c8d6e5" text-anchor="end">(0, -1.5)</text>
+<path d="M26 934L354 934" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="951" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
+<text x="35" y="954.8" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">5</text>
+<text x="51" y="948" font-size="11" fill="#c8d6e5">Side doors, both pairs</text>
+<text x="51" y="961" font-size="10.5" fill="#8fb2d1">lock as you leave the car</text>
+<text x="354" y="952" font-size="10.5" fill="#c8d6e5" text-anchor="end">(8, -9)</text>
+<path d="M26 966L354 966" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="983" r="9" fill="#0d1114" stroke="#6fe39a" stroke-width="1.2"/>
+<text x="35" y="986.8" font-size="10.5" fill="#6fe39a" text-anchor="middle" font-weight="bold">6</text>
+<text x="51" y="980" font-size="11" fill="#c8d6e5">CRTs, 3, on their own</text>
+<text x="51" y="993" font-size="10.5" fill="#8fb2d1">each shows: CASE 11</text>
+<text x="354" y="984" font-size="10.5" fill="#c8d6e5" text-anchor="end">(1.9, -5)</text>
+<path d="M26 998L354 998" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="373" cy="823" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="373" y="826.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">7</text>
+<text x="389" y="820" font-size="11" fill="#c8d6e5">Elevator car, you rode it up</text>
+<text x="389" y="833" font-size="10.5" fill="#8fb2d1">falls at 12 s: no way back</text>
+<text x="692" y="824" font-size="10.5" fill="#c8d6e5" text-anchor="end">(-1.1, -9.8)</text>
 <path d="M364 838L692 838" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="373" cy="860" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="373" y="863.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">7</text>
-<text x="389" y="857" font-size="11" fill="#c8d6e5">Elevator car, you rode it up</text>
-<text x="389" y="870" font-size="10.5" fill="#8fb2d1">falls at 12 s: no way back</text>
-<text x="692" y="861" font-size="10.5" fill="#c8d6e5" text-anchor="end">(-1.1, -9.8)</text>
-<path d="M364 875L692 875" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="373" cy="897" r="9" fill="#0d1114" stroke="#ff5a48" stroke-width="1.2"/>
-<text x="373" y="900.8" font-size="10.5" fill="#ff5a48" text-anchor="middle" font-weight="bold">8</text>
-<text x="389" y="894" font-size="11" fill="#c8d6e5">Card gates</text>
-<text x="389" y="907" font-size="10.5" fill="#8fb2d1">east one opens, west stays red</text>
-<text x="692" y="898" font-size="10.5" fill="#c8d6e5" text-anchor="end">(4.2, -12)</text>
-<path d="M364 912L692 912" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="373" cy="934" r="9" fill="#0d1114" stroke="#8fb2d1" stroke-width="1.2"/>
-<text x="373" y="937.8" font-size="10.5" fill="#8fb2d1" text-anchor="middle" font-weight="bold">9</text>
-<text x="389" y="931" font-size="11" fill="#c8d6e5">High windows, 2</text>
-<text x="389" y="944" font-size="10.5" fill="#8fb2d1">as on sheet 01</text>
-<text x="692" y="935" font-size="10.5" fill="#c8d6e5" text-anchor="end">(4.5, 0)</text>
-<path d="M364 949L692 949" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="373" cy="971" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
-<text x="373" y="974.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">10</text>
-<text x="389" y="968" font-size="11" fill="#c8d6e5">Toe tag, case 11</text>
-<text x="389" y="981" font-size="10.5" fill="#8fb2d1">you kept it with the stair key</text>
-<text x="692" y="972" font-size="10.5" fill="#c8d6e5" text-anchor="end">carried</text>
-<path d="M364 986L692 986" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="373" cy="855" r="9" fill="#0d1114" stroke="#ff5a48" stroke-width="1.2"/>
+<text x="373" y="858.8" font-size="10.5" fill="#ff5a48" text-anchor="middle" font-weight="bold">8</text>
+<text x="389" y="852" font-size="11" fill="#c8d6e5">Card gates</text>
+<text x="389" y="865" font-size="10.5" fill="#8fb2d1">east one opens, west stays red</text>
+<text x="692" y="856" font-size="10.5" fill="#c8d6e5" text-anchor="end">(4.2, -12)</text>
+<path d="M364 870L692 870" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="373" cy="887" r="9" fill="#0d1114" stroke="#8fb2d1" stroke-width="1.2"/>
+<text x="373" y="890.8" font-size="10.5" fill="#8fb2d1" text-anchor="middle" font-weight="bold">9</text>
+<text x="389" y="884" font-size="11" fill="#c8d6e5">High windows, 2</text>
+<text x="389" y="897" font-size="10.5" fill="#8fb2d1">as on sheet 01</text>
+<text x="692" y="888" font-size="10.5" fill="#c8d6e5" text-anchor="end">(4.5, 0)</text>
+<path d="M364 902L692 902" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="373" cy="919" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="373" y="922.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">10</text>
+<text x="389" y="916" font-size="11" fill="#c8d6e5">Toe tag, case 11</text>
+<text x="389" y="929" font-size="10.5" fill="#8fb2d1">you kept it with the stair key</text>
+<text x="692" y="920" font-size="10.5" fill="#c8d6e5" text-anchor="end">carried</text>
+<path d="M364 934L692 934" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="373" cy="951" r="9" fill="#0d1114" stroke="#ffb95e" stroke-width="1.2"/>
+<text x="373" y="954.8" font-size="10.5" fill="#ffb95e" text-anchor="middle" font-weight="bold">11</text>
+<text x="389" y="948" font-size="11" fill="#c8d6e5">Oil lantern in the car, lit</text>
+<text x="389" y="961" font-size="10.5" fill="#8fb2d1">saves / drops with the car</text>
+<text x="692" y="952" font-size="10.5" fill="#c8d6e5" text-anchor="end">(-1.72, -11.35)</text>
+<path d="M364 966L692 966" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <rect x="714" y="778" width="350" height="238" fill="#161b20" stroke="#59646d"/>
 <text x="726" y="798" font-size="14" fill="#c8d6e5" font-weight="bold">D THE WALK OUT</text>
 <text x="858.6" y="798" font-size="11" fill="#8fb2d1">3.1 px = 1 m</text>
@@ -1048,7 +1059,7 @@
 <text x="1086" y="817" font-size="10" fill="#ffd257">Start: car door opens and "power_on" is set.</text>
 <text x="1086" y="830.2" font-size="10" fill="#ff8a7a">Nurse: PathFollow3D, moves while saw is on.</text>
 <text x="1086" y="843.4" font-size="10" fill="#7fd0c0">Saw time: one float, 0 to 40, drives it all.</text>
-<text x="1086" y="856.6" font-size="10" fill="#ff8a7a">Caught: reload the save made in the car.</text>
+<text x="1086" y="856.6" font-size="10" fill="#ff8a7a">Caught: back to the save at lantern 11.</text>
 <text x="1086" y="869.8" font-size="10" fill="#ff9f6b">Doors 5: occluders on again, 03 side too.</text>
 <text x="1086" y="883" font-size="10" fill="#c8d6e5">Walk: load scene 00, hide it until doors open.</text>
 <text x="1086" y="923" font-size="12.5" fill="#c8d6e5" font-weight="bold">PALETTE</text>

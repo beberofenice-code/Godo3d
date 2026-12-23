@@ -5,7 +5,7 @@
 <defs>
 <radialGradient id="vig" cx=".5" cy=".48" r=".78"><stop offset=".55" stop-color="#0d1114" stop-opacity="0"/><stop offset="1" stop-color="#040607" stop-opacity=".82"/></radialGradient>
 <pattern id="wall" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#59646d"/><path d="M0 0V6" stroke="#8996a1" stroke-width="1.2"/></pattern>
-<radialGradient id="bg"><stop offset="0" stop-color="#d49b54" stop-opacity="0.8"/><stop offset=".45" stop-color="#d49b54" stop-opacity="0.22"/><stop offset="1" stop-color="#d49b54" stop-opacity="0"/></radialGradient><radialGradient id="gg"><stop offset="0" stop-color="#6fe39a" stop-opacity="0.5"/><stop offset=".45" stop-color="#6fe39a" stop-opacity="0.14"/><stop offset="1" stop-color="#6fe39a" stop-opacity="0"/></radialGradient><clipPath id="fr"><rect x="550" y="92" width="824" height="500"/></clipPath></defs>
+<radialGradient id="lg"><stop offset="0" stop-color="#ffb95e" stop-opacity=".8"/><stop offset=".4" stop-color="#ffb95e" stop-opacity=".24"/><stop offset="1" stop-color="#ffb95e" stop-opacity="0"/></radialGradient><radialGradient id="bg"><stop offset="0" stop-color="#d49b54" stop-opacity="0.8"/><stop offset=".45" stop-color="#d49b54" stop-opacity="0.22"/><stop offset="1" stop-color="#d49b54" stop-opacity="0"/></radialGradient><radialGradient id="gg"><stop offset="0" stop-color="#6fe39a" stop-opacity="0.5"/><stop offset=".45" stop-color="#6fe39a" stop-opacity="0.14"/><stop offset="1" stop-color="#6fe39a" stop-opacity="0"/></radialGradient><clipPath id="fr"><rect x="550" y="92" width="824" height="500"/></clipPath></defs>
 <rect x="0" y="0" width="1400" height="880" fill="#0d1114"/>
 <text x="20" y="31" font-size="19" fill="#c8d6e5" font-weight="bold">15 LAUNDRY CHUTE ROOM</text>
 <text x="282.4" y="31" font-size="12" fill="#8fb2d1">BASEMENT CENTRAL / 10 x 8 x 3.0 m / 2 m GRID / FLOOR AT -4.0 m</text>
@@ -152,6 +152,8 @@
 <path d="M57.5 168L57.5 204" stroke="#ff8a7a" stroke-width="5" fill="none"/>
 <path d="M50 168L65 204" stroke="#e4ebf0" stroke-width="1.6" fill="none"/>
 <path d="M65 168L50 204" stroke="#e4ebf0" stroke-width="1.6" fill="none"/>
+<circle cx="233" cy="283.5" r="40" fill="url(#lg)"/>
+<circle cx="233" cy="283.5" r="4.6" fill="#ffd38a" stroke="#0b0e10" stroke-width="1.2"/>
 <path d="M278 231L254 276L260 300L314 336L380 336" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="6 3"/>
 <path d="M388 336L380 341L380 331Z" fill="#7fd0c0"/>
 <circle cx="345.5" cy="202.5" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
@@ -178,6 +180,8 @@
 <text x="182" y="333.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">10</text>
 <circle cx="104" cy="246" r="9" fill="#0d1114" stroke="#8fb2d1" stroke-width="1.2"/>
 <text x="104" y="249.8" font-size="10.5" fill="#8fb2d1" text-anchor="middle" font-weight="bold">11</text>
+<circle cx="213.5" cy="297" r="9" fill="#0d1114" stroke="#ffb95e" stroke-width="1.2"/>
+<text x="213.5" y="300.8" font-size="10.5" fill="#ffb95e" text-anchor="middle" font-weight="bold">13</text>
 <rect x="272" y="381.5" width="102" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
 <text x="323" y="394.5" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">TO STAIR + 14</text>
 <path d="M398 80L398 466" stroke="#39434a" stroke-width="1" fill="none"/>
@@ -234,20 +238,23 @@
 <circle cx="484" cy="269.6" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
 <text x="484" y="273.4" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">12</text>
 <path d="M26 474L514 474" stroke="#39434a" stroke-width="1" fill="none"/>
-<circle cx="35" cy="489" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
-<text x="35" y="492.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">1</text>
-<text x="50" y="493" font-size="10.5" fill="#c8d6e5">You fall from 12 and take the jam down with you: that is pile 2.</text>
-<circle cx="35" cy="506" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
-<text x="35" y="509.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">2</text>
-<text x="50" y="510" font-size="10.5" fill="#ff8a7a">Shaft 12 carries sound: whatever walks 1F, 2F or 3F is heard here.</text>
-<circle cx="35" cy="523" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
-<text x="35" y="526.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">3</text>
-<text x="50" y="527" font-size="10.5" fill="#ff8a7a">Steps cross the 04 hallway above for 20 s, then go west.</text>
-<circle cx="35" cy="540" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
-<text x="35" y="543.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">4</text>
-<text x="50" y="544" font-size="10.5" fill="#ffd257">Door 5, then the stair gate: locked. Its key is in the morgue, 14.</text>
-<text x="26" y="570" font-size="10.5" fill="#8fb2d1">Room 3.0 high, but pipes 7 clear only 2.1 m: they hide the ceiling.</text>
-<text x="26" y="586" font-size="10.5" fill="#8fb2d1">Hatch 3F is in 12. Those on 2F (08b) and 1F (04) open after the fall.</text>
+<circle cx="35" cy="487" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
+<text x="35" y="490.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">1</text>
+<text x="50" y="491" font-size="10.5" fill="#c8d6e5">You fall from 12 and take the jam down with you: that is pile 2.</text>
+<circle cx="35" cy="503" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
+<text x="35" y="506.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">2</text>
+<text x="50" y="507" font-size="10.5" fill="#ff8a7a">Shaft 12 carries sound: whatever walks 1F, 2F or 3F is heard here.</text>
+<circle cx="35" cy="519" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
+<text x="35" y="522.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">3</text>
+<text x="50" y="523" font-size="10.5" fill="#ffb95e">Lantern 13 burns by the carts: the game saves.</text>
+<circle cx="35" cy="535" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
+<text x="35" y="538.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">4</text>
+<text x="50" y="539" font-size="10.5" fill="#ff8a7a">Steps cross the 04 hallway above for 20 s, then go west.</text>
+<circle cx="35" cy="551" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
+<text x="35" y="554.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">5</text>
+<text x="50" y="555" font-size="10.5" fill="#ffd257">Door 5, then the stair gate: locked. Its key is in the morgue, 14.</text>
+<text x="26" y="576" font-size="10.5" fill="#8fb2d1">Room 3.0 high, but pipes 7 clear only 2.1 m: they hide the ceiling.</text>
+<text x="26" y="591" font-size="10.5" fill="#8fb2d1">Hatch 3F is in 12. Those on 2F (08b) and 1F (04) open after the fall.</text>
 <rect x="538" y="46" width="848" height="562" fill="#161b20" stroke="#59646d"/>
 <text x="550" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B JAMMED HATCH, LOW PIPES</text>
 <text x="550" y="83" font-size="11" fill="#8fb2d1">looking east at the chute / eye 1.5 m / west wall cut away / back wall 74 px = 1 m</text>
@@ -1814,6 +1821,14 @@
 <ellipse cx="938.2" cy="271.4" rx="7" ry="3" fill="none" stroke="#1f1c19" stroke-width="1.6"/>
 <path d="M878.2 256.4A74 74 0 0 0 998.2 256.4" fill="none" stroke="#d49b54" stroke-width="1.3" stroke-dasharray="3 4" opacity="0.8"/>
 <rect x="550" y="92" width="824" height="500" fill="url(#vig)"/>
+<circle cx="1120.7" cy="470.9" r="90" fill="url(#lg)"/>
+<rect x="1109" y="487.3" width="23.5" height="7.1" fill="#3b3026" stroke="#07090a"/>
+<rect x="1111.9" y="462.6" width="17.6" height="24.7" fill="#ffd38a" stroke="#07090a"/>
+<circle cx="1120.7" cy="476.7" r="5.3" fill="#fff6dc"/>
+<rect x="1109" y="455.6" width="23.5" height="7.1" fill="#3b3026" stroke="#07090a"/>
+<path d="M1110.2 456.8Q1120.7 433.2 1131.3 456.8" fill="none" stroke="#8a765c" stroke-width="1.4"/>
+<circle cx="1090.7" cy="474.9" r="9" fill="#0d1114" stroke="#ffb95e" stroke-width="1.2"/>
+<text x="1090.7" y="478.7" font-size="10.5" fill="#ffb95e" text-anchor="middle" font-weight="bold">13</text>
 <circle cx="974" cy="237" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
 <text x="974" y="240.8" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">1</text>
 <circle cx="923.8" cy="445.2" r="9" fill="#0d1114" stroke="#c9c3b0" stroke-width="1.2"/>
@@ -1847,72 +1862,78 @@
 <text x="51" y="673" font-size="10.5" fill="#8fb2d1">0.9 round / hatch 0.66 x 0.74</text>
 <text x="354" y="664" font-size="10.5" fill="#c8d6e5" text-anchor="end">(17, -6.6)</text>
 <path d="M26 678L354 678" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="696" r="9" fill="#0d1114" stroke="#c9c3b0" stroke-width="1.2"/>
-<text x="35" y="699.8" font-size="10.5" fill="#c9c3b0" text-anchor="middle" font-weight="bold">2</text>
-<text x="51" y="693" font-size="11" fill="#c8d6e5">Bedsheet pile, stained</text>
-<text x="51" y="706" font-size="10.5" fill="#8fb2d1">2.3 across, 0.7 deep</text>
-<text x="354" y="697" font-size="10.5" fill="#c8d6e5" text-anchor="end">(16, -6.5)</text>
-<path d="M26 711L354 711" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="729" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="35" y="732.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">3</text>
-<text x="51" y="726" font-size="11" fill="#c8d6e5">Canvas carts, 3, overflowing</text>
-<text x="51" y="739" font-size="10.5" fill="#8fb2d1">1.0 x 0.65 x 0.86 / wire frame</text>
-<text x="354" y="730" font-size="10.5" fill="#c8d6e5" text-anchor="end">(15.4, -7.4)</text>
-<path d="M26 744L354 744" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="762" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="35" y="765.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">4</text>
-<text x="51" y="759" font-size="11" fill="#c8d6e5">Washing drums, 3</text>
-<text x="51" y="772" font-size="10.5" fill="#8fb2d1">1.5 x 1.2 x 1.65 / north wall</text>
-<text x="354" y="763" font-size="10.5" fill="#c8d6e5" text-anchor="end">(12.3, -9.4)</text>
-<path d="M26 777L354 777" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="795" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
-<text x="35" y="798.8" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">5</text>
-<text x="51" y="792" font-size="11" fill="#c8d6e5">East service door</text>
-<text x="51" y="805" font-size="10.5" fill="#8fb2d1">1.2 x 2.1 / to stair and 14</text>
-<text x="354" y="796" font-size="10.5" fill="#c8d6e5" text-anchor="end">(18, -3)</text>
-<path d="M26 810L354 810" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="828" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
-<text x="35" y="831.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">6</text>
-<text x="51" y="825" font-size="11" fill="#c8d6e5">West service door, grown shut</text>
-<text x="51" y="838" font-size="10.5" fill="#8fb2d1">1.2 x 2.1 / cut it: saw, to 16</text>
-<text x="354" y="829" font-size="10.5" fill="#c8d6e5" text-anchor="end">(8, -8)</text>
-<path d="M26 843L354 843" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="373" cy="663" r="9" fill="#0d1114" stroke="#d8a98a" stroke-width="1.2"/>
-<text x="373" y="666.8" font-size="10.5" fill="#d8a98a" text-anchor="middle" font-weight="bold">7</text>
-<text x="389" y="660" font-size="11" fill="#c8d6e5">Steam pipes, cast iron</text>
-<text x="389" y="673" font-size="10.5" fill="#8fb2d1">2.1 clearance / 6 runs, hot</text>
-<text x="692" y="664" font-size="10.5" fill="#c8d6e5" text-anchor="end">(13, -5)</text>
+<circle cx="35" cy="692.4" r="9" fill="#0d1114" stroke="#c9c3b0" stroke-width="1.2"/>
+<text x="35" y="696.2" font-size="10.5" fill="#c9c3b0" text-anchor="middle" font-weight="bold">2</text>
+<text x="51" y="689.4" font-size="11" fill="#c8d6e5">Bedsheet pile, stained</text>
+<text x="51" y="702.4" font-size="10.5" fill="#8fb2d1">2.3 across, 0.7 deep</text>
+<text x="354" y="693.4" font-size="10.5" fill="#c8d6e5" text-anchor="end">(16, -6.5)</text>
+<path d="M26 707.4L354 707.4" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="721.8" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="725.6" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">3</text>
+<text x="51" y="718.8" font-size="11" fill="#c8d6e5">Canvas carts, 3, overflowing</text>
+<text x="51" y="731.8" font-size="10.5" fill="#8fb2d1">1.0 x 0.65 x 0.86 / wire frame</text>
+<text x="354" y="722.8" font-size="10.5" fill="#c8d6e5" text-anchor="end">(15.4, -7.4)</text>
+<path d="M26 736.8L354 736.8" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="751.2" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="755" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">4</text>
+<text x="51" y="748.2" font-size="11" fill="#c8d6e5">Washing drums, 3</text>
+<text x="51" y="761.2" font-size="10.5" fill="#8fb2d1">1.5 x 1.2 x 1.65 / north wall</text>
+<text x="354" y="752.2" font-size="10.5" fill="#c8d6e5" text-anchor="end">(12.3, -9.4)</text>
+<path d="M26 766.2L354 766.2" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="780.6" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
+<text x="35" y="784.4" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">5</text>
+<text x="51" y="777.6" font-size="11" fill="#c8d6e5">East service door</text>
+<text x="51" y="790.6" font-size="10.5" fill="#8fb2d1">1.2 x 2.1 / to stair and 14</text>
+<text x="354" y="781.6" font-size="10.5" fill="#c8d6e5" text-anchor="end">(18, -3)</text>
+<path d="M26 795.6L354 795.6" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="810" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="35" y="813.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">6</text>
+<text x="51" y="807" font-size="11" fill="#c8d6e5">West service door, grown shut</text>
+<text x="51" y="820" font-size="10.5" fill="#8fb2d1">1.2 x 2.1 / cut it: saw, to 16</text>
+<text x="354" y="811" font-size="10.5" fill="#c8d6e5" text-anchor="end">(8, -8)</text>
+<path d="M26 825L354 825" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="839.4" r="9" fill="#0d1114" stroke="#d8a98a" stroke-width="1.2"/>
+<text x="35" y="843.2" font-size="10.5" fill="#d8a98a" text-anchor="middle" font-weight="bold">7</text>
+<text x="51" y="836.4" font-size="11" fill="#c8d6e5">Steam pipes, cast iron</text>
+<text x="51" y="849.4" font-size="10.5" fill="#8fb2d1">2.1 clearance / 6 runs, hot</text>
+<text x="354" y="840.4" font-size="10.5" fill="#c8d6e5" text-anchor="end">(13, -5)</text>
+<path d="M26 854.4L354 854.4" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="373" cy="663" r="9" fill="#0d1114" stroke="#d49b54" stroke-width="1.2"/>
+<text x="373" y="666.8" font-size="10.5" fill="#d49b54" text-anchor="middle" font-weight="bold">8</text>
+<text x="389" y="660" font-size="11" fill="#c8d6e5">Swinging caged bulb</text>
+<text x="389" y="673" font-size="10.5" fill="#8fb2d1">2.0 high / the only shadows</text>
+<text x="692" y="664" font-size="10.5" fill="#c8d6e5" text-anchor="end">(13.6, -6.3)</text>
 <path d="M364 678L692 678" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="373" cy="696" r="9" fill="#0d1114" stroke="#d49b54" stroke-width="1.2"/>
-<text x="373" y="699.8" font-size="10.5" fill="#d49b54" text-anchor="middle" font-weight="bold">8</text>
-<text x="389" y="693" font-size="11" fill="#c8d6e5">Swinging caged bulb</text>
-<text x="389" y="706" font-size="10.5" fill="#8fb2d1">2.0 high / only light here</text>
-<text x="692" y="697" font-size="10.5" fill="#c8d6e5" text-anchor="end">(13.6, -6.3)</text>
-<path d="M364 711L692 711" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="373" cy="729" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
-<text x="373" y="732.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">9</text>
-<text x="389" y="726" font-size="11" fill="#c8d6e5">Way out, 4 m</text>
-<text x="389" y="739" font-size="10.5" fill="#8fb2d1">round the carts, ducking pipes</text>
-<text x="692" y="730" font-size="10.5" fill="#c8d6e5" text-anchor="end">(16.4, -3)</text>
-<path d="M364 744L692 744" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="373" cy="762" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="373" y="765.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">10</text>
-<text x="389" y="759" font-size="11" fill="#c8d6e5">Loose cart, rolls</text>
-<text x="389" y="772" font-size="10.5" fill="#8fb2d1">push it: loud, blocks door 5</text>
-<text x="692" y="763" font-size="10.5" fill="#c8d6e5" text-anchor="end">(13, -3.6)</text>
-<path d="M364 777L692 777" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="373" cy="795" r="9" fill="#0d1114" stroke="#8fb2d1" stroke-width="1.2"/>
-<text x="373" y="798.8" font-size="10.5" fill="#8fb2d1" text-anchor="middle" font-weight="bold">11</text>
-<text x="389" y="792" font-size="11" fill="#c8d6e5">Damp floor, puddles</text>
-<text x="389" y="805" font-size="10.5" fill="#8fb2d1">splash gives you away</text>
-<text x="692" y="796" font-size="10.5" fill="#c8d6e5" text-anchor="end">(9.4, -6)</text>
-<path d="M364 810L692 810" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="373" cy="828" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
-<text x="373" y="831.8" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">12</text>
-<text x="389" y="825" font-size="11" fill="#c8d6e5">Shaft, sound pipe</text>
-<text x="389" y="838" font-size="10.5" fill="#8fb2d1">14 m / 3F, 2F, 1F to here</text>
-<text x="692" y="829" font-size="10.5" fill="#c8d6e5" text-anchor="end">(17, -6.6)</text>
-<path d="M364 843L692 843" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="373" cy="692.4" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="373" y="696.2" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">9</text>
+<text x="389" y="689.4" font-size="11" fill="#c8d6e5">Way out, 4 m</text>
+<text x="389" y="702.4" font-size="10.5" fill="#8fb2d1">round the carts, ducking pipes</text>
+<text x="692" y="693.4" font-size="10.5" fill="#c8d6e5" text-anchor="end">(16.4, -3)</text>
+<path d="M364 707.4L692 707.4" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="373" cy="721.8" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="373" y="725.6" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">10</text>
+<text x="389" y="718.8" font-size="11" fill="#c8d6e5">Loose cart, rolls</text>
+<text x="389" y="731.8" font-size="10.5" fill="#8fb2d1">push it: loud, blocks door 5</text>
+<text x="692" y="722.8" font-size="10.5" fill="#c8d6e5" text-anchor="end">(13, -3.6)</text>
+<path d="M364 736.8L692 736.8" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="373" cy="751.2" r="9" fill="#0d1114" stroke="#8fb2d1" stroke-width="1.2"/>
+<text x="373" y="755" font-size="10.5" fill="#8fb2d1" text-anchor="middle" font-weight="bold">11</text>
+<text x="389" y="748.2" font-size="11" fill="#c8d6e5">Damp floor, puddles</text>
+<text x="389" y="761.2" font-size="10.5" fill="#8fb2d1">splash gives you away</text>
+<text x="692" y="752.2" font-size="10.5" fill="#c8d6e5" text-anchor="end">(9.4, -6)</text>
+<path d="M364 766.2L692 766.2" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="373" cy="780.6" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
+<text x="373" y="784.4" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">12</text>
+<text x="389" y="777.6" font-size="11" fill="#c8d6e5">Shaft, sound pipe</text>
+<text x="389" y="790.6" font-size="10.5" fill="#8fb2d1">14 m / 3F, 2F, 1F to here</text>
+<text x="692" y="781.6" font-size="10.5" fill="#c8d6e5" text-anchor="end">(17, -6.6)</text>
+<path d="M364 795.6L692 795.6" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="373" cy="810" r="9" fill="#0d1114" stroke="#ffb95e" stroke-width="1.2"/>
+<text x="373" y="813.8" font-size="10.5" fill="#ffb95e" text-anchor="middle" font-weight="bold">13</text>
+<text x="389" y="807" font-size="11" fill="#c8d6e5">Oil lantern, lit</text>
+<text x="389" y="820" font-size="10.5" fill="#8fb2d1">saves / again on the way to 16</text>
+<text x="692" y="811" font-size="10.5" fill="#c8d6e5" text-anchor="end">(13.7, -4.75)</text>
+<path d="M364 825L692 825" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <rect x="714" y="618" width="350" height="250" fill="#161b20" stroke="#59646d"/>
 <text x="726" y="638" font-size="14" fill="#c8d6e5" font-weight="bold">C BASEMENT</text>
 <text x="824.7" y="638" font-size="11" fill="#8fb2d1">8 px = 1 m</text>
@@ -1950,10 +1971,11 @@
 <text x="1086" y="657" font-size="10" fill="#ff9f6b">Occluders: 5, 6, stair box. Not the barred gate.</text>
 <text x="1086" y="670.2" font-size="10" fill="#d49b54">Bulb: OmniLight3D on a swinging node, shadows</text>
 <text x="1086" y="683.4" font-size="10" fill="#d49b54">on. It is the only shadow light in the room.</text>
-<text x="1086" y="696.6" font-size="10" fill="#d49b54">Pipe shadows are real, so keep pipes few.</text>
-<text x="1086" y="709.8" font-size="10" fill="#ff8a7a">Shaft 12: 3 emitters, one per floor, low-pass</text>
-<text x="1086" y="723" font-size="10" fill="#ff8a7a">by distance; feed them the enemy footsteps.</text>
-<text x="1086" y="736.2" font-size="10" fill="#c8d6e5">First fall sets "chute_clear": 04, 08b open.</text>
+<text x="1086" y="696.6" font-size="10" fill="#ffb95e">Lantern 13: no shadows. Save within 2 m of it.</text>
+<text x="1086" y="709.8" font-size="10" fill="#d49b54">Pipe shadows are real, so keep pipes few.</text>
+<text x="1086" y="723" font-size="10" fill="#ff8a7a">Shaft 12: 3 emitters, one per floor, low-pass</text>
+<text x="1086" y="736.2" font-size="10" fill="#ff8a7a">by distance; feed them the enemy footsteps.</text>
+<text x="1086" y="749.4" font-size="10" fill="#c8d6e5">First fall sets "chute_clear": 04, 08b open.</text>
 <text x="1086" y="775" font-size="12.5" fill="#c8d6e5" font-weight="bold">PALETTE</text>
 <rect x="1086" y="784" width="20" height="34" fill="#d49b54" stroke="#aab6bf" stroke-width="0.8" rx="3"/>
 <text x="1112" y="798" font-size="10.5" fill="#c8d6e5">Bulb</text>

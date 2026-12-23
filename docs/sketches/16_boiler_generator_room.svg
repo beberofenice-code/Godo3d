@@ -422,7 +422,7 @@
 <text x="50" y="614.6" font-size="10.5" fill="#ff8a7a">north loop. The corridor on to 15 has closed.</text>
 <circle cx="35" cy="627.2" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="630.7" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">7</text>
-<text x="50" y="631.2" font-size="10.5" fill="#ff9f6b">The west car has come down. Ride it to the lobby: 01d.</text>
+<text x="50" y="631.2" font-size="10.5" fill="#ff9f6b">The west car is down, a lantern lit inside: it saves. To 01d.</text>
 <text x="26" y="655" font-size="10" fill="#8fb2d1">Yard generator F and its 07 fuse only feed the ward lights and monitors.</text>
 <rect x="538" y="46" width="848" height="620" fill="#161b20" stroke="#59646d"/>
 <text x="550" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B THE CENTRAL BOILER, AWAKE</text>
