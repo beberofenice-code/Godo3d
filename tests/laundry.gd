@@ -70,6 +70,8 @@ func _test_fall() -> void:
 
 
 func _test_out() -> void:
+	# The key only hangs there after the fall from the third floor.
+	room._take_sheets_away()
 	player.global_position = STANDS
 	await _wait(5)
 	await _go([Vector2(14.2, -4.2), Vector2(16.4, -3.1)])
@@ -122,12 +124,19 @@ func _test_hallway() -> void:
 	await _look(Vector3(17, 1.3, -7.4))
 	check(player.interaction_target() == room.hatch, "the hatch in the hallway")
 	await _use()
-	check("bedsheets" in _message() and not player.frozen, "is jammed before the fall")
+	await _wait(60 * 7)
+	check(player.global_position.y < -3.5 and not player.frozen, "takes him down at once")
+	check(room.snapped and not room.clear and "snaps shut" in _message(), "and snaps shut behind him")
+	check((room._bundles[0] as Node3D).visible and not room.suite.hatch.may_enter, "the sheets above still jam the chute")
+	player.global_position = Vector3(17, 0.02, -8.6)
+	await _look(Vector3(17, 1.3, -7.4))
+	await _use()
+	check("Shut tight" in _message() and not player.frozen, "it does not open a second time")
 	room._take_sheets_away()
 	await _wait(150)
 	await _use()
 	await _wait(60 * 7)
-	check(player.global_position.y < -3.5 and not player.frozen, "after it he can drop from here too")
+	check(player.global_position.y < -3.5 and not player.frozen, "after the fall from the third floor he can drop from here again")
 	check(room._steps_left <= 0.0, "without the steps above")
 	var jose: Jose = level.get_node("Jose")
 	jose.position.y = 0.0
@@ -173,7 +182,12 @@ func _test_walls() -> void:
 	player.global_position = Vector3(9.0, -3.98, -8)
 	await _look(Vector3(8, -2.8, -8))
 	await _use()
-	check("16" in _message(), "the west door is grown shut")
+	check(room.west_door.is_open, "the west door opens")
+	await _wait(460)
+	check(not room.west_door.is_open, "and shuts by itself")
+	room.grow_over_west_door()
+	await _use()
+	check("Grown shut" in _message() and not room.west_door.is_open, "until the growth has it")
 	# The top of the stair: no way to fall off it, and none into the hallway wall.
 	player.global_position = Vector3(23.2, 0.02, -6.3)
 	for to: Vector2 in [Vector2(23.2, 0), Vector2(30, -6.3), Vector2(23.2, -20)]:
@@ -202,7 +216,7 @@ func _test_saved() -> void:
 	SaveGame.erase()
 	_load()
 	await _wait(10)
-	check(not room.clear and not room.hatch.may_enter and not room.cart.blocks, "a new game starts jammed")
+	check(not room.clear and room.hatch.may_enter and not room.suite.hatch.may_enter and not room.cart.blocks, "a new game starts with the hallway hatch open and the one above jammed")
 
 
 func check(ok: bool, what: String) -> void:

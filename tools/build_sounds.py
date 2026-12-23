@@ -261,3 +261,35 @@ s = t(.9)
 save('landing', np.exp(-s * 9) * np.sin(2 * np.pi * (62 - 20 * s) * s) + .6 * band(rng.normal(size=len(s)), 90, 900) * np.exp(-s * 8), .95, '')
 s = t(.6)
 save('splash', band(rng.normal(size=len(s)), 500, 3200) * np.exp(-s * 11) + .5 * np.sin(2 * np.pi * (420 + 700 * s) * s) * np.exp(-((s - .16) / .05) ** 2), .55, '')
+
+# The boiler room: a diesel that coughs, catches and runs (loops), a chain, a steam whistle. The elevator: its motor
+# (loops), its bell, and a breaker tripping.
+def diesel(s, rate):
+    """One knock for each stroke. `rate` is strokes per second, a number or one for each sample."""
+    phase = np.cumsum(rate * np.ones(len(s))) / RATE
+    k = (phase % 1) / np.maximum(rate, .1)
+    hard = .8 + .2 * np.cos(2 * np.pi * phase / 4)
+    return hard * np.exp(-k * 42) * (np.sin(2 * np.pi * 71 * k) + .6 * np.sin(2 * np.pi * 163 * k) + .3 * np.sin(2 * np.pi * 640 * k))
+
+
+s = t(.45)
+save('engine_cough', diesel(s, 7) * np.exp(-s * 5) + .4 * band(rng.normal(size=len(s)), 150, 1200) * np.exp(-s * 9), .7, '')
+s = t(2.6)
+save('engine_start', (diesel(s, 5 + 11 * np.clip(s / 1.8, 0, 1)) + .2 * band(rng.normal(size=len(s)), 120, 900)) * np.clip(s * 8, 0, 1) * np.clip((2.6 - s) * 1.6, 0, 1), .9, '')
+s = t(2)
+save('engine_loop', diesel(s, 16) + .16 * band(rng.normal(size=len(s)), 90, 800) + .1 * np.sin(2 * np.pi * 50 * s), .6, '')
+s = t(.6)
+links = np.zeros(len(s))
+for at in np.arange(.02, .42, .032):
+    k = np.clip(s - at, 0, None)
+    links += (s >= at) * rng.uniform(.5, 1) * np.exp(-k * 60) * (np.sin(2 * np.pi * rng.uniform(1500, 2400) * k) + .5 * np.sin(2 * np.pi * rng.uniform(3000, 4600) * k))
+save('chain_pull', links + .5 * clank(.6, .44, (240, 655), 18), .6, '')
+s = t(2.4)
+blast = np.clip(s * 14, 0, 1) * np.clip((2.4 - s) * 1.4, 0, 1)
+tone = 1380 + 60 * np.clip(s * 5, 0, 1) + 14 * np.sin(2 * np.pi * 21 * s)
+save('whistle', blast * (np.sin(2 * np.pi * np.cumsum(tone) / RATE) + .5 * np.sin(2 * np.pi * np.cumsum(tone * 1.26) / RATE) + .8 * band(rng.normal(size=len(s)), 1200, 6500)), .9, '')
+s = t(2)
+save('elevator_hum', np.sin(2 * np.pi * 50 * s) + .5 * np.sin(2 * np.pi * 100 * s) + .3 * np.sin(2 * np.pi * 150 * s) + .5 * band(rng.normal(size=len(s)), 120, 700) * (.7 + .3 * np.sin(2 * np.pi * 3 * s)), .5, '')
+s = t(1.6)
+save('elevator_bell', np.exp(-s * 3.2) * (np.sin(2 * np.pi * 1046 * s) + .4 * np.sin(2 * np.pi * 2110 * s) * np.exp(-s * 4)), .45, '')
+save('breaker_trip', clank(1.2, .02, (96, 240, 610), 11, 1.2) + .4 * clank(1.2, .3, (70, 133), 7), .9, '')

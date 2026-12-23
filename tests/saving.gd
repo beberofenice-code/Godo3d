@@ -152,6 +152,8 @@ func _test_continue() -> void:
 		thing.interact(player)
 	chained.interact(player)
 	var east: Gate = current_scene.get_node("Lobby/GrandStair/FlightEast/CardGate")
+	# The card readers need it.
+	(current_scene.get_node("BoilerRoom") as BoilerRoom).generator.run()
 	east.interact(player)
 	await _steps(100)
 	var swung := [chained.get_node("LeafLeft").rotation.y, east.rotation.y]

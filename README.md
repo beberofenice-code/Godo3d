@@ -37,7 +37,7 @@ Escape or the phone's back button goes one screen back.
 
 ## Grey-box
 
-To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12), the chapel (13) and the laundry room (15) with the chute and the basement stair.
+To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12), the chapel (13), the laundry room (15) with the chute and the basement stair, and the boiler room (16) with the west elevator.
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -98,7 +98,7 @@ After moving walls or furniture, bake where he can walk again:
 
 The red gates on the lobby stairs open with the upper floors keycard. It belongs in the pharmacy cage (05), which is not built,
 so for now it lies on the reception counter. Delete `TemporaryKeycard` in `scenes/rooms/01_lobby.tscn` when 05 is built.
-On the sheets the card readers are dead until the generator in the boiler room (16) runs, in mission 5. The game does not do that yet: build it with 16.
+The card readers are dead until the generator in the boiler room (16) runs. From above, both gates open with a push (`scripts/gate.gd`).
 Dr. Jose never goes past the gates, and neither sees nor hears you on the second floor.
 
 Pedro is the night guard, sheet `docs/sketches/characters/02_char_pedro.svg`: 1.74 m tall, `scenes/characters/pedro.tscn`.
@@ -148,12 +148,27 @@ Sheet `docs/sketches/09_pediatric_ward_room.svg`, `scenes/rooms/09_childrens_roo
 
 Sheet `docs/sketches/15_laundry_chute_room.svg`, `scenes/rooms/15_laundry_room.tscn`, in the basement under the hallway, floor at -4 m.
 
-- The chute really runs from the third floor to the basement, 12 m. The first fall takes the jammed sheets down with him, and frees the hatch in the first floor hallway as well (`scripts/laundry_room.gd`). On the sheets that hatch opens earlier, in mission 5, once the boiler room (16) exists. The game does not do that yet.
+- The chute really runs from the third floor to the basement, 12 m. The hatch in the first floor hallway takes him down once and snaps shut behind him. The fall from the third floor takes the jammed sheets along, and from then on both hatches stay open (`scripts/laundry_room.gd`).
+  On the sheets the scan in the MRI (06) shakes the hallway hatch loose. That is not built, so for now it is open from the start.
+- On the first visit the west door, to the boilers, is the only way on.
 - The lantern by the carts saves. Steps cross the hallway above for 20 s.
-- Way out: east door, corridor, locked stair gate, up to the hallway by a door that only opens from the stair side. On the sheets the gate's key is in the morgue, 14. That is not built, so for now the key hangs beside the morgue doors.
+- Way out: east door, corridor, locked stair gate, up to the hallway by a door that only opens from the stair side. On the sheets the gate's key is in the morgue, 14. That is not built, so for now the key hangs beside the morgue doors, but only after the fall from the third floor. Before it, he could pass the boiler room by.
 - The stair gate is at X 23.2 instead of 21, so that two flights fit and the stair ends at the hallway door of sheet 04.
 - The loose cart rolls in front of the east door and back. Nothing down here hunts him yet.
 - `assets/models/growth_west_door.res` on the west door comes from `tools/build_growth.gd`.
+
+## The boiler room and the west elevator
+
+Sheet `docs/sketches/16_boiler_generator_room.svg`, `scenes/rooms/16_boiler_room.tscn`, under the west wing: catwalks at -4 m, black water at -4.4 m. A corridor leads to it from the laundry, under the lobby.
+
+- Mission 5, in order (`scripts/boiler_room.gd`): hold USE for 5 s to crank the generator, which wakes the card readers in the lobby. Pull the chains of the three valves until the gauge stands at 200 PSI. Switch on 2F and B1 on the board. Then call the elevator.
+- Above 220 PSI the whistle blows and all three valves fall shut. Each new game has its own amounts, with exactly one answer (`scripts/boiler_valves.gd`).
+- The board feeds two circuits at most, and a third trips the oldest (`scripts/power_grid.gd`). Growth holds the levers of 1F and 3F, until mission 10 is built.
+- With 2F and B1 on, growth shuts the corridor back to the laundry, but never while he is on its far side.
+- The car hangs 1.35 m above the lobby floor until it is called (`scripts/elevator.gd`). Once he has walked away from it on the second floor, B1 trips and it sinks back.
+- The wheels of the valves sit out over the rail, not on the boiler as on the sheet: from the catwalk their chains would be out of reach.
+- There are rails all the way round, so he cannot get into the water. Nothing hunts him down here yet, and the lantern in the car belongs to mission 10.
+- Marks, grating and gauge come from `tools/build_boiler_textures.py`, the growth from `tools/build_growth.gd`. The water works out its own reflections of the fires and the board (`assets/shaders/water.gdshader`).
 
 ## The surgery suite
 
@@ -208,6 +223,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `childrens_room.gd` checks the children's room. Its parts are `door`, `tray`, `shoes`, `toys` and `saved`.
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
+`boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.
 `isolation.gd` checks the isolation suite. Its parts are `enter`, `turns`, `window` and `saved`.
 `cell.gd` checks the padded cell. Its parts are `enter`, `close`, `bolt`, `change` and `saved`.
 `hud.gd` checks the HUD and the touch buttons. Its parts are `fingers`, `buttons`, `sprint`, `aim`, `satchel` and `sizes`.

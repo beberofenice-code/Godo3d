@@ -1,0 +1,154 @@
+class_name BoilerRoom
+extends Node3D
+## The boiler and generator room, sheet 16, and the corridor that leads to it from the laundry.
+## The generator wakes the card readers in the lobby and lights the burners. The valves bring 200 PSI, and then the
+## board holds its levers. With B1 and 2F on the elevator runs, and growth shuts the way back.
+
+const GROWS_IN := 12.0
+## East of this, down here, the growth would shut him in with no way out. It waits until he has gone.
+const GROWS_FROM := 2.0
+const EMBERS := 0.22
+const LIT := 1.0
+
+@export var player: Player
+@export var laundry: LaundryRoom
+@export var lobby_doors: ElevatorDoors
+@export var landing_doors: ElevatorDoors
+## In the corridor to the laundry, from its east end.
+@export var corridor_growth: ShaderMaterial
+@export var veins: ShaderMaterial
+@export var ember: StandardMaterial3D
+@export var water: ShaderMaterial
+
+## The way back is shut.
+var grown := false
+
+var _growth := 0.0
+var _due := false
+var _heat := EMBERS
+var _time := 0.0
+var _loading := false
+
+@onready var grid: PowerGrid = $Grid
+@onready var generator: Generator = $Generator
+@onready var valves: BoilerValves = $Valves
+@onready var elevator: Elevator = $Elevator
+@onready var levers: Array[Node] = $Board/Levers.get_children()
+@onready var _fires: Array[Node] = $Fires.get_children()
+@onready var _board_light: OmniLight3D = $Board/Light
+@onready var _growth_mesh: MeshInstance3D = $CorridorGrowth
+@onready var _barrier: CollisionShape3D = $GrowthBarrier/Collision
+@onready var _growth_sound: AudioStreamPlayer3D = $GrowthSound
+@onready var _corridor_tube: Node3D = $CorridorTube
+
+
+func _ready() -> void:
+	elevator.player = player
+	elevator.lobby_doors = lobby_doors
+	elevator.landing_doors = landing_doors
+	generator.started.connect(_on_started)
+	grid.changed.connect(_show_board)
+	for lever: BreakerLever in levers:
+		lever.pulled.connect(_on_lever.bind(lever))
+	valves.night = randi_range(1, 99999)
+	_show_board(true)
+	_show_growth()
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_heat = move_toward(_heat, LIT if generator.running else EMBERS, delta / 3.0)
+	var flicker := _heat * (1.0 + 0.1 * sin(_time * 5.1) + 0.07 * sin(_time * 11.3 + 1.0))
+	ember.emission_energy_multiplier = 1.7 * flicker
+	water.set_shader_parameter("ember", flicker)
+	for fire: OmniLight3D in _fires:
+		fire.light_energy = fire.get_meta("energy") * flicker
+
+
+func _physics_process(delta: float) -> void:
+	if _due and not grown and not _is_east():
+		_shut_the_way_back()
+	if grown and _growth < 1.0:
+		_growth = minf(1.0, _growth + delta / GROWS_IN)
+		_show_growth()
+
+
+func save_state() -> Dictionary:
+	return {"running": generator.running, "on": grid.active, "grown": grown or _due}
+
+
+func load_state(state: Dictionary) -> void:
+	_loading = true
+	if state.get("running") == true:
+		generator.run()
+		_heat = LIT
+	var on: Variant = state.get("on")
+	if on is Array:
+		for circuit: Variant in on:
+			if circuit is String:
+				grid.turn_on(circuit)
+	_show_board(true)
+	if state.get("grown") == true:
+		grown = true
+		_growth = 1.0
+		_show_growth()
+		_put_barrier()
+	_loading = false
+
+
+func _on_started() -> void:
+	valves.light_up()
+	_show_board()
+	if not _loading:
+		player.hud.show_message("It runs. The burners catch, and somewhere far above two card readers beep.")
+
+
+func _on_lever(_by: Player, lever: BreakerLever) -> void:
+	if not generator.running:
+		player.hud.show_message("Dead. Nothing feeds the board.")
+	elif lever.overgrown:
+		player.hud.show_message("Veins hold the lever down. A saw could cut them.")
+	elif not valves.holds:
+		lever.fall_back()
+		player.hud.show_message("It falls back. The plate says: 200 PSI, never 220.")
+	elif grid.is_on(lever.circuit):
+		grid.turn_off(lever.circuit)
+	else:
+		grid.turn_on(lever.circuit)
+		if grid.is_on("B1") and grid.is_on("2F"):
+			_due = true
+			player.hud.show_message("B1 and 2F are on. Something in the corridor starts to move.")
+		else:
+			player.hud.show_message("%s holds. Two circuits at most." % lever.circuit)
+
+
+## He is in the laundry or in the end of the corridor that will be shut.
+func _is_east() -> bool:
+	return player.global_position.y < -2.0 and player.global_position.x > GROWS_FROM
+
+
+func _shut_the_way_back() -> void:
+	grown = true
+	_put_barrier()
+	_growth_sound.play()
+
+
+func _put_barrier() -> void:
+	_barrier.set_deferred("disabled", false)
+	laundry.grow_over_west_door()
+
+
+func _show_growth() -> void:
+	_growth_mesh.visible = grown
+	# Nothing behind it needs drawing once it is thick.
+	(_growth_mesh.get_node("Occluder") as Node3D).visible = _growth >= 1.0
+	corridor_growth.set_shader_parameter("grown", 1.1 * _growth)
+	veins.set_shader_parameter("awake", 0.45 if grown else 0.12)
+
+
+func _show_board(at_once := false) -> void:
+	for lever: BreakerLever in levers:
+		lever.show_on(grid.is_on(lever.circuit), generator.running, at_once)
+	_board_light.visible = generator.running
+	_corridor_tube.visible = grid.is_on("B1")
+	water.set_shader_parameter("board", 1.0 if generator.running else 0.0)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Material" path="res://materials/floor.tres" id="1"]
 [ext_resource type="Material" path="res://materials/ceiling.tres" id="2"]
@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://scripts/temporary_ward.gd" id="23"]
 [ext_resource type="Material" path="res://materials/glow_red.tres" id="24"]
 [ext_resource type="Material" path="res://assets/characters/pedro/radio_glow.tres" id="25"]
+[ext_resource type="PackedScene" path="res://scenes/props/elevator_doors.tscn" id="33"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(1.2, 2.2, 0.1)
@@ -679,18 +680,6 @@ size = Vector3(0.5, 4.4, 0.15)
 material = ExtResource("3")
 layers = 16
 
-[node name="Door" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 5.065, -9.88)
-size = Vector3(0.3, 2.13, 0.04)
-material = ExtResource("7")
-layers = 16
-
-[node name="Door2" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 5.065, -9.88)
-size = Vector3(0.3, 2.13, 0.04)
-material = ExtResource("7")
-layers = 16
-
 [node name="Door3" type="CSGBox3D" parent="Elevators"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.625, 5.065, -9.88)
 size = Vector3(0.25, 2.13, 0.04)
@@ -701,24 +690,6 @@ layers = 16
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.575, 5.065, -9.88)
 size = Vector3(0.25, 2.13, 0.04)
 material = ExtResource("7")
-layers = 16
-
-[node name="Cable" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 5.975, -10.89)
-size = Vector3(0.02, 4.85, 0.02)
-material = ExtResource("6")
-layers = 16
-
-[node name="Cable2" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 5.975, -10.89)
-size = Vector3(0.02, 4.85, 0.02)
-material = ExtResource("6")
-layers = 16
-
-[node name="Cable3" type="CSGBox3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 5.975, -10.89)
-size = Vector3(0.02, 4.85, 0.02)
-material = ExtResource("6")
 layers = 16
 
 [node name="Tape" type="CSGBox3D" parent="Elevators"]
@@ -733,14 +704,11 @@ size = Vector3(1.5, 0.08, 0.01)
 material = ExtResource("8")
 layers = 16
 
-[node name="WestShaft" type="StaticBody3D" parent="Elevators"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 5.1, -9.85)
-script = ExtResource("9")
+[node name="WestDoors" parent="Elevators" instance=ExtResource("33")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 4, -9.88)
 prompt = "West elevator"
 message = "The roof of the car, stuck just below this floor."
-
-[node name="Collision" type="CollisionShape3D" parent="Elevators/WestShaft"]
-shape = SubResource("BoxShape3D_1")
+gap = 0.55
 
 [node name="EastShaft" type="StaticBody3D" parent="Elevators"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 5.1, -9.85)

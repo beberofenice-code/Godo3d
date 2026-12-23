@@ -40,7 +40,7 @@ func get_prompt(player: Player) -> String:
 
 
 ## For the HUD: what it takes to open this.
-func needed_item() -> String:
+func needed_item(_player: Player) -> String:
 	return "" if is_open else required_item
 
 

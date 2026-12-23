@@ -29,6 +29,8 @@ func _run() -> void:
 ## Fetch the card, open a gate, climb, try every way out, and walk back down.
 func _test_climb() -> void:
 	_put_jose_away()
+	# The card readers need it.
+	(level.get_node("BoilerRoom") as BoilerRoom).generator.run()
 	player.global_position = Vector3(5.8, 0.02, -7.6)
 	var gate: Gate = level.get_node("Lobby/GrandStair/FlightEast/CardGate")
 	await _go([Vector2(4.15, -8.0)])

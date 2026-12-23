@@ -119,7 +119,7 @@ func _physics_process(delta: float) -> void:
 	_bob_head(delta)
 
 	var target := interaction_target()
-	var item: String = target.needed_item() if target and target.has_method("needed_item") else ""
+	var item: String = target.needed_item(self) if target and target.has_method("needed_item") else ""
 	hud.show_target(target.get_prompt(self) if target else "", item, items.has(item))
 	if target and Input.is_action_just_pressed("interact"):
 		target.interact(self)

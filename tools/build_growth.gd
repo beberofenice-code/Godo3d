@@ -1,5 +1,6 @@
 extends SceneTree
-## Makes the growth in the operating theatre, assets/models/growth.res, and on the laundry's west door:
+## Makes the growth in the operating theatre, assets/models/growth.res, on the laundry's west door, in the corridor from there
+## to the boiler room, and in the boiler room:
 ##   godot --headless --path . -s tools/build_growth.gd
 ## World coordinates of the third floor. UV.x is where along it a point lies, 0 to 1, UV2.x is the thickness.
 
@@ -63,7 +64,107 @@ func _initialize() -> void:
 		var over: Array[Vector3] = [Vector3(8.05, y, -9.0), Vector3(8.1, y + _rng.randf_range(-0.2, 0.2), -8.4), Vector3(8.09, y + _rng.randf_range(-0.2, 0.2), -7.7), Vector3(8.05, y + _rng.randf_range(-0.2, 0.2), -7.0)]
 		_tube(_smooth(over, 6), 0.1, 0.95, 0.045, 0.014)
 	_save("growth_west_door")
+	_fill_corridor()
+	_save("growth_corridor")
+	_cover_boilers()
+	_save("growth_boilers")
 	quit()
+
+
+## Sheet 16: from the laundry's door to X 3 it shuts the corridor, 3.2 m wide and 2.8 m high.
+func _fill_corridor() -> void:
+	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Along the floor, the walls and the ceiling. Each tube keeps to its own side.
+	for i in 18:
+		var side := i / 18.0
+		var path: Array[Vector3] = []
+		for k in 7:
+			var at := _round_corridor(side + 0.012 * sin(k * 1.9 + i), 0.05)
+			path.append(Vector3(lerpf(7.6, 3.0 + 0.4 * (i % 3), k / 6.0), at.y, at.z))
+		_tube(_smooth(path, 5), 0.0, 0.8, 0.13, 0.07)
+	# Across it, more and more of them toward the west.
+	for i in 44:
+		var x := lerpf(5.8, 2.95, sqrt(i / 43.0))
+		var from := _rng.randf()
+		var to := from + _rng.randf_range(0.3, 0.7)
+		var a := _round_corridor(from, 0.0)
+		var b := _round_corridor(to, 0.0)
+		var path: Array[Vector3] = []
+		for k in 6:
+			var at := a.lerp(b, k / 5.0)
+			at += Vector3(0, _rng.randf_range(-0.14, 0.14), _rng.randf_range(-0.14, 0.14)) * float(k > 0 and k < 5)
+			path.append(Vector3(x + _rng.randf_range(-0.16, 0.16), clampf(at.y, -3.98, -1.22), clampf(at.z, -9.78, -6.62)))
+		var start := lerpf(0.35, 0.72, i / 43.0)
+		_tube(_smooth(path, 5), start, start + 0.27, 0.12, 0.07)
+
+
+## A point on the inside of the corridor: 0 to 1 goes all the way round.
+func _round_corridor(part: float, away: float) -> Vector3:
+	var low := Vector2(-9.8 + away, -4.0 + away)
+	var size := Vector2(3.2, 2.8) - 2.0 * Vector2(away, away)
+	var far := fposmod(part, 1.0) * 2.0 * (size.x + size.y)
+	var at := Vector2(minf(far, size.x), 0.0)
+	if far > size.x:
+		at = Vector2(size.x, minf(far - size.x, size.y))
+	if far > size.x + size.y:
+		at = Vector2(maxf(0.0, 2.0 * size.x + size.y - far), size.y)
+	if far > 2.0 * size.x + size.y:
+		at = Vector2(0.0, 2.0 * (size.x + size.y) - far)
+	return Vector3(0, low.y + at.y, low.x + at.x)
+
+
+## It comes in along the pipes, goes to the central boiler, and holds two levers of the board.
+func _cover_boilers() -> void:
+	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ends: Vector2 in [Vector2(-27.9, -20.4), Vector2(-10.1, -17.6)]:
+		for i in 2:
+			_tube(_wound(Vector3(ends.x, -0.98, -7.0), Vector3(ends.y, -0.98, -7.0), 0.2, 11.0, PI * i), 0.0, 0.6, 0.07, 0.05)
+	_tube(_wound(Vector3(-24.0, -0.92, -9.7), Vector3(-15.0, -0.92, -9.7), 0.16, 9.0, 0.0), 0.2, 0.7, 0.05, 0.03)
+	for x: float in [-22.3, -16.45]:
+		for i in 2:
+			_tube(_wound(Vector3(x, -0.65, -6.5), Vector3(x, -4.35, -6.5), 0.43, 4.0, PI * i), 0.3, 0.8, 0.085, 0.06)
+	# To the furnace door, from above and out of the water. X from the middle of the boiler, height over the catwalks.
+	for way: Array in [
+			[Vector3(-1.9, 3.3, -7.0), Vector3(-1.3, 2.8, -6.3), Vector3(-1.75, 2.3, -5.75), Vector3(-1.35, 1.8, -5.72), Vector3(-0.8, 1.32, -5.74)],
+			[Vector3(1.8, 3.3, -7.0), Vector3(1.2, 2.75, -6.2), Vector3(1.35, 2.25, -5.75), Vector3(1.45, 1.7, -5.72), Vector3(0.82, 1.28, -5.74)],
+			[Vector3(-0.4, 3.35, -7.0), Vector3(0.1, 2.9, -6.2), Vector3(0.05, 2.3, -5.75), Vector3(-0.08, 1.85, -5.72), Vector3(0.05, 1.45, -5.74)],
+			[Vector3(-3.3, 0.0, -6.7), Vector3(-2.6, -0.32, -6.3), Vector3(-2.0, 0.25, -5.75), Vector3(-1.4, 0.1, -5.72), Vector3(-0.78, 0.42, -5.74)],
+			[Vector3(2.55, 0.2, -6.7), Vector3(2.0, -0.3, -6.2), Vector3(1.75, 0.2, -5.75), Vector3(1.25, 0.05, -5.72), Vector3(0.8, 0.4, -5.74)]]:
+		var path: Array[Vector3] = []
+		for point: Vector3 in way:
+			path.append(point + Vector3(-19.0, -4.0, 0.0))
+		_tube(_smooth(path, 6), 0.5, 0.95, 0.12, 0.04)
+		for i in 3:
+			var from: Vector3 = path[1 + i]
+			var twig: Array[Vector3] = [from]
+			for k in 3:
+				from += Vector3(_rng.randf_range(-0.28, 0.28), _rng.randf_range(-0.2, 0.2), 0.0)
+				twig.append(Vector3(from.x, from.y, minf(from.z, -5.73)))
+			_tube(_smooth(twig, 4), 0.75, 0.98, 0.03, 0.006)
+	# Out of the water and over the catwalk.
+	_tube(_smooth([Vector3(-21.4, -4.4, -6.7), Vector3(-20.9, -3.94, -7.45), Vector3(-20.6, -3.95, -8.1), Vector3(-21.2, -3.95, -8.8), Vector3(-21.6, -4.4, -9.5)] as Array[Vector3], 6), 0.4, 0.8, 0.06, 0.05)
+	_tube(_smooth([Vector3(-16.5, -4.4, -6.9), Vector3(-16.7, -3.94, -7.45), Vector3(-16.2, -3.95, -8.0), Vector3(-15.4, -3.95, -8.4)] as Array[Vector3], 6), 0.4, 0.8, 0.055, 0.02)
+	# The levers of 1F and 3F.
+	for x: float in [-23.1, -22.3]:
+		for i in 3:
+			var off := 0.055 * (i - 1)
+			_tube(_smooth([Vector3(x + off * 5.0, -0.62, -15.93), Vector3(x + off * 3.0, -1.2, -15.9), Vector3(x + off, -2.1, -15.82), Vector3(x - off * 2.0, -2.55, -15.66), Vector3(x + off * 3.0, -2.85, -15.62), Vector3(x - off, -3.15, -15.86)] as Array[Vector3], 5), 0.4, 0.9, 0.034, 0.018)
+		for y: float in [-2.62, -2.82]:
+			_tube(_smooth([Vector3(x - 0.16, y, -15.84), Vector3(x - 0.06, y + 0.03, -15.62), Vector3(x + 0.07, y - 0.02, -15.6), Vector3(x + 0.16, y + 0.03, -15.84)] as Array[Vector3], 5), 0.7, 0.95, 0.026, 0.02)
+
+
+## Round a pipe or a pillar.
+func _wound(from: Vector3, to: Vector3, radius: float, turns: float, start: float) -> Array[Vector3]:
+	var along := (to - from).normalized()
+	var across := along.cross(Vector3.BACK if absf(along.z) < 0.5 else Vector3.UP).normalized()
+	var up := across.cross(along)
+	var path: Array[Vector3] = []
+	var steps := int(turns * 9.0)
+	for i in steps + 1:
+		var t := float(i) / steps
+		var turn := start + t * turns * TAU + 0.5 * sin(t * 23.0)
+		path.append(from.lerp(to, t) + (across * cos(turn) + up * sin(turn)) * radius)
+	return path
 
 
 func _save(title: String) -> void:

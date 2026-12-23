@@ -14,6 +14,7 @@ var work_light := false
 @onready var _player: Player = $Player
 @onready var _jose: Jose = $Jose
 @onready var _saving: LevelSave = $Saving
+@onready var _card_gates: Array[Gate] = [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]
 @onready var _start := _player.global_transform
 
 
@@ -22,10 +23,11 @@ func _ready() -> void:
 	_jose.caught_player.connect(_on_player_caught)
 	for door: DoubleDoor in [$Emergency/Quarantine/Doors, $Hallway/Doors/FireDoors, $Lobby/Doors/ToHallway]:
 		door.opened.connect(_jose.hear.bind(door.global_position, DOOR_NOISE))
-	for gate: Gate in [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]:
+	for gate in _card_gates:
 		gate.opened.connect(_jose.hear.bind(gate.global_position, DOOR_NOISE))
 	var basement: OneWayDoor = $LaundryRoom/HallwayDoor
 	basement.opened.connect(_jose.hear.bind(basement.global_position, DOOR_NOISE))
+	($BoilerRoom as BoilerRoom).generator.started.connect(_wake_readers)
 	($Landing/Pedro as Pedro).player = _player
 	# After _start is set, which stays the ambulance doors.
 	_saving.resume()
@@ -34,6 +36,12 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("work_light"):
 		toggle_work_light()
+
+
+## Wired straight to the generator, not to a circuit of the board.
+func _wake_readers() -> void:
+	for gate in _card_gates:
+		gate.powered = true
 
 
 ## Flat, even light and no fog, for checking sizes.

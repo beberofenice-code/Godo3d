@@ -6,6 +6,9 @@ extends CanvasLayer
 ## Sheet, name, corner and size in m. The second floor is at Y 4, the third at Y 8.
 const ROOMS := {
 	"03 EMERGENCY": AABB(Vector3(24, -1, -22), Vector3(22, 4, 16)),
+	"07 WEST ELEVATOR": AABB(Vector3(-2.05, -4.6, -11.85), Vector3(1.95, 13, 1.95)),
+	"16 BOILER ROOM": AABB(Vector3(-28, -4.6, -16), Vector3(18.15, 4.2, 14)),
+	"04 BASEMENT WEST": AABB(Vector3(-9.85, -4.6, -9.9), Vector3(17.85, 3.6, 3.5)),
 	"15 LAUNDRY": AABB(Vector3(8, -4.5, -10), Vector3(10.15, 3.4, 8)),
 	"04 BASEMENT STAIR": AABB(Vector3(18.15, -4.5, -7), Vector3(6, 7.2, 2.7)),
 	"04 BASEMENT": AABB(Vector3(18.15, -4.5, -4.3), Vector3(12, 3.2, 2.6)),

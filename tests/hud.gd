@@ -141,6 +141,7 @@ func _test_sprint() -> void:
 func _test_aim() -> void:
 	await _enter_game()
 	var gate: Gate = current_scene.get_node("Lobby/GrandStair/FlightWest/CardGate")
+	gate.powered = true
 	var at: Vector3 = (gate.find_children("*", "CollisionShape3D", true, false)[0] as Node3D).global_position
 	player.global_position = Vector3(at.x, gate.global_position.y + 0.02, at.z + 1.3)
 	player.rotation.y = 0.0

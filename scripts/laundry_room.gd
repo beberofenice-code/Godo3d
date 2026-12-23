@@ -1,7 +1,8 @@
 class_name LaundryRoom
 extends Node3D
-## The laundry room, sheet 15, and the chute that ends in it. The first fall, from the third floor, takes the sheets
-## that jam the chute down with him. From then on the hatch in the first floor hallway is free as well.
+## The laundry room, sheet 15, and the chute that ends in it. The hatch in the first floor hallway takes him down once and
+## then snaps shut: the only way on is west, to the boilers. The fall from the third floor takes the sheets that jam the
+## chute down with him. From then on both hatches stay open, and the key of the stair hangs by the morgue.
 
 enum Fall { NONE, CLIMBING, FALLING, DOWN }
 
@@ -28,10 +29,15 @@ const SPLASH_EVERY := 0.55
 
 ## The sheets are out of the chute.
 var clear := false
+## He came down from the first floor hallway, and the hatch snapped shut.
+var snapped := false
+## The growth has the west door.
+var west_shut := false
 var fall := Fall.NONE
 
 var _speed := 0.0
 var _carried := 0
+var _from_top := false
 var _steps_left := 0.0
 var _next_step := 0.0
 var _splash_wait := 0.0
@@ -39,6 +45,10 @@ var _time := 0.0
 
 @onready var hatch: ChuteHatch = $HallwayHatch
 @onready var cart: LaundryCart = $LooseCart
+@onready var west_door: WestDoor = $WestDoor
+@onready var _west_growth: MeshInstance3D = $Shell/Growth
+@onready var _key: Pickup = $StairKey
+@onready var _snap: AudioStreamPlayer3D = $Snap
 @onready var _bundles: Array[Node] = $Bundles.get_children()
 @onready var _puddles: Array[Node] = $Puddles.get_children()
 @onready var _bulb: Node3D = $Bulb
@@ -51,12 +61,14 @@ var _time := 0.0
 func _ready() -> void:
 	hatch.entered.connect(_drop.bind(hatch))
 	suite.hatch.entered.connect(_drop.bind(suite.hatch))
+	_west_growth.visible = false
+	_show_key(false)
 
 
 func _physics_process(delta: float) -> void:
 	_time += delta
 	_bulb.rotation = Vector3(sin(_time * 1.9) * 0.07, 0.0, sin(_time * 2.3 + 0.8) * 0.12)
-	hatch.may_enter = clear
+	hatch.may_enter = clear or not snapped
 	suite.hatch.may_enter = clear or suite.holds
 	if fall == Fall.FALLING:
 		_fall(delta)
@@ -73,14 +85,22 @@ func is_inside() -> bool:
 
 
 func save_state() -> Dictionary:
-	return {"clear": clear, "cart": cart.blocks}
+	return {"clear": clear, "cart": cart.blocks, "snapped": snapped}
 
 
 func load_state(state: Dictionary) -> void:
+	snapped = state.get("snapped") == true
 	if state.get("clear") == true:
 		_take_sheets_away()
 	if state.get("cart") == true:
 		cart.put_by_the_door()
+
+
+## BoilerRoom calls it, when the power is on.
+func grow_over_west_door() -> void:
+	west_shut = true
+	west_door.grown = true
+	_west_growth.visible = true
 
 
 ## In at a hatch: he climbs in feet first, and falls.
@@ -88,6 +108,7 @@ func _drop(from: ChuteHatch) -> void:
 	if fall != Fall.NONE:
 		return
 	fall = Fall.CLIMBING
+	_from_top = from == suite.hatch
 	player.frozen = true
 	player.velocity = Vector3.ZERO
 	player.hud.show_prompt("")
@@ -103,7 +124,7 @@ func _drop(from: ChuteHatch) -> void:
 	tween.parallel().tween_property(player.head, "rotation:x", -1.25, 0.8)
 	await tween.finished
 	_speed = 0.0
-	_carried = _bundles.size() if clear else 0
+	_carried = 0 if _from_top and not clear else _bundles.size()
 	_rush.play()
 	fall = Fall.FALLING
 
@@ -118,7 +139,7 @@ func _fall(delta: float) -> void:
 		_speed = JAM_SPEED
 		_thud.play()
 		Settings.buzz(60)
-	if not clear:
+	if _from_top and not clear:
 		for i in _carried:
 			_bundles[i].global_position.y = at.y - 0.35 - 0.45 * (_carried - 1 - i)
 	player.head.rotation.z = sin(at.y * 1.7) * 0.12
@@ -130,9 +151,11 @@ func _fall(delta: float) -> void:
 
 func _land() -> void:
 	fall = Fall.DOWN
-	var first := not clear
-	_take_sheets_away()
-	suite.release()
+	var first := _from_top and not clear
+	var snaps := not _from_top and not clear
+	if _from_top:
+		_take_sheets_away()
+		suite.release()
 	_rush.stop()
 	_thud.play()
 	Settings.buzz(250)
@@ -151,12 +174,25 @@ func _land() -> void:
 		player.hud.show_message("The sheets broke the fall. The chute is too smooth to climb.")
 		_steps_left = STEPS_FOR
 		_next_step = 1.5
+	elif snaps:
+		snapped = true
+		_snap.play()
+		Settings.buzz(120)
+		player.hud.show_message("High above you the flap snaps shut. The chute is too smooth to climb.")
 
 
 func _take_sheets_away() -> void:
 	clear = true
 	for bundle: Node3D in _bundles:
 		bundle.visible = false
+	_show_key(true)
+
+
+## While nobody has fallen from the third floor the key is not there: he would pass the boilers by.
+func _show_key(there: bool) -> void:
+	if is_instance_valid(_key) and not _key.is_queued_for_deletion():
+		_key.visible = there
+		(_key.get_node("Collision") as CollisionShape3D).set_deferred("disabled", not there)
 
 
 ## Somebody crosses the hallway above and goes west. The chute carries it down here.
