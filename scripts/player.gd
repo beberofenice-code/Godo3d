@@ -148,6 +148,27 @@ func crawl(from: Vector3, to: Vector3, seconds: float) -> void:
 	frozen = false
 
 
+## Holds him in place, bent toward something: where he stands, which way he turns, how far he looks down, how high his
+## eyes are. Ends with straighten().
+func bend(at: Vector3, facing: float, look_down: float, eye: float, seconds: float) -> void:
+	frozen = true
+	velocity = Vector3.ZERO
+	var tween := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_property(self, "global_position", at, seconds)
+	tween.tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, facing), seconds)
+	tween.tween_property(head, "rotation:x", -look_down, seconds)
+	tween.tween_property(head, "position:y", eye, seconds)
+	await tween.finished
+
+
+func straighten(seconds: float) -> void:
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_property(head, "position:y", _capsule.height - EYE_BELOW_TOP, seconds)
+	await tween.finished
+	hud.show_prompt("")
+	frozen = false
+
+
 func apply_settings() -> void:
 	flashlight.shadow_enabled = Settings.value("shadows")
 

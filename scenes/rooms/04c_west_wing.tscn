@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Material" path="res://materials/floor.tres" id="1"]
 [ext_resource type="Material" path="res://materials/ceiling.tres" id="2"]
@@ -8,17 +8,16 @@
 [ext_resource type="Material" path="res://materials/chrome.tres" id="6"]
 [ext_resource type="Material" path="res://materials/rust.tres" id="7"]
 [ext_resource type="Material" path="res://materials/green.tres" id="8"]
-[ext_resource type="Script" path="res://scripts/notice.gd" id="9"]
-[ext_resource type="Material" path="res://materials/todo.tres" id="10"]
-[ext_resource type="Material" path="res://materials/glow_lantern.tres" id="11"]
-[ext_resource type="Material" path="res://materials/steel.tres" id="12"]
-[ext_resource type="Material" path="res://materials/cloth.tres" id="13"]
-[ext_resource type="Material" path="res://materials/wood.tres" id="14"]
-[ext_resource type="Material" path="res://materials/mesh.tres" id="15"]
-[ext_resource type="Material" path="res://materials/glass.tres" id="16"]
-[ext_resource type="Material" path="res://materials/yellow.tres" id="17"]
-[ext_resource type="Script" path="res://scripts/beacon.gd" id="18"]
-[ext_resource type="Material" path="res://materials/glow_amber.tres" id="19"]
+[ext_resource type="Material" path="res://materials/steel.tres" id="9"]
+[ext_resource type="Material" path="res://materials/cloth.tres" id="10"]
+[ext_resource type="Material" path="res://materials/wood.tres" id="11"]
+[ext_resource type="Material" path="res://materials/mesh.tres" id="12"]
+[ext_resource type="Script" path="res://scripts/notice.gd" id="13"]
+[ext_resource type="Material" path="res://materials/todo.tres" id="14"]
+[ext_resource type="Material" path="res://materials/glass.tres" id="15"]
+[ext_resource type="Material" path="res://materials/yellow.tres" id="16"]
+[ext_resource type="Script" path="res://scripts/beacon.gd" id="17"]
+[ext_resource type="Material" path="res://materials/glow_amber.tres" id="18"]
 
 [sub_resource type="ConvexPolygonShape3D" id="FlightHighShape"]
 points = PackedVector3Array(-18.45, 5.8, -3.1, -18.45, 6, -3.1, -18.45, 8, -5.9417, -18.45, 8, -6.2, -18.45, 7.8, -6.2, -17, 5.8, -3.1, -17, 6, -3.1, -17, 8, -5.9417, -17, 8, -6.2, -17, 7.8, -6.2)
@@ -307,26 +306,7 @@ size = Vector3(0.15, 0.008, 1.875)
 material = ExtResource("8")
 layers = 64
 
-[node name="CellDoor" type="Node3D" parent="ThirdFloor"]
-
-[node name="ToCell" type="CSGBox3D" parent="ThirdFloor/CellDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.25, 9.05, -7.33)
-use_collision = true
-size = Vector3(1.1, 2.1, 0.1)
-material = ExtResource("10")
-layers = 64
-script = ExtResource("9")
-prompt = "Riveted steel door"
-message = "A padded cell, 11. Not built yet."
-
-[node name="Slit" type="CSGBox3D" parent="ThirdFloor/CellDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.25, 9.59, -7.3825)
-size = Vector3(0.25, 0.08, 0.015)
-material = ExtResource("11")
-layers = 64
-cast_shadow = 0
-
-[node name="Light" type="OmniLight3D" parent="ThirdFloor/CellDoor"]
+[node name="Light" type="OmniLight3D" parent="ThirdFloor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.25, 9.59, -7.6)
 light_color = Color(0.9412, 0.8627, 0.6275, 1)
 light_energy = 0.7
@@ -368,13 +348,13 @@ transform = Transform3D(0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, 0.9976, -22.4, 8
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
 use_collision = true
 size = Vector3(2, 0.12, 0.75)
-material = ExtResource("12")
+material = ExtResource("9")
 layers = 64
 
 [node name="Sheet" type="CSGBox3D" parent="ThirdFloor/Gurney"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.8, 0)
 size = Vector3(1.6, 0.05, 0.7)
-material = ExtResource("13")
+material = ExtResource("10")
 layers = 64
 
 [node name="Leg" type="CSGBox3D" parent="ThirdFloor/Gurney"]
@@ -405,21 +385,21 @@ layers = 64
 transform = Transform3D(0.9781, 0, 0.2079, 0, 1, 0, -0.2079, 0, 0.9781, -31.5, 8.15, -14.8)
 use_collision = true
 size = Vector3(0.42, 0.3, 0.32)
-material = ExtResource("14")
+material = ExtResource("11")
 layers = 64
 
 [node name="FileBox2" type="CSGBox3D" parent="ThirdFloor"]
 transform = Transform3D(0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, 0.9397, -31, 8.15, -14.9)
 use_collision = true
 size = Vector3(0.42, 0.3, 0.32)
-material = ExtResource("14")
+material = ExtResource("11")
 layers = 64
 
 [node name="FileBox3" type="CSGBox3D" parent="ThirdFloor"]
 transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -31.4, 8.45, -14.8)
 use_collision = true
 size = Vector3(0.42, 0.3, 0.32)
-material = ExtResource("14")
+material = ExtResource("11")
 layers = 64
 
 [node name="Stair" type="Node3D" parent="."]
@@ -649,14 +629,14 @@ layers = 64
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 9.6, -4.65)
 use_collision = true
 size = Vector3(0.02, 3.2, 3.1)
-material = ExtResource("15")
+material = ExtResource("12")
 layers = 64
 
 [node name="MeshFront" type="CSGBox3D" parent="Stair"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.25, 9.6, -6.2)
 use_collision = true
 size = Vector3(1.5, 3.2, 0.02)
-material = ExtResource("15")
+material = ExtResource("12")
 layers = 64
 
 [node name="Rail" type="CSGBox3D" parent="Stair"]
@@ -866,9 +846,9 @@ layers = 64
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.8, 5.05, -10.06)
 use_collision = true
 size = Vector3(1.2, 2.1, 0.08)
-material = ExtResource("10")
+material = ExtResource("14")
 layers = 64
-script = ExtResource("9")
+script = ExtResource("13")
 prompt = "Airlock door"
 message = "The isolation suite, 10. Not built yet."
 
@@ -876,7 +856,7 @@ message = "The isolation suite, 10. Not built yet."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.7, -10.05)
 use_collision = true
 size = Vector3(3.2, 1.6, 0.02)
-material = ExtResource("16")
+material = ExtResource("15")
 layers = 64
 
 [node name="WindowDark" type="CSGBox3D" parent="SecondFloor"]
@@ -888,25 +868,25 @@ layers = 64
 [node name="WindowFrame" type="CSGBox3D" parent="SecondFloor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 5.7, -10.01)
 size = Vector3(0.08, 1.6, 0.06)
-material = ExtResource("12")
+material = ExtResource("9")
 layers = 64
 
 [node name="WindowFrame2" type="CSGBox3D" parent="SecondFloor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.7, -10.01)
 size = Vector3(0.08, 1.6, 0.06)
-material = ExtResource("12")
+material = ExtResource("9")
 layers = 64
 
 [node name="WindowFrame3" type="CSGBox3D" parent="SecondFloor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 5.7, -10.01)
 size = Vector3(0.08, 1.6, 0.06)
-material = ExtResource("12")
+material = ExtResource("9")
 layers = 64
 
 [node name="Placard" type="CSGBox3D" parent="SecondFloor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 5.75, -9.99)
 size = Vector3(0.62, 0.7, 0.02)
-material = ExtResource("17")
+material = ExtResource("16")
 layers = 64
 
 [node name="Biohazard" type="Label3D" parent="SecondFloor"]
@@ -929,7 +909,7 @@ layers = 64
 
 [node name="Beacon" type="Node3D" parent="SecondFloor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.8, 6.35, -9.88)
-script = ExtResource("18")
+script = ExtResource("17")
 
 [node name="Cap" type="CSGBox3D" parent="SecondFloor/Beacon"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
@@ -941,7 +921,7 @@ cast_shadow = 0
 [node name="Bulb" type="CSGBox3D" parent="SecondFloor/Beacon"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 size = Vector3(0.14, 0.18, 0.14)
-material = ExtResource("19")
+material = ExtResource("18")
 layers = 64
 cast_shadow = 0
 
@@ -965,16 +945,16 @@ spot_angle = 34.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.07, 5.05, -9.9)
 use_collision = true
 size = Vector3(0.1, 2.1, 1.2)
-material = ExtResource("10")
+material = ExtResource("14")
 layers = 64
-script = ExtResource("9")
+script = ExtResource("13")
 prompt = "Children's room"
 message = "A children's room, 09. Not built yet."
 
 [node name="LowPane" type="CSGBox3D" parent="SecondFloor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.02, 4.7, -9.9)
 size = Vector3(0.02, 0.7, 0.8)
-material = ExtResource("16")
+material = ExtResource("15")
 layers = 64
 
 [node name="SignPediatric" type="Label3D" parent="SecondFloor"]
@@ -1059,13 +1039,13 @@ transform = Transform3D(0.9986, 0, -0.0523, 0, 1, 0, 0.0523, 0, 0.9986, -22.6, 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
 use_collision = true
 size = Vector3(2, 0.12, 0.75)
-material = ExtResource("12")
+material = ExtResource("9")
 layers = 64
 
 [node name="Sheet" type="CSGBox3D" parent="SecondFloor/Gurney"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.8, 0)
 size = Vector3(1.6, 0.05, 0.7)
-material = ExtResource("13")
+material = ExtResource("10")
 layers = 64
 
 [node name="Leg" type="CSGBox3D" parent="SecondFloor/Gurney"]
@@ -1096,21 +1076,21 @@ layers = 64
 transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, -11, 4.15, -10.25)
 use_collision = true
 size = Vector3(0.42, 0.3, 0.32)
-material = ExtResource("14")
+material = ExtResource("11")
 layers = 64
 
 [node name="FileBox2" type="CSGBox3D" parent="SecondFloor"]
 transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, -11.5, 4.15, -10.3)
 use_collision = true
 size = Vector3(0.42, 0.3, 0.32)
-material = ExtResource("14")
+material = ExtResource("11")
 layers = 64
 
 [node name="FileBox3" type="CSGBox3D" parent="SecondFloor"]
 transform = Transform3D(0.788, 0, 0.6157, 0, 1, 0, -0.6157, 0, 0.788, -11.2, 4.45, -10.27)
 use_collision = true
 size = Vector3(0.42, 0.3, 0.32)
-material = ExtResource("14")
+material = ExtResource("11")
 layers = 64
 
 [node name="FloorOccluder" type="OccluderInstance3D" parent="."]

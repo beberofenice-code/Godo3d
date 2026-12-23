@@ -37,7 +37,7 @@ Escape or the phone's back button goes one screen back.
 
 ## Grey-box
 
-To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, and the chapel (13).
+To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the padded cell (11) and the chapel (13).
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -119,7 +119,17 @@ Surgery (12) is a purple wall for now.
 - Second floor: the stair comes out facing the isolation suite and its turning beacon. The children's room is on the left, the red doors to Pedro's floor on the right.
 - The red doors can only be shoved open from the west side. That pushes the barricade away, and the lantern on Pedro's desk burns and saves again.
 
-The cell (11), isolation suite (10) and children's room (09) are purple doors. Nothing walks here yet.
+The isolation suite (10) and children's room (09) are purple doors. Nothing walks here yet.
+
+## Padded cell
+
+Sheet `docs/sketches/11_psychiatric_padded_cell.svg`, `scenes/rooms/11_padded_cell.tscn`, the first door on the left in the third floor corridor.
+
+- The door opens from the corridor and shuts by itself (`scripts/cell_door.gd`). Its slit is a real hole: you can look in, and the light falls out.
+- Inside there is no handle. Aim at the tray slot, low in the door, and hold USE for 3 s to draw the bolt. Letting go drops it.
+- On the first visit the back wall is whole. Once you are out and the door has shut, it tears (`scripts/padded_cell.gd`).
+  From then on the rings behind it turn 10 degrees each time you look away. Both are saved.
+- Padding, tear, tally marks and rings are drawn by `assets/shaders/padding.gdshader` and `cell_back_wall.gdshader`, without textures.
 
 ## Chapel
 
@@ -139,6 +149,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `jose.gd` checks Dr. Jose. Its parts are `body`, `round`, `hunt`, `hide` and `sneak`.
 `landing.gd` checks the way up and the landing. Its parts are `climb`, `pedro`, `dark` and `safe`.
 `third_floor.gd` checks the third floor arrival and the west wing. Its parts are `climb`, `lever`, `west` and `saved`.
+`cell.gd` checks the padded cell. Its parts are `enter`, `bolt`, `change` and `saved`.
 `chapel.gd` checks the chapel. Its parts are `crawl`, `room` and `saved`.
 
     godot --headless --path . --import
@@ -148,3 +159,4 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
     godot --headless --path . --fixed-fps 60 -s tests/landing.gd -- climb
     godot --headless --path . --fixed-fps 60 -s tests/third_floor.gd -- climb
     godot --headless --path . --fixed-fps 60 -s tests/chapel.gd -- crawl
+    godot --headless --path . --fixed-fps 60 -s tests/cell.gd -- bolt

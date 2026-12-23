@@ -136,3 +136,16 @@ save('door_slam', clank(1.8, .01, (62, 97, 151), 5, 1.4) + .5 * clank(1.8, .16, 
 s = t(2)
 pulls = sum(np.exp(-((s - at) / .13) ** 2) for at in (.3, .72, 1.14, 1.56))
 save('crawl', band(rng.normal(size=len(s)), 180, 1600) * pulls + .5 * band(rng.normal(size=len(s)), 60, 180) * pulls, .55, '')
+
+# The padded cell: a bolt drawn, a leather strap and its buckle, vinyl tearing behind a shut door.
+s = t(.9)
+save('bolt', band(rng.normal(size=len(s)), 500, 3000) * np.exp(-((s - .28) / .16) ** 2) * .5 + clank(.9, .5, (230, 590, 1480), 16), .8, '')
+s = t(1.1)
+strain = np.zeros(len(s))
+for at in np.cumsum(rng.uniform(.02, .06, 18)):
+    k = np.clip(s - at, 0, None)
+    strain += (s >= at) * np.exp(-k * 140) * np.sin(2 * np.pi * rng.uniform(280, 520) * k)
+save('buckle', strain * .7 + .5 * clank(1.1, .86, (2100, 3350, 4700), 26, .3), .6, '')
+s = t(1.7)
+rip = band(rng.normal(size=len(s)), 250, 1500) * np.minimum(1, s * 9) * np.clip((1.6 - s) * 4, 0, 1) * (.35 + .65 * (np.sin(2 * np.pi * (26 * s + 9 * s * s)) > 0))
+save('rip', rip, .85, '')

@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/rooms/01c_third_floor.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/04c_west_wing.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/13_chapel.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/11_padded_cell.tscn" id="14"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -47,6 +48,9 @@ environment = SubResource("Environment_1")
 [node name="WestWing" parent="." instance=ExtResource("12")]
 
 [node name="Chapel" parent="." instance=ExtResource("13")]
+
+[node name="PaddedCell" parent="." node_paths=PackedStringArray("player") instance=ExtResource("14")]
+player = NodePath("../Player")
 
 [node name="Mist" parent="." instance=ExtResource("9")]
 
