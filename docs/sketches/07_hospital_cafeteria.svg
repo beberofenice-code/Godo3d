@@ -222,6 +222,11 @@
 <rect x="458" y="511" width="48" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
 <text x="482" y="524" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">TO 02</text>
 <path d="M586 361L586 375L598 368Z" fill="#ff9f6b"/>
+<rect x="510" y="415" width="56" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
+<text x="538" y="428" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">TO 04b</text>
+<circle cx="158.8" cy="134.4" r="4.5" fill="#ffd257" stroke="#0d1114" stroke-width="1"/>
+<circle cx="141.2" cy="135" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="141.2" y="138.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">14</text>
 <circle cx="482" cy="475.2" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="482" y="479" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">1</text>
 <circle cx="558.8" cy="368" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -273,7 +278,7 @@
 <circle cx="326" cy="592" r="5" fill="#a9c6d9" opacity="0.8"/>
 <text x="340" y="596" font-size="11" fill="#c8d6e5">cold mist</text>
 <text x="26" y="616" font-size="11" fill="#8fb2d1">The 4 m corridor from 02 lands on door 1. Door 2 opens on a 4 x 4 m</text>
-<text x="26" y="631" font-size="11" fill="#8fb2d1">corner piece (04 kit) that joins the rear corridor, main block.</text>
+<text x="26" y="631" font-size="11" fill="#8fb2d1">corner piece that joins the rear corridor, sheet 04b.</text>
 <rect x="614" y="46" width="772" height="594" fill="#161b20" stroke="#59646d"/>
 <text x="626" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B VIEW WEST ACROSS THE DINING FLOOR</text>
 <text x="626" y="83" font-size="11" fill="#8fb2d1">eye 1.6 m at (-15.2, -20.9), turned 23 deg north of west</text>
@@ -855,7 +860,7 @@
 <rect x="1130" y="546" width="24" height="36" fill="#b9a77c" stroke="#a9b9c9" rx="3"/>
 <text x="1162" y="561" font-size="11.5" fill="#c8d6e5">Formica</text>
 <text x="1162" y="577" font-size="11" fill="#8fb2d1">warmest tone in the room</text>
-<text x="626" y="606" font-size="11" fill="#8fb2d1">Numbers match the plan and schedule. Item 1 is to the left, item 2 is behind the viewer.</text>
+<text x="626" y="606" font-size="11" fill="#8fb2d1">Numbers match the plan and schedule. 1 is left, 2 is behind, 14 is in the freezer.</text>
 <text x="626" y="624" font-size="11" fill="#8fb2d1">The mist runs down lanes L1 and L3, so it leads the eye back to the open freezer.</text>
 <rect x="14" y="650" width="748" height="236" fill="#161b20" stroke="#59646d"/>
 <text x="26" y="671" font-size="14" fill="#c8d6e5" font-weight="bold">SCHEDULE</text>
@@ -869,7 +874,7 @@
 <circle cx="35" cy="722.6" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="35" y="726.4" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">2</text>
 <text x="52" y="719.6" font-size="11.5" fill="#c8d6e5">Fire doors, to the rear corridor</text>
-<text x="52" y="732.6" font-size="11" fill="#8fb2d1">2.2 wide / link on sheet 00</text>
+<text x="52" y="732.6" font-size="11" fill="#8fb2d1">2.2 wide / sheet 04b</text>
 <text x="376" y="723.6" font-size="11" fill="#c8d6e5" text-anchor="end">(-10, -20)</text>
 <path d="M26 736.6L376 736.6" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="35" cy="750.2" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -929,8 +934,8 @@
 <circle cx="403" cy="805.4" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="403" y="809.2" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">12</text>
 <text x="420" y="802.4" font-size="11.5" fill="#c8d6e5">Latch door, propped ajar</text>
-<text x="420" y="815.4" font-size="11" fill="#8fb2d1">1.1 x 2.1 / gap 0.4</text>
-<text x="744" y="806.4" font-size="11" fill="#c8d6e5" text-anchor="end">(-24.3, -25)</text>
+<text x="420" y="815.4" font-size="11" fill="#8fb2d1">1.1 x 2.1 / gap 0.4, pull wider to enter</text>
+<text x="744" y="802.4" font-size="11" fill="#c8d6e5" text-anchor="end">(-24.3, -25)</text>
 <path d="M394 819.4L744 819.4" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="403" cy="833" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="403" y="836.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">13</text>
@@ -938,6 +943,12 @@
 <text x="420" y="843" font-size="11" fill="#8fb2d1">1.2 x 1.05, sill 2.2</text>
 <text x="744" y="834" font-size="11" fill="#c8d6e5" text-anchor="end">(-26, -20)</text>
 <path d="M394 847L744 847" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="403" cy="860.6" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="403" y="864.4" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">14</text>
+<text x="420" y="857.6" font-size="11.5" fill="#c8d6e5">Generator fuse, on the shelf</text>
+<text x="420" y="870.6" font-size="11" fill="#8fb2d1">for F on sheet 00 / 1.2 high</text>
+<text x="744" y="861.6" font-size="11" fill="#c8d6e5" text-anchor="end">(-23.1, -27.3)</text>
+<path d="M394 874.6L744 874.6" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <rect x="772" y="650" width="312" height="236" fill="#161b20" stroke="#59646d"/>
 <text x="784" y="671" font-size="14" fill="#c8d6e5" font-weight="bold">MENU BOARD DETAIL</text>
 <rect x="784" y="682" width="288" height="192" fill="#1a1410" stroke="#b98d52" stroke-width="4"/>

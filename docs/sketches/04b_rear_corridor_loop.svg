@@ -1,0 +1,309 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" width="1400" height="900" font-family="'DejaVu Sans Mono',Menlo,Consolas,monospace" role="img" aria-labelledby="t d">
+<title id="t">04b Rear corridor and ground floor loop</title>
+<desc id="d">Map of the ground floor with the loop route, and a plan of the rear corridor built from the sheet 04 kit.</desc>
+<defs><pattern id="wall" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#59646d"/><path d="M0 0V6" stroke="#8996a1" stroke-width="1.2"/></pattern>
+<radialGradient id="tb"><stop offset="0" stop-color="#d9f2ea" stop-opacity=".45"/><stop offset="1" stop-color="#d9f2ea" stop-opacity="0"/></radialGradient>
+<marker id="rt" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7fd0c0"/></marker></defs>
+<rect x="0" y="0" width="1400" height="900" fill="#0d1114"/>
+<text x="20" y="31" font-size="19" fill="#c8d6e5" font-weight="bold">04b REAR CORRIDOR + GROUND FLOOR LOOP</text>
+<text x="462" y="31" font-size="12" fill="#8fb2d1">BUILT FROM THE SHEET 04 KIT / 2 m GRID</text>
+<text x="1380" y="31" font-size="12" fill="#8fb2d1" text-anchor="end">GODOT 4.8 / 1 UNIT = 1 m / SAME ORIGIN AS SHEET 00</text>
+<rect x="14" y="46" width="1372" height="524" fill="#161b20" stroke="#59646d"/>
+<text x="26" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">A GROUND FLOOR MAP</text>
+<text x="196" y="66" font-size="11" fill="#8fb2d1">14.5 px = 1 m / north up / dark = not drawn yet</text>
+<path d="M33 94L33 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M62 94L62 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M91 94L91 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.28"/>
+<path d="M120 94L120 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M149 94L149 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M178 94L178 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M207 94L207 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M236 94L236 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.28"/>
+<path d="M265 94L265 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M294 94L294 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M323 94L323 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M352 94L352 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M381 94L381 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.28"/>
+<path d="M410 94L410 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M439 94L439 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M468 94L468 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M497 94L497 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M526 94L526 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.28"/>
+<path d="M555 94L555 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M584 94L584 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M613 94L613 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M642 94L642 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M671 94L671 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.28"/>
+<path d="M700 94L700 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M729 94L729 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M758 94L758 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M787 94L787 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M816 94L816 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.28"/>
+<path d="M845 94L845 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M874 94L874 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M903 94L903 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M932 94L932 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M961 94L961 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.28"/>
+<path d="M990 94L990 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M1019 94L1019 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M1048 94L1048 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M1077 94L1077 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M1106 94L1106 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.28"/>
+<path d="M1135 94L1135 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M1164 94L1164 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M1193 94L1193 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M1222 94L1222 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M1251 94L1251 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.28"/>
+<path d="M1280 94L1280 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M1309 94L1309 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M1338 94L1338 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M1367 94L1367 529" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M33 108.5L1367 108.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M33 137.5L1367 137.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M33 166.5L1367 166.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M33 195.5L1367 195.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M33 224.5L1367 224.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.28"/>
+<path d="M33 253.5L1367 253.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M33 282.5L1367 282.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M33 311.5L1367 311.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M33 340.5L1367 340.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M33 369.5L1367 369.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.28"/>
+<path d="M33 398.5L1367 398.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M33 427.5L1367 427.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M33 456.5L1367 456.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M33 485.5L1367 485.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.1"/>
+<path d="M33 514.5L1367 514.5" stroke="#8fb2d1" stroke-width="0.6" fill="none" opacity="0.28"/>
+<text x="91" y="89" font-size="11" fill="#8fb2d1" text-anchor="middle">-40</text>
+<text x="236" y="89" font-size="11" fill="#8fb2d1" text-anchor="middle">-30</text>
+<text x="381" y="89" font-size="11" fill="#8fb2d1" text-anchor="middle">-20</text>
+<text x="526" y="89" font-size="11" fill="#8fb2d1" text-anchor="middle">-10</text>
+<text x="671" y="89" font-size="11" fill="#8fb2d1" text-anchor="middle">0</text>
+<text x="816" y="89" font-size="11" fill="#8fb2d1" text-anchor="middle">10</text>
+<text x="961" y="89" font-size="11" fill="#8fb2d1" text-anchor="middle">20</text>
+<text x="1106" y="89" font-size="11" fill="#8fb2d1" text-anchor="middle">30</text>
+<text x="1251" y="89" font-size="11" fill="#8fb2d1" text-anchor="middle">40</text>
+<rect x="207" y="282.5" width="319" height="203" fill="#101518" stroke="#46525a" stroke-width="1.2"/>
+<rect x="526" y="253.5" width="290" height="261" fill="#101518" stroke="#46525a" stroke-width="1.2"/>
+<rect x="816" y="282.5" width="319" height="203" fill="#101518" stroke="#46525a" stroke-width="1.2"/>
+<rect x="1135" y="282.5" width="203" height="145" fill="#101518" stroke="#46525a" stroke-width="1.2"/>
+<rect x="787" y="355" width="232" height="58" fill="#2c3639" stroke="#aab6bf" stroke-width="1"/>
+<rect x="207" y="398.5" width="174" height="58" fill="#2c3639" stroke="#aab6bf" stroke-width="1"/>
+<rect x="453.5" y="282.5" width="58" height="58" fill="#2c3639" stroke="#aab6bf" stroke-width="1"/>
+<rect x="555" y="311.5" width="232" height="203" fill="#263036" stroke="#aab6bf" stroke-width="1.6"/>
+<text x="723.2" y="476.8" font-size="19" fill="#c8d6e5" text-anchor="middle" font-weight="bold">01</text>
+<text x="723.2" y="491.8" font-size="11" fill="#8fb2d1" text-anchor="middle">LOBBY</text>
+<rect x="381" y="340.5" width="174" height="145" fill="#263036" stroke="#aab6bf" stroke-width="1.6"/>
+<text x="468" y="436.2" font-size="19" fill="#c8d6e5" text-anchor="middle" font-weight="bold">02</text>
+<text x="468" y="451.2" font-size="11" fill="#8fb2d1" text-anchor="middle">WAITING ROOM</text>
+<rect x="1019" y="195.5" width="319" height="232" fill="#263036" stroke="#aab6bf" stroke-width="1.6"/>
+<text x="1178.5" y="318.8" font-size="19" fill="#c8d6e5" text-anchor="middle" font-weight="bold">03</text>
+<text x="1178.5" y="333.8" font-size="11" fill="#8fb2d1" text-anchor="middle">EMERGENCY</text>
+<rect x="207" y="282.5" width="145" height="116" fill="#263036" stroke="#aab6bf" stroke-width="1.6"/>
+<text x="276.6" y="352.1" font-size="19" fill="#c8d6e5" text-anchor="middle" font-weight="bold">05</text>
+<text x="276.6" y="367.1" font-size="11" fill="#8fb2d1" text-anchor="middle">PHARMACY</text>
+<rect x="874" y="181" width="145" height="174" fill="#263036" stroke="#aab6bf" stroke-width="1.6"/>
+<text x="946.5" y="218.7" font-size="19" fill="#c8d6e5" text-anchor="middle" font-weight="bold">06</text>
+<text x="946.5" y="233.7" font-size="11" fill="#8fb2d1" text-anchor="middle">RADIOLOGY</text>
+<rect x="294" y="108.5" width="232" height="174" fill="#263036" stroke="#aab6bf" stroke-width="1.6"/>
+<text x="439" y="157.8" font-size="19" fill="#c8d6e5" text-anchor="middle" font-weight="bold">07</text>
+<text x="439" y="172.8" font-size="11" fill="#8fb2d1" text-anchor="middle">CAFETERIA</text>
+<text x="917.5" y="401.5" font-size="11" fill="#c8d6e5" text-anchor="middle" font-weight="bold">04 HALLWAY</text>
+<path d="M526 195.5L584 195.5L584 253.5L874 253.5L874 355L816 355L816 311.5L526 311.5Z" fill="#1f4640" stroke="#7fd0c0" stroke-width="2"/>
+<text x="621.7" y="300" font-size="11.5" fill="#7fd0c0" text-anchor="middle" font-weight="bold">REAR CORRIDOR</text>
+<rect x="601.4" y="311.5" width="139.2" height="76.9" fill="#1a2124" stroke="#59646d"/>
+<text x="671" y="359" font-size="11" fill="#8fb2d1" text-anchor="middle">stairs up</text>
+<rect x="634.8" y="420.2" width="72.5" height="43.5" fill="#4b3d30" stroke="#97734f"/>
+<rect x="47.5" y="326" width="72.5" height="37.7" fill="#6e3f2b" stroke="#d9862f" stroke-width="1.4"/>
+<text x="83.8" y="319" font-size="11" fill="#f0a868" text-anchor="middle" font-weight="bold">GENERATOR</text>
+<path d="M836.3 375.3L836.3 334.7L845 320.2L845 276.7L555 276.7L555 224.5L505.7 224.5L482.5 247.7L482.5 360.8L514.4 384L563.7 384L584 402.9L758 402.9L778.3 381.1L824.7 381.1" fill="none" stroke="#7fd0c0" stroke-width="2.6" stroke-dasharray="9 5" stroke-linejoin="round" marker-end="url(#rt)"/>
+<path d="M762 271.7L762 281.7L752 276.7Z" fill="#7fd0c0"/>
+<path d="M477.5 298.8L487.5 298.8L482.5 308.8Z" fill="#7fd0c0"/>
+<path d="M667 397.9L667 407.9L677 402.9Z" fill="#7fd0c0"/>
+<path d="M655 514.5L687 514.5" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M555 368.1L555 399.9" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M787 368.1L787 399.9" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M1019 368.1L1019 399.9" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M381 418.8L381 436.2" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M526 208.5L526 240.5" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M700 266.5L700 298.4" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M466.6 340.5L498.4 340.5" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M466.6 282.5L498.4 282.5" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M974 355L1006 355" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M829 355L843.5 355" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M1216.2 427.5L1256.8 427.5" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M995.8 297L1013.2 297" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M874 297L1019 297" stroke="#aab6bf" stroke-width="1" fill="none"/>
+<path d="M995.8 297L1013.2 297" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M279.5 398.5L296.9 398.5" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<path d="M224.4 398.5L238.9 398.5" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<circle cx="942.1" cy="262.2" r="5.5" fill="#ffd257" stroke="#0d1114" stroke-width="1.5"/>
+<path d="M942.1 262.2L942.1 288.2" stroke="#ffd257" stroke-width="1.1" fill="none"/>
+<rect x="905.1" y="279.2" width="74" height="18" fill="#0d1114" stroke="#ffd257" stroke-width="1.3" rx="3"/>
+<text x="942.1" y="292.2" font-size="11" fill="#ffd257" text-anchor="middle" font-weight="bold">CAGE KEY</text>
+<circle cx="321.5" cy="291.2" r="5.5" fill="#ffd257" stroke="#0d1114" stroke-width="1.5"/>
+<path d="M321.5 291.2L285.5 308.2" stroke="#ffd257" stroke-width="1.1" fill="none"/>
+<rect x="252.5" y="299.2" width="66" height="18" fill="#0d1114" stroke="#ffd257" stroke-width="1.3" rx="3"/>
+<text x="285.5" y="312.2" font-size="11" fill="#ffd257" text-anchor="middle" font-weight="bold">KEYCARD</text>
+<circle cx="336" cy="118.6" r="5.5" fill="#ffd257" stroke="#0d1114" stroke-width="1.5"/>
+<path d="M336 118.6L370 134.6" stroke="#ffd257" stroke-width="1.1" fill="none"/>
+<rect x="349" y="125.6" width="42" height="18" fill="#0d1114" stroke="#ffd257" stroke-width="1.3" rx="3"/>
+<text x="370" y="138.6" font-size="11" fill="#ffd257" text-anchor="middle" font-weight="bold">FUSE</text>
+<circle cx="990" cy="384" r="6" fill="#ff8a7a" stroke="#0d1114" stroke-width="1.5"/>
+<path d="M990 384L990 424" stroke="#ff8a7a" stroke-width="1.1" fill="none"/>
+<rect x="963" y="417" width="54" height="18" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.3" rx="3"/>
+<text x="990" y="430" font-size="11" fill="#ff8a7a" text-anchor="middle" font-weight="bold">ENEMY</text>
+<path d="M83.8 172.3Q83.8 224.5 83.8 299.9" fill="none" stroke="#ffd257" stroke-width="1.4" stroke-dasharray="3 4"/>
+<text x="41.7" y="143.3" font-size="11" fill="#ffd257">fuse goes here, by way of</text>
+<text x="41.7" y="157.3" font-size="11" fill="#ffd257">the ED ambulance doors</text>
+<path d="M26 552L64 552" stroke="#7fd0c0" stroke-width="2.6" fill="none" stroke-dasharray="9 5"/>
+<text x="72" y="556" font-size="11" fill="#c8d6e5">loop, about 70 m, works both ways</text>
+<path d="M352 552L376 552" stroke="#ff9f6b" stroke-width="4" fill="none"/>
+<text x="384" y="556" font-size="11" fill="#c8d6e5">door</text>
+<circle cx="438" cy="552" r="5.5" fill="#ffd257"/>
+<text x="450" y="556" font-size="11" fill="#c8d6e5">item to find</text>
+<circle cx="558" cy="552" r="6" fill="#ff8a7a"/>
+<text x="570" y="556" font-size="11" fill="#c8d6e5">enemy goes here after the 06 clang</text>
+<rect x="822" y="545" width="22" height="14" fill="#1f4640" stroke="#7fd0c0" stroke-width="1.6"/>
+<text x="852" y="556" font-size="11" fill="#c8d6e5">new on this sheet</text>
+<rect x="14" y="580" width="640" height="306" fill="#161b20" stroke="#59646d"/>
+<text x="26" y="600" font-size="14" fill="#c8d6e5" font-weight="bold">B REAR CORRIDOR PLAN</text>
+<text x="214" y="600" font-size="11" fill="#8fb2d1">24 px = 1 m / 3.2 m clear, 3.6 m high</text>
+<path d="M46 612L142 612L142 708L622 708L622 876L526 876L526 804L46 804Z" fill="url(#wall)" stroke="#aab6bf" stroke-width="1"/>
+<path d="M46 621.6L132.4 621.6L132.4 717.6L612.4 717.6L612.4 866.4L535.6 866.4L535.6 794.4L55.6 794.4L55.6 698.4L46 698.4Z" fill="#262e30"/>
+<rect x="38.8" y="612" width="7.2" height="96" fill="url(#wall)" stroke="#aab6bf" stroke-width="0.8"/>
+<path d="M142 704L142 808" stroke="#c8d6e5" stroke-width="0.9" fill="none" stroke-dasharray="4 3" opacity="0.7"/>
+<path d="M238 704L238 808" stroke="#c8d6e5" stroke-width="0.9" fill="none" stroke-dasharray="4 3" opacity="0.7"/>
+<path d="M334 704L334 808" stroke="#c8d6e5" stroke-width="0.9" fill="none" stroke-dasharray="4 3" opacity="0.7"/>
+<path d="M430 704L430 808" stroke="#c8d6e5" stroke-width="0.9" fill="none" stroke-dasharray="4 3" opacity="0.7"/>
+<path d="M526 704L526 808" stroke="#c8d6e5" stroke-width="0.9" fill="none" stroke-dasharray="4 3" opacity="0.7"/>
+<path d="M42 708L146 708" stroke="#c8d6e5" stroke-width="0.9" fill="none" stroke-dasharray="4 3" opacity="0.7"/>
+<path d="M522 804L626 804" stroke="#c8d6e5" stroke-width="0.9" fill="none" stroke-dasharray="4 3" opacity="0.7"/>
+<circle cx="118" cy="633.6" r="8.5" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.4"/>
+<text x="118" y="637.6" font-size="11" fill="#7fd0c0" text-anchor="middle" font-weight="bold">B</text>
+<circle cx="67.6" cy="780" r="8.5" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.4"/>
+<text x="67.6" y="784" font-size="11" fill="#7fd0c0" text-anchor="middle" font-weight="bold">B</text>
+<circle cx="154" cy="780" r="8.5" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.4"/>
+<text x="154" y="784" font-size="11" fill="#7fd0c0" text-anchor="middle" font-weight="bold">A</text>
+<circle cx="250" cy="780" r="8.5" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.4"/>
+<text x="250" y="784" font-size="11" fill="#7fd0c0" text-anchor="middle" font-weight="bold">A</text>
+<circle cx="416.8" cy="780" r="8.5" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.4"/>
+<text x="416.8" y="784" font-size="11" fill="#7fd0c0" text-anchor="middle" font-weight="bold">A</text>
+<circle cx="512.8" cy="780" r="8.5" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.4"/>
+<text x="512.8" y="784" font-size="11" fill="#7fd0c0" text-anchor="middle" font-weight="bold">A</text>
+<circle cx="600.4" cy="729.6" r="8.5" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.4"/>
+<text x="600.4" y="733.6" font-size="11" fill="#7fd0c0" text-anchor="middle" font-weight="bold">B</text>
+<circle cx="600.4" cy="816" r="8.5" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.4"/>
+<text x="600.4" y="820" font-size="11" fill="#7fd0c0" text-anchor="middle" font-weight="bold">A</text>
+<rect x="38.8" y="633.6" width="9.6" height="52.8" fill="#0b0e10" stroke="#ff9f6b" stroke-width="2"/>
+<path d="M43.6 636.6L43.6 683.4" stroke="#e4ebf0" stroke-width="4" fill="none"/>
+<rect x="329.2" y="717.6" width="9.6" height="12" fill="url(#wall)" stroke="#aab6bf" stroke-width="1"/>
+<rect x="329.2" y="782.4" width="9.6" height="12" fill="url(#wall)" stroke="#aab6bf" stroke-width="1"/>
+<path d="M334 729.6L334 782.4" stroke="#ff9f6b" stroke-width="4" fill="none" stroke-dasharray="6 3"/>
+<rect x="547.6" y="866.4" width="24" height="9.6" fill="#0b0e10" stroke="#ff9f6b" stroke-width="2"/>
+<path d="M550.6 871.2L568.6 871.2" stroke="#e4ebf0" stroke-width="4" fill="none"/>
+<circle cx="214" cy="736.8" r="46" fill="url(#tb)"/>
+<rect x="199.6" y="732" width="28.8" height="7.2" fill="#d9f2ea"/>
+<rect x="151.6" y="732" width="28.8" height="7.2" fill="none" stroke="#aab6bf" stroke-dasharray="3 2"/>
+<rect x="391.6" y="732" width="28.8" height="7.2" fill="none" stroke="#aab6bf" stroke-dasharray="3 2"/>
+<rect x="439.6" y="732" width="28.8" height="7.2" fill="none" stroke="#aab6bf" stroke-dasharray="3 2"/>
+<rect x="559.6" y="765.6" width="28.8" height="7.2" fill="none" stroke="#aab6bf" stroke-dasharray="3 2"/>
+<path d="M173.8 771.8L202.6 773.8L201.4 790.6L172.6 788.6Z" fill="#8b8468" stroke="#e6dfc4" stroke-width="1.2"/>
+<path d="M177.2 775.7L198.7 777.2L198 786.7L176.5 785.2Z" fill="#c9c4b0"/>
+<path d="M366.8 722.8L395.4 719.7L397.2 736.4L368.6 739.5Z" fill="#8b8468" stroke="#e6dfc4" stroke-width="1.2"/>
+<path d="M370.8 726L392.2 723.7L393.2 733.2L371.8 735.5Z" fill="#c9c4b0"/>
+<path d="M470.5 768.8L498.6 774.8L495.1 791.2L467 785.2Z" fill="#8b8468" stroke="#e6dfc4" stroke-width="1.2"/>
+<path d="M473.2 773.1L494.4 777.6L492.4 786.9L471.2 782.4Z" fill="#c9c4b0"/>
+<path d="M463.8 756L457.9 764.3L451.7 769.2L437.2 769.3L421.7 768.6L409.8 763.5L404.9 756L416.6 750.1L421.8 745.6L437.2 741.2L448.5 742.3L456.5 747.8Z" fill="#5f8296" fill-opacity="0.5" stroke="#a9c6d9" stroke-width="1" stroke-dasharray="3 2"/>
+<circle cx="72.4" cy="660" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="72.4" y="663.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">1</text>
+<circle cx="313.6" cy="756" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="313.6" y="759.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="559.6" cy="844.8" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="559.6" y="848.6" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">3</text>
+<circle cx="187.6" cy="758.4" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="187.6" y="762.2" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">4</text>
+<circle cx="437.2" cy="756" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="437.2" y="759.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">5</text>
+<rect x="140" y="643" width="64" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
+<text x="172" y="656" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">1 TO 07</text>
+<rect x="426.8" y="838.2" width="64" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
+<text x="458.8" y="851.2" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">3 TO 04</text>
+<path d="M490.8 847.2L545.2 866.4" stroke="#ff9f6b" stroke-width="1.1" fill="none"/>
+<path d="M142 819L526 819" stroke="#8fb2d1" stroke-width="0.9" fill="none"/>
+<path d="M142 814L142 824" stroke="#8fb2d1" stroke-width="0.8" fill="none"/>
+<path d="M526 814L526 824" stroke="#8fb2d1" stroke-width="0.8" fill="none"/>
+<text x="214" y="834" font-size="11" fill="#c8d6e5" text-anchor="middle">16 m, 4 straights</text>
+<text x="46" y="862.8" font-size="11" fill="#8fb2d1">Last A is cut to 3 m. Lobby is south of this wall.</text>
+<path d="M636 708L636 876" stroke="#8fb2d1" stroke-width="0.9" fill="none"/>
+<path d="M631 708L641 708" stroke="#8fb2d1" stroke-width="0.9" fill="none"/>
+<path d="M631 876L641 876" stroke="#8fb2d1" stroke-width="0.9" fill="none"/>
+<rect x="625" y="785" width="24" height="14" fill="#161b20"/>
+<text x="637" y="796" font-size="11" fill="#c8d6e5" text-anchor="middle">7 m</text>
+<rect x="664" y="580" width="360" height="306" fill="#161b20" stroke="#59646d"/>
+<text x="676" y="600" font-size="14" fill="#c8d6e5" font-weight="bold">SCHEDULE</text>
+<text x="768" y="600" font-size="11" fill="#8fb2d1">sizes in m / centre (X, Z)</text>
+<circle cx="685" cy="630" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="685" y="633.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">1</text>
+<text x="702" y="627" font-size="11.5" fill="#c8d6e5">Fire doors, from 07</text>
+<text x="702" y="640.5" font-size="11" fill="#8fb2d1">2.2 wide / same doors as item 2, 07</text>
+<text x="1012" y="627" font-size="11" fill="#c8d6e5" text-anchor="end">(-10, -20)</text>
+<path d="M676 646L1012 646" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="685" cy="661" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="685" y="664.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">2</text>
+<text x="702" y="658" font-size="11.5" fill="#c8d6e5">Fire-door bulkhead, piece D</text>
+<text x="702" y="671.5" font-size="11" fill="#8fb2d1">2.2 wide / shut it to block the view</text>
+<text x="1012" y="658" font-size="11" fill="#c8d6e5" text-anchor="end">(2, -16)</text>
+<path d="M676 677L1012 677" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="685" cy="692" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="685" y="695.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">3</text>
+<text x="702" y="689" font-size="11.5" fill="#c8d6e5">Service door, to 04</text>
+<text x="702" y="702.5" font-size="11" fill="#8fb2d1">1.0 x 2.1 / west of the gurneys</text>
+<text x="1012" y="689" font-size="11" fill="#c8d6e5" text-anchor="end">(11.4, -11)</text>
+<path d="M676 708L1012 708" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="685" cy="723" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="685" y="726.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">4</text>
+<text x="702" y="720" font-size="11.5" fill="#c8d6e5">Linen carts, 3</text>
+<text x="702" y="733.5" font-size="11" fill="#8fb2d1">1.2 x 0.7 x 1.1 / crouched cover</text>
+<text x="1012" y="720" font-size="11" fill="#c8d6e5" text-anchor="end">(-4.1, -15)</text>
+<path d="M676 739L1012 739" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="685" cy="754" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="685" y="757.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">5</text>
+<text x="702" y="751" font-size="11.5" fill="#c8d6e5">Ceiling leak, puddle</text>
+<text x="702" y="764.5" font-size="11" fill="#8fb2d1">2.6 wide / loud underfoot</text>
+<text x="1012" y="751" font-size="11" fill="#c8d6e5" text-anchor="end">(6.3, -16)</text>
+<path d="M676 770L1012 770" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<text x="676" y="796" font-size="13" fill="#7fd0c0" font-weight="bold">KIT PIECES</text>
+<text x="676" y="814" font-size="11" fill="#c8d6e5">B corner x3, A straight x4, D fire door x1,</text>
+<text x="676" y="829.5" font-size="11" fill="#c8d6e5">A cut to 3 m x1. No stripes on this floor:</text>
+<text x="676" y="845" font-size="11" fill="#8fb2d1">it was for staff, so it guides no one.</text>
+<text x="676" y="860.5" font-size="11" fill="#8fb2d1">Only one tube works, west of fire door 2.</text>
+<rect x="1034" y="580" width="352" height="306" fill="#161b20" stroke="#59646d"/>
+<text x="1046" y="600" font-size="14" fill="#ff9f6b" font-weight="bold">RUN ORDER</text>
+<circle cx="1055" cy="624" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.4"/>
+<text x="1055" y="628" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">1</text>
+<text x="1072" y="622" font-size="11.5" fill="#c8d6e5">05 Pharmacy</text>
+<text x="1072" y="635" font-size="11" fill="#8fb2d1">cage is locked, needs a key</text>
+<circle cx="1055" cy="654" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.4"/>
+<text x="1055" y="658" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">2</text>
+<text x="1072" y="652" font-size="11.5" fill="#c8d6e5">06 Radiology</text>
+<text x="1072" y="665" font-size="11" fill="#8fb2d1">take the cage key, CLANG, hide</text>
+<circle cx="1055" cy="684" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.4"/>
+<text x="1055" y="688" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">3</text>
+<text x="1072" y="682" font-size="11.5" fill="#c8d6e5">Hallway</text>
+<text x="1072" y="695" font-size="11" fill="#8fb2d1">lobby way or rear corridor back</text>
+<circle cx="1055" cy="714" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.4"/>
+<text x="1055" y="718" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">4</text>
+<text x="1072" y="712" font-size="11.5" fill="#c8d6e5">05 Pharmacy</text>
+<text x="1072" y="725" font-size="11" fill="#8fb2d1">open the cage, take the keycard</text>
+<circle cx="1055" cy="744" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.4"/>
+<text x="1055" y="748" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">5</text>
+<text x="1072" y="742" font-size="11.5" fill="#c8d6e5">01 Lobby</text>
+<text x="1072" y="755" font-size="11" fill="#8fb2d1">keycard opens the stair gates</text>
+<text x="1046" y="780" font-size="13" fill="#ffd257" font-weight="bold">SIDE GOAL: POWER</text>
+<text x="1046" y="797" font-size="11" fill="#c8d6e5">Fuse from the 07 freezer, then out by the</text>
+<text x="1046" y="812" font-size="11" fill="#c8d6e5">03 ambulance doors to the generator.</text>
+<text x="1046" y="834" font-size="13" fill="#ff9f6b" font-weight="bold">GODOT</text>
+<text x="1046" y="850" font-size="11" fill="#c8d6e5">Occluders on doors 1, 2 and 3. Link the</text>
+<text x="1046" y="864" font-size="11" fill="#c8d6e5">loop as one NavigationRegion3D, so the</text>
+<text x="1046" y="878" font-size="11" fill="#c8d6e5">enemy can pick either way round.</text>
+</svg>

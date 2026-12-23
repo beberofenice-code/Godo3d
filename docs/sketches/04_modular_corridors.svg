@@ -883,6 +883,10 @@
 <rect x="458.8" y="468.9" width="7" height="114.8" fill="url(#stain)"/>
 <rect x="288.3" y="507" width="5.3" height="81.6" fill="url(#stain)"/>
 <rect x="561.8" y="292.3" width="27.6" height="267.8" fill="url(#stain)"/>
+<path d="M117.2 827.8L192.6 760.4L192.6 539.8L117.2 514.6Z" fill="#7a868d" stroke="#ff9f6b" stroke-width="1.6"/>
+<path d="M126.5 820.7L189.4 764.1L189.4 548.7L126.5 531Z" fill="#4d5a5f" stroke="#1a1e1d" stroke-width="1"/>
+<path d="M133.6 802L187.1 756.7L187.1 725.3L133.6 761.6Z" fill="#8b979f"/>
+<circle cx="185.8" cy="661.7" r="3.4" fill="#e4ebf0" stroke="#1a1e1d"/>
 <path d="M328.7 552.5L332.7 552.5L335.1 555.5L331.4 555.5Z" fill="#3b4347"/>
 <path d="M329.9 552.8L332.5 555.8" stroke="#41474a" stroke-width="1" fill="none"/>
 <path d="M325.6 549.1L329.9 549.1L332.7 552.5L328.7 552.5Z" fill="#4a5358"/>
@@ -1176,6 +1180,10 @@
 <text x="435.6" y="706.1" font-size="11" fill="#d9b23a" text-anchor="middle" font-weight="bold">1.1 m</text>
 </g>
 <rect x="24" y="386" width="726" height="430" fill="none" stroke="#59646d"/>
+<rect x="196" y="579" width="48.1" height="16" fill="#0f1316" stroke="#aab6bf" stroke-width="0.8" rx="3" fill-opacity="0.9"/>
+<text x="201" y="591" font-size="10.5" fill="#c8d6e5">to 04b</text>
+<path d="M196 587L182.8 616.2" stroke="#aab6bf" stroke-width="1" fill="none"/>
+<circle cx="182.8" cy="616.2" r="2" fill="#c8d6e5"/>
 <rect x="600" y="549" width="130.6" height="16" fill="#0f1316" stroke="#aab6bf" stroke-width="0.8" rx="3" fill-opacity="0.9"/>
 <text x="605" y="561" font-size="10.5" fill="#c8d6e5">laundry chute hatch</text>
 <path d="M600 557L432 608.9" stroke="#aab6bf" stroke-width="1" fill="none"/>
@@ -1418,6 +1426,9 @@
 <path d="M1122.8 784L1089.2 805" fill="none" stroke="#aab6bf" stroke-width="0.7"/>
 <rect x="1094.8" y="772.2" width="22.4" height="11.8" fill="#0b0e10" stroke="#e4ebf0" stroke-width="1"/>
 <path d="M1094.8 764.4L1117.2 764.4" fill="none" stroke="#e4ebf0" stroke-width="2.6"/>
+<rect x="935.2" y="672" width="28" height="11.2" fill="#0b0e10"/>
+<path d="M935.2 677.6L963.2 677.6" stroke="#ff9f6b" stroke-width="5" fill="none"/>
+<text x="949.2" y="663" font-size="10" fill="#ff9f6b" text-anchor="middle" font-weight="bold">REAR, 04b</text>
 <rect x="865.2" y="691.6" width="33.6" height="8.4" fill="#d9f2ea" stroke="#d9f2ea" stroke-width="1" fill-opacity="0.85"/>
 <rect x="921.2" y="691.6" width="33.6" height="8.4" fill="none" stroke="#aab6bf" stroke-width="1" stroke-dasharray="3 2"/>
 <rect x="977.2" y="753.2" width="33.6" height="8.4" fill="none" stroke="#aab6bf" stroke-width="1" stroke-dasharray="3 2"/>
@@ -1456,7 +1467,7 @@
 <text x="846" y="739" font-size="10" fill="#ff9f6b" text-anchor="end">LOBBY</text>
 <text x="1310" y="724" font-size="13" fill="#ff9f6b" font-weight="bold">03</text>
 <text x="1310" y="739" font-size="10" fill="#ff9f6b">EMERG.</text>
-<text x="782" y="820" font-size="10.5" fill="#8fb2d1">Diagnostics = sheet 06, X 14-24, Z -23 to -11, holds 05 cage key. 03 doors unlock from 03.</text>
+<text x="782" y="820" font-size="10.5" fill="#8fb2d1">06 holds the 05 cage key. 03 doors unlock from 03. REAR door: X 11.4, loop to 07, see 04b.</text>
 <rect x="782" y="834" width="28" height="42" fill="#4a5b53" stroke="#a9b9c9" stroke-width="1" rx="3"/>
 <text x="816" y="850" font-size="11" fill="#c8d6e5">Tile</text>
 <text x="816" y="867" font-size="11" fill="#8fb2d1" font-weight="bold">#4a5b53</text>

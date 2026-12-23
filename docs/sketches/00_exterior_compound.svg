@@ -2420,10 +2420,12 @@
 <path d="M860 570L881 586.3L951 586.3L951 536.3L930 520L930 570Z" fill="#05070a"/>
 <path d="M570 520L591 536.3L671 536.3L671 476.3L650 460L650 520Z" fill="#05070a"/>
 <path d="M650 510L668 523.9L688 523.9L688 503.9L670 490L670 510Z" fill="#05070a"/>
+<path d="M750 520L768 533.9L788 533.9L788 523.9L770 510L770 520Z" fill="#05070a"/>
 <path d="M820 520L841 536.3L951 536.3L951 506.3L930 490L930 520Z" fill="#05070a"/>
 <path d="M770 520L791 536.3L841 536.3L841 501.3L820 485L820 520Z" fill="#05070a"/>
 </g>
 <rect x="650" y="490" width="20" height="20" fill="url(#roof)" stroke="#c8d6e5" stroke-width="1.6"/>
+<rect x="750" y="510" width="20" height="10" fill="url(#roof)" stroke="#c8d6e5" stroke-width="1.6"/>
 <rect x="570" y="460" width="80" height="60" fill="url(#roof)" stroke="#c8d6e5" stroke-width="1.6"/>
 <rect x="820" y="490" width="110" height="30" fill="url(#roof)" stroke="#c8d6e5" stroke-width="1.6"/>
 <rect x="770" y="485" width="50" height="35" fill="url(#roof)" stroke="#c8d6e5" stroke-width="1.6"/>
@@ -2774,7 +2776,7 @@
 <circle cx="1003" cy="603.5" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="1003" y="607.3" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">F</text>
 <text x="1020" y="600.5" font-size="11.5" fill="#c8d6e5">Diesel generator, rusted</text>
-<text x="1020" y="612.3" font-size="11" fill="#9bb8d3">5 x 2.6</text>
+<text x="1020" y="612.3" font-size="11" fill="#9bb8d3">5 x 2.6 / fuse in 07 freezer</text>
 <text x="1374" y="607.5" font-size="11" fill="#c8d6e5" text-anchor="end">(-40.5, -11.7)</text>
 <path d="M994 616L1374 616" stroke="#3a424a" stroke-width="0.7" fill="none"/>
 <circle cx="1003" cy="629" r="8.5" fill="#14181f" stroke="#c8d6e5" stroke-width="1.2"/>
