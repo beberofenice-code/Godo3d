@@ -1762,7 +1762,7 @@
 <circle cx="491" cy="696" r="9" fill="#12161a" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="491" y="699.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">8</text>
 <text x="508" y="693" font-size="11.5" fill="#c8d6e5">Grand stair, two sides, 24 risers</text>
-<text x="508" y="705.5" font-size="11" fill="#8fb2d1">9.6 x 5.3 / 04_corridors, up 4.0</text>
+<text x="508" y="705.5" font-size="11" fill="#8fb2d1">9.6 x 5.3 / up 4.0 to 08_ward</text>
 <text x="918" y="700" font-size="11" fill="#c8d6e5" text-anchor="end">(0, -11.4)</text>
 <path d="M482 709.5L918 709.5" stroke="#3a424a" stroke-width="0.7" fill="none"/>
 <circle cx="491" cy="724.5" r="9" fill="#12161a" stroke="#c8d6e5" stroke-width="1.2"/>
