@@ -2,7 +2,8 @@ class_name LaundryRoom
 extends Node3D
 ## The laundry room, sheet 15, and the chute that ends in it. The hatch in the first floor hallway is stuck until the
 ## clang in the MRI (06) shakes it loose. It takes him down once and snaps shut: the only way on is west, to the boilers. The fall from the third floor takes the sheets that jam the
-## chute down with him. From then on all three hatches stay open, and the key of the stair hangs by the morgue.
+## chute down with him. From then on all three hatches stay open, and the
+## ice on the doors of the morgue cracks.
 
 enum Fall { NONE, CLIMBING, FALLING, DOWN }
 
@@ -52,7 +53,6 @@ var _time := 0.0
 @onready var cart: LaundryCart = $LooseCart
 @onready var west_door: WestDoor = $WestDoor
 @onready var _west_growth: MeshInstance3D = $Shell/Growth
-@onready var _key: Pickup = $StairKey
 @onready var _snap: AudioStreamPlayer3D = $Snap
 @onready var _bundles: Array[Node] = $Bundles.get_children()
 @onready var _puddles: Array[Node] = $Puddles.get_children()
@@ -68,7 +68,6 @@ func _ready() -> void:
 	suite.hatch.entered.connect(_drop.bind(suite.hatch))
 	ward.hatch.entered.connect(_drop.bind(ward.hatch))
 	_west_growth.visible = false
-	_show_key(false)
 
 
 func _physics_process(delta: float) -> void:
@@ -201,14 +200,6 @@ func _take_sheets_away() -> void:
 	clear = true
 	for bundle: Node3D in _bundles:
 		bundle.visible = false
-	_show_key(true)
-
-
-## While nobody has fallen from the third floor the key is not there: he would pass the boilers by.
-func _show_key(there: bool) -> void:
-	if is_instance_valid(_key) and not _key.is_queued_for_deletion():
-		_key.visible = there
-		(_key.get_node("Collision") as CollisionShape3D).set_deferred("disabled", not there)
 
 
 ## Somebody crosses the hallway above and goes west. The chute carries it down here.

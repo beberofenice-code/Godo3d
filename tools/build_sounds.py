@@ -407,3 +407,16 @@ save('glass_shriek', np.tanh(shriek * 1.2) * np.clip(s * 25, 0, 1) * np.exp(-s *
 s = t(5)
 chord = sum(a / h * np.sin(2 * np.pi * f * h * s + .3 * np.sin(2 * np.pi * 4.7 * s)) for f, a in ((65.4, 1), (98, .8), (130.8, .8), (155.6, .7), (196, .5)) for h in (1, 2, 3, 4))
 save('chapel_chord', chord * np.clip(s * 1.6, 0, 1) * np.clip((5 - s) / 2.2, 0, 1), .8, '')
+
+# The morgue: a drawer on rollers, a bare wet foot, ice breaking, the tubes going out, somebody breathing.
+s = t(.8)
+save('cold_drawer', (band(rng.normal(size=len(s)), 90, 900) * (.6 + .4 * np.sin(2 * np.pi * 19 * s)) * np.clip(s * 12, 0, 1) * np.clip((.68 - s) * 9, 0, 1) + 1.4 * (s >= .66) * np.exp(-np.clip(s - .66, 0, None) * 38) * np.sin(2 * np.pi * 105 * s)), .75, '')
+s = t(.3)
+save('bare_step', band(rng.normal(size=len(s)), 250, 2600) * np.exp(-s * 42) + .9 * np.sin(2 * np.pi * 74 * s) * np.exp(-s * 26) + .35 * band(rng.normal(size=len(s)), 1500, 5000) * np.exp(-((s - .12) / .03) ** 2), .8, '')
+s = t(1.1)
+ice = sum(a * (s >= at) * np.exp(-np.clip(s - at, 0, None) * 70) * rng.normal(size=len(s)) for at, a in ((0, 1), (.09, .5), (.15, .7), (.31, .4), (.36, .9), (.52, .3), (.71, .35)))
+save('ice_crack', band(ice, 900, 7000) + .5 * band(ice, 100, 400), .85, '')
+s = t(1.4)
+save('tubes_die', (np.sign(np.sin(2 * np.pi * 100 * s)) * .35 + band(rng.normal(size=len(s)), 2000, 6000)) * np.exp(-s * 5) + 1.2 * np.sin(2 * np.pi * (150 - 55 * s) * s) * np.exp(-s * 3.2), .8, '')
+s = t(4)
+save('cold_breath', band(rng.normal(size=len(s)), 280, 1300) * (np.exp(-((s - .9) / .4) ** 2) + .7 * np.exp(-((s - 2.5) / .55) ** 2)), .5, '')

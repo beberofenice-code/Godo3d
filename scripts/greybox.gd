@@ -32,6 +32,7 @@ const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
 func _ready() -> void:
 	_environment.ambient_light_energy = dark_ambient
 	_jose.caught_player.connect(_on_player_caught.bind("He dragged you back."))
+	($Morgue as Morgue).visitor.caught_player.connect(_on_player_caught.bind("Cold hands carried you back."))
 	_nurse.caught_player.connect(_on_player_caught.bind("The nurse carried you back."))
 	_waiting_doors.opened.connect(_widen_round)
 	for puzzle in _puzzles:
@@ -68,6 +69,7 @@ func _ready() -> void:
 	($Landing/Pedro as Pedro).player = _player
 	# After _start is set, which stays the ambulance doors.
 	_saving.resume()
+	($Morgue as Morgue).settle()
 	# One number for all puzzles of a night. The boiler room makes it and saves it.
 	for puzzle in _puzzles:
 		puzzle.night = ($BoilerRoom as BoilerRoom).valves.night

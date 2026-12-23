@@ -16,9 +16,7 @@
 [ext_resource type="Script" path="res://scripts/lantern.gd" id="14"]
 [ext_resource type="Material" path="res://materials/glow_lantern.tres" id="15"]
 [ext_resource type="Script" path="res://scripts/chute_hatch.gd" id="16"]
-[ext_resource type="Script" path="res://scripts/notice.gd" id="17"]
 [ext_resource type="Material" path="res://materials/glow_tube.tres" id="18"]
-[ext_resource type="Script" path="res://scripts/pickup.gd" id="19"]
 [ext_resource type="Material" path="res://materials/yellow.tres" id="20"]
 [ext_resource type="Script" path="res://scripts/gate.gd" id="21"]
 [ext_resource type="Material" path="res://materials/rust.tres" id="22"]
@@ -246,12 +244,6 @@ buffer = PackedFloat32Array(0.007, 0, 0, 0, 0, 0.24, 0, -0.89, 0, 0, 0.007, 0.10
 
 [sub_resource type="BoxShape3D" id="HatchBox"]
 size = Vector3(0.84, 0.84, 0.08)
-
-[sub_resource type="BoxShape3D" id="CorridorMorgueDoorsBodyBox"]
-size = Vector3(0.12, 2.6, 2.4)
-
-[sub_resource type="BoxShape3D" id="KeyBox"]
-size = Vector3(0.24, 0.32, 0.12)
 
 [sub_resource type="ConvexPolygonShape3D" id="FlightLowShape"]
 points = PackedVector3Array(22.3, -4.2, -5.6, 22.3, -4, -5.6, 19.825, -2, -5.6, 19.6, -2, -5.6, 19.6, -2.2, -5.6, 22.3, -4.2, -4.4, 22.3, -4, -4.4, 19.825, -2, -4.4, 19.6, -2, -4.4, 19.6, -2.2, -4.4)
@@ -1609,60 +1601,6 @@ size = Vector3(11.6, 0.09, 0.09)
 material = SubResource("Pipe")
 layers = 16384
 
-[node name="MorgueDoors" type="Node3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.05, -4, -3)
-script = ExtResource("17")
-prompt = "Cold steel doors"
-message = "Ice on the handles. To the morgue, 14. Not built yet."
-
-[node name="Body" type="StaticBody3D" parent="Corridor/MorgueDoors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 1.3, 0)
-
-[node name="Collision" type="CollisionShape3D" parent="Corridor/MorgueDoors/Body"]
-shape = SubResource("CorridorMorgueDoorsBodyBox")
-
-[node name="Wall" type="CSGBox3D" parent="Corridor/MorgueDoors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 2.35, 0)
-size = Vector3(0.1, 0.5, 2.4)
-material = SubResource("Concrete")
-layers = 16384
-
-[node name="Leaf" type="CSGBox3D" parent="Corridor/MorgueDoors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.51)
-size = Vector3(0.08, 2.1, 1)
-material = ExtResource("4")
-layers = 16384
-
-[node name="Handle" type="CSGBox3D" parent="Corridor/MorgueDoors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 1.05, -0.1275)
-size = Vector3(0.05, 0.36, 0.04)
-material = ExtResource("11")
-layers = 16384
-
-[node name="Leaf2" type="CSGBox3D" parent="Corridor/MorgueDoors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.51)
-size = Vector3(0.08, 2.1, 1)
-material = ExtResource("4")
-layers = 16384
-
-[node name="Handle2" type="CSGBox3D" parent="Corridor/MorgueDoors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 1.05, 0.1275)
-size = Vector3(0.05, 0.36, 0.04)
-material = ExtResource("11")
-layers = 16384
-
-[node name="Jamb" type="CSGBox3D" parent="Corridor/MorgueDoors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 1.05, -1.11)
-size = Vector3(0.1, 2.1, 0.18)
-material = SubResource("Concrete")
-layers = 16384
-
-[node name="Jamb2" type="CSGBox3D" parent="Corridor/MorgueDoors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 1.05, 1.11)
-size = Vector3(0.1, 2.1, 0.18)
-material = SubResource("Concrete")
-layers = 16384
-
 [node name="SignMorgue" type="Label3D" parent="Corridor"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.98, -1.7, -3)
 pixel_size = 0.0035
@@ -1685,56 +1623,6 @@ size = Vector3(1, 0.05, 0.12)
 material = ExtResource("18")
 layers = 16384
 cast_shadow = 0
-
-[node name="StairKey" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, -2.65, -1.86)
-script = ExtResource("19")
-item = "key_stair"
-prompt = "Take the stair key"
-taken_message = "The key of the basement stair."
-
-[node name="Collision" type="CollisionShape3D" parent="StairKey"]
-shape = SubResource("KeyBox")
-
-[node name="Hook" type="CSGBox3D" parent="StairKey"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.03)
-size = Vector3(0.03, 0.03, 0.08)
-material = ExtResource("10")
-layers = 16384
-
-[node name="Tag" type="CSGBox3D" parent="StairKey"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, -0.01)
-size = Vector3(0.07, 0.1, 0.01)
-material = ExtResource("20")
-layers = 16384
-
-[node name="Bow" type="CSGBox3D" parent="StairKey"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.01)
-size = Vector3(0.05, 0.05, 0.012)
-material = ExtResource("11")
-layers = 16384
-
-[node name="Shank" type="CSGBox3D" parent="StairKey"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, -0.015)
-size = Vector3(0.014, 0.1, 0.012)
-material = ExtResource("11")
-layers = 16384
-
-[node name="Hint" type="OmniLight3D" parent="StairKey"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)
-light_color = Color(1, 0.8235, 0.3412, 1)
-light_energy = 0.25
-omni_range = 1.0
-light_cull_mask = 16384
-
-[node name="SignHook" type="Label3D" parent="Corridor"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 29, -2.25, -1.81)
-pixel_size = 0.0035
-double_sided = false
-modulate = Color(1, 0.8235, 0.3412, 1)
-text = "STAIR"
-font_size = 36
-layers = 16384
 
 [node name="Stair" type="Node3D" parent="."]
 

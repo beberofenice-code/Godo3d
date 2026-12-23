@@ -33,6 +33,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/characters/nurse.tscn" id="29"]
 [ext_resource type="NavigationMesh" path="res://scenes/ward_navigation.res" id="30"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/14_morgue.tscn" id="31"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -114,6 +115,10 @@ player = NodePath("../Player")
 ward = NodePath("../Ward")
 player = NodePath("../Player")
 suite = NodePath("../SurgerySuite")
+
+[node name="Morgue" parent="." node_paths=PackedStringArray("player", "laundry") instance=ExtResource("31")]
+player = NodePath("../Player")
+laundry = NodePath("../LaundryRoom")
 
 [node name="BoilerRoom" parent="." node_paths=PackedStringArray("player", "laundry", "lobby_doors", "landing_doors") instance=ExtResource("20")]
 player = NodePath("../Player")

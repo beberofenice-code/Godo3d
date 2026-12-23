@@ -15,10 +15,15 @@ const DIP_EVERY := Vector2(0.6, 3.5)
 ## Fuller than this, a spare would be wasted.
 const STILL_GOOD := 0.8
 
+## What a smothered lamp still gives.
+const SMOTHERED := 0.12
+
 const SPARE := "battery"
 
 ## 1 is full, 0 is empty.
 var charge := 1.0
+## Something near makes the light weak: 0 not at all, 1 most.
+var smothered := 0.0
 
 var _warned := false
 var _dip := 0.0
@@ -53,7 +58,7 @@ func _process(delta: float) -> void:
 			_until_dip = randf_range(DIP_EVERY.x, DIP_EVERY.y)
 		if _dip > 0.0:
 			strength *= DIP
-	_light.light_energy = _full_energy * strength
+	_light.light_energy = _full_energy * strength * lerpf(1.0, SMOTHERED, smothered)
 
 
 func is_weak() -> bool:

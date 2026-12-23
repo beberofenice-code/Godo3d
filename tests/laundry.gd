@@ -70,8 +70,6 @@ func _test_fall() -> void:
 
 
 func _test_out() -> void:
-	# The key only hangs there after the fall from the third floor.
-	room._take_sheets_away()
 	player.global_position = STANDS
 	await _wait(5)
 	await _go([Vector2(14.2, -4.2), Vector2(16.4, -3.1)])
@@ -88,12 +86,8 @@ func _test_out() -> void:
 	await _go([Vector2(28.6, -2.9)])
 	await _look(Vector3(30, -2.9, -3.0))
 	await _use()
-	check("14" in _message(), "the morgue is not built")
-	await _go([Vector2(28.8, -2.6)])
-	await _look(Vector3(29.0, -2.65, -1.86))
-	check(player.interaction_target() is Pickup, "the key hangs beside its doors")
-	await _use()
-	check(player.items.has("key_stair") and Items.INFO.has("key_stair"), "he takes it")
+	check("Frozen solid" in _message(), "the morgue is frozen shut, see tests/morgue.gd")
+	player.items.append("key_stair")
 	await _go([Vector2(23.2, -3.1)])
 	await _look(Vector3(23.2, -2.9, -4.3))
 	await _use()
@@ -203,7 +197,7 @@ func _test_saved() -> void:
 	room._take_sheets_away()
 	room.cart.put_by_the_door()
 	(room.get_node("Stair/Gate") as Gate).open(true)
-	(room.get_node("StairKey") as Pickup).interact(player)
+	player.items.append("key_stair")
 	player.global_position = STANDS
 	await _wait(5)
 	check(SaveGame.exists(), "saved at the laundry lantern")
@@ -215,7 +209,7 @@ func _test_saved() -> void:
 	check(player.global_position.distance_to(STANDS) < 0.1, "he wakes in the laundry")
 	check(room.clear and room.hatch.may_enter and room.suite.hatch.may_enter and room.ward.hatch.may_enter, "the chute is still clear")
 	check(room.cart.blocks and room.cart.position.x > 17.0, "the cart is still by the door")
-	check((room.get_node("Stair/Gate") as Gate).is_open and player.items.has("key_stair") and not room.has_node("StairKey"), "so are key and gate")
+	check((room.get_node("Stair/Gate") as Gate).is_open and player.items.has("key_stair"), "so are key and gate")
 	level.free()
 	SaveGame.erase()
 	_load()

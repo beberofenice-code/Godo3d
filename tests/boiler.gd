@@ -467,7 +467,7 @@ func _test_saved() -> void:
 	check("Grown shut" in _message() and not laundry.west_door.is_open, "the west door is grown shut")
 	player.global_position = Vector3(28.8, -3.98, -2.6)
 	await _look(Vector3(29.0, -2.65, -1.86))
-	check(player.interaction_target() is Pickup, "but now the stair key hangs there")
+	check((level.get_node("Morgue") as Morgue).doors.opens_by_hand, "but now the morgue can be opened")
 	check(laundry.hatch.may_enter, "and the hatch in the hallway is free")
 
 
@@ -489,7 +489,7 @@ func _test_old() -> void:
 	var east: Gate = level.get_node("Lobby/GrandStair/FlightEast/CardGate")
 	check(east.is_open and laundry.clear and laundry.hatch.may_enter, "an old save still loads")
 	check(not room.generator.running and car.place == Elevator.At.STUCK, "with the boilers cold")
-	check((laundry.get_node("StairKey") as Pickup).visible and not laundry.west_door.grown, "and both ways out of the laundry open")
+	check((level.get_node("Morgue") as Morgue).doors.opens_by_hand and not laundry.west_door.grown, "and both ways out of the laundry open")
 
 
 func check(ok: bool, what: String) -> void:

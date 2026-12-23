@@ -37,7 +37,7 @@ Escape or the phone's back button goes one screen back.
 
 ## Grey-box
 
-To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the X-ray booth and MRI (06), the lobby (01), the waiting room (02), the pharmacy (05) with its corridor, the second floor landing (01b), the patient ward (08b) with its corridor, room 204 (08), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12), the chapel (13), the laundry room (15) with the chute and the basement stair, and the boiler room (16) with the west elevator.
+To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the X-ray booth and MRI (06), the lobby (01), the waiting room (02), the pharmacy (05) with its corridor, the second floor landing (01b), the patient ward (08b) with its corridor, room 204 (08), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12), the chapel (13), the laundry room (15), the morgue (14) with the chute and the basement stair, and the boiler room (16) with the west elevator.
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -212,10 +212,22 @@ Sheet `docs/sketches/15_laundry_chute_room.svg`, `scenes/rooms/15_laundry_room.t
   The hallway hatch is stuck until the clang in the MRI (06) shakes it loose.
 - On the first visit the west door, to the boilers, is the only way on.
 - The lantern by the carts saves. Steps cross the hallway above for 20 s.
-- Way out: east door, corridor, locked stair gate, up to the hallway by a door that only opens from the stair side. On the sheets the gate's key is in the morgue, 14. That is not built, so for now the key hangs beside the morgue doors, but only after the fall from the third floor. Before it, he could pass the boiler room by.
+- Way out: east door, corridor, locked stair gate, up to the hallway by a door that only opens from the stair side. The gate's key is in the morgue, whose doors only open after the fall from the third floor. Before it, he could pass the boiler room by.
 - The stair gate is at X 23.2 instead of 21, so that two flights fit and the stair ends at the hallway door of sheet 04.
 - The loose cart rolls in front of the east door and back. Nothing down here hunts him yet.
 - `assets/models/growth_west_door.res` on the west door comes from `tools/build_growth.gd`.
+
+## The morgue
+
+Sheet `docs/sketches/14_basement_morgue.svg`, `scenes/rooms/14_morgue.tscn`, 14 x 10 m, at the end of the basement corridor.
+
+- The doors are frozen shut until the fall down the chute from the third floor.
+- The case log on the east wall says where the stair key is: on the toe tag in drawer 14 (`scripts/morgue.gd`). It pins a line for mission 09 in the notebook.
+- Taking the key kills the tubes, and somebody comes down the corridor (`scripts/morgue_visitor.gd`). Nobody sees it. There are bare feet on the tiles, the mist parts round them (`assets/shaders/morgue_mist.gdshader`), and the lamp goes weak within 5 m.
+- Drawer 04, right below, hides him (`scripts/morgue_drawer.gd`). It searches for 15 s. The cold drives him out at 20 s. Out too early, it stops and listens, then comes back.
+- Caught, he is back at the last lantern, without the key. If he reaches the laundry or the stair he has got away.
+- Afterwards drawer 14 is empty, and prints of bare feet lead to the doors. One weak tube burns.
+- The bone saw on the tray is for mission 10 and cannot be taken yet. The puzzle of mission 09 is not built.
 
 ## The waiting room and the pharmacy
 
@@ -371,6 +383,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `vitals.gd` checks mission 6, the heart monitor. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `lullaby.gd` checks mission 7, the cassette player. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `rose.gd` checks mission 8, the chapel window. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
+`morgue.gd` checks the morgue. Its parts are `way`, `caught`, `flee`, `cold`, `walls` and `saved`.
 `ward.gd` checks the ward, its corridor and room 204. Its parts are `way`, `key`, `hide`, `hatch`, `room`, `walls`, `seen` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
 `boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `valves_touch`, `whistle`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.
