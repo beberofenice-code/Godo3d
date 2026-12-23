@@ -1064,7 +1064,12 @@ layers = 524288
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20, 0, -6)
 script = ExtResource("9")
 leaf_material = SubResource("DoorGreen")
-prompt = "Open the door"
+prompt = "Pharmacy corridor"
+required_item = "key_pharmacy"
+item_prompt = "Unlock the door"
+item_breaks = true
+locked_message = "Locked. A card on the door says: after hours, see the message on the waiting room television."
+opened_message = "The key turns, and stays in the lock."
 step_to = Vector3(0, 0, -1.8)
 
 [node name="LeafRight" type="AnimatableBody3D" parent="CorridorDoor"]

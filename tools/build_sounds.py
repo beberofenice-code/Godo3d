@@ -320,3 +320,16 @@ for at in np.sort(rng.uniform(0, .45, 16)):
     k = np.clip(s - at, 0, None)
     roll += (s >= at) * rng.uniform(.3, 1) * np.exp(-k * rng.uniform(35, 80)) * (np.sin(2 * np.pi * rng.uniform(700, 1500) * k) + .5 * band(rng.normal(size=len(s)), 1500, 6000))
 save('bottles', roll, .8, '')
+
+# The television puzzle: a wrong tape howls, a tape goes in, the dial clicks from one step to the next.
+s = t(2.2)
+howl = np.sin(2 * np.pi * (1350 * s + 60 * np.sin(2 * np.pi * 6 * s))) + .7 * np.sin(2 * np.pi * 2790 * s) + .5 * np.sin(2 * np.pi * 95 * s)
+save('tv_howl', np.tanh(2.5 * howl + band(rng.normal(size=len(s)), 600, 6000) * .6) * np.clip(s / .03, 0, 1) * np.clip((2.2 - s) / .25, 0, 1), .9, '')
+s = t(.6)
+clunk = np.zeros(len(s))
+for at, f in ((0, 160), (.18, 240), (.42, 120)):
+    k = np.clip(s - at, 0, None)
+    clunk += (s >= at) * np.exp(-k * 45) * (np.sin(2 * np.pi * f * k) + .5 * band(rng.normal(size=len(s)), 800, 5000))
+save('tape_in', clunk, .7, '')
+s = t(.04)
+save('dial_tick', np.exp(-s * 220) * (np.sin(2 * np.pi * 2100 * s) + .4 * rng.normal(size=len(s))), .5, '')

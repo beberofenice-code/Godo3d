@@ -29,7 +29,7 @@ var _phase := 0.0
 
 func _physics_process(delta: float) -> void:
 	var danger := 0.0
-	if not _player.frozen:
+	if not _player.is_away():
 		for threat in get_tree().get_nodes_in_group("threats"):
 			danger = maxf(danger, threat.threat())
 	hunted = danger >= 1.0
@@ -42,7 +42,7 @@ func _physics_process(delta: float) -> void:
 	if _phase >= 1.0:
 		_phase -= 1.0
 		beats.append(0.0)
-		if fear > HEARD and not _player.frozen:
+		if fear > HEARD and not _player.is_away():
 			_sound.volume_db = lerpf(QUIET_DB, LOUD_DB, inverse_lerp(HEARD, 1.0, fear))
 			_sound.pitch_scale = lerpf(0.94, 1.12, fear)
 			_sound.play()

@@ -20,6 +20,7 @@ var work_light := false
 const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
 
 @onready var _waiting_doors: DoubleDoor = $Lobby/Doors/ToWaitingRoom
+@onready var _television: Television = $WaitingRoom/Television/Set
 @onready var _card_gates: Array[Gate] = [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]
 @onready var _start := _player.global_transform
 
@@ -28,6 +29,7 @@ func _ready() -> void:
 	_environment.ambient_light_energy = dark_ambient
 	_jose.caught_player.connect(_on_player_caught)
 	_waiting_doors.opened.connect(_widen_round)
+	_television.howled.connect(func() -> void: _jose.hear(_television.global_position * Vector3(1, 0, 1), Television.HOWL_CARRIES))
 	for door: DoubleDoor in [$Emergency/Quarantine/Doors, $Hallway/Doors/FireDoors, $Lobby/Doors/ToHallway, _waiting_doors, $Pharmacy/CorridorDoor, $Pharmacy/StaffDoor]:
 		door.opened.connect(_jose.hear.bind(door.global_position, DOOR_NOISE))
 	var diagnostics: DoubleDoor = $Hallway/Doors/DiagnosticsDoors
@@ -43,6 +45,8 @@ func _ready() -> void:
 	($Landing/Pedro as Pedro).player = _player
 	# After _start is set, which stays the ambulance doors.
 	_saving.resume()
+	# One number for all puzzles of a night. The boiler room makes it and saves it.
+	_television.night = ($BoilerRoom as BoilerRoom).valves.night
 	if _waiting_doors.is_open:
 		_widen_round()
 
@@ -73,6 +77,8 @@ func toggle_work_light() -> void:
 ## Black screen, then back to the last lantern, as it was saved there.
 ## Before the first save: to the ambulance doors, and doors and items stay as they were.
 func _on_player_caught() -> void:
+	if _player.puzzle:
+		_player.puzzle.step_back()
 	_player.frozen = true
 	_player.hud.show_black(true)
 	Settings.buzz(400)

@@ -1,0 +1,88 @@
+class_name PuzzleFrame
+extends CanvasLayer
+## The frame for every puzzle, sheet docs/sketches/systems/08: STEP BACK, the puzzle's own controls, and the case notebook.
+## The game goes on behind it. Dr. Jose can see him, hear him and catch him here.
+##
+## A puzzle has MISSION, TITLE, WORK (a scene with setup(puzzle)), step_text(), look_at_point() and the signal `changed`.
+
+const FADE := 0.15
+
+var _puzzle: Node
+var _player: Player
+var _work: Control
+var _fade: Tween
+
+@onready var _screen: Control = $Screen
+@onready var _place: Control = %Work
+@onready var _step: Label = %Step
+@onready var _title: Label = %Title
+@onready var _notebook: Notebook = %Notebook
+
+
+func _ready() -> void:
+	add_to_group("puzzle_frame")
+	hide()
+	%StepBack.pressed.connect(step_back)
+
+
+func is_open() -> bool:
+	return _puzzle != null
+
+
+func open(puzzle: Node, player: Player) -> void:
+	if is_open() or player.frozen:
+		return
+	_puzzle = puzzle
+	_player = player
+	_work = puzzle.WORK.instantiate()
+	_place.add_child(_work)
+	_work.setup(puzzle)
+	_title.text = puzzle.TITLE
+	_notebook.current = puzzle.MISSION
+	puzzle.changed.connect(_show_step)
+	_show_step()
+	Input.emulate_mouse_from_touch = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	player.work_at(self, puzzle.look_at_point())
+	_fade_to(1.0)
+	show()
+
+
+## He can walk at once. The picture fades after him.
+func step_back() -> void:
+	if not is_open():
+		return
+	_puzzle.changed.disconnect(_show_step)
+	_puzzle = null
+	_player.stop_working()
+	_work.process_mode = Node.PROCESS_MODE_DISABLED
+	Input.emulate_mouse_from_touch = false
+	if not DisplayServer.is_touchscreen_available():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_fade_to(0.0)
+	_fade.tween_callback(_clear)
+
+
+func _exit_tree() -> void:
+	if is_open():
+		Input.emulate_mouse_from_touch = false
+
+
+func _show_step() -> void:
+	_step.text = "M%02d · %s" % [_puzzle.MISSION, _puzzle.step_text()]
+
+
+func _fade_to(alpha: float) -> void:
+	if _fade:
+		_fade.kill()
+		# Opened again before it had gone.
+		for old in _place.get_children():
+			if old != _work:
+				old.queue_free()
+	_fade = create_tween()
+	_fade.tween_property(_screen, "modulate:a", alpha, FADE)
+
+
+func _clear() -> void:
+	hide()
+	_work.queue_free()

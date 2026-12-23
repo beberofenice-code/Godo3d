@@ -37,12 +37,15 @@ var stamina := 1.0
 var loud_floor := 0.0
 ## Where he hides now, or null. He is frozen too, but can look about.
 var hidden_in: HidingPlace
+## The puzzle he works at, or null. He is frozen too, but can be seen, heard and caught.
+var puzzle: PuzzleFrame
 var winded := false
 var view := View.EYES
 ## Set by the touch stick; keyboard input is added to it.
 var touch_move := Vector2.ZERO
 
 var _lamp_was_on := false
+var _turning: Tween
 var _stride := 0.0
 var _sway := 0.0
 
@@ -223,6 +226,30 @@ func _come_out() -> void:
 	flashlight.visible = _lamp_was_on and lamp.charge > 0.0
 	lukas.set_lamp(flashlight.visible)
 	frozen = false
+
+
+## Stands still at a puzzle and turns to it.
+func work_at(frame: PuzzleFrame, to: Vector3) -> void:
+	puzzle = frame
+	frozen = true
+	velocity = Vector3.ZERO
+	hud.show_working(true)
+	var way := to - head.global_position
+	_turning = create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE)
+	_turning.tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, atan2(-way.x, -way.z)), 0.3)
+	_turning.tween_property(head, "rotation:x", atan2(way.y, Vector2(way.x, way.z).length()), 0.3)
+
+
+func stop_working() -> void:
+	_turning.kill()
+	puzzle = null
+	frozen = false
+	hud.show_working(false)
+
+
+## Somebody else has him, or he is hidden: nobody can see or catch him now.
+func is_away() -> bool:
+	return frozen and puzzle == null
 
 
 ## A step out of the way of a door that opens toward him.

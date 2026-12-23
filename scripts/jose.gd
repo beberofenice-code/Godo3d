@@ -197,7 +197,7 @@ func _physics_process(delta: float) -> void:
 
 
 func can_see_player() -> bool:
-	if player == null or player.frozen or _ignoring > 0.0 or _other_floor(player.global_position):
+	if player == null or player.is_away() or _ignoring > 0.0 or _other_floor(player.global_position):
 		return false
 	var eye := global_position + Vector3.UP * 1.93
 	var to := player.global_position - global_position

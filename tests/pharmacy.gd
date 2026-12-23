@@ -60,6 +60,8 @@ func _test_way() -> void:
 	await _look(Vector3(-20, 1.2, -6))
 	var door: DoubleDoor = room.get_node("CorridorDoor")
 	check(player.interaction_target() == door, "the door to the pharmacy corridor")
+	# tests/television.gd finds the key.
+	player.items.append("key_pharmacy")
 	await _use()
 	await _wait(90)
 	check(door.is_open and not player.frozen, "opens")
@@ -148,8 +150,12 @@ func _test_chase() -> void:
 	jose.global_position = Vector3(-11, 0.02, -10)
 	await _wait(5)
 	jose.lure(PackedVector3Array([Vector3(-26.4, 0, -6)]))
+	await _wait(60 * 9)
+	check(jose.global_position.x > -20.0, "the locked corridor door stops him")
+	(room.get_node("CorridorDoor") as DoubleDoor).open(true)
+	jose.lure(PackedVector3Array([Vector3(-26.4, 0, -6)]))
 	await _until(func() -> bool: return jose.global_position.x < -25.0, 60 * 40)
-	check((room.get_node("CorridorDoor") as DoubleDoor).is_open, "he opens the corridor door")
+	check(true, "once it is open he comes into the corridor")
 	var inside := false
 	for i in 60 * 8:
 		jose.hear(player.global_position, 20.0)

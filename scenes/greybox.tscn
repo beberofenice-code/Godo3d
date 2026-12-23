@@ -26,6 +26,8 @@
 [ext_resource type="PackedScene" path="res://scenes/rooms/02_waiting_room.tscn" id="22"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/05_pharmacy.tscn" id="23"]
 [ext_resource type="Script" path="res://scripts/lamp_keeper.gd" id="24"]
+[ext_resource type="Script" path="res://scripts/case_file.gd" id="25"]
+[ext_resource type="PackedScene" path="res://scenes/ui/puzzle_frame.tscn" id="26"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -50,6 +52,11 @@ environment = SubResource("Environment_1")
 [node name="Hallway" parent="." instance=ExtResource("3")]
 
 [node name="Lobby" parent="." instance=ExtResource("4")]
+
+[node name="CaseFile" type="Node" parent="." groups=["case_file"]]
+script = ExtResource("25")
+
+[node name="PuzzleFrame" parent="." instance=ExtResource("26")]
 
 [node name="Landing" parent="." instance=ExtResource("8")]
 

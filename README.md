@@ -168,10 +168,24 @@ Sheets `docs/sketches/02_main_waiting_room.svg` and `docs/sketches/05_pharmacy_d
 - The way: lobby, waiting room, corridor, under the bent shutter (`scripts/crawl_gap.gd`). The staff door is bolted from the inside and is the way out.
 - The key from the MRI opens the cage and stays in the padlock. The upper floors keycard lies on the cabinet in it.
 - Pill bottles on the floor (`scripts/noisy_floor.gd`): a step on them carries 15 m, crouched 6 m.
-- Once the doors of the waiting room stand open, Dr. Jose looks in on his round. He opens the corridor door too, but he does not fit under the shutter and cannot open the bolt. After you leave by the staff door he can get in.
+- Once the doors of the waiting room stand open, Dr. Jose looks in on his round. The corridor door stops him until you unlock it. Then he comes in too, but he does not fit under the shutter and cannot open the bolt. After you leave by the staff door he can get in.
 - The spotlight in the cage has real shadows, thrown by hidden wires thicker than the mesh.
-- The cafeteria doors (07) stay shut. The television and the pharmacist's counter have no puzzle yet.
+- The corridor door is locked until you have the key from the television puzzle.
+- The cafeteria doors (07) stay shut. The pharmacist's counter has no puzzle yet.
 - `python3 tools/build_waiting_textures.py` makes the mold and the peeled paint.
+
+## The television puzzle and the puzzle frame
+
+Mission 02 of `docs/sketches/systems/08_ten_puzzle_missions_blueprint.svg`. The code is in `scripts/television.gd`.
+
+- Two notes in the waiting room, on the leaflet rack and on the lit vending machine, name the tape and the frequency. Both go into the case notebook when they are read.
+- Put the tape in, turn the dial until the picture is clear, press PLAY. Keys: 1 to 3, A and D, E, and Escape to step back.
+- The message says where the key to the pharmacy corridor is: in the coin return of the smashed soda machine. It is not there before.
+- A wrong PLAY howls, throws the tape out, and Dr. Jose hears it from 24 m. Stepping back is silent and leaves everything as it is.
+- The answer comes from the night's number, which the boiler room makes and saves. The same save always has the same answer.
+- `python3 tools/build_tapes.py` draws the pictures on the tapes.
+
+`scenes/ui/puzzle_frame.tscn` is for all ten puzzles. The game goes on behind it: Dr. Jose can see, hear and catch the player there. A new puzzle needs `MISSION`, `TITLE`, `WORK`, `step_text()`, `look_at_point()` and the signal `changed`, and opens the frame from `interact()`.
 
 ## The X-ray booth and the MRI
 
@@ -254,6 +268,8 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
 `boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.
 `lamps.gd` checks which lamps with shadows are on in which room.
+`television.gd` checks the television puzzle and the puzzle frame. Its parts are `way`, `touch`, `wrong`, `caught`, `answers` and `saved`.
+
 `pharmacy.gd` checks the waiting room and the pharmacy. Its parts are `way`, `noise`, `round`, `chase`, `waiting_walls`, `walls` and `saved`.
 `radiology.gd` checks the X-ray booth and the MRI. Its parts are `way`, `clang`, `hide`, `walls` and `saved`.
 `isolation.gd` checks the isolation suite. Its parts are `enter`, `turns`, `window` and `saved`.

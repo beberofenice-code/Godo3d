@@ -18,6 +18,10 @@ const INFO := {
 		"name": "Pharmacy cage key", "does": "Opens the wire cage in the pharmacy.",
 		"icon": preload("res://assets/menu/icons/key.svg"),
 	},
+	"key_pharmacy": {
+		"name": "Pharmacy corridor key", "does": "Unlocks the door from the waiting room to the pharmacy.",
+		"icon": preload("res://assets/menu/icons/key.svg"),
+	},
 	"key_stair": {
 		"name": "Basement stair key", "does": "Unlocks the gate at the foot of the basement stair.",
 		"icon": preload("res://assets/menu/icons/key.svg"),

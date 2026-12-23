@@ -1,0 +1,227 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/tv_tuner.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/shaders/tv_screen.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/tapes.png" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/tuner_band.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/dial_knob.gd" id="5"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/barlow_condensed_700.woff2" id="6"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_400.ttf" id="7"]
+[ext_resource type="AudioStream" path="res://assets/sounds/dial_tick.wav" id="8"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_700.ttf" id="9"]
+
+[sub_resource type="ShaderMaterial" id="Picture"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/film = ExtResource("3")
+
+[sub_resource type="StyleBoxFlat" id="Key"]
+bg_color = Color(0.1059, 0.1373, 0.1765, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3569, 0.4157, 0.4706, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="KeyIn"]
+bg_color = Color(0.0863, 0.2, 0.1451, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3216, 0.8196, 0.549, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Go"]
+bg_color = Color(0.851, 0.2196, 0.1608, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Off"]
+bg_color = Color(0.1804, 0.1333, 0.1412, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="BarBack"]
+bg_color = Color(0.0431, 0.0588, 0.0745, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.1725, 0.2118, 0.2588, 1)
+
+[sub_resource type="StyleBoxFlat" id="BarFill"]
+bg_color = Color(0.3216, 0.8196, 0.549, 1)
+
+[node name="TvTuner" type="VBoxContainer"]
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+script = ExtResource("1")
+
+[node name="Top" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="Ratio" type="AspectRatioContainer" parent="Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.6
+ratio = 1.3333
+alignment_horizontal = 0
+
+[node name="Screen" type="ColorRect" parent="Top/Ratio"]
+unique_name_in_owner = true
+material = SubResource("Picture")
+layout_mode = 2
+
+[node name="Read" type="VBoxContainer" parent="Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Row" type="HBoxContainer" parent="Top/Read"]
+layout_mode = 2
+
+[node name="Number" type="Label" parent="Top/Read/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3882, 0.9608, 0.6039, 1)
+theme_override_fonts/font = ExtResource("9")
+theme_override_font_sizes/font_size = 46
+text = "90.0"
+
+[node name="Unit" type="Label" parent="Top/Read/Row"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_colors/font_color = Color(0.4784, 0.5333, 0.5882, 1)
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 20
+text = "MHz"
+
+[node name="SignalName" type="Label" parent="Top/Read"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4784, 0.5333, 0.5882, 1)
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 16
+text = "SIGNAL"
+
+[node name="Signal" type="ProgressBar" parent="Top/Read"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_styles/background = SubResource("BarBack")
+theme_override_styles/fill = SubResource("BarFill")
+max_value = 1.0
+step = 0.01
+show_percentage = false
+
+[node name="Said" type="Label" parent="Top/Read"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.9333, 0.9529, 0.9725, 1)
+theme_override_font_sizes/font_size = 22
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Band" type="Control" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Bottom" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Knob" type="Control" parent="Bottom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 190)
+layout_mode = 2
+script = ExtResource("5")
+
+[node name="Right" type="VBoxContainer" parent="Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Tapes" type="HBoxContainer" parent="Bottom/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="Tape1" type="Button" parent="Bottom/Right/Tapes"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("KeyIn")
+theme_override_styles/hover_pressed = SubResource("KeyIn")
+toggle_mode = true
+text = "TAPE 1"
+
+[node name="Tape2" type="Button" parent="Bottom/Right/Tapes"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("KeyIn")
+theme_override_styles/hover_pressed = SubResource("KeyIn")
+toggle_mode = true
+text = "TAPE 2"
+
+[node name="Tape3" type="Button" parent="Bottom/Right/Tapes"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("KeyIn")
+theme_override_styles/hover_pressed = SubResource("KeyIn")
+toggle_mode = true
+text = "TAPE 3"
+
+[node name="Play" type="Button" parent="Bottom/Right"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("Go")
+theme_override_styles/hover = SubResource("Go")
+theme_override_styles/pressed = SubResource("Go")
+theme_override_styles/disabled = SubResource("Off")
+disabled = true
+text = "PLAY"
+
+[node name="Tick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8")
+volume_db = -10.0

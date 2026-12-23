@@ -42,10 +42,13 @@ const PROMPT_BELOW := 57.0
 var can_use := false
 
 var _saved_fade: Tween
+var _had_crosshair := true
+var _had_touch := false
 
 @onready var _player: Player = owner
 @onready var touch: TouchControls = $Touch
 @onready var satchel: Satchel = $Satchel
+@onready var _vitals: Control = $Vitals
 @onready var _prompt: Control = $Prompt
 @onready var _prompt_text: Label = $Prompt/Row/Text
 @onready var _prompt_need: Label = $Prompt/Row/Need
@@ -112,6 +115,22 @@ func _write(text: String, font_size: int) -> void:
 	_message.offset_right = width / 2.0
 	if text:
 		_timer.start()
+
+
+## At a puzzle only messages stay.
+func show_working(on: bool) -> void:
+	if on:
+		show_target("", "", false)
+		_had_crosshair = _crosshair.visible
+		_had_touch = touch.visible
+		touch.let_go()
+		touch.switch_on(false)
+		_write("", MESSAGE_SIZE)
+	else:
+		touch.switch_on(_had_touch)
+	_crosshair.visible = _had_crosshair and not on
+	for part: Control in [_readout, satchel, _vitals]:
+		part.visible = not on
 
 
 func show_saved(worked: bool) -> void:

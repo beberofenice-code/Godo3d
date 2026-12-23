@@ -1,6 +1,6 @@
 class_name WaitingRoom
 extends Node3D
-## The main waiting room, sheet 02. The television without a signal is its main light.
+## The main waiting room, sheet 02. The television is its main light. What it shows is in television.gd.
 
 const DRIP_EVERY := 2.3
 

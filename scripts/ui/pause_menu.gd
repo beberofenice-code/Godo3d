@@ -61,7 +61,9 @@ func _process(_delta: float) -> void:
 func go_back() -> void:
 	if _leaving:
 		return
-	if _settings.visible:
+	if _player.puzzle:
+		_player.puzzle.step_back()
+	elif _settings.visible:
 		_settings.go_back()
 	elif _ask.visible:
 		_show_ask(false)
@@ -96,6 +98,8 @@ func resume() -> void:
 func _on_app_left() -> void:
 	if _leaving:
 		return
+	if _player.puzzle:
+		_player.puzzle.step_back()
 	if _player.frozen:
 		_pause_later = true
 	else:
