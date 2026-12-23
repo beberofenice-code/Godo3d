@@ -39,10 +39,10 @@ func _test_climb() -> void:
 	await _use()
 	check(not gate.is_open and player.global_position.z > -11.9, "card gate stays shut without the keycard")
 
-	await _go([Vector2(4.15, -8.0), Vector2(0.6, -7.2)])
-	await _look(Vector3(0.6, 1.13, -6.32))
-	await _use()
-	check(player.items.has("keycard"), "keycard can be taken from the reception counter")
+	check(level.get_node_or_null("Lobby/TemporaryKeycard") == null, "no keycard on the reception counter any more")
+	# tests/pharmacy.gd walks to the cage for it.
+	(level.get_node("Pharmacy/Cage/Keycard") as Pickup).interact(player)
+	check(player.items.has("keycard"), "he has the keycard from the pharmacy cage")
 	await _go([Vector2(4.15, -8.0), Vector2(4.15, -11.45)])
 	await _look(Vector3(4.15, 3.2, -12))
 	await _use()
