@@ -183,7 +183,7 @@
 <circle cx="213.5" cy="297" r="9" fill="#0d1114" stroke="#ffb95e" stroke-width="1.2"/>
 <text x="213.5" y="300.8" font-size="10.5" fill="#ffb95e" text-anchor="middle" font-weight="bold">13</text>
 <rect x="272" y="381.5" width="102" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
-<text x="323" y="394.5" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">TO STAIR + 14</text>
+<text x="323" y="394.5" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">M09: TO 14</text>
 <path d="M398 80L398 466" stroke="#39434a" stroke-width="1" fill="none"/>
 <text x="408" y="110" font-size="10.5" fill="#c8d6e5" font-weight="bold">SHAFT, LOOKING</text>
 <text x="408" y="124" font-size="10" fill="#8fb2d1">NORTH / 19 px = 1 m</text>
@@ -231,30 +231,36 @@
 <path d="M455 372.2q7 6 14 0" fill="none" stroke="#ff8a7a" stroke-width="1.8"/>
 <path d="M457 378.2q5 5 10 0" fill="none" stroke="#ff8a7a" stroke-width="1.6"/>
 <path d="M469.3 286Q470.8 288.6 469.8 291.7Q468.7 294.8 466 296.5Q463.3 298.2 460.8 297.5Q458.4 296.8 456.6 294.3Q454.8 291.7 454.3 288.8Q453.9 285.8 455.7 283.6Q457.6 281.5 460.4 280.3Q463.2 279 465.5 281.2Q467.8 283.4 469.3 286Z" fill="#c9c3b0" stroke="#0a0c0e"/>
-<path d="M468.7 361.9Q469.3 364.6 468.9 367.6Q468.5 370.6 465.9 372Q463.2 373.5 460.4 372.8Q457.6 372.1 456 369.8Q454.4 367.5 454.8 364.6Q455.1 361.8 456.5 358.9Q457.8 356 460.6 355.4Q463.3 354.9 465.7 357Q468.2 359.2 468.7 361.9Z" fill="#c9c3b0" stroke="#0a0c0e"/>
 <text x="418.3" y="273.4" font-size="10" fill="#c9c3b0">jam</text>
-<text x="418.3" y="349.4" font-size="10" fill="#c9c3b0">jam</text>
+<text x="418.3" y="349.4" font-size="10.5" fill="#ffd257" font-weight="bold">M05</text>
+<path d="M439 346H447M444 343l4 3l-4 3" fill="none" stroke="#ffd257" stroke-width="1.6"/>
+<text x="418.3" y="198" font-size="10.5" fill="#7fd0c0" font-weight="bold">M09</text>
+<path d="M439 194.5H447M444 191.5l4 3l-4 3" fill="none" stroke="#7fd0c0" stroke-width="1.6"/>
 <path d="M462 186L462 406.4" stroke="#7fd0c0" stroke-width="1.6" fill="none" stroke-dasharray="5 3"/>
 <circle cx="484" cy="269.6" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
 <text x="484" y="273.4" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">12</text>
+<path d="M269.0 219.0L242.0 184.5L92.0 184.5L74.0 186.0" fill="none" stroke="#ffd257" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M66 186l9 -5v10z" fill="#ffd257"/>
+<rect x="102.49999999999999" y="162.5" width="96" height="16" fill="#0d1114" stroke="#ffd257" stroke-width="1.2" rx="3"/>
+<text x="150.5" y="174.1" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">M05: TO 16</text>
 <path d="M26 474L514 474" stroke="#39434a" stroke-width="1" fill="none"/>
 <circle cx="35" cy="487" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="490.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">1</text>
-<text x="50" y="491" font-size="10.5" fill="#c8d6e5">You fall from 12 and take the jam down with you: that is pile 2.</text>
+<text x="50" y="491" font-size="10.5" fill="#c8d6e5">M05: the MRI clang shook the 1F hatch loose. Jump in from 04.</text>
 <circle cx="35" cy="503" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="506.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">2</text>
-<text x="50" y="507" font-size="10.5" fill="#ff8a7a">Shaft 12 carries sound: whatever walks 1F, 2F or 3F is heard here.</text>
+<text x="50" y="507" font-size="10.5" fill="#ff8a7a">M05: morgue and stair are shut. Door 6 is clear: go west, to 16.</text>
 <circle cx="35" cy="519" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="522.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">3</text>
-<text x="50" y="523" font-size="10.5" fill="#ffb95e">Lantern 13 burns by the carts: the game saves.</text>
+<text x="50" y="523" font-size="10.5" fill="#ffb95e">Lantern 13 saves, both times. Shaft 12 carries steps from above.</text>
 <circle cx="35" cy="535" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="538.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">4</text>
-<text x="50" y="539" font-size="10.5" fill="#ff8a7a">Steps cross the 04 hallway above for 20 s, then go west.</text>
+<text x="50" y="539" font-size="10.5" fill="#ff8a7a">M09: you fall from 12 and take the 2F jam down with you: pile 2.</text>
 <circle cx="35" cy="551" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="554.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">5</text>
-<text x="50" y="555" font-size="10.5" fill="#ffd257">Door 5, then the stair gate: locked. Its key is in the morgue, 14.</text>
-<text x="26" y="576" font-size="10.5" fill="#8fb2d1">Room 3.0 high, but pipes 7 clear only 2.1 m: they hide the ceiling.</text>
-<text x="26" y="591" font-size="10.5" fill="#8fb2d1">Hatch 3F is in 12. Those on 2F (08b) and 1F (04) open after the fall.</text>
+<text x="50" y="555" font-size="10.5" fill="#ffd257">M09: door 5, past the locked stair gate, to the morgue: its key.</text>
+<text x="26" y="576" font-size="10.5" fill="#8fb2d1">Steps cross 04 for 20 s, then go west. Pipes 7 clear only 2.1 m.</text>
+<text x="26" y="591" font-size="10.5" fill="#8fb2d1">Hatch 1F snaps shut behind the last of you. After 12, all stay open.</text>
 <rect x="538" y="46" width="848" height="562" fill="#161b20" stroke="#59646d"/>
 <text x="550" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B JAMMED HATCH, LOW PIPES</text>
 <text x="550" y="83" font-size="11" fill="#8fb2d1">looking east at the chute / eye 1.5 m / west wall cut away / back wall 74 px = 1 m</text>
@@ -1888,8 +1894,8 @@
 <path d="M26 795.6L354 795.6" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="35" cy="810" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
 <text x="35" y="813.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">6</text>
-<text x="51" y="807" font-size="11" fill="#c8d6e5">West service door, grown shut</text>
-<text x="51" y="820" font-size="10.5" fill="#8fb2d1">1.2 x 2.1 / cut it: saw, to 16</text>
+<text x="51" y="807" font-size="11" fill="#c8d6e5">West service door</text>
+<text x="51" y="820" font-size="10.5" fill="#8fb2d1">clear in M05, then grown shut</text>
 <text x="354" y="811" font-size="10.5" fill="#c8d6e5" text-anchor="end">(8, -8)</text>
 <path d="M26 825L354 825" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="35" cy="839.4" r="9" fill="#0d1114" stroke="#d8a98a" stroke-width="1.2"/>
@@ -1957,15 +1963,15 @@
 <path d="M841.2 726.4L850.8 726.4" stroke="#ff8a7a" stroke-width="4" fill="none"/>
 <path d="M842 730.4L850 730.4L850 737.4L842 737.4Z" fill="#ff8a7a" stroke="#0a0c0e"/>
 <path d="M843.5 730.4v-3q2.5 -3.5 5 0v3" fill="none" stroke="#ff8a7a" stroke-width="1.5"/>
-<circle cx="953.2" cy="680" r="4" fill="#ffd257" stroke="#0a0c0e"/>
+<circle cx="976.4" cy="680" r="4" fill="#ffd257" stroke="#0a0c0e"/>
 <path d="M918 728L918 744" stroke="#ff9f6b" stroke-width="3" fill="none"/>
 <path d="M822 731.2L822 740.8" stroke="#ff9f6b" stroke-width="3" fill="none"/>
 <path d="M742 691.2L742 700.8" stroke="#ff8a7a" stroke-width="3" fill="none"/>
 <path d="M814 713.6L814 736L942 736" fill="none" stroke="#7fd0c0" stroke-width="1.8" stroke-dasharray="5 3"/>
 <text x="726" y="788" font-size="10.5" fill="#ff8a7a">Barred stair gate, 1.2 wide at (21, -4.2): locked.</text>
-<text x="726" y="803.5" font-size="10.5" fill="#ffd257">Get the key from morgue 14, then come back. It</text>
+<text x="726" y="803.5" font-size="10.5" fill="#ffd257">Get the key from drawer 14, then come back. It</text>
 <text x="726" y="819" font-size="10.5" fill="#ff9f6b">stays open. Up to 04 by one-way door (23.2, -7).</text>
-<text x="726" y="834.5" font-size="10.5" fill="#ffd257">Door 6, west: cut the growth with the saw, to 16.</text>
+<text x="726" y="834.5" font-size="10.5" fill="#ffd257">Door 6: clear in M05. In M10 the saw cuts it free.</text>
 <rect x="1074" y="618" width="312" height="250" fill="#161b20" stroke="#59646d"/>
 <text x="1086" y="638" font-size="14" fill="#ff9f6b" font-weight="bold">GODOT SETUP</text>
 <text x="1086" y="657" font-size="10" fill="#ff9f6b">Occluders: 5, 6, stair box. Not the barred gate.</text>
@@ -1975,7 +1981,7 @@
 <text x="1086" y="709.8" font-size="10" fill="#d49b54">Pipe shadows are real, so keep pipes few.</text>
 <text x="1086" y="723" font-size="10" fill="#ff8a7a">Shaft 12: 3 emitters, one per floor, low-pass</text>
 <text x="1086" y="736.2" font-size="10" fill="#ff8a7a">by distance; feed them the enemy footsteps.</text>
-<text x="1086" y="749.4" font-size="10" fill="#c8d6e5">First fall sets "chute_clear": 04, 08b open.</text>
+<text x="1086" y="749.4" font-size="10" fill="#c8d6e5">M04: "hatch_1f". Fall from 12: "chute_clear".</text>
 <text x="1086" y="775" font-size="12.5" fill="#c8d6e5" font-weight="bold">PALETTE</text>
 <rect x="1086" y="784" width="20" height="34" fill="#d49b54" stroke="#aab6bf" stroke-width="0.8" rx="3"/>
 <text x="1112" y="798" font-size="10.5" fill="#c8d6e5">Bulb</text>

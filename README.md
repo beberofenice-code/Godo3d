@@ -147,7 +147,7 @@ Sheet `docs/sketches/09_pediatric_ward_room.svg`, `scenes/rooms/09_childrens_roo
 
 Sheet `docs/sketches/15_laundry_chute_room.svg`, `scenes/rooms/15_laundry_room.tscn`, in the basement under the hallway, floor at -4 m.
 
-- The chute really runs from the third floor to the basement, 12 m. The first fall takes the jammed sheets down with him, and frees the hatch in the first floor hallway as well (`scripts/laundry_room.gd`).
+- The chute really runs from the third floor to the basement, 12 m. The first fall takes the jammed sheets down with him, and frees the hatch in the first floor hallway as well (`scripts/laundry_room.gd`). On the sheets that hatch opens earlier, in mission 5, once the boiler room (16) exists. The game does not do that yet.
 - The lantern by the carts saves. Steps cross the hallway above for 20 s.
 - Way out: east door, corridor, locked stair gate, up to the hallway by a door that only opens from the stair side. On the sheets the gate's key is in the morgue, 14. That is not built, so for now the key hangs beside the morgue doors.
 - The stair gate is at X 23.2 instead of 21, so that two flights fit and the stair ends at the hallway door of sheet 04.

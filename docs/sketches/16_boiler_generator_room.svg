@@ -401,28 +401,18 @@
 <rect x="409" y="238" width="88" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
 <text x="453" y="251" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">TO ELEVATOR</text>
 <path d="M26 494L514 494" stroke="#39434a" stroke-width="1" fill="none"/>
-<circle cx="35" cy="511" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
-<text x="35" y="514.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">1</text>
-<text x="50" y="515" font-size="10.5" fill="#ffd257">Growth seals door 6 of 15. The morgue saw cuts it, then dies.</text>
-<circle cx="35" cy="527.6" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
-<text x="35" y="531.1" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">2</text>
-<text x="50" y="531.6" font-size="10.5" fill="#c8d6e5">Cross the grates to platform 3. Steps ring, water slows you.</text>
-<circle cx="35" cy="544.2" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
-<text x="35" y="547.7" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">3</text>
-<text x="50" y="548.2" font-size="10.5" fill="#d9a92b">Crank generator 3 for 5 s. Plug the saw in at board 4.</text>
-<circle cx="35" cy="560.8" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
-<text x="35" y="564.3" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">4</text>
-<text x="50" y="564.8" font-size="10.5" fill="#ff3b30">Board 4: switch B1 on for the car, then 1F or 3F. Max 2.</text>
-<circle cx="35" cy="577.4" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
-<text x="35" y="580.9" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">5</text>
-<text x="50" y="581.4" font-size="10.5" fill="#ff8a7a">Boiler 5 answers: slits flare, veins 9 crawl over the deck.</text>
-<circle cx="35" cy="594" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
-<text x="35" y="597.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">6</text>
-<text x="50" y="598" font-size="10.5" fill="#ff8a7a">Run 23 m back to door 1. If a grate is grown over, use the</text>
-<text x="50" y="614.6" font-size="10.5" fill="#ff8a7a">north loop. The corridor on to 15 has closed.</text>
-<circle cx="35" cy="627.2" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
-<text x="35" y="630.7" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">7</text>
-<text x="50" y="631.2" font-size="10.5" fill="#ff9f6b">The west car is down, a lantern lit inside: it saves. To 01d.</text>
+<rect x="26" y="504" width="30" height="14" fill="none" stroke="#7fd0c0" stroke-width="1.2" rx="2"/>
+<text x="41" y="514.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">M05</text>
+<text x="64" y="515" font-size="10.5" fill="#ffd257">Door 6 of 15 is still clear: 18 m west to door 1.</text>
+<text x="64" y="531.6" font-size="10.5" fill="#c8d6e5">Cross the grates to platform 3. Crank generator 3 for 5 s.</text>
+<text x="64" y="548.2" font-size="10.5" fill="#d9a92b">Valves 8, on chains: 200 PSI, or the whistle blows at 220.</text>
+<text x="64" y="564.8" font-size="10.5" fill="#ff3b30">Board 4: B1 + 2F on. Veins hold the 1F and 3F levers down.</text>
+<text x="64" y="581.4" font-size="10.5" fill="#ff9f6b">Growth shuts the way to 15. Ride car 7 up to 2F, for M06.</text>
+<rect x="26" y="587" width="30" height="14" fill="none" stroke="#7fd0c0" stroke-width="1.2" rx="2"/>
+<text x="41" y="597.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">M10</text>
+<text x="64" y="598" font-size="10.5" fill="#ffd257">Saw from 14 cuts door 6 free, then dies: plug it in at board 4.</text>
+<text x="64" y="614.6" font-size="10.5" fill="#ff8a7a">Cut 1F and 3F free. Boiler 5 answers, veins 9 crawl: run 23 m</text>
+<text x="64" y="631.2" font-size="10.5" fill="#ff9f6b">to door 1, or the north loop. Car 7, its lantern saves: 01d.</text>
 <text x="26" y="655" font-size="10" fill="#8fb2d1">Yard generator F and its 07 fuse only feed the ward lights and monitors.</text>
 <rect x="538" y="46" width="848" height="620" fill="#161b20" stroke="#59646d"/>
 <text x="550" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B THE CENTRAL BOILER, AWAKE</text>
@@ -2657,7 +2647,7 @@
 <circle cx="373" cy="719" r="9" fill="#0d1114" stroke="#d8a98a" stroke-width="1.2"/>
 <text x="373" y="722.8" font-size="10.5" fill="#d8a98a" text-anchor="middle" font-weight="bold">8</text>
 <text x="389" y="716" font-size="11" fill="#c8d6e5">Pressure manifolds, 2</text>
-<text x="389" y="729" font-size="10.5" fill="#8fb2d1">3 red valves each, at 2.7</text>
+<text x="389" y="729" font-size="10.5" fill="#8fb2d1">3 valves each, at 2.7, on chains</text>
 <text x="692" y="720" font-size="10.5" fill="#c8d6e5" text-anchor="end">(-13.9, -5.8)</text>
 <path d="M364 734L692 734" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="373" cy="748.4" r="9" fill="#0d1114" stroke="#e08a90" stroke-width="1.2"/>
@@ -2705,7 +2695,7 @@
 <rect x="844.3" y="740.4" width="9.7" height="9.7" fill="#6b7a80" stroke="#ff9f6b" stroke-width="1.6"/>
 <path d="M849.2 738.6L849.2 725" stroke="#ff9f6b" stroke-width="1.5" fill="none"/>
 <path d="M845.2 726.3L853.2 726.3L849.2 718.4Z" fill="#ff9f6b"/>
-<text x="857.5" y="729.8" font-size="10.5" fill="#ff9f6b">car to 01d</text>
+<text x="857.5" y="729.8" font-size="10.5" fill="#ff9f6b">M05: 2F / M10: 01d</text>
 <path d="M889.2 758L814.4 757.1" fill="none" stroke="#7fd0c0" stroke-width="1.8" stroke-dasharray="5 3"/>
 <path d="M889.2 755.4L889.2 760.6" stroke="#ffd257" stroke-width="4" fill="none"/>
 <path d="M810 754L810 760.2" stroke="#ff9f6b" stroke-width="4" fill="none"/>
@@ -2714,10 +2704,10 @@
 <text x="726" y="814" font-size="10.5" fill="#c8d6e5">Under the west wing. From door 6 of 15 a corridor</text>
 <text x="726" y="831" font-size="10.5" fill="#c8d6e5">runs 18 m west, 3.2 wide, under the lobby.</text>
 <text x="726" y="848" font-size="10.5" fill="#ff9f6b">The west elevator opens onto it at (-1.1, -9.8).</text>
-<text x="726" y="865" font-size="10.5" fill="#ff8a7a">Once power is on, growth shuts it at X 3, so</text>
-<text x="726" y="882" font-size="10.5" fill="#ff8a7a">the car is the only way: B1 + 3F for 11 and 13,</text>
-<text x="726" y="899" font-size="10.5" fill="#ff9f6b">B1 + 1F for the lobby. With 1F on, 01d starts.</text>
-<text x="726" y="916" font-size="10.5" fill="#8fb2d1">Top of the room is -0.6, 0.6 under the 1F floor.</text>
+<text x="726" y="865" font-size="10.5" fill="#ff8a7a">Clear in M05. With power on, growth shuts it from</text>
+<text x="726" y="882" font-size="10.5" fill="#ff8a7a">X 3 to door 6, and B1 trips once you are on 2F:</text>
+<text x="726" y="899" font-size="10.5" fill="#ff8a7a">the car sinks back, the morgue drawers unlock.</text>
+<text x="726" y="916" font-size="10.5" fill="#ff9f6b">M10: B1 + 1F takes you to the lobby, 01d starts.</text>
 <rect x="1074" y="674" width="312" height="262" fill="#161b20" stroke="#59646d"/>
 <text x="1086" y="694" font-size="14" fill="#ff9f6b" font-weight="bold">GODOT SETUP</text>
 <text x="1086" y="713" font-size="10" fill="#ff9f6b">Occluders: door 1, 4 walls, both boilers.</text>

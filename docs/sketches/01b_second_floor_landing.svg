@@ -1320,8 +1320,8 @@
 <path d="M26 764.2L376 764.2" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="35" cy="777.8" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="35" y="781.6" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">4</text>
-<text x="52" y="774.8" font-size="11.5" fill="#c8d6e5">West elevator, stuck car</text>
-<text x="52" y="787.8" font-size="11" fill="#8fb2d1">roof 0.4 below this floor</text>
+<text x="52" y="774.8" font-size="11.5" fill="#c8d6e5">West elevator, car 7</text>
+<text x="52" y="787.8" font-size="11" fill="#8fb2d1">stuck / brings you up in M05</text>
 <text x="376" y="778.8" font-size="11" fill="#c8d6e5" text-anchor="end">(-1.1, -9.8)</text>
 <path d="M26 791.8L376 791.8" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="35" cy="805.4" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>

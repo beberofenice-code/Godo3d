@@ -6104,7 +6104,7 @@
 <text x="726" y="856" font-size="10.5" fill="#c8d6e5">Behind the steel doors of 01c, 4 m of corridor.</text>
 <text x="726" y="871.5" font-size="10.5" fill="#b8e3ff">North turn: stairs up 2.2 m to the gallery.</text>
 <text x="726" y="887" font-size="10.5" fill="#ff9f6b">Chute 4 falls to 15, the only way out. On the way</text>
-<text x="726" y="902.5" font-size="10.5" fill="#ffd257">down you clear the sheets jamming 08b and 04.</text>
+<text x="726" y="902.5" font-size="10.5" fill="#ffd257">down you clear the 2F jam, 08b. 1F ran in M05.</text>
 <text x="726" y="918" font-size="10.5" fill="#8fb2d1">3.8 m ceiling: top at +11.8, under the 12.0 roof.</text>
 <rect x="1074" y="688" width="312" height="250" fill="#161b20" stroke="#59646d"/>
 <text x="1086" y="708" font-size="14" fill="#ff9f6b" font-weight="bold">GODOT SETUP</text>

@@ -628,7 +628,7 @@
 <text x="852" y="882.2" font-size="10.5" fill="#8fb2d1" text-anchor="start">Noise</text>
 <text x="910" y="882.2" font-size="10.5" fill="#c5d0d8" text-anchor="start">make(cart, 18.0) as it lands, not at the hatch</text>
 <text x="852" y="897.6" font-size="10.5" fill="#8fb2d1" text-anchor="start">Jam</text>
-<text x="910" y="897.6" font-size="10.5" fill="#c5d0d8" text-anchor="start">1F + 2F stay jammed until a first 3F fall</text>
+<text x="910" y="897.6" font-size="10.5" fill="#c5d0d8" text-anchor="start">1F opens in M05, 2F after a first 3F fall</text>
 <text x="852" y="913" font-size="10.5" fill="#8fb2d1" text-anchor="start">Queue</text>
 <text x="910" y="913" font-size="10.5" fill="#c5d0d8" text-anchor="start">one at a time, also behind a falling player</text>
 <text x="852" y="928.4" font-size="10.5" fill="#8fb2d1" text-anchor="start">Sync</text>
