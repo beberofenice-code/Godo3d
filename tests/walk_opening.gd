@@ -10,6 +10,9 @@ func _initialize() -> void:
 	var level: Node = load("res://scenes/greybox.tscn").instantiate()
 	root.add_child(level)
 	player = level.get_node("Player")
+	# This checks the rooms. Dr. Jose has his own test.
+	level.get_node("Jose").process_mode = Node.PROCESS_MODE_DISABLED
+	level.get_node("Jose").position.y = -20.0
 	_run(level)
 
 

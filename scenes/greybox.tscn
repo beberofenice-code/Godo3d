@@ -1,10 +1,12 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/greybox.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/03_emergency.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/04_hallway.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/01_lobby.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/characters/jose.tscn" id="6"]
+[ext_resource type="NavigationMesh" path="res://scenes/greybox_navigation.res" id="7"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -13,6 +15,10 @@ ambient_light_source = 2
 ambient_light_color = Color(0.6627, 0.7255, 0.7882, 1)
 ambient_light_energy = 0.12
 tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.0706, 0.0863, 0.102, 1)
+fog_density = 0.2
+fog_sky_affect = 0.0
 
 [node name="Greybox" type="Node3D"]
 script = ExtResource("1")
@@ -28,3 +34,11 @@ environment = SubResource("Environment_1")
 
 [node name="Player" parent="." instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0.02, -7.2)
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("7")
+
+[node name="Jose" parent="." node_paths=PackedStringArray("player") instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.02, -2.9)
+patrol = PackedVector3Array(-4, 0, -8, 5.6, 0, -8.2, 9.4, 0, -9, 18.2, 0, -9, 9.4, 0, -9, 5.6, 0, -8.2, 5.4, 0, -2.9, -4, 0, -2.9)
+player = NodePath("../Player")

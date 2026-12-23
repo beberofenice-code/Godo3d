@@ -9,7 +9,7 @@ import os
 
 import numpy as np
 
-from charkit import Mesh, Skeleton, euler, leg, shade, skin, smooth, write_glb
+from charkit import Legs, Mesh, Skeleton, blend, euler, shade, skin, smooth, write_glb
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'characters', 'lukas', 'lukas.glb')
 OLIVE, CHARCOAL, LEATHER, SKIN = '#4d5947', '#2b3036', '#8c6239', '#c99e7a'
@@ -30,13 +30,6 @@ m = Mesh(seed=178)
 
 
 # ---------------------------------------------------------------- weights
-def blend(a, b, t):
-    out = {k: v * (1 - t) for k, v in a.items()}
-    for k, v in b.items():
-        out[k] = out.get(k, 0) + v * t
-    return out
-
-
 def trunk(p):
     w = {'Hips': 1.}
     for name, y in (('Spine', 1.05), ('Chest', 1.17), ('UpperChest', 1.30)):
@@ -224,53 +217,8 @@ m.loft([((x, 1.442, z + .0585), .033, .033, .033), ((x, 1.442, z + .0605), .031,
 m.box((x, 1.40, z - .022), (.036, .055, .012), '#5b666b', UC)
 
 # ---------------------------------------------------------------- movement
-L1, L2 = .435, math.hypot(.385, .015)
-SHIN_TILT = math.degrees(math.atan2(.015, .385))         # the ankle sits a little behind the knee
-BALL, HEEL = np.array([.065, -.115]), np.array([.10, .07])    # ankle from the ball and from the heel, (y, z)
-
-
-def turn2(v, deg):
-    a = math.radians(deg)
-    return np.array([v[0] * math.cos(a) - v[1] * math.sin(a), v[0] * math.sin(a) + v[1] * math.cos(a)])
-
-
-def gait(speed, cycle, stance, front_reach, hip, bob, lift, strike, push, lean, lift_y=0.):
-    """One leg over a cycle: phase -> ankle (y, z), foot pitch, toe pitch. While the foot is down it moves
-    back at exactly the walking speed, so it does not slide."""
-    travel = speed * cycle * stance
-
-    def down(u):
-        base = front_reach - travel * u                    # where a flat ankle would be
-        if u < .15:
-            pitch = strike * (1 - u / .15)
-            return turn2(HEEL, pitch) + (0, base - HEEL[1]), pitch, 0.
-        rise = push * smooth((u - .5) / .5) if u > .5 else 0.
-        return turn2(BALL, rise) + (.035, base - BALL[1]), rise, -rise
-
-    def at(p):
-        p %= 1
-        if p <= stance:
-            return down(p / stance)
-        u = (p - stance) / (1 - stance)
-        (a, pa, ta), (b, pb, tb) = down(1.), down(0.)
-        v = -speed * cycle * (1 - stance) * .6
-        h = lambda x0, x1: (2 * u ** 3 - 3 * u * u + 1) * x0 + (u ** 3 - 2 * u * u + u) * v + (3 * u * u - 2 * u ** 3) * x1 + (u ** 3 - u * u) * v
-        e = smooth(u)
-        return np.array([a[0] + (b[0] - a[0]) * e + lift * math.sin(math.pi * u) ** 1.2, h(a[1], b[1])]), pa * (1 - smooth(u * 1.5)) + pb * smooth(u * 1.5 - .5), ta * (1 - smooth(u * 2))
-    return at
-
-
-def legs(rotations, offset, targets, hip_pitch):
-    worst = 0
-    for side, (ankle, pitch, toe) in targets.items():
-        thigh, knee, miss = leg((.92 + offset[1], offset[2]), ankle, L1, L2)
-        knee -= SHIN_TILT
-        worst = max(worst, miss)
-        rotations[side + 'UpperLeg'] = euler(x=thigh - hip_pitch)
-        rotations[side + 'LowerLeg'] = euler(x=knee)
-        rotations[side + 'Foot'] = euler(x=pitch - thigh - knee)
-        rotations[side + 'Toes'] = euler(x=toe)
-    return worst
+# The ankle sits 15 mm behind the knee.
+legs = Legs((.92, 0), .435, math.hypot(.385, .015), (.065, -.115), (.10, .07), math.degrees(math.atan2(.015, .385)))
 
 
 def upper(r, lean, twist, swing, elbow, head_up, spread=0., curl=18.):
@@ -287,12 +235,12 @@ def upper(r, lean, twist, swing, elbow, head_up, spread=0., curl=18.):
 
 
 def moving(speed, cycle, stance, reach, hip, bob, lift, strike, push, lean, arms, elbow, twist, hip_pitch=0., frames=24, spread=0., head=0., phase=.0, curl=18.):
-    at, out, worst = gait(speed, cycle, stance, reach, hip, bob, lift, strike, push, lean), [], 0
+    at, out, worst = legs.gait(speed, cycle, stance, reach, lift, strike, push), [], 0
     for i in range(frames + 1):
         p = i / frames
         offset = np.array([.012 * math.sin(math.tau * p), hip - .92 + bob * math.cos(2 * math.tau * (p - phase)), 0.])
         r = {'Hips': euler(x=hip_pitch, z=1.5 * math.sin(math.tau * p))}
-        worst = max(worst, legs(r, offset, {'Left': at(p), 'Right': at(p + .5)}, hip_pitch))
+        worst = max(worst, legs.solve(r, offset, {'Left': at(p), 'Right': at(p + .5)}, hip_pitch))
         c = math.cos(math.tau * p)
         upper(r, lean, twist * c, -arms * c, elbow, lean * .8 + hip_pitch * .8 + head, spread, curl)
         flex = max(0., -math.degrees(math.asin(r['LeftUpperLeg'][2, 1])) + 0.)
@@ -308,7 +256,7 @@ def still(seconds, hip, lean, elbow, hip_pitch, ankles, head, frames=36, spread=
         b = math.sin(math.tau * p)
         offset = np.array([.006 * math.sin(math.tau * p + 1), hip - .92 + .003 * b, 0.])
         r = {'Hips': euler(x=hip_pitch)}
-        worst = max(worst, legs(r, offset, ankles, hip_pitch))
+        worst = max(worst, legs.solve(r, offset, ankles, hip_pitch))
         upper(r, lean + 1.2 * b, 0, 0, elbow, lean * .8 + hip_pitch * .8 + head, spread)
         r['Head'] = r['Head'] @ euler(y=look * math.sin(math.tau * p) ** 3)
         r['Satchel'] = euler(x=-max(0., -math.degrees(math.asin(r['LeftUpperLeg'][2, 1]))) * .55)
@@ -316,12 +264,11 @@ def still(seconds, hip, lean, elbow, hip_pitch, ankles, head, frames=36, spread=
     return seconds, out, worst
 
 
-flat = lambda z, pitch=0.: (turn2(BALL, pitch) + (.035, z - BALL[1]), pitch, -pitch)
 takes = {
-    'Idle': still(4., .908, 4, 14, 0, {'Left': flat(.035), 'Right': flat(-.045)}, 0, look=9),
+    'Idle': still(4., .908, 4, 14, 0, {'Left': legs.flat(.035), 'Right': legs.flat(-.045)}, 0, look=9),
     'Walk': moving(2.4, .62, .55, .33, .862, .012, .06, -14, 38, 6, 24, 24, 9, phase=.13),
     'Run': moving(4.2, .56, .36, .34, .845, -.022, .20, -4, 46, 14, 40, 82, 14, phase=.10),
-    'CrouchIdle': still(4., .365, 34, 48, 16, {'Left': flat(.17), 'Right': flat(-.13, 42)}, 4, spread=6),
+    'CrouchIdle': still(4., .365, 34, 48, 16, {'Left': legs.flat(.17), 'Right': legs.flat(-.13, 42)}, 4, spread=6),
     'CrouchWalk': moving(1.2, .60, .56, .31, .455, .008, .05, -4, 26, 50, 10, 58, 5, hip_pitch=18, spread=6, head=4),
 }
 animations = {}

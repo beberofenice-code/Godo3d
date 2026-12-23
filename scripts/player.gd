@@ -16,6 +16,8 @@ const EYE_BELOW_TOP := 0.12
 
 var items: Array[String] = []
 var crouched := false
+## Set while he is caught: no moving, looking or using things.
+var frozen := false
 var view := View.EYES
 ## Set by the touch stick; keyboard input is added to it.
 var touch_move := Vector2.ZERO
@@ -50,11 +52,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func look(amount: Vector2) -> void:
+	if frozen:
+		return
 	rotate_y(-amount.x)
 	head.rotation.x = clampf(head.rotation.x - amount.y, -1.45, 1.45)
 
 
 func _physics_process(delta: float) -> void:
+	if frozen:
+		return
 	if Input.is_action_just_pressed("crouch"):
 		_set_crouched(not crouched)
 	if Input.is_action_just_pressed("flashlight"):
@@ -83,6 +89,16 @@ func _physics_process(delta: float) -> void:
 	hud.show_prompt(target.get_prompt(self) if target else "")
 	if target and Input.is_action_just_pressed("interact"):
 		target.interact(self)
+
+
+## How far away he can be heard, in m. Follows his real speed, so pushing a wall is silent.
+func noise() -> float:
+	var speed := Vector2(get_real_velocity().x, get_real_velocity().z).length()
+	if frozen or speed < 0.3:
+		return 0.0
+	if crouched:
+		return 1.5
+	return 12.0 if speed > (walk_speed + run_speed) / 2.0 else 5.0
 
 
 ## The node in reach that can be used, or null. Looks up from the collider that was hit.

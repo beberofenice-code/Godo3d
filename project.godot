@@ -324,6 +324,11 @@ change_view={
 
 pointing/emulate_mouse_from_touch=false
 
+[navigation]
+
+3d/default_cell_size=0.05
+3d/default_cell_height=0.05
+
 [rendering]
 
 renderer/rendering_method="mobile"

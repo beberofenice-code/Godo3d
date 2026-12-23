@@ -167,6 +167,46 @@ class Mesh:
         for a, b in zip(rows, rows[1:]):
             self.quad((a[0], a[1], b[1], b[0]), color, weights, out_dir=a[2] + b[2])
 
+    def tube(self, points, radius, color, weights, n=5, sub=3, material='body'):
+        """A round cord through points, thinner at both ends."""
+        p = [np.asarray(q, float) for q in points]
+        p = [2 * p[0] - p[1]] + p + [2 * p[-1] - p[-2]]
+        line = []
+        for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
+            for i in range(sub):
+                u = i / sub
+                line.append(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3))
+        line.append(p[-2])
+        side, loops = np.array([1., 0, 0]), []
+        for i, q in enumerate(line):
+            along = line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]
+            along /= np.linalg.norm(along)
+            side = side - along * (side @ along)
+            if np.linalg.norm(side) < 1e-3:
+                side = np.cross(along, (0, 0, 1.))
+            side /= np.linalg.norm(side)
+            up = np.cross(along, side)
+            r = radius * (.55 + .45 * min(1, 3 * i / len(line), 3 * (len(line) - 1 - i) / len(line)))
+            loops.append([q + r * (side * math.cos(math.tau * k / n) + up * math.sin(math.tau * k / n)) for k in range(n)])
+        for j in range(len(line) - 1):
+            for i in range(n):
+                k = (i + 1) % n
+                self.quad((loops[j][i], loops[j][k], loops[j + 1][k], loops[j + 1][i]), color, weights,
+                          out_from=(line[j] + line[j + 1]) / 2, material=material)
+
+    def plate(self, outline, thick, place, color, weights, material='body'):
+        """A flat piece with a convex outline of (u, v) points. place(u, v, w) gives the 3D point."""
+        front, back = ([np.asarray(place(u, v, w), float) for u, v in outline] for w in (thick / 2, -thick / 2))
+        mid = sum(front + back) / (2 * len(front))
+        for side in (front, back):
+            state = self.random.getstate()
+            for i in range(1, len(side) - 1):
+                self.random.setstate(state)
+                self.tri((side[0], side[i], side[i + 1]), color, weights, out_from=mid, material=material)
+        for i in range(len(front)):
+            k = (i + 1) % len(front)
+            self.quad((front[i], front[k], back[k], back[i]), color, weights, out_from=mid, material=material)
+
     @property
     def count(self):
         return sum(len(t) for t in self.tris.values())
@@ -184,6 +224,73 @@ def skin(mesh, skeleton, rotations, offset):
     return np.array(out)
 
 
+def blend(a, b, t):
+    """Mixes two sets of bone weights."""
+    out = {k: v * (1 - t) for k, v in a.items()}
+    for k, v in b.items():
+        out[k] = out.get(k, 0) + v * t
+    return out
+
+
+def turn2(v, deg):
+    a = math.radians(deg)
+    return np.array([v[0] * math.cos(a) - v[1] * math.sin(a), v[0] * math.sin(a) + v[1] * math.cos(a)])
+
+
+class Legs:
+    """Feet that stay put on the floor. Every point is (y, z) in the side plane.
+
+    hip: thigh pivot. l1, l2: thigh and shin. ball, heel: the ankle seen from the ball of the foot and
+    from the heel. shin_tilt: degrees the ankle sits behind the knee at rest.
+    """
+
+    def __init__(self, hip, l1, l2, ball, heel, shin_tilt, ball_height=.035):
+        self.hip, self.l1, self.l2, self.shin_tilt, self.ball_height = hip, l1, l2, shin_tilt, ball_height
+        self.ball, self.heel = np.array(ball), np.array(heel)
+
+    def flat(self, z, pitch=0.):
+        """A planted foot, for standing. pitch lifts the heel."""
+        return turn2(self.ball, pitch) + (self.ball_height, z - self.ball[1]), pitch, -pitch
+
+    def gait(self, speed, cycle, stance, front_reach, lift, strike, push):
+        """One leg over a cycle: phase -> ankle (y, z), foot pitch, toe pitch. While the foot is down it moves
+        back at exactly the walking speed, so it does not slide."""
+        travel = speed * cycle * stance
+
+        def down(u):
+            base = front_reach - travel * u                    # where a flat ankle would be
+            if u < .15:
+                pitch = strike * (1 - u / .15)
+                return turn2(self.heel, pitch) + (0, base - self.heel[1]), pitch, 0.
+            rise = push * smooth((u - .5) / .5) if u > .5 else 0.
+            return turn2(self.ball, rise) + (self.ball_height, base - self.ball[1]), rise, -rise
+
+        def at(p):
+            p %= 1
+            if p <= stance:
+                return down(p / stance)
+            u = (p - stance) / (1 - stance)
+            (a, pa, ta), (b, pb, tb) = down(1.), down(0.)
+            v = -speed * cycle * (1 - stance) * .6
+            h = lambda x0, x1: (2 * u ** 3 - 3 * u * u + 1) * x0 + (u ** 3 - 2 * u * u + u) * v + (3 * u * u - 2 * u ** 3) * x1 + (u ** 3 - u * u) * v
+            e = smooth(u)
+            return np.array([a[0] + (b[0] - a[0]) * e + lift * math.sin(math.pi * u) ** 1.2, h(a[1], b[1])]), pa * (1 - smooth(u * 1.5)) + pb * smooth(u * 1.5 - .5), ta * (1 - smooth(u * 2))
+        return at
+
+    def solve(self, rotations, offset, targets, hip_pitch):
+        """Turns the leg bones so the feet land on targets. Returns how far out of reach they were."""
+        worst = 0
+        for side, (ankle, pitch, toe) in targets.items():
+            thigh, knee, miss = leg((self.hip[0] + offset[1], self.hip[1] + offset[2]), ankle, self.l1, self.l2)
+            knee -= self.shin_tilt
+            worst = max(worst, miss)
+            rotations[side + 'UpperLeg'] = euler(x=thigh - hip_pitch)
+            rotations[side + 'LowerLeg'] = euler(x=knee)
+            rotations[side + 'Foot'] = euler(x=pitch - thigh - knee)
+            rotations[side + 'Toes'] = euler(x=toe)
+        return worst
+
+
 def leg(hip, ankle, l1, l2):
     """Knee-forward leg in the side plane. Points are (y, z). Returns thigh and knee turns about X in
     degrees, and how far out of reach the ankle was."""
@@ -197,8 +304,9 @@ def leg(hip, ankle, l1, l2):
     return -math.degrees(lean + alpha), math.degrees(knee), miss
 
 
-def write_glb(path, name, mesh, skeleton, animations, materials):
-    """animations: {name: (seconds, [(rotations, root offset), ...])}, first frame = last frame for loops."""
+def write_glb(path, name, mesh, skeleton, animations, materials, free=()):
+    """animations: {name: (seconds, [(rotations, root offset), ...])}, first frame = last frame for loops.
+    free: bones the animations leave alone, so a script can turn them."""
     blob, views, accessors = bytearray(), [], []
 
     def add(data, kind, comp, target=None, bounds=False):
@@ -258,6 +366,8 @@ def write_glb(path, name, mesh, skeleton, animations, materials):
             samplers.append({'input': t, 'output': add(values, kind, 5126), 'interpolation': 'LINEAR'})
             channels.append({'sampler': len(samplers) - 1, 'target': {'node': node, 'path': prop}})
         for i, n in enumerate(skeleton.names):
+            if n in free:
+                continue
             q = [quat(r.get(n, np.eye(3))) for r, _ in frames]
             for j in range(1, len(q)):
                 if np.dot(q[j], q[j - 1]) < 0:

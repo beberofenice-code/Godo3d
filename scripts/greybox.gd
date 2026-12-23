@@ -4,13 +4,23 @@ extends Node3D
 @export var dark_ambient := 0.12
 @export var work_ambient := 1.3
 
+## How far the sound of a door carries, in m.
+const DOOR_NOISE := 16.0
+const BLACKOUT := 2.5
+
 var work_light := false
 
 @onready var _environment: Environment = $WorldEnvironment.environment
+@onready var _player: Player = $Player
+@onready var _jose: Jose = $Jose
+@onready var _start := _player.global_transform
 
 
 func _ready() -> void:
 	_environment.ambient_light_energy = dark_ambient
+	_jose.caught_player.connect(_on_player_caught)
+	for door: DoubleDoor in [$Emergency/Quarantine/Doors, $Hallway/Doors/FireDoors, $Lobby/Doors/ToHallway]:
+		door.opened.connect(_jose.hear.bind(door.global_position, DOOR_NOISE))
 
 
 func _process(_delta: float) -> void:
@@ -18,7 +28,22 @@ func _process(_delta: float) -> void:
 		toggle_work_light()
 
 
-## Flat, even light for checking sizes.
+## Flat, even light and no fog, for checking sizes.
 func toggle_work_light() -> void:
 	work_light = not work_light
 	_environment.ambient_light_energy = work_ambient if work_light else dark_ambient
+	_environment.fog_enabled = not work_light
+
+
+## Black screen, then back to the ambulance doors. Doors and items stay as they were.
+func _on_player_caught() -> void:
+	_player.frozen = true
+	_player.hud.show_black(true)
+	await get_tree().create_timer(BLACKOUT, true, true).timeout
+	_player.global_transform = _start
+	_player.velocity = Vector3.ZERO
+	_player.head.rotation = Vector3.ZERO
+	_jose.reset()
+	_player.frozen = false
+	_player.hud.show_black(false)
+	_player.hud.show_message("You wake up at the ambulance doors. He dragged you back.")
