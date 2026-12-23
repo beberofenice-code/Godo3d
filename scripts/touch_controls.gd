@@ -1,35 +1,81 @@
+class_name TouchControls
 extends Control
-## Left side of the screen: move stick. Right side: look. Buttons press input actions.
+## The touch side of sheet docs/sketches/ui/04_hud_touch_controls.svg. Left of the line: the move stick. Right of it:
+## dragging looks around. The buttons press input actions. Each finger keeps to what it started on.
 
-const STICK_RADIUS := 90.0
-const BUTTON_RADIUS := 46.0
+const ZONE := 0.42
 const LOOK_SENSITIVITY := 0.005
-const FIXED_STICK := Vector2(190, -170)
-const PAUSE_SIZE := 85.0
-## action -> label and offset from the bottom right corner
+
+const RING := 73.6
+const PUCK := 29.0
+## Middle of the resting stick, from the safe left edge and the bottom.
+const HOME := Vector2(143, -144)
+## How far the thumb goes above the middle of the ring to lock the sprint. Back inside the ring unlocks it.
+const LOCK_AT := 106.0
+
+const PAUSE_SIZE := 56.0
+## Where the pause square starts, from the safe right edge and the top.
+const PAUSE_AT := Vector2(-73, 45)
+## Every button takes touches in a circle or square at least this wide.
+const TOUCH := 85.0
+
+## LIGHT held this long switches the work light instead of the flashlight.
+const HOLD := 0.4
+
+const USE := "interact"
+const LIGHT := "light"
+## Name -> label, middle from the safe right edge and the bottom, radius. All but LIGHT are input actions.
 const BUTTONS := {
-	"interact": ["USE", Vector2(-110, -250)],
-	"run": ["RUN", Vector2(-230, -90)],
-	"crouch": ["CROUCH", Vector2(-110, -120)],
-	"flashlight": ["LIGHT", Vector2(-70, -370)],
-	"work_light": ["WORK", Vector2(-180, -370)],
-	"change_view": ["VIEW", Vector2(-290, -370)],
+	USE: ["INTERACT", Vector2(-69, -114), 45.5],
+	"crouch": ["CROUCH", Vector2(-212, -101), 32.5],
+	"run": ["SPRINT", Vector2(-172, -211), 32.5],
+	LIGHT: ["LIGHT / GEAR", Vector2(-58, -254), 32.5],
 }
+const ICONS := {
+	USE: preload("res://assets/menu/icons/hud_use.svg"),
+	"crouch": preload("res://assets/menu/icons/hud_crouch.svg"),
+	"run": preload("res://assets/menu/icons/hud_sprint.svg"),
+	LIGHT: preload("res://assets/menu/icons/hud_light.svg"),
+}
+const FONT := preload("res://assets/menu/fonts/barlow_condensed_600.woff2")
+
+const GLASS := Color("141a22a8")
+const HELD := Color("2a3541e0")
+const EDGE := Color("5b6a78")
+const RED := Color("d93829")
+const INK := Color("eef3f8")
+const WARM := Color("fff1cf")
+
+var sprint_locked := false
 
 var _stick_finger := -1
 var _stick_origin := Vector2.ZERO
 var _stick_at := Vector2.ZERO
 var _look_finger := -1
+var _look_by := Vector2.ZERO
 var _button_fingers := {}
+var _light_since := 0.0
+var _light_done := false
+var _drawn := []
 
-@onready var _player: Player = owner
-@onready var _pause_menu: PauseMenu = %PauseMenu
+@onready var _hud: Hud = owner
+@onready var _player: Player = _hud.owner
 
 
 func _ready() -> void:
 	add_to_group("settings")
-	visible = DisplayServer.is_touchscreen_available()
-	set_process_input(visible)
+	switch_on(DisplayServer.is_touchscreen_available())
+
+
+## A level that starts again must not inherit a pressed button.
+func _exit_tree() -> void:
+	let_go()
+
+
+func switch_on(on: bool) -> void:
+	visible = on
+	set_process_input(on)
+	set_process(on)
 
 
 func _input(event: InputEvent) -> void:
@@ -42,19 +88,39 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag:
 		if event.index == _stick_finger:
 			_stick_at = event.position
-			_player.touch_move = ((_stick_at - _stick_origin) / STICK_RADIUS).limit_length(1.0)
-			queue_redraw()
+			_push_stick()
 		elif event.index == _look_finger:
-			_player.look(event.relative * LOOK_SENSITIVITY)
+			_look_by += event.relative
+
+
+func _process(delta: float) -> void:
+	if _look_by:
+		_player.look(_look_by * LOOK_SENSITIVITY)
+		_look_by = Vector2.ZERO
+	if sprint_locked and _player.frozen:
+		_lock_sprint(false)
+	if _button_fingers.values().has(LIGHT) and not _light_done:
+		_light_since += delta
+		if _light_since >= HOLD:
+			_light_done = true
+			_tap_action("work_light")
+			Settings.buzz(20)
+	var state := [_hud.can_use, _player.crouched, _player.flashlight.visible]
+	if state != _drawn:
+		_drawn = state
+		queue_redraw()
 
 
 ## Drops every finger, or Lukas would keep walking through a pause.
 func let_go() -> void:
 	for action: String in _button_fingers.values():
-		Input.action_release(action)
+		if action != LIGHT:
+			Input.action_release(action)
 	_button_fingers.clear()
 	_stick_finger = -1
 	_look_finger = -1
+	_look_by = Vector2.ZERO
+	_lock_sprint(false)
 	_player.touch_move = Vector2.ZERO
 	queue_redraw()
 
@@ -64,66 +130,161 @@ func apply_settings() -> void:
 
 
 func pause_rect() -> Rect2:
-	return Rect2(SafeArea.insets(self).x, 16.0, PAUSE_SIZE, PAUSE_SIZE)
+	return _pause_square().grow((TOUCH - PAUSE_SIZE) / 2.0)
 
 
-func _fixed_stick() -> Vector2:
-	return Vector2(SafeArea.insets(self).x + FIXED_STICK.x - 70.0, size.y + FIXED_STICK.y)
+func button_position(button: String) -> Vector2:
+	return Vector2(size.x - SafeArea.insets(self).y, size.y) + BUTTONS[button][1]
 
 
+func stick_home() -> Vector2:
+	return Vector2(SafeArea.insets(self).x, size.y) + HOME
+
+
+## Width in the middle of the screen, down there, that neither the resting stick nor a button takes.
+func room_between_thumbs() -> float:
+	var middle := size.x / 2.0
+	return 2.0 * minf(middle - stick_home().x - RING, button_position("crouch").x - TOUCH / 2.0 - middle)
+
+
+func _pause_square() -> Rect2:
+	return Rect2(Vector2(size.x - SafeArea.insets(self).y, 0.0) + PAUSE_AT, Vector2(PAUSE_SIZE, PAUSE_SIZE))
+
+
+## Buttons first, then the two halves of the screen.
 func _press(finger: int, at: Vector2) -> void:
 	if pause_rect().has_point(at):
-		_pause_menu.pause()
+		_player.get_node("%PauseMenu").pause()
 		return
-	for action: String in BUTTONS:
-		if at.distance_to(_button_position(action)) <= BUTTON_RADIUS:
-			_button_fingers[finger] = action
-			Input.action_press(action)
+	for button: String in BUTTONS:
+		if at.distance_to(button_position(button)) <= maxf(BUTTONS[button][2], TOUCH / 2.0):
+			_press_button(finger, button)
 			return
-	var fixed: bool = Settings.value("stick") == "fixed"
-	if at.x < size.x * 0.45 and _stick_finger == -1:
-		if fixed and at.distance_to(_fixed_stick()) > STICK_RADIUS * 1.5:
+	var tile := _hud.satchel.tile_at(at)
+	if tile != -1:
+		_hud.satchel.tap(tile)
+	elif at.x >= size.x * ZONE:
+		if _look_finger == -1:
+			_look_finger = finger
+	elif _stick_finger == -1:
+		var fixed: bool = Settings.value("stick") == "fixed"
+		if fixed and at.distance_to(stick_home()) > RING * 1.5:
 			return
+		_lock_sprint(false)
 		_stick_finger = finger
-		_stick_origin = _fixed_stick() if fixed else at
+		_stick_origin = stick_home() if fixed else at
 		_stick_at = at
-		_player.touch_move = ((_stick_at - _stick_origin) / STICK_RADIUS).limit_length(1.0)
-	elif _look_finger == -1:
-		_look_finger = finger
+		_push_stick()
+
+
+func _press_button(finger: int, button: String) -> void:
+	_button_fingers[finger] = button
+	if button == LIGHT:
+		_light_since = 0.0
+		_light_done = false
+		return
+	if button == "crouch":
+		_lock_sprint(false)
+	Input.action_press(button)
 
 
 func _release(finger: int) -> void:
 	if _button_fingers.has(finger):
-		Input.action_release(_button_fingers[finger])
+		var button: String = _button_fingers[finger]
 		_button_fingers.erase(finger)
+		if button == LIGHT:
+			if not _light_done:
+				_tap_action("flashlight")
+		elif not _button_fingers.values().has(button) and not (button == "run" and sprint_locked):
+			Input.action_release(button)
 	elif finger == _stick_finger:
 		_stick_finger = -1
-		_player.touch_move = Vector2.ZERO
+		# Locked, he runs on, straight ahead.
+		_player.touch_move = Vector2.UP if sprint_locked else Vector2.ZERO
 	elif finger == _look_finger:
 		_look_finger = -1
 
 
-func _button_position(action: String) -> Vector2:
-	return size + BUTTONS[action][1]
+func _push_stick() -> void:
+	var push := _stick_at - _stick_origin
+	_player.touch_move = (push / RING).limit_length(1.0)
+	if -push.y >= LOCK_AT and absf(push.x) < RING and not _player.crouched:
+		_lock_sprint(true)
+	elif push.length() < RING:
+		_lock_sprint(false)
+	queue_redraw()
+
+
+func _lock_sprint(on: bool) -> void:
+	if on == sprint_locked:
+		return
+	sprint_locked = on
+	if on:
+		Input.action_press("run")
+		Settings.buzz(20)
+	else:
+		if not _button_fingers.values().has("run"):
+			Input.action_release("run")
+		if _stick_finger == -1:
+			_player.touch_move = Vector2.ZERO
+	queue_redraw()
+
+
+func _tap_action(action: String) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = down
+		Input.parse_input_event(event)
 
 
 func _draw() -> void:
-	var font := get_theme_default_font()
-	for action: String in BUTTONS:
-		var at := _button_position(action)
-		var held := _button_fingers.values().has(action)
-		draw_circle(at, BUTTON_RADIUS, Color(1, 1, 1, 0.3 if held else 0.12))
-		draw_string(font, at + Vector2(-BUTTON_RADIUS, 6), BUTTONS[action][0],
-				HORIZONTAL_ALIGNMENT_CENTER, BUTTON_RADIUS * 2.0, 17)
-	var pause := pause_rect()
-	draw_rect(pause, Color(0.078, 0.102, 0.133, 0.55))
-	draw_rect(pause, Color(0.173, 0.212, 0.259, 0.9), false, 1.0)
-	for x: float in [-9.0, 9.0]:
-		draw_rect(Rect2(pause.get_center() + Vector2(x - 3.5, -14.0), Vector2(7.0, 28.0)), Color(1, 1, 1, 0.8))
-	if _stick_finger == -1 and Settings.value("stick") == "fixed":
-		draw_circle(_fixed_stick(), STICK_RADIUS, Color(1, 1, 1, 0.08))
-		draw_circle(_fixed_stick(), 34.0, Color(1, 1, 1, 0.16))
-	if _stick_finger != -1:
-		draw_circle(_stick_origin, STICK_RADIUS, Color(1, 1, 1, 0.08))
-		draw_circle(_stick_origin + (_stick_at - _stick_origin).limit_length(STICK_RADIUS),
-				34.0, Color(1, 1, 1, 0.3))
+	_draw_stick()
+	for button: String in BUTTONS:
+		_draw_button(button)
+	var pause := _pause_square()
+	draw_rect(pause, GLASS)
+	draw_rect(pause, Color("3a4653"), false, 1.0)
+	for x: float in [-6.5, 6.5]:
+		draw_rect(Rect2(pause.get_center() + Vector2(x - 2.7, -11.0), Vector2(5.4, 22.0)), Color.WHITE)
+
+
+func _draw_stick() -> void:
+	var held := _stick_finger != -1
+	var middle := _stick_origin if held else stick_home()
+	var shade := 1.0 if held or sprint_locked else 0.55
+	draw_circle(middle, RING, Color(GLASS, 0.4 * shade), true, -1.0, true)
+	draw_arc(middle, RING, 0.0, TAU, 64, Color(INK, 0.4 * shade), 2.0, true)
+	for i in 4:
+		var way := Vector2.UP.rotated(i * PI / 2.0)
+		var side := way.orthogonal() * 5.0
+		draw_colored_polygon([middle + way * 65.0, middle + way * 57.0 + side, middle + way * 57.0 - side], Color(INK, 0.45 * shade))
+	var puck := middle + _player.touch_move * (RING - PUCK * 0.6)
+	draw_circle(puck, PUCK, Color(HELD, 0.92 * shade), true, -1.0, true)
+	draw_arc(puck, PUCK, 0.0, TAU, 48, Color(INK, 0.9 * shade), 1.7, true)
+	draw_arc(puck, PUCK * 0.63, 0.0, TAU, 32, Color(EDGE, shade), 1.0, true)
+
+	var lock := RED if sprint_locked else Color(INK, 0.85 * shade)
+	draw_dashed_line(middle + Vector2(0, -RING - 3.0), middle + Vector2(0, -95), Color(lock, lock.a * 0.8), 1.5, 4.0)
+	for y: float in [0.0, -10.0]:
+		draw_polyline([middle + Vector2(-16, y - 101), middle + Vector2(0, y - 113), middle + Vector2(16, y - 101)], lock, 2.6, true)
+	draw_string(FONT, middle + Vector2(-80, -138), "SPRINT LOCK", HORIZONTAL_ALIGNMENT_CENTER, 160, 15, lock)
+
+
+func _draw_button(button: String) -> void:
+	var at := button_position(button)
+	var radius: float = BUTTONS[button][2]
+	var held := _button_fingers.values().has(button) or (button == "run" and sprint_locked)
+	var hot: bool = button == USE and _hud.can_use
+	draw_circle(at, radius, HELD if held else GLASS, true, -1.0, true)
+	if hot:
+		for i in 4:
+			draw_arc(at, radius + 2.0 + i * 3.0, 0.0, TAU, 64, Color(RED, 0.22 - i * 0.05), 4.0, true)
+	draw_arc(at, radius, 0.0, TAU, 64, RED if hot else Color.WHITE if held else EDGE, 3.7 if hot else 1.7, true)
+	var icon := Vector2.ONE * radius * 1.45
+	var tint := WARM if button == LIGHT and _player.flashlight.visible else INK
+	draw_texture_rect(ICONS[button], Rect2(at - icon / 2.0, icon), false, tint)
+	if button == "crouch" and _player.crouched:
+		draw_circle(at + Vector2(23, -23), 6.5, Color("090c10"), true, -1.0, true)
+		draw_circle(at + Vector2(23, -23), 4.6, RED, true, -1.0, true)
+	draw_string(FONT, at + Vector2(-60, radius + 20.0), BUTTONS[button][0], HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color.WHITE if hot else Color(INK, 0.85))

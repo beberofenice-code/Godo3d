@@ -7,7 +7,6 @@ The design sheets are in `docs/sketches/`. All of them share one origin: the fro
 
 Open the project in Godot 4.8 and press F5. The main menu leads to the map select, the character select, the loading screen and the hospital.
 They follow the sheets `docs/sketches/ui/00` to `04_pause_menu` and are in `scenes/ui/`, with colors and fonts in `assets/menu/menu_theme.tres`.
-The sheet `04_hud_touch_controls.svg` is the plan for the in-game HUD and touch buttons. It is not built yet.
 
 - Main menu: the corridor on the right is live 3D, `scenes/ui/menu_corridor.tscn`.
 - Map select: one card for each `.tres` in `maps/` that is listed in `maps` on `scenes/ui/map_select.tscn`. A locked map shows nothing of itself.
@@ -44,12 +43,16 @@ Purple doors lead to rooms that are not built yet.
 | | Keyboard | Touch |
 |---|---|---|
 | Move, look | WASD or arrows, mouse | left side, right side |
-| Use | E | USE |
-| Run (hold) | Shift | RUN |
+| Use | E | INTERACT, red when there is something |
+| Run (hold) | Shift | SPRINT, or push the stick up past its ring to keep running |
 | Crouch | C or Ctrl | CROUCH |
-| Flashlight | F | LIGHT |
-| Flat light for checking sizes | L | WORK |
-| See Lukas: from behind, from the front, back to his eyes | V | VIEW |
+| Flashlight | F | LIGHT / GEAR, tap |
+| Flat light for checking sizes | L | LIGHT / GEAR, hold |
+| See Lukas: from behind, from the front, back to his eyes | V | none |
+
+The HUD is `scenes/ui/mobile_hud.tscn`, from the sheet `docs/sketches/ui/04_hud_touch_controls.svg`. `scripts/touch_controls.gd` gives each finger one job.
+The four tiles show what Lukas carries. A red bar marks the thing that fits what he looks at. It is used by itself. Tap a tile to read what it does.
+The heart, stamina and lamp battery panel of the sheet is left out until the game has those rules.
 
 Heavy grid lines are 1 m apart. The top left corner shows your position in sheet
 coordinates and the distance to whatever is straight ahead.
@@ -151,6 +154,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `landing.gd` checks the way up and the landing. Its parts are `climb`, `pedro`, `dark` and `safe`.
 `third_floor.gd` checks the third floor arrival and the west wing. Its parts are `climb`, `lever`, `west` and `saved`.
 `cell.gd` checks the padded cell. Its parts are `enter`, `bolt`, `change` and `saved`.
+`hud.gd` checks the HUD and the touch buttons. Its parts are `fingers`, `buttons`, `sprint`, `aim`, `satchel` and `sizes`.
 `chapel.gd` checks the chapel. Its parts are `crawl`, `room` and `saved`.
 
     godot --headless --path . --import

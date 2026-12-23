@@ -29,6 +29,11 @@ func get_prompt(player: Player) -> String:
 	return item_prompt if player.items.has(required_item) else prompt
 
 
+## For the HUD: what it takes to open this.
+func needed_item() -> String:
+	return "" if is_open else required_item
+
+
 func interact(player: Player) -> void:
 	if is_open:
 		return

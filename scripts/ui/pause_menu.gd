@@ -14,7 +14,6 @@ static var _pause_later := false
 var _leaving := false
 
 @onready var _player: Player = owner
-@onready var _touch: Control = %Touch
 @onready var _settings: SettingsScreen = $Settings
 @onready var _ask: Control = %Ask
 @onready var _slots: HBoxContainer = %Slots
@@ -76,7 +75,7 @@ func pause() -> void:
 	# Never on the black screen after Dr. Jose has caught him.
 	if visible or _player.frozen:
 		return
-	_touch.let_go()
+	_player.hud.touch.let_go()
 	_fill()
 	get_tree().paused = true
 	Input.emulate_mouse_from_touch = true

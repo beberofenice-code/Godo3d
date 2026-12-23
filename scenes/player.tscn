@@ -1,14 +1,11 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/hud.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/touch_controls.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/mobile_hud.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/characters/lukas.tscn" id="4"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="5"]
 [ext_resource type="Script" path="res://scripts/outlines.gd" id="6"]
-
-[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="7"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
 radius = 0.38
@@ -63,99 +60,7 @@ far = 80.0
 
 [node name="Lukas" parent="." instance=ExtResource("4")]
 
-[node name="Hud" type="CanvasLayer" parent="."]
-script = ExtResource("2")
-
-[node name="Prompt" type="Label" parent="Hud"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = 40.0
-offset_right = 300.0
-offset_bottom = 70.0
-mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="Message" type="Label" parent="Hud"]
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -330.0
-offset_top = -130.0
-offset_right = 330.0
-offset_bottom = -40.0
-mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 22
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="Readout" type="Label" parent="Hud"]
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 172.0
-offset_top = 16.0
-offset_right = 660.0
-offset_bottom = 70.0
-mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 16
-horizontal_alignment = 0
-
-[node name="Saved" type="Label" parent="Hud"]
-modulate = Color(1, 1, 1, 0)
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -200.0
-offset_top = 24.0
-offset_right = 200.0
-offset_bottom = 60.0
-mouse_filter = 2
-theme = ExtResource("7")
-theme_type_variation = &"ItemName"
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
-horizontal_alignment = 1
-
-[node name="Crosshair" type="ColorRect" parent="Hud"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -2.0
-offset_top = -2.0
-offset_right = 2.0
-offset_bottom = 2.0
-mouse_filter = 2
-color = Color(1, 1, 1, 0.6)
-
-[node name="Black" type="ColorRect" parent="Hud"]
-visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0, 0, 0, 1)
-
-[node name="MessageTimer" type="Timer" parent="Hud"]
-wait_time = 5.0
-one_shot = true
-
-[node name="Touch" type="Control" parent="Hud"]
-unique_name_in_owner = true
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-script = ExtResource("3")
+[node name="Hud" parent="." instance=ExtResource("2")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("5")]
 unique_name_in_owner = true

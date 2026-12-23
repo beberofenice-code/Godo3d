@@ -194,9 +194,8 @@ func _test_effects() -> void:
 	check(not _edged(current_scene.get_node("Lobby/Doors/ToHallway")), "outlines off")
 
 	# The stick, by touch.
-	var touch: Control = player.get_node("%Touch")
-	touch.visible = true
-	touch.set_process_input(true)
+	var touch := player.hud.touch
+	touch.switch_on(true)
 	_touch_at(3, Vector2(300, 300), true)
 	await _frames(2)
 	_drag(3, Vector2(300, 220))
@@ -212,7 +211,7 @@ func _test_effects() -> void:
 	check(player.touch_move == Vector2.ZERO, "fixed stick ignores touches far away")
 	_touch_at(3, Vector2(500, 100), false)
 	await _frames(2)
-	_touch_at(3, Vector2(190, root.get_visible_rect().size.y - 240), true)
+	_touch_at(3, touch.stick_home() + Vector2(0, -60), true)
 	await _frames(2)
 	check(player.touch_move.y < -0.5, "and answers in its place")
 	_touch_at(3, Vector2(190, 500), false)
@@ -221,14 +220,13 @@ func _test_effects() -> void:
 
 func _test_pause() -> void:
 	await _enter_game()
-	var touch: Control = player.get_node("%Touch")
-	touch.visible = true
-	touch.set_process_input(true)
+	var touch := player.hud.touch
+	touch.switch_on(true)
 	var jose: Jose = current_scene.get_node("Jose")
 	# Walking and running when the pause button is hit.
 	_touch_at(1, Vector2(300, 400), true)
 	_drag(1, Vector2(300, 300))
-	_touch_at(2, touch.size + Vector2(-230, -90), true)
+	_touch_at(2, touch.button_position("run"), true)
 	await _steps(20)
 	check(player.velocity.length() > 1.0 and Input.is_action_pressed("run"), "Lukas runs")
 	_touch_at(4, touch.pause_rect().get_center(), true)
@@ -245,7 +243,7 @@ func _test_pause() -> void:
 	check(player.global_position == at and jose.global_position == his, "Lukas and Dr. Jose stand still")
 	# The fingers come up during the pause.
 	_touch_at(1, Vector2(300, 300), false)
-	_touch_at(2, touch.size + Vector2(-230, -90), false)
+	_touch_at(2, touch.button_position("run"), false)
 	await _frames(2)
 
 	check(pause.get_node("%Room").text == "EMERGENCY" and pause.get_node("%Floor").text == "FIRST FLOOR", "it says where he is")

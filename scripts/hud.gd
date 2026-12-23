@@ -1,6 +1,7 @@
 class_name Hud
 extends CanvasLayer
-## Prompt, messages, and a readout for checking sizes against the sheets.
+## Sheet docs/sketches/ui/04_hud_touch_controls.svg: reticle, prompt, subtitle bar, item slots and touch buttons.
+## Also a readout for checking sizes against the sheets.
 
 ## Sheet, name, corner and size in m. The second floor is at Y 4, the third at Y 8.
 const ROOMS := {
@@ -15,22 +16,34 @@ const ROOMS := {
 	"04 WEST WING": AABB(Vector3(-32, 3, -15.4), Vector3(22, 8.2, 8)),
 }
 
-const MESSAGE_SIZE := 22
+const MESSAGE_SIZE := 24
+## The subtitle bar: its widest, and what it keeps free beside the thumbs.
+const BAR_WIDTH := 747.0
+const BAR_GAP := 10.0
+## Middle of the prompt, below the reticle.
+const PROMPT_BELOW := 57.0
+
+## Something in reach can be used now.
+var can_use := false
 
 var _saved_fade: Tween
 
 @onready var _player: Player = owner
-@onready var _prompt: Label = $Prompt
+@onready var touch: TouchControls = $Touch
+@onready var satchel: Satchel = $Satchel
+@onready var _prompt: Control = $Prompt
+@onready var _prompt_text: Label = $Prompt/Row/Text
+@onready var _prompt_need: Label = $Prompt/Row/Need
 @onready var _message: Label = $Message
 @onready var _readout: Label = $Readout
-@onready var _crosshair: ColorRect = $Crosshair
+@onready var _crosshair: Reticle = $Crosshair
 @onready var _black: ColorRect = $Black
 @onready var _saved: Label = $Saved
 @onready var _timer: Timer = $MessageTimer
 
 
 func _ready() -> void:
-	_timer.timeout.connect(func() -> void: _message.text = "")
+	_timer.timeout.connect(func() -> void: _write("", MESSAGE_SIZE))
 
 
 func _process(_delta: float) -> void:
@@ -40,22 +53,50 @@ func _process(_delta: float) -> void:
 		room_at(at), at.x, at.z, "%.2f m" % ahead if ahead >= 0.0 else "-"]
 
 
-func show_prompt(text: String) -> void:
-	_prompt.text = text
+## What he looks at, and the item it takes, if any. Marks that item, or says that it is missing.
+func show_target(text: String, item: String, carried: bool) -> void:
+	can_use = text != ""
+	_crosshair.open = can_use
+	satchel.wanted = item if can_use and carried else ""
+	show_prompt(text, "[%s REQUIRED]" % Items.info(item).name if can_use and item and not carried else "")
+
+
+func show_prompt(text: String, need := "") -> void:
+	_prompt.visible = text != ""
+	if _prompt_text.text == text.to_upper() and _prompt_need.text == need.to_upper():
+		return
+	_prompt_text.text = text.to_upper()
+	_prompt_need.text = need.to_upper()
+	_prompt_need.visible = need != ""
+	# Back to the middle: a container only ever grows by itself.
+	_prompt.reset_size()
+	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	_prompt.position.y += PROMPT_BELOW
 
 
 func show_message(text: String) -> void:
-	_message.text = text
-	_message.add_theme_font_size_override("font_size", MESSAGE_SIZE)
-	_timer.start()
+	_write(text, MESSAGE_SIZE)
 
 
 ## Something a person says. The settings can hide it or change its size.
 func show_subtitle(text: String) -> void:
 	if not Settings.value("subtitles"):
 		return
-	show_message(text)
-	_message.add_theme_font_size_override("font_size", Settings.subtitle_size(MESSAGE_SIZE))
+	_write(text, Settings.subtitle_size(MESSAGE_SIZE))
+
+
+## The bar is as wide as its text, but stays between the thumbs. Longer text takes more lines, upward.
+func _write(text: String, font_size: int) -> void:
+	_message.text = text
+	_message.visible = text != ""
+	_message.add_theme_font_size_override("font_size", font_size)
+	var margins := _message.get_theme_stylebox("normal").get_minimum_size().x
+	var width := _message.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	width = minf(ceilf(width) + margins + 2.0, minf(BAR_WIDTH, touch.room_between_thumbs() - 2.0 * BAR_GAP))
+	_message.offset_left = -width / 2.0
+	_message.offset_right = width / 2.0
+	if text:
+		_timer.start()
 
 
 func show_saved(worked: bool) -> void:
