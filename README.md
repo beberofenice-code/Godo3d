@@ -37,7 +37,7 @@ Escape or the phone's back button goes one screen back.
 
 ## Grey-box
 
-To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the padded cell (11) and the chapel (13).
+To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01), the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the isolation suite (10), the padded cell (11) and the chapel (13).
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -131,7 +131,17 @@ Surgery (12) is a purple wall for now.
 - Second floor: the stair comes out facing the isolation suite and its turning beacon. The children's room is on the left, the red doors to Pedro's floor on the right.
 - The red doors can only be shoved open from the west side. That pushes the barricade away, and the lantern on Pedro's desk burns and saves again.
 
-The isolation suite (10) and children's room (09) are purple doors. Nothing walks here yet.
+The children's room (09) is a purple door. Nothing walks here yet.
+
+## Isolation suite
+
+Sheet `docs/sketches/10_bio_isolation_suite.svg`, `scenes/rooms/10_isolation_suite.tscn`, facing the foot of the west stair on the second floor.
+
+- The two sealed doors take turns (`scripts/airlock.gd`): one opens only while the other is shut, 4 s after it has shut. For those 4 s he is locked in, in red light.
+- They shut by themselves (`scripts/airlock_door.gd`). You can see through their portholes.
+- A fan runs behind the wall and pulls the curtains in. When the inner door opens it stops, and the curtains hang still.
+- Each time you look away from the window there is one more set of scratches on the inside, from 5 up to 14 (`scripts/isolation_suite.gd`). They are saved.
+- The scratches are one picture, `assets/textures/scratches.png`, made by `tools/build_scratches.py`.
 
 ## Padded cell
 
@@ -161,7 +171,8 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `jose.gd` checks Dr. Jose. Its parts are `body`, `round`, `hunt`, `hide` and `sneak`.
 `landing.gd` checks the way up and the landing. Its parts are `climb`, `pedro`, `dark` and `safe`.
 `third_floor.gd` checks the third floor arrival and the west wing. Its parts are `climb`, `lever`, `west` and `saved`.
-`cell.gd` checks the padded cell. Its parts are `enter`, `bolt`, `change` and `saved`.
+`isolation.gd` checks the isolation suite. Its parts are `enter`, `turns`, `window` and `saved`.
+`cell.gd` checks the padded cell. Its parts are `enter`, `close`, `bolt`, `change` and `saved`.
 `hud.gd` checks the HUD and the touch buttons. Its parts are `fingers`, `buttons`, `sprint`, `aim`, `satchel` and `sizes`.
 `stamina.gd` checks running out of breath. Its parts are `run`, `heard` and `screen`.
 `lamp.gd` checks the lamp's battery. Its parts are `drain`, `change`, `places` and `saved`.

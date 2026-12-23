@@ -16,6 +16,8 @@ const HOLD := 3.0
 const BEND := 0.35
 ## Its hinge is the origin, and it is 1.1 m wide. Nearer than this he is in its way.
 const SWEEP := 1.55
+## How far he steps back when it opens toward him.
+const CLEAR := 1.6
 ## Where the slot is, from the hinge, and how near he has to aim.
 const SLOT := Vector3(0.55, 0.57, 0.0)
 const AIM := 0.42
@@ -50,6 +52,13 @@ func interact(player: Player) -> void:
 	if not is_inside(player):
 		_player = player
 		_draw_bolt.play()
+		var at := player.global_position - global_position
+		at.y = 0.0
+		if at.length() < SWEEP:
+			# It opens toward him.
+			_busy = true
+			await player.step_back(Vector3(global_position.x + clampf(at.x, 0.45, 0.9), player.global_position.y, global_position.z - CLEAR), 0.5)
+			_busy = false
 		open()
 	elif _aims_at_slot(player):
 		_player = player

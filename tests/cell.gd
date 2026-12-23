@@ -1,7 +1,7 @@
 extends SceneTree
 ## Goes into the padded cell with real input, and gets out of it:
 ##   godot --headless --path . --fixed-fps 60 -s tests/cell.gd -- enter
-##   (parts: enter, bolt, change, saved)
+##   (parts: enter, close, bolt, change, saved)
 
 const INSIDE := Vector3(-14.25, 8.02, -6.6)
 
@@ -28,7 +28,7 @@ func _load() -> void:
 func _run() -> void:
 	await _wait(10)
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["enter", "bolt", "change", "saved"]):
+	for part: String in args if args else PackedStringArray(["enter", "close", "bolt", "change", "saved"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.erase()
@@ -46,6 +46,7 @@ func _test_enter() -> void:
 	await _use()
 	await _wait(90)
 	check(cell.door.is_open and cell.door.rotation.y > 1.7, "it opens from the corridor, outward")
+	await _go([Vector2(-14.25, -8.2)])
 	await _wait(60 * 5)
 	check(cell.door.is_open, "it does not shut on him while he stands in its way")
 	await _go([Vector2(-14.25, -10.0)])
@@ -113,6 +114,22 @@ func _test_bolt() -> void:
 	check(held > 195 and held < 210, "bending down and 3 s of holding (%.2f s)" % (held / 60.0))
 	await _wait(40)
 	check(player.crouched and absf(player.head.position.y - 0.98) < 0.01, "crouched he stays crouched")
+
+
+## Opened from right in front of it, the door does not pin him to the wall.
+func _test_close() -> void:
+	_put_jose_away()
+	for x: float in [-14.7, -14.25, -13.8]:
+		player.global_position = Vector3(-14.25, 8.02, -10)
+		while cell.door.is_open:
+			await physics_frame
+		player.global_position = Vector3(x, 8.02, -7.8)
+		await _wait(5)
+		cell.door.interact(player)
+		await _wait(110)
+		check(cell.door.is_open and not player.frozen, "it opens from X %.2f" % x)
+		await _go([Vector2(-14.25, -6.7)])
+		check(player.global_position.z > -7.0, "and he walks in")
 
 
 ## The wall is whole, tears behind the shut door, and the rings turn.

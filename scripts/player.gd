@@ -187,6 +187,16 @@ func crawl(from: Vector3, to: Vector3, seconds: float) -> void:
 	frozen = false
 
 
+## A step out of the way of a door that opens toward him.
+func step_back(to: Vector3, seconds: float) -> void:
+	frozen = true
+	velocity = Vector3.ZERO
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(self, "global_position", to, seconds)
+	await tween.finished
+	frozen = false
+
+
 ## Holds him in place, bent toward something: where he stands, which way he turns, how far he looks down, how high his
 ## eyes are. Ends with straighten().
 func bend(at: Vector3, facing: float, look_down: float, eye: float, seconds: float) -> void:

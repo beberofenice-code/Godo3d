@@ -171,3 +171,19 @@ for at, loud, tone in ((.01, 1, 58), (.19, .7, 72)):
     k = np.clip(s - at, 0, None)
     beat += (s >= at) * loud * np.minimum(1, k * 160) * np.exp(-k * 26) * (np.sin(2 * np.pi * tone * k) + .5 * np.sin(2 * np.pi * tone * 2.6 * k) + .25 * np.sin(2 * np.pi * tone * 4.3 * k))
 save('heartbeat', beat * np.clip((.42 - s) * 20, 0, 1), .8, '')
+
+# The isolation suite: its fan (loops), the air being changed for 4 s, a door sealing, nails on glass.
+s = t(3)
+fan = band(rng.normal(size=len(s)), 90, 700) * (.8 + .2 * np.sin(2 * np.pi * 7 * s)) + .09 * np.sin(2 * np.pi * 98 * s) + .05 * np.sin(2 * np.pi * 196 * s)
+save('fan_loop', fan, .5, '')
+s = t(4.1)
+save('air', band(rng.normal(size=len(s)), 900, 5200) * np.minimum(1, s * 3) * (.35 + .65 * np.exp(-s * .7)) * np.clip((4 - s) * 5, 0, 1) + .7 * clank(4.1, 3.95, (640, 1510), 40, .3), .5, '')
+save('seal', clank(1, .02, (74, 121, 236), 9, 1) + .5 * band(rng.normal(size=len(t(1))), 1500, 6000) * np.exp(-((t(1) - .22) / .1) ** 2), .8, '')
+s = t(1.3)
+nails = np.zeros(len(s))
+for at, tone in ((.05, 2150), (.09, 2620), (.13, 1890), (.17, 2380)):
+    k = np.clip(s - at, 0, None)
+    drag = np.minimum(1, k * 14) * np.clip((1 - k) * 3, 0, 1)
+    wobble = np.cumsum(tone + 260 * k + band(rng.normal(size=len(s)), 8, 40) * 900) / RATE
+    nails += drag * (.5 + .5 * (np.sin(2 * np.pi * 61 * k + tone) > -.3)) * np.sin(2 * np.pi * wobble)
+save('nails', nails + .35 * band(rng.normal(size=len(s)), 2500, 7000) * np.clip((1 - s) * 3, 0, 1) * np.minimum(1, s * 10), .45, '')

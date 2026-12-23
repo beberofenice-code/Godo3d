@@ -1,0 +1,1928 @@
+[gd_scene load_steps=57 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/scratches.png" id="1"]
+[ext_resource type="Shader" path="res://assets/shaders/scratched_glass.gdshader" id="2"]
+[ext_resource type="Shader" path="res://assets/shaders/plastic_curtain.gdshader" id="3"]
+[ext_resource type="Script" path="res://scripts/isolation_suite.gd" id="4"]
+[ext_resource type="Material" path="res://materials/floor.tres" id="5"]
+[ext_resource type="Material" path="res://materials/ceiling.tres" id="6"]
+[ext_resource type="Material" path="res://materials/tile.tres" id="7"]
+[ext_resource type="Material" path="res://materials/wall.tres" id="8"]
+[ext_resource type="Material" path="res://materials/steel.tres" id="9"]
+[ext_resource type="Material" path="res://materials/dark.tres" id="10"]
+[ext_resource type="Material" path="res://materials/yellow.tres" id="11"]
+[ext_resource type="Material" path="res://materials/red.tres" id="12"]
+[ext_resource type="Script" path="res://scripts/airlock.gd" id="13"]
+[ext_resource type="Material" path="res://materials/glow_red.tres" id="14"]
+[ext_resource type="Material" path="res://materials/glow_green.tres" id="15"]
+[ext_resource type="Script" path="res://scripts/airlock_door.gd" id="16"]
+[ext_resource type="Material" path="res://materials/glass.tres" id="17"]
+[ext_resource type="Material" path="res://materials/chrome.tres" id="18"]
+[ext_resource type="AudioStream" path="res://assets/sounds/bolt.wav" id="19"]
+[ext_resource type="AudioStream" path="res://assets/sounds/seal.wav" id="20"]
+[ext_resource type="AudioStream" path="res://assets/sounds/air.wav" id="21"]
+[ext_resource type="Material" path="res://materials/wood.tres" id="22"]
+[ext_resource type="Material" path="res://materials/glow_tube.tres" id="23"]
+[ext_resource type="AudioStream" path="res://assets/sounds/fan_loop.wav" id="24"]
+[ext_resource type="AudioStream" path="res://assets/sounds/nails.wav" id="25"]
+
+[sub_resource type="StandardMaterial3D" id="Paint"]
+albedo_color = Color(0.4275, 0.498, 0.4784, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Leaf"]
+albedo_color = Color(0.349, 0.3961, 0.4157, 1)
+roughness = 0.5
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Suit"]
+albedo_color = Color(0.702, 0.6039, 0.1725, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Visor"]
+albedo_color = Color(0.0824, 0.098, 0.1059, 1)
+roughness = 0.15
+
+[sub_resource type="StandardMaterial3D" id="Mattress"]
+albedo_color = Color(0.6627, 0.651, 0.5412, 1)
+
+[sub_resource type="StandardMaterial3D" id="Pillow"]
+albedo_color = Color(0.7882, 0.7765, 0.6667, 1)
+
+[sub_resource type="StandardMaterial3D" id="Strap"]
+albedo_color = Color(0.4784, 0.2902, 0.1647, 1)
+
+[sub_resource type="StandardMaterial3D" id="Hose"]
+albedo_color = Color(0.5608, 0.651, 0.6706, 1)
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="DialFace"]
+albedo_color = Color(0.9255, 0.9059, 0.8471, 1)
+
+[sub_resource type="StandardMaterial3D" id="Rubber"]
+albedo_color = Color(0.1059, 0.1255, 0.1373, 1)
+roughness = 0.9
+
+[sub_resource type="ShaderMaterial" id="ScratchedGlass"]
+shader = ExtResource("2")
+shader_parameter/marks = ExtResource("1")
+shader_parameter/sets = ExtResource("1")
+
+[sub_resource type="ShaderMaterial" id="Curtain"]
+shader = ExtResource("3")
+
+[sub_resource type="BoxShape3D" id="PaneBox"]
+size = Vector3(3.2, 1.6, 0.06)
+
+[sub_resource type="QuadMesh" id="PaneQuad"]
+material = SubResource("ScratchedGlass")
+size = Vector2(3.2, 1.6)
+
+[sub_resource type="BoxMesh" id="BoltHead"]
+material = ExtResource("10")
+size = Vector3(0.03, 0.03, 0.012)
+
+[sub_resource type="MultiMesh" id="BoltRows"]
+transform_format = 1
+instance_count = 14
+mesh = SubResource("BoltHead")
+buffer = PackedFloat32Array(1, 0, 0, -16.65, 0, 1, 0, 4.85, 0, 0, 1, -9.955, 1, 0, 0, -16.65, 0, 1, 0, 5.133, 0, 0, 1, -9.955, 1, 0, 0, -16.65, 0, 1, 0, 5.416, 0, 0, 1, -9.955, 1, 0, 0, -16.65, 0, 1, 0, 5.699, 0, 0, 1, -9.955, 1, 0, 0, -16.65, 0, 1, 0, 5.982, 0, 0, 1, -9.955, 1, 0, 0, -16.65, 0, 1, 0, 6.265, 0, 0, 1, -9.955, 1, 0, 0, -16.65, 0, 1, 0, 6.548, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 4.85, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 5.133, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 5.416, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 5.699, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 5.982, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 6.265, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 6.548, 0, 0, 1, -9.955)
+
+[sub_resource type="BoxShape3D" id="OuterBox"]
+size = Vector3(1.16, 2.06, 0.09)
+
+[sub_resource type="BoxShape3D" id="InnerBox"]
+size = Vector3(1.16, 2.06, 0.09)
+
+[sub_resource type="BoxShape3D" id="NorthBox"]
+size = Vector3(3, 2.28, 0.06)
+
+[sub_resource type="QuadMesh" id="NorthQuad"]
+material = SubResource("Curtain")
+size = Vector2(3, 2.28)
+subdivide_width = 60
+subdivide_depth = 6
+
+[sub_resource type="BoxShape3D" id="WestBox"]
+size = Vector3(3, 2.28, 0.06)
+
+[sub_resource type="QuadMesh" id="WestQuad"]
+material = SubResource("Curtain")
+size = Vector2(3, 2.28)
+subdivide_width = 60
+subdivide_depth = 6
+
+[sub_resource type="BoxShape3D" id="EastBox"]
+size = Vector3(3, 2.28, 0.06)
+
+[sub_resource type="QuadMesh" id="EastQuad"]
+material = SubResource("Curtain")
+size = Vector2(3, 2.28)
+subdivide_width = 60
+subdivide_depth = 6
+
+[sub_resource type="BoxShape3D" id="SouthWestBox"]
+size = Vector3(0.3, 2.28, 0.06)
+
+[sub_resource type="QuadMesh" id="SouthWestQuad"]
+material = SubResource("Curtain")
+size = Vector2(0.3, 2.28)
+subdivide_width = 6
+subdivide_depth = 6
+
+[sub_resource type="BoxShape3D" id="SouthEastBox"]
+size = Vector3(1.8, 2.28, 0.06)
+
+[sub_resource type="QuadMesh" id="SouthEastQuad"]
+material = SubResource("Curtain")
+size = Vector2(1.8, 2.28)
+subdivide_width = 36
+subdivide_depth = 6
+
+[sub_resource type="BoxOccluder3D" id="Wall0"]
+size = Vector3(7.6, 0.12, 5.4)
+
+[sub_resource type="BoxOccluder3D" id="Wall1"]
+size = Vector3(0.12, 3.1, 5.4)
+
+[sub_resource type="BoxOccluder3D" id="Wall2"]
+size = Vector3(0.12, 3.1, 5.4)
+
+[node name="IsolationSuite" type="Node3D"]
+script = ExtResource("4")
+window = SubResource("ScratchedGlass")
+curtain = SubResource("Curtain")
+
+[node name="Shell" type="Node3D" parent="."]
+
+[node name="Floor" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3.9, -10.1)
+use_collision = true
+size = Vector3(7.6, 0.2, 0.2)
+material = ExtResource("5")
+layers = 512
+
+[node name="Floor2" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3.9, -13.1)
+use_collision = true
+size = Vector3(8, 0.2, 5.8)
+material = ExtResource("5")
+layers = 512
+
+[node name="Ceiling" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 7.3, -10.1)
+use_collision = true
+size = Vector3(7.6, 0.2, 0.2)
+material = ExtResource("6")
+layers = 512
+
+[node name="Ceiling2" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 7.3, -13.1)
+use_collision = true
+size = Vector3(8, 0.2, 5.8)
+material = ExtResource("6")
+layers = 512
+
+[node name="WallWest" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.9, 5.6, -13.1)
+use_collision = true
+size = Vector3(0.2, 3.2, 5.8)
+material = SubResource("Paint")
+layers = 512
+
+[node name="WallEast" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 5.6, -13.1)
+use_collision = true
+size = Vector3(0.2, 3.2, 5.8)
+material = SubResource("Paint")
+layers = 512
+
+[node name="WallNorth" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 5.6, -15.9)
+use_collision = true
+size = Vector3(7.6, 3.2, 0.2)
+material = SubResource("Paint")
+layers = 512
+
+[node name="FanWall" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5.6, -13.85)
+use_collision = true
+size = Vector3(0.2, 3.2, 3.9)
+material = SubResource("Paint")
+layers = 512
+
+[node name="FanWall2" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.7, 5.6, -12)
+use_collision = true
+size = Vector3(2.2, 3.2, 0.2)
+material = SubResource("Paint")
+layers = 512
+
+[node name="Partition" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5.6, -11.75)
+use_collision = true
+size = Vector3(0.2, 3.2, 0.3)
+material = SubResource("Paint")
+layers = 512
+
+[node name="Partition2" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5.6, -10.3)
+use_collision = true
+size = Vector3(0.2, 3.2, 0.2)
+material = SubResource("Paint")
+layers = 512
+
+[node name="Partition3" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 6.65, -11)
+use_collision = true
+size = Vector3(0.2, 1.1, 1.2)
+material = SubResource("Paint")
+layers = 512
+
+[node name="Tiles" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.39, 4.65, -13.7)
+size = Vector3(0.02, 1.3, 4.2)
+material = ExtResource("7")
+layers = 512
+
+[node name="Tiles2" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.39, 4.65, -10.3)
+size = Vector3(0.02, 1.3, 0.2)
+material = ExtResource("7")
+layers = 512
+
+[node name="Tiles3" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.21, 4.65, -13)
+size = Vector3(0.02, 1.3, 5.6)
+material = ExtResource("7")
+layers = 512
+
+[node name="Tiles4" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 4.65, -15.79)
+size = Vector3(5.2, 1.3, 0.02)
+material = ExtResource("7")
+layers = 512
+
+[node name="Tiles5" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 4.65, -10.21)
+size = Vector3(0.8, 1.3, 0.02)
+material = ExtResource("7")
+layers = 512
+
+[node name="Tiles6" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 4.65, -10.21)
+size = Vector3(1.2, 1.3, 0.02)
+material = ExtResource("7")
+layers = 512
+
+[node name="Tiles7" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.79, 4.65, -11.05)
+size = Vector3(0.02, 1.3, 1.7)
+material = ExtResource("7")
+layers = 512
+
+[node name="Tiles8" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.7, 4.65, -11.89)
+size = Vector3(2.2, 1.3, 0.02)
+material = ExtResource("7")
+layers = 512
+
+[node name="Tiles9" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4.45, -10.21)
+size = Vector3(3.2, 0.9, 0.02)
+material = ExtResource("7")
+layers = 512
+
+[node name="WallSouth" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.6, 5.6, -10.1)
+use_collision = true
+size = Vector3(0.4, 3.2, 0.2)
+material = ExtResource("8")
+layers = 576
+
+[node name="WallSouth2" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.8, 6.65, -10.1)
+use_collision = true
+size = Vector3(1.2, 1.1, 0.2)
+material = ExtResource("8")
+layers = 576
+
+[node name="WallSouth3" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 5.6, -10.1)
+use_collision = true
+size = Vector3(1.6, 3.2, 0.2)
+material = ExtResource("8")
+layers = 576
+
+[node name="WallSouth4" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4.45, -10.1)
+use_collision = true
+size = Vector3(3.2, 0.9, 0.2)
+material = ExtResource("8")
+layers = 576
+
+[node name="WallSouth5" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6.85, -10.1)
+use_collision = true
+size = Vector3(3.2, 0.7, 0.2)
+material = ExtResource("8")
+layers = 576
+
+[node name="WallSouth6" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 5.6, -10.1)
+use_collision = true
+size = Vector3(1.2, 3.2, 0.2)
+material = ExtResource("8")
+layers = 576
+
+[node name="Window" type="Node3D" parent="."]
+
+[node name="Pane" type="StaticBody3D" parent="Window"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.7, -10.1)
+
+[node name="Collision" type="CollisionShape3D" parent="Window/Pane"]
+shape = SubResource("PaneBox")
+
+[node name="Glass" type="MeshInstance3D" parent="Window/Pane"]
+mesh = SubResource("PaneQuad")
+layers = 576
+cast_shadow = 0
+
+[node name="Frame" type="CSGBox3D" parent="Window"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.65, 5.7, -10.095)
+size = Vector3(0.14, 1.84, 0.27)
+material = ExtResource("9")
+layers = 576
+
+[node name="Frame2" type="CSGBox3D" parent="Window"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.35, 5.7, -10.095)
+size = Vector3(0.14, 1.84, 0.27)
+material = ExtResource("9")
+layers = 576
+
+[node name="Frame3" type="CSGBox3D" parent="Window"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4.85, -10.095)
+size = Vector3(3.16, 0.14, 0.27)
+material = ExtResource("9")
+layers = 576
+
+[node name="Frame4" type="CSGBox3D" parent="Window"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6.55, -10.095)
+size = Vector3(3.16, 0.14, 0.27)
+material = ExtResource("9")
+layers = 576
+
+[node name="Bolts" type="MultiMeshInstance3D" parent="Window"]
+layers = 576
+cast_shadow = 0
+multimesh = SubResource("BoltRows")
+
+[node name="WindowPoints" type="Node3D" parent="."]
+
+[node name="Point" type="Node3D" parent="WindowPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.4, 5.1, -10.1)
+
+[node name="Point2" type="Node3D" parent="WindowPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.4, 6.3, -10.1)
+
+[node name="Point3" type="Node3D" parent="WindowPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.1, -10.1)
+
+[node name="Point4" type="Node3D" parent="WindowPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6.3, -10.1)
+
+[node name="Point5" type="Node3D" parent="WindowPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 5.1, -10.1)
+
+[node name="Point6" type="Node3D" parent="WindowPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 6.3, -10.1)
+
+[node name="Corridor" type="Node3D" parent="."]
+
+[node name="SignBox" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6.835, -9.975)
+size = Vector3(1.5, 0.27, 0.05)
+material = ExtResource("10")
+layers = 64
+
+[node name="Sign" type="Label3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6.835, -9.945)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(1, 0.8235, 0.3412, 1)
+text = "ISOLATION 2N"
+font_size = 56
+layers = 64
+
+[node name="Placard" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.26, 6.25, -9.99)
+size = Vector3(0.62, 0.7, 0.02)
+material = ExtResource("11")
+layers = 64
+
+[node name="Text" type="Label3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.26, 6.05, -9.975)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.0863, 0.098, 0.1137, 1)
+text = "BIOHAZARD\nNO ENTRY"
+font_size = 22
+layers = 64
+
+[node name="Ring" type="CSGTorus3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.26, 6.445, -9.978)
+inner_radius = 0.05
+outer_radius = 0.075
+sides = 14
+ring_sides = 4
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Ring2" type="CSGTorus3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.325, 6.3325, -9.978)
+inner_radius = 0.05
+outer_radius = 0.075
+sides = 14
+ring_sides = 4
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Ring3" type="CSGTorus3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.195, 6.3325, -9.978)
+inner_radius = 0.05
+outer_radius = 0.075
+sides = 14
+ring_sides = 4
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Hub" type="CSGCylinder3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.26, 6.37, -9.978)
+radius = 0.03
+height = 0.012
+sides = 10
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Placard2" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 5.73, -9.99)
+size = Vector3(0.62, 0.8, 0.02)
+material = ExtResource("11")
+layers = 64
+
+[node name="Text2" type="Label3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 5.53, -9.975)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.0863, 0.098, 0.1137, 1)
+text = "BIOHAZARD\nAIR FLOWS IN"
+font_size = 22
+layers = 64
+
+[node name="Ring4" type="CSGTorus3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -12.8, 5.925, -9.978)
+inner_radius = 0.05
+outer_radius = 0.075
+sides = 14
+ring_sides = 4
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Ring5" type="CSGTorus3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -12.865, 5.8125, -9.978)
+inner_radius = 0.05
+outer_radius = 0.075
+sides = 14
+ring_sides = 4
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Ring6" type="CSGTorus3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -12.735, 5.8125, -9.978)
+inner_radius = 0.05
+outer_radius = 0.075
+sides = 14
+ring_sides = 4
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Hub2" type="CSGCylinder3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -12.8, 5.85, -9.978)
+radius = 0.03
+height = 0.012
+sides = 10
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="DialCase" type="CSGCylinder3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.26, 5.46, -9.97)
+radius = 0.25
+height = 0.06
+sides = 24
+material = ExtResource("10")
+layers = 64
+
+[node name="DialFace" type="CSGCylinder3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.26, 5.46, -9.94)
+radius = 0.215
+height = 0.01
+sides = 24
+material = SubResource("DialFace")
+layers = 64
+
+[node name="Tick" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(-0.866, 0.5, 0, -0.5, -0.866, 0, 0, 0, 1, -17.4159, 5.37, -9.932)
+size = Vector3(0.05, 0.012, 0.004)
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Tick2" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(-0.9945, 0.1045, 0, -0.1045, -0.9945, 0, 0, 0, 1, -17.439, 5.4412, -9.932)
+size = Vector3(0.05, 0.012, 0.004)
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Tick3" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(-0.9511, -0.309, 0, 0.309, -0.9511, 0, 0, 0, 1, -17.4312, 5.5156, -9.932)
+size = Vector3(0.05, 0.012, 0.004)
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Tick4" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(-0.7431, -0.6691, 0, 0.6691, -0.7431, 0, 0, 0, 1, -17.3938, 5.5804, -9.932)
+size = Vector3(0.05, 0.012, 0.004)
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Tick5" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(-0.4067, -0.9135, 0, 0.9135, -0.4067, 0, 0, 0, 1, -17.3332, 5.6244, -9.932)
+size = Vector3(0.05, 0.012, 0.004)
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Tick6" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -17.26, 5.64, -9.932)
+size = Vector3(0.05, 0.012, 0.004)
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Tick7" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(0.4067, -0.9135, 0, 0.9135, 0.4067, 0, 0, 0, 1, -17.1868, 5.6244, -9.932)
+size = Vector3(0.05, 0.012, 0.004)
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Tick8" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(0.7431, -0.6691, 0, 0.6691, 0.7431, 0, 0, 0, 1, -17.1262, 5.5804, -9.932)
+size = Vector3(0.05, 0.012, 0.004)
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Tick9" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(0.9511, -0.309, 0, 0.309, 0.9511, 0, 0, 0, 1, -17.0888, 5.5156, -9.932)
+size = Vector3(0.05, 0.035, 0.004)
+material = ExtResource("12")
+layers = 64
+cast_shadow = 0
+
+[node name="Tick10" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(0.9945, 0.1045, 0, -0.1045, 0.9945, 0, 0, 0, 1, -17.081, 5.4412, -9.932)
+size = Vector3(0.05, 0.035, 0.004)
+material = ExtResource("12")
+layers = 64
+cast_shadow = 0
+
+[node name="Tick11" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(0.866, 0.5, 0, -0.5, 0.866, 0, 0, 0, 1, -17.1041, 5.37, -9.932)
+size = Vector3(0.05, 0.035, 0.004)
+material = ExtResource("12")
+layers = 64
+cast_shadow = 0
+
+[node name="Needle" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(0.9848, 0.1736, 0, -0.1736, 0.9848, 0, 0, 0, 1, -17.2009, 5.4496, -9.928)
+size = Vector3(0.2, 0.014, 0.004)
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="NeedleHub" type="CSGCylinder3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.26, 5.46, -9.926)
+radius = 0.022
+height = 0.008
+sides = 10
+material = ExtResource("10")
+layers = 64
+cast_shadow = 0
+
+[node name="Unit" type="Label3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.26, 5.36, -9.93)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.0863, 0.098, 0.1137, 1)
+text = "Pa"
+font_size = 22
+layers = 64
+
+[node name="Pressure" type="Label3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.26, 5.13, -9.995)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.6627, 0.7529, 0.7686, 1)
+text = "PRESSURE"
+font_size = 24
+layers = 64
+
+[node name="Airlock" type="Node3D" parent="."]
+script = ExtResource("13")
+red = ExtResource("14")
+green = ExtResource("15")
+
+[node name="Outer" type="AnimatableBody3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.4, 4, -10.08)
+sync_to_physics = false
+script = ExtResource("16")
+degrees = -105.0
+
+[node name="Collision" type="CollisionShape3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
+shape = SubResource("OuterBox")
+
+[node name="Leaf" type="CSGCombiner3D" parent="Airlock/Outer"]
+layers = 576
+
+[node name="Plate" type="CSGBox3D" parent="Airlock/Outer/Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
+size = Vector3(1.16, 2.06, 0.09)
+material = SubResource("Leaf")
+layers = 576
+
+[node name="Hole" type="CSGCylinder3D" parent="Airlock/Outer/Leaf"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.6, 1.5, 0)
+operation = 2
+radius = 0.22
+height = 0.3
+sides = 20
+material = ExtResource("9")
+
+[node name="Porthole" type="CSGCylinder3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.6, 1.5, 0)
+radius = 0.22
+height = 0.012
+sides = 20
+material = ExtResource("17")
+layers = 576
+cast_shadow = 0
+
+[node name="PortholeRing" type="CSGTorus3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.6, 1.5, -0.05)
+inner_radius = 0.21
+outer_radius = 0.255
+sides = 20
+ring_sides = 6
+material = ExtResource("18")
+layers = 576
+
+[node name="Kick" type="CSGBox3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.24, -0.05)
+size = Vector3(0.96, 0.32, 0.012)
+material = ExtResource("9")
+layers = 576
+
+[node name="Edge" type="CSGBox3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 1.05, -0.05)
+size = Vector3(0.05, 2.06, 0.012)
+material = SubResource("Rubber")
+layers = 576
+
+[node name="Edge2" type="CSGBox3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.155, 1.05, -0.05)
+size = Vector3(0.05, 2.06, 0.012)
+material = SubResource("Rubber")
+layers = 576
+
+[node name="Edge3" type="CSGBox3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.045, -0.05)
+size = Vector3(1.06, 0.05, 0.012)
+material = SubResource("Rubber")
+layers = 576
+
+[node name="Edge4" type="CSGBox3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.055, -0.05)
+size = Vector3(1.06, 0.05, 0.012)
+material = SubResource("Rubber")
+layers = 576
+
+[node name="PortholeRing2" type="CSGTorus3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.6, 1.5, 0.05)
+inner_radius = 0.21
+outer_radius = 0.255
+sides = 20
+ring_sides = 6
+material = ExtResource("18")
+layers = 576
+
+[node name="Kick2" type="CSGBox3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.24, 0.05)
+size = Vector3(0.96, 0.32, 0.012)
+material = ExtResource("9")
+layers = 576
+
+[node name="Edge5" type="CSGBox3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 1.05, 0.05)
+size = Vector3(0.05, 2.06, 0.012)
+material = SubResource("Rubber")
+layers = 576
+
+[node name="Edge6" type="CSGBox3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.155, 1.05, 0.05)
+size = Vector3(0.05, 2.06, 0.012)
+material = SubResource("Rubber")
+layers = 576
+
+[node name="Edge7" type="CSGBox3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.045, 0.05)
+size = Vector3(1.06, 0.05, 0.012)
+material = SubResource("Rubber")
+layers = 576
+
+[node name="Edge8" type="CSGBox3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.055, 0.05)
+size = Vector3(1.06, 0.05, 0.012)
+material = SubResource("Rubber")
+layers = 576
+
+[node name="WheelFront" type="Node3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.98, 0.12)
+
+[node name="Rim" type="CSGTorus3D" parent="Airlock/Outer/WheelFront"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+inner_radius = 0.15
+outer_radius = 0.185
+sides = 18
+ring_sides = 6
+material = ExtResource("18")
+layers = 576
+
+[node name="Spoke" type="CSGBox3D" parent="Airlock/Outer/WheelFront"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.08, 0)
+size = Vector3(0.16, 0.022, 0.018)
+material = ExtResource("18")
+layers = 576
+
+[node name="Spoke2" type="CSGBox3D" parent="Airlock/Outer/WheelFront"]
+transform = Transform3D(-0.866, 0.5, 0, -0.5, -0.866, 0, 0, 0, 1, -0.0693, -0.04, 0)
+size = Vector3(0.16, 0.022, 0.018)
+material = ExtResource("18")
+layers = 576
+
+[node name="Spoke3" type="CSGBox3D" parent="Airlock/Outer/WheelFront"]
+transform = Transform3D(0.866, 0.5, 0, -0.5, 0.866, 0, 0, 0, 1, 0.0693, -0.04, 0)
+size = Vector3(0.16, 0.022, 0.018)
+material = ExtResource("18")
+layers = 576
+
+[node name="Axle" type="CSGCylinder3D" parent="Airlock/Outer/WheelFront"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.04)
+radius = 0.03
+height = 0.1
+sides = 10
+material = ExtResource("10")
+layers = 576
+
+[node name="WheelBack" type="Node3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.98, -0.12)
+
+[node name="Rim" type="CSGTorus3D" parent="Airlock/Outer/WheelBack"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+inner_radius = 0.15
+outer_radius = 0.185
+sides = 18
+ring_sides = 6
+material = ExtResource("18")
+layers = 576
+
+[node name="Spoke" type="CSGBox3D" parent="Airlock/Outer/WheelBack"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.08, 0)
+size = Vector3(0.16, 0.022, 0.018)
+material = ExtResource("18")
+layers = 576
+
+[node name="Spoke2" type="CSGBox3D" parent="Airlock/Outer/WheelBack"]
+transform = Transform3D(-0.866, 0.5, 0, -0.5, -0.866, 0, 0, 0, 1, -0.0693, -0.04, 0)
+size = Vector3(0.16, 0.022, 0.018)
+material = ExtResource("18")
+layers = 576
+
+[node name="Spoke3" type="CSGBox3D" parent="Airlock/Outer/WheelBack"]
+transform = Transform3D(0.866, 0.5, 0, -0.5, 0.866, 0, 0, 0, 1, 0.0693, -0.04, 0)
+size = Vector3(0.16, 0.022, 0.018)
+material = ExtResource("18")
+layers = 576
+
+[node name="Axle" type="CSGCylinder3D" parent="Airlock/Outer/WheelBack"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.04)
+radius = 0.03
+height = 0.1
+sides = 10
+material = ExtResource("10")
+layers = 576
+
+[node name="Hinge" type="CSGBox3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.3, 0)
+size = Vector3(0.08, 0.2, 0.12)
+material = ExtResource("9")
+layers = 576
+
+[node name="Hinge2" type="CSGBox3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 1.05, 0)
+size = Vector3(0.08, 0.2, 0.12)
+material = ExtResource("9")
+layers = 576
+
+[node name="Hinge3" type="CSGBox3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 1.8, 0)
+size = Vector3(0.08, 0.2, 0.12)
+material = ExtResource("9")
+layers = 576
+
+[node name="Turn" type="AudioStreamPlayer3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1, 0)
+stream = ExtResource("19")
+bus = &"SFX"
+max_distance = 15.0
+unit_size = 3.0
+
+[node name="Seal" type="AudioStreamPlayer3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1, 0)
+stream = ExtResource("20")
+bus = &"SFX"
+max_distance = 25.0
+unit_size = 4.0
+
+[node name="Inner" type="AnimatableBody3D" parent="Airlock"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -17.48, 4, -11.6)
+sync_to_physics = false
+script = ExtResource("16")
+degrees = 105.0
+
+[node name="Collision" type="CollisionShape3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
+shape = SubResource("InnerBox")
+
+[node name="Leaf" type="CSGCombiner3D" parent="Airlock/Inner"]
+layers = 512
+
+[node name="Plate" type="CSGBox3D" parent="Airlock/Inner/Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
+size = Vector3(1.16, 2.06, 0.09)
+material = SubResource("Leaf")
+layers = 512
+
+[node name="Hole" type="CSGCylinder3D" parent="Airlock/Inner/Leaf"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.6, 1.5, 0)
+operation = 2
+radius = 0.22
+height = 0.3
+sides = 20
+material = ExtResource("9")
+
+[node name="Porthole" type="CSGCylinder3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.6, 1.5, 0)
+radius = 0.22
+height = 0.012
+sides = 20
+material = ExtResource("17")
+layers = 512
+cast_shadow = 0
+
+[node name="PortholeRing" type="CSGTorus3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.6, 1.5, -0.05)
+inner_radius = 0.21
+outer_radius = 0.255
+sides = 20
+ring_sides = 6
+material = ExtResource("18")
+layers = 512
+
+[node name="Kick" type="CSGBox3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.24, -0.05)
+size = Vector3(0.96, 0.32, 0.012)
+material = ExtResource("9")
+layers = 512
+
+[node name="Edge" type="CSGBox3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 1.05, -0.05)
+size = Vector3(0.05, 2.06, 0.012)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Edge2" type="CSGBox3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.155, 1.05, -0.05)
+size = Vector3(0.05, 2.06, 0.012)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Edge3" type="CSGBox3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.045, -0.05)
+size = Vector3(1.06, 0.05, 0.012)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Edge4" type="CSGBox3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.055, -0.05)
+size = Vector3(1.06, 0.05, 0.012)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="PortholeRing2" type="CSGTorus3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.6, 1.5, 0.05)
+inner_radius = 0.21
+outer_radius = 0.255
+sides = 20
+ring_sides = 6
+material = ExtResource("18")
+layers = 512
+
+[node name="Kick2" type="CSGBox3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.24, 0.05)
+size = Vector3(0.96, 0.32, 0.012)
+material = ExtResource("9")
+layers = 512
+
+[node name="Edge5" type="CSGBox3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 1.05, 0.05)
+size = Vector3(0.05, 2.06, 0.012)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Edge6" type="CSGBox3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.155, 1.05, 0.05)
+size = Vector3(0.05, 2.06, 0.012)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Edge7" type="CSGBox3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.045, 0.05)
+size = Vector3(1.06, 0.05, 0.012)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Edge8" type="CSGBox3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.055, 0.05)
+size = Vector3(1.06, 0.05, 0.012)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="WheelFront" type="Node3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.98, 0.12)
+
+[node name="Rim" type="CSGTorus3D" parent="Airlock/Inner/WheelFront"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+inner_radius = 0.15
+outer_radius = 0.185
+sides = 18
+ring_sides = 6
+material = ExtResource("18")
+layers = 512
+
+[node name="Spoke" type="CSGBox3D" parent="Airlock/Inner/WheelFront"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.08, 0)
+size = Vector3(0.16, 0.022, 0.018)
+material = ExtResource("18")
+layers = 512
+
+[node name="Spoke2" type="CSGBox3D" parent="Airlock/Inner/WheelFront"]
+transform = Transform3D(-0.866, 0.5, 0, -0.5, -0.866, 0, 0, 0, 1, -0.0693, -0.04, 0)
+size = Vector3(0.16, 0.022, 0.018)
+material = ExtResource("18")
+layers = 512
+
+[node name="Spoke3" type="CSGBox3D" parent="Airlock/Inner/WheelFront"]
+transform = Transform3D(0.866, 0.5, 0, -0.5, 0.866, 0, 0, 0, 1, 0.0693, -0.04, 0)
+size = Vector3(0.16, 0.022, 0.018)
+material = ExtResource("18")
+layers = 512
+
+[node name="Axle" type="CSGCylinder3D" parent="Airlock/Inner/WheelFront"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.04)
+radius = 0.03
+height = 0.1
+sides = 10
+material = ExtResource("10")
+layers = 512
+
+[node name="WheelBack" type="Node3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.98, -0.12)
+
+[node name="Rim" type="CSGTorus3D" parent="Airlock/Inner/WheelBack"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+inner_radius = 0.15
+outer_radius = 0.185
+sides = 18
+ring_sides = 6
+material = ExtResource("18")
+layers = 512
+
+[node name="Spoke" type="CSGBox3D" parent="Airlock/Inner/WheelBack"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.08, 0)
+size = Vector3(0.16, 0.022, 0.018)
+material = ExtResource("18")
+layers = 512
+
+[node name="Spoke2" type="CSGBox3D" parent="Airlock/Inner/WheelBack"]
+transform = Transform3D(-0.866, 0.5, 0, -0.5, -0.866, 0, 0, 0, 1, -0.0693, -0.04, 0)
+size = Vector3(0.16, 0.022, 0.018)
+material = ExtResource("18")
+layers = 512
+
+[node name="Spoke3" type="CSGBox3D" parent="Airlock/Inner/WheelBack"]
+transform = Transform3D(0.866, 0.5, 0, -0.5, 0.866, 0, 0, 0, 1, 0.0693, -0.04, 0)
+size = Vector3(0.16, 0.022, 0.018)
+material = ExtResource("18")
+layers = 512
+
+[node name="Axle" type="CSGCylinder3D" parent="Airlock/Inner/WheelBack"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.04)
+radius = 0.03
+height = 0.1
+sides = 10
+material = ExtResource("10")
+layers = 512
+
+[node name="Hinge" type="CSGBox3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.3, 0)
+size = Vector3(0.08, 0.2, 0.12)
+material = ExtResource("9")
+layers = 512
+
+[node name="Hinge2" type="CSGBox3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 1.05, 0)
+size = Vector3(0.08, 0.2, 0.12)
+material = ExtResource("9")
+layers = 512
+
+[node name="Hinge3" type="CSGBox3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 1.8, 0)
+size = Vector3(0.08, 0.2, 0.12)
+material = ExtResource("9")
+layers = 512
+
+[node name="Turn" type="AudioStreamPlayer3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1, 0)
+stream = ExtResource("19")
+bus = &"SFX"
+max_distance = 15.0
+unit_size = 3.0
+
+[node name="Seal" type="AudioStreamPlayer3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1, 0)
+stream = ExtResource("20")
+bus = &"SFX"
+max_distance = 25.0
+unit_size = 4.0
+
+[node name="OuterFrame" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.42, 5.08, -10.095)
+size = Vector3(0.08, 2.16, 0.25)
+material = ExtResource("9")
+layers = 576
+
+[node name="OuterFrame2" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.18, 5.08, -10.095)
+size = Vector3(0.08, 2.16, 0.25)
+material = ExtResource("9")
+layers = 576
+
+[node name="OuterFrame3" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.8, 6.12, -10.095)
+size = Vector3(1.16, 0.08, 0.25)
+material = ExtResource("9")
+layers = 576
+
+[node name="InnerFrame" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.49, 5.08, -11.62)
+size = Vector3(0.26, 2.16, 0.08)
+material = ExtResource("9")
+layers = 512
+
+[node name="InnerFrame2" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.49, 5.08, -10.38)
+size = Vector3(0.26, 2.16, 0.08)
+material = ExtResource("9")
+layers = 512
+
+[node name="InnerFrame3" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.49, 6.12, -11)
+size = Vector3(0.26, 0.08, 1.16)
+material = ExtResource("9")
+layers = 512
+
+[node name="OuterBulbs" type="Node3D" parent="Airlock"]
+
+[node name="Inside" type="CSGBox3D" parent="Airlock/OuterBulbs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.8, 6.27, -10.22)
+size = Vector3(0.2, 0.08, 0.05)
+material = ExtResource("15")
+layers = 512
+cast_shadow = 0
+
+[node name="Outside" type="CSGBox3D" parent="Airlock/OuterBulbs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.03, 5.25, -9.98)
+size = Vector3(0.07, 0.1, 0.05)
+material = ExtResource("15")
+layers = 64
+cast_shadow = 0
+
+[node name="InnerBulbs" type="Node3D" parent="Airlock"]
+
+[node name="Inside" type="CSGBox3D" parent="Airlock/InnerBulbs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.62, 6.27, -11)
+size = Vector3(0.05, 0.08, 0.2)
+material = ExtResource("15")
+layers = 512
+cast_shadow = 0
+
+[node name="Outside" type="CSGBox3D" parent="Airlock/InnerBulbs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.38, 6.27, -11)
+size = Vector3(0.05, 0.08, 0.2)
+material = ExtResource("15")
+layers = 512
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 6.5, -10.9)
+light_color = Color(0.4353, 0.8902, 0.6039, 1)
+light_energy = 0.9
+light_cull_mask = 514
+omni_range = 2.6
+omni_attenuation = 1.1
+
+[node name="Air" type="AudioStreamPlayer3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.7, 6.8, -11)
+stream = ExtResource("21")
+bus = &"SFX"
+max_distance = 15.0
+unit_size = 4.0
+
+[node name="Sink" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 4.8, -11.525)
+use_collision = true
+size = Vector3(0.6, 0.16, 0.45)
+material = ExtResource("9")
+layers = 512
+
+[node name="Bowl" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 4.872, -11.525)
+size = Vector3(0.44, 0.024, 0.27)
+material = ExtResource("10")
+layers = 512
+
+[node name="SinkFoot" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.68, 4.36, -11.525)
+size = Vector3(0.16, 0.72, 0.19)
+material = ExtResource("9")
+layers = 512
+
+[node name="Tap" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.745, 4.99, -11.525)
+size = Vector3(0.03, 0.22, 0.03)
+material = ExtResource("18")
+layers = 512
+
+[node name="Tap2" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.68, 5.095, -11.525)
+size = Vector3(0.16, 0.03, 0.03)
+material = ExtResource("18")
+layers = 512
+
+[node name="HookRail" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.39, 5.9, -11.865)
+size = Vector3(1.18, 0.08, 0.03)
+material = ExtResource("22")
+layers = 512
+
+[node name="Hook" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.84, 5.86, -11.82)
+size = Vector3(0.024, 0.08, 0.08)
+material = ExtResource("18")
+layers = 512
+
+[node name="Suit" type="Node3D" parent="Airlock"]
+transform = Transform3D(0.9959, -0.0261, -0.0872, 0.0262, 0.9997, 0, 0.0871, -0.0023, 0.9962, -18.84, 5.84, -11.75)
+
+[node name="Hood" type="CSGBox3D" parent="Airlock/Suit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
+size = Vector3(0.2, 0.26, 0.17)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Visor" type="CSGBox3D" parent="Airlock/Suit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0.086)
+size = Vector3(0.15, 0.12, 0.01)
+material = SubResource("Visor")
+layers = 512
+
+[node name="Body" type="CSGBox3D" parent="Airlock/Suit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+size = Vector3(0.26, 0.7, 0.15)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Zip" type="CSGBox3D" parent="Airlock/Suit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0.077)
+size = Vector3(0.015, 0.66, 0.006)
+material = ExtResource("10")
+layers = 512
+
+[node name="Arm" type="CSGBox3D" parent="Airlock/Suit"]
+transform = Transform3D(0.9994, 0.0349, 0, -0.0349, 0.9994, 0, 0, 0, 1, -0.125, -0.62, 0.03)
+size = Vector3(0.075, 0.68, 0.1)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Leg" type="CSGBox3D" parent="Airlock/Suit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, -1.26, 0)
+size = Vector3(0.115, 0.64, 0.13)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Boot" type="CSGBox3D" parent="Airlock/Suit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, -1.62, 0.03)
+size = Vector3(0.11, 0.12, 0.2)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Arm2" type="CSGBox3D" parent="Airlock/Suit"]
+transform = Transform3D(0.9994, -0.0349, 0, 0.0349, 0.9994, 0, 0, 0, 1, 0.125, -0.62, 0.03)
+size = Vector3(0.075, 0.68, 0.1)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Leg2" type="CSGBox3D" parent="Airlock/Suit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, -1.26, 0)
+size = Vector3(0.115, 0.64, 0.13)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Boot2" type="CSGBox3D" parent="Airlock/Suit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, -1.62, 0.03)
+size = Vector3(0.11, 0.12, 0.2)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Hook2" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.54, 5.86, -11.82)
+size = Vector3(0.024, 0.08, 0.08)
+material = ExtResource("18")
+layers = 512
+
+[node name="Suit2" type="Node3D" parent="Airlock"]
+transform = Transform3D(0.9974, 0.0174, 0.0698, -0.0175, 0.9998, 0, -0.0697, -0.0012, 0.9976, -18.54, 5.84, -11.75)
+
+[node name="Hood" type="CSGBox3D" parent="Airlock/Suit2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
+size = Vector3(0.2, 0.26, 0.17)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Visor" type="CSGBox3D" parent="Airlock/Suit2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0.086)
+size = Vector3(0.15, 0.12, 0.01)
+material = SubResource("Visor")
+layers = 512
+
+[node name="Body" type="CSGBox3D" parent="Airlock/Suit2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+size = Vector3(0.26, 0.7, 0.15)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Zip" type="CSGBox3D" parent="Airlock/Suit2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0.077)
+size = Vector3(0.015, 0.66, 0.006)
+material = ExtResource("10")
+layers = 512
+
+[node name="Arm" type="CSGBox3D" parent="Airlock/Suit2"]
+transform = Transform3D(0.9994, 0.0349, 0, -0.0349, 0.9994, 0, 0, 0, 1, -0.125, -0.62, 0.03)
+size = Vector3(0.075, 0.68, 0.1)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Leg" type="CSGBox3D" parent="Airlock/Suit2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, -1.26, 0)
+size = Vector3(0.115, 0.64, 0.13)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Boot" type="CSGBox3D" parent="Airlock/Suit2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, -1.62, 0.03)
+size = Vector3(0.11, 0.12, 0.2)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Arm2" type="CSGBox3D" parent="Airlock/Suit2"]
+transform = Transform3D(0.9994, -0.0349, 0, 0.0349, 0.9994, 0, 0, 0, 1, 0.125, -0.62, 0.03)
+size = Vector3(0.075, 0.68, 0.1)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Leg2" type="CSGBox3D" parent="Airlock/Suit2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, -1.26, 0)
+size = Vector3(0.115, 0.64, 0.13)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Boot2" type="CSGBox3D" parent="Airlock/Suit2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, -1.62, 0.03)
+size = Vector3(0.11, 0.12, 0.2)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Hook3" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.24, 5.86, -11.82)
+size = Vector3(0.024, 0.08, 0.08)
+material = ExtResource("18")
+layers = 512
+
+[node name="Suit3" type="Node3D" parent="Airlock"]
+transform = Transform3D(0.998, -0.0349, -0.0523, 0.0349, 0.9994, 0, 0.0523, -0.0018, 0.9986, -18.24, 5.84, -11.75)
+
+[node name="Hood" type="CSGBox3D" parent="Airlock/Suit3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
+size = Vector3(0.2, 0.26, 0.17)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Visor" type="CSGBox3D" parent="Airlock/Suit3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0.086)
+size = Vector3(0.15, 0.12, 0.01)
+material = SubResource("Visor")
+layers = 512
+
+[node name="Body" type="CSGBox3D" parent="Airlock/Suit3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+size = Vector3(0.26, 0.7, 0.15)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Zip" type="CSGBox3D" parent="Airlock/Suit3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0.077)
+size = Vector3(0.015, 0.66, 0.006)
+material = ExtResource("10")
+layers = 512
+
+[node name="Arm" type="CSGBox3D" parent="Airlock/Suit3"]
+transform = Transform3D(0.9994, 0.0349, 0, -0.0349, 0.9994, 0, 0, 0, 1, -0.125, -0.62, 0.03)
+size = Vector3(0.075, 0.68, 0.1)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Leg" type="CSGBox3D" parent="Airlock/Suit3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, -1.26, 0)
+size = Vector3(0.115, 0.64, 0.13)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Boot" type="CSGBox3D" parent="Airlock/Suit3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, -1.62, 0.03)
+size = Vector3(0.11, 0.12, 0.2)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Arm2" type="CSGBox3D" parent="Airlock/Suit3"]
+transform = Transform3D(0.9994, -0.0349, 0, 0.0349, 0.9994, 0, 0, 0, 1, 0.125, -0.62, 0.03)
+size = Vector3(0.075, 0.68, 0.1)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Leg2" type="CSGBox3D" parent="Airlock/Suit3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, -1.26, 0)
+size = Vector3(0.115, 0.64, 0.13)
+material = SubResource("Suit")
+layers = 512
+
+[node name="Boot2" type="CSGBox3D" parent="Airlock/Suit3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, -1.62, 0.03)
+size = Vector3(0.11, 0.12, 0.2)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Hook4" type="CSGBox3D" parent="Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.94, 5.86, -11.82)
+size = Vector3(0.024, 0.08, 0.08)
+material = ExtResource("18")
+layers = 512
+
+[node name="Quarantine" type="Node3D" parent="."]
+
+[node name="Post" type="CSGBox3D" parent="Quarantine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 5.225, -15.4)
+use_collision = true
+size = Vector3(0.05, 2.45, 0.05)
+material = ExtResource("18")
+layers = 512
+
+[node name="Post2" type="CSGBox3D" parent="Quarantine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 5.225, -12.4)
+use_collision = true
+size = Vector3(0.05, 2.45, 0.05)
+material = ExtResource("18")
+layers = 512
+
+[node name="Rail" type="CSGBox3D" parent="Quarantine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 6.425, -13.9)
+size = Vector3(0.05, 0.05, 3)
+material = ExtResource("18")
+layers = 512
+
+[node name="Post3" type="CSGBox3D" parent="Quarantine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 5.225, -15.4)
+use_collision = true
+size = Vector3(0.05, 2.45, 0.05)
+material = ExtResource("18")
+layers = 512
+
+[node name="Post4" type="CSGBox3D" parent="Quarantine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 5.225, -12.4)
+use_collision = true
+size = Vector3(0.05, 2.45, 0.05)
+material = ExtResource("18")
+layers = 512
+
+[node name="Rail2" type="CSGBox3D" parent="Quarantine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 6.425, -13.9)
+size = Vector3(0.05, 0.05, 3)
+material = ExtResource("18")
+layers = 512
+
+[node name="Rail3" type="CSGBox3D" parent="Quarantine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.425, -15.4)
+size = Vector3(3, 0.05, 0.05)
+material = ExtResource("18")
+layers = 512
+
+[node name="Rail4" type="CSGBox3D" parent="Quarantine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.425, -12.4)
+size = Vector3(3, 0.05, 0.05)
+material = ExtResource("18")
+layers = 512
+
+[node name="North" type="StaticBody3D" parent="Quarantine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 5.26, -15.4)
+
+[node name="Collision" type="CollisionShape3D" parent="Quarantine/North"]
+shape = SubResource("NorthBox")
+
+[node name="Plastic" type="MeshInstance3D" parent="Quarantine/North"]
+mesh = SubResource("NorthQuad")
+layers = 512
+cast_shadow = 0
+
+[node name="West" type="StaticBody3D" parent="Quarantine"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.3, 5.26, -13.9)
+
+[node name="Collision" type="CollisionShape3D" parent="Quarantine/West"]
+shape = SubResource("WestBox")
+
+[node name="Plastic" type="MeshInstance3D" parent="Quarantine/West"]
+mesh = SubResource("WestQuad")
+layers = 512
+cast_shadow = 0
+
+[node name="East" type="StaticBody3D" parent="Quarantine"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.3, 5.26, -13.9)
+
+[node name="Collision" type="CollisionShape3D" parent="Quarantine/East"]
+shape = SubResource("EastBox")
+
+[node name="Plastic" type="MeshInstance3D" parent="Quarantine/East"]
+mesh = SubResource("EastQuad")
+layers = 512
+cast_shadow = 0
+
+[node name="SouthWest" type="StaticBody3D" parent="Quarantine"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -16.15, 5.26, -12.4)
+
+[node name="Collision" type="CollisionShape3D" parent="Quarantine/SouthWest"]
+shape = SubResource("SouthWestBox")
+
+[node name="Plastic" type="MeshInstance3D" parent="Quarantine/SouthWest"]
+mesh = SubResource("SouthWestQuad")
+layers = 512
+cast_shadow = 0
+
+[node name="SouthEast" type="StaticBody3D" parent="Quarantine"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -14.2, 5.26, -12.4)
+
+[node name="Collision" type="CollisionShape3D" parent="Quarantine/SouthEast"]
+shape = SubResource("SouthEastBox")
+
+[node name="Plastic" type="MeshInstance3D" parent="Quarantine/SouthEast"]
+mesh = SubResource("SouthEastQuad")
+layers = 512
+cast_shadow = 0
+
+[node name="Bed" type="Node3D" parent="."]
+
+[node name="Frame" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 4.46, -14.1)
+use_collision = true
+size = Vector3(1, 0.08, 2.1)
+material = ExtResource("9")
+layers = 512
+
+[node name="Mattress" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 4.56, -14.1)
+use_collision = true
+size = Vector3(0.88, 0.12, 2)
+material = SubResource("Mattress")
+layers = 512
+
+[node name="Pillow" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, 0.9976, -14.8, 4.66, -14.82)
+size = Vector3(0.6, 0.1, 0.34)
+material = SubResource("Pillow")
+layers = 512
+
+[node name="Leg" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.28, 4.5, -15.15)
+size = Vector3(0.04, 1, 0.04)
+material = ExtResource("9")
+layers = 512
+
+[node name="Leg2" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.32, 4.5, -15.15)
+size = Vector3(0.04, 1, 0.04)
+material = ExtResource("9")
+layers = 512
+
+[node name="EndRail" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 4.98, -15.15)
+size = Vector3(0.96, 0.04, 0.036)
+material = ExtResource("9")
+layers = 512
+
+[node name="Leg3" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.28, 4.375, -13.05)
+size = Vector3(0.04, 0.75, 0.04)
+material = ExtResource("9")
+layers = 512
+
+[node name="Leg4" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.32, 4.375, -13.05)
+size = Vector3(0.04, 0.75, 0.04)
+material = ExtResource("9")
+layers = 512
+
+[node name="EndRail2" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 4.73, -13.05)
+size = Vector3(0.96, 0.04, 0.036)
+material = ExtResource("9")
+layers = 512
+
+[node name="Strap" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(0.9703, 0, -0.2419, 0, 1, 0, 0.2419, 0, 0.9703, -15.16, 4.63, -14.4)
+size = Vector3(0.3, 0.014, 0.06)
+material = SubResource("Strap")
+layers = 512
+
+[node name="StrapEnd" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(0.9976, 0.0698, 0, -0.0695, 0.9938, 0.0872, 0.0061, -0.0869, 0.9962, -15.33, 4.42, -14.44)
+size = Vector3(0.014, 0.4, 0.06)
+material = SubResource("Strap")
+layers = 512
+
+[node name="Buckle" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.34, 4.24, -14.455)
+size = Vector3(0.02, 0.06, 0.075)
+material = ExtResource("18")
+layers = 512
+
+[node name="Strap2" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, -14.44, 4.63, -14.4)
+size = Vector3(0.3, 0.014, 0.06)
+material = SubResource("Strap")
+layers = 512
+
+[node name="StrapEnd2" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(0.9976, -0.0698, 0, 0.0695, 0.9938, -0.0872, 0.0061, 0.0869, 0.9962, -14.27, 4.42, -14.36)
+size = Vector3(0.014, 0.4, 0.06)
+material = SubResource("Strap")
+layers = 512
+
+[node name="Buckle2" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.26, 4.24, -14.345)
+size = Vector3(0.02, 0.06, 0.075)
+material = ExtResource("18")
+layers = 512
+
+[node name="Strap3" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(0.9703, 0, -0.2419, 0, 1, 0, 0.2419, 0, 0.9703, -15.16, 4.63, -13.55)
+size = Vector3(0.3, 0.014, 0.06)
+material = SubResource("Strap")
+layers = 512
+
+[node name="StrapEnd3" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(0.9976, 0.0698, 0, -0.0695, 0.9938, 0.0872, 0.0061, -0.0869, 0.9962, -15.33, 4.42, -13.59)
+size = Vector3(0.014, 0.4, 0.06)
+material = SubResource("Strap")
+layers = 512
+
+[node name="Buckle3" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.34, 4.24, -13.605)
+size = Vector3(0.02, 0.06, 0.075)
+material = ExtResource("18")
+layers = 512
+
+[node name="Strap4" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, -14.44, 4.63, -13.55)
+size = Vector3(0.3, 0.014, 0.06)
+material = SubResource("Strap")
+layers = 512
+
+[node name="StrapEnd4" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(0.9976, -0.0698, 0, 0.0695, 0.9938, -0.0872, 0.0061, 0.0869, 0.9962, -14.27, 4.42, -13.51)
+size = Vector3(0.014, 0.4, 0.06)
+material = SubResource("Strap")
+layers = 512
+
+[node name="Buckle4" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.26, 4.24, -13.495)
+size = Vector3(0.02, 0.06, 0.075)
+material = ExtResource("18")
+layers = 512
+
+[node name="Lamp" type="CSGBox3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.35, -13.9)
+size = Vector3(0.5, 0.05, 0.12)
+material = ExtResource("23")
+layers = 512
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.2, -13.9)
+light_color = Color(0.8118, 0.8863, 0.7137, 1)
+light_energy = 1.0
+light_cull_mask = 514
+omni_range = 4.6
+omni_attenuation = 1.2
+
+[node name="Duct" type="Node3D" parent="."]
+
+[node name="Duct" type="CSGBox3D" parent="Duct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.875, 6.91, -14.975)
+size = Vector3(3.05, 0.38, 0.45)
+material = ExtResource("9")
+layers = 512
+
+[node name="Flange" type="CSGBox3D" parent="Duct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 6.91, -14.975)
+size = Vector3(0.04, 0.44, 0.51)
+material = ExtResource("18")
+layers = 512
+
+[node name="Flange2" type="CSGBox3D" parent="Duct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8, 6.91, -14.975)
+size = Vector3(0.04, 0.44, 0.51)
+material = ExtResource("18")
+layers = 512
+
+[node name="Flange3" type="CSGBox3D" parent="Duct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.91, -14.975)
+size = Vector3(0.04, 0.44, 0.51)
+material = ExtResource("18")
+layers = 512
+
+[node name="Drop" type="CSGBox3D" parent="Duct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.61, -14.975)
+size = Vector3(0.7, 0.22, 0.39)
+material = ExtResource("9")
+layers = 512
+
+[node name="Grille" type="CSGBox3D" parent="Duct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.495, -14.975)
+size = Vector3(0.6, 0.01, 0.31)
+material = ExtResource("10")
+layers = 512
+
+[node name="Slat" type="CSGBox3D" parent="Duct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.4825, -15.1)
+size = Vector3(0.6, 0.015, 0.02)
+material = ExtResource("18")
+layers = 512
+
+[node name="Slat2" type="CSGBox3D" parent="Duct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.4825, -15.035)
+size = Vector3(0.6, 0.015, 0.02)
+material = ExtResource("18")
+layers = 512
+
+[node name="Slat3" type="CSGBox3D" parent="Duct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.4825, -14.97)
+size = Vector3(0.6, 0.015, 0.02)
+material = ExtResource("18")
+layers = 512
+
+[node name="Slat4" type="CSGBox3D" parent="Duct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.4825, -14.905)
+size = Vector3(0.6, 0.015, 0.02)
+material = ExtResource("18")
+layers = 512
+
+[node name="Slat5" type="CSGBox3D" parent="Duct"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.4825, -14.84)
+size = Vector3(0.6, 0.015, 0.02)
+material = ExtResource("18")
+layers = 512
+
+[node name="Ventilator" type="Node3D" parent="."]
+transform = Transform3D(0.8829, 0, -0.4695, 0, 1, 0, 0.4695, 0, 0.8829, -13, 4, -11.35)
+
+[node name="Case" type="CSGBox3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.275, 0)
+use_collision = true
+size = Vector3(0.7, 0.55, 0.5)
+material = ExtResource("9")
+layers = 512
+
+[node name="Screen" type="CSGBox3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.3, 0.255)
+size = Vector3(0.26, 0.3, 0.012)
+material = SubResource("Visor")
+layers = 512
+
+[node name="Bellows" type="CSGBox3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 0.27, 0)
+size = Vector3(0.12, 0.3, 0.3)
+material = ExtResource("17")
+layers = 512
+
+[node name="Knob" type="CSGCylinder3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.08, 0.12, 0.262)
+radius = 0.03
+height = 0.03
+sides = 10
+material = ExtResource("10")
+layers = 512
+
+[node name="Knob2" type="CSGCylinder3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.08, 0.24, 0.262)
+radius = 0.03
+height = 0.03
+sides = 10
+material = ExtResource("10")
+layers = 512
+
+[node name="Knob3" type="CSGCylinder3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.08, 0.36, 0.262)
+radius = 0.03
+height = 0.03
+sides = 10
+material = ExtResource("10")
+layers = 512
+
+[node name="Leg" type="CSGBox3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.06, -0.2)
+size = Vector3(0.24, 0.03, 0.03)
+material = ExtResource("18")
+layers = 512
+
+[node name="Wheel" type="CSGBox3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0.06, -0.2)
+size = Vector3(0.09, 0.09, 0.03)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Leg2" type="CSGBox3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.06, 0.2)
+size = Vector3(0.24, 0.03, 0.03)
+material = ExtResource("18")
+layers = 512
+
+[node name="Wheel2" type="CSGBox3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0.06, 0.2)
+size = Vector3(0.09, 0.09, 0.03)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Leg3" type="CSGBox3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.49, -0.2)
+size = Vector3(0.24, 0.03, 0.03)
+material = ExtResource("18")
+layers = 512
+
+[node name="Wheel3" type="CSGBox3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0.49, -0.2)
+size = Vector3(0.09, 0.09, 0.03)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Leg4" type="CSGBox3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.49, 0.2)
+size = Vector3(0.24, 0.03, 0.03)
+material = ExtResource("18")
+layers = 512
+
+[node name="Wheel4" type="CSGBox3D" parent="Ventilator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0.49, 0.2)
+size = Vector3(0.09, 0.09, 0.03)
+material = SubResource("Rubber")
+layers = 512
+
+[node name="Hose" type="CSGBox3D" parent="."]
+transform = Transform3D(-0.3939, -0.4901, -0.7776, 0, 0.846, -0.5332, 0.9191, -0.21, -0.3333, -13.725, 4.18, -11.675)
+size = Vector3(0.045, 0.045, 0.4801)
+material = SubResource("Hose")
+layers = 512
+
+[node name="Hose2" type="CSGBox3D" parent="."]
+transform = Transform3D(-0.4472, -0.0599, -0.8924, 0, 0.9978, -0.0669, 0.8944, -0.0299, -0.4462, -14.1, 4.045, -11.85)
+size = Vector3(0.045, 0.045, 0.4782)
+material = SubResource("Hose")
+layers = 512
+
+[node name="Hose3" type="CSGBox3D" parent="."]
+transform = Transform3D(-0.6839, 0, -0.7295, 0, 1, 0, 0.7295, 0, -0.6839, -14.46, 4.03, -12.1)
+size = Vector3(0.045, 0.045, 0.4686)
+material = SubResource("Hose")
+layers = 512
+
+[node name="Hose4" type="CSGBox3D" parent="."]
+transform = Transform3D(-0.9749, 0, -0.2228, 0, 1, 0, 0.2228, 0, -0.9749, -14.66, 4.03, -12.425)
+size = Vector3(0.045, 0.045, 0.389)
+material = SubResource("Hose")
+layers = 512
+
+[node name="Hose5" type="CSGBox3D" parent="."]
+transform = Transform3D(-0.9524, -0.0785, 0.2945, 0, 0.9662, 0.2577, -0.3048, 0.2454, -0.9203, -14.66, 4.065, -12.725)
+size = Vector3(0.045, 0.045, 0.3017)
+material = SubResource("Hose")
+layers = 512
+
+[node name="Hose6" type="CSGBox3D" parent="."]
+transform = Transform3D(-0.8805, -0.4254, 0.2094, 0, 0.4416, 0.8972, -0.4741, 0.79, -0.3888, -14.585, 4.25, -12.915)
+size = Vector3(0.045, 0.045, 0.3644)
+material = SubResource("Hose")
+layers = 512
+
+[node name="Hose7" type="CSGBox3D" parent="."]
+transform = Transform3D(-0.8944, 0.4108, -0.1767, 0, 0.395, 0.9187, 0.4472, 0.8217, -0.3533, -14.575, 4.53, -13.03)
+size = Vector3(0.045, 0.045, 0.313)
+material = SubResource("Hose")
+layers = 512
+
+[node name="Hose8" type="CSGBox3D" parent="."]
+transform = Transform3D(-0.9055, 0, -0.4244, 0, 1, 0, 0.4244, 0, -0.9055, -14.675, 4.66, -13.24)
+size = Vector3(0.045, 0.045, 0.3834)
+material = SubResource("Hose")
+layers = 512
+
+[node name="Hose9" type="CSGBox3D" parent="."]
+transform = Transform3D(-0.9923, 0, -0.124, 0, 1, 0, 0.124, 0, -0.9923, -14.775, 4.66, -13.6)
+size = Vector3(0.045, 0.045, 0.4331)
+material = SubResource("Hose")
+layers = 512
+
+[node name="Fan" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.6, 6.4, -14.6)
+stream = ExtResource("24")
+bus = &"SFX"
+max_distance = 14.0
+unit_size = 3.0
+
+[node name="Nails" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.7, -10.1)
+stream = ExtResource("25")
+bus = &"SFX"
+max_distance = 14.0
+unit_size = 3.0
+
+[node name="Occluder" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 7.3, -13.1)
+occluder = SubResource("Wall0")
+
+[node name="Occluder2" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.9, 5.6, -13.1)
+occluder = SubResource("Wall1")
+
+[node name="Occluder3" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 5.6, -13.1)
+occluder = SubResource("Wall2")

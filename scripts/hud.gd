@@ -11,6 +11,7 @@ const ROOMS := {
 	"01b LANDING": AABB(Vector3(-10, 3, -14), Vector3(20, 4, 14)),
 	"01c PSYCHIATRY": AABB(Vector3(-10, 7, -14), Vector3(20, 4.2, 14)),
 	"04 WEST STAIR": AABB(Vector3(-20, 3, -7.4), Vector3(3, 8.2, 5.4)),
+	"10 ISOLATION SUITE": AABB(Vector3(-20, 3, -16), Vector3(8, 4.3, 6)),
 	"11 PADDED CELL": AABB(Vector3(-16.8, 7, -7.3), Vector3(5, 4.4, 4.6)),
 	"13 CHAPEL": AABB(Vector3(-32, 7, -12), Vector3(12, 4.6, 10)),
 	"04 WEST WING": AABB(Vector3(-32, 3, -15.4), Vector3(22, 8.2, 8)),
