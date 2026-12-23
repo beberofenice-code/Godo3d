@@ -4,8 +4,6 @@ extends Node3D
 ## The keycard for the upper floors lies in the cage.
 
 const KEY := "key_cage"
-## East of this X nobody can see the spotlight. Its shadows cost the most here, so it is off.
-const LAMP_FROM := -18.0
 
 @export var player: Player
 
@@ -17,7 +15,6 @@ var _time := 0.0
 @onready var _tube_full := _tube.light_energy
 @onready var _terminal: OmniLight3D = $Desk/Glow
 @onready var _terminal_full := _terminal.light_energy
-@onready var _beam: SpotLight3D = $Spotlight/Beam
 @onready var _padlock: Node3D = $Cage/Gate/Padlock
 @onready var _click: AudioStreamPlayer3D = $Cage/Gate/Click
 
@@ -28,7 +25,6 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
-	_beam.visible = player.global_position.x < LAMP_FROM and absf(player.global_position.y) < 3.0
 	_padlock.visible = not cage.is_open
 	_terminal.light_energy = _terminal_full * (0.9 + 0.1 * sin(_time * 9.0))
 	var beat := fmod(_time, 7.0)

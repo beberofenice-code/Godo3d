@@ -67,6 +67,11 @@ coordinates and the distance to whatever is straight ahead.
 
 Every wall and prop is a `CSGBox3D`: select one in `scenes/rooms/` and drag its handles to resize it.
 
+### Lamps with shadows
+
+Each lamp with shadows draws everything around it again, through floors and walls. So `scripts/lamp_keeper.gd` switches a lamp off while the player is where its light cannot be seen. Pedro's lantern stays on in the lobby, because it shines down the stairs.
+A new lamp with shadows needs a line in `SEEN_FROM`, and a `shadow_caster_mask` with only the layers of its own room. `tests/lamps.gd` fails when the line is missing.
+
 ## Lukas
 
 The player is Lukas, sheet `docs/sketches/characters/01_char_lukas.svg`: 1.78 m tall, 0.76 m wide, eyes at 1.66 m.
@@ -164,7 +169,7 @@ Sheets `docs/sketches/02_main_waiting_room.svg` and `docs/sketches/05_pharmacy_d
 - The key from the MRI opens the cage and stays in the padlock. The upper floors keycard lies on the cabinet in it.
 - Pill bottles on the floor (`scripts/noisy_floor.gd`): a step on them carries 15 m, crouched 6 m.
 - Once the doors of the waiting room stand open, Dr. Jose looks in on his round. He opens the corridor door too, but he does not fit under the shutter and cannot open the bolt. After you leave by the staff door he can get in.
-- The spotlight in the cage has real shadows, thrown by hidden wires thicker than the mesh. It is off while Lukas is east of X -18.
+- The spotlight in the cage has real shadows, thrown by hidden wires thicker than the mesh.
 - The cafeteria doors (07) stay shut. The television and the pharmacist's counter have no puzzle yet.
 - `python3 tools/build_waiting_textures.py` makes the mold and the peeled paint.
 
@@ -248,6 +253,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
 `boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.
+`lamps.gd` checks which lamps with shadows are on in which room.
 `pharmacy.gd` checks the waiting room and the pharmacy. Its parts are `way`, `noise`, `round`, `chase`, `waiting_walls`, `walls` and `saved`.
 `radiology.gd` checks the X-ray booth and the MRI. Its parts are `way`, `clang`, `hide`, `walls` and `saved`.
 `isolation.gd` checks the isolation suite. Its parts are `enter`, `turns`, `window` and `saved`.

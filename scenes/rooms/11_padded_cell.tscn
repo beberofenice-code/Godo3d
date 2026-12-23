@@ -574,6 +574,7 @@ light_color = Color(0.9412, 0.8627, 0.6275, 1)
 light_energy = 1.5
 light_cull_mask = 322
 shadow_enabled = true
+shadow_caster_mask = 331
 shadow_bias = 0.04
 omni_range = 6.5
 omni_attenuation = 1.25

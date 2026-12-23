@@ -1550,6 +1550,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 light_color = Color(1, 0.7686, 0.4196, 1)
 light_energy = 2.2
 shadow_enabled = true
+shadow_caster_mask = 27
 shadow_bias = 0.05
 omni_range = 10.0
 omni_attenuation = 1.2
