@@ -1455,7 +1455,7 @@
 <text x="846" y="739" font-size="10" fill="#ff9f6b" text-anchor="end">LOBBY</text>
 <text x="1310" y="724" font-size="13" fill="#ff9f6b" font-weight="bold">03</text>
 <text x="1310" y="739" font-size="10" fill="#ff9f6b">EMERG.</text>
-<text x="782" y="820" font-size="10.5" fill="#8fb2d1">Diagnostics: X 10 to 24, Z -16 to -11, door at (22, -11). Doors to 03 unlock from the 03 side.</text>
+<text x="782" y="820" font-size="10.5" fill="#8fb2d1">Diagnostics: X 10-24, Z -16 to -11, holds the 05 cage key. Doors to 03 unlock from 03.</text>
 <rect x="782" y="834" width="28" height="42" fill="#4a5b53" stroke="#a9b9c9" stroke-width="1" rx="3"/>
 <text x="816" y="850" font-size="11" fill="#c8d6e5">Tile</text>
 <text x="816" y="867" font-size="11" fill="#8fb2d1" font-weight="bold">#4a5b53</text>

@@ -463,7 +463,7 @@
 <rect x="309.4" y="491" width="50" height="18" fill="#0e1215" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
 <text x="334.4" y="504" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">TO 04</text>
 <path d="M328.4 476L340.4 476L334.4 487Z" fill="#ff9f6b"/>
-<text x="374" y="504" font-size="11" fill="#8fb2d1">corridor, 04 kit</text>
+<text x="374" y="504" font-size="11" fill="#8fb2d1">corridor, to 02</text>
 <text x="172.8" y="504" font-size="11" fill="#7fd0c0">crawl in, 0.9 high</text>
 <circle cx="246.4" cy="442" r="8.5" fill="#0e1215" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="246.4" y="445.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">1</text>
@@ -2016,7 +2016,7 @@
 <circle cx="34" cy="730" r="8.5" fill="#0e1215" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="34" y="733.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">3</text>
 <text x="50" y="726" font-size="11.5" fill="#c8d6e5">Staff door, reinforced, locked</text>
-<text x="50" y="741" font-size="11" fill="#8fb2d1">1.2 x 2.1 / to 04 corridor</text>
+<text x="50" y="741" font-size="11" fill="#8fb2d1">1.2 x 2.1 / unlocks from inside</text>
 <text x="422" y="730" font-size="11" fill="#c8d6e5" text-anchor="end">(-26.4, -8)</text>
 <path d="M26 747L422 747" stroke="#39434a" stroke-width="0.8" fill="none"/>
 <circle cx="34" cy="764" r="8.5" fill="#0e1215" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -2040,7 +2040,7 @@
 <circle cx="454" cy="662" r="8.5" fill="#0e1215" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="454" y="665.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">7</text>
 <text x="470" y="658" font-size="11.5" fill="#c8d6e5">Cage gate, padlocked</text>
-<text x="470" y="673" font-size="11" fill="#8fb2d1">0.9 x 2.1 / west side</text>
+<text x="470" y="673" font-size="11" fill="#8fb2d1">0.9 x 2.1 / key in Diagnostics</text>
 <text x="842" y="662" font-size="11" fill="#c8d6e5" text-anchor="end">(-25, -14.7)</text>
 <path d="M446 679L842 679" stroke="#39434a" stroke-width="0.8" fill="none"/>
 <circle cx="454" cy="696" r="8.5" fill="#0e1215" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -2081,7 +2081,7 @@
 <text x="1016" y="715" font-size="11" fill="#8fb2d1">no occluder; bottles as MultiMesh, no physics</text>
 <text x="884" y="742" font-size="14" fill="#7fd0c0" font-weight="bold">PLACEMENT</text>
 <text x="976" y="742" font-size="11" fill="#c8d6e5">west wing, X -32 to -22, Z -16 to -8</text>
-<text x="884" y="760" font-size="11" fill="#8fb2d1">Its corridor runs along Z -6 and needs a way in from 02.</text>
+<text x="884" y="760" font-size="11" fill="#8fb2d1">Reached from 02: door (-20, -6), then 3 straight 04 pieces.</text>
 <rect x="884" y="776" width="30" height="34" fill="#7b8790" stroke="#a9b9c9" rx="3"/>
 <text x="922" y="790" font-size="11" fill="#c8d6e5">Steel</text>
 <text x="922" y="805" font-size="11" fill="#8fb2d1" font-weight="bold">#7b8790</text>
