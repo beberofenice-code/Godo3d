@@ -1,7 +1,7 @@
 extends SceneTree
 ## Climbs from the lobby to the second floor landing with real input, and meets Pedro:
 ##   godot --headless --path . --fixed-fps 60 -s tests/landing.gd -- climb
-##   (parts: climb, pedro, safe)
+##   (parts: climb, pedro, dark, safe)
 
 var level: Node
 var player: Player
@@ -20,7 +20,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await _wait(10)
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["climb", "pedro", "safe"]):
+	for part: String in args if args else PackedStringArray(["climb", "pedro", "dark", "safe"]):
 		await call("_test_" + part)
 	print("%d failed" % failures)
 	quit(1 if failures else 0)
@@ -74,9 +74,7 @@ func _test_climb() -> void:
 	check(player.global_position.x > -10.0, "west wing doors are blocked")
 	await _go([Vector2(-7.0, -5.4), Vector2(8.2, -5.4), Vector2(8.6, -9)])
 	await _push(Vector2(12, -9), 90)
-	await _look(Vector3(10.1, 5.4, -9))
-	await _use()
-	check(player.global_position.x < 10.2 and "08b" in _message(), "ward door is marked as not built")
+	check(player.global_position.x < 10.2, "ward door is shut")
 	await _go([Vector2(8.2, -5.4), Vector2(0, -5.4), Vector2(0, -1.0)])
 	await _push(Vector2(0, 3), 60)
 	check(player.global_position.z < 0.0, "windows hold")
@@ -143,6 +141,57 @@ func _test_pedro() -> void:
 		await physics_frame
 		moved = maxf(moved, ankle.distance_to(at.call(feet[1])))
 	check(moved < 0.01, "feet stay planted: %.1f mm" % (moved * 1000.0))
+
+
+## The return from the ward: no lantern, no Pedro, only his radio.
+func _test_dark() -> void:
+	_put_jose_away()
+	var landing: Landing = level.get_node("Landing")
+	var lantern: Lantern = landing.get_node("GuardDesk/Lantern")
+	var radio: DeskRadio = landing.get_node("GuardDesk/DeskRadio")
+	check(lantern.lit and pedro.visible and not radio.visible, "first visit: lantern lit, Pedro there, no radio on the desk")
+	player.global_position = Vector3(8.6, 4.02, -9)
+	await _look(Vector3(10.1, 5.4, -9))
+	await _use()
+	check(player.frozen and (player.get_node("Hud/Black") as ColorRect).visible, "ward door goes black")
+	await _wait(140)
+	check(player.items.has("key_3f") and not player.frozen, "back with the third floor key")
+	check(not lantern.lit and not (lantern.get_node("Light") as Light3D).visible, "lantern is out")
+	check(not pedro.is_visible_in_tree() and radio.visible, "Pedro is gone, his radio is on the desk")
+	var blinks := 0
+	var lit := 0
+	var before := radio.is_lit()
+	for i in 480:
+		await physics_frame
+		lit += int(radio.is_lit())
+		blinks += int(radio.is_lit() and not before)
+		before = radio.is_lit()
+	check(blinks == 5 and lit > 120 and lit < 180, "radio blinks: %d times in 8 s, lit %d of 480 ticks" % [blinks, lit])
+
+	await _go([Vector2(8.2, -7.7), Vector2(5.2, -7.7)])
+	check(player.global_position.x < 5.4, "nobody stands behind the desk")
+	await _go([Vector2(4.9, -7.7), Vector2(4.9, -5.4), Vector2(6.0, -5.5)])
+	await _look(Vector3(6.75, 4.9, -6.75))
+	await _use()
+	check("static" in _message(), "radio can be used")
+
+	var third: Gate = landing.get_node("ThirdFloorGate")
+	await _go([Vector2(4.9, -5.4), Vector2(4.15, -7.6)])
+	await _look(Vector3(4.15, 5.2, -8.7))
+	await _use()
+	check(third.is_open, "the key opens the third floor gate")
+	await _wait(100)
+	await _go([Vector2(4.0, -7.2), Vector2(4.05, -12.6), Vector2(2.85, -13)])
+	check(absf(player.global_position.y - 6.0) < 0.1, "stairs climb to the upper half landing at 6.0 m")
+	await _push(Vector2(2.85, -9), 90)
+	check(player.global_position.y > 5.9, "third floor flight is closed until 01c is built")
+	await _go([Vector2(2.85, -13), Vector2(-4.0, -13)])
+	await _push(Vector2(-4.0, -9), 90)
+	check(player.global_position.y > 5.9, "cannot fall down the west stairwell")
+
+	landing.dark = false
+	await _wait(5)
+	check(lantern.lit and pedro.visible and pedro.can_process() and not radio.visible, "the landing can go back to the first visit")
 
 
 ## Jose must not notice anything up here, even with the gates open.

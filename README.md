@@ -60,6 +60,10 @@ He stands at his desk with the lantern. Use him to talk. His lines are the `line
 The recordings are mumbled placeholders. The jaw follows their volume, so import new ones with Compress Mode set to PCM.
 His cap is its own part: turn `cap_on` off to hide it.
 
+Once you have the third floor key the landing is dark: the lantern is out, Pedro is gone, and only his radio blinks on the desk.
+That is the `dark` switch on `scenes/rooms/01b_landing.tscn`, which you can also tick in the editor and run.
+The ward (08b) is not built, so for now its door hands you the key (`scripts/temporary_ward.gd`). The nurse is not built either.
+
 `python3 tools/build_pedro.py` builds his model and overwrites the `.glb`.
 
 ## Tests
@@ -67,7 +71,7 @@ His cap is its own part: turn `cap_on` off to hide it.
 `walk_opening.gd` walks the opening from the ambulance doors to the red gate on the lobby stairs.
 `lukas.gd` checks his size, animations, feet and views.
 `jose.gd` checks Dr. Jose. Its parts are `body`, `round`, `hunt`, `hide` and `sneak`.
-`landing.gd` checks the way up and the landing. Its parts are `climb`, `pedro` and `safe`.
+`landing.gd` checks the way up and the landing. Its parts are `climb`, `pedro`, `dark` and `safe`.
 
     godot --headless --path . --import
     godot --headless --path . --fixed-fps 60 -s tests/walk_opening.gd

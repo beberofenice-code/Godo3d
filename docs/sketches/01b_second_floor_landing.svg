@@ -4,6 +4,7 @@
 <style>.fl{animation:fl 6s infinite}@keyframes fl{0%,40%,56%,100%{opacity:1}46%{opacity:.7}50%{opacity:.88}}@media(prefers-reduced-motion:reduce){.fl{animation:none}}</style>
 <defs>
 <radialGradient id="gl"><stop offset="0" stop-color="#ffc46b" stop-opacity=".6"/><stop offset=".45" stop-color="#ffc46b" stop-opacity=".18"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0"/></radialGradient>
+<radialGradient id="gr"><stop offset="0" stop-color="#ff3b30" stop-opacity=".75"/><stop offset="1" stop-color="#ff3b30" stop-opacity="0"/></radialGradient>
 <radialGradient id="gm"><stop offset="0" stop-color="#8fb2d1" stop-opacity=".4"/><stop offset="1" stop-color="#8fb2d1" stop-opacity="0"/></radialGradient>
 <radialGradient id="vig" cx=".5" cy=".5" r=".78"><stop offset=".5" stop-color="#0d1114" stop-opacity="0"/><stop offset="1" stop-color="#040607" stop-opacity=".88"/></radialGradient>
 <pattern id="wall" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#59646d"/><path d="M0 0V6" stroke="#8996a1" stroke-width="1.2"/></pattern>
@@ -340,7 +341,7 @@
 <text x="50" y="584.6" font-size="11" fill="#8fb2d1">08b: take the third floor key. Come back by the doors: its chute is jammed.</text>
 <circle cx="35" cy="596.2" r="7" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="599.7" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">3</text>
-<text x="50" y="600.2" font-size="11" fill="#c8d6e5">The lantern is out. Gate 2 squeals: the nurse leaves the ward, 13.</text>
+<text x="50" y="600.2" font-size="11" fill="#c8d6e5">Dark. Only his radio blinks. Gate 2 squeals: the nurse comes, 13.</text>
 <circle cx="35" cy="611.8" r="7" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="615.3" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">4</text>
 <text x="50" y="615.8" font-size="11" fill="#8fb2d1">Lock it and climb to 3F. The west stair leads back behind doors 6.</text>
@@ -1295,7 +1296,7 @@
 <text x="1173" y="561" font-size="11.5" fill="#c8d6e5">Shafts</text>
 <text x="1173" y="577" font-size="10.5" fill="#8fb2d1">stairs, elevators stay black</text>
 <text x="654" y="606" font-size="11" fill="#8fb2d1">Numbers match the plan. The windows, 9, are behind the viewer and look down on the ambulance lot.</text>
-<text x="654" y="624" font-size="11" fill="#8fb2d1">First visit: lantern lit, Pedro (14) at his desk, a safe place. Return: dark, see D. Then lit again.</text>
+<text x="654" y="624" font-size="11" fill="#8fb2d1">First visit: lantern lit, Pedro (14) at his desk, a safe place. Return: dark, he is gone. See D.</text>
 <rect x="14" y="650" width="748" height="236" fill="#161b20" stroke="#59646d"/>
 <text x="26" y="671" font-size="14" fill="#c8d6e5" font-weight="bold">SCHEDULE</text>
 <text x="120" y="671" font-size="11" fill="#8fb2d1">sizes in m / centre at (X, Z), main one where several</text>
@@ -1380,7 +1381,7 @@
 <circle cx="403" cy="860.6" r="9" fill="#0d1114" stroke="#9cc3e6" stroke-width="1.2"/>
 <text x="403" y="864.4" font-size="10.5" fill="#9cc3e6" text-anchor="middle" font-weight="bold">14</text>
 <text x="420" y="857.6" font-size="11.5" fill="#c8d6e5">Pedro, night guard, wounded</text>
-<text x="420" y="870.6" font-size="11" fill="#8fb2d1">first visit / return: not decided</text>
+<text x="420" y="870.6" font-size="11" fill="#8fb2d1">return: gone, radio on desk 11</text>
 <text x="744" y="861.6" font-size="11" fill="#c8d6e5" text-anchor="end">(6.65, -7.7)</text>
 <path d="M394 874.6L744 874.6" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <rect x="772" y="650" width="312" height="236" fill="#161b20" stroke="#59646d"/>
@@ -1460,6 +1461,10 @@
 <rect x="804" y="808" width="18" height="4" fill="#3a2f24"/>
 <rect x="805" y="788" width="16" height="4" fill="#3a2f24"/>
 <path d="M813 786C807 774 820 766 813 752C808 742 817 734 813 724" fill="none" stroke="#aab6bf" stroke-width="1.6" opacity="0.55"/>
+<circle cx="826" cy="804" r="26" fill="url(#gr)"/>
+<rect x="822" y="799" width="8" height="14" fill="#2b2f30" stroke="#8b979c" stroke-width="0.9"/>
+<path d="M828 799L830 780" stroke="#8b979c" stroke-width="1.4" fill="none"/>
+<circle cx="824.6" cy="803" r="2.2" fill="#ff3b30"/>
 <path d="M890 880L893 812L897 786L908 774L924 768L926 758L944 758L946 768L962 774L973 786L978 812L982 880Z" fill="#07090b" stroke="#7f9bb5" stroke-width="1.3" stroke-linejoin="round"/>
 <path d="M935 716C948 716 953 727 952 740C951 753 944 763 935 763C926 763 919 753 918 740C917 727 922 716 935 716Z" fill="#07090b" stroke="#7f9bb5" stroke-width="1.3"/>
 <path d="M917 729L913 708L935 701L957 708L953 729L935 724Z" fill="#b9c4c9" stroke="#0a0c0e" stroke-width="1.2" stroke-linejoin="round"/>
@@ -1504,7 +1509,7 @@
 <path d="M1043 792L1043 808" stroke="#e4ebf0" stroke-width="4" fill="none"/>
 <circle cx="1043" cy="813" r="6" fill="none" stroke="#e4ebf0" stroke-width="3"/>
 <rect x="784" y="846" width="288" height="30" fill="#0a0e11" opacity="0.9"/>
-<text x="792" y="859" font-size="10" fill="#c8d6e5">Lantern out, still smoking. The nurse stops</text>
+<text x="792" y="859" font-size="10" fill="#c8d6e5">Only the radio blinks. The nurse stops</text>
 <text x="792" y="871" font-size="10" fill="#8fb2d1">at the bars and watches you climb.</text>
 </g>
 <rect x="784" y="680" width="288" height="196" fill="none" stroke="#59646d"/>

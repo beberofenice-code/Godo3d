@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="Material" path="res://materials/floor.tres" id="1"]
 [ext_resource type="Material" path="res://materials/ceiling.tres" id="2"]
@@ -20,6 +20,11 @@
 [ext_resource type="Script" path="res://scripts/lantern.gd" id="18"]
 [ext_resource type="Material" path="res://materials/glow_lantern.tres" id="19"]
 [ext_resource type="PackedScene" path="res://scenes/characters/pedro.tscn" id="20"]
+[ext_resource type="Script" path="res://scripts/landing.gd" id="21"]
+[ext_resource type="Script" path="res://scripts/desk_radio.gd" id="22"]
+[ext_resource type="Script" path="res://scripts/temporary_ward.gd" id="23"]
+[ext_resource type="Material" path="res://materials/glow_red.tres" id="24"]
+[ext_resource type="Material" path="res://assets/characters/pedro/radio_glow.tres" id="25"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(1.2, 2.2, 0.1)
@@ -36,7 +41,40 @@ size = Vector3(1.3, 2.5, 0.06)
 [sub_resource type="BoxShape3D" id="BoxShape3D_5"]
 size = Vector3(1.3, 3.2, 1.7)
 
+[sub_resource type="BoxShape3D" id="RadioBox"]
+size = Vector3(0.16, 0.26, 0.16)
+
+[sub_resource type="QuadMesh" id="RadioGlow"]
+size = Vector2(0.4, 0.4)
+material = ExtResource("25")
+
+[sub_resource type="Gradient" id="PuffShape"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="PuffTexture"]
+gradient = SubResource("PuffShape")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="SmokeMaterial"]
+transparency = 1
+albedo_texture = SubResource("PuffTexture")
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="SmokePuff"]
+size = Vector2(0.11, 0.11)
+material = SubResource("SmokeMaterial")
+
+[sub_resource type="Gradient" id="SmokeFade"]
+colors = PackedColorArray(0.667, 0.714, 0.749, 0.22, 0.667, 0.714, 0.749, 0)
+
 [node name="Landing" type="Node3D"]
+script = ExtResource("21")
 
 [node name="Shell" type="Node3D" parent="."]
 
@@ -749,6 +787,23 @@ size = Vector3(9.6, 0.2, 2)
 material = ExtResource("1")
 layers = 16
 
+[node name="ToThirdFloor" type="CSGBox3D" parent="StairsUp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 7.2, -12.03)
+use_collision = true
+size = Vector3(1.3, 2.4, 0.06)
+material = ExtResource("16")
+script = ExtResource("9")
+prompt = "Stairs to the third floor"
+message = "Up to 01c. Not built yet."
+layers = 16
+
+[node name="HalfLandingWest" type="CSGBox3D" parent="StairsUp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 7.2, -12.03)
+use_collision = true
+size = Vector3(2.6, 2.4, 0.06)
+material = ExtResource("3")
+layers = 16
+
 [node name="FlightWest" type="Node3D" parent="StairsUp"]
 
 [node name="Step" type="CSGBox3D" parent="StairsUp/FlightWest"]
@@ -1352,14 +1407,13 @@ size = Vector3(0.7, 0.85, 0.6)
 material = ExtResource("15")
 layers = 16
 
-[node name="ToWard" type="CSGBox3D" parent="Doors"]
+[node name="ToWard" type="CSGBox3D" parent="Doors" node_paths=PackedStringArray("landing")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.15, 5.45, -9)
 use_collision = true
 size = Vector3(0.1, 2.9, 3.2)
 material = ExtResource("16")
-script = ExtResource("9")
-prompt = "East ward"
-message = "To the ward, 08b. Not built yet."
+script = ExtResource("23")
+landing = NodePath("../..")
 layers = 16
 
 [node name="ToWardText" type="Label3D" parent="Doors"]
@@ -1549,6 +1603,79 @@ shadow_enabled = true
 shadow_bias = 0.05
 omni_range = 10.0
 omni_attenuation = 1.2
+
+[node name="Smoke" type="CPUParticles3D" parent="GuardDesk/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
+layers = 16
+cast_shadow = 0
+emitting = false
+amount = 22
+lifetime = 3.0
+mesh = SubResource("SmokePuff")
+direction = Vector3(0, 1, 0)
+spread = 9.0
+gravity = Vector3(0, 0.02, 0)
+initial_velocity_min = 0.12
+initial_velocity_max = 0.2
+color_ramp = SubResource("SmokeFade")
+
+[node name="DeskRadio" type="StaticBody3D" parent="GuardDesk"]
+transform = Transform3D(0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, 0.9397, 6.75, 4.8, -6.75)
+visible = false
+script = ExtResource("22")
+message = "Pedro's radio, still on. Only static."
+
+[node name="Collision" type="CollisionShape3D" parent="GuardDesk/DeskRadio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+shape = SubResource("RadioBox")
+
+[node name="Body" type="CSGBox3D" parent="GuardDesk/DeskRadio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.079, 0)
+size = Vector3(0.064, 0.158, 0.04)
+material = ExtResource("6")
+layers = 16
+
+[node name="Speaker" type="CSGBox3D" parent="GuardDesk/DeskRadio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0.021)
+size = Vector3(0.046, 0.06, 0.004)
+material = ExtResource("17")
+layers = 16
+
+[node name="Antenna" type="CSGBox3D" parent="GuardDesk/DeskRadio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.019, 0.25, 0)
+size = Vector3(0.008, 0.19, 0.008)
+material = ExtResource("6")
+layers = 16
+
+[node name="Knob" type="CSGBox3D" parent="GuardDesk/DeskRadio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.018, 0.166, 0)
+size = Vector3(0.02, 0.016, 0.02)
+material = ExtResource("17")
+layers = 16
+
+[node name="Blink" type="Node3D" parent="GuardDesk/DeskRadio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.018, 0.136, 0.022)
+
+[node name="Led" type="CSGBox3D" parent="GuardDesk/DeskRadio/Blink"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+size = Vector3(0.013, 0.013, 0.006)
+material = ExtResource("24")
+cast_shadow = 0
+layers = 16
+
+[node name="Glow" type="MeshInstance3D" parent="GuardDesk/DeskRadio/Blink"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+layers = 16
+cast_shadow = 0
+extra_cull_margin = 0.5
+mesh = SubResource("RadioGlow")
+
+[node name="Light" type="OmniLight3D" parent="GuardDesk/DeskRadio/Blink"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.3)
+light_color = Color(1, 0.2314, 0.1882, 1)
+light_energy = 0.7
+light_cull_mask = 26
+omni_range = 2.0
 
 [node name="Lights" type="Node3D" parent="."]
 
