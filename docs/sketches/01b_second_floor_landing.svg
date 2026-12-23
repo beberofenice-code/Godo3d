@@ -1520,7 +1520,7 @@
 <text x="1106" y="712.6" font-size="10" fill="#ffd257">Gate 2: AnimatableBody3D. No key_3f: rattle.</text>
 <text x="1106" y="725.4" font-size="10" fill="#c8d6e5">Lantern: off with key_3f, on at doors 6.</text>
 <text x="1106" y="738.2" font-size="10" fill="#ff8a7a">Nurse: from the squeal, 2 m/s. Then to 08b.</text>
-<text x="1106" y="751" font-size="10" fill="#ff8a7a">Lock: hold 1 s. Save when the key turns.</text>
+<text x="1106" y="751" font-size="10" fill="#ff8a7a">Lock: hold 1 s. Only the lit lantern saves.</text>
 <text x="1106" y="763.8" font-size="10" fill="#c8d6e5">Shaft 5: invisible StaticBody3D wall.</text>
 <text x="1106" y="781" font-size="13" fill="#c8d6e5" font-weight="bold">PALETTE</text>
 <rect x="1106" y="787" width="22" height="40" fill="#ffc46b" stroke="#a9b9c9" rx="3"/>
