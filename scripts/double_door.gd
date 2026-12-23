@@ -43,11 +43,16 @@ func interact(player: Player) -> void:
 		player.hud.show_message(opened_message)
 
 
-func open() -> void:
+## At once: no swing and no noise, for a loaded save.
+func open(at_once := false) -> void:
 	is_open = true
 	_occluder.visible = false
 	if remove_on_open:
 		remove_on_open.queue_free()
+	if at_once:
+		_left.rotation.y = deg_to_rad(open_degrees)
+		_right.rotation.y = deg_to_rad(-open_degrees)
+		return
 	var tween := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.tween_property(_left, "rotation:y", deg_to_rad(open_degrees), 1.2)

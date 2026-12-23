@@ -2,8 +2,12 @@ extends MenuScreen
 ## Sheet docs/sketches/ui/00.
 
 @export_file("*.tscn") var map_select_scene := ""
+@export_file("*.tscn") var loading_scene := ""
 
 @onready var _play: Button = %Play
+@onready var _continue: Button = %Continue
+@onready var _new_game: Button = %NewGame
+@onready var _ask: Control = %AskNewGame
 @onready var _settings_button: Button = %Settings
 @onready var _settings: SettingsScreen = $SettingsScreen
 @onready var _credits: Button = %Credits
@@ -19,18 +23,58 @@ func _ready() -> void:
 		Engine.get_version_info().major, Engine.get_version_info().minor]
 	_licenses.text = Engine.get_license_text()
 	_play.pressed.connect(func() -> void: go_to(map_select_scene))
+	_continue.pressed.connect(_on_continue)
+	_new_game.pressed.connect(_show_ask.bind(true))
+	%KeepSave.pressed.connect(_show_ask.bind(false))
+	%EraseSave.pressed.connect(_on_erase)
+	_show_save()
 	_settings_button.pressed.connect(_on_settings)
 	_settings.closed.connect(_on_settings_closed)
 	_credits.pressed.connect(_show_credits.bind(true))
 	_close.pressed.connect(_show_credits.bind(false))
-	focus(_play)
+	focus(_continue if _continue.visible else _play)
 
 
 func go_back() -> void:
 	if _settings.visible:
 		_settings.go_back()
+	elif _ask.visible:
+		_show_ask(false)
 	elif _credits_panel.visible:
 		_show_credits(false)
+
+
+## With a save CONTINUE takes the place of PLAY.
+func _show_save() -> void:
+	var save := SaveGame.read()
+	_play.visible = save.is_empty()
+	_continue.visible = not save.is_empty()
+	_new_game.visible = not save.is_empty()
+	%SaveNote.visible = not save.is_empty()
+	if save:
+		%SaveNote.text = "%s, %s" % [save.lantern, save.floor]
+		%AskNewText.text = "This erases your save at %s." % save.lantern
+
+
+func _on_continue() -> void:
+	var save := SaveGame.read()
+	if save.is_empty():
+		_show_save()
+		return
+	LoadingScreen.map = load(SaveGame.map_path(save.map))
+	SaveGame.resuming = true
+	go_to(loading_scene)
+
+
+func _show_ask(shown: bool) -> void:
+	_ask.visible = shown
+	get_tree().quit_on_go_back = not shown
+	focus(%KeepSave if shown else _new_game)
+
+
+func _on_erase() -> void:
+	SaveGame.erase()
+	go_to(map_select_scene)
 
 
 func _on_settings() -> void:

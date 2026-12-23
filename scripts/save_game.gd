@@ -1,0 +1,66 @@
+class_name SaveGame
+## The one save, in user://save.json. Only a lit lantern writes it, through LevelSave.
+
+const VERSION := 1
+
+static var path := "user://save.json"
+## CONTINUE sets this. The level then starts from the save instead of the beginning.
+static var resuming := false
+
+
+## Writes a second file first, so that a phone that dies halfway keeps the old save.
+static func write(data: Dictionary) -> Error:
+	data["version"] = VERSION
+	var draft := path + ".tmp"
+	var file := FileAccess.open(draft, FileAccess.WRITE)
+	if not file:
+		return FileAccess.get_open_error()
+	file.store_string(JSON.stringify(data, "\t"))
+	file.flush()
+	var result := file.get_error()
+	file.close()
+	if result != OK:
+		DirAccess.remove_absolute(draft)
+		return result
+	return DirAccess.rename_absolute(draft, path)
+
+
+## Empty if there is no save, or none that can be used.
+static func read() -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or json.data is not Dictionary:
+		return {}
+	var data: Dictionary = json.data
+	return data if _is_good(data) else {}
+
+
+static func exists() -> bool:
+	return not read().is_empty()
+
+
+static func erase() -> void:
+	resuming = false
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+
+
+static func map_path(map_id: String) -> String:
+	return "res://maps/%s.tres" % map_id
+
+
+static func _is_good(data: Dictionary) -> bool:
+	if data.get("version") != float(VERSION):
+		return false
+	for key: String in ["map", "lantern", "floor"]:
+		if data.get(key) is not String:
+			return false
+	for key: String in ["items", "open", "taken"]:
+		if data.get(key) is not Array or not data[key].all(func(entry: Variant) -> bool: return entry is String):
+			return false
+	var at: Variant = data.get("position")
+	if at is not Array or at.size() != 3 or not at.all(func(entry: Variant) -> bool: return entry is float):
+		return false
+	return data.get("facing") is float and data.get("crouched") is bool \
+			and data.map.is_valid_filename() and ResourceLoader.exists(map_path(data.map))

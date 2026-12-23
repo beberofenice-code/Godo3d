@@ -237,6 +237,7 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 
 [node name="Where" type="Label" parent="Screen/SafeArea64/Row/Status/Lines/Save"]
+unique_name_in_owner = true
 theme_type_variation = &"Body"
 text = "NONE YET"
 theme_override_font_sizes/font_size = 13
@@ -270,7 +271,8 @@ theme_type_variation = &"Title"
 text = "LEAVE THE HOSPITAL?"
 theme_override_font_sizes/font_size = 38
 
-[node name="Text" type="Label" parent="Screen/Ask/Center/Panel/Lines"]
+[node name="AskText" type="Label" parent="Screen/Ask/Center/Panel/Lines"]
+unique_name_in_owner = true
 theme_type_variation = &"Body"
 text = "You will start again at the ambulance doors."
 

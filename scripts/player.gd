@@ -112,6 +112,15 @@ func _bob_head(delta: float) -> void:
 	_eyes.position = Vector3(sin(_stride * PI) * BOB.x, -absf(sin(_stride * PI)) * BOB.y, 0.0) * size
 
 
+func wake_at(at: Vector3, facing: float, low: bool) -> void:
+	global_position = at
+	rotation = Vector3(0.0, facing, 0.0)
+	head.rotation = Vector3.ZERO
+	velocity = Vector3.ZERO
+	if low != crouched:
+		_set_crouched(low, true)
+
+
 func apply_settings() -> void:
 	flashlight.shadow_enabled = Settings.value("shadows")
 

@@ -8,6 +8,9 @@ extends Node3D
 		if is_node_ready():
 			_show_lit()
 @export var energy := 2.2
+## What the save is called, such as "Pedro's lantern". Empty: it never saves.
+@export var save_name := ""
+@export var save_floor := ""
 
 var _time := 0.0
 

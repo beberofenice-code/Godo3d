@@ -35,17 +35,27 @@ static var path := "user://settings.cfg"
 static var _values := _all_defaults()
 static var _manager: Settings
 
+var _testing := false
+
 @onready var _brightness: ColorRect = $Brightness/Curve
 @onready var _grain: ColorRect = $Grain/Noise
 
 
 func _ready() -> void:
 	_manager = self
-	# Tests replace the scene tree with their own script. They start from the defaults.
-	if not get_tree().get_script():
+	# Tests replace the scene tree with their own script. They start from the defaults, and keep off the player's save.
+	_testing = get_tree().get_script() != null
+	if _testing:
+		SaveGame.path = "user://save_test_%d.json" % OS.get_process_id()
+	else:
 		load_file()
 	get_tree().node_added.connect(_on_node_added)
 	_apply()
+
+
+func _exit_tree() -> void:
+	if _testing:
+		SaveGame.erase()
 
 
 static func value(key: String) -> Variant:

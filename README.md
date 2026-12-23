@@ -15,7 +15,11 @@ They follow the sheets `docs/sketches/ui/00` to `04` and are in `scenes/ui/`, wi
   Compress Mode set to PCM, or the sound wave stays flat, and set `line_times` on `scenes/ui/loading_screen.tscn` to when he says each line.
 
 - Pause: the button in the top left corner, Escape, the phone's back button, a call or leaving the app. `scenes/ui/pause_menu.tscn` is part of the player.
-  What it says about carried things is in `scripts/items.gd`; add a line there for each new item. LAST SAVE says NONE YET until saving is built.
+  What it says about carried things is in `scripts/items.gd`; add a line there for each new item.
+- Saving: coming within 2 m of a lit lantern saves by itself, nothing else does. A dark lantern saves nothing. To make another lantern save,
+  give it a `save_name` and `save_floor`. The save holds the place, the items, the open doors and the taken things, by their path in the level,
+  so moving or renaming a door in the scene tree makes old saves forget it. There is one save, `user://save.json`.
+  With a save, CONTINUE takes the place of PLAY, and NEW GAME asks before it erases the save.
 - Settings: opens from the main menu and the pause menu. Read a value with `Settings.value("haptics")`; the list is in `scripts/ui/settings.gd`.
   A node in the group `settings` gets `apply_settings()` after each change. Only APPLY & SAVE writes `user://settings.cfg`.
 - Put every sound on the `SFX` or `Ambience` bus, so its volume slider reaches it.
@@ -25,6 +29,7 @@ Escape or the phone's back button goes one screen back.
 
     godot --headless --path . --fixed-fps 60 -s tests/menus.gd
     godot --headless --path . --fixed-fps 60 -s tests/settings.gd
+    godot --headless --path . --fixed-fps 60 -s tests/saving.gd
 
 ## Grey-box
 

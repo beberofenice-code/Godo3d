@@ -24,6 +24,8 @@ func _ready() -> void:
 	for gate: Gate in [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]:
 		gate.opened.connect(_jose.hear.bind(gate.global_position, DOOR_NOISE))
 	($Landing/Pedro as Pedro).player = _player
+	# After _start is set, so being caught still leads to the ambulance doors.
+	($Saving as LevelSave).resume()
 
 
 func _process(_delta: float) -> void:

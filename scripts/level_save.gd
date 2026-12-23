@@ -1,0 +1,87 @@
+class_name LevelSave
+extends Node
+## Saves the level when the player comes near a lit lantern: where he is, what he carries, which doors are open
+## and which things are taken. A dark lantern saves nothing.
+
+## How near, in m, on the lantern's own floor.
+const REACH := 2.0
+const SAME_FLOOR := 1.6
+
+@export var map_id := ""
+@export var player: Player
+
+var _lanterns: Array[Lantern] = []
+var _near: Lantern
+## Doors and gates, and things that can be taken, by their path in the level.
+var _doors := {}
+var _things := {}
+
+
+func _ready() -> void:
+	_find(owner)
+
+
+func _physics_process(_delta: float) -> void:
+	if player.frozen:
+		return
+	var near := _lantern_in_reach()
+	if near and near != _near:
+		_save(near)
+	_near = near
+
+
+## Puts the level back as it was saved. The level calls it once everything is ready.
+func resume() -> void:
+	if not SaveGame.resuming:
+		return
+	SaveGame.resuming = false
+	var data := SaveGame.read()
+	if data.is_empty():
+		return
+	for path: String in data.open:
+		if _doors.has(path):
+			_doors[path].open(true)
+	for path: String in data.taken:
+		if _things.has(path):
+			_things[path].queue_free()
+	player.items.assign(data.items)
+	player.wake_at(Vector3(data.position[0], data.position[1], data.position[2]), data.facing, data.crouched)
+	# He wakes beside it. That is no new visit.
+	_near = _lantern_in_reach()
+
+
+func _find(node: Node) -> void:
+	if node is Lantern and node.save_name:
+		_lanterns.append(node)
+	elif node is DoubleDoor or node is Gate:
+		_doors[str(owner.get_path_to(node))] = node
+	elif node is Pickup:
+		_things[str(owner.get_path_to(node))] = node
+	for child in node.get_children():
+		_find(child)
+
+
+func _lantern_in_reach() -> Lantern:
+	for lantern in _lanterns:
+		var to := lantern.global_position - player.global_position
+		if lantern.lit and absf(to.y) < SAME_FLOOR and Vector2(to.x, to.z).length() < REACH:
+			return lantern
+	return null
+
+
+func _save(lantern: Lantern) -> void:
+	var at := player.global_position
+	var result := SaveGame.write({
+		"map": map_id,
+		"lantern": lantern.save_name,
+		"floor": lantern.save_floor,
+		"position": [at.x, at.y, at.z],
+		"facing": player.rotation.y,
+		"crouched": player.crouched,
+		"items": player.items,
+		"open": _doors.keys().filter(func(path: String) -> bool: return _doors[path].is_open),
+		"taken": _things.keys().filter(func(path: String) -> bool: return not is_instance_valid(_things[path])),
+	})
+	if result != OK:
+		push_error("Saving failed: " + error_string(result))
+	player.hud.show_saved(result == OK)

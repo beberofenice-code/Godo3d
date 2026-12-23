@@ -1573,6 +1573,8 @@ layers = 16
 [node name="Lantern" type="Node3D" parent="GuardDesk"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 4.8, -6.85)
 script = ExtResource("18")
+save_name = "Pedro's lantern"
+save_floor = "second floor"
 
 [node name="Base" type="CSGBox3D" parent="GuardDesk/Lantern"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)

@@ -32,6 +32,7 @@ fill_to = Vector2(0, 1)
 
 [node name="MainMenu" type="CanvasLayer"]
 script = ExtResource("1")
+loading_scene = "res://scenes/ui/loading_screen.tscn"
 map_select_scene = "res://scenes/ui/map_select.tscn"
 
 [node name="Live3DCorridorCam" type="SubViewportContainer" parent="."]
@@ -112,23 +113,26 @@ mouse_filter = 2
 texture = ExtResource("5")
 expand_mode = 1
 
-[node name="Play" type="Button" parent="SafeArea/Row/Left"]
+[node name="First" type="HBoxContainer" parent="SafeArea/Row/Left"]
+mouse_filter = 2
+theme_override_constants/separation = 13
+
+[node name="Play" type="Button" parent="SafeArea/Row/Left/First"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(303, 69)
-size_flags_horizontal = 0
+size_flags_vertical = 4
 theme_type_variation = &"MainButton"
 text = "PLAY"
 alignment = 0
 script = ExtResource("6")
-theme_override_constants/h_separation = 0
 
-[node name="Edge" type="ColorRect" parent="SafeArea/Row/Left/Play"]
+[node name="Edge" type="ColorRect" parent="SafeArea/Row/Left/First/Play"]
 anchor_bottom = 1.0
 offset_right = 4.0
 mouse_filter = 2
 color = Color(0.851, 0.2196, 0.1608, 1)
 
-[node name="Arrow" type="TextureRect" parent="SafeArea/Row/Left/Play"]
+[node name="Arrow" type="TextureRect" parent="SafeArea/Row/Left/First/Play"]
 mouse_filter = 2
 layout_mode = 1
 anchor_top = 0.5
@@ -143,6 +147,52 @@ modulate = Color(1, 1, 1, 1)
 texture = ExtResource("7")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="Continue" type="Button" parent="SafeArea/Row/Left/First"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(303, 69)
+size_flags_vertical = 4
+theme_type_variation = &"MainButton"
+text = "CONTINUE"
+alignment = 0
+script = ExtResource("6")
+visible = false
+
+[node name="Edge" type="ColorRect" parent="SafeArea/Row/Left/First/Continue"]
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Arrow" type="TextureRect" parent="SafeArea/Row/Left/First/Continue"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -11.0
+offset_bottom = 11.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -58
+offset_right = -28
+modulate = Color(1, 1, 1, 1)
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NewGame" type="Button" parent="SafeArea/Row/Left/First"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(185, 85)
+theme_type_variation = &"QuietButton"
+text = "NEW GAME"
+alignment = 0
+
+[node name="SaveNote" type="Label" parent="SafeArea/Row/Left"]
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"Note"
+text = "Pedro's lantern, second floor"
 
 [node name="Gap" type="Control" parent="SafeArea/Row/Left"]
 custom_minimum_size = Vector2(0, 13)
@@ -201,6 +251,70 @@ text = "v0.1.0"
 horizontal_alignment = 2
 theme_override_colors/font_color = Color(0.3922, 0.4392, 0.4902, 1)
 theme_override_font_sizes/font_size = 13
+
+[node name="AskNewGame" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196, 0.0275, 0.0392, 0.8)
+theme = ExtResource("3")
+
+[node name="Center" type="CenterContainer" parent="AskNewGame"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="AskNewGame/Center"]
+custom_minimum_size = Vector2(640, 0)
+
+[node name="Lines" type="VBoxContainer" parent="AskNewGame/Center/Panel"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="AskNewGame/Center/Panel/Lines"]
+theme_type_variation = &"Title"
+text = "START A NEW GAME?"
+theme_override_font_sizes/font_size = 38
+
+[node name="AskNewText" type="Label" parent="AskNewGame/Center/Panel/Lines"]
+unique_name_in_owner = true
+theme_type_variation = &"Body"
+text = "This erases your save at Pedro's lantern."
+
+[node name="Gap" type="Control" parent="AskNewGame/Center/Panel/Lines"]
+custom_minimum_size = Vector2(0, 8)
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="AskNewGame/Center/Panel/Lines"]
+theme_override_constants/separation = 13
+
+[node name="KeepSave" type="Button" parent="AskNewGame/Center/Panel/Lines/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 85)
+size_flags_horizontal = 3
+text = "KEEP MY SAVE"
+theme_type_variation = &"MainButton"
+alignment = 0
+
+[node name="Edge" type="ColorRect" parent="AskNewGame/Center/Panel/Lines/Buttons/KeepSave"]
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="EraseSave" type="Button" parent="AskNewGame/Center/Panel/Lines/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 85)
+size_flags_horizontal = 3
+text = "ERASE IT"
+theme_type_variation = &"SideButton"
+alignment = 0
 
 [node name="CreditsPanel" type="ColorRect" parent="."]
 unique_name_in_owner = true

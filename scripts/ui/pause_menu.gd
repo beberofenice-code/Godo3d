@@ -118,6 +118,9 @@ func _fill() -> void:
 		slot.setup(_player.items[i] if i < _player.items.size() else "")
 		slot.button_group = group
 		slot.pressed.connect(_describe.bind(slot))
+	var save := SaveGame.read()
+	%Where.text = "%s, %s" % [save.lantern.to_upper(), save.floor.to_upper()] if save else "NONE YET"
+	%AskText.text = "CONTINUE brings you back to %s." % save.lantern if save else "You will start again at the ambulance doors."
 	%ItemName.text = "NOTHING"
 	%ItemDoes.text = "Your pockets are empty."
 	if _player.items:

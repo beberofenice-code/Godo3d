@@ -12,12 +12,15 @@ const ROOMS := {
 
 const MESSAGE_SIZE := 22
 
+var _saved_fade: Tween
+
 @onready var _player: Player = owner
 @onready var _prompt: Label = $Prompt
 @onready var _message: Label = $Message
 @onready var _readout: Label = $Readout
 @onready var _crosshair: ColorRect = $Crosshair
 @onready var _black: ColorRect = $Black
+@onready var _saved: Label = $Saved
 @onready var _timer: Timer = $MessageTimer
 
 
@@ -48,6 +51,16 @@ func show_subtitle(text: String) -> void:
 		return
 	show_message(text)
 	_message.add_theme_font_size_override("font_size", Settings.subtitle_size(MESSAGE_SIZE))
+
+
+func show_saved(worked: bool) -> void:
+	_saved.text = "GAME SAVED" if worked else "COULD NOT SAVE"
+	_saved.modulate.a = 1.0
+	if _saved_fade:
+		_saved_fade.kill()
+	_saved_fade = create_tween()
+	_saved_fade.tween_interval(2.5)
+	_saved_fade.tween_property(_saved, "modulate:a", 0.0, 0.6)
 
 
 func show_crosshair(shown: bool) -> void:

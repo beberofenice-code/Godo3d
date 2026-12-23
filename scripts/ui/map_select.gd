@@ -46,4 +46,5 @@ func _select(map: MapData) -> void:
 
 func _on_enter() -> void:
 	LoadingScreen.map = selected
+	SaveGame.resuming = false
 	go_to(loading_scene)

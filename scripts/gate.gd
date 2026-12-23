@@ -41,12 +41,16 @@ func interact(player: Player) -> void:
 		player.hud.show_message(opened_message)
 
 
-func open() -> void:
+## At once: no swing and no noise, for a loaded save.
+func open(at_once := false) -> void:
 	is_open = true
 	if reader:
 		reader.material = reader_open_material
 	if reader_light:
 		reader_light.light_color = Color(0.435, 0.89, 0.604)
+	if at_once:
+		rotation.y = _shut + deg_to_rad(open_degrees)
+		return
 	_new_tween().tween_property(self, "rotation:y", _shut + deg_to_rad(open_degrees), 1.4)
 	opened.emit()
 

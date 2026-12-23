@@ -7,6 +7,8 @@ enum State { LOADING, READY, FAILED }
 ## What to load. The map select screen sets it.
 static var map: MapData
 
+## Where back leads after CONTINUE, which skips the map select.
+@export_file("*.tscn") var main_menu_scene := ""
 ## Shown when this scene is run on its own.
 @export var default_map: MapData
 ## What he says, and from when to when, in seconds. Change these with the recording.
@@ -27,6 +29,8 @@ var _call_time := 0.0
 
 
 func _ready() -> void:
+	if SaveGame.resuming:
+		back_scene = main_menu_scene
 	super()
 	if not map:
 		map = default_map

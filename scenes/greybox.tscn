@@ -11,6 +11,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/props/mist.tscn" id="9"]
 
+[ext_resource type="Script" path="res://scripts/level_save.gd" id="10"]
+
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
 background_color = Color(0.02, 0.03, 0.04, 1)
@@ -48,4 +50,9 @@ navigation_mesh = ExtResource("7")
 [node name="Jose" parent="." node_paths=PackedStringArray("player") instance=ExtResource("6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.02, -2.9)
 patrol = PackedVector3Array(-4, 0, -8, 5.6, 0, -8.2, 9.4, 0, -9, 18.2, 0, -9, 9.4, 0, -9, 5.6, 0, -8.2, 5.4, 0, -2.9, -4, 0, -2.9)
+player = NodePath("../Player")
+
+[node name="Saving" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("10")
+map_id = "waipu_hospital"
 player = NodePath("../Player")
