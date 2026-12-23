@@ -89,6 +89,15 @@ Sheet 03, `scenes/rooms/03_emergency.tscn`. The game begins here.
 - The broken vials before the second bay are loud (`scripts/noisy_floor.gd`): a step carries 15 m, crouched 6 m.
 - The occluders in the walls, floor and ceiling keep the rooms behind them from being drawn. Without them the view to the west drew four times as many things.
 
+## Lobby
+
+Sheet 01, `scenes/rooms/01_lobby.tscn`.
+
+- `python3 tools/build_lobby_textures.py` makes the checkered floor, laminate, terrazzo, the shutter grille and the hospital map, `assets/textures/lb_*.png`. The rooms on the map are where they are in the game: when one moves, change the tool.
+- What scripts move stays its own node: boards, front doors, card gates, `Reception/Shutter` with its `ShutterBar`, the three monitors.
+- Like Emergency it has occluders, and so has the second floor landing, which is seen up the stairs.
+- Pedro's lantern reaches down here. Its shadow has to stay the cube kind: the cheaper dual paraboloid lets the light through the ceiling.
+
 ## Lukas
 
 The player is Lukas, sheet `docs/sketches/characters/01_char_lukas.svg`: 1.78 m tall, 0.76 m wide, eyes at 1.66 m.

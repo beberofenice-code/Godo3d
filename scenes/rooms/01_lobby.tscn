@@ -1,221 +1,1952 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=408 format=3]
 
-[ext_resource type="Material" path="res://materials/floor.tres" id="1"]
-[ext_resource type="Material" path="res://materials/ceiling.tres" id="2"]
-[ext_resource type="Material" path="res://materials/dark.tres" id="3"]
-[ext_resource type="Material" path="res://materials/wall.tres" id="4"]
-[ext_resource type="Material" path="res://materials/glass.tres" id="5"]
-[ext_resource type="Script" path="res://scripts/notice.gd" id="6"]
-[ext_resource type="Material" path="res://materials/sealed.tres" id="7"]
-[ext_resource type="Material" path="res://materials/wood.tres" id="8"]
-[ext_resource type="PackedScene" path="res://scenes/props/double_door.tscn" id="9"]
-[ext_resource type="Material" path="res://materials/todo.tres" id="10"]
-[ext_resource type="Material" path="res://materials/chrome.tres" id="11"]
-[ext_resource type="Material" path="res://materials/green.tres" id="12"]
-[ext_resource type="Material" path="res://materials/red.tres" id="13"]
-[ext_resource type="Material" path="res://materials/steel.tres" id="14"]
-[ext_resource type="Material" path="res://materials/glow_red.tres" id="15"]
-[ext_resource type="Material" path="res://materials/glow_amber.tres" id="16"]
-[ext_resource type="Material" path="res://materials/glow_tube.tres" id="17"]
-[ext_resource type="Script" path="res://scripts/gate.gd" id="18"]
-[ext_resource type="Material" path="res://materials/glow_green.tres" id="19"]
-[ext_resource type="Material" path="res://materials/mesh.tres" id="20"]
-[ext_resource type="Script" path="res://scripts/pickup.gd" id="21"]
-[ext_resource type="Material" path="res://materials/item.tres" id="22"]
-[ext_resource type="PackedScene" path="res://scenes/props/elevator_doors.tscn" id="23"]
-[ext_resource type="Script" path="res://scripts/circuit_lights.gd" id="30"]
-[ext_resource type="AudioStream" path="res://assets/sounds/tube_hum.wav" id="31"]
-[ext_resource type="Script" path="res://scripts/front_doors.gd" id="32"]
-[ext_resource type="ArrayMesh" path="res://assets/models/growth_front_doors.res" id="33"]
-[ext_resource type="Shader" path="res://assets/shaders/growth.gdshader" id="34"]
-[ext_resource type="PackedScene" path="res://scenes/props/bone_saw.tscn" id="35"]
-[ext_resource type="AudioStream" path="res://assets/sounds/board_snap.wav" id="36"]
-[ext_resource type="AudioStream" path="res://assets/sounds/saw_dies.wav" id="37"]
-[ext_resource type="AudioStream" path="res://assets/sounds/door_groan.wav" id="38"]
-[ext_resource type="AudioStream" path="res://assets/sounds/bulkhead_slam.wav" id="39"]
-[ext_resource type="AudioStream" path="res://assets/sounds/shutter_falls.wav" id="40"]
+[ext_resource type="Texture2D" path="res://materials/grid_1m.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/peeled_paint.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/ed_wall_tiles.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/ed_plaster.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/textures/ed_floor.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/textures/ed_hazard.png" id="7"]
+[ext_resource type="Material" path="res://materials/glass.tres" id="8"]
+[ext_resource type="Material" path="res://materials/sealed.tres" id="9"]
+[ext_resource type="Shader" path="res://assets/shaders/growth.gdshader" id="10"]
+[ext_resource type="Texture2D" path="res://assets/textures/lb_floor.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/textures/lb_laminate.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/textures/lb_terrazzo.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/textures/lb_shutter.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/textures/cracked_glass.png" id="15"]
+[ext_resource type="Script" path="res://scripts/front_doors.gd" id="16"]
+[ext_resource type="AudioStream" path="res://assets/sounds/board_snap.wav" id="17"]
+[ext_resource type="AudioStream" path="res://assets/sounds/saw_dies.wav" id="18"]
+[ext_resource type="AudioStream" path="res://assets/sounds/door_groan.wav" id="19"]
+[ext_resource type="AudioStream" path="res://assets/sounds/bulkhead_slam.wav" id="20"]
+[ext_resource type="Material" path="res://materials/wood.tres" id="21"]
+[ext_resource type="ArrayMesh" path="res://assets/models/growth_front_doors.res" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/props/bone_saw.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/props/double_door.tscn" id="24"]
+[ext_resource type="Material" path="res://materials/red.tres" id="25"]
+[ext_resource type="PackedScene" path="res://scenes/props/elevator_doors.tscn" id="26"]
+[ext_resource type="Material" path="res://materials/dark.tres" id="27"]
+[ext_resource type="Script" path="res://scripts/notice.gd" id="28"]
+[ext_resource type="Script" path="res://scripts/gate.gd" id="29"]
+[ext_resource type="Material" path="res://materials/glow_green.tres" id="30"]
+[ext_resource type="Material" path="res://materials/mesh.tres" id="31"]
+[ext_resource type="Material" path="res://materials/glow_red.tres" id="32"]
+[ext_resource type="Material" path="res://materials/glow_amber.tres" id="33"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tube_hum.wav" id="34"]
+[ext_resource type="Texture2D" path="res://assets/textures/lb_map.png" id="35"]
+[ext_resource type="Texture2D" path="res://assets/textures/window_shaft.png" id="36"]
+[ext_resource type="Script" path="res://scripts/circuit_lights.gd" id="37"]
+[ext_resource type="Material" path="res://materials/glow_tube.tres" id="38"]
+[ext_resource type="Material" path="res://materials/steel.tres" id="39"]
+[ext_resource type="Script" path="res://scripts/way_out.gd" id="40"]
 [ext_resource type="AudioStream" path="res://assets/sounds/monitors_on.wav" id="41"]
-[ext_resource type="Script" path="res://scripts/way_out.gd" id="42"]
+[ext_resource type="AudioStream" path="res://assets/sounds/shutter_falls.wav" id="42"]
 
-[sub_resource type="BoxMesh" id="FrontLeaf"]
-material = ExtResource("7")
+[sub_resource type="StandardMaterial3D" id="Board"]
+albedo_color = Color(0.4196, 0.3294, 0.2392, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Chrome"]
+albedo_color = Color(0.6667, 0.7137, 0.749, 1)
+metallic = 0.5
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Black"]
+albedo_color = Color(0.0392, 0.051, 0.0588, 1)
+
+[sub_resource type="StandardMaterial3D" id="Puddle"]
+albedo_color = Color(0.5608, 0.698, 0.8196, 0.28)
+transparency = 1
+roughness = 0.05
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mold"]
+transparency = 1
+roughness = 1.0
+albedo_texture = ExtResource("2")
+
+[sub_resource type="StandardMaterial3D" id="Peel"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+roughness = 1.0
+albedo_texture = ExtResource("3")
+
+[sub_resource type="BoxMesh" id="OldFrontLeaf"]
+material = ExtResource("9")
 size = Vector3(1.09, 2.58, 0.08)
 
-[sub_resource type="StandardMaterial3D" id="CrtOn"]
+[sub_resource type="StandardMaterial3D" id="OldCrtOn"]
 shading_mode = 0
 albedo_color = Color(0.055, 0.2, 0.12, 1)
 
-[sub_resource type="QuadMesh" id="CrtFace"]
-material = SubResource("CrtOn")
-size = Vector2(0.38, 0.32)
+[sub_resource type="QuadMesh" id="OldCrtFace"]
+material = SubResource("OldCrtOn")
+size = Vector2(0.36, 0.27)
 
-[sub_resource type="ShaderMaterial" id="DoorGrowthSkin"]
-shader = ExtResource("34")
+[sub_resource type="ShaderMaterial" id="OldDoorGrowthSkin"]
+shader = ExtResource("10")
 shader_parameter/grown = 1.05
 shader_parameter/awake = 0.8
 
-[sub_resource type="BoxShape3D" id="GateBox"]
+[sub_resource type="BoxShape3D" id="OldGateBox"]
 size = Vector3(1.3, 2.2, 0.06)
 
-[sub_resource type="ConvexPolygonShape3D" id="UpperRampWest"]
+[sub_resource type="ConvexPolygonShape3D" id="OldUpperRampWest"]
 points = PackedVector3Array(-3.5, 2, -12.275, -3.5, 2, -8.7, -3.5, 4, -8.975, -3.5, 4, -8.7, -2.2, 2, -12.275, -2.2, 2, -8.7, -2.2, 4, -8.975, -2.2, 4, -8.7)
 
-[sub_resource type="ConvexPolygonShape3D" id="UpperRampEast"]
+[sub_resource type="ConvexPolygonShape3D" id="OldUpperRampEast"]
 points = PackedVector3Array(2.2, 2, -12.275, 2.2, 2, -8.7, 2.2, 4, -8.975, 2.2, 4, -8.7, 3.5, 2, -12.275, 3.5, 2, -8.7, 3.5, 4, -8.975, 3.5, 4, -8.7)
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_1"]
+[sub_resource type="ConvexPolygonShape3D" id="OldConvexPolygonShape3D_1"]
 points = PackedVector3Array(-4.8, 0, -8.425, -4.8, 0, -12, -4.8, 2, -12, -4.8, 2, -11.725, -3.5, 0, -8.425, -3.5, 0, -12, -3.5, 2, -12, -3.5, 2, -11.725)
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_2"]
+[sub_resource type="ConvexPolygonShape3D" id="OldConvexPolygonShape3D_2"]
 points = PackedVector3Array(3.5, 0, -8.425, 3.5, 0, -12, 3.5, 2, -12, 3.5, 2, -11.725, 4.8, 0, -8.425, 4.8, 0, -12, 4.8, 2, -12, 4.8, 2, -11.725)
+
+[sub_resource type="StandardMaterial3D" id="WallTiles"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("4")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.4167, 0.4167, 0.4167)
+texture_filter = 5
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Plaster"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.3333, 0.3333, 0.3333)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Linoleum"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("6")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 5
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="CeilingBoard"]
+albedo_color = Color(0.5608, 0.6039, 0.5804, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Hazard"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("7")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.4286, 1.4286, 1.4286)
+texture_filter = 5
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="MSteel"]
+albedo_color = Color(0.5529, 0.6039, 0.6392, 1)
+metallic = 0.45
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="MSteelDark"]
+albedo_color = Color(0.302, 0.349, 0.3765, 1)
+metallic = 0.4
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="MCartRed"]
+albedo_color = Color(0.6392, 0.2275, 0.1882, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="MCartYellow"]
+albedo_color = Color(0.7882, 0.6275, 0.1882, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="MMattress"]
+albedo_color = Color(0.349, 0.4039, 0.4157, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="MSheet"]
+albedo_color = Color(0.7255, 0.7137, 0.6431, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="MBlood"]
+albedo_color = Color(0.2902, 0.0824, 0.0706, 1)
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="MRubber"]
+albedo_color = Color(0.0902, 0.098, 0.102, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="MWhite"]
+albedo_color = Color(0.7882, 0.8078, 0.7843, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="MScreen"]
+albedo_color = Color(0.051, 0.102, 0.0902, 1)
+roughness = 0.15
+metallic = 0.2
+
+[sub_resource type="StandardMaterial3D" id="MAmber"]
+albedo_color = Color(0.7843, 0.4784, 0.149, 1)
+roughness = 0.15
+metallic = 0.2
+
+[sub_resource type="StandardMaterial3D" id="MShard"]
+albedo_color = Color(0.8118, 0.8941, 0.902, 1)
+roughness = 0.1
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="LobbyFloor"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("11")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 5
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="LowWall"]
+albedo_color = Color(0.498, 0.6039, 0.5412, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+texture_filter = 5
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Laminate"]
+albedo_color = Color(0.8235, 0.8392, 0.8235, 1)
+albedo_texture = ExtResource("12")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Terrazzo"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("13")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="TerrazzoDark"]
+albedo_color = Color(0.6549, 0.6902, 0.6667, 1)
+albedo_texture = ExtResource("13")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Plank"]
+albedo_color = Color(0.5608, 0.5412, 0.5176, 1)
+albedo_texture = ExtResource("12")
+uv1_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="MRust"]
+albedo_color = Color(0.3529, 0.2275, 0.1725, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MRustDark"]
+albedo_color = Color(0.2275, 0.1569, 0.1333, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="MChrome"]
+albedo_color = Color(0.6824, 0.7255, 0.7569, 1)
+metallic = 0.55
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="MFrost"]
+albedo_color = Color(0.5608, 0.6627, 0.6706, 1)
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="MTrim"]
+albedo_color = Color(0.3098, 0.3647, 0.3294, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Grille"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+cull_mode = 2
+albedo_texture = ExtResource("14")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(2, 2, 2)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MCrtCase"]
+albedo_color = Color(0.5608, 0.5804, 0.5176, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="MCracks"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.8745, 0.949, 0.9725, 0.75)
+albedo_texture = ExtResource("15")
+roughness = 0.2
+
+[sub_resource type="StandardMaterial3D" id="MFloorCracks"]
+transparency = 1
+albedo_color = Color(0.0275, 0.0353, 0.0392, 0.95)
+albedo_texture = ExtResource("15")
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="ShellFloorUnit"]
+material = SubResource("LobbyFloor")
+
+[sub_resource type="MultiMesh" id="ShellFloor"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("ShellFloorUnit")
+buffer = PackedFloat32Array(16.6, 0, 0, 0, 0, 0.2, 0, -0.1, 0, 0, 10.25, -4.825, 16.6, 0, 0, 0, 0, 0.2, 0, -0.1, 0, 0, 2.45, -13.075, 6.25, 0, 0, -5.175, 0, 0.2, 0, -0.1, 0, 0, 1.9, -10.9, 8.4, 0, 0, 4.1, 0, 0.2, 0, -0.1, 0, 0, 1.9, -10.9)
+
+[sub_resource type="BoxShape3D" id="ShellFloorBody1Box"]
+size = Vector3(16.6, 0.2, 10.25)
+
+[sub_resource type="BoxShape3D" id="ShellFloorBody2Box"]
+size = Vector3(16.6, 0.2, 2.45)
+
+[sub_resource type="BoxShape3D" id="ShellFloorBody3Box"]
+size = Vector3(6.25, 0.2, 1.9)
+
+[sub_resource type="BoxShape3D" id="ShellFloorBody4Box"]
+size = Vector3(8.4, 0.2, 1.9)
+
+[sub_resource type="BoxMesh" id="ShellCeilingUnit"]
+material = SubResource("CeilingBoard")
+
+[sub_resource type="MultiMesh" id="ShellCeiling"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("ShellCeilingUnit")
+buffer = PackedFloat32Array(3.5, 0, 0, -6.55, 0, 0.2, 0, 3.7, 0, 0, 14.6, -7, 3.5, 0, 0, 6.55, 0, 0.2, 0, 3.7, 0, 0, 14.6, -7, 9.6, 0, 0, 0, 0, 0.2, 0, 3.7, 0, 0, 9, -4.2, 4.4, 0, 0, 0, 0, 0.2, 0, 3.7, 0, 0, 1.1, -9.25)
+
+[sub_resource type="BoxShape3D" id="ShellCeilingBody1Box"]
+size = Vector3(3.5, 0.2, 14.6)
+
+[sub_resource type="BoxShape3D" id="ShellCeilingBody2Box"]
+size = Vector3(3.5, 0.2, 14.6)
+
+[sub_resource type="BoxShape3D" id="ShellCeilingBody3Box"]
+size = Vector3(9.6, 0.2, 9)
+
+[sub_resource type="BoxShape3D" id="ShellCeilingBody4Box"]
+size = Vector3(4.4, 0.2, 1.1)
+
+[sub_resource type="BoxShape3D" id="ShellWallNorthBox"]
+size = Vector3(16.6, 3.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="ShellWallSouthBox"]
+size = Vector3(2.3, 3.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="ShellWallSouthLintelBox"]
+size = Vector3(3, 0.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="ShellWallSouth2Box"]
+size = Vector3(1.9, 3.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="ShellWallSouthLintel2Box"]
+size = Vector3(2.2, 1, 0.3)
+
+[sub_resource type="BoxShape3D" id="ShellWallSouth3Box"]
+size = Vector3(1.9, 3.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="ShellWallSouthLintel3Box"]
+size = Vector3(3, 0.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="ShellWallSouth4Box"]
+size = Vector3(2.3, 3.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="ShellWindowSillBox"]
+size = Vector3(3, 2.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="ShellWindowSill2Box"]
+size = Vector3(3, 2.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="ShellWallWestBox"]
+size = Vector3(0.3, 3.6, 3.9)
+
+[sub_resource type="BoxShape3D" id="ShellWallWestLintelBox"]
+size = Vector3(0.3, 1.4, 2.2)
+
+[sub_resource type="BoxShape3D" id="ShellWallWest2Box"]
+size = Vector3(0.3, 3.6, 7.9)
+
+[sub_resource type="BoxShape3D" id="ShellWallEastBox"]
+size = Vector3(0.3, 3.6, 3.9)
+
+[sub_resource type="BoxShape3D" id="ShellWallEastLintelBox"]
+size = Vector3(0.3, 1.4, 2.2)
+
+[sub_resource type="BoxShape3D" id="ShellWallEast2Box"]
+size = Vector3(0.3, 3.6, 7.9)
+
+[sub_resource type="BoxShape3D" id="ShellWindowBox"]
+size = Vector3(3, 0.6, 0.06)
+
+[sub_resource type="BoxShape3D" id="ShellWindow2Box"]
+size = Vector3(3, 0.6, 0.06)
+
+[sub_resource type="BoxMesh" id="ShellLowWallsUnit"]
+material = SubResource("LowWall")
+
+[sub_resource type="MultiMesh" id="ShellLowWalls"]
+transform_format = 1
+instance_count = 11
+mesh = SubResource("ShellLowWallsUnit")
+buffer = PackedFloat32Array(16.6, 0, 0, 0, 0, 1.2, 0, 0.6, 0, 0, 0.21, -14.095, 2.3, 0, 0, -7.15, 0, 1.2, 0, 0.6, 0, 0, 0.3, 0.15, 1.9, 0, 0, -2.05, 0, 1.2, 0, 0.6, 0, 0, 0.3, 0.15, 1.9, 0, 0, 2.05, 0, 1.2, 0, 0.6, 0, 0, 0.3, 0.15, 2.3, 0, 0, 7.15, 0, 1.2, 0, 0.6, 0, 0, 0.3, 0.15, 3, 0, 0, -4.5, 0, 1.2, 0, 0.6, 0, 0, 0.3, 0.15, 3, 0, 0, 4.5, 0, 1.2, 0, 0.6, 0, 0, 0.3, 0.15, 0.3, 0, 0, -8.15, 0, 1.2, 0, 0.6, 0, 0, 3.9, -12.05, 0.3, 0, 0, -8.15, 0, 1.2, 0, 0.6, 0, 0, 7.9, -3.95, 0.3, 0, 0, 8.15, 0, 1.2, 0, 0.6, 0, 0, 3.9, -12.05, 0.3, 0, 0, 8.15, 0, 1.2, 0, 0.6, 0, 0, 7.9, -3.95)
+
+[sub_resource type="BoxMesh" id="ShellPlasterWallsUnit"]
+material = SubResource("Plaster")
+
+[sub_resource type="MultiMesh" id="ShellPlasterWalls"]
+transform_format = 1
+instance_count = 16
+mesh = SubResource("ShellPlasterWallsUnit")
+buffer = PackedFloat32Array(16.6, 0, 0, 0, 0, 2.6, 0, 2.5, 0, 0, 0.21, -14.095, 2.3, 0, 0, -7.15, 0, 2.4, 0, 2.4, 0, 0, 0.3, 0.15, 3, 0, 0, -4.5, 0, 0.2, 0, 3.5, 0, 0, 0.3, 0.15, 1.9, 0, 0, -2.05, 0, 2.4, 0, 2.4, 0, 0, 0.3, 0.15, 2.2, 0, 0, 0, 0, 1, 0, 3.1, 0, 0, 0.3, 0.15, 1.9, 0, 0, 2.05, 0, 2.4, 0, 2.4, 0, 0, 0.3, 0.15, 3, 0, 0, 4.5, 0, 0.2, 0, 3.5, 0, 0, 0.3, 0.15, 2.3, 0, 0, 7.15, 0, 2.4, 0, 2.4, 0, 0, 0.3, 0.15, 3, 0, 0, -4.5, 0, 1.6, 0, 2, 0, 0, 0.3, 0.15, 3, 0, 0, 4.5, 0, 1.6, 0, 2, 0, 0, 0.3, 0.15, 0.3, 0, 0, -8.15, 0, 2.4, 0, 2.4, 0, 0, 3.9, -12.05, 0.3, 0, 0, -8.15, 0, 1.4, 0, 2.9, 0, 0, 2.2, -9, 0.3, 0, 0, -8.15, 0, 2.4, 0, 2.4, 0, 0, 7.9, -3.95, 0.3, 0, 0, 8.15, 0, 2.4, 0, 2.4, 0, 0, 3.9, -12.05, 0.3, 0, 0, 8.15, 0, 1.4, 0, 2.9, 0, 0, 2.2, -9, 0.3, 0, 0, 8.15, 0, 2.4, 0, 2.4, 0, 0, 7.9, -3.95)
+
+[sub_resource type="BoxMesh" id="ShellGlassUnit"]
+material = ExtResource("8")
+
+[sub_resource type="MultiMesh" id="ShellGlass"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ShellGlassUnit")
+buffer = PackedFloat32Array(3, 0, 0, -4.5, 0, 0.6, 0, 3.1, 0, 0, 0.03, 0.15, 3, 0, 0, 4.5, 0, 0.6, 0, 3.1, 0, 0, 0.03, 0.15)
+
+[sub_resource type="BoxMesh" id="ShellTrimUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="ShellTrim"]
+transform_format = 1
+instance_count = 24
+mesh = SubResource("ShellTrimUnit")
+buffer = PackedFloat32Array(3.2, 0, 0, -6.4, 0, 0.08, 0, 1.21, 0, 0, 0.035, -13.9825, 3.2, 0, 0, 6.4, 0, 0.08, 0, 1.21, 0, 0, 0.035, -13.9825, 6.75, 0, 0, -4.625, 0, 0.08, 0, 1.21, 0, 0, 0.035, -0.0175, 6.75, 0, 0, 4.625, 0, 0.08, 0, 1.21, 0, 0, 0.035, -0.0175, 0.035, 0, 0, -7.9825, 0, 0.08, 0, 1.21, 0, 0, 3.8, -12.1, 0.035, 0, 0, -7.9825, 0, 0.08, 0, 1.21, 0, 0, 7.8, -3.9, 0.035, 0, 0, 7.9825, 0, 0.08, 0, 1.21, 0, 0, 3.8, -12.1, 0.035, 0, 0, 7.9825, 0, 0.08, 0, 1.21, 0, 0, 7.8, -3.9, 3.2, 0, 0, -6.4, 0, 0.12, 0, 0.06, 0, 0, 0.02, -13.99, 3.2, 0, 0, 6.4, 0, 0.12, 0, 0.06, 0, 0, 0.02, -13.99, 6.75, 0, 0, -4.625, 0, 0.12, 0, 0.06, 0, 0, 0.02, -0.01, 6.75, 0, 0, 4.625, 0, 0.12, 0, 0.06, 0, 0, 0.02, -0.01, 0.02, 0, 0, -7.99, 0, 0.12, 0, 0.06, 0, 0, 3.8, -12.1, 0.02, 0, 0, -7.99, 0, 0.12, 0, 0.06, 0, 0, 7.8, -3.9, 0.02, 0, 0, 7.99, 0, 0.12, 0, 0.06, 0, 0, 3.8, -12.1, 0.02, 0, 0, 7.99, 0, 0.12, 0, 0.06, 0, 0, 7.8, -3.9, 3.2, 0, 0, -6.4, 0, 0.1, 0, 3.55, 0, 0, 0.03, -13.985, 3.2, 0, 0, 6.4, 0, 0.1, 0, 3.55, 0, 0, 0.03, -13.985, 6.75, 0, 0, -4.625, 0, 0.1, 0, 3.55, 0, 0, 0.03, -0.015, 6.75, 0, 0, 4.625, 0, 0.1, 0, 3.55, 0, 0, 0.03, -0.015, 0.03, 0, 0, -7.985, 0, 0.1, 0, 3.55, 0, 0, 3.8, -12.1, 0.03, 0, 0, -7.985, 0, 0.1, 0, 3.55, 0, 0, 7.8, -3.9, 0.03, 0, 0, 7.985, 0, 0.1, 0, 3.55, 0, 0, 3.8, -12.1, 0.03, 0, 0, 7.985, 0, 0.1, 0, 3.55, 0, 0, 7.8, -3.9)
+
+[sub_resource type="BoxMesh" id="ShellCeilingGridUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="ShellCeilingGrid"]
+transform_format = 1
+instance_count = 33
+mesh = SubResource("ShellCeilingGridUnit")
+buffer = PackedFloat32Array(0.024, 0, 0, -7, 0, 0.012, 0, 3.594, 0, 0, 14, -7, 0.024, 0, 0, -6, 0, 0.012, 0, 3.594, 0, 0, 14, -7, 0.024, 0, 0, -5, 0, 0.012, 0, 3.594, 0, 0, 14, -7, 0.024, 0, 0, -4, 0, 0.012, 0, 3.594, 0, 0, 8.7, -4.35, 0.024, 0, 0, -3, 0, 0.012, 0, 3.594, 0, 0, 8.7, -4.35, 0.024, 0, 0, -2, 0, 0.012, 0, 3.594, 0, 0, 8.7, -4.35, 0.024, 0, 0, -1, 0, 0.012, 0, 3.594, 0, 0, 8.7, -4.35, 0.024, 0, 0, 0, 0, 0.012, 0, 3.594, 0, 0, 8.7, -4.35, 0.024, 0, 0, 1, 0, 0.012, 0, 3.594, 0, 0, 8.7, -4.35, 0.024, 0, 0, 2, 0, 0.012, 0, 3.594, 0, 0, 8.7, -4.35, 0.024, 0, 0, 3, 0, 0.012, 0, 3.594, 0, 0, 8.7, -4.35, 0.024, 0, 0, 4, 0, 0.012, 0, 3.594, 0, 0, 8.7, -4.35, 0.024, 0, 0, 5, 0, 0.012, 0, 3.594, 0, 0, 14, -7, 0.024, 0, 0, 6, 0, 0.012, 0, 3.594, 0, 0, 14, -7, 0.024, 0, 0, 7, 0, 0.012, 0, 3.594, 0, 0, 14, -7, 16, 0, 0, 0, 0, 0.012, 0, 3.594, 0, 0, 0.024, -8, 16, 0, 0, 0, 0, 0.012, 0, 3.594, 0, 0, 0.024, -7, 16, 0, 0, 0, 0, 0.012, 0, 3.594, 0, 0, 0.024, -6, 16, 0, 0, 0, 0, 0.012, 0, 3.594, 0, 0, 0.024, -5, 16, 0, 0, 0, 0, 0.012, 0, 3.594, 0, 0, 0.024, -4, 16, 0, 0, 0, 0, 0.012, 0, 3.594, 0, 0, 0.024, -3, 16, 0, 0, 0, 0, 0.012, 0, 3.594, 0, 0, 0.024, -2, 16, 0, 0, 0, 0, 0.012, 0, 3.594, 0, 0, 0.024, -1, 3.2, 0, 0, -6.4, 0, 0.012, 0, 3.594, 0, 0, 0.024, -13, 3.2, 0, 0, -6.4, 0, 0.012, 0, 3.594, 0, 0, 0.024, -12, 3.2, 0, 0, -6.4, 0, 0.012, 0, 3.594, 0, 0, 0.024, -11, 3.2, 0, 0, -6.4, 0, 0.012, 0, 3.594, 0, 0, 0.024, -10, 3.2, 0, 0, -6.4, 0, 0.012, 0, 3.594, 0, 0, 0.024, -9, 3.2, 0, 0, 6.4, 0, 0.012, 0, 3.594, 0, 0, 0.024, -13, 3.2, 0, 0, 6.4, 0, 0.012, 0, 3.594, 0, 0, 0.024, -12, 3.2, 0, 0, 6.4, 0, 0.012, 0, 3.594, 0, 0, 0.024, -11, 3.2, 0, 0, 6.4, 0, 0.012, 0, 3.594, 0, 0, 0.024, -10, 3.2, 0, 0, 6.4, 0, 0.012, 0, 3.594, 0, 0, 0.024, -9)
+
+[sub_resource type="BoxMesh" id="ShellMissingTilesUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="ShellMissingTiles"]
+transform_format = 1
+instance_count = 11
+mesh = SubResource("ShellMissingTilesUnit")
+buffer = PackedFloat32Array(1, 0, 0, -6.5, 0, 0.006, 0, 3.597, 0, 0, 1, -3.5, 1, 0, 0, -5.5, 0, 0.006, 0, 3.597, 0, 0, 1, -3.5, 1, 0, 0, -2.5, 0, 0.006, 0, 3.597, 0, 0, 1, -2.5, 1, 0, 0, 2.5, 0, 0.006, 0, 3.597, 0, 0, 1, -6.5, 1, 0, 0, 5.5, 0, 0.006, 0, 3.597, 0, 0, 1, -1.5, 1, 0, 0, 6.5, 0, 0.006, 0, 3.597, 0, 0, 1, -6.5, 1, 0, 0, -6.5, 0, 0.006, 0, 3.597, 0, 0, 1, -11.5, 1, 0, 0, -1.5, 0, 0.006, 0, 3.597, 0, 0, 1, -7.5, 1, 0, 0, 6.5, 0, 0.006, 0, 3.597, 0, 0, 1, -10.5, 1, 0, 0, 3.5, 0, 0.006, 0, 3.597, 0, 0, 1, -2.5, 1, 0, 0, -0.5, 0, 0.006, 0, 3.597, 0, 0, 1, -1.5)
+
+[sub_resource type="StandardMaterial3D" id="MBoardTile"]
+albedo_color = Color(0.451, 0.4863, 0.4588, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="ShellSaggingTilesUnit"]
+material = SubResource("MBoardTile")
+
+[sub_resource type="MultiMesh" id="ShellSaggingTiles"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("ShellSaggingTilesUnit")
+buffer = PackedFloat32Array(0.9599, 0.0002, 0, -5.5, -0.0093, 0.0166, -0.5368, 3.33, -0.0062, 0.0112, 0.7959, -3.38, 0.9599, -0.0003, 0, -2.5, 0.012, 0.0171, 0.4944, 3.33, -0.0072, -0.0103, 0.8229, -2.38, 0.9548, -0.0021, 0, 5.5, 0.0851, 0.0171, 0.4944, 3.33, -0.0512, -0.0102, 0.8229, -1.38, 0.96, 0.0002, 0, 6.5, -0.0067, 0.0166, -0.5368, 3.33, -0.0045, 0.0112, 0.7959, -6.38, 0.96, -0, 0, -1.5, 0.0015, 0.0166, -0.5368, 3.33, 0.001, 0.0112, 0.7959, -7.38, 0.9598, -0.0004, 0, 6.5, 0.0176, 0.0171, 0.4944, 3.33, -0.0106, -0.0103, 0.8229, -10.38)
+
+[sub_resource type="BoxMesh" id="ShellFallenTilesUnit"]
+material = SubResource("MBoardTile")
+
+[sub_resource type="MultiMesh" id="ShellFallenTiles"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("ShellFallenTilesUnit")
+buffer = PackedFloat32Array(0.7308, 0.0001, 0.2847, -6.4, 0, 0.02, -0.0122, 0.02, -0.3254, 0.0003, 0.6394, -3.2, 0.2052, 0, 0.6578, -2.9, 0, 0.02, 0, 0.02, -0.5638, 0, 0.2394, -2.1, 0.5734, 0, 0.3155, 6.6, 0, 0.02, 0, 0.02, -0.4015, 0, 0.4505, -6.3, 0.4402, 0.0001, 0.1247, 3.4, 0, 0.02, -0.0209, 0.02, -0.0936, 0.0007, 0.5865, -7.9, 0.3776, 0, 0.3886, -6.9, 0, 0.02, 0, 0.02, -0.4663, 0, 0.3147, -11.5)
+
+[sub_resource type="BoxMesh" id="ShellCablesUnit"]
+material = SubResource("MRubber")
+
+[sub_resource type="MultiMesh" id="ShellCables"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("ShellCablesUnit")
+buffer = PackedFloat32Array(0.0199, -0.0872, 0, -5.6, 0.0017, 0.9865, -0.0028, 3.1, 0.0002, 0.1386, 0.0198, -3.3, 0.0149, 0.0627, 0, -5.4, -0.0015, 0.5894, 0.0023, 3.3, 0.0002, -0.0933, 0.0148, -3.5, 0.0198, 0.1253, 0, 2.6, -0.0028, 0.8878, -0.0017, 3.15, -0.0002, 0.0777, 0.0199, -6.4, 0.0198, -0.1251, 0, 6.4, 0.0031, 0.7858, 0.0021, 3.2, -0.0003, -0.0826, 0.0199, -6.6)
+
+[sub_resource type="QuadMesh" id="ShellCeilingStainsPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("Peel")
+
+[sub_resource type="MultiMesh" id="ShellCeilingStainsPic"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("ShellCeilingStainsPicUnit")
+buffer = PackedFloat32Array(2, 0, 0, -4.6, 0, 0, -1, 3.587, 0, 2, 0, -3.5, 1.6, 0, 0, 1.2, 0, 0, -1, 3.587, 0, 1.6, 0, -2.2, 1.9, 0, 0, 4.6, 0, 0, -1, 3.587, 0, 1.9, 0, -6.4, 1.7, 0, 0, -1.6, 0, 0, -1, 3.587, 0, 1.7, 0, -6.6, 1.6, 0, 0, 6.5, 0, 0, -1, 3.587, 0, 1.6, 0, -12.6, 1.5, 0, 0, -6.6, 0, 0, -1, 3.587, 0, 1.5, 0, -8)
+
+[sub_resource type="QuadMesh" id="ShellMoldStreaksPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("Mold")
+
+[sub_resource type="MultiMesh" id="ShellMoldStreaksPic"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("ShellMoldStreaksPicUnit")
+buffer = PackedFloat32Array(1.7, 0, 0, -6.6, 0, 1.8, 0, 2.65, 0, 0, 1, -13.985, 0, 0, 1, -7.985, 0, 2, 0, 2.5, -1.8, 0, 0, -5.6, 0, 0, 1, -7.985, 0, 1.8, 0, 2.6, -1.3, 0, 0, -12.6, 0, 0, -1, 7.985, 0, 2, 0, 2.5, 2, 0, 0, -4.6, 0, 0, -1, 7.985, 0, 1.8, 0, 2.6, 1.3, 0, 0, -11.6, -1.3, 0, 0, -2.2, 0, 1.8, 0, 2.6, -0, 0, -1, -0.015, -1.5, 0, 0, 7, 0, 1.9, 0, 2.6, -0, 0, -1, -0.015, -2.4, 0, 0, -4.5, 0, 1.6, 0, 1.9, -0, 0, -1, -0.015)
+
+[sub_resource type="QuadMesh" id="ShellPeeledPaintPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("Peel")
+
+[sub_resource type="MultiMesh" id="ShellPeeledPaintPic"]
+transform_format = 1
+instance_count = 15
+mesh = SubResource("ShellPeeledPaintPicUnit")
+buffer = PackedFloat32Array(-0, 0, 1, -7.982, -0.6253, -0.4116, 0, 1.8139, 0.588, -0.4377, 0, -1.2, -0, -0, 1, -7.982, 0.5343, -0.1304, 0, 2.8481, 0.1863, 0.374, 0, -3.1, -0, 0, 1, -7.982, -1.0001, -0.2598, 0, 1.6541, 0.3712, -0.7001, 0, -6.8, 0, 0, 1, -7.982, -0.2608, 0.811, 0, 1.5712, -1.1585, -0.1826, 0, -10.8, 0, -0, 1, -7.982, 0.778, 0.3578, 0, 2.6117, -0.5111, 0.5446, 0, -13.3, 0, -0, -1, 7.982, 0.3179, 0.5668, 0, 1.5255, 0.8097, -0.2226, 0, -1.2, 0, -0, -1, 7.982, 0.1258, 0.4602, 0, 1.8234, 0.6574, -0.088, 0, -3.1, 0, 0, -1, 7.982, -0.6758, 0.3105, 0, 2.2887, 0.4435, 0.4731, 0, -6.8, -0, -0, -1, 7.982, 0.0014, -0.6637, 0, 2.3825, -0.9482, -0.0009, 0, -10.8, -0, -0, -1, 7.982, 0.8073, -0.1011, 0, 2.6262, -0.1444, -0.5651, 0, -13.3, -0.5358, -0.5892, 0, -7.1, -0.8418, 0.3751, 0, 2.4977, -0, -0, -1, -0.018, -0.0838, 0.4566, 0, -5.2, 0.6523, 0.0587, 0, 2.2078, -0, 0, -1, -0.018, -0.0547, -0.3726, 0, 2.1, -0.5323, 0.0383, 0, 1.789, -0, -0, -1, -0.018, 0.6983, 0.4228, 0, 4.4, 0.604, -0.4888, 0, 1.9004, 0, 0, -1, -0.018, -0.9236, 0.0022, 0, 6.6, 0.0032, 0.6466, 0, 2.458, -0, 0, -1, -0.018)
+
+[sub_resource type="QuadMesh" id="ShellFloorCracksPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("MFloorCracks")
+
+[sub_resource type="MultiMesh" id="ShellFloorCracksPic"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("ShellFloorCracksPicUnit")
+buffer = PackedFloat32Array(2.0673, -0.7524, 0, -5.4, 0, 0, 1, 0.004, -0.7524, -2.0673, 0, -1.6, -1.2213, -1.4555, 0, 3.9, 0, -0, 1, 0.004, -1.4555, 1.2213, 0, -1.3, -0.8208, 2.2553, 0, -3.6, -0, -0, 1, 0.004, 2.2553, 0.8208, 0, -7.4, 1, -1.7321, 0, 6.4, 0, 0, 1, 0.004, -1.7321, -1, 0, -9.4, 1.0927, 1.3023, 0, -6.7, -0, 0, 1, 0.004, 1.3023, -1.0927, 0, -10.4, -1.6914, 0.6156, 0, 4.6, -0, -0, 1, 0.004, 0.6156, 1.6914, 0, -4.6)
+
+[sub_resource type="BoxMesh" id="ShellPapersUnit"]
+material = SubResource("MWhite")
+
+[sub_resource type="MultiMesh" id="ShellPapers"]
+transform_format = 1
+instance_count = 16
+mesh = SubResource("ShellPapersUnit")
+buffer = PackedFloat32Array(-0.1679, 0, 0.1802, -4.2962, 0, 0.003, 0, 0.005, -0.1262, 0, -0.2398, -3.423, -0.109, 0, 0.2564, -6.319, 0, 0.003, 0, 0.0055, -0.1795, 0, -0.1558, -8.3007, 0.1393, 0, 0.2245, -2.7941, 0, 0.003, 0, 0.006, -0.1572, 0, 0.199, -3.1677, 0.0922, 0, 0.2696, 3.0638, 0, 0.003, 0, 0.0065, -0.1887, 0, 0.1317, -7.6539, 0.0257, 0, -0.2977, 0.8776, 0, 0.003, 0, 0.007, 0.2084, 0, 0.0367, -2.542, 0.2096, 0, -0.0187, -1.1954, 0, 0.003, 0, 0.0075, 0.0131, 0, 0.2994, -7.4951, 0.0513, 0, 0.2909, -7.393, 0, 0.003, 0, 0.008, -0.2036, 0, 0.0733, -1.4019, 0.0481, 0, 0.292, -1.5647, 0, 0.003, 0, 0.0085, -0.2044, 0, 0.0687, -2.3379, 0.1881, 0, 0.1335, -3.5775, 0, 0.003, 0, 0.009, -0.0935, 0, 0.2687, -6.8527, -0.1454, 0, 0.2165, -6.0663, 0, 0.003, 0, 0.0095, -0.1515, 0, -0.2077, -7.614, 0.1404, 0, -0.2231, -0.6925, 0, 0.003, 0, 0.01, 0.1562, 0, 0.2005, -1.5509, 0.0868, 0, -0.2732, -4.6941, 0, 0.003, 0, 0.0105, 0.1912, 0, 0.124, -2.5797, 0.1954, 0, -0.1097, -3.7074, 0, 0.003, 0, 0.011, 0.0768, 0, 0.2792, -3.1426, 0.185, 0, 0.142, -4.4905, 0, 0.003, 0, 0.0115, -0.0994, 0, 0.2642, -2.206, 0.0153, 0, 0.2992, -6.6985, 0, 0.003, 0, 0.012, -0.2094, 0, 0.0218, -7.6348, -0.2097, 0, 0.017, 3.0278, 0, 0.003, 0, 0.0125, -0.0119, 0, -0.2995, -2.6213)
+
+[sub_resource type="BoxMesh" id="WindowsFramesUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="WindowsFrames"]
+transform_format = 1
+instance_count = 14
+mesh = SubResource("WindowsFramesUnit")
+buffer = PackedFloat32Array(0.06, 0, 0, -5.97, 0, 0.6, 0, 3.1, 0, 0, 0.18, 0.15, 0.06, 0, 0, -4.99, 0, 0.6, 0, 3.1, 0, 0, 0.18, 0.15, 0.06, 0, 0, -4.01, 0, 0.6, 0, 3.1, 0, 0, 0.18, 0.15, 0.06, 0, 0, -3.03, 0, 0.6, 0, 3.1, 0, 0, 0.18, 0.15, 0.06, 0, 0, 3.03, 0, 0.6, 0, 3.1, 0, 0, 0.18, 0.15, 0.06, 0, 0, 4.01, 0, 0.6, 0, 3.1, 0, 0, 0.18, 0.15, 0.06, 0, 0, 4.99, 0, 0.6, 0, 3.1, 0, 0, 0.18, 0.15, 0.06, 0, 0, 5.97, 0, 0.6, 0, 3.1, 0, 0, 0.18, 0.15, 3, 0, 0, -4.5, 0, 0.05, 0, 2.825, 0, 0, 0.22, 0.15, 3, 0, 0, -4.5, 0, 0.05, 0, 3.375, 0, 0, 0.22, 0.15, 3, 0, 0, 4.5, 0, 0.05, 0, 2.825, 0, 0, 0.22, 0.15, 3, 0, 0, 4.5, 0, 0.05, 0, 3.375, 0, 0, 0.22, 0.15, 3.16, 0, 0, -4.5, 0, 0.08, 0, 2.76, 0, 0, 0.14, -0.02, 3.16, 0, 0, 4.5, 0, 0.08, 0, 2.76, 0, 0, 0.14, -0.02)
+
+[sub_resource type="StandardMaterial3D" id="MNight"]
+albedo_color = Color(0.2392, 0.3294, 0.4078, 1)
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="WindowsNightUnit"]
+material = SubResource("MNight")
+
+[sub_resource type="MultiMesh" id="WindowsNight"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("WindowsNightUnit")
+buffer = PackedFloat32Array(3, 0, 0, -4.5, 0, 0.6, 0, 3.1, 0, 0, 0.01, 0.29, 3, 0, 0, 4.5, 0, 0.6, 0, 3.1, 0, 0, 0.01, 0.29)
+
+[sub_resource type="QuadMesh" id="WindowsCracksPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("MCracks")
+
+[sub_resource type="MultiMesh" id="WindowsCracksPic"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("WindowsCracksPicUnit")
+buffer = PackedFloat32Array(-1.1, 0, 0, -5, 0, 0.58, 0, 3.1, -0, 0, -1, 0.125, -1.2, 0, 0, 4.6, 0, 0.58, 0, 3.1, -0, 0, -1, 0.125)
+
+[sub_resource type="StandardMaterial3D" id="MOldGreen"]
+albedo_color = Color(0.2745, 0.3412, 0.3098, 1)
+roughness = 0.6
+metallic = 0.1
+
+[sub_resource type="BoxMesh" id="DoorsMainDoorsRailsLUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="DoorsMainDoorsRailsL"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("DoorsMainDoorsRailsLUnit")
+buffer = PackedFloat32Array(0.1, 0, 0, -1.03, 0, 2.56, 0, 0, 0, 0, 0.22, 0, 0.1, 0, 0, -0.07, 0, 2.56, 0, 0, 0, 0, 0.22, 0, 0.98, 0, 0, -0.55, 0, 0.26, 0, -1.15, 0, 0, 0.22, 0, 0.98, 0, 0, -0.55, 0, 0.12, 0, -0.2, 0, 0, 0.22, 0, 0.98, 0, 0, -0.55, 0, 0.14, 0, 1.21, 0, 0, 0.22, 0)
+
+[sub_resource type="BoxMesh" id="DoorsMainDoorsRailsRUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="DoorsMainDoorsRailsR"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("DoorsMainDoorsRailsRUnit")
+buffer = PackedFloat32Array(0.1, 0, 0, 0.07, 0, 2.56, 0, 0, 0, 0, 0.22, 0, 0.1, 0, 0, 1.03, 0, 2.56, 0, 0, 0, 0, 0.22, 0, 0.98, 0, 0, 0.55, 0, 0.26, 0, -1.15, 0, 0, 0.22, 0, 0.98, 0, 0, 0.55, 0, 0.12, 0, -0.2, 0, 0, 0.22, 0, 0.98, 0, 0, 0.55, 0, 0.14, 0, 1.21, 0, 0, 0.22, 0)
+
+[sub_resource type="BoxMesh" id="DoorsMainDoorsPanesUnit"]
+material = ExtResource("8")
+
+[sub_resource type="MultiMesh" id="DoorsMainDoorsPanes"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("DoorsMainDoorsPanesUnit")
+buffer = PackedFloat32Array(0.86, 0, 0, -0.55, 0, 1.2, 0, 0.5, 0, 0, 0.02, -0.1, 0.86, 0, 0, 0.55, 0, 1.2, 0, 0.5, 0, 0, 0.02, -0.1)
+
+[sub_resource type="BoxMesh" id="DoorsMainDoorsDarkUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="DoorsMainDoorsDark"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("DoorsMainDoorsDarkUnit")
+buffer = PackedFloat32Array(0.86, 0, 0, -0.55, 0, 1.2, 0, 0.5, 0, 0, 0.006, -0.101, 0.86, 0, 0, 0.55, 0, 1.2, 0, 0.5, 0, 0, 0.006, -0.101)
+
+[sub_resource type="QuadMesh" id="DoorsMainDoorsCracksPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("MCracks")
+
+[sub_resource type="MultiMesh" id="DoorsMainDoorsCracksPic"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("DoorsMainDoorsCracksPicUnit")
+buffer = PackedFloat32Array(-0.86, 0, 0, -0.55, 0, 1.2, 0, 0.5, -0, 0, -1, -0.115, -0.86, 0, 0, 0.55, 0, 1.2, 0, 0.45, -0, 0, -1, -0.115)
+
+[sub_resource type="BoxMesh" id="DoorsMainDoorsBarsUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="DoorsMainDoorsBars"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("DoorsMainDoorsBarsUnit")
+buffer = PackedFloat32Array(0.8, 0, 0, -0.55, 0, 0.05, 0, -0.2, 0, 0, 0.05, -0.17, 0.8, 0, 0, 0.55, 0, 0.05, 0, -0.2, 0, 0, 0.05, -0.17, 0.06, 0, 0, -0.93, 0, 0.09, 0, -0.2, 0, 0, 0.07, -0.135, 0.06, 0, 0, -0.17, 0, 0.09, 0, -0.2, 0, 0, 0.07, -0.135, 0.06, 0, 0, 0.17, 0, 0.09, 0, -0.2, 0, 0, 0.07, -0.135, 0.06, 0, 0, 0.93, 0, 0.09, 0, -0.2, 0, 0, 0.07, -0.135)
+
+[sub_resource type="BoxMesh" id="DoorsScrewsUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="DoorsScrews"]
+transform_format = 1
+instance_count = 40
+mesh = SubResource("DoorsScrewsUnit")
+buffer = PackedFloat32Array(0.018, 0, 0, -1.3, 0, 0.018, 0, 0.365, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.3, 0, 0.018, 0, 0.475, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.36, 0, 0.018, 0, 0.365, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.36, 0, 0.018, 0, 0.475, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.3, 0, 0.018, 0, 0.365, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.3, 0, 0.018, 0, 0.475, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.36, 0, 0.018, 0, 0.365, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.36, 0, 0.018, 0, 0.475, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.3, 0, 0.018, 0, 0.805, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.3, 0, 0.018, 0, 0.915, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.36, 0, 0.018, 0, 0.805, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.36, 0, 0.018, 0, 0.915, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.3, 0, 0.018, 0, 0.805, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.3, 0, 0.018, 0, 0.915, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.36, 0, 0.018, 0, 0.805, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.36, 0, 0.018, 0, 0.915, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.3, 0, 0.018, 0, 1.245, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.3, 0, 0.018, 0, 1.355, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.36, 0, 0.018, 0, 1.245, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.36, 0, 0.018, 0, 1.355, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.3, 0, 0.018, 0, 1.245, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.3, 0, 0.018, 0, 1.355, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.36, 0, 0.018, 0, 1.245, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.36, 0, 0.018, 0, 1.355, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.3, 0, 0.018, 0, 1.685, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.3, 0, 0.018, 0, 1.795, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.36, 0, 0.018, 0, 1.685, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.36, 0, 0.018, 0, 1.795, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.3, 0, 0.018, 0, 1.685, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.3, 0, 0.018, 0, 1.795, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.36, 0, 0.018, 0, 1.685, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.36, 0, 0.018, 0, 1.795, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.3, 0, 0.018, 0, 2.125, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.3, 0, 0.018, 0, 2.235, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.36, 0, 0.018, 0, 2.125, 0, 0, 0.01, -0.063, 0.018, 0, 0, -1.36, 0, 0.018, 0, 2.235, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.3, 0, 0.018, 0, 2.125, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.3, 0, 0.018, 0, 2.235, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.36, 0, 0.018, 0, 2.125, 0, 0, 0.01, -0.063, 0.018, 0, 0, 1.36, 0, 0.018, 0, 2.235, 0, 0, 0.01, -0.063)
+
+[sub_resource type="BoxMesh" id="DoorsMainFrameUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="DoorsMainFrame"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("DoorsMainFrameUnit")
+buffer = PackedFloat32Array(0.14, 0, 0, -1.17, 0, 2.74, 0, 1.37, 0, 0, 0.365, 0.1475, 0.14, 0, 0, 1.17, 0, 2.74, 0, 1.37, 0, 0, 0.365, 0.1475, 2.48, 0, 0, 0, 0, 0.14, 0, 2.67, 0, 0, 0.365, 0.1475)
+
+[sub_resource type="BoxMesh" id="DoorsMatUnit"]
+material = SubResource("MRubber")
+
+[sub_resource type="MultiMesh" id="DoorsMat"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DoorsMatUnit")
+buffer = PackedFloat32Array(2, 0, 0, 0, 0, 0.012, 0, 0.006, 0, 0, 0.88, -0.56)
+
+[sub_resource type="BoxMesh" id="DoorsFrontLeavesLeftRailsUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="DoorsFrontLeavesLeftRails"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("DoorsFrontLeavesLeftRailsUnit")
+buffer = PackedFloat32Array(0.1, 0, 0, 0.07, 0, 2.56, 0, 1.3, 0, 0, 0.1, 0, 0.1, 0, 0, 1.03, 0, 2.56, 0, 1.3, 0, 0, 0.1, 0, 0.98, 0, 0, 0.55, 0, 0.26, 0, 0.15, 0, 0, 0.1, 0, 0.98, 0, 0, 0.55, 0, 0.12, 0, 1.1, 0, 0, 0.1, 0, 0.98, 0, 0, 0.55, 0, 0.14, 0, 2.51, 0, 0, 0.1, 0)
+
+[sub_resource type="BoxMesh" id="DoorsFrontLeavesRightRailsUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="DoorsFrontLeavesRightRails"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("DoorsFrontLeavesRightRailsUnit")
+buffer = PackedFloat32Array(0.1, 0, 0, -1.03, 0, 2.56, 0, 1.3, 0, 0, 0.1, 0, 0.1, 0, 0, -0.07, 0, 2.56, 0, 1.3, 0, 0, 0.1, 0, 0.98, 0, 0, -0.55, 0, 0.26, 0, 0.15, 0, 0, 0.1, 0, 0.98, 0, 0, -0.55, 0, 0.12, 0, 1.1, 0, 0, 0.1, 0, 0.98, 0, 0, -0.55, 0, 0.14, 0, 2.51, 0, 0, 0.1, 0)
+
+[sub_resource type="StandardMaterial3D" id="MDoorSteel"]
+albedo_color = Color(0.4902, 0.5451, 0.5765, 1)
+metallic = 0.4
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="MDoorGreen"]
+albedo_color = Color(0.3647, 0.4784, 0.4706, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="DoorsToHallwayLeafLeftPanelsLeftUnit"]
+material = SubResource("MRust")
+
+[sub_resource type="MultiMesh" id="DoorsToHallwayLeafLeftPanelsLeft"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("DoorsToHallwayLeafLeftPanelsLeftUnit")
+buffer = PackedFloat32Array(0.98, 0, 0, 0.55, 0, 0.34, 0, 0.2, 0, 0, 0.075, 0, 0.98, 0, 0, 0.55, 0, 0.07, 0, 0.62, 0, 0, 0.08, 0, 0.98, 0, 0, 0.55, 0, 0.07, 0, 0.95, 0, 0, 0.08, 0, 0.98, 0, 0, 0.55, 0, 0.07, 0, 1.28, 0, 0, 0.08, 0)
+
+[sub_resource type="BoxMesh" id="DoorsToHallwayLeafLeftPaneLeftUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="DoorsToHallwayLeafLeftPaneLeft"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DoorsToHallwayLeafLeftPaneLeftUnit")
+buffer = PackedFloat32Array(0.24, 0, 0, 0.55, 0, 0.5, 0, 1.72, 0, 0, 0.075, 0)
+
+[sub_resource type="BoxMesh" id="DoorsToHallwayLeafLeftHandleLeftUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="DoorsToHallwayLeafLeftHandleLeft"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DoorsToHallwayLeafLeftHandleLeftUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, 0.957, 0, 0.34, 0, 1.12, 0, 0, 0.15, 0)
+
+[sub_resource type="BoxMesh" id="DoorsToWaitingRoomLeafLeftFrostLeftUnit"]
+material = SubResource("MFrost")
+
+[sub_resource type="MultiMesh" id="DoorsToWaitingRoomLeafLeftFrostLeft"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DoorsToWaitingRoomLeafLeftFrostLeftUnit")
+buffer = PackedFloat32Array(0.8, 0, 0, 0.55, 0, 1.02, 0, 1.45, 0, 0, 0.07, 0)
+
+[sub_resource type="BoxMesh" id="DoorsToWaitingRoomLeafLeftMidLeftUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="DoorsToWaitingRoomLeafLeftMidLeft"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("DoorsToWaitingRoomLeafLeftMidLeftUnit")
+buffer = PackedFloat32Array(0.03, 0, 0, 0.55, 0, 1.02, 0, 1.45, 0, 0, 0.08, 0, 0.8, 0, 0, 0.55, 0, 0.03, 0, 1.45, 0, 0, 0.08, 0, 0.98, 0, 0, 0.55, 0, 0.32, 0, 0.2, 0, 0, 0.075, 0)
+
+[sub_resource type="BoxMesh" id="DoorsToWaitingRoomLeafLeftHandleLeftUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="DoorsToWaitingRoomLeafLeftHandleLeft"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DoorsToWaitingRoomLeafLeftHandleLeftUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, 0.946, 0, 0.3, 0, 1.05, 0, 0, 0.15, 0)
+
+[sub_resource type="BoxMesh" id="DoorsToHallwayLeafRightPanelsRightUnit"]
+material = SubResource("MRust")
+
+[sub_resource type="MultiMesh" id="DoorsToHallwayLeafRightPanelsRight"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("DoorsToHallwayLeafRightPanelsRightUnit")
+buffer = PackedFloat32Array(0.98, 0, 0, -0.55, 0, 0.34, 0, 0.2, 0, 0, 0.075, 0, 0.98, 0, 0, -0.55, 0, 0.07, 0, 0.62, 0, 0, 0.08, 0, 0.98, 0, 0, -0.55, 0, 0.07, 0, 0.95, 0, 0, 0.08, 0, 0.98, 0, 0, -0.55, 0, 0.07, 0, 1.28, 0, 0, 0.08, 0)
+
+[sub_resource type="BoxMesh" id="DoorsToHallwayLeafRightPaneRightUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="DoorsToHallwayLeafRightPaneRight"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DoorsToHallwayLeafRightPaneRightUnit")
+buffer = PackedFloat32Array(0.24, 0, 0, -0.55, 0, 0.5, 0, 1.72, 0, 0, 0.075, 0)
+
+[sub_resource type="BoxMesh" id="DoorsToHallwayLeafRightHandleRightUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="DoorsToHallwayLeafRightHandleRight"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DoorsToHallwayLeafRightHandleRightUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, -0.957, 0, 0.34, 0, 1.12, 0, 0, 0.15, 0)
+
+[sub_resource type="BoxMesh" id="DoorsToWaitingRoomLeafRightFrostRightUnit"]
+material = SubResource("MFrost")
+
+[sub_resource type="MultiMesh" id="DoorsToWaitingRoomLeafRightFrostRight"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DoorsToWaitingRoomLeafRightFrostRightUnit")
+buffer = PackedFloat32Array(0.8, 0, 0, -0.55, 0, 1.02, 0, 1.45, 0, 0, 0.07, 0)
+
+[sub_resource type="BoxMesh" id="DoorsToWaitingRoomLeafRightMidRightUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="DoorsToWaitingRoomLeafRightMidRight"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("DoorsToWaitingRoomLeafRightMidRightUnit")
+buffer = PackedFloat32Array(0.03, 0, 0, -0.55, 0, 1.02, 0, 1.45, 0, 0, 0.08, 0, 0.8, 0, 0, -0.55, 0, 0.03, 0, 1.45, 0, 0, 0.08, 0, 0.98, 0, 0, -0.55, 0, 0.32, 0, 0.2, 0, 0, 0.075, 0)
+
+[sub_resource type="BoxMesh" id="DoorsToWaitingRoomLeafRightHandleRightUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="DoorsToWaitingRoomLeafRightHandleRight"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DoorsToWaitingRoomLeafRightHandleRightUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, -0.946, 0, 0.3, 0, 1.05, 0, 0, 0.15, 0)
+
+[sub_resource type="BoxMesh" id="DoorsJambsUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="DoorsJambs"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("DoorsJambsUnit")
+buffer = PackedFloat32Array(0.39, 0, 0, -8.145, 0, 2.32, 0, 1.16, 0, 0, 0.14, -10.15, 0.39, 0, 0, -8.145, 0, 2.32, 0, 1.16, 0, 0, 0.14, -7.85, 0.39, 0, 0, 8.145, 0, 2.32, 0, 1.16, 0, 0, 0.14, -10.15, 0.39, 0, 0, 8.145, 0, 2.32, 0, 1.16, 0, 0, 0.14, -7.85, 0.39, 0, 0, -8.145, 0, 0.14, 0, 2.25, 0, 0, 2.16, -9, 0.39, 0, 0, 8.145, 0, 0.14, 0, 2.25, 0, 0, 2.16, -9)
+
+[sub_resource type="StandardMaterial3D" id="MSignBlue"]
+albedo_color = Color(0.1725, 0.2471, 0.302, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="DoorsSignPlatesUnit"]
+material = SubResource("MSignBlue")
+
+[sub_resource type="MultiMesh" id="DoorsSignPlates"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("DoorsSignPlatesUnit")
+buffer = PackedFloat32Array(0.035, 0, 0, -7.9725, 0, 0.32, 0, 2.58, 0, 0, 1.5, -9, 0.035, 0, 0, 7.9725, 0, 0.32, 0, 2.58, 0, 0, 1.3, -9)
+
+[sub_resource type="BoxShape3D" id="TurnstilesPostBox"]
+size = Vector3(0.25, 1, 1)
+
+[sub_resource type="BoxShape3D" id="TurnstilesPost2Box"]
+size = Vector3(0.25, 1, 1)
+
+[sub_resource type="BoxShape3D" id="TurnstilesPost3Box"]
+size = Vector3(0.25, 1, 1)
+
+[sub_resource type="BoxShape3D" id="TurnstilesPost4Box"]
+size = Vector3(0.25, 1, 1)
+
+[sub_resource type="BoxShape3D" id="TurnstilesRailSideBox"]
+size = Vector3(0.75, 1, 0.06)
+
+[sub_resource type="BoxShape3D" id="TurnstilesRailFrontBox"]
+size = Vector3(0.06, 1, 1.5)
+
+[sub_resource type="BoxShape3D" id="TurnstilesRailSide2Box"]
+size = Vector3(0.75, 1, 0.06)
+
+[sub_resource type="BoxShape3D" id="TurnstilesRailFront2Box"]
+size = Vector3(0.06, 1, 1.5)
+
+[sub_resource type="BoxMesh" id="TurnstilesCabinetsUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="TurnstilesCabinets"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("TurnstilesCabinetsUnit")
+buffer = PackedFloat32Array(0.23, 0, 0, -1.725, 0, 0.9, 0, 0.5, 0, 0, 0.96, -1.5, 0.23, 0, 0, -0.575, 0, 0.9, 0, 0.5, 0, 0, 0.96, -1.5, 0.23, 0, 0, 0.575, 0, 0.9, 0, 0.5, 0, 0, 0.96, -1.5, 0.23, 0, 0, 1.725, 0, 0.9, 0, 0.5, 0, 0, 0.96, -1.5)
+
+[sub_resource type="BoxMesh" id="TurnstilesLidsUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="TurnstilesLids"]
+transform_format = 1
+instance_count = 24
+mesh = SubResource("TurnstilesLidsUnit")
+buffer = PackedFloat32Array(0.25, 0, 0, -1.725, 0, 0.06, 0, 0.97, 0, 0, 1, -1.5, 0.25, 0, 0, -0.575, 0, 0.06, 0, 0.97, 0, 0, 1, -1.5, 0.25, 0, 0, 0.575, 0, 0.06, 0, 0.97, 0, 0, 1, -1.5, 0.25, 0, 0, 1.725, 0, 0.06, 0, 0.97, 0, 0, 1, -1.5, 0.25, 0, 0, -1.725, 0, 0.06, 0, 0.03, 0, 0, 1, -1.5, 0.25, 0, 0, -0.575, 0, 0.06, 0, 0.03, 0, 0, 1, -1.5, 0.25, 0, 0, 0.575, 0, 0.06, 0, 0.03, 0, 0, 1, -1.5, 0.25, 0, 0, 1.725, 0, 0.06, 0, 0.03, 0, 0, 1, -1.5, 0.012, 0, 0, -1.842, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.92, 0.012, 0, 0, -1.842, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.08, 0.012, 0, 0, -1.608, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.92, 0.012, 0, 0, -1.608, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.08, 0.012, 0, 0, -0.692, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.92, 0.012, 0, 0, -0.692, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.08, 0.012, 0, 0, -0.458, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.92, 0.012, 0, 0, -0.458, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.08, 0.012, 0, 0, 0.458, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.92, 0.012, 0, 0, 0.458, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.08, 0.012, 0, 0, 0.692, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.92, 0.012, 0, 0, 0.692, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.08, 0.012, 0, 0, 1.608, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.92, 0.012, 0, 0, 1.608, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.08, 0.012, 0, 0, 1.842, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.92, 0.012, 0, 0, 1.842, 0, 0.88, 0, 0.5, 0, 0, 0.03, -1.08)
+
+[sub_resource type="BoxMesh" id="TurnstilesSlotsUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="TurnstilesSlots"]
+transform_format = 1
+instance_count = 12
+mesh = SubResource("TurnstilesSlotsUnit")
+buffer = PackedFloat32Array(0.17, 0, 0, -1.725, 0, 0.7, 0, 0.5, 0, 0, 0.01, -1.985, 0.17, 0, 0, -1.725, 0, 0.7, 0, 0.5, 0, 0, 0.01, -1.015, 0.17, 0, 0, -0.575, 0, 0.7, 0, 0.5, 0, 0, 0.01, -1.985, 0.17, 0, 0, -0.575, 0, 0.7, 0, 0.5, 0, 0, 0.01, -1.015, 0.17, 0, 0, 0.575, 0, 0.7, 0, 0.5, 0, 0, 0.01, -1.985, 0.17, 0, 0, 0.575, 0, 0.7, 0, 0.5, 0, 0, 0.01, -1.015, 0.17, 0, 0, 1.725, 0, 0.7, 0, 0.5, 0, 0, 0.01, -1.985, 0.17, 0, 0, 1.725, 0, 0.7, 0, 0.5, 0, 0, 0.01, -1.015, 0.1, 0, 0, -1.725, 0, 0.004, 0, 1.001, 0, 0, 0.05, -1.25, 0.1, 0, 0, -0.575, 0, 0.004, 0, 1.001, 0, 0, 0.05, -1.25, 0.1, 0, 0, 0.575, 0, 0.004, 0, 1.001, 0, 0, 0.05, -1.25, 0.1, 0, 0, 1.725, 0, 0.004, 0, 1.001, 0, 0, 0.05, -1.25)
+
+[sub_resource type="BoxMesh" id="TurnstilesArmsUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="TurnstilesArms"]
+transform_format = 1
+instance_count = 9
+mesh = SubResource("TurnstilesArmsUnit")
+buffer = PackedFloat32Array(0.72, 0, 0, -1.235, 0, 0.04, 0, 0.86, 0, 0, 0.04, -1.5, 0.2339, 0.03, -0.0188, -1.465, -0.424, 0.0212, 0, 0.66, 0.1244, 0.0159, 0.0353, -1.38, 0.2339, 0.03, 0.0188, -1.465, -0.424, 0.0212, 0, 0.66, -0.1244, -0.0159, 0.0353, -1.62, 0.72, 0, 0, -0.085, 0, 0.04, 0, 0.86, 0, 0, 0.04, -1.5, 0.2339, 0.03, -0.0188, -0.315, -0.424, 0.0212, 0, 0.66, 0.1244, 0.0159, 0.0353, -1.38, 0.2339, 0.03, 0.0188, -0.315, -0.424, 0.0212, 0, 0.66, -0.1244, -0.0159, 0.0353, -1.62, 0.72, 0, 0, 1.065, 0, 0.04, 0, 0.86, 0, 0, 0.04, -1.5, 0.2339, 0.03, -0.0188, 0.835, -0.424, 0.0212, 0, 0.66, 0.1244, 0.0159, 0.0353, -1.38, 0.2339, 0.03, 0.0188, 0.835, -0.424, 0.0212, 0, 0.66, -0.1244, -0.0159, 0.0353, -1.62)
+
+[sub_resource type="CylinderMesh" id="HubsUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 1
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="Hubs"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("HubsUnit")
+buffer = PackedFloat32Array(0, -0.06, 0, -1.585, 0.16, 0, 0, 0.86, 0, 0, 0.16, -1.5, 0, -0.06, 0, -0.435, 0.16, 0, 0, 0.86, 0, 0, 0.16, -1.5, 0, -0.06, 0, 0.715, 0.16, 0, 0, 0.86, 0, 0, 0.16, -1.5)
+
+[sub_resource type="CylinderMesh" id="RailTubesUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="RailTubes"]
+transform_format = 1
+instance_count = 12
+mesh = SubResource("RailTubesUnit")
+buffer = PackedFloat32Array(0, -0.75, 0, -2.225, 0.045, 0, 0, 0.55, 0, 0, 0.045, -1.5, 0, -0.75, 0, -2.225, 0.045, 0, 0, 0.98, 0, 0, 0.045, -1.5, 0, -0.75, 0, 2.225, 0.045, 0, 0, 0.55, 0, 0, 0.045, -1.5, 0, -0.75, 0, 2.225, 0.045, 0, 0, 0.98, 0, 0, 0.045, -1.5, 0.045, 0, 0, -2.6, 0, 0, -0.045, 0.55, 0, 1.5, 0, -0.75, 0.045, 0, 0, -2.6, 0, 0, -0.045, 0.98, 0, 1.5, 0, -0.75, 0.045, 0, 0, 2.6, 0, 0, -0.045, 0.55, 0, 1.5, 0, -0.75, 0.045, 0, 0, 2.6, 0, 0, -0.045, 0.98, 0, 1.5, 0, -0.75, 0.05, 0, 0, -2.6, 0, 1, 0, 0.5, 0, 0, 0.05, -1.5, 0.05, 0, 0, -2.6, 0, 1, 0, 0.5, 0, 0, 0.05, -0.04, 0.05, 0, 0, 2.6, 0, 1, 0, 0.5, 0, 0, 0.05, -1.5, 0.05, 0, 0, 2.6, 0, 1, 0, 0.5, 0, 0, 0.05, -0.04)
+
+[sub_resource type="BoxShape3D" id="ReceptionCounterNorthBox"]
+size = Vector3(2.3, 1.1, 0.7)
+
+[sub_resource type="BoxShape3D" id="ReceptionCounterSouthBox"]
+size = Vector3(2.3, 1.1, 0.7)
+
+[sub_resource type="BoxShape3D" id="ReceptionBoothsBox"]
+size = Vector3(1.2, 1.1, 3)
+
+[sub_resource type="BoxShape3D" id="ReceptionCounterCurveBox"]
+size = Vector3(0.7, 1.1, 0.8)
+
+[sub_resource type="BoxShape3D" id="ReceptionCounterCurve2Box"]
+size = Vector3(0.7, 1.1, 0.8)
+
+[sub_resource type="BoxShape3D" id="ReceptionCounterCurve3Box"]
+size = Vector3(0.7, 1.1, 0.8)
+
+[sub_resource type="BoxShape3D" id="ReceptionCounterCurve4Box"]
+size = Vector3(0.7, 1.1, 0.8)
+
+[sub_resource type="BoxShape3D" id="ReceptionCounterCurve5Box"]
+size = Vector3(0.7, 1.1, 0.8)
+
+[sub_resource type="BoxShape3D" id="ReceptionCounterCurve6Box"]
+size = Vector3(0.7, 1.1, 0.8)
+
+[sub_resource type="BoxMesh" id="ReceptionDeskUnit"]
+material = SubResource("Laminate")
+
+[sub_resource type="MultiMesh" id="ReceptionDesk"]
+transform_format = 1
+instance_count = 23
+mesh = SubResource("ReceptionDeskUnit")
+buffer = PackedFloat32Array(2.3, 0, 0, 0.15, 0, 0.94, 0, 0.57, 0, 0, 0.7, -6.15, 2.3, 0, 0, 0.15, 0, 0.94, 0, 0.57, 0, 0, 0.7, -3.85, 1.2, 0, 0, 1.9, 0, 0.94, 0, 0.57, 0, 0, 3, -5, -0.0549, 0, 0.2354, -1.0902, 0, 0.94, 0, 0.57, -0.6978, 0, -0.0185, -6.1465, -0.1634, 0, 0.2296, -1.2685, 0, 0.94, 0, 0.57, -0.6807, 0, -0.0551, -6.1182, -0.2679, 0, 0.2181, -1.4401, 0, 0.94, 0, 0.57, -0.6467, 0, -0.0904, -6.0625, -0.3657, 0, 0.2013, -1.6009, 0, 0.94, 0, 0.57, -0.5968, 0, -0.1234, -5.9805, -0.4546, 0, 0.1795, -1.7469, 0, 0.94, 0, 0.57, -0.5323, 0, -0.1533, -5.8745, -0.5323, 0, 0.1533, -1.8745, 0, 0.94, 0, 0.57, -0.4546, 0, -0.1795, -5.7469, -0.5968, 0, 0.1234, -1.9805, 0, 0.94, 0, 0.57, -0.3657, 0, -0.2013, -5.6009, -0.6467, 0, 0.0904, -2.0625, 0, 0.94, 0, 0.57, -0.2679, 0, -0.2181, -5.4401, -0.6807, 0, 0.0551, -2.1182, 0, 0.94, 0, 0.57, -0.1634, 0, -0.2296, -5.2685, -0.6978, 0, 0.0185, -2.1465, 0, 0.94, 0, 0.57, -0.0549, 0, -0.2354, -5.0902, -0.6978, 0, -0.0185, -2.1465, 0, 0.94, 0, 0.57, 0.0549, 0, -0.2354, -4.9098, -0.6807, 0, -0.0551, -2.1182, 0, 0.94, 0, 0.57, 0.1634, 0, -0.2296, -4.7315, -0.6467, 0, -0.0904, -2.0625, 0, 0.94, 0, 0.57, 0.2679, 0, -0.2181, -4.5599, -0.5968, 0, -0.1234, -1.9805, 0, 0.94, 0, 0.57, 0.3657, 0, -0.2013, -4.3991, -0.5323, 0, -0.1533, -1.8745, 0, 0.94, 0, 0.57, 0.4546, 0, -0.1795, -4.2531, -0.4546, 0, -0.1795, -1.7469, 0, 0.94, 0, 0.57, 0.5323, 0, -0.1533, -4.1255, -0.3657, 0, -0.2013, -1.6009, 0, 0.94, 0, 0.57, 0.5968, 0, -0.1234, -4.0195, -0.2679, 0, -0.2181, -1.4401, 0, 0.94, 0, 0.57, 0.6467, 0, -0.0904, -3.9375, -0.1634, 0, -0.2296, -1.2685, 0, 0.94, 0, 0.57, 0.6807, 0, -0.0551, -3.8818, -0.0549, 0, -0.2354, -1.0902, 0, 0.94, 0, 0.57, 0.6978, 0, -0.0185, -3.8535)
+
+[sub_resource type="BoxMesh" id="ReceptionDeskFootUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="ReceptionDeskFoot"]
+transform_format = 1
+instance_count = 23
+mesh = SubResource("ReceptionDeskFootUnit")
+buffer = PackedFloat32Array(2.3, 0, 0, 0.15, 0, 0.1, 0, 0.05, 0, 0, 0.64, -6.12, 2.3, 0, 0, 0.15, 0, 0.1, 0, 0.05, 0, 0, 0.64, -3.88, 1.14, 0, 0, 1.87, 0, 0.1, 0, 0.05, 0, 0, 2.88, -5, -0.0502, 0, 0.226, -1.0879, 0, 0.1, 0, 0.05, -0.638, 0, -0.0178, -6.1165, -0.1494, 0, 0.2204, -1.2615, 0, 0.1, 0, 0.05, -0.6223, 0, -0.0529, -6.0891, -0.2449, 0, 0.2094, -1.4286, 0, 0.1, 0, 0.05, -0.5913, 0, -0.0867, -6.0347, -0.3344, 0, 0.1933, -1.5852, 0, 0.1, 0, 0.05, -0.5457, 0, -0.1184, -5.955, -0.4156, 0, 0.1724, -1.7274, 0, 0.1, 0, 0.05, -0.4867, 0, -0.1472, -5.8517, -0.4867, 0, 0.1472, -1.8517, 0, 0.1, 0, 0.05, -0.4156, 0, -0.1724, -5.7274, -0.5457, 0, 0.1184, -1.955, 0, 0.1, 0, 0.05, -0.3344, 0, -0.1933, -5.5852, -0.5913, 0, 0.0867, -2.0347, 0, 0.1, 0, 0.05, -0.2449, 0, -0.2094, -5.4286, -0.6223, 0, 0.0529, -2.0891, 0, 0.1, 0, 0.05, -0.1494, 0, -0.2204, -5.2615, -0.638, 0, 0.0178, -2.1165, 0, 0.1, 0, 0.05, -0.0502, 0, -0.226, -5.0879, -0.638, 0, -0.0178, -2.1165, 0, 0.1, 0, 0.05, 0.0502, 0, -0.226, -4.9121, -0.6223, 0, -0.0529, -2.0891, 0, 0.1, 0, 0.05, 0.1494, 0, -0.2204, -4.7385, -0.5913, 0, -0.0867, -2.0347, 0, 0.1, 0, 0.05, 0.2449, 0, -0.2094, -4.5714, -0.5457, 0, -0.1184, -1.955, 0, 0.1, 0, 0.05, 0.3344, 0, -0.1933, -4.4148, -0.4867, 0, -0.1472, -1.8517, 0, 0.1, 0, 0.05, 0.4156, 0, -0.1724, -4.2726, -0.4156, 0, -0.1724, -1.7274, 0, 0.1, 0, 0.05, 0.4867, 0, -0.1472, -4.1483, -0.3344, 0, -0.1933, -1.5852, 0, 0.1, 0, 0.05, 0.5457, 0, -0.1184, -4.045, -0.2449, 0, -0.2094, -1.4286, 0, 0.1, 0, 0.05, 0.5913, 0, -0.0867, -3.9653, -0.1494, 0, -0.2204, -1.2615, 0, 0.1, 0, 0.05, 0.6223, 0, -0.0529, -3.9109, -0.0502, 0, -0.226, -1.0879, 0, 0.1, 0, 0.05, 0.638, 0, -0.0178, -3.8835)
+
+[sub_resource type="BoxMesh" id="ReceptionDeskTopUnit"]
+material = SubResource("Terrazzo")
+
+[sub_resource type="MultiMesh" id="ReceptionDeskTop"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("ReceptionDeskTopUnit")
+buffer = PackedFloat32Array(1.3, 0, 0, 1.9, 0, 0.06, 0, 1.07, 0, 0, 3.1, -5)
+
+[sub_resource type="BoxMesh" id="ReceptionDeskSeamsUnit"]
+material = SubResource("MRustDark")
+
+[sub_resource type="MultiMesh" id="ReceptionDeskSeams"]
+transform_format = 1
+instance_count = 51
+mesh = SubResource("ReceptionDeskSeamsUnit")
+buffer = PackedFloat32Array(0.012, 0, 0, -0.9, 0, 0.94, 0, 0.57, 0, 0, 0.008, -6.5, 0.012, 0, 0, -0.9, 0, 0.94, 0, 0.57, 0, 0, 0.008, -3.5, 0.012, 0, 0, -0.4, 0, 0.94, 0, 0.57, 0, 0, 0.008, -6.5, 0.012, 0, 0, -0.4, 0, 0.94, 0, 0.57, 0, 0, 0.008, -3.5, 0.012, 0, 0, 0.1, 0, 0.94, 0, 0.57, 0, 0, 0.008, -6.5, 0.012, 0, 0, 0.1, 0, 0.94, 0, 0.57, 0, 0, 0.008, -3.5, 0.012, 0, 0, 0.6, 0, 0.94, 0, 0.57, 0, 0, 0.008, -6.5, 0.012, 0, 0, 0.6, 0, 0.94, 0, 0.57, 0, 0, 0.008, -3.5, 0.012, 0, 0, 1.1, 0, 0.94, 0, 0.57, 0, 0, 0.008, -6.5, 0.012, 0, 0, 1.1, 0, 0.94, 0, 0.57, 0, 0, 0.008, -3.5, 0.012, 0, 0, 1.6, 0, 0.94, 0, 0.57, 0, 0, 0.008, -6.5, 0.012, 0, 0, 1.6, 0, 0.94, 0, 0.57, 0, 0, 0.008, -3.5, 0.012, 0, 0, 2.1, 0, 0.94, 0, 0.57, 0, 0, 0.008, -6.5, 0.012, 0, 0, 2.1, 0, 0.94, 0, 0.57, 0, 0, 0.008, -3.5, 0.008, 0, 0, 2.5, 0, 0.94, 0, 0.57, 0, 0, 0.012, -6, 0.008, 0, 0, 2.5, 0, 0.94, 0, 0.57, 0, 0, 0.012, -5.5, 0.008, 0, 0, 2.5, 0, 0.94, 0, 0.57, 0, 0, 0.012, -5, 0.008, 0, 0, 2.5, 0, 0.94, 0, 0.57, 0, 0, 0.012, -4.5, 0.008, 0, 0, 2.5, 0, 0.94, 0, 0.57, 0, 0, 0.012, -4, 0, 0, 0.012, -1, 0, 0.94, 0, 0.57, -0.012, 0, 0, -6.497, -0.0046, 0, 0.0111, -1.5729, 0, 0.94, 0, 0.57, -0.0111, 0, -0.0046, -6.383, -0.0085, 0, 0.0085, -2.0585, 0, 0.94, 0, 0.57, -0.0085, 0, -0.0085, -6.0585, -0.0111, 0, 0.0046, -2.383, 0, 0.94, 0, 0.57, -0.0046, 0, -0.0111, -5.5729, -0.012, 0, 0, -2.497, 0, 0.94, 0, 0.57, -0, 0, -0.012, -5, -0.0111, 0, -0.0046, -2.383, 0, 0.94, 0, 0.57, 0.0046, 0, -0.0111, -4.4271, -0.0085, 0, -0.0085, -2.0585, 0, 0.94, 0, 0.57, 0.0085, 0, -0.0085, -3.9415, -0.0046, 0, -0.0111, -1.5729, 0, 0.94, 0, 0.57, 0.0111, 0, -0.0046, -3.617, -0, 0, -0.012, -1, 0, 0.94, 0, 0.57, 0.012, 0, -0, -3.503, -0.0009, 0, 0.2393, -1.1177, 0, 0.012, 0, 0.34, -0.012, 0, -0.0188, -6.4954, -0.0028, 0, 0.2334, -1.3502, 0, 0.012, 0, 0.34, -0.0117, 0, -0.056, -6.4586, -0.0046, 0, 0.2217, -1.574, 0, 0.012, 0, 0.34, -0.0111, 0, -0.0918, -6.3858, -0.0063, 0, 0.2046, -1.7837, 0, 0.012, 0, 0.34, -0.0102, 0, -0.1254, -6.279, -0.0078, 0, 0.1825, -1.9742, 0, 0.012, 0, 0.34, -0.0091, 0, -0.1559, -6.1406, -0.0091, 0, 0.1559, -2.1406, 0, 0.012, 0, 0.34, -0.0078, 0, -0.1825, -5.9742, -0.0102, 0, 0.1254, -2.279, 0, 0.012, 0, 0.34, -0.0063, 0, -0.2046, -5.7837, -0.0111, 0, 0.0918, -2.3858, 0, 0.012, 0, 0.34, -0.0046, 0, -0.2217, -5.574, -0.0117, 0, 0.056, -2.4586, 0, 0.012, 0, 0.34, -0.0028, 0, -0.2334, -5.3502, -0.012, 0, 0.0188, -2.4954, 0, 0.012, 0, 0.34, -0.0009, 0, -0.2393, -5.1177, -0.012, 0, -0.0188, -2.4954, 0, 0.012, 0, 0.34, 0.0009, 0, -0.2393, -4.8823, -0.0117, 0, -0.056, -2.4586, 0, 0.012, 0, 0.34, 0.0028, 0, -0.2334, -4.6498, -0.0111, 0, -0.0918, -2.3858, 0, 0.012, 0, 0.34, 0.0046, 0, -0.2217, -4.426, -0.0102, 0, -0.1254, -2.279, 0, 0.012, 0, 0.34, 0.0063, 0, -0.2046, -4.2163, -0.0091, 0, -0.1559, -2.1406, 0, 0.012, 0, 0.34, 0.0078, 0, -0.1825, -4.0258, -0.0078, 0, -0.1825, -1.9742, 0, 0.012, 0, 0.34, 0.0091, 0, -0.1559, -3.8594, -0.0063, 0, -0.2046, -1.7837, 0, 0.012, 0, 0.34, 0.0102, 0, -0.1254, -3.721, -0.0046, 0, -0.2217, -1.574, 0, 0.012, 0, 0.34, 0.0111, 0, -0.0918, -3.6142, -0.0028, 0, -0.2334, -1.3502, 0, 0.012, 0, 0.34, 0.0117, 0, -0.056, -3.5414, -0.0009, 0, -0.2393, -1.1177, 0, 0.012, 0, 0.34, 0.012, 0, -0.0188, -3.5046, 3.5, 0, 0, 0.75, 0, 0.012, 0, 0.34, 0, 0, 0.012, -6.5, 3.5, 0, 0, 0.75, 0, 0.012, 0, 0.34, 0, 0, 0.012, -3.5, 0.012, 0, 0, 2.5, 0, 0.012, 0, 0.34, 0, 0, 3, -5)
+
+[sub_resource type="BoxShape3D" id="ReceptionBoothGlassBox"]
+size = Vector3(1.45, 0.95, 0.04)
+
+[sub_resource type="BoxShape3D" id="ReceptionBoothGlass2Box"]
+size = Vector3(1.45, 0.95, 0.04)
+
+[sub_resource type="BoxShape3D" id="ReceptionBoothGlass3Box"]
+size = Vector3(1.45, 0.95, 0.04)
+
+[sub_resource type="BoxShape3D" id="ReceptionBoothGlass4Box"]
+size = Vector3(1.45, 0.95, 0.04)
+
+[sub_resource type="BoxMesh" id="ReceptionBoothPanesUnit"]
+material = ExtResource("8")
+
+[sub_resource type="MultiMesh" id="ReceptionBoothPanes"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("ReceptionBoothPanesUnit")
+buffer = PackedFloat32Array(1.43, 0, 0, 2.025, 0, 0.93, 0, 1.575, 0, 0, 0.02, -6.5, 1.43, 0, 0, 2.025, 0, 0.93, 0, 1.575, 0, 0, 0.02, -5.5, 1.43, 0, 0, 2.025, 0, 0.93, 0, 1.575, 0, 0, 0.02, -4.5, 1.43, 0, 0, 2.025, 0, 0.93, 0, 1.575, 0, 0, 0.02, -3.5)
+
+[sub_resource type="BoxMesh" id="ReceptionBoothFramesUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="ReceptionBoothFrames"]
+transform_format = 1
+instance_count = 16
+mesh = SubResource("ReceptionBoothFramesUnit")
+buffer = PackedFloat32Array(0.03, 0, 0, 1.305, 0, 0.95, 0, 1.575, 0, 0, 0.045, -6.5, 0.03, 0, 0, 1.305, 0, 0.95, 0, 1.575, 0, 0, 0.045, -5.5, 0.03, 0, 0, 1.305, 0, 0.95, 0, 1.575, 0, 0, 0.045, -4.5, 0.03, 0, 0, 1.305, 0, 0.95, 0, 1.575, 0, 0, 0.045, -3.5, 0.03, 0, 0, 2.745, 0, 0.95, 0, 1.575, 0, 0, 0.045, -6.5, 0.03, 0, 0, 2.745, 0, 0.95, 0, 1.575, 0, 0, 0.045, -5.5, 0.03, 0, 0, 2.745, 0, 0.95, 0, 1.575, 0, 0, 0.045, -4.5, 0.03, 0, 0, 2.745, 0, 0.95, 0, 1.575, 0, 0, 0.045, -3.5, 1.45, 0, 0, 2.025, 0, 0.025, 0, 1.115, 0, 0, 0.045, -6.5, 1.45, 0, 0, 2.025, 0, 0.025, 0, 1.115, 0, 0, 0.045, -5.5, 1.45, 0, 0, 2.025, 0, 0.025, 0, 1.115, 0, 0, 0.045, -4.5, 1.45, 0, 0, 2.025, 0, 0.025, 0, 1.115, 0, 0, 0.045, -3.5, 1.45, 0, 0, 2.025, 0, 0.025, 0, 2.04, 0, 0, 0.045, -6.5, 1.45, 0, 0, 2.025, 0, 0.025, 0, 2.04, 0, 0, 0.045, -5.5, 1.45, 0, 0, 2.025, 0, 0.025, 0, 2.04, 0, 0, 0.045, -4.5, 1.45, 0, 0, 2.025, 0, 0.025, 0, 2.04, 0, 0, 0.045, -3.5)
+
+[sub_resource type="QuadMesh" id="ReceptionBoothCracksPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("MCracks")
+
+[sub_resource type="MultiMesh" id="ReceptionBoothCracksPic"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ReceptionBoothCracksPicUnit")
+buffer = PackedFloat32Array(1.2, 0, 0, 2.1, 0, 0.9, 0, 1.6, 0, 0, 1, -3.475, 1.1, 0, 0, 1.9, 0, 0.9, 0, 1.6, 0, 0, 1, -5.475)
+
+[sub_resource type="BoxShape3D" id="MonitorHull"]
+size = Vector3(0.45, 0.4, 0.44)
+
+[sub_resource type="BoxMesh" id="ReceptionMonitorCaseUnit"]
+material = SubResource("MCrtCase")
+
+[sub_resource type="MultiMesh" id="ReceptionMonitorCase"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("ReceptionMonitorCaseUnit")
+buffer = PackedFloat32Array(0.45, 0, 0, 0, 0, 0.36, 0, 0.02, 0, 0, 0.18, 0.13, 0.38, 0, 0, 0, 0, 0.3, 0, 0.02, 0, 0, 0.18, -0.03, 0.26, 0, 0, 0, 0, 0.22, 0, 0.01, 0, 0, 0.12, -0.16, 0.28, 0, 0, 0, 0, 0.04, 0, -0.18, 0, 0, 0.26, 0.02)
+
+[sub_resource type="BoxMesh" id="ReceptionMonitorGlassUnit"]
+material = SubResource("MScreen")
+
+[sub_resource type="MultiMesh" id="ReceptionMonitorGlass"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("ReceptionMonitorGlassUnit")
+buffer = PackedFloat32Array(0.37, 0, 0, 0, 0, 0.28, 0, 0.02, 0, 0, 0.004, 0.221)
+
+[sub_resource type="BoxShape3D" id="Monitor2Hull"]
+size = Vector3(0.45, 0.4, 0.44)
+
+[sub_resource type="BoxMesh" id="ReceptionMonitor2CaseUnit"]
+material = SubResource("MCrtCase")
+
+[sub_resource type="MultiMesh" id="ReceptionMonitor2Case"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("ReceptionMonitor2CaseUnit")
+buffer = PackedFloat32Array(0.45, 0, 0, 0, 0, 0.36, 0, 0.02, 0, 0, 0.18, 0.13, 0.38, 0, 0, 0, 0, 0.3, 0, 0.02, 0, 0, 0.18, -0.03, 0.26, 0, 0, 0, 0, 0.22, 0, 0.01, 0, 0, 0.12, -0.16, 0.28, 0, 0, 0, 0, 0.04, 0, -0.18, 0, 0, 0.26, 0.02)
+
+[sub_resource type="BoxMesh" id="ReceptionMonitor2GlassUnit"]
+material = SubResource("MScreen")
+
+[sub_resource type="MultiMesh" id="ReceptionMonitor2Glass"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("ReceptionMonitor2GlassUnit")
+buffer = PackedFloat32Array(0.37, 0, 0, 0, 0, 0.28, 0, 0.02, 0, 0, 0.004, 0.221)
+
+[sub_resource type="BoxShape3D" id="Monitor3Hull"]
+size = Vector3(0.45, 0.4, 0.44)
+
+[sub_resource type="BoxMesh" id="ReceptionMonitor3CaseUnit"]
+material = SubResource("MCrtCase")
+
+[sub_resource type="MultiMesh" id="ReceptionMonitor3Case"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("ReceptionMonitor3CaseUnit")
+buffer = PackedFloat32Array(0.45, 0, 0, 0, 0, 0.36, 0, 0.02, 0, 0, 0.18, 0.13, 0.38, 0, 0, 0, 0, 0.3, 0, 0.02, 0, 0, 0.18, -0.03, 0.26, 0, 0, 0, 0, 0.22, 0, 0.01, 0, 0, 0.12, -0.16, 0.28, 0, 0, 0, 0, 0.04, 0, -0.18, 0, 0, 0.26, 0.02)
+
+[sub_resource type="BoxMesh" id="ReceptionMonitor3GlassUnit"]
+material = SubResource("MScreen")
+
+[sub_resource type="MultiMesh" id="ReceptionMonitor3Glass"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("ReceptionMonitor3GlassUnit")
+buffer = PackedFloat32Array(0.37, 0, 0, 0, 0, 0.28, 0, 0.02, 0, 0, 0.004, 0.221)
+
+[sub_resource type="BoxMesh" id="ReceptionKeyboardsUnit"]
+material = SubResource("MCrtCase")
+
+[sub_resource type="MultiMesh" id="ReceptionKeyboards"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("ReceptionKeyboardsUnit")
+buffer = PackedFloat32Array(0.4, 0, 0.0013, 1.73, 0, 0.03, 0, 1.115, -0.0034, 0, 0.15, -5.68, 0.3936, 0, 0.0268, 1.73, 0, 0.03, 0, 1.115, -0.0715, 0, 0.1476, -4.68, 0.392, 0, 0.0298, 1.73, 0, 0.03, 0, 1.115, -0.0794, 0, 0.147, -3.68)
+
+[sub_resource type="BoxMesh" id="ReceptionKeysUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="ReceptionKeys"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("ReceptionKeysUnit")
+buffer = PackedFloat32Array(0.36, 0, 0.0009, 1.73, 0, 0.008, 0, 1.132, -0.003, 0, 0.11, -5.68, 0.3542, 0, 0.0197, 1.73, 0, 0.008, 0, 1.132, -0.0644, 0, 0.1082, -4.68, 0.3528, 0, 0.0218, 1.73, 0, 0.008, 0, 1.132, -0.0715, 0, 0.1078, -3.68)
+
+[sub_resource type="BoxMesh" id="ReceptionPhonesUnit"]
+material = SubResource("MRubber")
+
+[sub_resource type="MultiMesh" id="ReceptionPhones"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("ReceptionPhonesUnit")
+buffer = PackedFloat32Array(0.1956, 0, 0.0457, 0.75, 0, 0.08, 0, 1.14, -0.0416, 0, 0.2152, -3.85, 0.0685, 0, 0.0561, 0.75, 0, 0.05, 0, 1.205, -0.0146, 0, 0.2641, -3.85, -0.197, 0, -0.0382, -0.5, 0, 0.08, 0, 1.14, 0.0347, 0, -0.2167, -6.15, -0.045, 0, 0.2068, -0.15, 0, 0.05, 0, 1.125, -0.0536, 0, -0.1736, -6.05)
+
+[sub_resource type="BoxMesh" id="ReceptionDeskPapersUnit"]
+material = SubResource("MWhite")
+
+[sub_resource type="MultiMesh" id="ReceptionDeskPapers"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("ReceptionDeskPapersUnit")
+buffer = PackedFloat32Array(0.2068, 0, 0.0521, 0.2, 0, 0.003, 0, 1.103, -0.0365, 0, 0.2954, -3.8, 0.1903, 0, -0.1268, 0.28, 0, 0.003, 0, 1.105, 0.0887, 0, 0.2719, -3.86, 0.1609, 0, 0.1928, 0.1, 0, 0.003, 0, 1.107, -0.135, 0, 0.2298, -6.2, 0.2028, 0, 0.0776, 0.95, 0, 0.003, 0, 1.109, -0.0544, 0, 0.2898, -6.1, 0.105, 0, 0.2598, -1.7, 0, 0.003, 0, 1.111, -0.1819, 0, 0.15, -4.3, 0.0183, 0, 0.2989, -2.1, 0, 0.003, 0, 1.113, -0.2092, 0, 0.0261, -5.2, 0.2092, 0, 0.0261, 2.2, 0, 0.003, 0, 1.115, -0.0183, 0, 0.2989, -6.1, 0.1819, 0, -0.15, 2.25, 0, 0.003, 0, 1.117, 0.105, 0, 0.2598, -4.8)
+
+[sub_resource type="StandardMaterial3D" id="MFolder"]
+albedo_color = Color(0.6275, 0.5333, 0.3137, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="ReceptionFoldersUnit"]
+material = SubResource("MFolder")
+
+[sub_resource type="MultiMesh" id="ReceptionFolders"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("ReceptionFoldersUnit")
+buffer = PackedFloat32Array(0.2336, 0, 0.0735, -1.35, 0, 0.028, 0, 1.12, -0.0551, 0, 0.3114, -6, 0.2261, 0, 0.1075, -1.35, 0, 0.028, 0, 1.15, -0.0806, 0, 0.3014, -6, 0.2213, 0, 0.1238, -1.35, 0, 0.028, 0, 1.18, -0.0929, 0, 0.2951, -6)
+
+[sub_resource type="StandardMaterial3D" id="MChair"]
+albedo_color = Color(0.2314, 0.2902, 0.2824, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="ReceptionChairSeatUnit"]
+material = SubResource("MChair")
+
+[sub_resource type="MultiMesh" id="ReceptionChairSeat"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ReceptionChairSeatUnit")
+buffer = PackedFloat32Array(0.3984, 0, 0.23, -0.6, 0, 0.08, 0, 0.47, -0.23, 0, 0.3984, -5.1, 0.3637, -0.0292, 0.0297, -0.76, 0, 0.4159, 0.0084, 0.8, -0.21, -0.0506, 0.0515, -5.37)
+
+[sub_resource type="CylinderMesh" id="ChairFootUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="ChairFoot"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ChairFootUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, -0.6, 0, 0.4, 0, 0.24, 0, 0, 0.05, -5.1, 0.5, 0, 0, -0.6, 0, 0.04, 0, 0.04, 0, 0, 0.5, -5.1)
+
+[sub_resource type="BoxMesh" id="ShutterBarBox"]
+size = Vector3(2.5, 0.05, 0.075)
+material = SubResource("MRustDark")
+
+[sub_resource type="BoxMesh" id="ReceptionSignEdgeUnit"]
+material = SubResource("MRustDark")
+
+[sub_resource type="MultiMesh" id="ReceptionSignEdge"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ReceptionSignEdgeUnit")
+buffer = PackedFloat32Array(2.55, 0, 0, 0.025, 0, 0.025, 0, 2.6675, 0, 0, 0.01, -3.51, 2.55, 0, 0, 0.025, 0, 0.025, 0, 2.9325, 0, 0, 0.01, -3.51)
+
+[sub_resource type="BoxShape3D" id="ReceptionPostBox"]
+size = Vector3(0.1, 1.55, 0.1)
+
+[sub_resource type="BoxShape3D" id="ReceptionPost2Box"]
+size = Vector3(0.1, 1.55, 0.1)
+
+[sub_resource type="BoxMesh" id="ReceptionPostsUnit"]
+material = SubResource("MRust")
+
+[sub_resource type="MultiMesh" id="ReceptionPosts"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("ReceptionPostsUnit")
+buffer = PackedFloat32Array(0.1, 0, 0, -1.2, 0, 1.55, 0, 1.875, 0, 0, 0.1, -3.6, 0.1, 0, 0, 1.25, 0, 1.55, 0, 1.875, 0, 0, 0.1, -3.6, 0.02, 0, 0, -1.145, 0, 1.4, 0, 1.8, 0, 0, 0.05, -3.6, 0.02, 0, 0, 1.195, 0, 1.4, 0, 1.8, 0, 0, 0.05, -3.6)
+
+[sub_resource type="BoxShape3D" id="ElevatorsBackBox"]
+size = Vector3(4.4, 3.6, 0.15)
+
+[sub_resource type="BoxShape3D" id="ElevatorsMiddleBox"]
+size = Vector3(0.2, 3.6, 1.9)
+
+[sub_resource type="BoxShape3D" id="ElevatorsSideBox"]
+size = Vector3(0.15, 3.6, 1.9)
+
+[sub_resource type="BoxShape3D" id="ElevatorsSide2Box"]
+size = Vector3(0.15, 3.6, 1.9)
+
+[sub_resource type="BoxShape3D" id="ElevatorsFrontBox"]
+size = Vector3(0.5, 3.6, 0.15)
+
+[sub_resource type="BoxShape3D" id="ElevatorsFrontLintelBox"]
+size = Vector3(1.2, 1.4, 0.15)
+
+[sub_resource type="BoxShape3D" id="ElevatorsFront2Box"]
+size = Vector3(1, 3.6, 0.15)
+
+[sub_resource type="BoxShape3D" id="ElevatorsFrontLintel2Box"]
+size = Vector3(1.2, 1.4, 0.15)
+
+[sub_resource type="BoxShape3D" id="ElevatorsFront3Box"]
+size = Vector3(0.5, 3.6, 0.15)
+
+[sub_resource type="StandardMaterial3D" id="Shaft"]
+albedo_color = Color(0.349, 0.3804, 0.3686, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="ElevatorsShaftWallsUnit"]
+material = SubResource("Shaft")
+
+[sub_resource type="MultiMesh" id="ElevatorsShaftWalls"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("ElevatorsShaftWallsUnit")
+buffer = PackedFloat32Array(4.4, 0, 0, 0, 0, 3.6, 0, 1.8, 0, 0, 0.15, -11.925, 0.2, 0, 0, 0, 0, 3.6, 0, 1.8, 0, 0, 1.9, -10.9, 0.15, 0, 0, -2.125, 0, 3.6, 0, 1.8, 0, 0, 1.9, -10.9, 0.15, 0, 0, 2.125, 0, 3.6, 0, 1.8, 0, 0, 1.9, -10.9)
+
+[sub_resource type="BoxMesh" id="ElevatorsFrontLowUnit"]
+material = SubResource("LowWall")
+
+[sub_resource type="MultiMesh" id="ElevatorsFrontLow"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("ElevatorsFrontLowUnit")
+buffer = PackedFloat32Array(0.5, 0, 0, -1.95, 0, 1.2, 0, 0.6, 0, 0, 0.15, -9.875, 1, 0, 0, 0, 0, 1.2, 0, 0.6, 0, 0, 0.15, -9.875, 0.5, 0, 0, 1.95, 0, 1.2, 0, 0.6, 0, 0, 0.15, -9.875)
+
+[sub_resource type="BoxMesh" id="ElevatorsFrontHighUnit"]
+material = SubResource("Plaster")
+
+[sub_resource type="MultiMesh" id="ElevatorsFrontHigh"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("ElevatorsFrontHighUnit")
+buffer = PackedFloat32Array(0.5, 0, 0, -1.95, 0, 2.4, 0, 2.4, 0, 0, 0.15, -9.875, 1.2, 0, 0, -1.1, 0, 1.4, 0, 2.9, 0, 0, 0.15, -9.875, 1, 0, 0, 0, 0, 2.4, 0, 2.4, 0, 0, 0.15, -9.875, 1.2, 0, 0, 1.1, 0, 1.4, 0, 2.9, 0, 0, 0.15, -9.875, 0.5, 0, 0, 1.95, 0, 2.4, 0, 2.4, 0, 0, 0.15, -9.875)
+
+[sub_resource type="BoxMesh" id="ElevatorsFramesUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="ElevatorsFrames"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("ElevatorsFramesUnit")
+buffer = PackedFloat32Array(0.14, 0, 0, -1.77, 0, 2.2, 0, 1.1, 0, 0, 0.05, -9.795, 0.14, 0, 0, -0.43, 0, 2.2, 0, 1.1, 0, 0, 0.05, -9.795, 0.14, 0, 0, 0.43, 0, 2.2, 0, 1.1, 0, 0, 0.05, -9.795, 0.14, 0, 0, 1.77, 0, 2.2, 0, 1.1, 0, 0, 0.05, -9.795, 1.48, 0, 0, -1.1, 0, 0.14, 0, 2.27, 0, 0, 0.05, -9.795, 1.48, 0, 0, 1.1, 0, 0.14, 0, 2.27, 0, 0, 0.05, -9.795)
+
+[sub_resource type="BoxMesh" id="ElevatorsFrontTrimUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="ElevatorsFrontTrim"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("ElevatorsFrontTrimUnit")
+buffer = PackedFloat32Array(0.36, 0, 0, -2.02, 0, 0.08, 0, 1.21, 0, 0, 0.03, -9.785, 0.72, 0, 0, 0, 0, 0.08, 0, 1.21, 0, 0, 0.03, -9.785, 0.36, 0, 0, 2.02, 0, 0.08, 0, 1.21, 0, 0, 0.03, -9.785, 0.36, 0, 0, -2.02, 0, 0.12, 0, 0.06, 0, 0, 0.02, -9.79, 0.72, 0, 0, 0, 0, 0.12, 0, 0.06, 0, 0, 0.02, -9.79, 0.36, 0, 0, 2.02, 0, 0.12, 0, 0.06, 0, 0, 0.02, -9.79)
+
+[sub_resource type="BoxMesh" id="ElevatorsCallPlateUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="ElevatorsCallPlate"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("ElevatorsCallPlateUnit")
+buffer = PackedFloat32Array(0.18, 0, 0, 0, 0, 0.32, 0, 1.46, 0, 0, 0.015, -9.7925, 0.44, 0, 0, -1.1, 0, 0.18, 0, 2.53, 0, 0, 0.02, -9.79, 0.44, 0, 0, 1.1, 0, 0.18, 0, 2.53, 0, 0, 0.02, -9.79)
+
+[sub_resource type="StandardMaterial3D" id="MButton"]
+albedo_color = Color(0.4784, 0.2314, 0.1647, 1)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CallButtonsUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("MButton")
+
+[sub_resource type="MultiMesh" id="CallButtons"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("CallButtonsUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, 0, 0, 0, -0.05, 1.4, 0, 0.02, 0, -9.78, 0.05, 0, 0, 0, 0, 0, -0.05, 1.52, 0, 0.02, 0, -9.78)
+
+[sub_resource type="QuadMesh" id="ElevatorsStainsPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("Mold")
+
+[sub_resource type="MultiMesh" id="ElevatorsStainsPic"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("ElevatorsStainsPicUnit")
+buffer = PackedFloat32Array(0.5, 0, 0, -1.95, 0, 1.6, 0, 2.6, 0, 0, 1, -9.785, 0.9, 0, 0, 0.1, 0, 1.6, 0, 2.7, 0, 0, 1, -9.785, 0.5, 0, 0, 1.95, 0, 1.7, 0, 2.5, 0, 0, 1, -9.785)
+
+[sub_resource type="BoxMesh" id="ElevatorsPriedDoorsUnit"]
+material = SubResource("MRust")
+
+[sub_resource type="MultiMesh" id="ElevatorsPriedDoors"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ElevatorsPriedDoorsUnit")
+buffer = PackedFloat32Array(0.2999, -0.0571, 0, 0.66, 0.0079, 2.1793, 0, 1.1, 0, 0, 0.03, -9.9, 0.2182, 0.0926, 0.0037, 1.6, -0.0096, 2.138, 0, 1.08, -0.0268, -0.0114, 0.0298, -9.9)
+
+[sub_resource type="BoxMesh" id="ElevatorsPriedEdgesUnit"]
+material = SubResource("MRustDark")
+
+[sub_resource type="MultiMesh" id="ElevatorsPriedEdges"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("ElevatorsPriedEdgesUnit")
+buffer = PackedFloat32Array(0.03, -0.055, 0, 0.8, 0.0008, 2.0993, 0, 1.1, 0, 0, 0.05, -9.88, 0.0297, 0.0888, 0.0061, 1.5, -0.0013, 2.048, 0, 1.08, -0.0037, -0.0109, 0.0496, -9.88, 1.2, 0, 0, 1.1, 0, 0.04, 0, 0.22, 0, 0, 0.025, -9.9525, 1.2, 0, 0, 1.1, 0, 0.04, 0, 0.52, 0, 0, 0.025, -9.9525, 1.2, 0, 0, 1.1, 0, 0.04, 0, 0.86, 0, 0, 0.025, -9.9525)
+
+[sub_resource type="StandardMaterial3D" id="Tape"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("7")
+uv1_triplanar = true
+uv1_scale = Vector3(2.8571, 2.8571, 2.8571)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="ElevatorsShaftTapeUnit"]
+material = SubResource("Tape")
+
+[sub_resource type="MultiMesh" id="ElevatorsShaftTape"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ElevatorsShaftTapeUnit")
+buffer = PackedFloat32Array(1.3499, -0.011, 0, 1.1, 0.1657, 0.0893, 0, 1.12, 0, 0, 0.004, -9.8, 1.3433, 0.0141, 0, 1.1, -0.2128, 0.0889, 0, 1, 0, 0, 0.004, -9.795)
+
+[sub_resource type="BoxMesh" id="ElevatorsShaftRailsUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="ElevatorsShaftRails"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ElevatorsShaftRailsUnit")
+buffer = PackedFloat32Array(0.06, 0, 0, 0.16, 0, 3.6, 0, 1.8, 0, 0, 0.06, -10.97, 0.06, 0, 0, 1.99, 0, 3.6, 0, 1.8, 0, 0, 0.06, -10.97)
+
+[sub_resource type="CylinderMesh" id="DeadCableUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 6
+rings = 1
+material = SubResource("MRubber")
+
+[sub_resource type="MultiMesh" id="DeadCable"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("DeadCableUnit")
+buffer = PackedFloat32Array(0.03, 0, 0, 1.1, 0, 1.8, 0, 2.7, 0, 0, 0.03, -10.9, 0.0194, -0.0847, 0, 1.14, 0.0047, 0.3322, -0.0042, 1.7, 0.001, 0.0706, 0.0196, -10.86, 0.0198, 0.0469, 0, 1.07, -0.0031, 0.2918, 0.0035, 1.72, 0.0005, -0.0515, 0.0197, -10.92)
+
+[sub_resource type="BoxShape3D" id="GrandStairHalfLandingBox"]
+size = Vector3(9.6, 2, 2)
+
+[sub_resource type="BoxMesh" id="GrandStairStepsUnit"]
+material = SubResource("TerrazzoDark")
+
+[sub_resource type="MultiMesh" id="GrandStairSteps"]
+transform_format = 1
+instance_count = 49
+mesh = SubResource("GrandStairStepsUnit")
+buffer = PackedFloat32Array(1.3, 0, 0, -4.15, 0, 0.1667, 0, 0.0833, 0, 0, 3.3, -10.35, 1.3, 0, 0, -2.85, 0, 0.1667, 0, 2.0833, 0, 0, 3.3, -10.35, 1.3, 0, 0, -4.15, 0, 0.1667, 0, 0.25, 0, 0, 3.025, -10.4875, 1.3, 0, 0, -2.85, 0, 0.1667, 0, 2.25, 0, 0, 3.025, -10.2125, 1.3, 0, 0, -4.15, 0, 0.1667, 0, 0.4166, 0, 0, 2.75, -10.625, 1.3, 0, 0, -2.85, 0, 0.1667, 0, 2.4166, 0, 0, 2.75, -10.075, 1.3, 0, 0, -4.15, 0, 0.1667, 0, 0.5833, 0, 0, 2.475, -10.7625, 1.3, 0, 0, -2.85, 0, 0.1667, 0, 2.5833, 0, 0, 2.475, -9.9375, 1.3, 0, 0, -4.15, 0, 0.1667, 0, 0.75, 0, 0, 2.2, -10.9, 1.3, 0, 0, -2.85, 0, 0.1667, 0, 2.75, 0, 0, 2.2, -9.8, 1.3, 0, 0, -4.15, 0, 0.1667, 0, 0.9166, 0, 0, 1.925, -11.0375, 1.3, 0, 0, -2.85, 0, 0.1667, 0, 2.9166, 0, 0, 1.925, -9.6625, 1.3, 0, 0, -4.15, 0, 0.1667, 0, 1.0833, 0, 0, 1.65, -11.175, 1.3, 0, 0, -2.85, 0, 0.1667, 0, 3.0833, 0, 0, 1.65, -9.525, 1.3, 0, 0, -4.15, 0, 0.1667, 0, 1.25, 0, 0, 1.375, -11.3125, 1.3, 0, 0, -2.85, 0, 0.1667, 0, 3.25, 0, 0, 1.375, -9.3875, 1.3, 0, 0, -4.15, 0, 0.1667, 0, 1.4166, 0, 0, 1.1, -11.45, 1.3, 0, 0, -2.85, 0, 0.1667, 0, 3.4166, 0, 0, 1.1, -9.25, 1.3, 0, 0, -4.15, 0, 0.1667, 0, 1.5833, 0, 0, 0.825, -11.5875, 1.3, 0, 0, -2.85, 0, 0.1667, 0, 3.5833, 0, 0, 0.825, -9.1125, 1.3, 0, 0, -4.15, 0, 0.1667, 0, 1.75, 0, 0, 0.55, -11.725, 1.3, 0, 0, -2.85, 0, 0.1667, 0, 3.75, 0, 0, 0.55, -8.975, 1.3, 0, 0, -4.15, 0, 0.1667, 0, 1.9166, 0, 0, 0.275, -11.8625, 1.3, 0, 0, -2.85, 0, 0.1667, 0, 3.9166, 0, 0, 0.275, -8.8375, 1.3, 0, 0, 4.15, 0, 0.1667, 0, 0.0833, 0, 0, 3.3, -10.35, 1.3, 0, 0, 2.85, 0, 0.1667, 0, 2.0833, 0, 0, 3.3, -10.35, 1.3, 0, 0, 4.15, 0, 0.1667, 0, 0.25, 0, 0, 3.025, -10.4875, 1.3, 0, 0, 2.85, 0, 0.1667, 0, 2.25, 0, 0, 3.025, -10.2125, 1.3, 0, 0, 4.15, 0, 0.1667, 0, 0.4166, 0, 0, 2.75, -10.625, 1.3, 0, 0, 2.85, 0, 0.1667, 0, 2.4166, 0, 0, 2.75, -10.075, 1.3, 0, 0, 4.15, 0, 0.1667, 0, 0.5833, 0, 0, 2.475, -10.7625, 1.3, 0, 0, 2.85, 0, 0.1667, 0, 2.5833, 0, 0, 2.475, -9.9375, 1.3, 0, 0, 4.15, 0, 0.1667, 0, 0.75, 0, 0, 2.2, -10.9, 1.3, 0, 0, 2.85, 0, 0.1667, 0, 2.75, 0, 0, 2.2, -9.8, 1.3, 0, 0, 4.15, 0, 0.1667, 0, 0.9166, 0, 0, 1.925, -11.0375, 1.3, 0, 0, 2.85, 0, 0.1667, 0, 2.9166, 0, 0, 1.925, -9.6625, 1.3, 0, 0, 4.15, 0, 0.1667, 0, 1.0833, 0, 0, 1.65, -11.175, 1.3, 0, 0, 2.85, 0, 0.1667, 0, 3.0833, 0, 0, 1.65, -9.525, 1.3, 0, 0, 4.15, 0, 0.1667, 0, 1.25, 0, 0, 1.375, -11.3125, 1.3, 0, 0, 2.85, 0, 0.1667, 0, 3.25, 0, 0, 1.375, -9.3875, 1.3, 0, 0, 4.15, 0, 0.1667, 0, 1.4166, 0, 0, 1.1, -11.45, 1.3, 0, 0, 2.85, 0, 0.1667, 0, 3.4166, 0, 0, 1.1, -9.25, 1.3, 0, 0, 4.15, 0, 0.1667, 0, 1.5833, 0, 0, 0.825, -11.5875, 1.3, 0, 0, 2.85, 0, 0.1667, 0, 3.5833, 0, 0, 0.825, -9.1125, 1.3, 0, 0, 4.15, 0, 0.1667, 0, 1.75, 0, 0, 0.55, -11.725, 1.3, 0, 0, 2.85, 0, 0.1667, 0, 3.75, 0, 0, 0.55, -8.975, 1.3, 0, 0, 4.15, 0, 0.1667, 0, 1.9166, 0, 0, 0.275, -11.8625, 1.3, 0, 0, 2.85, 0, 0.1667, 0, 3.9166, 0, 0, 0.275, -8.8375, 9.6, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, -13)
+
+[sub_resource type="BoxMesh" id="GrandStairNosingUnit"]
+material = SubResource("MRubber")
+
+[sub_resource type="MultiMesh" id="GrandStairNosing"]
+transform_format = 1
+instance_count = 50
+mesh = SubResource("GrandStairNosingUnit")
+buffer = PackedFloat32Array(1.29, 0, 0, -4.15, 0, 0.03, 0, 0.1547, 0, 0, 0.045, -8.718, 1.29, 0, 0, -2.85, 0, 0.03, 0, 2.1547, 0, 0, 0.045, -11.982, 1.29, 0, 0, -4.15, 0, 0.03, 0, 0.3213, 0, 0, 0.045, -8.993, 1.29, 0, 0, -2.85, 0, 0.03, 0, 2.3213, 0, 0, 0.045, -11.707, 1.29, 0, 0, -4.15, 0, 0.03, 0, 0.488, 0, 0, 0.045, -9.268, 1.29, 0, 0, -2.85, 0, 0.03, 0, 2.488, 0, 0, 0.045, -11.432, 1.29, 0, 0, -4.15, 0, 0.03, 0, 0.6547, 0, 0, 0.045, -9.543, 1.29, 0, 0, -2.85, 0, 0.03, 0, 2.6547, 0, 0, 0.045, -11.157, 1.29, 0, 0, -4.15, 0, 0.03, 0, 0.8213, 0, 0, 0.045, -9.818, 1.29, 0, 0, -2.85, 0, 0.03, 0, 2.8213, 0, 0, 0.045, -10.882, 1.29, 0, 0, -4.15, 0, 0.03, 0, 0.988, 0, 0, 0.045, -10.093, 1.29, 0, 0, -2.85, 0, 0.03, 0, 2.988, 0, 0, 0.045, -10.607, 1.29, 0, 0, -4.15, 0, 0.03, 0, 1.1547, 0, 0, 0.045, -10.368, 1.29, 0, 0, -2.85, 0, 0.03, 0, 3.1547, 0, 0, 0.045, -10.332, 1.29, 0, 0, -4.15, 0, 0.03, 0, 1.3213, 0, 0, 0.045, -10.643, 1.29, 0, 0, -2.85, 0, 0.03, 0, 3.3213, 0, 0, 0.045, -10.057, 1.29, 0, 0, -4.15, 0, 0.03, 0, 1.488, 0, 0, 0.045, -10.918, 1.29, 0, 0, -2.85, 0, 0.03, 0, 3.488, 0, 0, 0.045, -9.782, 1.29, 0, 0, -4.15, 0, 0.03, 0, 1.6547, 0, 0, 0.045, -11.193, 1.29, 0, 0, -2.85, 0, 0.03, 0, 3.6547, 0, 0, 0.045, -9.507, 1.29, 0, 0, -4.15, 0, 0.03, 0, 1.8213, 0, 0, 0.045, -11.468, 1.29, 0, 0, -2.85, 0, 0.03, 0, 3.8213, 0, 0, 0.045, -9.232, 1.29, 0, 0, -4.15, 0, 0.03, 0, 1.988, 0, 0, 0.045, -11.743, 1.29, 0, 0, -2.85, 0, 0.03, 0, 3.988, 0, 0, 0.045, -8.957, 1.29, 0, 0, 4.15, 0, 0.03, 0, 0.1547, 0, 0, 0.045, -8.718, 1.29, 0, 0, 2.85, 0, 0.03, 0, 2.1547, 0, 0, 0.045, -11.982, 1.29, 0, 0, 4.15, 0, 0.03, 0, 0.3213, 0, 0, 0.045, -8.993, 1.29, 0, 0, 2.85, 0, 0.03, 0, 2.3213, 0, 0, 0.045, -11.707, 1.29, 0, 0, 4.15, 0, 0.03, 0, 0.488, 0, 0, 0.045, -9.268, 1.29, 0, 0, 2.85, 0, 0.03, 0, 2.488, 0, 0, 0.045, -11.432, 1.29, 0, 0, 4.15, 0, 0.03, 0, 0.6547, 0, 0, 0.045, -9.543, 1.29, 0, 0, 2.85, 0, 0.03, 0, 2.6547, 0, 0, 0.045, -11.157, 1.29, 0, 0, 4.15, 0, 0.03, 0, 0.8213, 0, 0, 0.045, -9.818, 1.29, 0, 0, 2.85, 0, 0.03, 0, 2.8213, 0, 0, 0.045, -10.882, 1.29, 0, 0, 4.15, 0, 0.03, 0, 0.988, 0, 0, 0.045, -10.093, 1.29, 0, 0, 2.85, 0, 0.03, 0, 2.988, 0, 0, 0.045, -10.607, 1.29, 0, 0, 4.15, 0, 0.03, 0, 1.1547, 0, 0, 0.045, -10.368, 1.29, 0, 0, 2.85, 0, 0.03, 0, 3.1547, 0, 0, 0.045, -10.332, 1.29, 0, 0, 4.15, 0, 0.03, 0, 1.3213, 0, 0, 0.045, -10.643, 1.29, 0, 0, 2.85, 0, 0.03, 0, 3.3213, 0, 0, 0.045, -10.057, 1.29, 0, 0, 4.15, 0, 0.03, 0, 1.488, 0, 0, 0.045, -10.918, 1.29, 0, 0, 2.85, 0, 0.03, 0, 3.488, 0, 0, 0.045, -9.782, 1.29, 0, 0, 4.15, 0, 0.03, 0, 1.6547, 0, 0, 0.045, -11.193, 1.29, 0, 0, 2.85, 0, 0.03, 0, 3.6547, 0, 0, 0.045, -9.507, 1.29, 0, 0, 4.15, 0, 0.03, 0, 1.8213, 0, 0, 0.045, -11.468, 1.29, 0, 0, 2.85, 0, 0.03, 0, 3.8213, 0, 0, 0.045, -9.232, 1.29, 0, 0, 4.15, 0, 0.03, 0, 1.988, 0, 0, 0.045, -11.743, 1.29, 0, 0, 2.85, 0, 0.03, 0, 3.988, 0, 0, 0.045, -8.957, 1.3, 0, 0, -4.15, 0, 0.03, 0, 1.988, 0, 0, 0.06, -12.015, 1.3, 0, 0, 4.15, 0, 0.03, 0, 1.988, 0, 0, 0.06, -12.015)
+
+[sub_resource type="BoxMesh" id="GrandStairUpperLowUnit"]
+material = SubResource("LowWall")
+
+[sub_resource type="MultiMesh" id="GrandStairUpperLow"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("GrandStairUpperLowUnit")
+buffer = PackedFloat32Array(1.3, 0, 0, -2.85, 0, 1.2, 0, 0.6, 0, 0, 3.3, -10.35, 1.3, 0, 0, 2.85, 0, 1.2, 0, 0.6, 0, 0, 3.3, -10.35)
+
+[sub_resource type="BoxMesh" id="GrandStairUpperHighUnit"]
+material = SubResource("Plaster")
+
+[sub_resource type="MultiMesh" id="GrandStairUpperHigh"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("GrandStairUpperHighUnit")
+buffer = PackedFloat32Array(1.3, 0, 0, -2.85, 0, 0.8, 0, 1.6, 0, 0, 3.3, -10.35, 1.3, 0, 0, 2.85, 0, 0.8, 0, 1.6, 0, 0, 3.3, -10.35)
+
+[sub_resource type="BoxMesh" id="GrandStairUpperTrimUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="GrandStairUpperTrim"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("GrandStairUpperTrimUnit")
+buffer = PackedFloat32Array(1.3, 0, 0, -2.85, 0, 0.08, 0, 1.21, 0, 0, 0.02, -8.69, 1.3, 0, 0, -2.85, 0, 0.12, 0, 0.06, 0, 0, 0.02, -8.69, 1.3, 0, 0, -2.85, 0, 0.06, 0, 1.97, 0, 0, 0.02, -8.69, 1.3, 0, 0, 2.85, 0, 0.08, 0, 1.21, 0, 0, 0.02, -8.69, 1.3, 0, 0, 2.85, 0, 0.12, 0, 0.06, 0, 0, 0.02, -8.69, 1.3, 0, 0, 2.85, 0, 0.06, 0, 1.97, 0, 0, 0.02, -8.69)
+
+[sub_resource type="CylinderMesh" id="RailsUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="Rails"]
+transform_format = 1
+instance_count = 44
+mesh = SubResource("RailsUnit")
+buffer = PackedFloat32Array(0.07, 0, 0, -4.83, 0, -2.0006, -0.0599, 2.04, 0, 3.3011, -0.0363, -10.35, 0.035, 0, 0, -4.83, 0, -2.0006, -0.0299, 1.3, 0, 3.3011, -0.0181, -10.35, 0.025, 0, 0, -4.83, 0, 1, 0, 0.6249, 0, 0, 0.025, -8.84, 0.025, 0, 0, -4.83, 0, 1, 0, 0.7916, 0, 0, 0.025, -9.115, 0.025, 0, 0, -4.83, 0, 1, 0, 0.9582, 0, 0, 0.025, -9.39, 0.025, 0, 0, -4.83, 0, 1, 0, 1.1249, 0, 0, 0.025, -9.665, 0.025, 0, 0, -4.83, 0, 1, 0, 1.2915, 0, 0, 0.025, -9.94, 0.025, 0, 0, -4.83, 0, 1, 0, 1.4582, 0, 0, 0.025, -10.215, 0.025, 0, 0, -4.83, 0, 1, 0, 1.6248, 0, 0, 0.025, -10.49, 0.025, 0, 0, -4.83, 0, 1, 0, 1.7915, 0, 0, 0.025, -10.765, 0.025, 0, 0, -4.83, 0, 1, 0, 1.9581, 0, 0, 0.025, -11.04, 0.025, 0, 0, -4.83, 0, 1, 0, 2.1248, 0, 0, 0.025, -11.315, 0.025, 0, 0, -4.83, 0, 1, 0, 2.2914, 0, 0, 0.025, -11.59, 0.025, 0, 0, -4.83, 0, 1, 0, 2.4581, 0, 0, 0.025, -11.865, 0.07, 0, 0, -4.8, 0, 0, -0.07, 3, 0, 2, 0, -13, 0.035, 0, 0, -4.8, 0, 0, -0.035, 2.25, 0, 2, 0, -13, 0.025, 0, 0, -4.8, 0, 1, 0, 2.5, 0, 0, 0.025, -12.3, 0.025, 0, 0, -4.8, 0, 1, 0, 2.5, 0, 0, 0.025, -12.6, 0.025, 0, 0, -4.8, 0, 1, 0, 2.5, 0, 0, 0.025, -12.9, 0.025, 0, 0, -4.8, 0, 1, 0, 2.5, 0, 0, 0.025, -13.2, 0.025, 0, 0, -4.8, 0, 1, 0, 2.5, 0, 0, 0.025, -13.5, 0.025, 0, 0, -4.8, 0, 1, 0, 2.5, 0, 0, 0.025, -13.8, 0.07, 0, 0, 4.83, 0, -2.0006, -0.0599, 2.04, 0, 3.3011, -0.0363, -10.35, 0.035, 0, 0, 4.83, 0, -2.0006, -0.0299, 1.3, 0, 3.3011, -0.0181, -10.35, 0.025, 0, 0, 4.83, 0, 1, 0, 0.6249, 0, 0, 0.025, -8.84, 0.025, 0, 0, 4.83, 0, 1, 0, 0.7916, 0, 0, 0.025, -9.115, 0.025, 0, 0, 4.83, 0, 1, 0, 0.9582, 0, 0, 0.025, -9.39, 0.025, 0, 0, 4.83, 0, 1, 0, 1.1249, 0, 0, 0.025, -9.665, 0.025, 0, 0, 4.83, 0, 1, 0, 1.2915, 0, 0, 0.025, -9.94, 0.025, 0, 0, 4.83, 0, 1, 0, 1.4582, 0, 0, 0.025, -10.215, 0.025, 0, 0, 4.83, 0, 1, 0, 1.6248, 0, 0, 0.025, -10.49, 0.025, 0, 0, 4.83, 0, 1, 0, 1.7915, 0, 0, 0.025, -10.765, 0.025, 0, 0, 4.83, 0, 1, 0, 1.9581, 0, 0, 0.025, -11.04, 0.025, 0, 0, 4.83, 0, 1, 0, 2.1248, 0, 0, 0.025, -11.315, 0.025, 0, 0, 4.83, 0, 1, 0, 2.2914, 0, 0, 0.025, -11.59, 0.025, 0, 0, 4.83, 0, 1, 0, 2.4581, 0, 0, 0.025, -11.865, 0.07, 0, 0, 4.8, 0, 0, -0.07, 3, 0, 2, 0, -13, 0.035, 0, 0, 4.8, 0, 0, -0.035, 2.25, 0, 2, 0, -13, 0.025, 0, 0, 4.8, 0, 1, 0, 2.5, 0, 0, 0.025, -12.3, 0.025, 0, 0, 4.8, 0, 1, 0, 2.5, 0, 0, 0.025, -12.6, 0.025, 0, 0, 4.8, 0, 1, 0, 2.5, 0, 0, 0.025, -12.9, 0.025, 0, 0, 4.8, 0, 1, 0, 2.5, 0, 0, 0.025, -13.2, 0.025, 0, 0, 4.8, 0, 1, 0, 2.5, 0, 0, 0.025, -13.5, 0.025, 0, 0, 4.8, 0, 1, 0, 2.5, 0, 0, 0.025, -13.8)
+
+[sub_resource type="BoxMesh" id="GrandStairNewelsUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="GrandStairNewels"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("GrandStairNewelsUnit")
+buffer = PackedFloat32Array(0.12, 0, 0, -4.83, 0, 1.12, 0, 0.56, 0, 0, 0.12, -8.72, 0.12, 0, 0, 4.83, 0, 1.12, 0, 0.56, 0, 0, 0.12, -8.72, 0.08, 0, 0, -4.8, 0, 1.04, 0, 2.52, 0, 0, 0.08, -12.04, 0.08, 0, 0, 4.8, 0, 1.04, 0, 2.52, 0, 0, 0.08, -12.04)
+
+[sub_resource type="CylinderMesh" id="NewelCapsUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="NewelCaps"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("NewelCapsUnit")
+buffer = PackedFloat32Array(0.15, 0, 0, -4.83, 0, 0.06, 0, 1.15, 0, 0, 0.15, -8.72, 0.15, 0, 0, 4.83, 0, 0.06, 0, 1.15, 0, 0, 0.15, -8.72)
+
+[sub_resource type="BoxShape3D" id="GrandStairFlightWestUpperBlockBox"]
+size = Vector3(1.3, 2, 3.3)
+
+[sub_resource type="BoxShape3D" id="GrandStairFlightWestHandrailBox"]
+size = Vector3(0.06, 0.9, 3.8588)
+
+[sub_resource type="BoxShape3D" id="GrandStairFlightWestLandingRailBox"]
+size = Vector3(0.06, 1, 2)
+
+[sub_resource type="BoxMesh" id="GrandStairFlightWestCardGateBarsUnit"]
+material = SubResource("MRust")
+
+[sub_resource type="MultiMesh" id="GrandStairFlightWestCardGateBars"]
+transform_format = 1
+instance_count = 16
+mesh = SubResource("GrandStairFlightWestCardGateBarsUnit")
+buffer = PackedFloat32Array(0.025, 0, 0, 0.1, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, 0.21, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, 0.32, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, 0.43, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, 0.54, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, 0.65, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, 0.76, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, 0.87, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, 0.98, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, 1.09, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, 1.2, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.045, 0, 0, 0.02, 0, 2.2, 0, 1.1, 0, 0, 0.05, 0, 0.045, 0, 0, 1.28, 0, 2.2, 0, 1.1, 0, 0, 0.05, 0, 1.3, 0, 0, 0.65, 0, 0.045, 0, 0.03, 0, 0, 0.05, 0, 1.3, 0, 0, 0.65, 0, 0.045, 0, 1.05, 0, 0, 0.05, 0, 1.3, 0, 0, 0.65, 0, 0.045, 0, 2.17, 0, 0, 0.05, 0)
+
+[sub_resource type="BoxMesh" id="GrandStairFlightWestCardGateLockUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="GrandStairFlightWestCardGateLock"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("GrandStairFlightWestCardGateLockUnit")
+buffer = PackedFloat32Array(0.16, 0, 0, 1.2, 0, 0.26, 0, 1.06, 0, 0, 0.09, 0)
+
+[sub_resource type="BoxMesh" id="GrandStairFlightWestSideFrameUnit"]
+material = SubResource("MRust")
+
+[sub_resource type="MultiMesh" id="GrandStairFlightWestSideFrame"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("GrandStairFlightWestSideFrameUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, -3.5, 0, 2, 0, 3, 0, 0, 0.05, -11.97, 0.05, 0, 0, -3.5, 0, 2, 0, 3, 0, 0, 0.05, -10.35, 0.05, 0, 0, -3.5, 0, 2, 0, 3, 0, 0, 0.05, -8.73, 0.05, 0, 0, -3.5, 0, 0.05, 0, 2.05, 0, 0, 3.3, -10.35, 0.05, 0, 0, -3.5, 0, 0.05, 0, 3.97, 0, 0, 3.3, -10.35)
+
+[sub_resource type="BoxMesh" id="GrandStairFlightWestReaderBoxUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="GrandStairFlightWestReaderBox"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("GrandStairFlightWestReaderBoxUnit")
+buffer = PackedFloat32Array(0.2, 0, 0, -4.65, 0, 0.42, 0, 3.02, 0, 0, 0.05, -11.965, 0.03, 0, 0, -4.72, 0, 0.6, 0, 2.7, 0, 0, 0.03, -11.98)
+
+[sub_resource type="BoxShape3D" id="GrandStairFlightEastUpperBlockBox"]
+size = Vector3(1.3, 2, 3.3)
+
+[sub_resource type="BoxShape3D" id="GrandStairFlightEastHandrailBox"]
+size = Vector3(0.06, 0.9, 3.8588)
+
+[sub_resource type="BoxShape3D" id="GrandStairFlightEastLandingRailBox"]
+size = Vector3(0.06, 1, 2)
+
+[sub_resource type="BoxMesh" id="GrandStairFlightEastCardGateBarsUnit"]
+material = SubResource("MRust")
+
+[sub_resource type="MultiMesh" id="GrandStairFlightEastCardGateBars"]
+transform_format = 1
+instance_count = 16
+mesh = SubResource("GrandStairFlightEastCardGateBarsUnit")
+buffer = PackedFloat32Array(0.025, 0, 0, -1.2, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, -1.09, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, -0.98, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, -0.87, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, -0.76, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, -0.65, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, -0.54, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, -0.43, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, -0.32, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, -0.21, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.025, 0, 0, -0.1, 0, 2.1, 0, 1.1, 0, 0, 0.025, 0, 0.045, 0, 0, -1.28, 0, 2.2, 0, 1.1, 0, 0, 0.05, 0, 0.045, 0, 0, -0.02, 0, 2.2, 0, 1.1, 0, 0, 0.05, 0, 1.3, 0, 0, -0.65, 0, 0.045, 0, 0.03, 0, 0, 0.05, 0, 1.3, 0, 0, -0.65, 0, 0.045, 0, 1.05, 0, 0, 0.05, 0, 1.3, 0, 0, -0.65, 0, 0.045, 0, 2.17, 0, 0, 0.05, 0)
+
+[sub_resource type="BoxMesh" id="GrandStairFlightEastCardGateLockUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="GrandStairFlightEastCardGateLock"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("GrandStairFlightEastCardGateLockUnit")
+buffer = PackedFloat32Array(0.16, 0, 0, -1.2, 0, 0.26, 0, 1.06, 0, 0, 0.09, 0)
+
+[sub_resource type="BoxMesh" id="GrandStairFlightEastSideFrameUnit"]
+material = SubResource("MRust")
+
+[sub_resource type="MultiMesh" id="GrandStairFlightEastSideFrame"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("GrandStairFlightEastSideFrameUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, 3.5, 0, 2, 0, 3, 0, 0, 0.05, -11.97, 0.05, 0, 0, 3.5, 0, 2, 0, 3, 0, 0, 0.05, -10.35, 0.05, 0, 0, 3.5, 0, 2, 0, 3, 0, 0, 0.05, -8.73, 0.05, 0, 0, 3.5, 0, 0.05, 0, 2.05, 0, 0, 3.3, -10.35, 0.05, 0, 0, 3.5, 0, 0.05, 0, 3.97, 0, 0, 3.3, -10.35)
+
+[sub_resource type="BoxMesh" id="GrandStairFlightEastReaderBoxUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="GrandStairFlightEastReaderBox"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("GrandStairFlightEastReaderBoxUnit")
+buffer = PackedFloat32Array(0.2, 0, 0, 4.65, 0, 0.42, 0, 3.02, 0, 0, 0.05, -11.965, 0.03, 0, 0, 4.72, 0, 0.6, 0, 2.7, 0, 0, 0.03, -11.98)
+
+[sub_resource type="BoxMesh" id="LightsSconceArmsUnit"]
+material = SubResource("MRust")
+
+[sub_resource type="MultiMesh" id="LightsSconceArms"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("LightsSconceArmsUnit")
+buffer = PackedFloat32Array(0.03, 0, 0, -7.985, 0, 0.42, 0, 2.45, 0, 0, 0.34, -11.4, 0.17, 0, 0, -7.9, 0, 0.03, 0, 2.3, 0, 0, 0.28, -11.4, 0.17, 0, 0, -7.9, 0, 0.03, 0, 2.6, 0, 0, 0.28, -11.4, 0.015, 0, 0, -7.83, 0, 0.3, 0, 2.45, 0, 0, 0.015, -11.47, 0.015, 0, 0, -7.83, 0, 0.3, 0, 2.45, 0, 0, 0.015, -11.4, 0.015, 0, 0, -7.83, 0, 0.3, 0, 2.45, 0, 0, 0.015, -11.33)
+
+[sub_resource type="StandardMaterial3D" id="MapPrint"]
+albedo_color = Color(0.0627, 0.0627, 0.0627, 1)
+albedo_texture = ExtResource("35")
+emission_enabled = true
+emission = Color(0.851, 0.949, 0.9176, 1)
+emission_energy_multiplier = 0.85
+emission_operator = 1
+emission_texture = ExtResource("35")
+roughness = 1.0
+metallic_specular = 0.1
+
+[sub_resource type="QuadMesh" id="MapSheet"]
+size = Vector2(2, 1.6)
+material = SubResource("MapPrint")
+
+[sub_resource type="BoxMesh" id="LightsMapFrameUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="LightsMapFrame"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("LightsMapFrameUnit")
+buffer = PackedFloat32Array(0.07, 0, 0, 5.065, 0, 1.74, 0, 1.8, 0, 0, 0.12, -13.94, 0.07, 0, 0, 7.135, 0, 1.74, 0, 1.8, 0, 0, 0.12, -13.94, 2.14, 0, 0, 6.1, 0, 0.07, 0, 0.965, 0, 0, 0.12, -13.94, 2.14, 0, 0, 6.1, 0, 0.07, 0, 2.635, 0, 0, 0.12, -13.94)
+
+[sub_resource type="QuadMesh" id="LightsMapCrackPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("MCracks")
+
+[sub_resource type="MultiMesh" id="LightsMapCrackPic"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("LightsMapCrackPicUnit")
+buffer = PackedFloat32Array(0.8, 0, 0, 6.75, 0, 0.8, 0, 2.2, 0, 0, 1, -13.908)
+
+[sub_resource type="StandardMaterial3D" id="MoonBeam"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+cull_mode = 2
+disable_fog = true
+albedo_color = Color(0.0627, 0.0902, 0.1176, 1)
+albedo_texture = ExtResource("36")
+
+[sub_resource type="QuadMesh" id="LightsShaftsPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("MoonBeam")
+
+[sub_resource type="MultiMesh" id="LightsShaftsPic"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("LightsShaftsPicUnit")
+buffer = PackedFloat32Array(0.85, 0, 0, -5.5, 0, 2.6233, -0.8957, 1.75, 0, 5.2847, 0.4446, -2.75, 0.85, 0, 0, -4.5, 0, 2.6233, -0.8957, 1.75, 0, 5.2847, 0.4446, -2.75, 0.85, 0, 0, -3.5, 0, 2.6233, -0.8957, 1.75, 0, 5.2847, 0.4446, -2.75, 0.85, 0, 0, 3.5, 0, 2.6233, -0.8957, 1.75, 0, 5.2847, 0.4446, -2.75, 0.85, 0, 0, 4.5, 0, 2.6233, -0.8957, 1.75, 0, 5.2847, 0.4446, -2.75, 0.85, 0, 0, 5.5, 0, 2.6233, -0.8957, 1.75, 0, 5.2847, 0.4446, -2.75)
+
+[sub_resource type="BoxOccluder3D" id="Hide0"]
+size = Vector3(16.5, 3.7, 0.2)
+
+[sub_resource type="BoxOccluder3D" id="Hide1"]
+size = Vector3(2.1, 3.5, 0.2)
+
+[sub_resource type="BoxOccluder3D" id="Hide2"]
+size = Vector3(1.8, 3.5, 0.2)
+
+[sub_resource type="BoxOccluder3D" id="Hide3"]
+size = Vector3(1.8, 3.5, 0.2)
+
+[sub_resource type="BoxOccluder3D" id="Hide4"]
+size = Vector3(2.1, 3.5, 0.2)
+
+[sub_resource type="BoxOccluder3D" id="Hide5"]
+size = Vector3(3.1, 2.7, 0.2)
+
+[sub_resource type="BoxOccluder3D" id="Hide6"]
+size = Vector3(3.1, 2.7, 0.2)
+
+[sub_resource type="BoxOccluder3D" id="Hide7"]
+size = Vector3(0.2, 3.5, 3.8)
+
+[sub_resource type="BoxOccluder3D" id="Hide8"]
+size = Vector3(0.2, 1.34, 2.4)
+
+[sub_resource type="BoxOccluder3D" id="Hide9"]
+size = Vector3(0.2, 3.5, 7.7)
+
+[sub_resource type="BoxOccluder3D" id="Hide10"]
+size = Vector3(3.4, 0.1, 14.4)
+
+[sub_resource type="BoxOccluder3D" id="Hide11"]
+size = Vector3(1.2, 1.9, 3.2)
+
+[sub_resource type="BoxOccluder3D" id="Hide12"]
+size = Vector3(0.2, 3.5, 3.8)
+
+[sub_resource type="BoxOccluder3D" id="Hide13"]
+size = Vector3(0.2, 1.34, 2.4)
+
+[sub_resource type="BoxOccluder3D" id="Hide14"]
+size = Vector3(0.2, 3.5, 7.7)
+
+[sub_resource type="BoxOccluder3D" id="Hide15"]
+size = Vector3(3.4, 0.1, 14.4)
+
+[sub_resource type="BoxOccluder3D" id="Hide16"]
+size = Vector3(1.2, 1.9, 3.2)
+
+[sub_resource type="BoxOccluder3D" id="Hide17"]
+size = Vector3(9.5, 0.1, 8.7)
+
+[sub_resource type="BoxOccluder3D" id="Hide18"]
+size = Vector3(4.2, 0.1, 1)
+
+[sub_resource type="BoxOccluder3D" id="Hide19"]
+size = Vector3(4.2, 3.5, 0.1)
+
+[sub_resource type="BoxOccluder3D" id="Hide20"]
+size = Vector3(9.4, 1.9, 1.9)
+
+[sub_resource type="BoxOccluder3D" id="Hide21"]
+size = Vector3(16.4, 0.1, 9.9)
+
+[sub_resource type="BoxOccluder3D" id="Hide22"]
+size = Vector3(16.4, 0.1, 2.2)
+
+[sub_resource type="BoxOccluder3D" id="Hide23"]
+size = Vector3(8.2, 0.1, 2.1)
+
+[sub_resource type="BoxOccluder3D" id="Hide24"]
+size = Vector3(6.1, 0.1, 2.1)
 
 [node name="Lobby" type="Node3D"]
 
 [node name="Shell" type="Node3D" parent="."]
 
-[node name="Floor" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -7)
-use_collision = true
-size = Vector3(16.6, 0.2, 14.6)
-material = ExtResource("1")
+[node name="Floor" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+multimesh = SubResource("ShellFloor")
 
-[node name="WestShaftHole" type="CSGBox3D" parent="Shell/Floor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.075, 0, -3.9)
-operation = 2
-size = Vector3(1.95, 0.4, 1.9)
-material = ExtResource("4")
+[node name="FloorBody1" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -4.825)
 
-[node name="Ceiling" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/FloorBody1"]
+shape = SubResource("ShellFloorBody1Box")
+
+[node name="FloorBody2" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -13.075)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/FloorBody2"]
+shape = SubResource("ShellFloorBody2Box")
+
+[node name="FloorBody3" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.175, -0.1, -10.9)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/FloorBody3"]
+shape = SubResource("ShellFloorBody3Box")
+
+[node name="FloorBody4" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, -0.1, -10.9)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/FloorBody4"]
+shape = SubResource("ShellFloorBody4Box")
+
+[node name="Ceiling" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+multimesh = SubResource("ShellCeiling")
+
+[node name="CeilingBody1" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.55, 3.7, -7)
-use_collision = true
-size = Vector3(3.5, 0.2, 14.6)
-material = ExtResource("2")
 
-[node name="Ceiling2" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/CeilingBody1"]
+shape = SubResource("ShellCeilingBody1Box")
+
+[node name="CeilingBody2" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.55, 3.7, -7)
-use_collision = true
-size = Vector3(3.5, 0.2, 14.6)
-material = ExtResource("2")
 
-[node name="Ceiling3" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/CeilingBody2"]
+shape = SubResource("ShellCeilingBody2Box")
+
+[node name="CeilingBody3" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, -4.2)
-use_collision = true
-size = Vector3(9.6, 0.2, 9)
-material = ExtResource("2")
 
-[node name="Ceiling4" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/CeilingBody3"]
+shape = SubResource("ShellCeilingBody3Box")
+
+[node name="CeilingBody4" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, -9.25)
-use_collision = true
-size = Vector3(4.4, 0.2, 1.1)
-material = ExtResource("2")
 
-[node name="WallNorth" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/CeilingBody4"]
+shape = SubResource("ShellCeilingBody4Box")
+
+[node name="WallNorth" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -14.15)
-use_collision = true
-size = Vector3(16.6, 3.8, 0.3)
-material = ExtResource("4")
 
-[node name="WallSouth" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallNorth"]
+shape = SubResource("ShellWallNorthBox")
+
+[node name="WallSouth" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.15, 1.8, 0.15)
-use_collision = true
-size = Vector3(2.3, 3.6, 0.3)
-material = ExtResource("4")
 
-[node name="WallSouthLintel" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallSouth"]
+shape = SubResource("ShellWallSouthBox")
+
+[node name="WallSouthLintel" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.5, 0.15)
-use_collision = true
-size = Vector3(3, 0.2, 0.3)
-material = ExtResource("4")
 
-[node name="WallSouth2" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallSouthLintel"]
+shape = SubResource("ShellWallSouthLintelBox")
+
+[node name="WallSouth2" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 1.8, 0.15)
-use_collision = true
-size = Vector3(1.9, 3.6, 0.3)
-material = ExtResource("4")
 
-[node name="WallSouthLintel2" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallSouth2"]
+shape = SubResource("ShellWallSouth2Box")
+
+[node name="WallSouthLintel2" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0.15)
-use_collision = true
-size = Vector3(2.2, 1, 0.3)
-material = ExtResource("4")
 
-[node name="WallSouth3" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallSouthLintel2"]
+shape = SubResource("ShellWallSouthLintel2Box")
+
+[node name="WallSouth3" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 1.8, 0.15)
-use_collision = true
-size = Vector3(1.9, 3.6, 0.3)
-material = ExtResource("4")
 
-[node name="WallSouthLintel3" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallSouth3"]
+shape = SubResource("ShellWallSouth3Box")
+
+[node name="WallSouthLintel3" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 3.5, 0.15)
-use_collision = true
-size = Vector3(3, 0.2, 0.3)
-material = ExtResource("4")
 
-[node name="WallSouth4" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallSouthLintel3"]
+shape = SubResource("ShellWallSouthLintel3Box")
+
+[node name="WallSouth4" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.15, 1.8, 0.15)
-use_collision = true
-size = Vector3(2.3, 3.6, 0.3)
-material = ExtResource("4")
 
-[node name="WallWest" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 1.8, -12.05)
-use_collision = true
-size = Vector3(0.3, 3.6, 3.9)
-material = ExtResource("4")
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallSouth4"]
+shape = SubResource("ShellWallSouth4Box")
 
-[node name="WallWestLintel" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 2.9, -9)
-use_collision = true
-size = Vector3(0.3, 1.4, 2.2)
-material = ExtResource("4")
-
-[node name="WallWest2" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 1.8, -3.95)
-use_collision = true
-size = Vector3(0.3, 3.6, 7.9)
-material = ExtResource("4")
-
-[node name="WallEast" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 1.8, -12.05)
-use_collision = true
-size = Vector3(0.3, 3.6, 3.9)
-material = ExtResource("4")
-
-[node name="WallEastLintel" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 2.9, -9)
-use_collision = true
-size = Vector3(0.3, 1.4, 2.2)
-material = ExtResource("4")
-
-[node name="WallEast2" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 1.8, -3.95)
-use_collision = true
-size = Vector3(0.3, 3.6, 7.9)
-material = ExtResource("4")
-
-[node name="WindowSill" type="CSGBox3D" parent="Shell"]
+[node name="WindowSill" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.4, 0.15)
-use_collision = true
-size = Vector3(3, 2.8, 0.3)
-material = ExtResource("4")
 
-[node name="Window" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.1, 0.15)
-use_collision = true
-size = Vector3(3, 0.6, 0.06)
-material = ExtResource("5")
+[node name="Collision" type="CollisionShape3D" parent="Shell/WindowSill"]
+shape = SubResource("ShellWindowSillBox")
 
-[node name="WindowSill2" type="CSGBox3D" parent="Shell"]
+[node name="WindowSill2" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.4, 0.15)
-use_collision = true
-size = Vector3(3, 2.8, 0.3)
-material = ExtResource("4")
 
-[node name="Window2" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WindowSill2"]
+shape = SubResource("ShellWindowSill2Box")
+
+[node name="WallWest" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 1.8, -12.05)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallWest"]
+shape = SubResource("ShellWallWestBox")
+
+[node name="WallWestLintel" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 2.9, -9)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallWestLintel"]
+shape = SubResource("ShellWallWestLintelBox")
+
+[node name="WallWest2" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 1.8, -3.95)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallWest2"]
+shape = SubResource("ShellWallWest2Box")
+
+[node name="WallEast" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 1.8, -12.05)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallEast"]
+shape = SubResource("ShellWallEastBox")
+
+[node name="WallEastLintel" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 2.9, -9)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallEastLintel"]
+shape = SubResource("ShellWallEastLintelBox")
+
+[node name="WallEast2" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 1.8, -3.95)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallEast2"]
+shape = SubResource("ShellWallEast2Box")
+
+[node name="Window" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.1, 0.15)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/Window"]
+shape = SubResource("ShellWindowBox")
+
+[node name="Window2" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 3.1, 0.15)
-use_collision = true
-size = Vector3(3, 0.6, 0.06)
-material = ExtResource("5")
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/Window2"]
+shape = SubResource("ShellWindow2Box")
+
+[node name="LowWalls" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+multimesh = SubResource("ShellLowWalls")
+
+[node name="PlasterWalls" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+multimesh = SubResource("ShellPlasterWalls")
+
+[node name="Glass" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+multimesh = SubResource("ShellGlass")
+cast_shadow = 0
+
+[node name="Trim" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+multimesh = SubResource("ShellTrim")
+cast_shadow = 0
+
+[node name="CeilingGrid" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+multimesh = SubResource("ShellCeilingGrid")
+cast_shadow = 0
+
+[node name="MissingTiles" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+multimesh = SubResource("ShellMissingTiles")
+cast_shadow = 0
+
+[node name="SaggingTiles" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+multimesh = SubResource("ShellSaggingTiles")
+
+[node name="FallenTiles" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+multimesh = SubResource("ShellFallenTiles")
+
+[node name="Cables" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+multimesh = SubResource("ShellCables")
+cast_shadow = 0
+
+[node name="CeilingStains" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+cast_shadow = 0
+multimesh = SubResource("ShellCeilingStainsPic")
+
+[node name="MoldStreaks" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+cast_shadow = 0
+multimesh = SubResource("ShellMoldStreaksPic")
+
+[node name="PeeledPaint" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+cast_shadow = 0
+multimesh = SubResource("ShellPeeledPaintPic")
+
+[node name="FloorCracks" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+cast_shadow = 0
+multimesh = SubResource("ShellFloorCracksPic")
+
+[node name="Puddle" type="CSGSphere3D" parent="Shell"]
+transform = Transform3D(1.1, 0, 0, 0, 0.004, 0, 0, 0, 0.605, -6, 0.004, -9.7)
+radius = 1
+radial_segments = 12
+rings = 7
+material = SubResource("Puddle")
+layers = 1
+cast_shadow = 0
+
+[node name="Puddle2" type="CSGSphere3D" parent="Shell"]
+transform = Transform3D(1.35, 0, 0, 0, 0.004, 0, 0, 0, 0.54, -1.6, 0.004, -7.6)
+radius = 1
+radial_segments = 12
+rings = 7
+material = SubResource("Puddle")
+layers = 1
+cast_shadow = 0
+
+[node name="Puddle3" type="CSGSphere3D" parent="Shell"]
+transform = Transform3D(1.4, 0, 0, 0, 0.004, 0, 0, 0, 0.7, -4.6, 0.004, -4.2)
+radius = 1
+radial_segments = 12
+rings = 7
+material = SubResource("Puddle")
+layers = 1
+cast_shadow = 0
+
+[node name="Puddle4" type="CSGSphere3D" parent="Shell"]
+transform = Transform3D(1.25, 0, 0, 0, 0.004, 0, 0, 0, 0.625, 6, 0.004, -6.6)
+radius = 1
+radial_segments = 12
+rings = 7
+material = SubResource("Puddle")
+layers = 1
+cast_shadow = 0
+
+[node name="Puddle5" type="CSGSphere3D" parent="Shell"]
+transform = Transform3D(1.2, 0, 0, 0, 0.004, 0, 0, 0, 0.54, 3.9, 0.004, -3)
+radius = 1
+radial_segments = 12
+rings = 7
+material = SubResource("Puddle")
+layers = 1
+cast_shadow = 0
+
+[node name="Papers" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1
+multimesh = SubResource("ShellPapers")
+cast_shadow = 0
+
+[node name="Windows" type="Node3D" parent="."]
+
+[node name="Frames" type="MultiMeshInstance3D" parent="Windows"]
+layers = 1
+multimesh = SubResource("WindowsFrames")
+
+[node name="Night" type="MultiMeshInstance3D" parent="Windows"]
+layers = 1
+multimesh = SubResource("WindowsNight")
+cast_shadow = 0
+
+[node name="Cracks" type="MultiMeshInstance3D" parent="Windows"]
+layers = 1
+cast_shadow = 0
+multimesh = SubResource("WindowsCracksPic")
 
 [node name="Doors" type="Node3D" parent="."]
 
@@ -223,9 +1954,9 @@ material = ExtResource("5")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.15)
 use_collision = true
 size = Vector3(2.2, 2.6, 0.2)
-material = ExtResource("7")
-script = ExtResource("32")
-skin = SubResource("DoorGrowthSkin")
+material = SubResource("MOldGreen")
+script = ExtResource("16")
+skin = SubResource("OldDoorGrowthSkin")
 mesh = NodePath("../Growth")
 boards = [NodePath("../Board5"), NodePath("../Board4"), NodePath("../Board3"), NodePath("../Board2"), NodePath("../Board")]
 saw = NodePath("../Saw")
@@ -233,41 +1964,9 @@ leaves = NodePath("../FrontLeaves")
 prompt = "Front doors"
 message = "Boarded shut from the inside. Five boards, long screws."
 
-[node name="Board" type="CSGBox3D" parent="Doors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.035)
-size = Vector3(2.84, 0.22, 0.05)
-material = ExtResource("8")
-
-[node name="Board2" type="CSGBox3D" parent="Doors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, -0.035)
-size = Vector3(2.84, 0.22, 0.05)
-material = ExtResource("8")
-
-[node name="Board3" type="CSGBox3D" parent="Doors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -0.035)
-size = Vector3(2.84, 0.22, 0.05)
-material = ExtResource("8")
-
-[node name="Board4" type="CSGBox3D" parent="Doors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.74, -0.035)
-size = Vector3(2.84, 0.22, 0.05)
-material = ExtResource("8")
-
-[node name="Board5" type="CSGBox3D" parent="Doors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.18, -0.035)
-size = Vector3(2.84, 0.22, 0.05)
-material = ExtResource("8")
-
-[node name="Growth" type="MeshInstance3D" parent="Doors"]
-visible = false
-material_override = SubResource("DoorGrowthSkin")
-extra_cull_margin = 0.2
-cast_shadow = 0
-mesh = ExtResource("33")
-
 [node name="Snap" type="AudioStreamPlayer3D" parent="Doors/MainDoors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)
-stream = ExtResource("36")
+stream = ExtResource("17")
 volume_db = 0.0
 bus = &"SFX"
 max_distance = 30.0
@@ -275,7 +1974,7 @@ unit_size = 5.0
 
 [node name="SawDies" type="AudioStreamPlayer3D" parent="Doors/MainDoors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)
-stream = ExtResource("37")
+stream = ExtResource("18")
 volume_db = 0.0
 bus = &"SFX"
 max_distance = 30.0
@@ -283,7 +1982,7 @@ unit_size = 5.0
 
 [node name="Groan" type="AudioStreamPlayer3D" parent="Doors/MainDoors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-stream = ExtResource("38")
+stream = ExtResource("19")
 volume_db = 2.0
 bus = &"SFX"
 max_distance = 40.0
@@ -291,16 +1990,92 @@ unit_size = 6.0
 
 [node name="Slam" type="AudioStreamPlayer3D" parent="Doors/MainDoors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-stream = ExtResource("39")
+stream = ExtResource("20")
 volume_db = 0.0
 bus = &"SFX"
 max_distance = 60.0
 unit_size = 8.0
 
-[node name="Saw" parent="Doors" instance=ExtResource("35")]
+[node name="Board" type="CSGBox3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.035)
+size = Vector3(2.84, 0.22, 0.05)
+material = SubResource("Plank")
+
+[node name="Board2" type="CSGBox3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, -0.035)
+size = Vector3(2.84, 0.22, 0.05)
+material = SubResource("Plank")
+
+[node name="Board3" type="CSGBox3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -0.035)
+size = Vector3(2.84, 0.22, 0.05)
+material = SubResource("Plank")
+
+[node name="Board4" type="CSGBox3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.74, -0.035)
+size = Vector3(2.84, 0.22, 0.05)
+material = SubResource("Plank")
+
+[node name="Board5" type="CSGBox3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.18, -0.035)
+size = Vector3(2.84, 0.22, 0.05)
+material = SubResource("Plank")
+
+[node name="RailsL" type="MultiMeshInstance3D" parent="Doors/MainDoors"]
+layers = 1
+multimesh = SubResource("DoorsMainDoorsRailsL")
+cast_shadow = 0
+
+[node name="RailsR" type="MultiMeshInstance3D" parent="Doors/MainDoors"]
+layers = 1
+multimesh = SubResource("DoorsMainDoorsRailsR")
+cast_shadow = 0
+
+[node name="Panes" type="MultiMeshInstance3D" parent="Doors/MainDoors"]
+layers = 1
+multimesh = SubResource("DoorsMainDoorsPanes")
+cast_shadow = 0
+
+[node name="Dark" type="MultiMeshInstance3D" parent="Doors/MainDoors"]
+layers = 1
+multimesh = SubResource("DoorsMainDoorsDark")
+cast_shadow = 0
+
+[node name="Cracks" type="MultiMeshInstance3D" parent="Doors/MainDoors"]
+layers = 1
+cast_shadow = 0
+multimesh = SubResource("DoorsMainDoorsCracksPic")
+
+[node name="Bars" type="MultiMeshInstance3D" parent="Doors/MainDoors"]
+layers = 1
+multimesh = SubResource("DoorsMainDoorsBars")
+cast_shadow = 0
+
+[node name="Screws" type="MultiMeshInstance3D" parent="Doors"]
+layers = 1
+multimesh = SubResource("DoorsScrews")
+cast_shadow = 0
+
+[node name="MainFrame" type="MultiMeshInstance3D" parent="Doors"]
+layers = 1
+multimesh = SubResource("DoorsMainFrame")
+
+[node name="Mat" type="MultiMeshInstance3D" parent="Doors"]
+layers = 1
+multimesh = SubResource("DoorsMat")
+cast_shadow = 0
+
+[node name="Growth" type="MeshInstance3D" parent="Doors"]
+visible = false
+material_override = SubResource("OldDoorGrowthSkin")
+extra_cull_margin = 0.2
+cast_shadow = 0
+mesh = ExtResource("22")
+
+[node name="Saw" parent="Doors" instance=ExtResource("23")]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2.2, -0.1)
 visible = false
-dust = ExtResource("8")
+dust = ExtResource("21")
 
 [node name="FrontLeaves" type="Node3D" parent="Doors"]
 visible = false
@@ -311,7 +2086,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, 0.25)
 [node name="Leaf" type="MeshInstance3D" parent="Doors/FrontLeaves/Left"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.3, 0)
 layers = 2049
-mesh = SubResource("FrontLeaf")
+mesh = SubResource("OldFrontLeaf")
 
 [node name="Right" type="Node3D" parent="Doors/FrontLeaves"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 0.25)
@@ -319,201 +2094,333 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 0.25)
 [node name="Leaf" type="MeshInstance3D" parent="Doors/FrontLeaves/Right"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.3, 0)
 layers = 2049
-mesh = SubResource("FrontLeaf")
+mesh = SubResource("OldFrontLeaf")
 
-[node name="ToHallway" parent="Doors" instance=ExtResource("9")]
+[node name="Rails" type="MultiMeshInstance3D" parent="Doors/FrontLeaves/Left"]
+layers = 2049
+multimesh = SubResource("DoorsFrontLeavesLeftRails")
+cast_shadow = 0
+
+[node name="Rails" type="MultiMeshInstance3D" parent="Doors/FrontLeaves/Right"]
+layers = 2049
+multimesh = SubResource("DoorsFrontLeavesRightRails")
+cast_shadow = 0
+
+[node name="ToHallway" parent="Doors" instance=ExtResource("24")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.15, 0, -9)
 prompt = "Security doors"
 
-[node name="ToWaitingRoom" parent="Doors" instance=ExtResource("9")]
+leaf_material = SubResource("MDoorSteel")
+
+[node name="ToWaitingRoom" parent="Doors" instance=ExtResource("24")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.15, 0, -9)
 prompt = "Push the doors to the waiting room"
 step_to = Vector3(0, 0, -1.75)
 
+leaf_material = SubResource("MDoorGreen")
+
+[node name="PanelsLeft" type="MultiMeshInstance3D" parent="Doors/ToHallway/LeafLeft"]
+layers = 262145
+multimesh = SubResource("DoorsToHallwayLeafLeftPanelsLeft")
+cast_shadow = 0
+
+[node name="PaneLeft" type="MultiMeshInstance3D" parent="Doors/ToHallway/LeafLeft"]
+layers = 262145
+multimesh = SubResource("DoorsToHallwayLeafLeftPaneLeft")
+cast_shadow = 0
+
+[node name="HandleLeft" type="MultiMeshInstance3D" parent="Doors/ToHallway/LeafLeft"]
+layers = 262145
+multimesh = SubResource("DoorsToHallwayLeafLeftHandleLeft")
+cast_shadow = 0
+
+[node name="FrostLeft" type="MultiMeshInstance3D" parent="Doors/ToWaitingRoom/LeafLeft"]
+layers = 262145
+multimesh = SubResource("DoorsToWaitingRoomLeafLeftFrostLeft")
+cast_shadow = 0
+
+[node name="MidLeft" type="MultiMeshInstance3D" parent="Doors/ToWaitingRoom/LeafLeft"]
+layers = 262145
+multimesh = SubResource("DoorsToWaitingRoomLeafLeftMidLeft")
+cast_shadow = 0
+
+[node name="HandleLeft" type="MultiMeshInstance3D" parent="Doors/ToWaitingRoom/LeafLeft"]
+layers = 262145
+multimesh = SubResource("DoorsToWaitingRoomLeafLeftHandleLeft")
+cast_shadow = 0
+
+[node name="PanelsRight" type="MultiMeshInstance3D" parent="Doors/ToHallway/LeafRight"]
+layers = 262145
+multimesh = SubResource("DoorsToHallwayLeafRightPanelsRight")
+cast_shadow = 0
+
+[node name="PaneRight" type="MultiMeshInstance3D" parent="Doors/ToHallway/LeafRight"]
+layers = 262145
+multimesh = SubResource("DoorsToHallwayLeafRightPaneRight")
+cast_shadow = 0
+
+[node name="HandleRight" type="MultiMeshInstance3D" parent="Doors/ToHallway/LeafRight"]
+layers = 262145
+multimesh = SubResource("DoorsToHallwayLeafRightHandleRight")
+cast_shadow = 0
+
+[node name="FrostRight" type="MultiMeshInstance3D" parent="Doors/ToWaitingRoom/LeafRight"]
+layers = 262145
+multimesh = SubResource("DoorsToWaitingRoomLeafRightFrostRight")
+cast_shadow = 0
+
+[node name="MidRight" type="MultiMeshInstance3D" parent="Doors/ToWaitingRoom/LeafRight"]
+layers = 262145
+multimesh = SubResource("DoorsToWaitingRoomLeafRightMidRight")
+cast_shadow = 0
+
+[node name="HandleRight" type="MultiMeshInstance3D" parent="Doors/ToWaitingRoom/LeafRight"]
+layers = 262145
+multimesh = SubResource("DoorsToWaitingRoomLeafRightHandleRight")
+cast_shadow = 0
+
+[node name="Jambs" type="MultiMeshInstance3D" parent="Doors"]
+layers = 262145
+multimesh = SubResource("DoorsJambs")
+
+[node name="SignPlates" type="MultiMeshInstance3D" parent="Doors"]
+layers = 1
+multimesh = SubResource("DoorsSignPlates")
+cast_shadow = 0
+
 [node name="LabelWaiting" type="Label3D" parent="Doors"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.97, 2.4, -9)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.945, 2.58, -9)
 pixel_size = 0.0035
 double_sided = false
 modulate = Color(0.8941, 0.9216, 0.9412, 1)
 text = "WAITING ROOM 02"
-font_size = 36
+font_size = 46
+
+outline_size = 0
 
 [node name="LabelHallway" type="Label3D" parent="Doors"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.97, 2.4, -9)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.945, 2.58, -9)
 pixel_size = 0.0035
 double_sided = false
 modulate = Color(0.8941, 0.9216, 0.9412, 1)
 text = "EMERGENCY 03"
-font_size = 36
+font_size = 46
+
+outline_size = 0
 
 [node name="Turnstiles" type="Node3D" parent="."]
 
-[node name="Post" type="CSGBox3D" parent="Turnstiles"]
+[node name="Post" type="StaticBody3D" parent="Turnstiles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.725, 0.5, -1.5)
-use_collision = true
-size = Vector3(0.25, 1, 1)
-material = ExtResource("11")
 
-[node name="Post2" type="CSGBox3D" parent="Turnstiles"]
+[node name="Collision" type="CollisionShape3D" parent="Turnstiles/Post"]
+shape = SubResource("TurnstilesPostBox")
+
+[node name="Post2" type="StaticBody3D" parent="Turnstiles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.575, 0.5, -1.5)
-use_collision = true
-size = Vector3(0.25, 1, 1)
-material = ExtResource("11")
 
-[node name="Post3" type="CSGBox3D" parent="Turnstiles"]
+[node name="Collision" type="CollisionShape3D" parent="Turnstiles/Post2"]
+shape = SubResource("TurnstilesPost2Box")
+
+[node name="Post3" type="StaticBody3D" parent="Turnstiles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.575, 0.5, -1.5)
-use_collision = true
-size = Vector3(0.25, 1, 1)
-material = ExtResource("11")
 
-[node name="Post4" type="CSGBox3D" parent="Turnstiles"]
+[node name="Collision" type="CollisionShape3D" parent="Turnstiles/Post3"]
+shape = SubResource("TurnstilesPost3Box")
+
+[node name="Post4" type="StaticBody3D" parent="Turnstiles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.725, 0.5, -1.5)
-use_collision = true
-size = Vector3(0.25, 1, 1)
-material = ExtResource("11")
 
-[node name="Arm" type="CSGBox3D" parent="Turnstiles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.24, 0.86, -1.5)
-size = Vector3(0.72, 0.04, 0.04)
-material = ExtResource("11")
+[node name="Collision" type="CollisionShape3D" parent="Turnstiles/Post4"]
+shape = SubResource("TurnstilesPost4Box")
 
-[node name="Arm2" type="CSGBox3D" parent="Turnstiles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.86, -1.5)
-size = Vector3(0.72, 0.04, 0.04)
-material = ExtResource("11")
-
-[node name="Arm3" type="CSGBox3D" parent="Turnstiles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.06, 0.86, -1.5)
-size = Vector3(0.72, 0.04, 0.04)
-material = ExtResource("11")
-
-[node name="RailSide" type="CSGBox3D" parent="Turnstiles"]
+[node name="RailSide" type="StaticBody3D" parent="Turnstiles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.225, 0.5, -1.5)
-use_collision = true
-size = Vector3(0.75, 1, 0.06)
-material = ExtResource("11")
 
-[node name="RailFront" type="CSGBox3D" parent="Turnstiles"]
+[node name="Collision" type="CollisionShape3D" parent="Turnstiles/RailSide"]
+shape = SubResource("TurnstilesRailSideBox")
+
+[node name="RailFront" type="StaticBody3D" parent="Turnstiles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.5, -0.75)
-use_collision = true
-size = Vector3(0.06, 1, 1.5)
-material = ExtResource("11")
 
-[node name="RailSide2" type="CSGBox3D" parent="Turnstiles"]
+[node name="Collision" type="CollisionShape3D" parent="Turnstiles/RailFront"]
+shape = SubResource("TurnstilesRailFrontBox")
+
+[node name="RailSide2" type="StaticBody3D" parent="Turnstiles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.225, 0.5, -1.5)
-use_collision = true
-size = Vector3(0.75, 1, 0.06)
-material = ExtResource("11")
 
-[node name="RailFront2" type="CSGBox3D" parent="Turnstiles"]
+[node name="Collision" type="CollisionShape3D" parent="Turnstiles/RailSide2"]
+shape = SubResource("TurnstilesRailSide2Box")
+
+[node name="RailFront2" type="StaticBody3D" parent="Turnstiles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.5, -0.75)
-use_collision = true
-size = Vector3(0.06, 1, 1.5)
-material = ExtResource("11")
+
+[node name="Collision" type="CollisionShape3D" parent="Turnstiles/RailFront2"]
+shape = SubResource("TurnstilesRailFront2Box")
+
+[node name="Cabinets" type="MultiMeshInstance3D" parent="Turnstiles"]
+layers = 1
+multimesh = SubResource("TurnstilesCabinets")
+
+[node name="Lids" type="MultiMeshInstance3D" parent="Turnstiles"]
+layers = 1
+multimesh = SubResource("TurnstilesLids")
+
+[node name="Slots" type="MultiMeshInstance3D" parent="Turnstiles"]
+layers = 1
+multimesh = SubResource("TurnstilesSlots")
+cast_shadow = 0
+
+[node name="Arms" type="MultiMeshInstance3D" parent="Turnstiles"]
+layers = 1
+multimesh = SubResource("TurnstilesArms")
+
+[node name="Hubs" type="MultiMeshInstance3D" parent="Turnstiles"]
+layers = 1
+multimesh = SubResource("Hubs")
+
+[node name="RailTubes" type="MultiMeshInstance3D" parent="Turnstiles"]
+layers = 1
+multimesh = SubResource("RailTubes")
 
 [node name="Reception" type="Node3D" parent="."]
 
-[node name="CounterNorth" type="CSGBox3D" parent="Reception"]
+[node name="CounterNorth" type="StaticBody3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.55, -6.15)
-use_collision = true
-size = Vector3(2.3, 1.1, 0.7)
-material = ExtResource("8")
 
-[node name="CounterSouth" type="CSGBox3D" parent="Reception"]
+[node name="Collision" type="CollisionShape3D" parent="Reception/CounterNorth"]
+shape = SubResource("ReceptionCounterNorthBox")
+
+[node name="CounterSouth" type="StaticBody3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.55, -3.85)
-use_collision = true
-size = Vector3(2.3, 1.1, 0.7)
-material = ExtResource("8")
 
-[node name="CounterCurve" type="CSGBox3D" parent="Reception"]
-transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, -1.2976, 0.55, -6.1108)
-use_collision = true
-size = Vector3(0.7, 1.1, 0.8)
-material = ExtResource("8")
+[node name="Collision" type="CollisionShape3D" parent="Reception/CounterSouth"]
+shape = SubResource("ReceptionCounterSouthBox")
 
-[node name="CounterCurve2" type="CSGBox3D" parent="Reception"]
-transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -1.8132, 0.55, -5.8132)
-use_collision = true
-size = Vector3(0.7, 1.1, 0.8)
-material = ExtResource("8")
-
-[node name="CounterCurve3" type="CSGBox3D" parent="Reception"]
-transform = Transform3D(-0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, -0.9659, -2.1108, 0.55, -5.2976)
-use_collision = true
-size = Vector3(0.7, 1.1, 0.8)
-material = ExtResource("8")
-
-[node name="CounterCurve4" type="CSGBox3D" parent="Reception"]
-transform = Transform3D(-0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, -0.9659, -2.1108, 0.55, -4.7024)
-use_collision = true
-size = Vector3(0.7, 1.1, 0.8)
-material = ExtResource("8")
-
-[node name="CounterCurve5" type="CSGBox3D" parent="Reception"]
-transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -1.8132, 0.55, -4.1868)
-use_collision = true
-size = Vector3(0.7, 1.1, 0.8)
-material = ExtResource("8")
-
-[node name="CounterCurve6" type="CSGBox3D" parent="Reception"]
-transform = Transform3D(-0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, -0.2588, -1.2976, 0.55, -3.8892)
-use_collision = true
-size = Vector3(0.7, 1.1, 0.8)
-material = ExtResource("8")
-
-[node name="Booths" type="CSGBox3D" parent="Reception"]
+[node name="Booths" type="StaticBody3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.55, -5)
-use_collision = true
-size = Vector3(1.2, 1.1, 3)
-material = ExtResource("8")
 
-[node name="BoothGlass" type="CSGBox3D" parent="Reception"]
+[node name="Collision" type="CollisionShape3D" parent="Reception/Booths"]
+shape = SubResource("ReceptionBoothsBox")
+
+[node name="CounterCurve" type="StaticBody3D" parent="Reception"]
+transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, -1.2976, 0.55, -6.1108)
+
+[node name="Collision" type="CollisionShape3D" parent="Reception/CounterCurve"]
+shape = SubResource("ReceptionCounterCurveBox")
+
+[node name="CounterCurve2" type="StaticBody3D" parent="Reception"]
+transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -1.8132, 0.55, -5.8132)
+
+[node name="Collision" type="CollisionShape3D" parent="Reception/CounterCurve2"]
+shape = SubResource("ReceptionCounterCurve2Box")
+
+[node name="CounterCurve3" type="StaticBody3D" parent="Reception"]
+transform = Transform3D(-0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, -0.9659, -2.1108, 0.55, -5.2976)
+
+[node name="Collision" type="CollisionShape3D" parent="Reception/CounterCurve3"]
+shape = SubResource("ReceptionCounterCurve3Box")
+
+[node name="CounterCurve4" type="StaticBody3D" parent="Reception"]
+transform = Transform3D(-0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, -0.9659, -2.1108, 0.55, -4.7024)
+
+[node name="Collision" type="CollisionShape3D" parent="Reception/CounterCurve4"]
+shape = SubResource("ReceptionCounterCurve4Box")
+
+[node name="CounterCurve5" type="StaticBody3D" parent="Reception"]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -1.8132, 0.55, -4.1868)
+
+[node name="Collision" type="CollisionShape3D" parent="Reception/CounterCurve5"]
+shape = SubResource("ReceptionCounterCurve5Box")
+
+[node name="CounterCurve6" type="StaticBody3D" parent="Reception"]
+transform = Transform3D(-0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, -0.2588, -1.2976, 0.55, -3.8892)
+
+[node name="Collision" type="CollisionShape3D" parent="Reception/CounterCurve6"]
+shape = SubResource("ReceptionCounterCurve6Box")
+
+[node name="Desk" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionDesk")
+
+[node name="DeskFoot" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionDeskFoot")
+
+[node name="DeskTop" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionDeskTop")
+
+[node name="DeskTopRound" type="CSGPolygon3D" parent="Reception"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.04, 0)
+polygon = PackedVector2Array(1.25, -6.55, -1, -6.55, -1.2425, -6.5309, -1.479, -6.4741, -1.7037, -6.3811, -1.9111, -6.254, -2.096, -6.096, -2.254, -5.9111, -2.3811, -5.7037, -2.4741, -5.479, -2.5309, -5.2425, -2.55, -5, -2.5309, -4.7575, -2.4741, -4.521, -2.3811, -4.2963, -2.254, -4.0889, -2.096, -3.904, -1.9111, -3.746, -1.7037, -3.6189, -1.479, -3.5259, -1.2425, -3.4691, -1, -3.45, 1.25, -3.45, 1.25, -4.25, -1, -4.25, -1.1173, -4.2592, -1.2318, -4.2867, -1.3405, -4.3317, -1.4408, -4.3932, -1.5303, -4.4697, -1.6068, -4.5592, -1.6683, -4.6595, -1.7133, -4.7682, -1.7408, -4.8827, -1.75, -5, -1.7408, -5.1173, -1.7133, -5.2318, -1.6683, -5.3405, -1.6068, -5.4408, -1.5303, -5.5303, -1.4408, -5.6068, -1.3405, -5.6683, -1.2318, -5.7133, -1.1173, -5.7408, -1, -5.75, 1.25, -5.75)
+depth = 0.06
+material = SubResource("Terrazzo")
+layers = 1
+
+[node name="DeskSeams" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionDeskSeams")
+cast_shadow = 0
+
+[node name="BoothGlass" type="StaticBody3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.025, 1.575, -6.5)
-use_collision = true
-size = Vector3(1.45, 0.95, 0.04)
-material = ExtResource("5")
 
-[node name="BoothGlass2" type="CSGBox3D" parent="Reception"]
+[node name="Collision" type="CollisionShape3D" parent="Reception/BoothGlass"]
+shape = SubResource("ReceptionBoothGlassBox")
+
+[node name="BoothGlass2" type="StaticBody3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.025, 1.575, -5.5)
-use_collision = true
-size = Vector3(1.45, 0.95, 0.04)
-material = ExtResource("5")
 
-[node name="BoothGlass3" type="CSGBox3D" parent="Reception"]
+[node name="Collision" type="CollisionShape3D" parent="Reception/BoothGlass2"]
+shape = SubResource("ReceptionBoothGlass2Box")
+
+[node name="BoothGlass3" type="StaticBody3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.025, 1.575, -4.5)
-use_collision = true
-size = Vector3(1.45, 0.95, 0.04)
-material = ExtResource("5")
 
-[node name="BoothGlass4" type="CSGBox3D" parent="Reception"]
+[node name="Collision" type="CollisionShape3D" parent="Reception/BoothGlass3"]
+shape = SubResource("ReceptionBoothGlass3Box")
+
+[node name="BoothGlass4" type="StaticBody3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.025, 1.575, -3.5)
-use_collision = true
-size = Vector3(1.45, 0.95, 0.04)
-material = ExtResource("5")
 
-[node name="Monitor" type="CSGBox3D" parent="Reception"]
+[node name="Collision" type="CollisionShape3D" parent="Reception/BoothGlass4"]
+shape = SubResource("ReceptionBoothGlass4Box")
+
+[node name="BoothPanes" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionBoothPanes")
+cast_shadow = 0
+
+[node name="BoothFrames" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionBoothFrames")
+
+[node name="BoothCracks" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+cast_shadow = 0
+multimesh = SubResource("ReceptionBoothCracksPic")
+
+[node name="Monitor" type="StaticBody3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.725, 1.3, -6)
-use_collision = true
-size = Vector3(0.45, 0.4, 0.44)
-material = ExtResource("12")
 
-[node name="Monitor2" type="CSGBox3D" parent="Reception"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.725, 1.3, -5)
-use_collision = true
-size = Vector3(0.45, 0.4, 0.44)
-material = ExtResource("12")
+[node name="Collision" type="CollisionShape3D" parent="Reception/Monitor"]
+shape = SubResource("MonitorHull")
 
-[node name="Monitor3" type="CSGBox3D" parent="Reception"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.725, 1.3, -4)
-use_collision = true
-size = Vector3(0.45, 0.4, 0.44)
-material = ExtResource("12")
+[node name="Case" type="MultiMeshInstance3D" parent="Reception/Monitor"]
+layers = 1
+multimesh = SubResource("ReceptionMonitorCase")
+
+[node name="Glass" type="MultiMeshInstance3D" parent="Reception/Monitor"]
+layers = 1
+multimesh = SubResource("ReceptionMonitorGlass")
+cast_shadow = 0
 
 [node name="Screen" type="MeshInstance3D" parent="Reception/Monitor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.226)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.226)
 visible = false
 cast_shadow = 0
-mesh = SubResource("CrtFace")
+mesh = SubResource("OldCrtFace")
 
 [node name="Text" type="Label3D" parent="Reception/Monitor/Screen"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.004)
@@ -524,11 +2431,26 @@ text = "CASE
 14"
 font_size = 44
 
+[node name="Monitor2" type="StaticBody3D" parent="Reception"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.725, 1.3, -5)
+
+[node name="Collision" type="CollisionShape3D" parent="Reception/Monitor2"]
+shape = SubResource("Monitor2Hull")
+
+[node name="Case" type="MultiMeshInstance3D" parent="Reception/Monitor2"]
+layers = 1
+multimesh = SubResource("ReceptionMonitor2Case")
+
+[node name="Glass" type="MultiMeshInstance3D" parent="Reception/Monitor2"]
+layers = 1
+multimesh = SubResource("ReceptionMonitor2Glass")
+cast_shadow = 0
+
 [node name="Screen" type="MeshInstance3D" parent="Reception/Monitor2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.226)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.226)
 visible = false
 cast_shadow = 0
-mesh = SubResource("CrtFace")
+mesh = SubResource("OldCrtFace")
 
 [node name="Text" type="Label3D" parent="Reception/Monitor2/Screen"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.004)
@@ -539,11 +2461,26 @@ text = "CASE
 14"
 font_size = 44
 
+[node name="Monitor3" type="StaticBody3D" parent="Reception"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.725, 1.3, -4)
+
+[node name="Collision" type="CollisionShape3D" parent="Reception/Monitor3"]
+shape = SubResource("Monitor3Hull")
+
+[node name="Case" type="MultiMeshInstance3D" parent="Reception/Monitor3"]
+layers = 1
+multimesh = SubResource("ReceptionMonitor3Case")
+
+[node name="Glass" type="MultiMeshInstance3D" parent="Reception/Monitor3"]
+layers = 1
+multimesh = SubResource("ReceptionMonitor3Glass")
+cast_shadow = 0
+
 [node name="Screen" type="MeshInstance3D" parent="Reception/Monitor3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.226)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.226)
 visible = false
 cast_shadow = 0
-mesh = SubResource("CrtFace")
+mesh = SubResource("OldCrtFace")
 
 [node name="Text" type="Label3D" parent="Reception/Monitor3/Screen"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.004)
@@ -553,6 +2490,36 @@ outline_size = 0
 text = "CASE
 14"
 font_size = 44
+
+[node name="Keyboards" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionKeyboards")
+
+[node name="Keys" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionKeys")
+cast_shadow = 0
+
+[node name="Phones" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionPhones")
+
+[node name="DeskPapers" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionDeskPapers")
+cast_shadow = 0
+
+[node name="Folders" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionFolders")
+
+[node name="ChairSeat" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionChairSeat")
+
+[node name="ChairFoot" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ChairFoot")
 
 [node name="CrtGlow" type="OmniLight3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.5, -4.2)
@@ -566,91 +2533,162 @@ omni_range = 4.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 2.325, -3.6)
 use_collision = true
 size = Vector3(2.55, 0.65, 0.06)
-material = ExtResource("13")
+material = SubResource("Grille")
 
 [node name="SignBeam" type="CSGBox3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 2.8, -3.6)
 use_collision = true
 size = Vector3(2.55, 0.3, 0.16)
-material = ExtResource("13")
+material = SubResource("MRust")
+
+[node name="ShutterBar" type="MeshInstance3D" parent="Reception/Shutter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+mesh = SubResource("ShutterBarBox")
+cast_shadow = 0
+
+[node name="SignEdge" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionSignEdge")
+cast_shadow = 0
 
 [node name="SignText" type="Label3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 2.8, -3.5)
 pixel_size = 0.0035
 double_sided = false
-modulate = Color(0.8941, 0.9216, 0.9412, 1)
+modulate = Color(0.851, 0.7882, 0.6588, 1)
 text = "RECEPTION"
-font_size = 48
+font_size = 64
 
-[node name="Post" type="CSGBox3D" parent="Reception"]
+outline_size = 0
+
+[node name="Post" type="StaticBody3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.875, -3.6)
-use_collision = true
-size = Vector3(0.1, 1.55, 0.1)
-material = ExtResource("13")
 
-[node name="Post2" type="CSGBox3D" parent="Reception"]
+[node name="Collision" type="CollisionShape3D" parent="Reception/Post"]
+shape = SubResource("ReceptionPostBox")
+
+[node name="Post2" type="StaticBody3D" parent="Reception"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 1.875, -3.6)
-use_collision = true
-size = Vector3(0.1, 1.55, 0.1)
-material = ExtResource("13")
+
+[node name="Collision" type="CollisionShape3D" parent="Reception/Post2"]
+shape = SubResource("ReceptionPost2Box")
+
+[node name="Posts" type="MultiMeshInstance3D" parent="Reception"]
+layers = 1
+multimesh = SubResource("ReceptionPosts")
 
 [node name="Elevators" type="Node3D" parent="."]
 
-[node name="Back" type="CSGBox3D" parent="Elevators"]
+[node name="Back" type="StaticBody3D" parent="Elevators"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -11.925)
-use_collision = true
-size = Vector3(4.4, 3.6, 0.15)
-material = ExtResource("4")
 
-[node name="Middle" type="CSGBox3D" parent="Elevators"]
+[node name="Collision" type="CollisionShape3D" parent="Elevators/Back"]
+shape = SubResource("ElevatorsBackBox")
+
+[node name="Middle" type="StaticBody3D" parent="Elevators"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -10.9)
-use_collision = true
-size = Vector3(0.2, 3.6, 1.9)
-material = ExtResource("4")
 
-[node name="Side" type="CSGBox3D" parent="Elevators"]
+[node name="Collision" type="CollisionShape3D" parent="Elevators/Middle"]
+shape = SubResource("ElevatorsMiddleBox")
+
+[node name="Side" type="StaticBody3D" parent="Elevators"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, 1.8, -10.9)
-use_collision = true
-size = Vector3(0.15, 3.6, 1.9)
-material = ExtResource("4")
 
-[node name="Side2" type="CSGBox3D" parent="Elevators"]
+[node name="Collision" type="CollisionShape3D" parent="Elevators/Side"]
+shape = SubResource("ElevatorsSideBox")
+
+[node name="Side2" type="StaticBody3D" parent="Elevators"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.125, 1.8, -10.9)
-use_collision = true
-size = Vector3(0.15, 3.6, 1.9)
-material = ExtResource("4")
 
-[node name="Front" type="CSGBox3D" parent="Elevators"]
+[node name="Collision" type="CollisionShape3D" parent="Elevators/Side2"]
+shape = SubResource("ElevatorsSide2Box")
+
+[node name="Front" type="StaticBody3D" parent="Elevators"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 1.8, -9.875)
-use_collision = true
-size = Vector3(0.5, 3.6, 0.15)
-material = ExtResource("4")
 
-[node name="FrontLintel" type="CSGBox3D" parent="Elevators"]
+[node name="Collision" type="CollisionShape3D" parent="Elevators/Front"]
+shape = SubResource("ElevatorsFrontBox")
+
+[node name="FrontLintel" type="StaticBody3D" parent="Elevators"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 2.9, -9.875)
-use_collision = true
-size = Vector3(1.2, 1.4, 0.15)
-material = ExtResource("4")
 
-[node name="Front2" type="CSGBox3D" parent="Elevators"]
+[node name="Collision" type="CollisionShape3D" parent="Elevators/FrontLintel"]
+shape = SubResource("ElevatorsFrontLintelBox")
+
+[node name="Front2" type="StaticBody3D" parent="Elevators"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -9.875)
-use_collision = true
-size = Vector3(1, 3.6, 0.15)
-material = ExtResource("4")
 
-[node name="FrontLintel2" type="CSGBox3D" parent="Elevators"]
+[node name="Collision" type="CollisionShape3D" parent="Elevators/Front2"]
+shape = SubResource("ElevatorsFront2Box")
+
+[node name="FrontLintel2" type="StaticBody3D" parent="Elevators"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 2.9, -9.875)
-use_collision = true
-size = Vector3(1.2, 1.4, 0.15)
-material = ExtResource("4")
 
-[node name="Front3" type="CSGBox3D" parent="Elevators"]
+[node name="Collision" type="CollisionShape3D" parent="Elevators/FrontLintel2"]
+shape = SubResource("ElevatorsFrontLintel2Box")
+
+[node name="Front3" type="StaticBody3D" parent="Elevators"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 1.8, -9.875)
-use_collision = true
-size = Vector3(0.5, 3.6, 0.15)
-material = ExtResource("4")
 
-[node name="WestDoors" parent="Elevators" instance=ExtResource("23")]
+[node name="Collision" type="CollisionShape3D" parent="Elevators/Front3"]
+shape = SubResource("ElevatorsFront3Box")
+
+[node name="ShaftWalls" type="MultiMeshInstance3D" parent="Elevators"]
+layers = 1
+multimesh = SubResource("ElevatorsShaftWalls")
+
+[node name="FrontLow" type="MultiMeshInstance3D" parent="Elevators"]
+layers = 1
+multimesh = SubResource("ElevatorsFrontLow")
+
+[node name="FrontHigh" type="MultiMeshInstance3D" parent="Elevators"]
+layers = 1
+multimesh = SubResource("ElevatorsFrontHigh")
+
+[node name="Frames" type="MultiMeshInstance3D" parent="Elevators"]
+layers = 1
+multimesh = SubResource("ElevatorsFrames")
+
+[node name="FrontTrim" type="MultiMeshInstance3D" parent="Elevators"]
+layers = 1
+multimesh = SubResource("ElevatorsFrontTrim")
+cast_shadow = 0
+
+[node name="CallPlate" type="MultiMeshInstance3D" parent="Elevators"]
+layers = 1
+multimesh = SubResource("ElevatorsCallPlate")
+cast_shadow = 0
+
+[node name="CallButtons" type="MultiMeshInstance3D" parent="Elevators"]
+layers = 1
+multimesh = SubResource("CallButtons")
+
+[node name="Floors1" type="Label3D" parent="Elevators"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 2.53, -9.775)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.1098, 0.1412, 0.149, 1)
+text = "B  1  2  3"
+font_size = 30
+layers = 1
+outline_size = 0
+
+[node name="Floors2" type="Label3D" parent="Elevators"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 2.53, -9.775)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.1098, 0.1412, 0.149, 1)
+text = "B  1  2  3"
+font_size = 30
+layers = 1
+outline_size = 0
+
+[node name="Stains" type="MultiMeshInstance3D" parent="Elevators"]
+layers = 1
+cast_shadow = 0
+multimesh = SubResource("ElevatorsStainsPic")
+
+[node name="WestDoors" parent="Elevators" instance=ExtResource("26")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, -9.88)
 prompt = "West elevator"
 message = "The car is stuck 1.35 m up. No power."
@@ -660,177 +2698,112 @@ gap = 0.95
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.45, -9.98)
 use_collision = true
 size = Vector3(1.2, 0.9, 0.04)
-material = ExtResource("3")
-script = ExtResource("6")
+material = SubResource("MRust")
+script = ExtResource("28")
 prompt = "East elevator"
 message = "An empty shaft. The cable is gone."
 
 [node name="EastShaftDark" type="CSGBox3D" parent="Elevators"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.8, -11.82)
 size = Vector3(1.2, 3.6, 0.04)
-material = ExtResource("3")
+material = ExtResource("27")
+
+[node name="PriedDoors" type="MultiMeshInstance3D" parent="Elevators"]
+layers = 1
+multimesh = SubResource("ElevatorsPriedDoors")
+
+[node name="PriedEdges" type="MultiMeshInstance3D" parent="Elevators"]
+layers = 1
+multimesh = SubResource("ElevatorsPriedEdges")
+
+[node name="ShaftTape" type="MultiMeshInstance3D" parent="Elevators"]
+layers = 1
+multimesh = SubResource("ElevatorsShaftTape")
+cast_shadow = 0
+
+[node name="ShaftRails" type="MultiMeshInstance3D" parent="Elevators"]
+layers = 1
+multimesh = SubResource("ElevatorsShaftRails")
+
+[node name="DeadCable" type="MultiMeshInstance3D" parent="Elevators"]
+layers = 1
+multimesh = SubResource("DeadCable")
 
 [node name="GrandStair" type="Node3D" parent="."]
 
-[node name="HalfLanding" type="CSGBox3D" parent="GrandStair"]
+[node name="HalfLanding" type="StaticBody3D" parent="GrandStair"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -13)
-use_collision = true
-size = Vector3(9.6, 2, 2)
-material = ExtResource("1")
+
+[node name="Collision" type="CollisionShape3D" parent="GrandStair/HalfLanding"]
+shape = SubResource("GrandStairHalfLandingBox")
+
+[node name="Steps" type="MultiMeshInstance3D" parent="GrandStair"]
+layers = 1
+multimesh = SubResource("GrandStairSteps")
+
+[node name="Nosing" type="MultiMeshInstance3D" parent="GrandStair"]
+layers = 1
+multimesh = SubResource("GrandStairNosing")
+cast_shadow = 0
+
+[node name="UpperLow" type="MultiMeshInstance3D" parent="GrandStair"]
+layers = 1
+multimesh = SubResource("GrandStairUpperLow")
+
+[node name="UpperHigh" type="MultiMeshInstance3D" parent="GrandStair"]
+layers = 1
+multimesh = SubResource("GrandStairUpperHigh")
+
+[node name="UpperTrim" type="MultiMeshInstance3D" parent="GrandStair"]
+layers = 1
+multimesh = SubResource("GrandStairUpperTrim")
+cast_shadow = 0
+
+[node name="Rails" type="MultiMeshInstance3D" parent="GrandStair"]
+layers = 1
+multimesh = SubResource("Rails")
+
+[node name="Newels" type="MultiMeshInstance3D" parent="GrandStair"]
+layers = 1
+multimesh = SubResource("GrandStairNewels")
+
+[node name="NewelCaps" type="MultiMeshInstance3D" parent="GrandStair"]
+layers = 1
+multimesh = SubResource("NewelCaps")
 
 [node name="FlightWest" type="Node3D" parent="GrandStair"]
-
-[node name="Step" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.0833, -10.35)
-size = Vector3(1.3, 0.1667, 3.3)
-material = ExtResource("1")
-
-[node name="UpperStep" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 2.0833, -10.35)
-size = Vector3(1.3, 0.1667, 3.3)
-material = ExtResource("1")
-
-[node name="Step2" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.25, -10.4875)
-size = Vector3(1.3, 0.1667, 3.025)
-material = ExtResource("1")
-
-[node name="UpperStep2" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 2.25, -10.2125)
-size = Vector3(1.3, 0.1667, 3.025)
-material = ExtResource("1")
-
-[node name="Step3" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.4167, -10.625)
-size = Vector3(1.3, 0.1667, 2.75)
-material = ExtResource("1")
-
-[node name="UpperStep3" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 2.4167, -10.075)
-size = Vector3(1.3, 0.1667, 2.75)
-material = ExtResource("1")
-
-[node name="Step4" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.5833, -10.7625)
-size = Vector3(1.3, 0.1667, 2.475)
-material = ExtResource("1")
-
-[node name="UpperStep4" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 2.5833, -9.9375)
-size = Vector3(1.3, 0.1667, 2.475)
-material = ExtResource("1")
-
-[node name="Step5" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.75, -10.9)
-size = Vector3(1.3, 0.1667, 2.2)
-material = ExtResource("1")
-
-[node name="UpperStep5" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 2.75, -9.8)
-size = Vector3(1.3, 0.1667, 2.2)
-material = ExtResource("1")
-
-[node name="Step6" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.9167, -11.0375)
-size = Vector3(1.3, 0.1667, 1.925)
-material = ExtResource("1")
-
-[node name="UpperStep6" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 2.9167, -9.6625)
-size = Vector3(1.3, 0.1667, 1.925)
-material = ExtResource("1")
-
-[node name="Step7" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 1.0833, -11.175)
-size = Vector3(1.3, 0.1667, 1.65)
-material = ExtResource("1")
-
-[node name="UpperStep7" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 3.0833, -9.525)
-size = Vector3(1.3, 0.1667, 1.65)
-material = ExtResource("1")
-
-[node name="Step8" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 1.25, -11.3125)
-size = Vector3(1.3, 0.1667, 1.375)
-material = ExtResource("1")
-
-[node name="UpperStep8" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 3.25, -9.3875)
-size = Vector3(1.3, 0.1667, 1.375)
-material = ExtResource("1")
-
-[node name="Step9" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 1.4167, -11.45)
-size = Vector3(1.3, 0.1667, 1.1)
-material = ExtResource("1")
-
-[node name="UpperStep9" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 3.4167, -9.25)
-size = Vector3(1.3, 0.1667, 1.1)
-material = ExtResource("1")
-
-[node name="Step10" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 1.5833, -11.5875)
-size = Vector3(1.3, 0.1667, 0.825)
-material = ExtResource("1")
-
-[node name="UpperStep10" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 3.5833, -9.1125)
-size = Vector3(1.3, 0.1667, 0.825)
-material = ExtResource("1")
-
-[node name="Step11" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 1.75, -11.725)
-size = Vector3(1.3, 0.1667, 0.55)
-material = ExtResource("1")
-
-[node name="UpperStep11" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 3.75, -8.975)
-size = Vector3(1.3, 0.1667, 0.55)
-material = ExtResource("1")
-
-[node name="Step12" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 1.9167, -11.8625)
-size = Vector3(1.3, 0.1667, 0.275)
-material = ExtResource("1")
-
-[node name="UpperStep12" type="CSGBox3D" parent="GrandStair/FlightWest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 3.9167, -8.8375)
-size = Vector3(1.3, 0.1667, 0.275)
-material = ExtResource("1")
 
 [node name="Ramp" type="StaticBody3D" parent="GrandStair/FlightWest"]
 
 [node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightWest/Ramp"]
-shape = SubResource("ConvexPolygonShape3D_1")
+shape = SubResource("OldConvexPolygonShape3D_1")
 
-[node name="UpperBlock" type="CSGBox3D" parent="GrandStair/FlightWest"]
+[node name="UpperBlock" type="StaticBody3D" parent="GrandStair/FlightWest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 1, -10.35)
-use_collision = true
-size = Vector3(1.3, 2, 3.3)
-material = ExtResource("4")
+
+[node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightWest/UpperBlock"]
+shape = SubResource("GrandStairFlightWestUpperBlockBox")
 
 [node name="UpperRamp" type="StaticBody3D" parent="GrandStair/FlightWest"]
 
 [node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightWest/UpperRamp"]
-shape = SubResource("UpperRampWest")
+shape = SubResource("OldUpperRampWest")
 
-[node name="Handrail" type="CSGBox3D" parent="GrandStair/FlightWest"]
+[node name="Handrail" type="StaticBody3D" parent="GrandStair/FlightWest"]
 transform = Transform3D(1, 0, 0, 0, 0.8552, -0.5183, 0, 0.5183, 0.8552, -4.83, 1.55, -10.35)
-use_collision = true
-size = Vector3(0.06, 0.9, 3.8588)
-material = ExtResource("11")
 
-[node name="LandingRail" type="CSGBox3D" parent="GrandStair/FlightWest"]
+[node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightWest/Handrail"]
+shape = SubResource("GrandStairFlightWestHandrailBox")
+
+[node name="LandingRail" type="StaticBody3D" parent="GrandStair/FlightWest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.5, -13)
-use_collision = true
-size = Vector3(0.06, 1, 2)
-material = ExtResource("11")
+
+[node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightWest/LandingRail"]
+shape = SubResource("GrandStairFlightWestLandingRailBox")
 
 [node name="CardGate" type="AnimatableBody3D" parent="GrandStair/FlightWest" node_paths=PackedStringArray("reader", "reader_light")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2, -12)
-script = ExtResource("18")
+script = ExtResource("29")
 prompt = "Card gate"
 required_item = "keycard"
 item_prompt = "Use the keycard"
@@ -839,8 +2812,8 @@ opened_message = "The reader turns green. The gate swings in."
 open_degrees = 88
 reader = NodePath("../Reader")
 reader_light = NodePath("../ReaderGlow")
-reader_open_material = ExtResource("19")
-reader_dead_material = ExtResource("3")
+reader_open_material = ExtResource("30")
+reader_dead_material = ExtResource("27")
 needs_power = true
 dead_message = "The reader is dead. Its power comes from the basement."
 push_from_behind = true
@@ -848,23 +2821,34 @@ pushed_message = "From this side it needs no card. The gate stays open."
 
 [node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightWest/CardGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.1, 0)
-shape = SubResource("GateBox")
+shape = SubResource("OldGateBox")
 
-[node name="Panel" type="CSGBox3D" parent="GrandStair/FlightWest/CardGate"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.1, 0)
-size = Vector3(1.3, 2.2, 0.06)
-material = ExtResource("13")
+[node name="Bars" type="MultiMeshInstance3D" parent="GrandStair/FlightWest/CardGate"]
+layers = 1
+multimesh = SubResource("GrandStairFlightWestCardGateBars")
+
+[node name="Lock" type="MultiMeshInstance3D" parent="GrandStair/FlightWest/CardGate"]
+layers = 1
+multimesh = SubResource("GrandStairFlightWestCardGateLock")
 
 [node name="CardGateSide" type="CSGBox3D" parent="GrandStair/FlightWest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 3, -10.35)
 use_collision = true
 size = Vector3(0.02, 2, 3.3)
-material = ExtResource("20")
+material = ExtResource("31")
+
+[node name="SideFrame" type="MultiMeshInstance3D" parent="GrandStair/FlightWest"]
+layers = 1
+multimesh = SubResource("GrandStairFlightWestSideFrame")
+
+[node name="ReaderBox" type="MultiMeshInstance3D" parent="GrandStair/FlightWest"]
+layers = 1
+multimesh = SubResource("GrandStairFlightWestReaderBox")
 
 [node name="Reader" type="CSGBox3D" parent="GrandStair/FlightWest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 3.09, -11.93)
 size = Vector3(0.12, 0.18, 0.06)
-material = ExtResource("15")
+material = ExtResource("32")
 
 [node name="ReaderGlow" type="OmniLight3D" parent="GrandStair/FlightWest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 3, -11.5)
@@ -874,157 +2858,37 @@ omni_range = 2.5
 
 [node name="FlightEast" type="Node3D" parent="GrandStair"]
 
-[node name="Step" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 0.0833, -10.35)
-size = Vector3(1.3, 0.1667, 3.3)
-material = ExtResource("1")
-
-[node name="UpperStep" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 2.0833, -10.35)
-size = Vector3(1.3, 0.1667, 3.3)
-material = ExtResource("1")
-
-[node name="Step2" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 0.25, -10.4875)
-size = Vector3(1.3, 0.1667, 3.025)
-material = ExtResource("1")
-
-[node name="UpperStep2" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 2.25, -10.2125)
-size = Vector3(1.3, 0.1667, 3.025)
-material = ExtResource("1")
-
-[node name="Step3" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 0.4167, -10.625)
-size = Vector3(1.3, 0.1667, 2.75)
-material = ExtResource("1")
-
-[node name="UpperStep3" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 2.4167, -10.075)
-size = Vector3(1.3, 0.1667, 2.75)
-material = ExtResource("1")
-
-[node name="Step4" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 0.5833, -10.7625)
-size = Vector3(1.3, 0.1667, 2.475)
-material = ExtResource("1")
-
-[node name="UpperStep4" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 2.5833, -9.9375)
-size = Vector3(1.3, 0.1667, 2.475)
-material = ExtResource("1")
-
-[node name="Step5" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 0.75, -10.9)
-size = Vector3(1.3, 0.1667, 2.2)
-material = ExtResource("1")
-
-[node name="UpperStep5" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 2.75, -9.8)
-size = Vector3(1.3, 0.1667, 2.2)
-material = ExtResource("1")
-
-[node name="Step6" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 0.9167, -11.0375)
-size = Vector3(1.3, 0.1667, 1.925)
-material = ExtResource("1")
-
-[node name="UpperStep6" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 2.9167, -9.6625)
-size = Vector3(1.3, 0.1667, 1.925)
-material = ExtResource("1")
-
-[node name="Step7" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 1.0833, -11.175)
-size = Vector3(1.3, 0.1667, 1.65)
-material = ExtResource("1")
-
-[node name="UpperStep7" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 3.0833, -9.525)
-size = Vector3(1.3, 0.1667, 1.65)
-material = ExtResource("1")
-
-[node name="Step8" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 1.25, -11.3125)
-size = Vector3(1.3, 0.1667, 1.375)
-material = ExtResource("1")
-
-[node name="UpperStep8" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 3.25, -9.3875)
-size = Vector3(1.3, 0.1667, 1.375)
-material = ExtResource("1")
-
-[node name="Step9" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 1.4167, -11.45)
-size = Vector3(1.3, 0.1667, 1.1)
-material = ExtResource("1")
-
-[node name="UpperStep9" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 3.4167, -9.25)
-size = Vector3(1.3, 0.1667, 1.1)
-material = ExtResource("1")
-
-[node name="Step10" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 1.5833, -11.5875)
-size = Vector3(1.3, 0.1667, 0.825)
-material = ExtResource("1")
-
-[node name="UpperStep10" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 3.5833, -9.1125)
-size = Vector3(1.3, 0.1667, 0.825)
-material = ExtResource("1")
-
-[node name="Step11" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 1.75, -11.725)
-size = Vector3(1.3, 0.1667, 0.55)
-material = ExtResource("1")
-
-[node name="UpperStep11" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 3.75, -8.975)
-size = Vector3(1.3, 0.1667, 0.55)
-material = ExtResource("1")
-
-[node name="Step12" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 1.9167, -11.8625)
-size = Vector3(1.3, 0.1667, 0.275)
-material = ExtResource("1")
-
-[node name="UpperStep12" type="CSGBox3D" parent="GrandStair/FlightEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 3.9167, -8.8375)
-size = Vector3(1.3, 0.1667, 0.275)
-material = ExtResource("1")
-
 [node name="Ramp" type="StaticBody3D" parent="GrandStair/FlightEast"]
 
 [node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightEast/Ramp"]
-shape = SubResource("ConvexPolygonShape3D_2")
+shape = SubResource("OldConvexPolygonShape3D_2")
 
-[node name="UpperBlock" type="CSGBox3D" parent="GrandStair/FlightEast"]
+[node name="UpperBlock" type="StaticBody3D" parent="GrandStair/FlightEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1, -10.35)
-use_collision = true
-size = Vector3(1.3, 2, 3.3)
-material = ExtResource("4")
+
+[node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightEast/UpperBlock"]
+shape = SubResource("GrandStairFlightEastUpperBlockBox")
 
 [node name="UpperRamp" type="StaticBody3D" parent="GrandStair/FlightEast"]
 
 [node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightEast/UpperRamp"]
-shape = SubResource("UpperRampEast")
+shape = SubResource("OldUpperRampEast")
 
-[node name="Handrail" type="CSGBox3D" parent="GrandStair/FlightEast"]
+[node name="Handrail" type="StaticBody3D" parent="GrandStair/FlightEast"]
 transform = Transform3D(1, 0, 0, 0, 0.8552, -0.5183, 0, 0.5183, 0.8552, 4.83, 1.55, -10.35)
-use_collision = true
-size = Vector3(0.06, 0.9, 3.8588)
-material = ExtResource("11")
 
-[node name="LandingRail" type="CSGBox3D" parent="GrandStair/FlightEast"]
+[node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightEast/Handrail"]
+shape = SubResource("GrandStairFlightEastHandrailBox")
+
+[node name="LandingRail" type="StaticBody3D" parent="GrandStair/FlightEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.5, -13)
-use_collision = true
-size = Vector3(0.06, 1, 2)
-material = ExtResource("11")
+
+[node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightEast/LandingRail"]
+shape = SubResource("GrandStairFlightEastLandingRailBox")
 
 [node name="CardGate" type="AnimatableBody3D" parent="GrandStair/FlightEast" node_paths=PackedStringArray("reader", "reader_light")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2, -12)
-script = ExtResource("18")
+script = ExtResource("29")
 prompt = "Card gate"
 required_item = "keycard"
 item_prompt = "Use the keycard"
@@ -1033,8 +2897,8 @@ opened_message = "The reader turns green. The gate swings in."
 open_degrees = -88
 reader = NodePath("../Reader")
 reader_light = NodePath("../ReaderGlow")
-reader_open_material = ExtResource("19")
-reader_dead_material = ExtResource("3")
+reader_open_material = ExtResource("30")
+reader_dead_material = ExtResource("27")
 needs_power = true
 dead_message = "The reader is dead. Its power comes from the basement."
 push_from_behind = true
@@ -1042,23 +2906,34 @@ pushed_message = "From this side it needs no card. The gate stays open."
 
 [node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightEast/CardGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 1.1, 0)
-shape = SubResource("GateBox")
+shape = SubResource("OldGateBox")
 
-[node name="Panel" type="CSGBox3D" parent="GrandStair/FlightEast/CardGate"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 1.1, 0)
-size = Vector3(1.3, 2.2, 0.06)
-material = ExtResource("13")
+[node name="Bars" type="MultiMeshInstance3D" parent="GrandStair/FlightEast/CardGate"]
+layers = 1
+multimesh = SubResource("GrandStairFlightEastCardGateBars")
+
+[node name="Lock" type="MultiMeshInstance3D" parent="GrandStair/FlightEast/CardGate"]
+layers = 1
+multimesh = SubResource("GrandStairFlightEastCardGateLock")
 
 [node name="CardGateSide" type="CSGBox3D" parent="GrandStair/FlightEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3, -10.35)
 use_collision = true
 size = Vector3(0.02, 2, 3.3)
-material = ExtResource("20")
+material = ExtResource("31")
+
+[node name="SideFrame" type="MultiMeshInstance3D" parent="GrandStair/FlightEast"]
+layers = 1
+multimesh = SubResource("GrandStairFlightEastSideFrame")
+
+[node name="ReaderBox" type="MultiMeshInstance3D" parent="GrandStair/FlightEast"]
+layers = 1
+multimesh = SubResource("GrandStairFlightEastReaderBox")
 
 [node name="Reader" type="CSGBox3D" parent="GrandStair/FlightEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 3.09, -11.93)
 size = Vector3(0.12, 0.18, 0.06)
-material = ExtResource("15")
+material = ExtResource("32")
 
 [node name="ReaderGlow" type="OmniLight3D" parent="GrandStair/FlightEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 3, -11.5)
@@ -1069,9 +2944,14 @@ omni_range = 2.5
 [node name="Lights" type="Node3D" parent="."]
 
 [node name="Sconce" type="CSGBox3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.95, 2.45, -11.4)
-size = Vector3(0.1, 0.3, 0.3)
-material = ExtResource("16")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.93, 2.45, -11.4)
+size = Vector3(0.08, 0.24, 0.2)
+material = ExtResource("33")
+
+[node name="SconceArms" type="MultiMeshInstance3D" parent="Lights"]
+layers = 1
+multimesh = SubResource("LightsSconceArms")
+cast_shadow = 0
 
 [node name="SconceGlow" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 2.45, -11.4)
@@ -1080,10 +2960,28 @@ light_energy = 1.4
 omni_range = 7
 light_cull_mask = 4294078447
 
-[node name="MapBoard" type="CSGBox3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 1.8, -13.96)
-size = Vector3(2, 1.6, 0.08)
-material = ExtResource("17")
+[node name="Buzz" type="AudioStreamPlayer3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.9, 2.45, -11.4)
+stream = ExtResource("34")
+bus = &"SFX"
+max_distance = 6.0
+unit_size = 1.2.0
+volume_db = -12.0
+autoplay = true
+
+[node name="MapBoard" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 1.8, -13.915)
+mesh = SubResource("MapSheet")
+cast_shadow = 0
+
+[node name="MapFrame" type="MultiMeshInstance3D" parent="Lights"]
+layers = 1
+multimesh = SubResource("LightsMapFrame")
+
+[node name="MapCrack" type="MultiMeshInstance3D" parent="Lights"]
+layers = 1
+cast_shadow = 0
+multimesh = SubResource("LightsMapCrackPic")
 
 [node name="MapGlow" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 1.9, -13.2)
@@ -1108,14 +3006,19 @@ spot_range = 10.0
 spot_angle = 32.0
 light_cull_mask = 4294078447
 
+[node name="Shafts" type="MultiMeshInstance3D" parent="Lights"]
+layers = 1
+cast_shadow = 0
+multimesh = SubResource("LightsShaftsPic")
+
 [node name="CeilingLights" type="Node3D" parent="."]
-script = ExtResource("30")
-lit_glass = ExtResource("17")
-dark_glass = ExtResource("5")
+script = ExtResource("37")
+lit_glass = ExtResource("38")
+dark_glass = ExtResource("8")
 
 [node name="Hum" type="AudioStreamPlayer3D" parent="CeilingLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -5)
-stream = ExtResource("31")
+stream = ExtResource("34")
 bus = &"SFX"
 volume_db = -8.0
 max_distance = 12.0
@@ -1126,7 +3029,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, -7.9)
 
 [node name="Tray" type="CSGBox3D" parent="CeilingLights/Fixture1"]
 size = Vector3(1.6, 0.06, 0.3)
-material = ExtResource("14")
+material = ExtResource("39")
 cast_shadow = 0
 
 [node name="Glass" type="CSGBox3D" parent="CeilingLights/Fixture1"]
@@ -1146,7 +3049,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 3.55, -5)
 
 [node name="Tray" type="CSGBox3D" parent="CeilingLights/Fixture2"]
 size = Vector3(1.6, 0.06, 0.3)
-material = ExtResource("14")
+material = ExtResource("39")
 cast_shadow = 0
 
 [node name="Glass" type="CSGBox3D" parent="CeilingLights/Fixture2"]
@@ -1166,7 +3069,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 3.55, -5)
 
 [node name="Tray" type="CSGBox3D" parent="CeilingLights/Fixture3"]
 size = Vector3(1.6, 0.06, 0.3)
-material = ExtResource("14")
+material = ExtResource("39")
 cast_shadow = 0
 
 [node name="Glass" type="CSGBox3D" parent="CeilingLights/Fixture3"]
@@ -1186,7 +3089,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 3.55, -2)
 
 [node name="Tray" type="CSGBox3D" parent="CeilingLights/Fixture4"]
 size = Vector3(1.6, 0.06, 0.3)
-material = ExtResource("14")
+material = ExtResource("39")
 cast_shadow = 0
 
 [node name="Glass" type="CSGBox3D" parent="CeilingLights/Fixture4"]
@@ -1199,7 +3102,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 3.55, -2)
 
 [node name="Tray" type="CSGBox3D" parent="CeilingLights/Fixture5"]
 size = Vector3(1.6, 0.06, 0.3)
-material = ExtResource("14")
+material = ExtResource("39")
 cast_shadow = 0
 
 [node name="Glass" type="CSGBox3D" parent="CeilingLights/Fixture5"]
@@ -1208,7 +3111,7 @@ size = Vector3(1.5, 0.04, 0.16)
 cast_shadow = 0
 
 [node name="WayOut" type="Node" parent="."]
-script = ExtResource("42")
+script = ExtResource("40")
 
 [node name="MonitorsOn" type="AudioStreamPlayer3D" parent="WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 1.3, -5)
@@ -1220,8 +3123,108 @@ unit_size = 4.0
 
 [node name="ShutterFalls" type="AudioStreamPlayer3D" parent="WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -3.6)
-stream = ExtResource("40")
+stream = ExtResource("42")
 volume_db = 0.0
 bus = &"SFX"
 max_distance = 40.0
 unit_size = 6.0
+
+[node name="Occluder" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -14.15)
+occluder = SubResource("Hide0")
+
+[node name="Occluder2" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 1.8, 0.15)
+occluder = SubResource("Hide1")
+
+[node name="Occluder3" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 1.8, 0.15)
+occluder = SubResource("Hide2")
+
+[node name="Occluder4" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 1.8, 0.15)
+occluder = SubResource("Hide3")
+
+[node name="Occluder5" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 1.8, 0.15)
+occluder = SubResource("Hide4")
+
+[node name="Occluder6" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.4, 0.15)
+occluder = SubResource("Hide5")
+
+[node name="Occluder7" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.4, 0.15)
+occluder = SubResource("Hide6")
+
+[node name="Occluder8" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 1.8, -12.1)
+occluder = SubResource("Hide7")
+
+[node name="Occluder9" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 2.92, -9)
+occluder = SubResource("Hide8")
+
+[node name="Occluder10" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 1.8, -3.95)
+occluder = SubResource("Hide9")
+
+[node name="Occluder11" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.55, 3.7, -7)
+occluder = SubResource("Hide10")
+
+[node name="Occluder12" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 1, -10.35)
+occluder = SubResource("Hide11")
+
+[node name="Occluder13" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 1.8, -12.1)
+occluder = SubResource("Hide12")
+
+[node name="Occluder14" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 2.92, -9)
+occluder = SubResource("Hide13")
+
+[node name="Occluder15" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 1.8, -3.95)
+occluder = SubResource("Hide14")
+
+[node name="Occluder16" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.55, 3.7, -7)
+occluder = SubResource("Hide15")
+
+[node name="Occluder17" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1, -10.35)
+occluder = SubResource("Hide16")
+
+[node name="Occluder18" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, -4.25)
+occluder = SubResource("Hide17")
+
+[node name="Occluder19" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, -9.2)
+occluder = SubResource("Hide18")
+
+[node name="Occluder20" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -11.925)
+occluder = SubResource("Hide19")
+
+[node name="Occluder21" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -13)
+occluder = SubResource("Hide20")
+
+[node name="Occluder22" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -4.9)
+occluder = SubResource("Hide21")
+
+[node name="Occluder23" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -13.05)
+occluder = SubResource("Hide22")
+
+[node name="Occluder24" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, -0.1, -10.9)
+occluder = SubResource("Hide23")
+
+[node name="Occluder25" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, -0.1, -10.9)
+occluder = SubResource("Hide24")

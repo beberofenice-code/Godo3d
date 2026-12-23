@@ -79,6 +79,75 @@ material = SubResource("SmokeMaterial")
 [sub_resource type="Gradient" id="SmokeFade"]
 colors = PackedColorArray(0.667, 0.714, 0.749, 0.22, 0.667, 0.714, 0.749, 0)
 
+[sub_resource type="BoxOccluder3D" id="HideFloor"]
+size = Vector3(5.46, 0.12, 14.56)
+
+[sub_resource type="BoxOccluder3D" id="HideFloor2"]
+size = Vector3(5.46, 0.12, 14.56)
+
+[sub_resource type="BoxOccluder3D" id="HideFloor3"]
+size = Vector3(9.56, 0.12, 8.96)
+
+[sub_resource type="BoxOccluder3D" id="HideFloor4"]
+size = Vector3(4.36, 0.12, 1.06)
+
+[sub_resource type="BoxOccluder3D" id="HideCeiling"]
+size = Vector3(5.31, 0.12, 14.56)
+
+[sub_resource type="BoxOccluder3D" id="HideCeiling2"]
+size = Vector3(5.31, 0.12, 14.56)
+
+[sub_resource type="BoxOccluder3D" id="HideCeiling3"]
+size = Vector3(9.86, 0.12, 8.96)
+
+[sub_resource type="BoxOccluder3D" id="HideCeiling4"]
+size = Vector3(4.36, 0.12, 1.06)
+
+[sub_resource type="BoxOccluder3D" id="HideWallNorth"]
+size = Vector3(20.56, 3.36, 0.18)
+
+[sub_resource type="BoxOccluder3D" id="HideStairwellWallNorth"]
+size = Vector3(9.86, 0.76, 0.18)
+
+[sub_resource type="BoxOccluder3D" id="HideStairWall"]
+size = Vector3(0.09, 4.16, 5.26)
+
+[sub_resource type="BoxOccluder3D" id="HideStairHeader"]
+size = Vector3(2.71, 1.21, 0.06)
+
+[sub_resource type="BoxOccluder3D" id="HideStairWall2"]
+size = Vector3(0.09, 4.16, 5.26)
+
+[sub_resource type="BoxOccluder3D" id="HideStairHeader2"]
+size = Vector3(2.71, 1.21, 0.06)
+
+[sub_resource type="BoxOccluder3D" id="HideStairHeaderMiddle"]
+size = Vector3(4.36, 0.36, 0.06)
+
+[sub_resource type="BoxOccluder3D" id="HideWallWest"]
+size = Vector3(0.18, 3.16, 4.16)
+
+[sub_resource type="BoxOccluder3D" id="HideWallWest2"]
+size = Vector3(0.18, 0.96, 2.16)
+
+[sub_resource type="BoxOccluder3D" id="HideWallWest3"]
+size = Vector3(0.18, 3.16, 8.16)
+
+[sub_resource type="BoxOccluder3D" id="HideWallEast"]
+size = Vector3(0.18, 3.16, 3.66)
+
+[sub_resource type="BoxOccluder3D" id="HideWallEast2"]
+size = Vector3(0.18, 0.18, 3.16)
+
+[sub_resource type="BoxOccluder3D" id="HideWallEast3"]
+size = Vector3(0.18, 3.16, 7.66)
+
+[sub_resource type="BoxOccluder3D" id="HideWallSouthSill"]
+size = Vector3(19.96, 0.86, 0.18)
+
+[sub_resource type="BoxOccluder3D" id="HideWallSouthTop"]
+size = Vector3(19.96, 0.46, 0.18)
+
 [node name="Landing" type="Node3D"]
 script = ExtResource("21")
 
@@ -1704,3 +1773,97 @@ spot_angle = 40.0
 
 [node name="Pedro" parent="." instance=ExtResource("20")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.65, 4, -7.7)
+
+[node name="Occluders" type="Node3D" parent="."]
+
+[node name="Floor" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.55, 3.9, -7)
+occluder = SubResource("HideFloor")
+
+[node name="Floor2" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.55, 3.9, -7)
+occluder = SubResource("HideFloor2")
+
+[node name="Floor3" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, -4.2)
+occluder = SubResource("HideFloor3")
+
+[node name="Floor4" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, -9.25)
+occluder = SubResource("HideFloor4")
+
+[node name="Ceiling" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.625, 7.3, -7)
+occluder = SubResource("HideCeiling")
+
+[node name="Ceiling2" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.625, 7.3, -7)
+occluder = SubResource("HideCeiling2")
+
+[node name="Ceiling3" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.3, -4.2)
+occluder = SubResource("HideCeiling3")
+
+[node name="Ceiling4" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.3, -9.25)
+occluder = SubResource("HideCeiling4")
+
+[node name="WallNorth" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -14.15)
+occluder = SubResource("HideWallNorth")
+
+[node name="StairwellWallNorth" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, -14.15)
+occluder = SubResource("HideStairwellWallNorth")
+
+[node name="StairWall" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.875, 5.9, -11.35)
+occluder = SubResource("HideStairWall")
+
+[node name="StairHeader" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.575, 7.175, -8.75)
+occluder = SubResource("HideStairHeader")
+
+[node name="StairWall2" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.875, 5.9, -11.35)
+occluder = SubResource("HideStairWall2")
+
+[node name="StairHeader2" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.575, 7.175, -8.75)
+occluder = SubResource("HideStairHeader2")
+
+[node name="StairHeaderMiddle" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, -9.75)
+occluder = SubResource("HideStairHeaderMiddle")
+
+[node name="WallWest" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.15, 5.6, -12.2)
+occluder = SubResource("HideWallWest")
+
+[node name="WallWest2" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.15, 6.7, -9)
+occluder = SubResource("HideWallWest2")
+
+[node name="WallWest3" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.15, 5.6, -3.8)
+occluder = SubResource("HideWallWest3")
+
+[node name="WallEast" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.15, 5.6, -12.45)
+occluder = SubResource("HideWallEast")
+
+[node name="WallEast2" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.15, 7.05, -9)
+occluder = SubResource("HideWallEast2")
+
+[node name="WallEast3" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.15, 5.6, -3.55)
+occluder = SubResource("HideWallEast3")
+
+[node name="WallSouthSill" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.45, 0.15)
+occluder = SubResource("HideWallSouthSill")
+
+[node name="WallSouthTop" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.95, 0.15)
+occluder = SubResource("HideWallSouthTop")

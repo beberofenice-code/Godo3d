@@ -94,12 +94,15 @@ func _send_nurse() -> void:
 func _drop_shutter() -> void:
 	var shutter: CSGBox3D = reception.get_node("Shutter")
 	var top := shutter.position.y + shutter.size.y / 2.0
+	var bar: Node3D = shutter.get_node("ShutterBar")
+	var bar_below := bar.position.y + shutter.size.y / 2.0
 	_shutter_sound.play()
 	Settings.buzz(100)
 	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_method(
 			func(tall: float) -> void:
 				shutter.size.y = tall
-				shutter.position.y = top - tall / 2.0,
+				shutter.position.y = top - tall / 2.0
+				bar.position.y = bar_below - tall / 2.0,
 			shutter.size.y, SHUTTER_SHUT, 0.35)
 
 
