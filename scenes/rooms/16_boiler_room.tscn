@@ -397,6 +397,9 @@ material = ExtResource("14")
 size = Vector3(0.06, 0.06, 0.012)
 material = SubResource("Black")
 
+[sub_resource type="BoxShape3D" id="GaugeBox"]
+size = Vector3(0.86, 0.86, 0.08)
+
 [sub_resource type="BoxShape3D" id="ChainBox"]
 size = Vector3(0.46, 1.7, 0.14)
 
@@ -1251,8 +1254,12 @@ sides = 10
 material = SubResource("Manifold")
 layers = 32768
 
-[node name="Valves" type="Node3D" parent="."]
+[node name="Valves" type="StaticBody3D" parent="."]
 script = ExtResource("13")
+
+[node name="Collision" type="CollisionShape3D" parent="Valves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.9, -2.02, -5.79)
+shape = SubResource("GaugeBox")
 
 [node name="Gauge" type="Node3D" parent="Valves"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -13.9, -2.02, -5.79)

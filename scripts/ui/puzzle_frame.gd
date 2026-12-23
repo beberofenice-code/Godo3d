@@ -43,7 +43,7 @@ func open(puzzle: Puzzle, player: Player) -> void:
 	_show_step()
 	Input.emulate_mouse_from_touch = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	player.work_at(self, puzzle.global_position)
+	player.work_at(self, puzzle.place())
 	_fade_to(1.0)
 	show()
 

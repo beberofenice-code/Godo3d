@@ -108,8 +108,9 @@ func _on_lever(_by: Player, lever: BreakerLever) -> void:
 		player.hud.show_message("Dead. Nothing feeds the board.")
 	elif lever.overgrown:
 		player.hud.show_message("Veins hold the lever down. A saw could cut them.")
-	elif not valves.holds:
+	elif not valves.solved:
 		lever.fall_back()
+		valves.read_plate()
 		player.hud.show_message("It falls back. The plate says: 200 PSI, never 220.")
 	elif grid.is_on(lever.circuit):
 		grid.turn_off(lever.circuit)

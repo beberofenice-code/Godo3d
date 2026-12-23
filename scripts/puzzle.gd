@@ -53,6 +53,11 @@ func interact(player: Player) -> void:
 	(get_tree().get_first_node_in_group("puzzle_frame") as PuzzleFrame).open(self, player)
 
 
+## What he turns to, and where its alarm sounds.
+func place() -> Vector3:
+	return global_position
+
+
 ## Nothing answers while the alarm sounds.
 func is_busy() -> bool:
 	return _alarm_left > 0.0

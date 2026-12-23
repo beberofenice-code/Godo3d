@@ -1,8 +1,8 @@
 class_name ValveChain
 extends StaticBody3D
-## The chain of a valve that sits too high to reach. Each pull is one more turn; after the last the valve is shut again.
+## The chain of a valve that sits too high to reach. USE on any of the three opens the puzzle, see BoilerValves.
 
-signal pulled(player: Player)
+signal used(player: Player)
 
 const PULL := 0.16
 const TURN_TIME := 0.45
@@ -22,15 +22,18 @@ func _ready() -> void:
 
 
 func get_prompt(_player: Player) -> String:
-	return "Pull the chain of valve %s" % letter
+	return "Use valve %s" % letter
 
 
 func interact(player: Player) -> void:
+	used.emit(player)
+
+
+func pull() -> void:
 	_sound.play()
 	var tween := create_tween().set_trans(Tween.TRANS_SINE)
 	tween.tween_property(_chain, "position:y", -PULL, 0.15)
 	tween.tween_property(_chain, "position:y", 0.0, 0.3)
-	pulled.emit(player)
 
 
 ## Turns the wheel, and lights one mark for each turn.

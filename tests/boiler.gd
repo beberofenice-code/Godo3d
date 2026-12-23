@@ -1,7 +1,7 @@
 extends SceneTree
 ## Mission 5 with real input: from the hatch on the first floor through the boiler room to the second floor.
 ##   godot --headless --path . --fixed-fps 60 -s tests/boiler.gd -- trip
-##   (parts: trip, order, valves, amounts, ride, gates, walls, saved, old)
+##   (parts: trip, order, valves, valves_touch, whistle, amounts, ride, gates, walls, saved, old)
 
 const PLATFORM := Vector3(-24.5, -3.98, -12.0)
 const CAR := Vector3(-1.1, -3.98, -10.9)
@@ -37,7 +37,7 @@ func _load() -> void:
 func _run() -> void:
 	await _wait(10)
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["trip", "order", "valves", "amounts", "ride", "gates", "walls", "saved", "old"]):
+	for part: String in args if args else PackedStringArray(["trip", "order", "valves", "valves_touch", "whistle", "amounts", "ride", "gates", "walls", "saved", "old"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.erase()
@@ -114,7 +114,7 @@ func _test_trip() -> void:
 
 	await _go([Vector2(-24.5, -11.0), Vector2(-24.5, -8.2)])
 	await _solve()
-	check(room.valves.holds and room.valves.pressure() == 200, "200 PSI, and it holds")
+	check(room.valves.solved and room.valves.pressure() == 200, "200 PSI, and it holds")
 	await _go([Vector2(-24.5, -8.2), Vector2(-24.5, -11.9), Vector2(-22.5, -12.6), Vector2(-22.2, -14.6)])
 	await _pull("2F")
 	await _pull("B1")
@@ -176,7 +176,7 @@ func _test_order() -> void:
 	check("Veins" in _message(), "veins hold 1F")
 	await _pull("3F")
 	check("Veins" in _message(), "and 3F")
-	room.valves.holds = true
+	room.valves.solved = true
 	await _pull("B1")
 	check(room.grid.active == (["B1"] as Array[String]) and _bulb("B1") == (room.levers[3] as BreakerLever).green, "now B1 holds, in green")
 	await _wait(10)
@@ -203,49 +203,110 @@ func _test_valves() -> void:
 	await _start_over()
 	room.generator.run()
 	var valves := room.valves
-	# On some nights A, B, C in turn is the right answer, and nothing blows. Not on this one.
+	var frame: PuzzleFrame = level.get_node("PuzzleFrame")
+	var book: CaseFile = level.get_node("CaseFile")
 	valves.night = 2196
-	player.global_position = Vector3(-13.9, -3.98, -8.2)
+	check(not book.lines.has(5), "the notebook knows nothing yet")
+	await _open_valves(1)
+	check(frame.is_open() and player.puzzle == frame, "a chain opens the puzzle")
+	check("never 220" in book.lines[5], "the notebook: " + book.lines[5])
 	check(valves.pressure() == valves.base, "shut valves leave %d PSI" % valves.base)
-	var blown := false
-	for i in 9:
-		await _use_chain(i % 3)
-		if "whistle" in _message():
-			blown = true
-			break
-	check(blown and valves.turns == ([0, 0, 0] as Array[int]) and valves.pressure() == valves.base, "too much, and all three fall shut")
-	check(valves._whistle.playing and valves._steam.emitting, "with a whistle and steam")
-	await _use_chain(0)
+	await _wait(30)
+	var to := valves.place() - player.head.global_position
+	check(absf(angle_difference(player.rotation.y, atan2(-to.x, -to.z))) < 0.02, "he looks at the gauge")
+	await _key(KEY_2)
+	check(valves.turns == ([0, 1, 0] as Array[int]) and "A ?  B +55  C ?" in book.lines[5], "one turn shows what B adds: " + book.lines[5])
+	for i in 3:
+		await _key(KEY_2)
+	check(valves.turns[1] == 0 or valves.is_busy(), "after its last turn it is shut")
+	await _until(func() -> bool: return not valves.is_busy(), 300)
+	var heard := [0]
+	valves.alarmed.connect(func() -> void: heard[0] += 1)
+	var presses := 0
+	while not valves.is_busy() and presses < 9:
+		await _key((KEY_1 + presses % 3) as Key)
+		presses += 1
+	check(not valves.solved and valves.turns == ([0, 0, 0] as Array[int]) and valves.pressure() == valves.base and heard[0] == 1, "too much, and all three fall shut")
+	check(valves._whistle.playing and valves._steam.emitting and "whistle" in valves.said, "with a whistle and steam")
+	await _key(KEY_1)
 	check(valves.turns[0] == 0, "not while it blows")
 	await _wait(150)
 	check(not valves._steam.emitting, "then it is over")
-	await _solve()
-	check(valves.holds, "it can still be solved")
+	await _turn_to_answer()
+	check(valves.solved and book.solved.has(5), "it can still be solved")
 	var turns := valves.turns.duplicate()
-	await _use_chain(0)
-	check(valves.turns == turns and "Leave it" in _message(), "and then it stays")
+	await _key(KEY_1)
+	check(valves.turns == turns, "and then it stays")
 	await _wait(200)
 	check(absf(rad_to_deg(valves._needle.rotation.z) + 70.0) < 0.5, "the needle stands at 200")
+	await _key(KEY_ESCAPE)
+	check(not player.frozen, "STEP BACK")
+	await _use()
+	check("Leave it" in _message() and not frame.is_open(), "nothing more to do there")
 
 
-## Every night has one answer. The amounts are always new; the number of turns can be the same as the night before.
+func _test_valves_touch() -> void:
+	await _start_over()
+	room.generator.run()
+	room.valves.night = 2196
+	player.hud.touch.switch_on(true)
+	await _open_valves(0)
+	await _wait(20)
+	var work: Control = level.get_node("PuzzleFrame").get_node("%Work").get_child(0)
+	for i in 3:
+		var button: Button = work.get_node("%Wheels").get_child(i).get_node("Turn")
+		check(button.size.x >= 85.0 and button.size.y >= 85.0 and root.get_visible_rect().encloses(button.get_global_rect()), "valve %s is big enough for a thumb: %s" % ["ABC"[i], button.size])
+		await _tap(button)
+	check(room.valves.turns == ([1, 1, 1] as Array[int]), "a tap is one turn")
+	check(room.valves.pressure() == 160, "65 + 10 + 55 + 30")
+
+
+## The whistle goes through the ceiling, and the chain and the hall upstairs are where Dr. Jose looks.
+func _test_whistle() -> void:
+	await _start_over()
+	room.generator.run()
+	room.valves.night = 2196
+	var jose: Jose = level.get_node("Jose")
+	jose.process_mode = Node.PROCESS_MODE_INHERIT
+	jose.global_position = Vector3(0, 0.02, -8)
+	await _wait(5)
+	await _open_valves(1)
+	check(jose.state == Jose.State.PATROL, "Dr. Jose has heard nothing so far")
+	for i in 3:
+		room.valves.turn(1)
+	await _wait(3)
+	check(room.valves.is_busy() and jose.state != Jose.State.PATROL, "he hears the whistle upstairs")
+	await _wait(60 * 12)
+	check(jose.global_position.y > -0.5 and player.puzzle != null, "but he cannot come down here")
+
+
+## Every night has one answer. The amounts are the same as the night before about once in 1,000 nights.
 func _test_amounts() -> void:
 	var valves := room.valves
 	var bad := 0
 	var same := 0
 	var before := []
-	var nights := 400
+	var nights := 3000
+	var lazy := 0
 	for night in nights:
 		valves.night = 5000 + night
 		var answer := _answer()
 		bad += int(answer.size() != 1 or valves.base < 20 or valves.base > 90)
+		for order: Array in [[0, 1, 2], [2, 1, 0]]:
+			var sum := valves.base
+			for i in 9:
+				sum += valves.amounts[order[i % 3]]
+				if sum > 220:
+					break
+				lazy += int(sum == 200)
 		var amounts := [valves.base] + valves.amounts
 		same += int(amounts == before)
 		before = amounts
 	check(bad == 0, "%d nights, always exactly one answer" % nights)
-	check(same == 0, "never the same amounts twice in a row")
+	check(lazy == 0, "pulling them in a row, from either end, never solves it")
+	check(same <= 5, "the same amounts twice in a row on %d nights" % same)
 	valves.night = 2196
-	check(valves.base == 65 and valves.amounts == ([10, 55, 30] as Array[int]) and _answer() == [[2, 1, 2]], "night 2196 is the one on sheet SYS 08")
+	check(valves.base == 65 and valves.amounts == ([10, 55, 30] as Array[int]) and _answer() == [[2, 1, 2]] and valves.answer == ([2, 1, 2] as Array[int]), "night 2196 is the one on sheet SYS 08")
 	var first := room.valves.night
 	await _start_over()
 	check(room.valves.night != first, "a new game has its own night")
@@ -361,7 +422,14 @@ func _test_saved() -> void:
 	var night := room.valves.night
 	await _load_again()
 	check(room.generator.running and _readers() == [true, true], "it still runs, and the readers glow")
-	check(room.valves.night == night and room.valves.holds and room.valves.pressure() == 200, "the valves still hold 200 PSI")
+	check(room.valves.night == night and room.valves.solved and room.valves.pressure() == 200, "the valves still hold 200 PSI")
+	check((level.get_node("CaseFile") as CaseFile).solved.has(5), "and the notebook has it")
+	# A save from before the amounts changed: the same night, turned to what was right then.
+	var data := SaveGame.read()
+	data.states["BoilerRoom/Valves"].turns = [1, 1, 1]
+	SaveGame.write(data)
+	await _load_again()
+	check(room.valves.solved and room.valves.pressure() == 200, "an old save with 200 PSI still has it")
 	check(laundry.snapped and not laundry.hatch.may_enter and not room.grown, "the hatch is still shut, the way west still open")
 
 	# Power on while he is in the laundry: the growth waits, or he could never leave.
@@ -454,7 +522,7 @@ func _power() -> void:
 
 func _answer_now() -> void:
 	room.valves.turns.assign(_answer()[0])
-	room.valves.holds = true
+	room.valves.solved = true
 
 
 ## Every way to 200 PSI.
@@ -469,19 +537,28 @@ func _answer() -> Array:
 	return ways
 
 
-## Each valve only goes up to its answer, so it never blows.
+## Through the puzzle frame, on the keyboard.
 func _solve() -> void:
+	await _open_valves(1)
+	await _turn_to_answer()
+	await _key(KEY_ESCAPE)
+	await _wait(20)
+
+
+## Each valve only goes up to its answer, so it never blows.
+func _turn_to_answer() -> void:
 	var goal: Array = _answer()[0]
 	for i in 3:
-		while room.valves.turns[i] != goal[i] and not room.valves.holds:
-			await _use_chain(i)
+		while room.valves.turns[i] != goal[i] and not room.valves.solved:
+			await _key((KEY_1 + i) as Key)
 
 
-func _use_chain(i: int) -> void:
+func _open_valves(i: int) -> void:
+	if player.global_position.x > -10.0 or player.global_position.y > -3.0:
+		player.global_position = Vector3(-13.9, -3.98, -8.2)
 	await _go([Vector2(room.valves._chains[i].global_position.x, -8.2)])
 	await _look(_chain(i))
 	await _use()
-	await _wait(30)
 
 
 func _chain(i: int) -> Vector3:
@@ -574,3 +651,33 @@ func _push(toward: Vector2, ticks: int) -> void:
 		await physics_frame
 	Input.action_release("move_forward")
 	await _wait(15)
+
+
+func _key(key: Key) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.keycode = key
+		event.pressed = down
+		Input.parse_input_event(event)
+		await process_frame
+		await physics_frame
+
+
+func _finger(down: bool, at: Vector2) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = down
+	touch.position = root.get_final_transform() * at
+	Input.parse_input_event(touch)
+	await process_frame
+	await process_frame
+
+
+func _scaled(event: InputEvent) -> InputEvent:
+	return event.xformed_by(root.get_final_transform())
+
+
+func _tap(button: Control) -> void:
+	await _finger(true, button.get_global_rect().get_center())
+	await _finger(false, button.get_global_rect().get_center())
+	await _wait(3)

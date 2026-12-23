@@ -238,8 +238,9 @@ Mission 04 of `docs/sketches/systems/08_ten_puzzle_missions_blueprint.svg`. The 
 
 Sheet `docs/sketches/16_boiler_generator_room.svg`, `scenes/rooms/16_boiler_room.tscn`, under the west wing: catwalks at -4 m, black water at -4.4 m. A corridor leads to it from the laundry, under the lobby.
 
-- Mission 5, in order (`scripts/boiler_room.gd`): hold USE for 5 s to crank the generator, which wakes the card readers in the lobby. Pull the chains of the three valves until the gauge stands at 200 PSI. Switch on 2F and B1 on the board. Then call the elevator.
-- Above 220 PSI the whistle blows and all three valves fall shut. Each new game has its own amounts, with exactly one answer (`scripts/boiler_valves.gd`).
+- Mission 5, in order (`scripts/boiler_room.gd`): hold USE for 5 s to crank the generator, which wakes the card readers in the lobby. USE any of the three chains and turn the valves until the gauge stands at 200 PSI. Switch on 2F and B1 on the board. Then call the elevator.
+- The valves are mission 05 of sheet SYS 08 (`scripts/boiler_valves.gd`), in the puzzle screen with the notebook. A tap on A, B or C is one more turn, up to three, and then it falls shut. Keys: 1, 2 and 3, and Escape steps back. The screen and the notebook show what a valve adds once it has been turned.
+- Above 220 PSI the whistle blows and all three valves fall shut. Dr. Jose hears it upstairs from 24 m, but he cannot come down. Each new game has its own amounts, with exactly one answer. Pulling the chains in a row over and over, from either end, never reaches it.
 - The board feeds two circuits at most, and a third trips the oldest (`scripts/power_grid.gd`). Growth holds the levers of 1F and 3F, until mission 10 is built.
 - With 2F and B1 on, growth shuts the corridor back to the laundry, but never while he is on its far side.
 - The car hangs 1.35 m above the lobby floor until it is called (`scripts/elevator.gd`). Once he has walked away from it on the second floor, B1 trips and it sinks back.
@@ -300,7 +301,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `childrens_room.gd` checks the children's room. Its parts are `door`, `tray`, `shoes`, `toys` and `saved`.
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
-`boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.
+`boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `valves_touch`, `whistle`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.
 `lamps.gd` checks which lamps with shadows are on in which room.
 `clock.gd` checks the clock puzzle. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 
