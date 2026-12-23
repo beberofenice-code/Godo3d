@@ -1,0 +1,98 @@
+class_name Player
+extends CharacterBody3D
+## First-person walker for the grey-box. Sizes match the sheets: eye at 1.6 m.
+
+@export var walk_speed := 2.4
+@export var run_speed := 4.2
+@export var crouch_speed := 1.2
+@export var mouse_sensitivity := 0.0025
+
+const STAND_HEIGHT := 1.75
+const CROUCH_HEIGHT := 1.1
+const EYE_BELOW_TOP := 0.15
+
+var items: Array[String] = []
+var crouched := false
+## Set by the touch stick; keyboard input is added to it.
+var touch_move := Vector2.ZERO
+
+@onready var head: Node3D = $Head
+@onready var flashlight: SpotLight3D = $Head/Camera/Flashlight
+@onready var ray: RayCast3D = $Head/Camera/InteractRay
+@onready var measure_ray: RayCast3D = $Head/Camera/MeasureRay
+@onready var hud: Hud = $Hud
+@onready var _collision: CollisionShape3D = $Collision
+@onready var _capsule: CapsuleShape3D = _collision.shape
+
+
+func _ready() -> void:
+	if not DisplayServer.is_touchscreen_available():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		look(event.relative * mouse_sensitivity)
+	elif event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseButton and event.pressed and not DisplayServer.is_touchscreen_available():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func look(amount: Vector2) -> void:
+	rotate_y(-amount.x)
+	head.rotation.x = clampf(head.rotation.x - amount.y, -1.45, 1.45)
+
+
+func _physics_process(delta: float) -> void:
+	if Input.is_action_just_pressed("crouch"):
+		_set_crouched(not crouched)
+	if Input.is_action_just_pressed("flashlight"):
+		flashlight.visible = not flashlight.visible
+
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") + touch_move
+	input = input.limit_length(1.0)
+	var speed := walk_speed
+	if crouched:
+		speed = crouch_speed
+	elif Input.is_action_pressed("run"):
+		speed = run_speed
+	var direction := global_basis * Vector3(input.x, 0.0, input.y)
+	velocity.x = move_toward(velocity.x, direction.x * speed, 20.0 * delta)
+	velocity.z = move_toward(velocity.z, direction.z * speed, 20.0 * delta)
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+	move_and_slide()
+
+	var target := interaction_target()
+	hud.show_prompt(target.get_prompt(self) if target else "")
+	if target and Input.is_action_just_pressed("interact"):
+		target.interact(self)
+
+
+## The node in reach that can be used, or null. Looks up from the collider that was hit.
+func interaction_target() -> Node:
+	var node := ray.get_collider() as Node
+	while node:
+		if node.has_method("interact"):
+			return node
+		node = node.get_parent()
+	return null
+
+
+## Metres from the eye to whatever is straight ahead, or -1 past the ray's end.
+func distance_ahead() -> float:
+	if not measure_ray.is_colliding():
+		return -1.0
+	return measure_ray.global_position.distance_to(measure_ray.get_collision_point())
+
+
+func _set_crouched(value: bool) -> void:
+	if not value and test_move(global_transform, Vector3.UP * (STAND_HEIGHT - CROUCH_HEIGHT)):
+		hud.show_message("No room to stand up here.")
+		return
+	crouched = value
+	var height := CROUCH_HEIGHT if crouched else STAND_HEIGHT
+	_capsule.height = height
+	_collision.position.y = height / 2.0
+	head.position.y = height - EYE_BELOW_TOP

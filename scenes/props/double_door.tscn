@@ -1,0 +1,45 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/double_door.gd" id="1"]
+[ext_resource type="Material" path="res://materials/steel.tres" id="2"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+material = ExtResource("2")
+size = Vector3(1.08, 2.18, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(1.12, 2.18, 0.06)
+
+[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_3"]
+size = Vector3(2.2, 2.2, 0.1)
+
+[node name="DoubleDoor" type="Node3D"]
+script = ExtResource("1")
+
+[node name="LeafLeft" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, 0)
+sync_to_physics = false
+
+[node name="Mesh" type="MeshInstance3D" parent="LeafLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.1, 0)
+mesh = SubResource("BoxMesh_1")
+
+[node name="Collision" type="CollisionShape3D" parent="LeafLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.1, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="LeafRight" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 0)
+sync_to_physics = false
+
+[node name="Mesh" type="MeshInstance3D" parent="LeafRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.1, 0)
+mesh = SubResource("BoxMesh_1")
+
+[node name="Collision" type="CollisionShape3D" parent="LeafRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.1, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Occluder" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+occluder = SubResource("BoxOccluder3D_3")

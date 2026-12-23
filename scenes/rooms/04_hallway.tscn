@@ -1,0 +1,288 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Material" path="res://materials/floor.tres" id="1"]
+[ext_resource type="Material" path="res://materials/ceiling.tres" id="2"]
+[ext_resource type="Material" path="res://materials/wall.tres" id="3"]
+[ext_resource type="Material" path="res://materials/red.tres" id="4"]
+[ext_resource type="Material" path="res://materials/green.tres" id="5"]
+[ext_resource type="Material" path="res://materials/blue.tres" id="6"]
+[ext_resource type="Script" path="res://scripts/notice.gd" id="7"]
+[ext_resource type="Material" path="res://materials/todo.tres" id="8"]
+[ext_resource type="Material" path="res://materials/steel.tres" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/props/double_door.tscn" id="10"]
+[ext_resource type="Material" path="res://materials/chrome.tres" id="11"]
+[ext_resource type="Material" path="res://materials/wood.tres" id="12"]
+[ext_resource type="Material" path="res://materials/glow_tube.tres" id="13"]
+[ext_resource type="Material" path="res://materials/dark.tres" id="14"]
+
+[node name="Hallway" type="Node3D"]
+
+[node name="Shell" type="Node3D" parent="."]
+
+[node name="Floor" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.075, -0.1, -9)
+use_collision = true
+size = Vector3(15.55, 0.2, 4)
+material = ExtResource("1")
+
+[node name="Ceiling" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.075, 3.7, -9)
+use_collision = true
+size = Vector3(15.55, 0.2, 4)
+material = ExtResource("2")
+
+[node name="WallNorth" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 1.8, -10.8)
+use_collision = true
+size = Vector3(2.6, 3.6, 0.4)
+material = ExtResource("3")
+
+[node name="WallNorthLintel" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 2.85, -10.8)
+use_collision = true
+size = Vector3(1, 1.5, 0.4)
+material = ExtResource("3")
+
+[node name="WallNorth2" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.4, 1.8, -10.8)
+use_collision = true
+size = Vector3(9, 3.6, 0.4)
+material = ExtResource("3")
+
+[node name="WallNorthLintel2" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 2.9, -10.8)
+use_collision = true
+size = Vector3(2.2, 1.4, 0.4)
+material = ExtResource("3")
+
+[node name="WallNorth3" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.475, 1.8, -10.8)
+use_collision = true
+size = Vector3(0.75, 3.6, 0.4)
+material = ExtResource("3")
+
+[node name="WallSouth" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 1.8, -7.2)
+use_collision = true
+size = Vector3(14.4, 3.6, 0.4)
+material = ExtResource("3")
+
+[node name="WallSouthLintel" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2, 2.85, -7.2)
+use_collision = true
+size = Vector3(1, 1.5, 0.4)
+material = ExtResource("3")
+
+[node name="WallSouth2" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.775, 1.8, -7.2)
+use_collision = true
+size = Vector3(0.15, 3.6, 0.4)
+material = ExtResource("3")
+
+[node name="BulkheadNorth" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.8, -10.35)
+use_collision = true
+size = Vector3(0.4, 3.6, 0.5)
+material = ExtResource("3")
+
+[node name="BulkheadSouth" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.8, -7.65)
+use_collision = true
+size = Vector3(0.4, 3.6, 0.5)
+material = ExtResource("3")
+
+[node name="BulkheadLintel" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 2.9, -9)
+use_collision = true
+size = Vector3(0.4, 1.4, 2.2)
+material = ExtResource("3")
+
+[node name="StripeRed" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.075, 0.004, -9.28)
+size = Vector3(15.55, 0.008, 0.15)
+material = ExtResource("4")
+
+[node name="StripeGreen" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.075, 0.004, -8.72)
+size = Vector3(15.55, 0.008, 0.15)
+material = ExtResource("5")
+
+[node name="StripeBlue" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.1875, 0.004, -9)
+size = Vector3(13.775, 0.008, 0.15)
+material = ExtResource("6")
+
+[node name="StripeBlueNorth" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.004, -9.8375)
+size = Vector3(0.15, 0.008, 1.525)
+material = ExtResource("6")
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="ServiceDoor" type="CSGBox3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 1.05, -10.8)
+use_collision = true
+size = Vector3(1, 2.1, 0.1)
+material = ExtResource("8")
+script = ExtResource("7")
+prompt = "Service door"
+message = "To the rear corridor, 04b. Not built yet."
+
+[node name="DiagnosticsDoor" type="CSGBox3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 1.1, -10.8)
+use_collision = true
+size = Vector3(2.2, 2.2, 0.1)
+material = ExtResource("8")
+script = ExtResource("7")
+prompt = "Diagnostics"
+message = "To Radiology, 06. Not built yet."
+
+[node name="BasementDoor" type="CSGBox3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2, 1.05, -7.2)
+use_collision = true
+size = Vector3(1, 2.1, 0.1)
+material = ExtResource("9")
+script = ExtResource("7")
+prompt = "Steel door"
+message = "No handle on this side. It only opens from the basement stairs, 15."
+
+[node name="FireDoors" parent="Doors" instance=ExtResource("10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 0, -9)
+prompt = "Push the fire doors"
+
+[node name="ChuteHatch" type="CSGBox3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 1.3, -7.41)
+use_collision = true
+size = Vector3(0.8, 0.8, 0.06)
+material = ExtResource("11")
+script = ExtResource("7")
+prompt = "Laundry chute"
+message = "Packed tight with bedsheets. Nothing gets down there."
+
+[node name="LabelRear" type="Label3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 2.3, -10.57)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.8941, 0.9216, 0.9412, 1)
+text = "REAR 04b"
+font_size = 36
+
+[node name="LabelDiagnostics" type="Label3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 2.4, -10.57)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.8941, 0.9216, 0.9412, 1)
+text = "DIAGNOSTICS 06"
+font_size = 36
+
+[node name="LabelChute" type="Label3D" parent="Doors"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17, 1.85, -7.43)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.8941, 0.9216, 0.9412, 1)
+text = "LAUNDRY"
+font_size = 36
+
+[node name="Chokepoint" type="Node3D" parent="."]
+
+[node name="Gurney" type="CSGBox3D" parent="Chokepoint"]
+transform = Transform3D(0.1392, 0, -0.9903, 0, 1, 0, 0.9903, 0, 0.1392, 14.95, 0.575, -9.62)
+use_collision = true
+size = Vector3(2, 0.55, 0.8)
+material = ExtResource("9")
+
+[node name="Gurney2" type="CSGBox3D" parent="Chokepoint"]
+transform = Transform3D(-0.2419, 0, -0.9703, 0, 1, 0, 0.9703, 0, -0.2419, 13.75, 0.575, -9.55)
+use_collision = true
+size = Vector3(2, 0.55, 0.8)
+material = ExtResource("9")
+
+[node name="FileBox" type="CSGBox3D" parent="Chokepoint"]
+transform = Transform3D(0.2079, 0, -0.9781, 0, 1, 0, 0.9781, 0, 0.2079, 13, 0.15, -10.3)
+use_collision = true
+size = Vector3(0.42, 0.3, 0.32)
+material = ExtResource("12")
+
+[node name="FileBox2" type="CSGBox3D" parent="Chokepoint"]
+transform = Transform3D(-0.4226, 0, -0.9063, 0, 1, 0, 0.9063, 0, -0.4226, 12.75, 0.15, -9.75)
+use_collision = true
+size = Vector3(0.42, 0.3, 0.32)
+material = ExtResource("12")
+
+[node name="FileBox3" type="CSGBox3D" parent="Chokepoint"]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 12.95, 0.15, -8.88)
+use_collision = true
+size = Vector3(0.42, 0.3, 0.32)
+material = ExtResource("12")
+
+[node name="FileBox4" type="CSGBox3D" parent="Chokepoint"]
+transform = Transform3D(-0.1392, 0, -0.9903, 0, 1, 0, 0.9903, 0, -0.1392, 12.45, 0.15, -10.25)
+use_collision = true
+size = Vector3(0.42, 0.3, 0.32)
+material = ExtResource("12")
+
+[node name="FileBox5" type="CSGBox3D" parent="Chokepoint"]
+transform = Transform3D(0.342, 0, -0.9397, 0, 1, 0, 0.9397, 0, 0.342, 15.6, 0.15, -9.2)
+use_collision = true
+size = Vector3(0.42, 0.3, 0.32)
+material = ExtResource("12")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Tube" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.565, -9)
+size = Vector3(1.2, 0.05, 0.3)
+material = ExtResource("13")
+
+[node name="TubeLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.2, -9)
+light_color = Color(0.851, 0.949, 0.9176, 1)
+light_energy = 1.1
+omni_range = 5.5
+
+[node name="DeadTube" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3.565, -9)
+size = Vector3(1.2, 0.05, 0.3)
+material = ExtResource("14")
+
+[node name="DeadTube2" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 3.565, -9)
+size = Vector3(1.2, 0.05, 0.3)
+material = ExtResource("14")
+
+[node name="Tube2" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3.565, -9)
+size = Vector3(1.2, 0.05, 0.3)
+material = ExtResource("13")
+
+[node name="TubeLight2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3.2, -9)
+light_color = Color(0.851, 0.949, 0.9176, 1)
+light_energy = 1.1
+omni_range = 5.5
+
+[node name="DeadTube3" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 3.565, -9)
+size = Vector3(1.2, 0.05, 0.3)
+material = ExtResource("14")
+
+[node name="DeadTube4" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 3.565, -9)
+size = Vector3(1.2, 0.05, 0.3)
+material = ExtResource("14")
+
+[node name="Tube3" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 3.565, -9)
+size = Vector3(1.2, 0.05, 0.3)
+material = ExtResource("13")
+
+[node name="TubeLight3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 3.2, -9)
+light_color = Color(0.851, 0.949, 0.9176, 1)
+light_energy = 1.1
+omni_range = 5.5
+
+[node name="DeadTube5" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 3.565, -9)
+size = Vector3(1.2, 0.05, 0.3)
+material = ExtResource("14")
