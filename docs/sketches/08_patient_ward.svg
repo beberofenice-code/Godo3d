@@ -265,10 +265,10 @@
 <text x="219" y="364.8" font-size="10.5" fill="#ff5a48" text-anchor="middle" font-weight="bold">3</text>
 <circle cx="306" cy="247" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="306" y="250.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">4</text>
-<circle cx="534" cy="134.5" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="534" y="138.3" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">5</text>
-<circle cx="579" cy="166" r="9" fill="#0d1114" stroke="#ff5a48" stroke-width="1.2"/>
-<text x="579" y="169.8" font-size="10.5" fill="#ff5a48" text-anchor="middle" font-weight="bold">6</text>
+<circle cx="528" cy="133" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="528" y="136.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">5</text>
+<circle cx="576" cy="175" r="9" fill="#0d1114" stroke="#ff5a48" stroke-width="1.2"/>
+<text x="576" y="178.8" font-size="10.5" fill="#ff5a48" text-anchor="middle" font-weight="bold">6</text>
 <circle cx="156" cy="128.5" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="156" y="132.3" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">7</text>
 <circle cx="156" cy="364" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
@@ -281,6 +281,10 @@
 <text x="396" y="340.8" font-size="10.5" fill="#7fd0c0" text-anchor="middle" font-weight="bold">11</text>
 <circle cx="459" cy="190" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
 <text x="459" y="193.8" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">12</text>
+<path d="M76.5 322L117 322L117 272.5L465 272.5L465 244L546 244L546 146.5L580.5 142" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="7 4" stroke-linejoin="round" marker-end="url(#rt)"/>
+<circle cx="594" cy="134.5" r="5" fill="#ffd257" stroke="#0d1114" stroke-width="1.5"/>
+<circle cx="573" cy="127" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="573" y="130.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">13</text>
 <rect x="69" y="353.5" width="48" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
 <text x="93" y="366.5" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">TO 01</text>
 <rect x="173" y="389.5" width="68" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
@@ -297,10 +301,12 @@
 <ellipse cx="46" cy="456.8" rx="4" ry="1.9" fill="#ff8a7a" stroke="#0a0c0e" stroke-width=".6" transform="rotate(0 46 456.8)"/>
 <ellipse cx="54" cy="463.2" rx="4" ry="1.9" fill="#ff8a7a" stroke="#0a0c0e" stroke-width=".6" transform="rotate(0 54 463.2)"/>
 <text x="70" y="464" font-size="11" fill="#c8d6e5">enemy loop, 24 m</text>
-<rect x="222" y="454" width="24" height="12" fill="none" stroke="#7fd0c0" stroke-width="1.6" stroke-dasharray="3 3"/>
-<text x="254" y="464" font-size="11" fill="#c8d6e5">crawl under, hide</text>
-<rect x="410" y="453" width="24" height="14" fill="#8fb2d1" opacity="0.6"/>
-<text x="442" y="464" font-size="11" fill="#c8d6e5">moonlight: seen here</text>
+<path d="M192 460L224 460" stroke="#7fd0c0" stroke-width="2" fill="none" stroke-dasharray="7 4" marker-end="url(#rt)"/>
+<text x="232" y="464" font-size="11" fill="#c8d6e5">way to the key</text>
+<rect x="342" y="454" width="24" height="12" fill="none" stroke="#7fd0c0" stroke-width="1.6" stroke-dasharray="3 3"/>
+<text x="373" y="464" font-size="11" fill="#c8d6e5">crawl under</text>
+<rect x="462" y="453" width="24" height="14" fill="#8fb2d1" opacity="0.6"/>
+<text x="493" y="464" font-size="11" fill="#c8d6e5">moonlit: seen</text>
 <path d="M26 478L618 478" stroke="#39434a" stroke-width="1" fill="none"/>
 <text x="26" y="498" font-size="13" fill="#c8d6e5" font-weight="bold">C SECOND FLOOR, WAY IN</text>
 <text x="214" y="498" font-size="11" fill="#8fb2d1">7 px = 1 m / dark = not drawn yet</text>
@@ -727,6 +733,11 @@
 <circle cx="934.2" cy="292.7" r="58" fill="url(#gr)"/>
 <path d="M920.9 300.4L947.5 300.4L947.5 284.9L920.9 284.9Z" fill="#3a1512" stroke="#7a2a22"/>
 <circle cx="937.2" cy="292.7" r="3.2" fill="#ff5a48"/>
+<circle cx="910.3" cy="293.8" r="17" fill="#ffd257" opacity="0.22"/>
+<circle cx="910.3" cy="290.8" r="3" fill="none" stroke="#ffd257" stroke-width="1.8"/>
+<path d="M910.3 293.8L910.3 301.8" stroke="#ffd257" stroke-width="1.8" fill="none"/>
+<path d="M910.3 300.8L913.8 300.8" stroke="#ffd257" stroke-width="1.6" fill="none"/>
+<path d="M910.3 298.3L913.3 298.3" stroke="#ffd257" stroke-width="1.6" fill="none"/>
 <path d="M944.3 312.8L944.1 303.2L945.3 298.4L948.9 297L947.7 294.6L948.2 290.7L950.6 289.3L953 290.7L953.4 294.6L952.2 297L955.8 298.4L957 303.2L956.8 312.8Z" fill="#050607"/>
 <path d="M947.7 291.2L953.4 291.2L954.2 287.6L947 287.6Z" fill="#8f9a9c"/>
 <path d="M965.2 339.4L974.7 331L974.7 309.1L965.2 312.3Z" fill="#323a38" stroke="#0a0f12"/>
@@ -1129,6 +1140,8 @@
 <text x="1056" y="298.6" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">10</text>
 <circle cx="954.6" cy="267" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
 <text x="954.6" y="270.8" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">12</text>
+<circle cx="890.3" cy="294.8" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="890.3" y="298.6" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">13</text>
 </g>
 <rect x="654" y="92" width="720" height="440" fill="none" stroke="#59646d"/>
 <rect x="654" y="546" width="24" height="36" fill="#a9c8e6" stroke="#a9b9c9" rx="3"/>
@@ -1145,84 +1158,90 @@
 <rect x="14" y="650" width="748" height="236" fill="#161b20" stroke="#59646d"/>
 <text x="26" y="671" font-size="14" fill="#c8d6e5" font-weight="bold">SCHEDULE</text>
 <text x="120" y="671" font-size="11" fill="#8fb2d1">sizes in m / centre at (X, Z), main one where several</text>
-<circle cx="35" cy="698" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
-<text x="35" y="701.8" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">1</text>
-<text x="52" y="695" font-size="11.5" fill="#c8d6e5">Ward doors, unlocked</text>
-<text x="52" y="708" font-size="11" fill="#8fb2d1">2.2 x 2.1 / from the 2F landing</text>
-<text x="376" y="699" font-size="11" fill="#c8d6e5" text-anchor="end">(14, -9)</text>
-<path d="M26 714L376 714" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="729" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="35" y="732.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">2</text>
-<text x="52" y="726" font-size="11.5" fill="#c8d6e5">Iron beds, 10, wheels locked</text>
-<text x="52" y="739" font-size="11" fill="#8fb2d1">0.95 x 2.1 x 1.05</text>
-<text x="376" y="730" font-size="11" fill="#c8d6e5" text-anchor="end">(16, -14.7)</text>
-<path d="M26 745L376 745" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="760" r="9" fill="#0d1114" stroke="#ff5a48" stroke-width="1.2"/>
-<text x="35" y="763.8" font-size="10.5" fill="#ff5a48" text-anchor="middle" font-weight="bold">3</text>
-<text x="52" y="757" font-size="11.5" fill="#c8d6e5">Bed 7, made fresh, call lamp</text>
-<text x="52" y="770" font-size="11" fill="#8fb2d1">lamp at 2.0, blinks red</text>
-<text x="376" y="761" font-size="11" fill="#c8d6e5" text-anchor="end">(20, -8.3)</text>
-<path d="M26 776L376 776" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="791" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="35" y="794.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">4</text>
-<text x="52" y="788" font-size="11.5" fill="#c8d6e5">Linen lockers, middle row</text>
-<text x="52" y="801" font-size="11" fill="#8fb2d1">6.0 x 0.6 x 1.1 / crouched cover</text>
-<text x="376" y="792" font-size="11" fill="#c8d6e5" text-anchor="end">(22, -11.5)</text>
-<path d="M26 807L376 807" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="822" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="35" y="825.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">5</text>
-<text x="52" y="819" font-size="11.5" fill="#c8d6e5">Nurses' station, glazed</text>
-<text x="52" y="832" font-size="11" fill="#8fb2d1">4.0 x 3.6 / glass 1.0 to 2.4</text>
-<text x="376" y="823" font-size="11" fill="#c8d6e5" text-anchor="end">(30, -14.2)</text>
-<path d="M26 838L376 838" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="35" cy="853" r="9" fill="#0d1114" stroke="#ff5a48" stroke-width="1.2"/>
-<text x="35" y="856.8" font-size="10.5" fill="#ff5a48" text-anchor="middle" font-weight="bold">6</text>
-<text x="52" y="850" font-size="11.5" fill="#c8d6e5">Call panel, on battery</text>
-<text x="52" y="863" font-size="11" fill="#8fb2d1">shows which bed is calling</text>
-<text x="376" y="854" font-size="11" fill="#c8d6e5" text-anchor="end">(31.7, -14.2)</text>
-<path d="M26 869L376 869" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="403" cy="698" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="403" y="701.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">7</text>
-<text x="420" y="695" font-size="11.5" fill="#c8d6e5">Barred windows, 9</text>
-<text x="420" y="708" font-size="11" fill="#8fb2d1">1.2 x 1.7, sill 0.9</text>
-<text x="744" y="699" font-size="11" fill="#c8d6e5" text-anchor="end">(23, -16)</text>
-<path d="M394 714L744 714" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="403" cy="729" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
-<text x="403" y="732.8" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">8</text>
-<text x="420" y="726" font-size="11.5" fill="#c8d6e5">Laundry chute hatch, one-way</text>
-<text x="420" y="739" font-size="11" fill="#8fb2d1">0.8 x 0.8 / same shaft as 04</text>
-<text x="744" y="730" font-size="11" fill="#c8d6e5" text-anchor="end">(17, -7)</text>
-<path d="M394 745L744 745" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="403" cy="760" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="403" y="763.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">9</text>
-<text x="420" y="757" font-size="11.5" fill="#c8d6e5">Wheeled screens, 3</text>
-<text x="420" y="770" font-size="11" fill="#8fb2d1">1.8 x 1.8 / standing cover</text>
-<text x="744" y="761" font-size="11" fill="#c8d6e5" text-anchor="end">(23, -8.3)</text>
-<path d="M394 776L744 776" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="403" cy="791" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="403" y="794.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">10</text>
-<text x="420" y="788" font-size="11.5" fill="#c8d6e5">Wheelchairs, 2</text>
-<text x="420" y="801" font-size="11" fill="#8fb2d1">one faces the doors</text>
-<text x="744" y="792" font-size="11" fill="#c8d6e5" text-anchor="end">(29.4, -9.4)</text>
-<path d="M394 807L744 807" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="403" cy="822" r="9" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
-<text x="403" y="825.8" font-size="10.5" fill="#7fd0c0" text-anchor="middle" font-weight="bold">11</text>
-<text x="420" y="819" font-size="11.5" fill="#c8d6e5">Hiding places, under 3 and 9</text>
-<text x="420" y="832" font-size="11" fill="#8fb2d1">0.42 clear / enter prone</text>
-<text x="744" y="823" font-size="11" fill="#c8d6e5" text-anchor="end">(24, -8.3)</text>
-<path d="M394 838L744 838" stroke="#39434a" stroke-width="0.7" fill="none"/>
-<circle cx="403" cy="853" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
-<text x="403" y="856.8" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">12</text>
-<text x="420" y="850" font-size="11.5" fill="#c8d6e5">Enemy: the night nurse</text>
-<text x="420" y="863" font-size="11" fill="#8fb2d1">24 m loop / stops at bed 7</text>
-<text x="744" y="854" font-size="11" fill="#c8d6e5" text-anchor="end">(20, -10)</text>
-<path d="M394 869L744 869" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="695" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
+<text x="35" y="698.8" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">1</text>
+<text x="52" y="692" font-size="11.5" fill="#c8d6e5">Ward doors, unlocked</text>
+<text x="52" y="705" font-size="11" fill="#8fb2d1">2.2 x 2.1 / from the 2F landing</text>
+<text x="376" y="696" font-size="11" fill="#c8d6e5" text-anchor="end">(14, -9)</text>
+<path d="M26 709L376 709" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="722.6" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="726.4" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">2</text>
+<text x="52" y="719.6" font-size="11.5" fill="#c8d6e5">Iron beds, 10, wheels locked</text>
+<text x="52" y="732.6" font-size="11" fill="#8fb2d1">0.95 x 2.1 x 1.05</text>
+<text x="376" y="723.6" font-size="11" fill="#c8d6e5" text-anchor="end">(16, -14.7)</text>
+<path d="M26 736.6L376 736.6" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="750.2" r="9" fill="#0d1114" stroke="#ff5a48" stroke-width="1.2"/>
+<text x="35" y="754" font-size="10.5" fill="#ff5a48" text-anchor="middle" font-weight="bold">3</text>
+<text x="52" y="747.2" font-size="11.5" fill="#c8d6e5">Bed 7, made fresh, call lamp</text>
+<text x="52" y="760.2" font-size="11" fill="#8fb2d1">lamp at 2.0, blinks red</text>
+<text x="376" y="751.2" font-size="11" fill="#c8d6e5" text-anchor="end">(20, -8.3)</text>
+<path d="M26 764.2L376 764.2" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="777.8" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="781.6" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">4</text>
+<text x="52" y="774.8" font-size="11.5" fill="#c8d6e5">Linen lockers, middle row</text>
+<text x="52" y="787.8" font-size="11" fill="#8fb2d1">6.0 x 0.6 x 1.1 / crouched cover</text>
+<text x="376" y="778.8" font-size="11" fill="#c8d6e5" text-anchor="end">(22, -11.5)</text>
+<path d="M26 791.8L376 791.8" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="805.4" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="809.2" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">5</text>
+<text x="52" y="802.4" font-size="11.5" fill="#c8d6e5">Nurses' station, glazed</text>
+<text x="52" y="815.4" font-size="11" fill="#8fb2d1">4.0 x 3.6 / glass 1.0 to 2.4</text>
+<text x="376" y="806.4" font-size="11" fill="#c8d6e5" text-anchor="end">(30, -14.2)</text>
+<path d="M26 819.4L376 819.4" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="833" r="9" fill="#0d1114" stroke="#ff5a48" stroke-width="1.2"/>
+<text x="35" y="836.8" font-size="10.5" fill="#ff5a48" text-anchor="middle" font-weight="bold">6</text>
+<text x="52" y="830" font-size="11.5" fill="#c8d6e5">Call panel, on battery</text>
+<text x="52" y="843" font-size="11" fill="#8fb2d1">shows which bed is calling</text>
+<text x="376" y="834" font-size="11" fill="#c8d6e5" text-anchor="end">(31.7, -14.2)</text>
+<path d="M26 847L376 847" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="35" cy="860.6" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="35" y="864.4" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">7</text>
+<text x="52" y="857.6" font-size="11.5" fill="#c8d6e5">Barred windows, 9</text>
+<text x="52" y="870.6" font-size="11" fill="#8fb2d1">1.2 x 1.7, sill 0.9</text>
+<text x="376" y="861.6" font-size="11" fill="#c8d6e5" text-anchor="end">(23, -16)</text>
+<path d="M26 874.6L376 874.6" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="403" cy="695" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
+<text x="403" y="698.8" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">8</text>
+<text x="420" y="692" font-size="11.5" fill="#c8d6e5">Laundry chute hatch, one-way</text>
+<text x="420" y="705" font-size="11" fill="#8fb2d1">0.8 x 0.8 / same shaft as 04</text>
+<text x="744" y="696" font-size="11" fill="#c8d6e5" text-anchor="end">(17, -7)</text>
+<path d="M394 709L744 709" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="403" cy="722.6" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="403" y="726.4" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">9</text>
+<text x="420" y="719.6" font-size="11.5" fill="#c8d6e5">Wheeled screens, 3</text>
+<text x="420" y="732.6" font-size="11" fill="#8fb2d1">1.8 x 1.8 / standing cover</text>
+<text x="744" y="723.6" font-size="11" fill="#c8d6e5" text-anchor="end">(23, -8.3)</text>
+<path d="M394 736.6L744 736.6" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="403" cy="750.2" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="403" y="754" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">10</text>
+<text x="420" y="747.2" font-size="11.5" fill="#c8d6e5">Wheelchairs, 2</text>
+<text x="420" y="760.2" font-size="11" fill="#8fb2d1">one faces the doors</text>
+<text x="744" y="751.2" font-size="11" fill="#c8d6e5" text-anchor="end">(29.4, -9.4)</text>
+<path d="M394 764.2L744 764.2" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="403" cy="777.8" r="9" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
+<text x="403" y="781.6" font-size="10.5" fill="#7fd0c0" text-anchor="middle" font-weight="bold">11</text>
+<text x="420" y="774.8" font-size="11.5" fill="#c8d6e5">Hiding places, under 3 and 9</text>
+<text x="420" y="787.8" font-size="11" fill="#8fb2d1">0.42 clear / enter prone</text>
+<text x="744" y="778.8" font-size="11" fill="#c8d6e5" text-anchor="end">(24, -8.3)</text>
+<path d="M394 791.8L744 791.8" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="403" cy="805.4" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
+<text x="403" y="809.2" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">12</text>
+<text x="420" y="802.4" font-size="11.5" fill="#c8d6e5">Enemy: the night nurse</text>
+<text x="420" y="815.4" font-size="11" fill="#8fb2d1">24 m loop / stops at bed 7</text>
+<text x="744" y="806.4" font-size="11" fill="#c8d6e5" text-anchor="end">(20, -10)</text>
+<path d="M394 819.4L744 819.4" stroke="#39434a" stroke-width="0.7" fill="none"/>
+<circle cx="403" cy="833" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="403" y="836.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">13</text>
+<text x="420" y="830" font-size="11.5" fill="#c8d6e5">Third floor key, on a hook</text>
+<text x="420" y="843" font-size="11" fill="#8fb2d1">1.7 high / beside the call panel</text>
+<text x="744" y="834" font-size="11" fill="#c8d6e5" text-anchor="end">(31.7, -15.3)</text>
+<path d="M394 847L744 847" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <rect x="772" y="650" width="312" height="236" fill="#161b20" stroke="#59646d"/>
 <text x="784" y="671" font-size="14" fill="#ff8a7a" font-weight="bold">THE NIGHT NURSE</text>
 <circle cx="793" cy="696" r="8.5" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.3"/>
 <text x="793" y="700" font-size="11" fill="#ff8a7a" text-anchor="middle" font-weight="bold">1</text>
-<text x="808" y="693" font-size="11" fill="#c8d6e5">Leaves the station, walks the loop</text>
-<text x="808" y="707" font-size="10.5" fill="#8fb2d1">at 0.8 m/s: 36 s a lap with the stop</text>
+<text x="808" y="693" font-size="11" fill="#c8d6e5">Leaves the station when you enter</text>
+<text x="808" y="707" font-size="10.5" fill="#8fb2d1">loop at 0.8 m/s, 36 s with the stop</text>
 <circle cx="793" cy="732" r="8.5" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.3"/>
 <text x="793" y="736" font-size="11" fill="#ff8a7a" text-anchor="middle" font-weight="bold">2</text>
 <text x="808" y="729" font-size="11" fill="#c8d6e5">Stops at bed 7 for 6 s, back turned</text>
