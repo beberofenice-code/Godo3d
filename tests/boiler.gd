@@ -203,6 +203,8 @@ func _test_valves() -> void:
 	await _start_over()
 	room.generator.run()
 	var valves := room.valves
+	# On some nights A, B, C in turn is the right answer, and nothing blows. Not on this one.
+	valves.night = 2196
 	player.global_position = Vector3(-13.9, -3.98, -8.2)
 	check(valves.pressure() == valves.base, "shut valves leave %d PSI" % valves.base)
 	var blown := false
