@@ -28,6 +28,8 @@
 [ext_resource type="Script" path="res://scripts/lamp_keeper.gd" id="24"]
 [ext_resource type="Script" path="res://scripts/case_file.gd" id="25"]
 [ext_resource type="PackedScene" path="res://scenes/ui/puzzle_frame.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/08b_ward.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/08_patient_room.tscn" id="28"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -59,6 +61,12 @@ script = ExtResource("25")
 [node name="PuzzleFrame" parent="." instance=ExtResource("26")]
 
 [node name="Landing" parent="." instance=ExtResource("8")]
+
+[node name="Ward" parent="." node_paths=PackedStringArray("landing") instance=ExtResource("27")]
+landing = NodePath("../Landing")
+
+[node name="Room204" parent="." instance=ExtResource("28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 4, -7)
 
 [node name="ThirdFloor" parent="." instance=ExtResource("11")]
 
@@ -98,7 +106,8 @@ player = NodePath("../Player")
 [node name="SurgerySuite" parent="." node_paths=PackedStringArray("player") instance=ExtResource("18")]
 player = NodePath("../Player")
 
-[node name="LaundryRoom" parent="." node_paths=PackedStringArray("player", "suite") instance=ExtResource("19")]
+[node name="LaundryRoom" parent="." node_paths=PackedStringArray("player", "suite", "ward") instance=ExtResource("19")]
+ward = NodePath("../Ward")
 player = NodePath("../Player")
 suite = NodePath("../SurgerySuite")
 

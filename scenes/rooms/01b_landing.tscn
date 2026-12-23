@@ -26,7 +26,6 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/door_slam.wav" id="32"]
 [ext_resource type="Script" path="res://scripts/landing.gd" id="21"]
 [ext_resource type="Script" path="res://scripts/desk_radio.gd" id="22"]
-[ext_resource type="Script" path="res://scripts/temporary_ward.gd" id="23"]
 [ext_resource type="Material" path="res://materials/glow_red.tres" id="24"]
 [ext_resource type="Material" path="res://assets/characters/pedro/radio_glow.tres" id="25"]
 [ext_resource type="PackedScene" path="res://scenes/props/elevator_doors.tscn" id="33"]
@@ -1355,17 +1354,8 @@ size = Vector3(0.7, 0.85, 0.6)
 material = ExtResource("15")
 layers = 16
 
-[node name="ToWard" type="CSGBox3D" parent="Doors" node_paths=PackedStringArray("landing")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.15, 5.45, -9)
-use_collision = true
-size = Vector3(0.1, 2.9, 3.2)
-material = ExtResource("16")
-script = ExtResource("23")
-landing = NodePath("../..")
-layers = 16
-
 [node name="ToWardText" type="Label3D" parent="Doors"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.97, 6.55, -9)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.97, 7.05, -9)
 pixel_size = 0.0035
 double_sided = false
 modulate = Color(1, 0.6235, 0.4196, 1)

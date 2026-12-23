@@ -213,14 +213,14 @@ func _test_saved() -> void:
 	_put_jose_away()
 	await _wait(10)
 	check(player.global_position.distance_to(STANDS) < 0.1, "he wakes in the laundry")
-	check(room.clear and room.hatch.may_enter and room.suite.hatch.may_enter, "the chute is still clear")
+	check(room.clear and room.hatch.may_enter and room.suite.hatch.may_enter and room.ward.hatch.may_enter, "the chute is still clear")
 	check(room.cart.blocks and room.cart.position.x > 17.0, "the cart is still by the door")
 	check((room.get_node("Stair/Gate") as Gate).is_open and player.items.has("key_stair") and not room.has_node("StairKey"), "so are key and gate")
 	level.free()
 	SaveGame.erase()
 	_load()
 	await _wait(10)
-	check(not room.clear and not room.hatch.may_enter and not room.suite.hatch.may_enter and not room.cart.blocks, "a new game starts with both hatches jammed")
+	check(not room.clear and not room.hatch.may_enter and not room.suite.hatch.may_enter and not room.ward.hatch.may_enter and not room.cart.blocks, "a new game starts with all hatches jammed")
 
 
 func check(ok: bool, what: String) -> void:

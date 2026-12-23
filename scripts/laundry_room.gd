@@ -2,7 +2,7 @@ class_name LaundryRoom
 extends Node3D
 ## The laundry room, sheet 15, and the chute that ends in it. The hatch in the first floor hallway is stuck until the
 ## clang in the MRI (06) shakes it loose. It takes him down once and snaps shut: the only way on is west, to the boilers. The fall from the third floor takes the sheets that jam the
-## chute down with him. From then on both hatches stay open, and the key of the stair hangs by the morgue.
+## chute down with him. From then on all three hatches stay open, and the key of the stair hangs by the morgue.
 
 enum Fall { NONE, CLIMBING, FALLING, DOWN }
 
@@ -28,6 +28,7 @@ const HELD := "Shut tight. Something down there holds it."
 
 @export var player: Player
 @export var suite: SurgerySuite
+@export var ward: Ward
 
 ## The sheets are out of the chute.
 var clear := false
@@ -65,6 +66,7 @@ var _time := 0.0
 func _ready() -> void:
 	hatch.entered.connect(_drop.bind(hatch))
 	suite.hatch.entered.connect(_drop.bind(suite.hatch))
+	ward.hatch.entered.connect(_drop.bind(ward.hatch))
 	_west_growth.visible = false
 	_show_key(false)
 
@@ -75,6 +77,7 @@ func _physics_process(delta: float) -> void:
 	hatch.may_enter = clear or (loose and not snapped)
 	hatch.refusal = HELD if snapped else STUCK
 	suite.hatch.may_enter = clear or suite.holds
+	ward.hatch.may_enter = clear
 	if fall == Fall.FALLING:
 		_fall(delta)
 	if _steps_left > 0.0:

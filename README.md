@@ -37,7 +37,7 @@ Escape or the phone's back button goes one screen back.
 
 ## Grey-box
 
-To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the X-ray booth and MRI (06), the lobby (01), the waiting room (02), the pharmacy (05) with its corridor, the second floor landing (01b), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12), the chapel (13), the laundry room (15) with the chute and the basement stair, and the boiler room (16) with the west elevator.
+To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the X-ray booth and MRI (06), the lobby (01), the waiting room (02), the pharmacy (05) with its corridor, the second floor landing (01b), the patient ward (08b) with its corridor, room 204 (08), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12), the chapel (13), the laundry room (15) with the chute and the basement stair, and the boiler room (16) with the west elevator.
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -112,9 +112,27 @@ His cap is its own part: turn `cap_on` off to hide it.
 
 Once you have the third floor key the landing is dark: the lantern is out, Pedro is gone, and only his radio blinks on the desk.
 That is the `dark` switch on `scenes/rooms/01b_landing.tscn`, which you can also tick in the editor and run.
-The ward (08b) is not built, so for now its door hands you the key (`scripts/temporary_ward.gd`). The nurse is not built either.
+The key hangs in the ward. The nurse is not built yet.
 
 `python3 tools/build_pedro.py` builds his model and overwrites the `.glb`.
+
+## The ward and room 204
+
+Sheet `docs/sketches/08b_patient_ward.svg`, `scenes/rooms/08b_ward.tscn`, floor at 4.0 m. A corridor leads from the landing to its doors, and on round its south side to room 204.
+
+- The third floor key hangs in the nurses' station at the far end. Taking it puts out the light on the landing (`scripts/ward.gd`).
+- Bed 7 is freshly made, and its call lamp blinks together with number 7 on the panel in the station.
+- Beds 3 and 9 are hiding places. The lockers are cover for whoever crouches, the screens for whoever stands.
+- The hatch of the laundry chute is jammed until the fall from the third floor clears it. Then it is another way down.
+- The night nurse is not built yet, so nothing hunts here. The moonlight is only light so far: she will see better in it.
+
+Room 204 is sheet `docs/sketches/08_standard_patient_room.svg`, `scenes/rooms/08_patient_room.tscn`. It is built around its own north-west corner, so more rooms are copies of it.
+
+- The red light is the neon sign outside. Loose tiles by the windows creak and carry 15 m.
+- The heart monitors are dark. Mission 06, the puzzle of this room, is not built yet.
+
+From in here the camera skips the areas that cannot be seen (`NOT_FROM_THERE` in `scripts/lamp_keeper.gd`).
+`python3 tools/build_ward_textures.py` draws the light of the windows and the ticking of the mattresses.
 
 ## Third floor arrival
 
@@ -152,7 +170,7 @@ Sheet `docs/sketches/09_pediatric_ward_room.svg`, `scenes/rooms/09_childrens_roo
 
 Sheet `docs/sketches/15_laundry_chute_room.svg`, `scenes/rooms/15_laundry_room.tscn`, in the basement under the hallway, floor at -4 m.
 
-- The chute really runs from the third floor to the basement, 12 m. The hatch in the first floor hallway takes him down once and snaps shut behind him. The fall from the third floor takes the jammed sheets along, and from then on both hatches stay open (`scripts/laundry_room.gd`).
+- The chute really runs from the third floor to the basement, 12 m. The hatch in the first floor hallway takes him down once and snaps shut behind him. The fall from the third floor takes the jammed sheets along, and from then on all three hatches stay open (`scripts/laundry_room.gd`).
   The hallway hatch is stuck until the clang in the MRI (06) shakes it loose.
 - On the first visit the west door, to the boilers, is the only way on.
 - The lantern by the carts saves. Steps cross the hallway above for 20 s.
@@ -300,6 +318,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `third_floor.gd` checks the third floor arrival and the west wing. Its parts are `climb`, `lever`, `west` and `saved`.
 `childrens_room.gd` checks the children's room. Its parts are `door`, `tray`, `shoes`, `toys` and `saved`.
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
+`ward.gd` checks the ward, its corridor and room 204. Its parts are `way`, `key`, `hide`, `hatch`, `room`, `walls`, `seen` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
 `boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `valves_touch`, `whistle`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.
 `lamps.gd` checks which lamps with shadows are on in which room.

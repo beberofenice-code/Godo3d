@@ -215,6 +215,11 @@ func hide_in(place: HidingPlace) -> void:
 	hidden_in = place
 
 
+func see_layers(layers: int) -> void:
+	_eyes.cull_mask = layers
+	_outside.cull_mask = layers
+
+
 func _come_out() -> void:
 	if not hidden_in.way_out_is_clear():
 		hud.show_message("He is right there. Wait.")

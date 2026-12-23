@@ -155,12 +155,11 @@ func _test_dark() -> void:
 	var lantern: Lantern = landing.get_node("GuardDesk/Lantern")
 	var radio: DeskRadio = landing.get_node("GuardDesk/DeskRadio")
 	check(lantern.lit and pedro.visible and not radio.visible, "first visit: lantern lit, Pedro there, no radio on the desk")
-	player.global_position = Vector3(8.6, 4.02, -9)
-	await _look(Vector3(10.1, 5.4, -9))
-	await _use()
-	check(player.frozen and (player.get_node("Hud/Black") as ColorRect).visible, "ward door goes black")
-	await _wait(140)
-	check(player.items.has("key_3f") and not player.frozen, "back with the third floor key")
+	# tests/ward.gd walks to the nurses' station for it.
+	(level.get_node("Ward/ThirdFloorKey") as Pickup).interact(player)
+	player.global_position = Vector3(12.5, 4.02, -9)
+	await _go([Vector2(9.2, -9)])
+	check(player.items.has("key_3f"), "back with the third floor key")
 	check(not lantern.lit and not (lantern.get_node("Light") as Light3D).visible, "lantern is out")
 	check(not pedro.is_visible_in_tree() and radio.visible, "Pedro is gone, his radio is on the desk")
 	var blinks := 0

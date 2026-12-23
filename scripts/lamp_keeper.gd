@@ -2,6 +2,7 @@ class_name LampKeeper
 extends Node
 ## Switches off the lamps with shadows that the player cannot see from where he is. Every one that is on draws the things
 ## around it again, through floors and walls, and takes room in the shadow map from the lamps he does see.
+## In the east wing his eyes also skip the areas that no window or stair there looks out on.
 
 ## Where he may stand and see its light, stairs and open doors included, with room to spare. A lamp that is not listed
 ## here stays on.
@@ -18,6 +19,16 @@ const SEEN_FROM: Dictionary[NodePath, Array] = {
 	^"Pharmacy/Spotlight/Beam": [AABB(Vector3(-33, -1, -17), Vector3(19, 4.4, 16))],
 }
 
+## The ward, the corridor behind it and room 204. Not the shaft of the chute between them.
+const EAST_WING: Array[AABB] = [
+	AABB(Vector3(14, 3.5, -16.5), Vector3(18.5, 3.8, 9.4)), AABB(Vector3(14, 3.5, -5.95), Vector3(12, 3.8, 3.5)),
+	AABB(Vector3(26, 3.5, -7), Vector3(6.5, 3.8, 5)),
+]
+const EVERYTHING := 0xFFFFF
+## Chapel, cell, surgery, laundry, basement stair and passage, elevator car, waiting room and X-ray booth, pharmacy
+## and MRI.
+const NOT_FROM_THERE := 128 | 256 | 4096 | 8192 | 16384 | 65536 | 131072 | 262144 | 524288
+
 @export var player: Player
 
 var _lamps: Dictionary[Light3D, Array] = {}
@@ -33,6 +44,8 @@ func _process(_delta: float) -> void:
 
 
 func apply(at: Vector3) -> void:
+	var in_east_wing := EAST_WING.any(func(place: AABB) -> bool: return place.has_point(at))
+	player.see_layers(EVERYTHING & ~NOT_FROM_THERE if in_east_wing else EVERYTHING)
 	for lamp in _lamps:
 		var lantern := lamp.get_parent() as Lantern
 		var burns := lantern == null or lantern.lit
