@@ -74,7 +74,8 @@ He walks a round through the lobby and the hallway, and pushes doors open unless
 - He hears running at 12 m, walking at 5 m, crouching at 1.5 m, and doors at 16 m.
 - He hunts at 3.4 m/s. You run at 4.2 and walk at 2.4.
 - The turnstiles and the triage booth's doorway are too narrow for him. If he cannot reach you, he gives up after a while.
-- If the saw hits you, you wake up at the ambulance doors. Doors and items stay as they were.
+- If the saw hits you, you go back to the last lantern that saved, and the level is again as it was then.
+  Before the first save you wake up at the ambulance doors, and doors and items stay as they were.
 
 `python3 tools/build_jose.py` builds his model and `python3 tools/build_sounds.py` the placeholder sounds for him, Pedro and the radio call. Both overwrite their files.
 After moving walls or furniture, bake where he can walk again:

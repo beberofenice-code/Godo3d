@@ -1,7 +1,7 @@
 extends SceneTree
 ## Walks to Pedro's lantern, saves, leaves and continues, with real touches in the menus:
 ##   godot --headless --path . --fixed-fps 60 -s tests/saving.gd [-- part]
-##   (parts: lantern, continue, new_game, broken, sizes)
+##   (parts: lantern, caught, continue, new_game, broken, sizes)
 
 const MENU := "res://scenes/ui/main_menu.tscn"
 const GAME := "res://scenes/greybox.tscn"
@@ -21,7 +21,7 @@ func _run() -> void:
 	await process_frame
 	check("test" in SaveGame.path, "tests keep off the player's own save")
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["lantern", "continue", "new_game", "broken", "sizes"]):
+	for part: String in args if args else PackedStringArray(["lantern", "caught", "continue", "new_game", "broken", "sizes"]):
 		SaveGame.erase()
 		_finished = false
 		await call("_test_" + part)
@@ -80,6 +80,68 @@ func _test_lantern() -> void:
 	check(saved.text == "COULD NOT SAVE", "a failed save is not hidden")
 	SaveGame.path = "user://save_test_%d.json" % OS.get_process_id()
 	_finished = true
+
+
+func _test_caught() -> void:
+	# A save this game knows nothing about, as when the level is run on its own.
+	_make_save()
+	await _enter_game()
+	await _get_caught()
+	check(player.global_position.distance_to(Vector3(39, 0, -7.2)) < 0.2, "no lantern yet: back to the ambulance doors")
+	check("ambulance doors" in _message(), "and it says so")
+	SaveGame.erase()
+
+	var east: Gate = current_scene.get_node("Lobby/GrandStair/FlightEast/CardGate")
+	east.open(true)
+	player.items.append("keycard")
+	player.global_position = Vector3(5.6, 4.02, -5.6)
+	player.rotation.y = 1.0
+	await _steps(10)
+	check(SaveGame.exists(), "saved at the lantern")
+	var saved := FileAccess.get_file_as_string(SaveGame.path)
+
+	# All of this is lost.
+	(current_scene.get_node("Landing") as Landing).dark = true
+	current_scene.get_node("Hallway/Doors/FireDoors").open(true)
+	for thing: Pickup in current_scene.find_children("*", "Pickup", true, false):
+		thing.interact(player)
+	player.items.append("key_3f")
+	player.global_position = Vector3(10, 0.02, -9)
+	await _steps(10)
+	for time in 2:
+		await _get_caught()
+		check(player.global_position.distance_to(Vector3(5.6, 4.0, -5.6)) < 0.1 and absf(player.rotation.y - 1.0) < 0.01,
+				"caught: back at the lantern, time %d" % (time + 1))
+	check("Pedro's lantern" in _message(), "and it says so: %s" % _message())
+	check(not player.frozen and not (player.hud.get_node("Black") as ColorRect).visible, "awake, and the screen is clear")
+	check(player.items == (["keycard"] as Array[String]), "with what he carried then")
+	check(current_scene.get_node("Lobby/GrandStair/FlightEast/CardGate").is_open
+			and not current_scene.get_node("Hallway/Doors/FireDoors").is_open, "doors opened later are shut again")
+	check(not current_scene.find_children("*", "Pickup", true, false).is_empty(), "things taken later are back")
+	check(not (current_scene.get_node("Landing") as Landing).dark, "Pedro and his light too")
+	check((current_scene.get_node("Jose") as Jose).state == Jose.State.PATROL, "Dr. Jose is on his round")
+	check(FileAccess.get_file_as_string(SaveGame.path) == saved, "the save is untouched")
+
+	current_scene.get_node("Jose").caught_player.emit()
+	await _steps(5)
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	await _frames(260)
+	_find_player()
+	check(paused and (player.get_node("PauseMenu") as PauseMenu).visible, "leaving the app on the black screen pauses once he wakes up")
+	(player.get_node("PauseMenu") as PauseMenu).resume()
+	await _steps(5)
+	check(not paused, "only once")
+	_finished = true
+
+
+func _get_caught() -> void:
+	current_scene.get_node("Jose").caught_player.emit()
+	await _steps(200)
+	_find_player()
+
+
+func _message() -> String:
+	return (player.hud.get_node("Message") as Label).text
 
 
 func _test_continue() -> void:
@@ -141,7 +203,8 @@ func _test_continue() -> void:
 	check(jose.state == Jose.State.PATROL, "Dr. Jose heard nothing")
 	jose.caught_player.emit()
 	await _steps(200)
-	check(player.global_position.distance_to(Vector3(39, 0, -7.2)) < 0.2, "being caught still leads to the ambulance doors")
+	_find_player()
+	check(player.global_position.distance_to(at) < 0.05 and player.items == things, "being caught after CONTINUE leads back to the lantern")
 	check(SaveGame.exists(), "and keeps the save")
 	await _enter_game()
 	check(player.items.is_empty() and player.global_position.x > 38.0, "the next level starts fresh, not from the save")

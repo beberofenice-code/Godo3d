@@ -294,6 +294,9 @@ func _test_pause() -> void:
 	check(player.frozen and not paused, "no pause on the black screen")
 	root.propagate_notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	await _steps(200)
+	# The level has started again from the lantern upstairs.
+	player = current_scene.get_node("Player")
+	pause = player.get_node("PauseMenu")
 	check(not player.frozen and paused, "leaving the app then pauses once he wakes up")
 	pause.resume()
 	_finished = true

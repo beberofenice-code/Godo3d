@@ -10,6 +10,11 @@ const SAME_FLOOR := 1.6
 @export var map_id := ""
 @export var player: Player
 
+## Dr. Jose sent him back, rather than CONTINUE.
+static var _was_caught := false
+
+## The save belongs to this game: made in it, or continued from.
+var _is_ours := false
 var _lanterns: Array[Lantern] = []
 var _near: Lantern
 ## Doors and gates, and things that can be taken, by their path in the level.
@@ -35,9 +40,12 @@ func resume() -> void:
 	if not SaveGame.resuming:
 		return
 	SaveGame.resuming = false
+	var caught := _was_caught
+	_was_caught = false
 	var data := SaveGame.read()
 	if data.is_empty():
 		return
+	_is_ours = true
 	for path: String in data.open:
 		if _doors.has(path):
 			_doors[path].open(true)
@@ -48,6 +56,17 @@ func resume() -> void:
 	player.wake_at(Vector3(data.position[0], data.position[1], data.position[2]), data.facing, data.crouched)
 	# He wakes beside it. That is no new visit.
 	_near = _lantern_in_reach()
+	if caught:
+		player.hud.show_message("You wake up at %s. Everything you did after it is lost." % data.lantern)
+
+
+## After Dr. Jose has caught him: starts the level again from the save. False if there is none.
+func go_back() -> bool:
+	if not _is_ours or not SaveGame.exists():
+		return false
+	SaveGame.resuming = true
+	_was_caught = true
+	return get_tree().reload_current_scene() == OK
 
 
 func _find(node: Node) -> void:
@@ -83,6 +102,8 @@ func _save(lantern: Lantern) -> void:
 		"open": _doors.keys().filter(func(path: String) -> bool: return _doors[path].is_open),
 		"taken": _things.keys().filter(func(path: String) -> bool: return not is_instance_valid(_things[path])),
 	})
-	if result != OK:
+	if result == OK:
+		_is_ours = true
+	else:
 		push_error("Saving failed: " + error_string(result))
 	player.hud.show_saved(result == OK)

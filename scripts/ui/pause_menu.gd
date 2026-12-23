@@ -8,8 +8,8 @@ const SECOND_FLOOR_Y := 3.0
 
 @export_file("*.tscn") var main_menu_scene := ""
 
-## The app was left while Lukas was caught. Pauses once he is back.
-var _pause_later := false
+## The app was left while Lukas was caught. Pauses once he is back, even if the level starts again for that.
+static var _pause_later := false
 var _leaving := false
 
 @onready var _player: Player = owner

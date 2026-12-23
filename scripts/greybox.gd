@@ -13,6 +13,7 @@ var work_light := false
 @onready var _environment: Environment = $WorldEnvironment.environment
 @onready var _player: Player = $Player
 @onready var _jose: Jose = $Jose
+@onready var _saving: LevelSave = $Saving
 @onready var _start := _player.global_transform
 
 
@@ -24,8 +25,8 @@ func _ready() -> void:
 	for gate: Gate in [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]:
 		gate.opened.connect(_jose.hear.bind(gate.global_position, DOOR_NOISE))
 	($Landing/Pedro as Pedro).player = _player
-	# After _start is set, so being caught still leads to the ambulance doors.
-	($Saving as LevelSave).resume()
+	# After _start is set, which stays the ambulance doors.
+	_saving.resume()
 
 
 func _process(_delta: float) -> void:
@@ -40,12 +41,15 @@ func toggle_work_light() -> void:
 	_environment.fog_enabled = not work_light
 
 
-## Black screen, then back to the ambulance doors. Doors and items stay as they were.
+## Black screen, then back to the last lantern, as it was saved there.
+## Before the first save: to the ambulance doors, and doors and items stay as they were.
 func _on_player_caught() -> void:
 	_player.frozen = true
 	_player.hud.show_black(true)
 	Settings.buzz(400)
 	await get_tree().create_timer(BLACKOUT, true, true).timeout
+	if _saving.go_back():
+		return
 	_player.global_transform = _start
 	_player.velocity = Vector3.ZERO
 	_player.head.rotation = Vector3.ZERO
