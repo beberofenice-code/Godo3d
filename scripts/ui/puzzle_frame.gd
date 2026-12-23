@@ -3,7 +3,7 @@ extends CanvasLayer
 ## The frame for every puzzle, sheet docs/sketches/systems/08: STEP BACK, the puzzle's own controls, and the case notebook.
 ## The game goes on behind it. Dr. Jose can see him, hear him and catch him here.
 ##
-## A puzzle has MISSION, TITLE, WORK (a scene with setup(puzzle)), step_text(), look_at_point() and the signal `changed`.
+## A puzzle has MISSION, TITLE, WORK (the path of a scene with setup(puzzle); a preload would load in a circle), step_text(), look_at_point() and the signal `changed`.
 
 const FADE := 0.15
 
@@ -34,7 +34,7 @@ func open(puzzle: Node, player: Player) -> void:
 		return
 	_puzzle = puzzle
 	_player = player
-	_work = puzzle.WORK.instantiate()
+	_work = (load(puzzle.WORK) as PackedScene).instantiate()
 	_place.add_child(_work)
 	_work.setup(puzzle)
 	_title.text = puzzle.TITLE

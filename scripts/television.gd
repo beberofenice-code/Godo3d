@@ -11,7 +11,7 @@ signal howled
 
 const MISSION := 2
 const TITLE := "STATIC IN THE WAITING ROOM"
-const WORK := preload("res://scenes/ui/tv_tuner.tscn")
+const WORK := "res://scenes/ui/tv_tuner.tscn"
 const LOWEST := 881
 const HIGHEST := 1079
 const TAPES := 3
