@@ -222,12 +222,22 @@ Sheet `docs/sketches/15_laundry_chute_room.svg`, `scenes/rooms/15_laundry_room.t
 Sheet `docs/sketches/14_basement_morgue.svg`, `scenes/rooms/14_morgue.tscn`, 14 x 10 m, at the end of the basement corridor.
 
 - The doors are frozen shut until the fall down the chute from the third floor.
-- The case log on the east wall says where the stair key is: on the toe tag in drawer 14 (`scripts/morgue.gd`). It pins a line for mission 09 in the notebook.
+- The case log on the east wall says where the stair key is: on the toe tag in drawer 14 (`scripts/morgue.gd`).
 - Taking the key kills the tubes, and somebody comes down the corridor (`scripts/morgue_visitor.gd`). Nobody sees it. There are bare feet on the tiles, the mist parts round them (`assets/shaders/morgue_mist.gdshader`), and the lamp goes weak within 5 m.
 - Drawer 04, right below, hides him (`scripts/morgue_drawer.gd`). It searches for 15 s. The cold drives him out at 20 s. Out too early, it stops and listens, then comes back.
 - Caught, he is back at the last lantern, without the key. If he reaches the laundry or the stair he has got away.
 - Afterwards drawer 14 is empty, and prints of bare feet lead to the doors. One weak tube burns.
-- The bone saw on the tray is for mission 10 and cannot be taken yet. The puzzle of mission 09 is not built.
+- The bone saw on the tray is for mission 10 and cannot be taken yet.
+
+### Mission 09, the autopsy report
+
+`scripts/autopsy_report.gd`, on the wall beside the drawers. The brief gives only its title, so the rules are our own.
+
+- Three gaps: the room is on the case log, the time of death on the toe tag, the weight of the heart on the organ scale. The notebook collects them.
+- Tap a gap, type on the keypad, then FILE. Keys: 0 to 9, Backspace, W and S choose a gap, E files, and Escape steps back. A report with gaps does not count as wrong.
+- Wrong, and the gaps empty, the buzzer howls, the tubes go out and the visitor comes, with or without the key taken. Drawer 04 hides him. Drawer 14 only empties once the key is gone.
+- Right, and sealed drawer 10 slides open (`scripts/sealed_drawer.gd`). The note in it is the first clue for mission 10: the frequency at which it lies still.
+- The frequency follows the rule on the sheet: night 2196 gives 19.0 Hz, night 2197 gives 21.2 Hz.
 
 ## The waiting room and the pharmacy
 
@@ -383,6 +393,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `vitals.gd` checks mission 6, the heart monitor. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `lullaby.gd` checks mission 7, the cassette player. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `rose.gd` checks mission 8, the chapel window. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
+`autopsy.gd` checks mission 9, the autopsy report. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `morgue.gd` checks the morgue. Its parts are `way`, `caught`, `flee`, `cold`, `walls` and `saved`.
 `ward.gd` checks the ward, its corridor and room 204. Its parts are `way`, `key`, `hide`, `hatch`, `room`, `walls`, `seen` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.

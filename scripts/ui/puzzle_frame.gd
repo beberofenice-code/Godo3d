@@ -10,6 +10,9 @@ const FADE := 0.15
 const SECOND_FLOOR := 3.0
 ## West of here nobody hums, but somebody walks.
 const WEST_WING := -10.0
+## Below here nobody drags a chain. In the morgue somebody walks.
+const BASEMENT := -2.0
+const MORGUE := 30.0
 
 var _puzzle: Puzzle
 var _player: Player
@@ -44,7 +47,8 @@ func open(puzzle: Puzzle, player: Player) -> void:
 	_work.setup(puzzle)
 	_title.text = puzzle.title()
 	var at := puzzle.place()
-	_live.text = "NOT PAUSED · LISTEN FOR %s" % ("THE CHAIN" if at.y < SECOND_FLOOR else "FOOTSTEPS" if at.x < WEST_WING else "THE HUMMING")
+	var in_morgue := at.y < BASEMENT and at.x > MORGUE
+	_live.text = "NOT PAUSED · LISTEN FOR %s" % ("FOOTSTEPS" if in_morgue else "THE CHAIN" if at.y < SECOND_FLOOR else "FOOTSTEPS" if at.x < WEST_WING else "THE HUMMING")
 	_notebook.current = puzzle.mission()
 	puzzle.changed.connect(_show_step)
 	_show_step()

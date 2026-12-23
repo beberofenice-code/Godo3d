@@ -137,7 +137,9 @@ func _pin() -> void:
 		_case_file.pin(mission(), "three glass rings: how far?")
 	if solved:
 		_case_file.finish(mission())
-		_case_file.pin(9, "chapel shadow: 14")
+		# The report in the morgue may have written more since.
+		if not _case_file.lines.has(9):
+			_case_file.pin(9, "chapel shadow: 14")
 	changed.emit()
 
 

@@ -3,6 +3,7 @@ extends Node3D
 ## The morgue, sheet 14. Its doors are frozen shut until he has fallen down the chute from the third floor. The key of the
 ## basement stair hangs on the toe tag in drawer 14. When he takes it the tubes die and somebody comes, see
 ## scripts/morgue_visitor.gd. Drawer 04, right below, hides him. When he slides out again, drawer 14 is empty.
+## The report of mission 09, filed wrong, brings it back, see scripts/autopsy_report.gd.
 
 ## In the drawer, in s: when the frost starts to show, and when he cannot stand it any longer.
 const FROST_FROM := 9.0
@@ -27,7 +28,6 @@ const DIP_EVERY := Vector2(0.8, 4.0)
 
 ## The key is taken and the visitor is gone.
 var over := false
-var knows_board := false
 var dark := false
 
 var _cold := 0.0
@@ -38,7 +38,7 @@ var _tell := false
 @onready var doors: DoubleDoor = $Doors
 @onready var drawer: MorgueDrawer = $Drawer04
 @onready var visitor: MorgueVisitor = $Visitor
-@onready var board: CaseNote = $Board
+@onready var report: AutopsyReport = $Report
 @onready var _key: Pickup = $StairKey
 @onready var _body: Node3D = $Drawer14/Body
 @onready var _shroud: Node3D = $Drawer14/Shroud
@@ -49,18 +49,16 @@ var _tell := false
 @onready var _die: AudioStreamPlayer3D = $TubesDie
 @onready var _ice: AudioStreamPlayer3D = $Ice
 @onready var _frost: ColorRect = $Cold/Frost
-@onready var _case_file: CaseFile = get_tree().get_first_node_in_group("case_file")
 
 
 func _ready() -> void:
 	for leaf: String in ["LeafLeft/Mesh", "LeafRight/Mesh"]:
 		(doors.get_node(leaf) as MeshInstance3D).layers = 128 | 16384
 	doors.opened.connect(_ice.play)
-	board.says = "\"Case 14, unknown. No name, no chart. Stair key is with the case, on the toe tag.\""
-	board.read.connect(func() -> void:
-		knows_board = true
-		_pin())
-	_key.taken.connect(_on_key_taken)
+	_key.taken.connect(func() -> void:
+		report.key_taken = true
+		_call_visitor())
+	report.alarmed.connect(_call_visitor)
 	visitor.player = player
 	visitor.left.connect(_end)
 	_show_tubes()
@@ -70,22 +68,24 @@ func _ready() -> void:
 func settle() -> void:
 	if over or player.items.has("key_stair"):
 		over = true
+		report.key_taken = true
 		if is_instance_valid(_key):
 			_key.queue_free()
 		_body.visible = false
 		_shroud.visible = true
 		_prints.visible = true
 	_show_tubes()
-	_pin()
 
 
 func save_state() -> Dictionary:
-	return {"over": over, "board": knows_board}
+	return {"over": over}
 
 
 func load_state(state: Dictionary) -> void:
 	over = state.get("over") == true
-	knows_board = state.get("board") == true
+	# From before mission 09 was built.
+	if state.get("board") == true:
+		report.knows[0] = true
 
 
 func _process(delta: float) -> void:
@@ -120,8 +120,8 @@ func _physics_process(delta: float) -> void:
 			player.hud.show_message("The drawer above you is empty.")
 	if visitor.state != MorgueVisitor.State.AWAY:
 		if drawer.holds():
-			_empty_drawer()
-			_tell = true
+			if _empty_drawer():
+				_tell = true
 		var at := player.global_position
 		if at.x < AREA_WEST or at.y > AREA_TOP:
 			# He got away up the stair or into the laundry.
@@ -130,23 +130,28 @@ func _physics_process(delta: float) -> void:
 			_end()
 
 
-func _on_key_taken() -> void:
+func _call_visitor() -> void:
 	dark = true
 	_show_tubes()
 	_die.play()
-	visitor.come()
+	if visitor.state == MorgueVisitor.State.AWAY:
+		visitor.come()
 
 
 func _end() -> void:
-	over = true
+	over = over or report.key_taken
 	dark = false
-	_prints.visible = true
+	_prints.visible = over
 	_show_tubes()
 
 
-func _empty_drawer() -> void:
+## Only once the key is gone. True if it was still full.
+func _empty_drawer() -> bool:
+	if not report.key_taken or not _body.visible:
+		return false
 	_body.visible = false
 	_shroud.visible = true
+	return true
 
 
 ## The last tube is dead from the start. The first two flicker. Afterwards only the first one still burns.
@@ -158,8 +163,3 @@ func _show_tubes() -> void:
 		var light := _lights[i] as OmniLight3D
 		light.visible = not dark and (i == 0 or not over)
 		light.light_energy = (TUBES_AFTER if over else TUBES) * (0.55 if _dip > 0.0 else 1.0)
-
-
-func _pin() -> void:
-	if knows_board:
-		_case_file.pin(9, "14: stair key on the toe tag")

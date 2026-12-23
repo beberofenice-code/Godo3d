@@ -24,7 +24,7 @@ var work_light := false
 const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
 
 @onready var _waiting_doors: DoubleDoor = $Lobby/Doors/ToWaitingRoom
-@onready var _puzzles: Array[Puzzle] = [$Emergency/TriageBooth/Cabinet, $WaitingRoom/Television/Set, $Pharmacy/Counter/Compound, $Radiology/Lightboxes/Puzzle, $BoilerRoom/Valves, $Room204/Bedside/MonitorB, $ChildrensRoom/Tray/Cassette, $Chapel/Window/Rose]
+@onready var _puzzles: Array[Puzzle] = [$Emergency/TriageBooth/Cabinet, $WaitingRoom/Television/Set, $Pharmacy/Counter/Compound, $Radiology/Lightboxes/Puzzle, $BoilerRoom/Valves, $Room204/Bedside/MonitorB, $ChildrensRoom/Tray/Cassette, $Chapel/Window/Rose, $Morgue/Report]
 @onready var _card_gates: Array[Gate] = [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]
 @onready var _start := _player.global_transform
 
@@ -43,6 +43,9 @@ func _ready() -> void:
 		if puzzle is RoseWindow:
 			# Nobody hunts on the third floor yet. The chapel goes dark, see scripts/chapel.gd.
 			puzzle.set_up(($PaddedCell as PaddedCell).marks)
+			continue
+		if puzzle is AutopsyReport:
+			# It brings the visitor of the morgue, see scripts/morgue.gd.
 			continue
 		if puzzle is HeartMonitor:
 			puzzle.alarmed.connect(_nurse.call_to.bind(BESIDE_BED_B))

@@ -1,0 +1,313 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/report_work.gd" id="1"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/barlow_condensed_700.woff2" id="5"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_700.ttf" id="6"]
+
+[sub_resource type="StyleBoxFlat" id="Key"]
+bg_color = Color(0.1059, 0.1373, 0.1765, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3569, 0.4157, 0.4706, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Chosen"]
+bg_color = Color(0.2, 0.1569, 0.0745, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.749, 0.2784, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Go"]
+bg_color = Color(0.851, 0.2196, 0.1608, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Off"]
+bg_color = Color(0.1804, 0.1333, 0.1412, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="ReportWork" type="HBoxContainer"]
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+script = ExtResource("1")
+chosen_box = SubResource("Chosen")
+plain_box = SubResource("Key")
+
+[node name="Report" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Head" type="Label" parent="Report"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7255, 0.7843, 0.8392, 1)
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 17
+text = "AUTOPSY REPORT / CASE 14 / NO NAME"
+autowrap_mode = 2
+
+[node name="Gaps" type="VBoxContainer" parent="Report"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Room" type="Button" parent="Report/Gaps"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+focus_mode = 0
+
+[node name="Name" type="Label" parent="Report/Gaps/Room"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 6.0
+theme_override_colors/font_color = Color(0.7255, 0.7843, 0.8392, 1)
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 16
+
+[node name="Value" type="Label" parent="Report/Gaps/Room"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_bottom = -4.0
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 38
+vertical_alignment = 2
+
+[node name="Time" type="Button" parent="Report/Gaps"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+focus_mode = 0
+
+[node name="Name" type="Label" parent="Report/Gaps/Time"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 6.0
+theme_override_colors/font_color = Color(0.7255, 0.7843, 0.8392, 1)
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 16
+
+[node name="Value" type="Label" parent="Report/Gaps/Time"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_bottom = -4.0
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 38
+vertical_alignment = 2
+
+[node name="Heart" type="Button" parent="Report/Gaps"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+focus_mode = 0
+
+[node name="Name" type="Label" parent="Report/Gaps/Heart"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 6.0
+theme_override_colors/font_color = Color(0.7255, 0.7843, 0.8392, 1)
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 16
+
+[node name="Value" type="Label" parent="Report/Gaps/Heart"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_bottom = -4.0
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 38
+vertical_alignment = 2
+
+[node name="Said" type="Label" parent="Report"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.9333, 0.9529, 0.9725, 1)
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Keys" type="GridContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="Key1" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("Chosen")
+theme_override_styles/disabled = SubResource("Key")
+text = "1"
+
+[node name="Key2" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("Chosen")
+theme_override_styles/disabled = SubResource("Key")
+text = "2"
+
+[node name="Key3" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("Chosen")
+theme_override_styles/disabled = SubResource("Key")
+text = "3"
+
+[node name="Key4" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("Chosen")
+theme_override_styles/disabled = SubResource("Key")
+text = "4"
+
+[node name="Key5" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("Chosen")
+theme_override_styles/disabled = SubResource("Key")
+text = "5"
+
+[node name="Key6" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("Chosen")
+theme_override_styles/disabled = SubResource("Key")
+text = "6"
+
+[node name="Key7" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("Chosen")
+theme_override_styles/disabled = SubResource("Key")
+text = "7"
+
+[node name="Key8" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("Chosen")
+theme_override_styles/disabled = SubResource("Key")
+text = "8"
+
+[node name="Key9" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("Chosen")
+theme_override_styles/disabled = SubResource("Key")
+text = "9"
+
+[node name="Del" type="Button" parent="Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("Chosen")
+theme_override_styles/disabled = SubResource("Key")
+text = "DEL"
+
+[node name="Key0" type="Button" parent="Keys"]
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("Key")
+theme_override_styles/hover = SubResource("Key")
+theme_override_styles/pressed = SubResource("Chosen")
+theme_override_styles/disabled = SubResource("Key")
+text = "0"
+
+[node name="File" type="Button" parent="Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("Go")
+theme_override_styles/hover = SubResource("Go")
+theme_override_styles/pressed = SubResource("Chosen")
+theme_override_styles/disabled = SubResource("Off")
+text = "FILE"

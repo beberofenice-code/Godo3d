@@ -59,13 +59,13 @@ func _test_way() -> void:
 	check(Hud.room_at(player.global_position) == "14 MORGUE", "readout says 14 MORGUE")
 	await _go([Vector2(41.6, -2.4), Vector2(42.4, -5.9)])
 	await _look(Vector3(44, -2.35, -6))
-	check(player.interaction_target() == room.board, "the case log")
+	check(player.interaction_target() == room.report.board, "the case log")
 	await _use()
 	check("Stair key is with the case" in _message(), _message())
 	var case_file: CaseFile = level.get_node("CaseFile")
-	check("stair key" in case_file.lines[9], "in the notebook: " + case_file.lines[9])
+	check("key on the toe tag" in case_file.lines[9], "in the notebook: " + case_file.lines[9])
 	await _go([Vector2(42, -7.6), Vector2(37.8, -8.9)])
-	await _look(Vector3(37.24, -2.66, -9.94))
+	await _look(Vector3(37.24, -2.8, -9.94))
 	check(player.interaction_target() is Pickup, "the key on the toe tag is in reach")
 	check((room.get_node("Drawer14/Body") as Node3D).visible and (room.get_node("Lights/Light") as Node3D).visible, "with the body, and the tubes burn")
 	await _use()
@@ -186,7 +186,7 @@ func _test_walls() -> void:
 
 func _test_saved() -> void:
 	await _open()
-	room.knows_board = true
+	room.report.knows[0] = true
 	room._key.interact(player)
 	await _wait(5)
 	player.global_position = LANTERN
@@ -194,7 +194,7 @@ func _test_saved() -> void:
 	check(SaveGame.exists() and room.over, "he runs to the laundry lantern with the key")
 	await _load_again()
 	check(room.over and room.doors.is_open and player.items.count("key_stair") == 1 and not room.has_node("StairKey"), "after loading the key is his and the doors are open")
-	check(not (room.get_node("Drawer14/Body") as Node3D).visible and not room.dark and "stair key" in (level.get_node("CaseFile") as CaseFile).lines[9], "drawer 14 is empty, the notebook knows")
+	check(not (room.get_node("Drawer14/Body") as Node3D).visible and not room.dark and "room" in (level.get_node("CaseFile") as CaseFile).lines[9], "drawer 14 is empty, the notebook knows")
 	# From before the morgue was built, with the key from its hook.
 	var data := SaveGame.read()
 	data.states.erase("Morgue")
