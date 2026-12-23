@@ -163,8 +163,15 @@ func hear(at: Vector3, carries: float) -> void:
 		super(at, carries)
 
 
+## It hums no more, and its head sinks.
+func sleep(on: bool) -> void:
+	super(on)
+	if on:
+		_hum.stop()
+
+
 func can_see_player() -> bool:
-	if player.is_away() or _ignoring > 0.0 or not _is_in(_ground(), player.global_position):
+	if player.is_away() or asleep or _ignoring > 0.0 or not _is_in(_ground(), player.global_position):
 		return false
 	var to := player.global_position - global_position
 	var sight := SEE_DARK
@@ -289,6 +296,8 @@ func _place_parts(delta: float) -> void:
 	if state == State.WATCH and _flat_distance(AT_BARS) < 0.4:
 		var way := global_basis.inverse() * (player.head.global_position - (global_position + Vector3.UP * EYES))
 		to = Vector2(atan2(-way.x, -way.z), atan2(way.y, Vector2(way.x, way.z).length())).clamp(-HEAD_TURNS, HEAD_TURNS)
+	elif asleep:
+		to = Vector2(0.0, -0.7)
 	_look = _look.lerp(to, 1.0 - exp(-4.0 * delta))
 	# The model faces the other way round.
 	_skeleton.set_bone_pose_rotation(_bone_turn, Quaternion(Vector3.UP, _look.x) * Quaternion(Vector3.RIGHT, -_look.y))

@@ -20,6 +20,19 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/magnet_loop.wav" id="18"]
 [ext_resource type="AudioStream" path="res://assets/sounds/clatter.wav" id="19"]
 [ext_resource type="AudioStream" path="res://assets/sounds/clang.wav" id="20"]
+[ext_resource type="Script" path="res://scripts/mri_tuner.gd" id="21"]
+[ext_resource type="Shader" path="res://assets/shaders/scope_screen.gdshader" id="22"]
+[ext_resource type="AudioStream" path="res://assets/sounds/mri_tone.wav" id="23"]
+[ext_resource type="AudioStream" path="res://assets/sounds/mri_howl.wav" id="24"]
+
+[sub_resource type="ShaderMaterial" id="ScopePicture"]
+shader = ExtResource("22")
+
+[sub_resource type="QuadMesh" id="ScopeQuad"]
+size = Vector2(0.4, 0.28)
+
+[sub_resource type="BoxShape3D" id="TunerBox"]
+size = Vector3(1.5, 0.5, 0.66)
 
 [sub_resource type="StandardMaterial3D" id="BoothWall"]
 albedo_color = Color(0.3725, 0.4392, 0.4275, 1)
@@ -1111,6 +1124,64 @@ multimesh = SubResource("ConsoleNeedles")
 [node name="Lamps" type="MultiMeshInstance3D" parent="Console"]
 layers = 262144
 multimesh = SubResource("ConsoleLamps")
+
+[node name="Tuner" type="StaticBody3D" parent="Console"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.4, 1.1, -14.45)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("21")
+
+[node name="Collision" type="CollisionShape3D" parent="Console/Tuner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("TunerBox")
+
+[node name="Screen" type="Node3D" parent="Console/Tuner"]
+transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, 0.15, -0.3)
+
+[node name="Case" type="CSGBox3D" parent="Console/Tuner/Screen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
+size = Vector3(0.5, 0.36, 0.2)
+material = SubResource("Console")
+layers = 262144
+
+[node name="Picture" type="MeshInstance3D" parent="Console/Tuner/Screen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.004)
+layers = 262144
+material_override = SubResource("ScopePicture")
+cast_shadow = 0
+mesh = SubResource("ScopeQuad")
+
+[node name="Plate" type="Label3D" parent="Console/Tuner/Screen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0.003)
+pixel_size = 0.0006
+double_sided = false
+modulate = Color(0.9333, 0.9529, 0.9725, 1)
+text = "MAGNET TONE  /  CIRCUIT 1F"
+font_size = 32
+outline_size = 0
+layers = 262144
+
+[node name="Glow" type="OmniLight3D" parent="Console/Tuner/Screen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.35)
+visible = false
+light_color = Color(0.45, 1, 0.68, 1)
+light_energy = 0.5
+omni_range = 1.8
+
+[node name="Tone" type="AudioStreamPlayer3D" parent="Console/Tuner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.25, -4.5)
+stream = ExtResource("23")
+bus = &"SFX"
+volume_db = 4.0
+max_distance = 90.0
+unit_size = 14.0
+
+[node name="Howl" type="AudioStreamPlayer3D" parent="Console/Tuner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.25, -4.5)
+stream = ExtResource("24")
+bus = &"SFX"
+max_distance = 60.0
+unit_size = 9.0
 
 [node name="Hiding" type="StaticBody3D" parent="Console" node_paths=PackedStringArray("inside", "outside")]
 script = ExtResource("17")

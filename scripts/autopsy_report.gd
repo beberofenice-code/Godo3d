@@ -170,9 +170,7 @@ func _make_answers() -> void:
 	right[0] = str(rng.randi_range(2, 3) * 100 + rng.randi_range(1, 12))
 	right[1] = "%02d%02d" % [rng.randi_range(1, 12), rng.randi_range(0, 11) * 5]
 	right[2] = str(rng.randi_range(25, 45) * 10)
-	# The rule of the sheet for mission 10.
-	rng.seed = hash("%d/M10" % night)
-	hum = rng.randi_range(120, 300)
+	hum = MriTuner.answer(night).x
 	board.text = "CASE LOG  /  OCT 1988\n09  M. ALON      RELEASED\n11  F. REYES     RELEASED\n13  T. OCAMPO    HOLD\n14  UNKNOWN      ROOM %s\nSTAIR KEY: WITH CASE 14" % right[0]
 	board.says = "\"Case 14, unknown. Brought down from room %s. Stair key is with the case, on the toe tag.\"" % right[0]
 	tag.text = "14\nDIED\n" + _time()

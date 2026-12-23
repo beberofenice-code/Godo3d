@@ -16,10 +16,14 @@ const SLAM_FOR := 0.07
 ## The key is gone and the tools have slammed back.
 var spent := false
 
+## The magnet hums, and everything on it shivers.
+var humming := false
+
 var _time := 0.0
 var _slipping := false
 
 @onready var key: Pickup = $Key
+@onready var tuner: MriTuner = $Console/Tuner
 @onready var _tools: Array[Node] = $Tools.get_children()
 @onready var _rest: Array[Transform3D] = []
 @onready var _light: OmniLight3D = $FilmLight
@@ -33,6 +37,8 @@ func _ready() -> void:
 	for tool: Node3D in _tools:
 		_rest.append(tool.transform)
 	key.taken.connect(_slip)
+	tuner.tone_started.connect(func() -> void: humming = true)
+	tuner.tone_ended.connect(func() -> void: humming = false)
 	var loop: AudioStreamWAV = _hum.stream
 	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	loop.loop_end = int(loop.get_length() * loop.mix_rate)
@@ -71,6 +77,8 @@ func _shiver() -> void:
 	var to := key_place() - player.global_position
 	to.y = 0.0
 	var pull := 0.0 if player.global_position.y > 2.5 else clampf(1.0 - to.length() / PULL, 0.0, 1.0)
+	if humming:
+		pull = 1.0
 	for i in _tools.size():
 		var shake := sin(_time * 47.0 + i * 2.1) * 0.05 * pull
 		(_tools[i] as Node3D).transform = _rest[i] * Transform3D(Basis(Vector3.BACK, shake), Vector3.ZERO)

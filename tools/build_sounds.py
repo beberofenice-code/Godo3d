@@ -446,3 +446,10 @@ save('bulkhead_slam', np.tanh(2 * (sum(np.sin(2 * np.pi * f * s) * np.exp(-s * d
 # The ceiling tubes of the lobby, when circuit 1F is on.
 s = t(2)
 save('tube_hum', sum(np.sin(2 * np.pi * 100 * h * s + h) / h ** .7 for h in (1, 2, 3, 4, 7)) + .5 * band(rng.normal(size=len(s)), 3000, 7000) * (np.sin(2 * np.pi * 3.5 * s) > .8), .4, '')
+
+# Mission 10, the MRI: the tone that puts everything to sleep, and the howl of a wrong one. The tone beats 20 times a second.
+s = t(2)
+save('mri_tone', (sum(np.sin(2 * np.pi * f * s) * a for f, a in ((40, .9), (60, .7), (120, .5), (180, .28), (240, .16)))) * (.72 + .28 * np.sin(2 * np.pi * 20 * s)) * (1 + .15 * np.sin(2 * np.pi * .5 * s)), .8, '')
+s = t(2.2)
+rise = 2 * np.pi * np.cumsum(170 + 520 * np.clip(s / .7, 0, 1) ** 2 + 24 * np.sin(2 * np.pi * 7 * s)) / RATE
+save('mri_howl', np.tanh(2.4 * (np.sin(rise) + .5 * np.sin(1.507 * rise) + .3 * band(rng.normal(size=len(s)), 300, 3000))) * np.clip(s * 9, 0, 1) * np.clip((2.15 - s) * 3, 0, 1), .85, '')

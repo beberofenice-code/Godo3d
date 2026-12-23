@@ -74,6 +74,8 @@ func _initialize() -> void:
 	_save("growth_lever_3f")
 	_crawl_over_catwalks()
 	_save("growth_crawl")
+	_cover_front_doors()
+	_save("growth_front_doors")
 	quit()
 
 
@@ -198,6 +200,29 @@ func _crawl_over_catwalks() -> void:
 			at = at.clamp(VeinCrawl.PLATFORM.position + Vector2(0.15, 0.25), VeinCrawl.PLATFORM.end - Vector2(0.15, 0.1))
 			path.append(Vector3(at.x, neck.y + _rng.randf_range(0.0, 0.12), at.y))
 		_tube(_smooth(path, 3), VeinCrawl.NECK_AT / VeinCrawl.FARTHEST, (VeinCrawl.NECK_AT + 5.6) / VeinCrawl.FARTHEST, 0.09, 0.05)
+
+
+## Mission 10: up through the floor of the lobby and over the five boards. Below 0.2 it only lies at the foot of the doors.
+func _cover_front_doors() -> void:
+	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 9:
+		var x := -1.4 + 0.35 * i
+		var along: Array[Vector3] = [Vector3(x - 0.5, 0.0, -0.2), Vector3(x - 0.15, 0.04, -0.14), Vector3(x + 0.2, 0.05, -0.16), Vector3(x + 0.5, 0.0, -0.1)]
+		_tube(_smooth(along, 5), 0.0, 0.14, 0.05, 0.035)
+	for i in 13:
+		var x := -1.32 + 0.22 * i
+		var up: Array[Vector3] = [Vector3(x, 0.02, -0.14)]
+		for k in 5:
+			x = clampf(x + _rng.randf_range(-0.24, 0.24), -1.45, 1.45)
+			up.append(Vector3(x, 0.5 * (k + 1) + _rng.randf_range(-0.12, 0.12), -0.1 - 0.05 * (k % 2)))
+		_tube(_smooth(up, 5), 0.12, 0.96, 0.055, 0.012)
+	for i in 8:
+		var y := 0.35 + 0.29 * i
+		var side := 1.0 if i % 2 else -1.0
+		var over: Array[Vector3] = [Vector3(-1.5 * side, y - 0.1, -0.07)]
+		for k in 5:
+			over.append(Vector3((-1.0 + 0.5 * k) * side, y + _rng.randf_range(-0.2, 0.2), -0.12 - 0.04 * (k % 2)))
+		_tube(_smooth(over, 5), 0.25 + 0.05 * i, 0.97, 0.045, 0.014)
 
 
 ## Round a pipe or a pillar.

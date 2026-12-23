@@ -24,7 +24,7 @@ var work_light := false
 const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
 
 @onready var _waiting_doors: DoubleDoor = $Lobby/Doors/ToWaitingRoom
-@onready var _puzzles: Array[Puzzle] = [$Emergency/TriageBooth/Cabinet, $WaitingRoom/Television/Set, $Pharmacy/Counter/Compound, $Radiology/Lightboxes/Puzzle, $BoilerRoom/Valves, $Room204/Bedside/MonitorB, $ChildrensRoom/Tray/Cassette, $Chapel/Window/Rose, $Morgue/Report]
+@onready var _puzzles: Array[Puzzle] = [$Emergency/TriageBooth/Cabinet, $WaitingRoom/Television/Set, $Pharmacy/Counter/Compound, $Radiology/Lightboxes/Puzzle, $BoilerRoom/Valves, $Room204/Bedside/MonitorB, $ChildrensRoom/Tray/Cassette, $Chapel/Window/Rose, $Morgue/Report, $Radiology/Console/Tuner]
 @onready var _card_gates: Array[Gate] = [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]
 @onready var _start := _player.global_transform
 
@@ -73,15 +73,29 @@ func _ready() -> void:
 	($Landing/Pedro as Pedro).player = _player
 	var boilers: BoilerRoom = $BoilerRoom
 	var lobby_lights: CircuitLights = $Lobby/CeilingLights
+	var tuner := radiology.tuner
+	var front_doors: FrontDoors = $Lobby/Doors/MainDoors
 	boilers.grid.changed.connect(func() -> void:
 		if lobby_lights.on != boilers.grid.is_on("1F"):
-			lobby_lights.switch(not lobby_lights.on))
+			lobby_lights.switch(not lobby_lights.on)
+		tuner.powered = lobby_lights.on)
 	boilers.elevator.at_lobby.connect(func() -> void:
 		_saving.save_here()
 		lobby_lights.catch_one_by_one())
+	tuner.tone_started.connect(func() -> void:
+		_jose.sleep(true)
+		_nurse.sleep(true)
+		front_doors.soothe(true))
+	tuner.tone_ended.connect(func() -> void:
+		_jose.sleep(false)
+		_nurse.sleep(false)
+		front_doors.soothe(false))
+	boilers.crawl.escaped.connect(front_doors.grow)
 	# After _start is set, which stays the ambulance doors.
 	_saving.resume()
 	($Morgue as Morgue).settle()
+	if boilers.crawl.state == VeinCrawl.State.SEALED:
+		front_doors.grow()
 	# One number for all puzzles of a night. The boiler room makes it and saves it.
 	for puzzle in _puzzles:
 		puzzle.night = ($BoilerRoom as BoilerRoom).valves.night
@@ -129,6 +143,7 @@ func _on_player_caught(how: String) -> void:
 	_player.rest()
 	_jose.reset()
 	_nurse.reset()
+	($Radiology as Radiology).tuner.stop()
 	if ($BoilerRoom as BoilerRoom).crawl.state != VeinCrawl.State.SEALED:
 		($BoilerRoom as BoilerRoom).settle_down()
 	_player.frozen = false

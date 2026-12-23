@@ -22,6 +22,8 @@ const LURED_WALK := 45.0
 const GIVE_UP_TIME := 6.0
 const IGNORE_TIME := 8.0
 const DOOR_WAIT := 1.3
+## Woken by the end of the tone, it needs this long to see and hear again.
+const COMES_ROUND := 3.0
 
 ## It neither sees nor hears anything this far above it, so the other floors are safe.
 const OTHER_FLOOR := 2.5
@@ -37,6 +39,8 @@ const FELT_MOST := 4.0
 @export var surface_materials: Array[Material] = []
 
 var state := State.PATROL
+## The tone of the MRI holds it, see scripts/mri_tuner.gd.
+var asleep := false
 
 var walk_speed := 1.0
 var search_speed := 1.0
@@ -86,6 +90,7 @@ func _ready() -> void:
 
 ## Back to where it started, with no memory of the player.
 func reset() -> void:
+	sleep(false)
 	global_transform = _start
 	velocity = Vector3.ZERO
 	_patrol_index = 0
@@ -94,9 +99,21 @@ func reset() -> void:
 	_enter(State.PATROL)
 
 
+## It stops where it is and neither sees nor hears. He can squeeze past it: it may stand in the only way out.
+func sleep(on: bool) -> void:
+	if on == asleep:
+		return
+	asleep = on
+	set_collision_layer_value(3, not on)
+	set_collision_mask_value(2, not on)
+	_unseen = INF
+	_enter(State.PATROL)
+	_ignoring = 0.0 if on else COMES_ROUND
+
+
 ## A crash the whole floor hears. It searches these places in turn, unless it is after the player already.
 func lure(places: Array[Vector3]) -> void:
-	if state == State.HUNT or state == State.SWING:
+	if asleep or state == State.HUNT or state == State.SWING:
 		return
 	_ignoring = 0.0
 	_enter(State.LISTEN)
@@ -107,7 +124,7 @@ func lure(places: Array[Vector3]) -> void:
 
 ## Something made a sound that carries this many metres.
 func hear(at: Vector3, carries: float) -> void:
-	if _ignoring > 0.0 or _door_wait > 0.0 or global_position.distance_to(at) > carries or _other_floor(at):
+	if asleep or _ignoring > 0.0 or _door_wait > 0.0 or global_position.distance_to(at) > carries or _other_floor(at):
 		return
 	if state == State.PATROL:
 		_last_known = at
@@ -119,7 +136,7 @@ func hear(at: Vector3, carries: float) -> void:
 
 ## How much the player should fear it now, from 0 to 1. Up to a half on its round, 1 when it hunts.
 func threat() -> float:
-	if player == null or _other_floor(player.global_position):
+	if asleep or player == null or _other_floor(player.global_position):
 		return 0.0
 	match state:
 		State.HUNT, State.SWING:
@@ -130,6 +147,12 @@ func threat() -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if asleep:
+		_move(Vector3.ZERO, delta)
+		_animate()
+		_animations.speed_scale *= 0.3
+		_place_parts(delta)
+		return
 	_ignoring = maxf(0.0, _ignoring - delta)
 	_door_wait = maxf(0.0, _door_wait - delta)
 	var sees := can_see_player()

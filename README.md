@@ -257,7 +257,17 @@ Mission 10, step 4, the ride (`scripts/elevator.gd`, `scripts/circuit_lights.gd`
 - Once he is out of the boiler room, the lantern in the car burns. It saves when he comes near, and once more in the lobby before the doors open. A game continued from there starts in the car.
 - With B1 and 1F on, the car goes to the lobby and back down as often as he likes.
 - Circuit 1F lights the ceiling tubes in the lobby. They catch one after the other when he arrives by car. The last one never stops flickering.
-- The MRI, the frequency and the way out through the front doors are not built yet.
+- The way out through the front doors is not built yet.
+
+Mission 10, step 5, the tone (`scripts/mri_tuner.gd`, `scripts/front_doors.gd`, `tests/tone.gd`). The sheet gives the dials and the frequency. What the tone does is our own.
+
+- Once he is out of the boiler room, the growth holds the boards of the front doors too.
+- The console of the MRI hangs on circuit 1F. FREQUENCY and AMPLITUDE bring his wave onto the dashed one. The note in drawer 10 names the frequency. The way back to it is shut by then, so the wave and MATCH are enough to solve it.
+- MATCH follows the sheet: a whole Hz off costs 14 percent. SEND needs 96. The amplitude is 0.30 to 0.85, and night 2196 gives 0.82.
+- Wrong, and the magnet howls. Dr. Jose hears it.
+- Right, and for 60 s the growth lets go of the boards, and Dr. Jose and the night nurse sleep where they stand (`Hunter.sleep`). He can squeeze past them. The last 10 s the tone sinks and wavers. After it they need 3 s to come round.
+- It can be sent as often as he likes. A save keeps the dials, not the tone.
+- Keys: A and D turn the frequency, W and S the amplitude, E sends, Escape steps back.
 
 ### Mission 09, the autopsy report
 
@@ -423,6 +433,8 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `vitals.gd` checks mission 6, the heart monitor. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `lullaby.gd` checks mission 7, the cassette player. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `rose.gd` checks mission 8, the chapel window. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
+`tone.gd` checks mission 10 at the MRI. Its parts are `way`, `touch`, `wrong`, `sleep`, `hunted`, `answers` and `saved`.
+
 `autopsy.gd` checks mission 9, the autopsy report. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `morgue.gd` checks the morgue. Its parts are `way`, `caught`, `flee`, `cold`, `walls` and `saved`.
 `ward.gd` checks the ward, its corridor and room 204. Its parts are `way`, `key`, `hide`, `hatch`, `room`, `walls`, `seen` and `saved`.

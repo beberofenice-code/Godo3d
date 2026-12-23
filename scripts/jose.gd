@@ -21,6 +21,8 @@ const CUT_START := 0.45
 const CUT_END := 0.75
 
 const HEAD_TILT := deg_to_rad(15.0)
+## How far it hangs while he sleeps.
+const HEAD_HANGS := deg_to_rad(38.0)
 
 var _tilt := HEAD_TILT
 var _bone_head: int
@@ -59,8 +61,13 @@ func _ready() -> void:
 	_scrape.play()
 
 
+func sleep(on: bool) -> void:
+	super(on)
+	_set_tilt(HEAD_HANGS if on else HEAD_TILT)
+
+
 func can_see_player() -> bool:
-	if player == null or player.is_away() or _ignoring > 0.0 or _other_floor(player.global_position):
+	if player == null or player.is_away() or asleep or _ignoring > 0.0 or _other_floor(player.global_position):
 		return false
 	var eye := global_position + Vector3.UP * 1.93
 	var to := player.global_position - global_position
