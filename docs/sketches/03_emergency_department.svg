@@ -310,7 +310,7 @@
 <circle cx="765" cy="349" r="9" fill="#0e1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="765" y="352.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">9</text>
 <text x="782" y="346" font-size="11.5" fill="#c8d6e5">Quarantine doors, steel, chained</text>
-<text x="782" y="360" font-size="11" fill="#8fb2d1">2.2 x 2.2 / 04_corridors, 16 m to lobby door at (8, -9)</text>
+<text x="782" y="360" font-size="11" fill="#8fb2d1">2.2 x 2.2 / 04_corridors, 16 m to lobby / unlock from this side</text>
 <text x="1374" y="353" font-size="11" fill="#c8d6e5" text-anchor="end">(24, -9)</text>
 <path d="M756 365L1374 365" stroke="#3a424a" stroke-width="0.7" fill="none"/>
 <circle cx="765" cy="381" r="9" fill="#0e1114" stroke="#c8d6e5" stroke-width="1.2"/>
