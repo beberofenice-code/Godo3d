@@ -33,6 +33,12 @@ func _load() -> void:
 	level.get_node("Jose").process_mode = Node.PROCESS_MODE_DISABLED
 	level.get_node("Jose").position.y = -20.0
 	nurse.caught_player.connect(func() -> void: caught += 1)
+	# The way to the fuse is in tests/fuse.gd.
+	var box: FuseBox = level.get_node("Emergency/FuseBox")
+	if level.is_node_ready():
+		box.switch_on(true)
+	else:
+		level.ready.connect(box.switch_on.bind(true))
 
 
 func _run() -> void:

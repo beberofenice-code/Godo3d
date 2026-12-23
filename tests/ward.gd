@@ -23,6 +23,12 @@ func _load() -> void:
 	player = level.get_node("Player")
 	ward = level.get_node("Ward")
 	landing = level.get_node("Landing")
+	# The way to the fuse is in tests/fuse.gd.
+	var box: FuseBox = level.get_node("Emergency/FuseBox")
+	if level.is_node_ready():
+		box.switch_on(true)
+	else:
+		level.ready.connect(box.switch_on.bind(true))
 
 
 func _run() -> void:
@@ -146,7 +152,7 @@ func _test_room() -> void:
 	check(is_zero_approx(player.loud_floor), "it is quiet off the tiles")
 	await _look(Vector3(27.2, 5.75, -6.67))
 	await _use()
-	check("no power" in _message(), "the monitors are dark")
+	check("flat line" in _message(), "the monitor over bed A shows a flat line")
 	await _go([Vector2(26.8, -5.0)])
 	await _open_204()
 	check(player.global_position.x > 27.5 and player.global_position.z > -4.6, "the door swings in, and he steps back past the bed")

@@ -129,7 +129,7 @@ Sheet `docs/sketches/08b_patient_ward.svg`, `scenes/rooms/08b_ward.tscn`, floor 
 Room 204 is sheet `docs/sketches/08_standard_patient_room.svg`, `scenes/rooms/08_patient_room.tscn`. It is built around its own north-west corner, so more rooms are copies of it.
 
 - The red light is the neon sign outside. Loose tiles by the windows creak and carry 15 m.
-- The heart monitor over bed A is dark. The one over bed B runs, though nobody lies there.
+- With the fuse in (see "The fuse box and the power of the ward") the heart monitor over bed A shows a flat line. The one over bed B shows a beating heart, though nobody lies there.
 - Give the room a `ward` only where the mission is, as in `scenes/greybox.tscn`. In a copy without it both monitors are dark.
 
 ### The night nurse
@@ -311,10 +311,21 @@ Sheets `docs/sketches/04b_rear_corridor_loop.svg` and `docs/sketches/07_hospital
 - The fire doors in the corridor (`scripts/fire_doors.gd`) can be shut again, and nobody sees through them. Dr. Jose pushes them open.
 - The puddle carries 15 m, crouched 6 m. There is room to walk round it.
 - Crouched behind a table or a linen cart nobody sees him. The tables have an extra shape on collision layer 5 that only stops eyes.
-- The freezer door stands ajar, too narrow to get in. Pull it wider. The generator fuse lies on the shelf. It has no use yet: the yard generator is outside, where the game does not go.
+- The freezer door stands ajar, too narrow to get in. Pull it wider. The generator fuse lies on the shelf. It belongs in the fuse box in Emergency, see below.
 - Once the cafeteria doors have been opened, Dr. Jose looks in there on his round. While the chain is on he comes and goes by the rear corridor. After that a `NavigationLink3D` lets him take the shorter way.
 - The moonlight on the floor is painted on with flat shapes, not with the light projector on the sheet, so that it also shows in the Compatibility renderer.
 - Both rooms use the render layer of surgery (4096), which is two floors up.
+
+### The fuse box and the power of the ward
+
+`scenes/props/fuse_box.tscn` and `scripts/fuse_box.gd`, on the wall beside the ambulance doors. The yard generator itself stays outside, and is only heard.
+
+- Without the fuse the ward has no power: the corridor tubes, the call lamp of bed 7, the lamps on the key case and both heart monitors in room 204 are dark. Mission 06 cannot be started. Moonlight, neon and the red light at the end of the corridor stay.
+- The note in the box says where the spare fuse is. It and the dark monitor both write a line for mission 06 in the notebook.
+- Putting the fuse in is loud, and Dr. Jose hears it. It uses the fuse up, and the power stays on.
+- In a save from before the fuse box the power is on if mission 06 is solved or the key is taken.
+
+`tests/fuse.gd` checks it. Its parts are `way`, `saved` and `old`.
 
 `tests/scenes.gd` checks that no scene file loses a node when it is loaded.
 

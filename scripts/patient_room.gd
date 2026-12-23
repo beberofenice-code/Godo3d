@@ -24,6 +24,12 @@ func _ready() -> void:
 		monitor.set_up(ward, $Bedside/Order)
 
 
+## The monitors. The one over bed A only ever shows a flat line.
+func power(on: bool) -> void:
+	monitor.power(on)
+	($Bedside/MonitorA as FlatMonitor).power(on)
+
+
 func _process(delta: float) -> void:
 	_wait -= delta
 	if _wait > 0.0:

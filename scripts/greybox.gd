@@ -26,6 +26,7 @@ const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
 const CAFETERIA := Vector3(-12.0, 0, -20.0)
 
 @onready var _waiting_doors: DoubleDoor = $Lobby/Doors/ToWaitingRoom
+@onready var _fuse_box: FuseBox = $Emergency/FuseBox
 @onready var _rear: RearCorridor = $RearCorridor
 @onready var _cafeteria: Cafeteria = $Cafeteria
 @onready var _puzzles: Array[Puzzle] = [$Emergency/TriageBooth/Cabinet, $WaitingRoom/Television/Set, $Pharmacy/Counter/Compound, $Radiology/Lightboxes/Puzzle, $BoilerRoom/Valves, $Room204/Bedside/MonitorB, $ChildrensRoom/Tray/Cassette, $Chapel/Window/Rose, $Morgue/Report, $Radiology/Console/Tuner]
@@ -96,6 +97,12 @@ func _ready() -> void:
 		_nurse.sleep(false)
 		front_doors.soothe(false))
 	boilers.crawl.escaped.connect(front_doors.grow)
+	var room_204: PatientRoom = $Room204
+	_fuse_box.switched_on.connect(func() -> void:
+		($Ward as Ward).power(true)
+		room_204.power(true))
+	_fuse_box.clunked.connect(_jose.hear.bind(_fuse_box.global_position, DOOR_NOISE))
+	_fuse_box.note_read.connect(room_204.monitor.read_fuse_note)
 	# After _start is set, which stays the ambulance doors.
 	_saving.resume()
 	($Morgue as Morgue).settle()
@@ -104,6 +111,9 @@ func _ready() -> void:
 	# One number for all puzzles of a night. The boiler room makes it and saves it.
 	for puzzle in _puzzles:
 		puzzle.night = ($BoilerRoom as BoilerRoom).valves.night
+	# In a save from before the fuse box, mission 6 may be solved already.
+	if room_204.monitor.solved:
+		_fuse_box.switch_on(true)
 	_cafeteria.settle()
 	_widen_round()
 

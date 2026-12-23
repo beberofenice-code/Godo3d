@@ -28,6 +28,11 @@ var first := 1
 var pulse := 0
 var drip := 0
 
+## The fuse is in the box in Emergency, see fuse_box.gd.
+var powered := false
+## He has looked at it while it was dark, or read where the spare fuse is.
+var seen_dark := false
+var knows_fuse := false
 var knows_order := false
 var knows_chart := false
 var sweep := 0.0
@@ -53,12 +58,21 @@ func set_up(ward: Ward, bed_order: CaseNote) -> void:
 	chart.read.connect(func() -> void:
 		knows_chart = true
 		_pin())
-	_screen.visible = true
-	_glow.visible = true
+
+func power(on: bool) -> void:
+	powered = on and key_case != null
+	_screen.visible = powered
+	_glow.visible = powered
+	_pin()
+
+
+func read_fuse_note() -> void:
+	knows_fuse = true
+	_pin()
 
 
 func _process(delta: float) -> void:
-	if key_case == null:
+	if not powered:
 		return
 	var before := sweep
 	sweep = fmod(sweep + SPEED * delta, WIDE)
@@ -96,6 +110,11 @@ func get_prompt(player: Player) -> String:
 func interact(player: Player) -> void:
 	if key_case == null:
 		player.hud.show_message("Dark. There is no power on this floor for it.")
+		return
+	if not powered:
+		seen_dark = true
+		_pin()
+		player.hud.show_message("Dark. The ward has no power. A plate on the wall: FUSE BOX, AMBULANCE DOORS.")
 		return
 	if solved:
 		player.hud.show_message("A flat line. The bed is as empty as before.")
@@ -158,7 +177,7 @@ func end_alarm() -> void:
 
 
 func save_state() -> Dictionary:
-	return {"pulse": pulse, "drip": drip, "solved": solved, "order": knows_order, "chart": knows_chart}
+	return {"pulse": pulse, "drip": drip, "solved": solved, "order": knows_order, "chart": knows_chart, "dark": seen_dark, "fuse": knows_fuse}
 
 
 func load_state(state: Dictionary) -> void:
@@ -168,6 +187,8 @@ func load_state(state: Dictionary) -> void:
 	drip = saved_drip if saved_drip % DRIP_STEP == 0 and saved_drip >= LEAST_DRIP and saved_drip <= MOST_DRIP else 0
 	solved = state.get("solved") == true
 	knows_order = state.get("order") == true
+	seen_dark = state.get("dark") == true
+	knows_fuse = state.get("fuse") == true
 	knows_chart = state.get("chart") == true
 
 
@@ -175,6 +196,10 @@ func _pin() -> void:
 	if solved:
 		_case_file.pin(mission(), "%d a minute, %d drops" % [right_pulse(), right_drip()])
 		_case_file.finish(mission())
+	elif not powered and knows_fuse:
+		_case_file.pin(mission(), "ward fuse: cafeteria freezer")
+	elif not powered and seen_dark:
+		_case_file.pin(mission(), "dark: fuse box in Emergency")
 	elif knows_order and knows_chart:
 		_case_file.pin(mission(), "300 ÷ squares, then IV chart")
 	elif knows_order:

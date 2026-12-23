@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://scripts/case_note.gd" id="20"]
 [ext_resource type="AudioStream" path="res://assets/sounds/clock_bell.wav" id="21"]
 [ext_resource type="AudioStream" path="res://assets/sounds/latch.wav" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/props/fuse_box.tscn" id="23"]
 
 [sub_resource type="StandardMaterial3D" id="Paper"]
 albedo_color = Color(0.82, 0.8, 0.7, 1)
@@ -152,6 +153,9 @@ light_energy = 5.0
 spot_range = 11.0
 spot_angle = 42.0
 light_cull_mask = 4294180863
+
+[node name="FuseBox" parent="." instance=ExtResource("23")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 41.5, 1.45, -6.15)
 
 [node name="Quarantine" type="Node3D" parent="."]
 

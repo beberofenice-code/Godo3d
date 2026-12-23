@@ -6,7 +6,14 @@ extends StaticBody3D
 @export var key: Pickup
 @export_multiline var message := ""
 
+@export_multiline var dead_message := "Locked. Its lamp is out: the ward has no power."
+
 var is_open := false
+## The lamps on it.
+var powered := false:
+	set(on):
+		powered = on
+		_show()
 
 @onready var _door: Node3D = $Door
 @onready var _shape: CollisionShape3D = $Collision
@@ -24,7 +31,7 @@ func get_prompt(_player: Player) -> String:
 
 
 func interact(player: Player) -> void:
-	player.hud.show_message(message)
+	player.hud.show_message(message if powered else dead_message)
 
 
 func open(at_once := false) -> void:
@@ -41,8 +48,8 @@ func open(at_once := false) -> void:
 
 
 func _show() -> void:
-	_red.visible = not is_open
-	_green.visible = is_open
+	_red.visible = powered and not is_open
+	_green.visible = powered and is_open
 	_shape.set_deferred("disabled", is_open)
 	if is_instance_valid(key):
 		(key.get_node("Collision") as CollisionShape3D).set_deferred("disabled", not is_open)

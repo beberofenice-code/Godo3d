@@ -1,0 +1,313 @@
+[gd_scene load_steps=42 format=3]
+
+[ext_resource type="Texture2D" path="res://materials/grid_1m.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/peeled_paint.png" id="3"]
+[ext_resource type="Script" path="res://scripts/fuse_box.gd" id="4"]
+[ext_resource type="Material" path="res://materials/glow_red.tres" id="5"]
+[ext_resource type="Material" path="res://materials/glow_green.tres" id="6"]
+[ext_resource type="AudioStream" path="res://assets/sounds/breaker_trip.wav" id="7"]
+[ext_resource type="AudioStream" path="res://assets/sounds/engine_start.wav" id="8"]
+[ext_resource type="AudioStream" path="res://assets/sounds/engine_loop.wav" id="9"]
+
+[sub_resource type="StandardMaterial3D" id="Case"]
+albedo_color = Color(0.3647, 0.4157, 0.4392, 1)
+metallic = 0.4
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="CaseDoor"]
+albedo_color = Color(0.4431, 0.502, 0.5412, 1)
+metallic = 0.4
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Inside"]
+albedo_color = Color(0.1373, 0.1608, 0.1765, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.7804, 0.6039, 0.2275, 1)
+metallic = 0.6
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Porcelain"]
+albedo_color = Color(0.9137, 0.8863, 0.8118, 1)
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Note"]
+albedo_color = Color(0.851, 0.7686, 0.4157, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Conduit"]
+albedo_color = Color(0.4275, 0.4667, 0.4863, 1)
+metallic = 0.4
+roughness = 0.5
+
+[sub_resource type="BoxShape3D" id="Box"]
+size = Vector3(0.95, 0.9, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxUnit"]
+material = SubResource("Case")
+
+[sub_resource type="MultiMesh" id="Box"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("BoxUnit")
+buffer = PackedFloat32Array(0.6, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0.02, 0.01, 0.02, 0, 0, -0.29, 0, 0.8, 0, 0, 0, 0, 0.16, 0.08, 0.02, 0, 0, 0.29, 0, 0.8, 0, 0, 0, 0, 0.16, 0.08, 0.6, 0, 0, 0, 0, 0.02, 0, 0.39, 0, 0, 0.16, 0.08, 0.6, 0, 0, 0, 0, 0.02, 0, -0.39, 0, 0, 0.16, 0.08)
+
+[sub_resource type="BoxMesh" id="BackUnit"]
+material = SubResource("Inside")
+
+[sub_resource type="MultiMesh" id="Back"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BackUnit")
+buffer = PackedFloat32Array(0.56, 0, 0, 0, 0, 0.76, 0, 0, 0, 0, 0.008, 0.024)
+
+[sub_resource type="BoxMesh" id="DoorUnit"]
+material = SubResource("CaseDoor")
+
+[sub_resource type="MultiMesh" id="Door"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DoorUnit")
+buffer = PackedFloat32Array(0.2782, 0, -0.0075, 0.44, 0, 0.78, 0, 0, 0.1124, 0, 0.0185, 0.2)
+
+[sub_resource type="BoxMesh" id="ClipsUnit"]
+material = SubResource("Brass")
+
+[sub_resource type="MultiMesh" id="Clips"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("ClipsUnit")
+buffer = PackedFloat32Array(0.03, 0, 0, -0.12, 0, 0.05, 0, 0.13, 0, 0, 0.08, 0.07, 0.03, 0, 0, 0.12, 0, 0.05, 0, 0.13, 0, 0, 0.08, 0.07, 0.03, 0, 0, -0.12, 0, 0.05, 0, -0.03, 0, 0, 0.08, 0.07, 0.03, 0, 0, 0.12, 0, 0.05, 0, -0.03, 0, 0, 0.08, 0.07, 0.03, 0, 0, -0.12, 0, 0.05, 0, -0.19, 0, 0, 0.08, 0.07, 0.03, 0, 0, 0.12, 0, 0.05, 0, -0.19, 0, 0, 0.08, 0.07)
+
+[sub_resource type="CylinderMesh" id="OldFusesUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+material = SubResource("Porcelain")
+
+[sub_resource type="MultiMesh" id="OldFuses"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("OldFusesUnit")
+buffer = PackedFloat32Array(0, -0.2, 0, 0, 0.05, 0, 0, 0.13, 0, 0, 0.05, 0.09, 0, -0.2, 0, 0, 0.05, 0, 0, -0.19, 0, 0, 0.05, 0.09)
+
+[sub_resource type="CylinderMesh" id="OldCapsUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+material = SubResource("Brass")
+
+[sub_resource type="MultiMesh" id="OldCaps"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("OldCapsUnit")
+buffer = PackedFloat32Array(0, -0.05, 0, -0.11, 0.06, 0, 0, 0.13, 0, 0, 0.06, 0.09, 0, -0.05, 0, 0.11, 0.06, 0, 0, 0.13, 0, 0, 0.06, 0.09, 0, -0.05, 0, -0.11, 0.06, 0, 0, -0.19, 0, 0, 0.06, 0.09, 0, -0.05, 0, 0.11, 0.06, 0, 0, -0.19, 0, 0, 0.06, 0.09)
+
+[sub_resource type="CylinderMesh" id="TubeUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+material = SubResource("Porcelain")
+
+[sub_resource type="MultiMesh" id="Tube"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("TubeUnit")
+buffer = PackedFloat32Array(0, -0.2, 0, 0, 0.055, 0, 0, -0.03, 0, 0, 0.055, 0.09)
+
+[sub_resource type="CylinderMesh" id="CapsUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+material = SubResource("Brass")
+
+[sub_resource type="MultiMesh" id="Caps"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("CapsUnit")
+buffer = PackedFloat32Array(0, -0.05, 0, -0.11, 0.065, 0, 0, -0.03, 0, 0, 0.065, 0.09, 0, -0.05, 0, 0.11, 0.065, 0, 0, -0.03, 0, 0, 0.065, 0.09)
+
+[sub_resource type="CylinderMesh" id="ConduitUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("Conduit")
+
+[sub_resource type="MultiMesh" id="Conduit"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ConduitUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, -0.12, 0, 1.72, 0, 1.25, 0, 0, 0.05, 0.05, 0.035, 0, 0, 0.1, 0, 1.72, 0, 1.25, 0, 0, 0.035, 0.05)
+
+[sub_resource type="BoxMesh" id="StrapsUnit"]
+material = SubResource("Case")
+
+[sub_resource type="MultiMesh" id="Straps"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("StrapsUnit")
+buffer = PackedFloat32Array(0.36, 0, 0, 0, 0, 0.03, 0, 0.7, 0, 0, 0.08, 0.05, 0.36, 0, 0, 0, 0, 0.03, 0, 1.6, 0, 0, 0.08, 0.05)
+
+[sub_resource type="BoxMesh" id="PlateUnit"]
+material = SubResource("Inside")
+
+[sub_resource type="MultiMesh" id="Plate"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("PlateUnit")
+buffer = PackedFloat32Array(0.5, 0, 0, 0, 0, 0.12, 0, 0.5, 0, 0, 0.012, 0.012)
+
+[sub_resource type="BoxMesh" id="PaperUnit"]
+material = SubResource("Note")
+
+[sub_resource type="MultiMesh" id="Paper"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("PaperUnit")
+buffer = PackedFloat32Array(0.213, -0.0146, -0.0011, 0.44, 0.012, 0.2996, 0, 0.1, 0.086, -0.0059, 0.0028, 0.213)
+
+[node name="FuseBox" type="StaticBody3D"]
+script = ExtResource("4")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0.08)
+shape = SubResource("Box")
+
+[node name="Box" type="MultiMeshInstance3D" parent="."]
+layers = 1
+multimesh = SubResource("Box")
+
+[node name="Back" type="MultiMeshInstance3D" parent="."]
+layers = 1
+multimesh = SubResource("Back")
+
+[node name="Door" type="MultiMeshInstance3D" parent="."]
+layers = 1
+multimesh = SubResource("Door")
+
+[node name="Clips" type="MultiMeshInstance3D" parent="."]
+layers = 1
+multimesh = SubResource("Clips")
+
+[node name="OldFuses" type="MultiMeshInstance3D" parent="."]
+layers = 1
+multimesh = SubResource("OldFuses")
+
+[node name="OldCaps" type="MultiMeshInstance3D" parent="."]
+layers = 1
+multimesh = SubResource("OldCaps")
+
+[node name="Fuse" type="Node3D" parent="."]
+visible = false
+
+[node name="Tube" type="MultiMeshInstance3D" parent="Fuse"]
+layers = 1
+multimesh = SubResource("Tube")
+
+[node name="Caps" type="MultiMeshInstance3D" parent="Fuse"]
+layers = 1
+multimesh = SubResource("Caps")
+
+[node name="Conduit" type="MultiMeshInstance3D" parent="."]
+layers = 1
+multimesh = SubResource("Conduit")
+
+[node name="Straps" type="MultiMeshInstance3D" parent="."]
+layers = 1
+multimesh = SubResource("Straps")
+
+[node name="Red" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.3, 0.05)
+size = Vector3(0.04, 0.04, 0.03)
+material = ExtResource("5")
+layers = 1
+
+[node name="Green" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.3, 0.05)
+size = Vector3(0.04, 0.04, 0.03)
+material = ExtResource("6")
+layers = 1
+visible = false
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.3)
+light_color = Color(1, 0.3529, 0.2824, 1)
+light_energy = 0.5
+omni_range = 1.6
+light_cull_mask = 7
+
+[node name="Title" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.03)
+pixel_size = 0.0014
+double_sided = false
+modulate = Color(0.9098, 0.8627, 0.7529, 1)
+text = "WARD 2"
+font_size = 36
+outline_size = 0
+layers = 1
+
+[node name="Plate" type="MultiMeshInstance3D" parent="."]
+layers = 1
+multimesh = SubResource("Plate")
+
+[node name="Sign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.02)
+pixel_size = 0.0014
+double_sided = false
+modulate = Color(0.9098, 0.8627, 0.7529, 1)
+text = "YARD GENERATOR"
+font_size = 36
+outline_size = 0
+layers = 1
+
+[node name="Paper" type="MultiMeshInstance3D" parent="."]
+layers = 1
+multimesh = SubResource("Paper")
+
+[node name="PaperText" type="Label3D" parent="."]
+transform = Transform3D(0.9259, -0.0485, -0.3746, 0.0523, 0.9986, 0, 0.3741, -0.0196, 0.9272, 0.439, 0.1, 0.217)
+pixel_size = 0.0011
+double_sided = false
+modulate = Color(0.1255, 0.1412, 0.1647, 1)
+text = "SPARE FUSE:
+WALK-IN
+FREEZER,
+CAFETERIA"
+font_size = 32
+outline_size = 0
+layers = 1
+
+[node name="Clunk" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+stream = ExtResource("7")
+bus = &"SFX"
+max_distance = 16.0
+unit_size = 3.0
+
+[node name="Start" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -1.5)
+stream = ExtResource("8")
+bus = &"SFX"
+max_distance = 26.0
+unit_size = 5.0
+volume_db = -7.0
+
+[node name="Engine" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -1.5)
+stream = ExtResource("9")
+bus = &"SFX"
+max_distance = 14.0
+unit_size = 3.0
+volume_db = -16.0

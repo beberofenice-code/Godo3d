@@ -43,7 +43,7 @@ const INFO := {
 		"icon": preload("res://assets/menu/icons/bone_saw.svg"),
 	},
 	"generator_fuse": {
-		"name": "Generator fuse", "does": "For the yard generator. Ice cold.",
+		"name": "Generator fuse", "does": "For the yard generator. The box is by the ambulance doors.",
 		"icon": preload("res://assets/menu/icons/fuse.svg"),
 	},
 	"key_3f": {

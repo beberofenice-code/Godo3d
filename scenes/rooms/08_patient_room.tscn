@@ -10,7 +10,6 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/creak.wav" id="8"]
 [ext_resource type="AudioStream" path="res://assets/sounds/latch.wav" id="9"]
 [ext_resource type="Texture2D" path="res://assets/textures/cracked_glass.png" id="10"]
-[ext_resource type="Script" path="res://scripts/notice.gd" id="11"]
 [ext_resource type="Script" path="res://scripts/heart_monitor.gd" id="12"]
 [ext_resource type="Shader" path="res://assets/shaders/heart_world.gdshader" id="13"]
 [ext_resource type="AudioStream" path="res://assets/sounds/heart_beep.wav" id="14"]
@@ -22,6 +21,7 @@
 [ext_resource type="Material" path="res://materials/glass.tres" id="20"]
 [ext_resource type="Material" path="res://materials/rust.tres" id="21"]
 [ext_resource type="Script" path="res://scripts/noisy_floor.gd" id="22"]
+[ext_resource type="Script" path="res://scripts/flat_monitor.gd" id="f1"]
 
 [sub_resource type="StandardMaterial3D" id="Board"]
 albedo_color = Color(0.4196, 0.3294, 0.2392, 1)
@@ -412,6 +412,11 @@ size = Vector2(0.25, 0.21)
 [sub_resource type="ShaderMaterial" id="HeartTrace"]
 resource_local_to_scene = true
 shader = ExtResource("13")
+
+[sub_resource type="ShaderMaterial" id="FlatTrace"]
+resource_local_to_scene = true
+shader = ExtResource("13")
+shader_parameter/flat_line = 1.0
 
 [sub_resource type="BoxShape3D" id="OrderBox"]
 size = Vector3(0.4, 0.42, 0.06)
@@ -959,7 +964,7 @@ multimesh = SubResource("BedsideKnobs")
 
 [node name="MonitorA" type="StaticBody3D" parent="Bedside"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.75, 0.33)
-script = ExtResource("11")
+script = ExtResource("f1")
 prompt = "Look at the heart monitor"
 message = "Dark. There is no power on this floor for it."
 
@@ -977,6 +982,14 @@ multimesh = SubResource("BedsideMonitorAGlass")
 [node name="Knobs" type="MultiMeshInstance3D" parent="Bedside/MonitorA"]
 layers = 1024
 multimesh = SubResource("BedsideMonitorAKnobs")
+
+[node name="Screen" type="MeshInstance3D" parent="Bedside/MonitorA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.02, 0.1765)
+visible = false
+mesh = SubResource("HeartQuad")
+material_override = SubResource("FlatTrace")
+layers = 1024
+cast_shadow = 0
 
 [node name="MonitorB" type="StaticBody3D" parent="Bedside"]
 transform = Transform3D(0.788, 0, -0.6157, 0, 1, 0, 0.6157, 0, 0.788, 5.4, 1.75, 0.42)

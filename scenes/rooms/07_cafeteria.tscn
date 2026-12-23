@@ -2336,7 +2336,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.1, 1.2, -27.12)
 script = ExtResource("10")
 item = "generator_fuse"
 prompt = "Take the fuse"
-taken_message = "A heavy fuse, so cold it burns. The tag says YARD GENERATOR."
+taken_message = "A heavy fuse, so cold it burns. The tag says YARD GENERATOR, box by the ambulance doors."
 
 [node name="Collision" type="CollisionShape3D" parent="Fuse"]
 shape = SubResource("FuseBox")

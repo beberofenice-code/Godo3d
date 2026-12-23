@@ -812,6 +812,8 @@ size = Vector3(0.2, 3.1, 1.7)
 
 [node name="Ward" type="Node3D"]
 script = ExtResource("6")
+lit_tube = ExtResource("26")
+dead_tube = SubResource("DeadTube")
 
 [node name="Shell" type="Node3D" parent="."]
 
@@ -2466,6 +2468,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 7.14, -4.35)
 size = Vector3(1.2, 0.06, 0.14)
 material = SubResource("DeadTube")
 layers = 512
+
+[node name="LightC" type="OmniLight3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 6.7, -4.4)
+light_color = Color(0.6627, 0.7686, 0.7412, 1)
+light_energy = 0.8
+light_cull_mask = 518
+omni_range = 5.0
 
 [node name="SignWard" type="Label3D" parent="Corridor"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.8, 6.55, -9)

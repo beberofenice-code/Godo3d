@@ -2,6 +2,7 @@ class_name Ward
 extends Node3D
 ## The patient ward on the second floor, sheet 08b. The key of the third floor hangs in the nurses' station, in a case
 ## that mission 06 opens. Whoever takes it finds the landing dark. Bed 7 calls, and the lamp on the panel in the station blinks with it.
+## All that, and the tubes in the corridor, only once the fuse is in the box in Emergency, see fuse_box.gd.
 ## The night nurse walks here, see scripts/night_nurse.gd.
 
 ## Two blinks, then a rest, in s.
@@ -18,6 +19,10 @@ const MOON_REACH := 2.6
 const MOON_EAST := 0.85 / 0.72
 
 @export var landing: Landing
+@export var lit_tube: Material
+@export var dead_tube: Material
+
+var powered := false
 
 var _time := 0.0
 var _was_lit := false
@@ -28,15 +33,35 @@ var _was_lit := false
 @onready var key_case: KeyCase = $KeyCase
 @onready var _key: Pickup = $ThirdFloorKey
 @onready var _lamps: Array[Node] = [$CallLamp, $CallPanel/Bed7Lamp]
+@onready var _tubes: Array[Node] = [$Corridor/TubeA, $Corridor/TubeB]
+@onready var _tube_lights: Array[Node] = [$Corridor/LightA, $Corridor/LightC]
+@onready var _panel: Notice = $CallPanel
+@onready var _panel_says := _panel.message
 @onready var _tick: AudioStreamPlayer3D = $CallPanel/Tick
 
 
 func _ready() -> void:
 	_key.taken.connect(func() -> void: landing.dark = true)
 	doors.opened.connect(_take_spare_key_away)
+	power(false)
+
+
+func power(on: bool) -> void:
+	powered = on
+	key_case.powered = on
+	for tube: CSGBox3D in _tubes:
+		tube.material = lit_tube if on else dead_tube
+	for light: Light3D in _tube_lights:
+		light.visible = on
+	_panel.message = _panel_says if on else "Ten lamps, one for each bed. All dark: the ward has no power."
+	_was_lit = false
+	for lamp: Node3D in _lamps:
+		lamp.visible = false
 
 
 func _process(delta: float) -> void:
+	if not powered:
+		return
 	_time = fmod(_time + delta, BEAT)
 	var lit := _time < LIT_FOR or (_time > SECOND_AT and _time < SECOND_AT + LIT_FOR)
 	if lit == _was_lit:
