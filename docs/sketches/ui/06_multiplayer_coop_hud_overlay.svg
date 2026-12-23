@@ -763,7 +763,7 @@
 <text x="632" y="792" font-size="10" fill="#c5d0d8" text-anchor="middle">plays</text>
 <rect x="716.5" y="764.5" width="132" height="34" fill="#2a1215" rx="2" stroke="#d93829"/>
 <text x="782" y="779" font-size="11" fill="#eef3f8" text-anchor="middle" font-weight="bold">DOWN</text>
-<text x="782" y="792" font-size="10" fill="#c5d0d8" text-anchor="middle">bleeds out</text>
+<text x="782" y="792" font-size="10" fill="#c5d0d8" text-anchor="middle">45 s to bleed out</text>
 <rect x="876.5" y="764.5" width="142" height="34" fill="#12251d" rx="2" stroke="#4ca67a"/>
 <text x="947" y="779" font-size="11" fill="#eef3f8" text-anchor="middle" font-weight="bold">REVIVED</text>
 <text x="947" y="792" font-size="10" fill="#c5d0d8" text-anchor="middle">slow for 3 s</text>
@@ -782,10 +782,12 @@
 <path d="M576 843L1018 843" stroke="#39434a" stroke-width="1"/>
 <text x="576" y="859" font-size="10.5" fill="#8fb2d1">Hold</text>
 <text x="648" y="859" font-size="10.5" fill="#c5d0d8">INTERACT within 1.8 m. Letting go starts over</text>
-<text x="576" y="873.4" font-size="10.5" fill="#8fb2d1">Pause</text>
-<text x="648" y="873.4" font-size="10.5" fill="#c5d0d8">the bleeding clock stops while someone revives</text>
-<text x="576" y="888" font-size="10.5" fill="#6fc7d6">Not decided: how long the clock runs, and what happens at 0 s.</text>
-<text x="576" y="901" font-size="10.5" fill="#6fc7d6">Down replaces 'back to the last lantern' only in co-op.</text>
+<text x="576" y="873" font-size="10.5" fill="#8fb2d1">Clock</text>
+<text x="648" y="873" font-size="10.5" fill="#c5d0d8">45 s, stops during a revive. At 0: watch a teammate</text>
+<text x="576" y="887" font-size="10.5" fill="#8fb2d1">Back in</text>
+<text x="648" y="887" font-size="10.5" fill="#c5d0d8">when the team reaches the next lantern</text>
+<text x="576" y="901" font-size="10.5" fill="#8fb2d1">All down</text>
+<text x="648" y="901" font-size="10.5" fill="#c5d0d8">everyone back to the last lantern. Solo: as now</text>
 <rect x="1044" y="730" width="476" height="178" fill="#12171c" stroke="#2c3642"/>
 <text x="1058" y="752" font-size="12.5" fill="#e4ebf0" font-weight="bold">VOIPRADIOBUS</text>
 <text x="1506" y="752" font-size="10.5" fill="#7a8896" text-anchor="end">audio bus "Radio"</text>
