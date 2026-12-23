@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/battery.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/10_isolation_suite.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/09_childrens_room.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/12_surgery_suite.tscn" id="18"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -79,6 +80,9 @@ transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, -27.5, 4
 player = NodePath("../Player")
 
 [node name="ChildrensRoom" parent="." node_paths=PackedStringArray("player") instance=ExtResource("17")]
+player = NodePath("../Player")
+
+[node name="SurgerySuite" parent="." node_paths=PackedStringArray("player") instance=ExtResource("18")]
 player = NodePath("../Player")
 
 [node name="Mist" parent="." instance=ExtResource("9")]

@@ -220,3 +220,32 @@ for name, length in TUNE:
     box += (tape >= beat) * (np.exp(-k * 3.2) * np.sin(2 * np.pi * pitch * k) + .35 * np.exp(-k * 7) * np.sin(2 * np.pi * pitch * 3.01 * k) + .3 * np.exp(-k * 2.4) * np.sin(2 * np.pi * pitch / 2 * k))
     beat += length * .74
 save('lullaby', (band(box, 300, 3400) + .05 * band(rng.normal(size=len(s)), 1500, 5000)) * np.clip(s * 4, 0, 1) * np.clip((25.8 - s) * 3, 0, 1), .6, '')
+
+# The operating theatre: the growth waking, instruments on tiles, swinging doors, a voice on an old tape.
+s = t(5)
+groan = np.zeros(len(s))
+for f, a in ((38, 1), (57, .7), (83, .45), (121, .25)):
+    groan += a * np.sin(2 * np.pi * np.cumsum(f * (1 + .18 * np.sin(2 * np.pi * .31 * s + f)) * np.ones(len(s))) / RATE)
+wet = np.zeros(len(s))
+for at in np.sort(rng.uniform(.1, 4.4, 70)):
+    k = np.clip(s - at, 0, None)
+    wet += (s >= at) * np.exp(-k * 45) * rng.uniform(.2, 1) * np.sin(2 * np.pi * (rng.uniform(180, 520) + 900 * k) * k)
+save('growth', (np.tanh(groan * 1.6) + .8 * wet + .35 * band(rng.normal(size=len(s)), 90, 600)) * np.clip(s * 3, 0, 1) * np.clip((4.9 - s) / 1.5, 0, 1), .95, '')
+s = t(1.3)
+fall = np.zeros(len(s))
+for at in np.sort(rng.uniform(0, .5, 13)):
+    k = np.clip(s - at, 0, None)
+    for f in rng.uniform(1900, 6800, 3):
+        fall += (s >= at) * rng.uniform(.2, 1) * np.exp(-k * rng.uniform(9, 26)) * np.sin(2 * np.pi * f * k)
+save('clatter', fall, .9, '')
+s = t(1.2)
+save('swish', band(rng.normal(size=len(s)), 150, 1100) * np.exp(-((s - .28) / .17) ** 2) + .35 * band(rng.normal(size=len(s)), 150, 900) * np.exp(-((s - .8) / .14) ** 2), .5, '')
+s = t(21)
+syllable = np.repeat(rng.uniform(.25, 1, 150) * (rng.uniform(size=150) > .16), int(len(s) / 150) + 1)[:len(s)]
+syllable = np.convolve(syllable, np.hanning(1500) / np.hanning(1500).sum(), 'same')
+pause = 1 - np.clip(np.sin(2 * np.pi * (s + .9) / 5.2) * 6 - 5, 0, 1)
+pitch = 104 + 12 * np.sin(2 * np.pi * .43 * s) + 8 * np.sin(2 * np.pi * 1.7 * s)
+throat = np.sign(np.sin(2 * np.pi * np.cumsum(pitch) / RATE)) * .5 + .5 * (np.cumsum(pitch) / RATE % 1)
+mumble = band(throat, 380, 760) + .6 * band(throat, 1050, 1500)
+mumble *= syllable * pause
+save('tape_voice', np.tanh(mumble / np.abs(mumble).max() * 2) + .1 * band(rng.normal(size=len(s)), 900, 4500), .5, '')

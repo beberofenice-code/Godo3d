@@ -111,8 +111,8 @@ func _test_lever() -> void:
 	check(chair.position.distance_to(ThirdFloor.FALLEN_AT) < 0.1, "the chair is thrown aside")
 	await _go([Vector2(-3.05, -2.6), Vector2(-3.05, -6.0), Vector2(5.8, -6.8), Vector2(8.4, -9.4), Vector2(11.4, -9.0)])
 	check(player.global_position.x > 11.0, "the way into the surgery corridor is free")
-	await _push(Vector2(16, -9), 90)
-	check(player.global_position.x < 13.0, "it ends where 12 is not built")
+	await _go([Vector2(13.0, -8.6), Vector2(15.4, -8.5)])
+	check(Hud.room_at(player.global_position) == "12 SURGERY", "and on into the scrub alcove")
 
 
 ## Through the gate, shut it, save, and take the west stair.

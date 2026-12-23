@@ -1,4 +1,4 @@
-[gd_scene load_steps=45 format=3]
+[gd_scene load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://scripts/third_floor.gd" id="1"]
 [ext_resource type="Material" path="res://materials/floor.tres" id="2"]
@@ -26,13 +26,12 @@
 [ext_resource type="Material" path="res://materials/red.tres" id="24"]
 [ext_resource type="AudioStream" path="res://assets/sounds/lever.wav" id="25"]
 [ext_resource type="PackedScene" path="res://scenes/props/double_door.tscn" id="26"]
-[ext_resource type="Material" path="res://materials/todo.tres" id="27"]
-[ext_resource type="PackedScene" path="res://scenes/props/therapy_chair.tscn" id="28"]
-[ext_resource type="AudioStream" path="res://assets/sounds/chair_scrape.wav" id="29"]
-[ext_resource type="AudioStream" path="res://assets/sounds/door_slam.wav" id="30"]
-[ext_resource type="Material" path="res://materials/wood.tres" id="31"]
-[ext_resource type="Script" path="res://scripts/lantern.gd" id="32"]
-[ext_resource type="Material" path="res://materials/glow_lantern.tres" id="33"]
+[ext_resource type="PackedScene" path="res://scenes/props/therapy_chair.tscn" id="27"]
+[ext_resource type="AudioStream" path="res://assets/sounds/chair_scrape.wav" id="28"]
+[ext_resource type="AudioStream" path="res://assets/sounds/door_slam.wav" id="29"]
+[ext_resource type="Material" path="res://materials/wood.tres" id="30"]
+[ext_resource type="Script" path="res://scripts/lantern.gd" id="31"]
+[ext_resource type="Material" path="res://materials/glow_lantern.tres" id="32"]
 
 [sub_resource type="StandardMaterial3D" id="Brick"]
 albedo_color = Color(0.4157, 0.2275, 0.1686, 1)
@@ -1309,9 +1308,9 @@ material = ExtResource("3")
 layers = 32
 
 [node name="Wall" type="CSGBox3D" parent="SurgeryCorridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.65, 9.3, -10.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 9.3, -10.2)
 use_collision = true
-size = Vector3(2.7, 2.6, 0.2)
+size = Vector3(2.2, 2.6, 0.2)
 material = ExtResource("4")
 layers = 32
 
@@ -1322,16 +1321,6 @@ size = Vector3(2.7, 2.6, 0.2)
 material = ExtResource("4")
 layers = 32
 
-[node name="ToSurgery" type="CSGBox3D" parent="SurgeryCorridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.95, 9.3, -9)
-use_collision = true
-size = Vector3(0.1, 2.6, 2.2)
-material = ExtResource("27")
-layers = 32
-script = ExtResource("5")
-prompt = "To surgery"
-message = "Through to surgery, 12. Not built yet."
-
 [node name="SignSurgery" type="Label3D" parent="SurgeryCorridor"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.98, 10.55, -9)
 pixel_size = 0.0035
@@ -1341,19 +1330,19 @@ text = "SURGERY"
 font_size = 72
 layers = 32
 
-[node name="WedgedChair" parent="." instance=ExtResource("28")]
+[node name="WedgedChair" parent="." instance=ExtResource("27")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.45, 8, -9)
 
 [node name="Scrape" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 8.5, -9)
-stream = ExtResource("29")
+stream = ExtResource("28")
 bus = &"SFX"
 max_distance = 30.0
 unit_size = 6.0
 
 [node name="Slam" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 9.2, -9)
-stream = ExtResource("30")
+stream = ExtResource("29")
 bus = &"SFX"
 max_distance = 40.0
 unit_size = 9.0
@@ -1361,25 +1350,25 @@ unit_size = 9.0
 [node name="TherapyCircle" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 8, -3.9)
 
-[node name="Chair" parent="TherapyCircle" instance=ExtResource("28")]
+[node name="Chair" parent="TherapyCircle" instance=ExtResource("27")]
 transform = Transform3D(-0.9724, 0, 0.2334, 0, 1, 0, -0.2334, 0, -0.9724, 0.6697, 0, -1.6168)
 
-[node name="Chair2" parent="TherapyCircle" instance=ExtResource("28")]
+[node name="Chair2" parent="TherapyCircle" instance=ExtResource("27")]
 transform = Transform3D(-0.9588, 0, -0.284, 0, 1, 0, 0.284, 0, -0.9588, -0.6697, 0, -1.6168)
 
-[node name="Chair3" parent="TherapyCircle" instance=ExtResource("28")]
+[node name="Chair3" parent="TherapyCircle" instance=ExtResource("27")]
 transform = Transform3D(-0.3173, 0, -0.9483, 0, 1, 0, 0.9483, 0, -0.3173, -1.6168, 0, -0.6697)
 
-[node name="Chair4" parent="TherapyCircle" instance=ExtResource("28")]
+[node name="Chair4" parent="TherapyCircle" instance=ExtResource("27")]
 transform = Transform3D(0.1822, 0, -0.9833, 0, 1, 0, 0.9833, 0, 0.1822, -1.6168, 0, 0.6697)
 
-[node name="Chair5" parent="TherapyCircle" instance=ExtResource("28")]
+[node name="Chair5" parent="TherapyCircle" instance=ExtResource("27")]
 transform = Transform3D(0.9636, 0, -0.2672, 0, 1, 0, 0.2672, 0, 0.9636, -0.6697, 0, 1.6168)
 
-[node name="Chair6" parent="TherapyCircle" instance=ExtResource("28")]
+[node name="Chair6" parent="TherapyCircle" instance=ExtResource("27")]
 transform = Transform3D(0.9426, 0, 0.3338, 0, 1, 0, -0.3338, 0, 0.9426, 0.6697, 0, 1.6168)
 
-[node name="Chair7" parent="TherapyCircle" instance=ExtResource("28")]
+[node name="Chair7" parent="TherapyCircle" instance=ExtResource("27")]
 transform = Transform3D(0.2164, 0, 0.9763, 0, 1, 0, -0.9763, 0, 0.2164, 1.6168, 0, 0.6697)
 
 [node name="Wheelchair" type="Node3D" parent="."]
@@ -1559,12 +1548,12 @@ layers = 32
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.35, 8.225, -6)
 use_collision = true
 size = Vector3(0.4, 0.45, 0.4)
-material = ExtResource("31")
+material = ExtResource("30")
 layers = 32
 
 [node name="Lantern" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.35, 8.45, -6)
-script = ExtResource("32")
+script = ExtResource("31")
 save_name = "the psychiatry lantern"
 save_floor = "third floor"
 
@@ -1585,7 +1574,7 @@ cast_shadow = 0
 [node name="Flame" type="CSGBox3D" parent="Lantern"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 size = Vector3(0.1, 0.2, 0.1)
-material = ExtResource("33")
+material = ExtResource("32")
 layers = 32
 cast_shadow = 0
 
