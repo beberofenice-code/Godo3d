@@ -33,6 +33,7 @@ func _ready() -> void:
 	_environment.ambient_light_energy = dark_ambient
 	_jose.caught_player.connect(_on_player_caught.bind("He dragged you back."))
 	($Morgue as Morgue).visitor.caught_player.connect(_on_player_caught.bind("Cold hands carried you back."))
+	($BoilerRoom as BoilerRoom).crawl.caught_player.connect(_on_player_caught.bind("The veins let go of you there."))
 	_nurse.caught_player.connect(_on_player_caught.bind("The nurse carried you back."))
 	_waiting_doors.opened.connect(_widen_round)
 	for puzzle in _puzzles:
@@ -120,6 +121,8 @@ func _on_player_caught(how: String) -> void:
 	_player.rest()
 	_jose.reset()
 	_nurse.reset()
+	if ($BoilerRoom as BoilerRoom).crawl.state != VeinCrawl.State.SEALED:
+		($BoilerRoom as BoilerRoom).settle_down()
 	_player.frozen = false
 	_player.hud.show_black(false)
 	_player.hud.show_message("You wake up at the ambulance doors. " + how)

@@ -1,8 +1,9 @@
 extends SceneTree
 ## Mission 10, with real input: the bone saw from the morgue cuts the west door of the laundry free, is charged beside the
-## breaker board, and cuts two levers free.
+## breaker board, and cuts two levers free. Then the
+## veins crawl after him, and he runs for the bulkhead door.
 ##   godot --headless --path . --fixed-fps 60 -s tests/saw.gd -- way
-##   (parts: way, stop, saved, charge, levers, board_saved)
+##   (parts: way, stop, saved, charge, levers, board_saved, run, blocked, caught, sealed)
 
 const AT_DOOR := Vector3(9.2, -3.98, -8.3)
 const AT_BOARD := Vector3(-22.9, -3.98, -14.7)
@@ -37,7 +38,7 @@ func _run() -> void:
 	await _wait(10)
 	_put_jose_away()
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["way", "stop", "saved", "charge", "levers", "board_saved"]):
+	for part: String in args if args else PackedStringArray(["way", "stop", "saved", "charge", "levers", "board_saved", "run", "blocked", "caught", "sealed"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.erase()
@@ -183,6 +184,9 @@ func _test_levers() -> void:
 		check(not boilers.grid.is_on(circuit), "holding on does not pull the lever")
 		Input.action_release("interact")
 		await _wait(5)
+		if circuit == "1F":
+			await _use()
+			check("falls back" in _message() and not boilers.grid.is_on("1F"), "1F does not hold as long as 3F is held")
 	check(boilers.stirred and player.items == (["bone_saw"] as Array[String]), "both free, and the saw is still full")
 	await _look(_lever("B1").global_position)
 	await _use()
@@ -191,6 +195,9 @@ func _test_levers() -> void:
 	await _wait(20)
 	check(boilers.grid.active == (["B1", "1F"] as Array[String]), "B1 and 1F are on, and 2F has tripped")
 	check(not boilers.grown and not boilers._due, "and nothing grows back")
+	check(boilers.crawl.state == VeinCrawl.State.CRAWLING and "RUN" in _message(), "and the veins start to crawl")
+	await _use()
+	check(boilers.grid.is_on("1F") and boilers.grid.is_on("B1"), "now the levers stay where they are")
 
 
 func _test_board_saved() -> void:
@@ -210,6 +217,97 @@ func _test_board_saved() -> void:
 	SaveGame.write(data)
 	await _load_again()
 	check(_lever("1F").overgrown and _lever("3F").overgrown and not boilers.charger.plugged, "an old save has both levers held and an empty shelf")
+
+
+## At the board, both levers cut, B1 on: pulling 1F starts it.
+func _ready_to_run() -> void:
+	await _at_the_board()
+	(boilers.door as Gate).open(true)
+	_lever("1F").cut_to(1.0)
+	_lever("3F").cut_to(1.0)
+	boilers.stirred = true
+	boilers.grid.turn_on("B1")
+	player.items.append("bone_saw")
+	await _look(_lever("1F").global_position)
+	await _use()
+	check(boilers.crawl.state == VeinCrawl.State.CRAWLING and player.heart != null, _message())
+
+
+const STRAIGHT: Array[Vector2] = [Vector2(-24.5, -11.9), Vector2(-24.5, -8.2), Vector2(-9.0, -8.2)]
+const LOOP: Array[Vector2] = [Vector2(-21.0, -14.3), Vector2(-12.4, -14.3), Vector2(-12.4, -8.2), Vector2(-9.0, -8.2)]
+
+
+func _test_run() -> void:
+	for way: Array[Vector2] in [STRAIGHT, LOOP]:
+		await _ready_to_run()
+		await _wait(60)
+		Input.action_press("run")
+		await _go(way)
+		Input.action_release("run")
+		var crawl := boilers.crawl
+		check(crawl.state == VeinCrawl.State.SEALED and not player.frozen, "%s, after 1 s: out in %.1f s, the veins at %.1f m" % ["straight" if way == STRAIGHT else "by the north loop", crawl._time, crawl.front_at(crawl._time)])
+		await _wait(40)
+		check(boilers.door.held and not boilers.door.is_open and absf(boilers.door.rotation.y - boilers.door._shut) < 0.01, "the door has slammed")
+		check(player.global_position.x > -9.6, "not on him: X %.1f" % player.global_position.x)
+		await _look(Vector3(-9.9, -2.9, -8.2))
+		await _use()
+		check("will not turn" in _message() and not boilers.door.is_open, "and it stays shut")
+		boilers.crawl.sleep()
+		boilers.grid.active.clear()
+		boilers.door.held = false
+		player.items.clear()
+	await _ready_to_run()
+	await _wait(60)
+	await _go(LOOP)
+	check(boilers.crawl.state == VeinCrawl.State.SEALED, "walking the north loop is just enough: %.1f s" % boilers.crawl._time)
+
+
+func _test_blocked() -> void:
+	await _ready_to_run()
+	var crawl := boilers.crawl
+	check(crawl.mesh.visible and crawl.threat() == 1.0, "they come out of the furnace")
+	await _until(func() -> bool: return crawl.front > 4.0, 600)
+	check(VeinCrawl.way_to(Vector3(-19, -4, -8.2)) < crawl.front, "after %.1f s the straight way is cut off" % crawl._time)
+	check(VeinCrawl.way_to(Vector3(-12.4, -4, -11)) > crawl.front, "the north loop is still free")
+	# Every place he can stand on is reached in the end.
+	var worst := 0.0
+	for spot: Vector2 in [Vector2(-10.2, -8.2), Vector2(-26.5, -8.2), Vector2(-24.5, -10), Vector2(-27.7, -15.7), Vector2(-21.8, -15.7), Vector2(-21.8, -11.6), Vector2(-17, -14.3), Vector2(-12.4, -14.3), Vector2(-19, -6.5), Vector2(-19.2, -14.8), Vector2(-11.9, -14.7)]:
+		worst = maxf(worst, VeinCrawl.way_to(Vector3(spot.x, -4, spot.y)))
+	check(worst < VeinCrawl.FARTHEST - VeinCrawl.TIPS, "nowhere to wait it out: %.1f m" % worst)
+
+
+func _test_caught() -> void:
+	await _at_the_board()
+	player.global_position = LANTERN
+	await _wait(10)
+	check(SaveGame.exists(), "saved in the laundry before the run")
+	await _ready_to_run()
+	await _until(func() -> bool: return player.frozen, 1200)
+	check(player.frozen and boilers.crawl.state != VeinCrawl.State.CRAWLING, "whoever stays at the board is caught")
+	var old := level.get_instance_id()
+	await _until(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old, 400)
+	await _wait(10)
+	level = current_scene
+	player = level.get_node("Player")
+	boilers = level.get_node("BoilerRoom")
+	check(player.global_position.distance_to(LANTERN) < 0.5 and not player.frozen, "back at the lantern in the laundry")
+	check(boilers.crawl.state == VeinCrawl.State.ASLEEP and not boilers.grid.is_on("1F") and not boilers.door.held, "and the run can be tried again")
+
+
+func _test_sealed() -> void:
+	await _ready_to_run()
+	player.global_position = Vector3(-9.0, -3.98, -8.2)
+	await _wait(40)
+	player.global_position = LANTERN
+	await _wait(10)
+	await _load_again()
+	check(boilers.crawl.state == VeinCrawl.State.SEALED and boilers.door.held and not boilers.door.is_open, "the boiler room stays shut after loading")
+	check(boilers.grid.active == (["B1", "1F"] as Array[String]), "with B1 and 1F on")
+	var data := SaveGame.read()
+	data.states.BoilerRoom.erase("sealed")
+	SaveGame.write(data)
+	await _load_again()
+	check(boilers.crawl.state == VeinCrawl.State.ASLEEP and not boilers.door.held, "an old save has no veins on the catwalks")
 
 
 func _until(done: Callable, most: int) -> int:

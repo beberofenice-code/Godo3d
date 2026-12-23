@@ -48,6 +48,16 @@
 [ext_resource type="Script" path="res://scripts/saw_charger.gd" id="46"]
 [ext_resource type="AudioStream" path="res://assets/sounds/charger_hum.wav" id="47"]
 [ext_resource type="AudioStream" path="res://assets/sounds/charger_full.wav" id="48"]
+[ext_resource type="Script" path="res://scripts/vein_crawl.gd" id="49"]
+[ext_resource type="ArrayMesh" path="res://assets/models/growth_crawl.res" id="50"]
+[ext_resource type="AudioStream" path="res://assets/sounds/boiler_answers.wav" id="51"]
+[ext_resource type="AudioStream" path="res://assets/sounds/veins_slither.wav" id="52"]
+[ext_resource type="AudioStream" path="res://assets/sounds/bulkhead_slam.wav" id="53"]
+
+[sub_resource type="ShaderMaterial" id="CrawlSkin"]
+shader = ExtResource("5")
+shader_parameter/grown = 0.0
+shader_parameter/awake = 0.9
 
 [sub_resource type="StandardMaterial3D" id="BulbOn"]
 albedo_color = Color(0.02, 0.2, 0.06, 1)
@@ -1098,6 +1108,13 @@ bus = &"SFX"
 max_distance = 14.0
 unit_size = 4.0
 pitch_scale = 0.7
+
+[node name="Bang" type="AudioStreamPlayer3D" parent="BulkheadDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1, 0)
+stream = ExtResource("53")
+bus = &"SFX"
+max_distance = 60.0
+unit_size = 14.0
 
 [node name="Creak" type="AudioStreamPlayer3D" parent="BulkheadDoor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1, 0)
@@ -2386,6 +2403,31 @@ message = "Grown shut, all the way back to the laundry."
 [node name="Collision" type="CollisionShape3D" parent="GrowthBarrier"]
 shape = SubResource("GrowthBox")
 disabled = true
+
+[node name="CrawlGrowth" type="MeshInstance3D" parent="."]
+mesh = ExtResource("50")
+layers = 32768
+material_override = SubResource("CrawlSkin")
+extra_cull_margin = 0.2
+cast_shadow = 0
+
+[node name="Crawl" type="Node3D" parent="." node_paths=PackedStringArray("mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, -4, -6.1)
+script = ExtResource("49")
+growth = SubResource("CrawlSkin")
+mesh = NodePath("../CrawlGrowth")
+
+[node name="Roar" type="AudioStreamPlayer3D" parent="Crawl"]
+stream = ExtResource("51")
+bus = &"SFX"
+max_distance = 60.0
+unit_size = 14.0
+
+[node name="Slither" type="AudioStreamPlayer3D" parent="Crawl"]
+stream = ExtResource("52")
+bus = &"SFX"
+max_distance = 25.0
+unit_size = 5.0
 
 [node name="GrowthSound" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -2.8, -8.2)

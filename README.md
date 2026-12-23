@@ -240,9 +240,18 @@ Mission 10, step 2, the breaker board (`scripts/saw_charger.gd`, `scripts/breake
 
 - The charger is on the shelf left of the board. The empty saw is full again after 20 s, and he need not wait there.
 - With the full saw, holding USE for 3 s cuts lever 1F or 3F free. This takes nothing from the battery: the 40 s for the lobby stay whole.
-- When both are free the veins beat harder and the boiler groans. That they crawl after him is not built yet, and circuits 1F and 3F light nothing yet.
+- When both are free the veins beat harder. 1F does not hold as long as 3F is overgrown. The two circuits light nothing yet.
 - `scenes/props/saw_cut.tscn` is the cut itself, on the west door and on both levers. `scenes/props/bone_saw.tscn` is the saw.
 - `growth_lever_1f.res` and `growth_lever_3f.res` come from `tools/build_growth.gd`.
+
+Mission 10, step 3, the run (`scripts/vein_crawl.gd`):
+
+- With both levers free, B1 and 1F together wake the central boiler. The veins crawl out of the furnace and over all catwalks.
+- After about 6 s they cut off the straight way, and only the north loop is left. After about 10 s they are at the bulkhead door.
+- Standing in them for 0.4 s, he is caught and wakes up at the last lantern, which is the one in the laundry.
+- Once he is through, the door slams and the boiler room stays shut for good. Nothing in it is needed after that.
+- The elevator does not go to the lobby yet.
+- The ways the veins take are `WAYS` in the script. `growth_crawl.res` is made from them, so run `tools/build_growth.gd` again after changing them.
 
 ### Mission 09, the autopsy report
 

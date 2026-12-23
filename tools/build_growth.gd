@@ -72,6 +72,8 @@ func _initialize() -> void:
 	_save("growth_lever_1f")
 	_hold_lever(-22.3)
 	_save("growth_lever_3f")
+	_crawl_over_catwalks()
+	_save("growth_crawl")
 	quit()
 
 
@@ -158,6 +160,44 @@ func _hold_lever(x: float) -> void:
 		_tube(_smooth([Vector3(x + off * 5.0, -0.62, -15.93), Vector3(x + off * 3.0, -1.2, -15.9), Vector3(x + off, -2.1, -15.82), Vector3(x - off * 2.0, -2.55, -15.66), Vector3(x + off * 3.0, -2.85, -15.62), Vector3(x - off, -3.15, -15.86)] as Array[Vector3], 5), 0.4, 0.9, 0.034, 0.018)
 	for y: float in [-2.62, -2.82]:
 		_tube(_smooth([Vector3(x - 0.16, y, -15.84), Vector3(x - 0.06, y + 0.03, -15.62), Vector3(x + 0.07, y - 0.02, -15.6), Vector3(x + 0.16, y + 0.03, -15.84)] as Array[Vector3], 5), 0.7, 0.95, 0.026, 0.02)
+
+
+## Mission 10: out of the furnace and over all catwalks. The ways and lengths are those in scripts/vein_crawl.gd.
+func _crawl_over_catwalks() -> void:
+	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for way in VeinCrawl.WAYS:
+		var from: Vector2 = way[0]
+		var to: Vector2 = way[1]
+		var length := from.distance_to(to)
+		var across := (to - from).normalized().orthogonal()
+		for i in 9:
+			var side := lerpf(-0.6, 0.6, i / 8.0)
+			var path: Array[Vector3] = []
+			var steps := maxi(3, roundi(length / 0.7))
+			for k in steps + 1:
+				var at := from.lerp(to, float(k) / steps) + across * clampf(side + _rng.randf_range(-0.22, 0.22), -0.66, 0.66)
+				path.append(Vector3(at.x, -3.94 + _rng.randf_range(0.0, 0.12), at.y))
+			_tube(_smooth(path, 3), way[2] / VeinCrawl.FARTHEST, (way[2] + length) / VeinCrawl.FARTHEST, _rng.randf_range(0.05, 0.1), 0.05)
+		# Up the rails and into the air.
+		for i in roundi(length * 2.0):
+			var t := (i + 0.5) / roundi(length * 2.0)
+			var side := 0.64 if i % 2 else -0.64
+			var at := from.lerp(to, t) + across * side
+			var foot := Vector3(at.x, -3.95, at.y)
+			var lean := Vector3(across.x, 0, across.y) * -side
+			var start: float = (way[2] + length * t) / VeinCrawl.FARTHEST
+			var up: Array[Vector3] = [foot, foot + Vector3(_rng.randf_range(-0.1, 0.1), 0.45, _rng.randf_range(-0.1, 0.1)), foot + Vector3(0, _rng.randf_range(0.8, 1.2), 0) + lean * 0.15, foot + Vector3(0, _rng.randf_range(1.0, 1.7), 0) + lean * _rng.randf_range(0.3, 0.7)]
+			_tube(_smooth(up, 4), start, start + 0.04, 0.045, 0.008)
+	# All over the platform.
+	var neck := Vector3(VeinCrawl.NECK.x, -3.94, VeinCrawl.NECK.y)
+	for i in 24:
+		var way := lerpf(PI + 0.05, TAU - 0.05, i / 23.0)
+		var path: Array[Vector3] = []
+		for k in 8:
+			var at := VeinCrawl.NECK + Vector2.from_angle(way + _rng.randf_range(-0.1, 0.1)) * (0.8 * k)
+			at = at.clamp(VeinCrawl.PLATFORM.position + Vector2(0.15, 0.25), VeinCrawl.PLATFORM.end - Vector2(0.15, 0.1))
+			path.append(Vector3(at.x, neck.y + _rng.randf_range(0.0, 0.12), at.y))
+		_tube(_smooth(path, 3), VeinCrawl.NECK_AT / VeinCrawl.FARTHEST, (VeinCrawl.NECK_AT + 5.6) / VeinCrawl.FARTHEST, 0.09, 0.05)
 
 
 ## Round a pipe or a pillar.

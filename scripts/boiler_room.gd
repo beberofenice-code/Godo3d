@@ -38,6 +38,8 @@ var _loading := false
 @onready var generator: Generator = $Generator
 @onready var valves: BoilerValves = $Valves
 @onready var charger: SawCharger = $Board/Charger
+@onready var crawl: VeinCrawl = $Crawl
+@onready var door: BulkheadDoor = $BulkheadDoor
 @onready var elevator: Elevator = $Elevator
 @onready var levers: Array[Node] = $Board/Levers.get_children()
 @onready var _fires: Array[Node] = $Fires.get_children()
@@ -50,9 +52,11 @@ var _loading := false
 
 func _ready() -> void:
 	elevator.player = player
+	crawl.player = player
 	elevator.lobby_doors = lobby_doors
 	elevator.landing_doors = landing_doors
 	generator.started.connect(_on_started)
+	crawl.escaped.connect(_on_escaped)
 	laundry.west_door.cut_free.connect(_wither)
 	grid.changed.connect(_show_board)
 	for lever: BreakerLever in levers:
@@ -71,7 +75,7 @@ func _process(delta: float) -> void:
 	ember.emission_energy_multiplier = 1.7 * flicker
 	water.set_shader_parameter("ember", flicker)
 	for fire: OmniLight3D in _fires:
-		fire.light_energy = fire.get_meta("energy") * flicker
+		fire.light_energy = fire.get_meta("energy") * flicker * (2.5 if crawl.state == VeinCrawl.State.CRAWLING else 1.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -94,7 +98,8 @@ func save_state() -> Dictionary:
 			cuts[lever.circuit] = lever.cut_so_far()
 	return {
 		"running": generator.running, "on": grid.active, "grown": grown or _due, "cut": cut,
-		"levers": cuts, "charge": charger.charge if charger.plugged else -1.0,
+		"levers": cuts, "sealed": crawl.state == VeinCrawl.State.SEALED,
+		"charge": charger.charge if charger.plugged else -1.0,
 	}
 
 
@@ -110,6 +115,9 @@ func load_state(state: Dictionary) -> void:
 			if part is float:
 				lever.cut_to(clampf(part, 0.0, 1.0))
 	stirred = _all_free()
+	if state.get("sealed") == true:
+		crawl.seal()
+		door.hold_shut()
 	var charge: Variant = state.get("charge")
 	if charge is float and charge >= 0.0:
 		charger.put_in(minf(charge, 1.0))
@@ -145,6 +153,11 @@ func _on_lever(_by: Player, lever: BreakerLever) -> void:
 		lever.fall_back()
 		valves.read_plate()
 		player.hud.show_message("It falls back. The plate says: 200 PSI, never 220.")
+	elif crawl.state != VeinCrawl.State.ASLEEP:
+		player.hud.show_message("It will not move. Run!")
+	elif lever.circuit == "1F" and not _all_free():
+		lever.fall_back()
+		player.hud.show_message("It falls back. The veins on 3F still pull at the board.")
 	elif grid.is_on(lever.circuit):
 		grid.turn_off(lever.circuit)
 	else:
@@ -152,6 +165,10 @@ func _on_lever(_by: Player, lever: BreakerLever) -> void:
 		if grid.is_on("B1") and grid.is_on("2F") and not cut:
 			_due = true
 			player.hud.show_message("B1 and 2F are on. Something in the corridor starts to move.")
+		elif grid.is_on("B1") and grid.is_on("1F"):
+			crawl.start()
+			_show_growth()
+			player.hud.show_message("B1 and 1F are on. The central boiler answers. RUN!")
 		else:
 			player.hud.show_message("%s holds. Two circuits at most." % lever.circuit)
 
@@ -161,9 +178,22 @@ func _on_lever_cut(_player: Player, lever: BreakerLever) -> void:
 		stirred = true
 		_show_growth()
 		_growth_sound.play()
-		player.hud.show_message("%s is free too. Behind you, the central boiler groans." % lever.circuit)
+		player.hud.show_message("%s is free too. B1 and 1F take the car to the lobby." % lever.circuit)
 	else:
 		player.hud.show_message("The veins let go. Lever %s is free." % lever.circuit)
+
+
+func _on_escaped() -> void:
+	door.slam()
+	_show_growth()
+	player.hud.show_message("The door slams behind you. The car is up ahead.")
+
+
+## He was caught before there was any save: the run can be tried again.
+func settle_down() -> void:
+	crawl.sleep()
+	grid.turn_off("1F")
+	_show_growth()
 
 
 func _all_free() -> bool:
@@ -198,7 +228,7 @@ func _show_growth() -> void:
 	# Nothing behind it needs drawing once it is thick.
 	(_growth_mesh.get_node("Occluder") as Node3D).visible = _growth >= 1.0
 	corridor_growth.set_shader_parameter("grown", 1.1 * _growth)
-	veins.set_shader_parameter("awake", 0.8 if stirred else 0.45 if grown or cut else 0.12)
+	veins.set_shader_parameter("awake", 1.0 if crawl.state == VeinCrawl.State.CRAWLING else 0.8 if stirred else 0.45 if grown or cut else 0.12)
 
 
 func _show_board(at_once := false) -> void:

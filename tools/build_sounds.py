@@ -433,3 +433,12 @@ s = t(1)
 save('charger_hum', sum(np.sin(2 * np.pi * 120 * h * s + h) / h for h in (1, 2, 3, 5)) * (1 + .1 * np.sin(2 * np.pi * 4 * s)) + .12 * np.sin(2 * np.pi * 3100 * s), .4, '')
 s = t(1)
 save('charger_full', np.sin(2 * np.pi * 1760 * s) * sum(((s > k) & (s < k + .12)) for k in (0, .22, .44)) * .8, .5, '')
+
+# Mission 10, the run: the central boiler answers, the veins slither over the gratings, and the bulkhead door slams.
+s = t(4.5)
+save('boiler_answers', np.tanh(2.2 * (sum(np.sin(2 * np.pi * f * s * (1 - .02 * s) + 1.5 * np.sin(2 * np.pi * 5.3 * s)) for f in (41, 62, 83, 131)) * .4 + band(rng.normal(size=len(s)), 60, 700)) * np.clip(s * 3, 0, 1) * np.exp(-np.clip(s - 1.6, 0, 9) * 1.1)), .9, '')
+s = t(2)
+wet = band(rng.normal(size=len(s)), 250, 2600) * (.35 + .65 * np.abs(np.sin(2 * np.pi * 3 * s) * np.sin(2 * np.pi * 5.5 * s + 1)))
+save('veins_slither', wet + .4 * np.sin(2 * np.pi * 55 * s) * (.5 + .5 * np.sin(2 * np.pi * 2.5 * s)), .7, '')
+s = t(2.2)
+save('bulkhead_slam', np.tanh(2 * (sum(np.sin(2 * np.pi * f * s) * np.exp(-s * d) for f, d in ((58, 6), (97, 5), (213, 3.4), (391, 2.6), (742, 3.2))) * .5 + band(rng.normal(size=len(s)), 80, 3000) * np.exp(-s * 22))), .95, '')
