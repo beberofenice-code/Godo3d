@@ -7,7 +7,7 @@
 [ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="5"]
 [ext_resource type="FontFile" path="res://assets/menu/fonts/barlow_condensed_500.woff2" id="6"]
 [ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_400.ttf" id="7"]
-[ext_resource type="Script" path="res://scripts/ui/stamina_bar.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/ui/vitals.gd" id="8"]
 
 [sub_resource type="StyleBoxFlat" id="Strip"]
 content_margin_left = 18.0
@@ -83,7 +83,7 @@ theme_override_colors/font_color = Color(1, 0.5412, 0.4784, 1)
 theme_override_fonts/font = ExtResource("7")
 theme_override_font_sizes/font_size = 17
 
-[node name="Stamina" type="Control" parent="."]
+[node name="Vitals" type="Control" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2

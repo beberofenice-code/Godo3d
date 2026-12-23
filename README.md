@@ -47,6 +47,7 @@ Purple doors lead to rooms that are not built yet.
 | Run (hold) | Shift | SPRINT, or push the stick up past its ring to keep running |
 | Crouch | C or Ctrl | CROUCH |
 | Flashlight | F | LIGHT / GEAR, tap |
+| Change the lamp's battery | R | tap the battery's tile |
 | Flat light for checking sizes | L | LIGHT / GEAR, hold |
 | See Lukas: from behind, from the front, back to his eyes | V | none |
 
@@ -54,7 +55,11 @@ The HUD is `scenes/ui/mobile_hud.tscn`, from the sheet `docs/sketches/ui/04_hud_
 The four tiles show what Lukas carries. A red bar marks the thing that fits what he looks at. It is used by itself. Tap a tile to read what it does.
 Lukas can run for 8 s. Then he is out of breath: he only walks for 4 s, and Dr. Jose hears him at 7 m, even standing still or crouched.
 Walking or resting brings it all back in 10 s. A thin line at the top left shows how much is left, and is red while he is out of breath.
-The heart and lamp battery of the sheet are left out until the game has those rules.
+The heart of the sheet is left out until the game has that rule.
+
+The lamp's battery lasts 10 minutes of light and is saved (`scripts/lamp.gd`). Off, it uses nothing. In the last minute the light fades and flickers.
+Empty, it stays at a faint glow. Spares lie at five places, the `Batteries` in `scenes/greybox.tscn`: move or copy them in the editor.
+They share one tile. Tap it, or press R, to change the battery. While the lamp is still good he keeps the spare.
 
 Heavy grid lines are 1 m apart. The top left corner shows your position in sheet
 coordinates and the distance to whatever is straight ahead.
@@ -158,6 +163,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `cell.gd` checks the padded cell. Its parts are `enter`, `bolt`, `change` and `saved`.
 `hud.gd` checks the HUD and the touch buttons. Its parts are `fingers`, `buttons`, `sprint`, `aim`, `satchel` and `sizes`.
 `stamina.gd` checks running out of breath. Its parts are `run`, `heard` and `screen`.
+`lamp.gd` checks the lamp's battery. Its parts are `drain`, `change`, `places` and `saved`.
 `chapel.gd` checks the chapel. Its parts are `crawl`, `room` and `saved`.
 
     godot --headless --path . --import

@@ -5,10 +5,12 @@ extends Button
 const DASH := Color("2c3642")
 
 var item := ""
+var count := 1
 
 
-func setup(carried: String) -> void:
+func setup(carried: String, how_many := 1) -> void:
 	item = carried
+	count = how_many
 	disabled = item.is_empty()
 	focus_mode = FOCUS_NONE if disabled else FOCUS_ALL
 	$Icon.texture = null if disabled else Items.info(item).icon
@@ -17,6 +19,8 @@ func setup(carried: String) -> void:
 
 func _draw() -> void:
 	if not disabled:
+		if count > 1:
+			draw_string(Vitals.FONT, Vector2(0, size.y - 10), "x%d" % count, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 18)
 		return
 	var corners: Array[Vector2] = [Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]
 	for i in 4:

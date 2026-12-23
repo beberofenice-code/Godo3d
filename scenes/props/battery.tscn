@@ -1,0 +1,54 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="1"]
+[ext_resource type="Material" path="res://materials/dark.tres" id="2"]
+[ext_resource type="Material" path="res://materials/yellow.tres" id="3"]
+[ext_resource type="Material" path="res://materials/chrome.tres" id="4"]
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.2, 0.2, 0.2)
+
+[sub_resource type="BoxMesh" id="Block"]
+material = ExtResource("2")
+size = Vector3(0.07, 0.1, 0.07)
+
+[sub_resource type="BoxMesh" id="Band"]
+material = ExtResource("3")
+size = Vector3(0.072, 0.04, 0.072)
+
+[sub_resource type="BoxMesh" id="Spring"]
+material = ExtResource("4")
+size = Vector3(0.012, 0.022, 0.012)
+
+[node name="Battery" type="StaticBody3D"]
+script = ExtResource("1")
+item = "battery"
+prompt = "Take the battery"
+taken_message = "A spare battery for the lamp."
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("Reach")
+
+[node name="Block" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("Block")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, 0)
+mesh = SubResource("Band")
+
+[node name="Spring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.017, 0.11, 0)
+mesh = SubResource("Spring")
+
+[node name="Spring2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.017, 0.11, 0)
+mesh = SubResource("Spring")
+
+[node name="Hint" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+light_color = Color(1, 0.8235, 0.3412, 1)
+light_energy = 0.2
+light_cull_mask = 4294967293
+omni_range = 0.9

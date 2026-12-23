@@ -47,6 +47,7 @@ var _sway := 0.0
 @onready var ray: RayCast3D = $Head/Camera/InteractRay
 @onready var measure_ray: RayCast3D = $Head/Camera/MeasureRay
 @onready var hud: Hud = $Hud
+@onready var lamp: Lamp = $Lamp
 @onready var _breath: AudioStreamPlayer = $Breath
 @onready var _eyes: Camera3D = $Head/Camera
 @onready var _outside_arm: SpringArm3D = $Head/OutsideArm

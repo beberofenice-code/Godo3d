@@ -160,3 +160,6 @@ for i in range(6):
     breath += loud * (.55 * high * np.exp(-((s - at - long * .22) / (long * .11)) ** 2) + (low + .12 * voice) * np.exp(-((s - at - long * .62) / (long * .16)) ** 2))
     at += long
 save('breath', breath * np.clip((5 - s) * 4, 0, 1), .6, '')
+
+# A battery pushed into the lamp, and its lid.
+save('battery', clank(.6, .05, (520, 1330, 2750), 34, .5) * .6 + clank(.6, .3, (390, 1010, 2100), 30, .5), .6, '')

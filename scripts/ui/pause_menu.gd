@@ -112,10 +112,11 @@ func _fill() -> void:
 		_slots.remove_child(slot)
 		slot.queue_free()
 	var group := ButtonGroup.new()
-	for i in maxi(SLOTS, _player.items.size()):
+	var kinds := Items.kinds(_player.items)
+	for i in maxi(SLOTS, kinds.size()):
 		var slot: ItemSlot = SLOT.instantiate()
 		_slots.add_child(slot)
-		slot.setup(_player.items[i] if i < _player.items.size() else "")
+		slot.setup(kinds[i] if i < kinds.size() else "", _player.items.count(kinds[i]) if i < kinds.size() else 0)
 		slot.button_group = group
 		slot.pressed.connect(_describe.bind(slot))
 	var save := SaveGame.read()

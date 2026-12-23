@@ -10,11 +10,24 @@ const INFO := {
 		"name": "Upper floors keycard", "does": "Opens the card gates by the stairs.",
 		"icon": preload("res://assets/menu/icons/keycard.svg"),
 	},
+	"battery": {
+		"name": "Spare battery", "does": "For the lamp. Tap it in the game, or press R, to put it in.",
+		"icon": preload("res://assets/menu/icons/battery.svg"),
+	},
 	"key_3f": {
 		"name": "Third floor key", "does": "Unlocks the gate on the second floor landing.",
 		"icon": preload("res://assets/menu/icons/key.svg"),
 	},
 }
+
+
+## Each kind of thing once, in the order he found them.
+static func kinds(items: Array[String]) -> Array[String]:
+	var found: Array[String] = []
+	for item in items:
+		if not found.has(item):
+			found.append(item)
+	return found
 
 
 static func info(item: String) -> Dictionary:

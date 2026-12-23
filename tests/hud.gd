@@ -205,7 +205,7 @@ func _test_sizes() -> void:
 			areas[button] = _around(touch.button_position(button), maxf(touch.BUTTONS[button][2], touch.TOUCH / 2.0))
 		for i in Satchel.TILES:
 			areas["tile %d" % (i + 1)] = player.hud.satchel.tile_rect(i).grow_individual(4.4, Satchel.REACH, 4.4, Satchel.REACH)
-		areas["stamina"] = player.hud.get_node("Stamina").panel_rect()
+		areas["vitals"] = player.hud.get_node("Vitals").panel_rect()
 		areas["bar"] = player.hud.get_node("Message").get_global_rect()
 		areas["readout"] = player.hud.get_node("Readout").get_global_rect()
 		var frame := root.get_visible_rect()

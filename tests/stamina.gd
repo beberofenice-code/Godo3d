@@ -97,15 +97,15 @@ func _test_heard() -> void:
 func _test_screen() -> void:
 	await _enter_game()
 	_place()
-	var bar: Control = player.hud.get_node("Stamina")
+	var bar: Vitals = player.hud.get_node("Vitals")
 	await _frames(30)
-	check(bar.modulate.a == 0.0, "fresh: no line on the screen")
+	check(bar.line == 0.0, "fresh: no line on the screen")
 	var from := Vector2(250, 450)
 	_touch_at(0, from, true)
 	_slide(0, from, from + Vector2(0, -115))
 	_touch_at(0, from, false)
 	await _until(func() -> bool: return player.stamina < 0.8)
-	check(touch.sprint_locked and bar.modulate.a == 1.0, "it shows when he runs")
+	check(touch.sprint_locked and bar.line == 1.0, "it shows when he runs")
 	await _until(func() -> bool: return player.winded)
 	await _steps(30)
 	check(not touch.sprint_locked and player.touch_move == Vector2.ZERO and player.velocity.length() < 0.05, "out of breath ends the sprint lock: he stops")
@@ -117,7 +117,7 @@ func _test_screen() -> void:
 	_touch_at(0, from, false)
 	await _until(func() -> bool: return player.stamina == 1.0)
 	await _steps(40)
-	check(bar.modulate.a == 0.0, "fresh again: the line goes away")
+	check(bar.line == 0.0, "fresh again: the line goes away")
 	_finished = true
 
 
