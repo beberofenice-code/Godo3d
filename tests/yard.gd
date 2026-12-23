@@ -1,7 +1,7 @@
 extends SceneTree
 ## The yard outside the ambulance doors, with real input: the door, the way to the generator, the shut gate, the ambulance.
 ##   godot --headless --path . --fixed-fps 60 -s tests/yard.gd -- way
-##   (parts: way, east, light, jose, heard, lantern, saved)
+##   (parts: way, east, light, jose, heard, lantern, glass, saved)
 
 const AT_DOOR := Vector3(38.3, 0.02, -7.4)
 
@@ -37,7 +37,7 @@ func _load() -> void:
 func _run() -> void:
 	await _wait(10)
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["way", "east", "light", "jose", "heard", "lantern", "saved"]):
+	for part: String in args if args else PackedStringArray(["way", "east", "light", "jose", "heard", "lantern", "glass", "saved"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.erase()
@@ -216,6 +216,16 @@ func _test_lantern() -> void:
 	check(player.global_position.distance_to(Vector3(-38.5, 0, -9.3)) < 0.5, "he wakes beside it: " + _message())
 	check(yard.generator.running and yard.outside and yard.doors.is_open and not player.frozen, "the engine still runs")
 	check(jose.is_guarding(), "and Dr. Jose comes to Emergency again")
+
+
+## The broken vials in front of the trauma bays.
+func _test_glass() -> void:
+	player.global_position = Vector3(31.75, 0.02, -15.6)
+	await _wait(10)
+	check(is_equal_approx(player.loud_floor, NoisyFloor.CARRIES), "the glass crunches")
+	player.global_position = Vector3(36.5, 0.02, -14.0)
+	await _wait(10)
+	check(is_zero_approx(player.loud_floor), "it is quiet beside it")
 
 
 func _test_saved() -> void:

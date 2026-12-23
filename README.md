@@ -46,7 +46,6 @@ Escape or the phone's back button goes one screen back.
 ## Grey-box
 
 To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the X-ray booth and MRI (06), the lobby (01), the waiting room (02), the pharmacy (05) with its corridor, the second floor landing (01b), the patient ward (08b) with its corridor, room 204 (08), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12), the chapel (13), the laundry room (15), the morgue (14) with the chute and the basement stair, and the boiler room (16) with the west elevator.
-Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
 |---|---|---|
@@ -79,6 +78,16 @@ Every wall and prop is a `CSGBox3D`: select one in `scenes/rooms/` and drag its 
 
 Each lamp with shadows draws everything around it again, through floors and walls. So `scripts/lamp_keeper.gd` switches a lamp off while the player is where its light cannot be seen. Pedro's lantern stays on in the lobby, because it shines down the stairs.
 A new lamp with shadows needs a line in `SEEN_FROM`, and a `shadow_caster_mask` with only the layers of its own room. `tests/lamps.gd` fails when the line is missing.
+
+## Emergency
+
+Sheet 03, `scenes/rooms/03_emergency.tscn`. The game begins here.
+
+- `python3 tools/build_emergency_textures.py` makes the wall tiles, plaster, flooring, curtains and hazard stripes, `assets/textures/ed_*.png`.
+- All curtains are one node with `assets/shaders/torn_curtain.gdshader`. They hide him from no one: they are not solid.
+- Gurneys, carts and drip stands are drawn together, one node for each paint (`Props/AllSteel` and so on). Their solid parts are `Props/Gurney` and so on, so moving one of those does not move its picture.
+- The broken vials before the second bay are loud (`scripts/noisy_floor.gd`): a step carries 15 m, crouched 6 m.
+- The occluders in the walls, floor and ceiling keep the rooms behind them from being drawn. Without them the view to the west drew four times as many things.
 
 ## Lukas
 
@@ -347,7 +356,7 @@ Sheet `docs/sketches/00_exterior_compound.svg`, scene `scenes/rooms/00b_yard.tsc
 - The fog gets thin and the light brighter in the ambulance bay, and both go back indoors. The rooms behind the walls are not drawn while he is out in the open.
 - Everything is on render layer 2048, lit by lamps with the mask 2052.
 
-`tests/yard.gd` checks it. Its parts are `way`, `east`, `light`, `jose`, `heard`, `lantern` and `saved`.
+`tests/yard.gd` checks it. Its parts are `way`, `east`, `light`, `jose`, `heard`, `lantern`, `glass` and `saved`.
 
 `tests/fuse.gd` checks the fuse box. Its parts are `way`, `saved` and `old`.
 
