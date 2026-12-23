@@ -1,0 +1,119 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/character_card.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/lock_small.svg" id="3"]
+
+[node name="CharacterCard" type="Button"]
+custom_minimum_size = Vector2(376, 95)
+theme = ExtResource("1")
+theme_type_variation = &"SurvivorButton"
+toggle_mode = true
+script = ExtResource("2")
+
+[node name="Edge" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Frame" type="PanelContainer" parent="."]
+mouse_filter = 2
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 17.0
+offset_top = -35.0
+offset_right = 87.0
+offset_bottom = 35.0
+theme_type_variation = &"PortraitPanel"
+
+[node name="Portrait" type="TextureRect" parent="Frame"]
+unique_name_in_owner = true
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Text" type="VBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+offset_left = 105.0
+offset_right = -8.0
+alignment = 1
+theme_override_constants/separation = 1
+
+[node name="Name" type="Label" parent="Text"]
+unique_name_in_owner = true
+theme_type_variation = &"Title"
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="Role" type="Label" parent="Text"]
+unique_name_in_owner = true
+theme_type_variation = &"Tag"
+theme_override_colors/font_color = Color(0.6039, 0.6549, 0.7059, 1)
+
+[node name="Note" type="Label" parent="Text"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.5569, 0.6078, 0.6588, 1)
+
+[node name="SelectedBadge" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -106.0
+offset_right = -15.0
+offset_top = 13.0
+offset_bottom = 39.0
+grow_horizontal = 0
+theme_type_variation = &"BadgePanel"
+
+[node name="Line" type="HBoxContainer" parent="SelectedBadge"]
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 7
+
+[node name="Text" type="Label" parent="SelectedBadge/Line"]
+text = "SELECTED"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1, 0.5412, 0.4784, 1)
+
+[node name="LockedBadge" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -106.0
+offset_right = -15.0
+offset_top = 13.0
+offset_bottom = 39.0
+grow_horizontal = 0
+theme_type_variation = &"LockPanel"
+
+[node name="Line" type="HBoxContainer" parent="LockedBadge"]
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 7
+
+[node name="Lock" type="TextureRect" parent="LockedBadge/Line"]
+mouse_filter = 2
+custom_minimum_size = Vector2(11, 15)
+size_flags_vertical = 4
+modulate = Color(0.5569, 0.6078, 0.6588, 1)
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="LockedBadge/Line"]
+text = "LOCKED"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.5569, 0.6078, 0.6588, 1)

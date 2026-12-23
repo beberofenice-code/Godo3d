@@ -17,7 +17,7 @@ layer = 30
 default_map = ExtResource("1")
 lines = PackedStringArray("This is Pedro, front lobby.", "Is anyone still on this channel?", "The front doors will not open.", "The doctor is still making his rounds.")
 line_times = PackedVector2Array(1, 2.7, 3.5, 5.6, 6.5, 8.2, 9, 11.3)
-back_scene = "res://scenes/ui/map_select.tscn"
+back_scene = "res://scenes/ui/character_select.tscn"
 main_menu_scene = "res://scenes/ui/main_menu.tscn"
 
 [node name="Abyss" type="ColorRect" parent="."]

@@ -43,10 +43,11 @@ var _testing := false
 
 func _ready() -> void:
 	_manager = self
-	# Tests replace the scene tree with their own script. They start from the defaults, and keep off the player's save.
+	# Tests replace the scene tree with their own script. They start from the defaults, and keep off the player's files.
 	_testing = get_tree().get_script() != null
 	if _testing:
 		SaveGame.path = "user://save_test_%d.json" % OS.get_process_id()
+		Progress.path = "user://progress_test_%d.cfg" % OS.get_process_id()
 	else:
 		load_file()
 	get_tree().node_added.connect(_on_node_added)
@@ -56,6 +57,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if _testing:
 		SaveGame.erase()
+		Progress.erase()
 
 
 static func value(key: String) -> Variant:

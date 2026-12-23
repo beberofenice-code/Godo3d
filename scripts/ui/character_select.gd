@@ -1,0 +1,73 @@
+extends MenuScreen
+## Sheet docs/sketches/ui/02_character_select_screen. One card for each CharacterData in `characters`.
+
+const CARD := preload("res://scenes/ui/character_card.tscn")
+
+@export var characters: Array[CharacterData] = []
+@export_file("*.tscn") var loading_scene := ""
+## Shown when this scene is run on its own.
+@export var default_map: MapData
+
+var selected: CharacterData
+
+@onready var stage: CharacterStage = %CharacterStage
+@onready var _start: Button = %Start
+
+
+func _ready() -> void:
+	super()
+	if not GameSession.selected_map:
+		GameSession.selected_map = default_map
+	%Eyebrow.text = "BETTER TO BE OUT // MAP: " + GameSession.selected_map.display_name.to_upper()
+	var group := ButtonGroup.new()
+	var first: CharacterCard
+	for character in characters:
+		var card: CharacterCard = CARD.instantiate()
+		%Cards.add_child(card)
+		card.setup(character)
+		if not character.can_play():
+			continue
+		card.button_group = group
+		card.pressed.connect(_select.bind(character))
+		# Whoever was picked before, or else the first one who can be.
+		if not first or character == GameSession.selected_character:
+			first = card
+	if first:
+		first.button_pressed = true
+		_select(first.character)
+	_start.disabled = first == null
+	%Turn.gui_input.connect(_on_turn_input)
+	%Back.pressed.connect(go_back)
+	_start.pressed.connect(_on_start)
+	focus(_start)
+
+
+func _select(character: CharacterData) -> void:
+	if character == selected:
+		return
+	selected = character
+	stage.show_character(character)
+	%File.text = "%s // PERSONNEL FILE #%s" % [character.display_name.to_upper(), character.file_no]
+	%JobTitle.text = character.job_title
+	%GearName.text = character.gear_name
+	%GearText.text = character.gear_text
+	_show_meter(%Light, character.light)
+	_show_meter(%Repair, character.repair)
+	_show_meter(%Stealth, character.stealth)
+
+
+func _show_meter(row: Control, value: int) -> void:
+	(row.get_node("Pips") as Pips).value = value
+	(row.get_node("Top/Value") as Label).text = "%d/%d" % [value, Pips.COUNT]
+
+
+## Fingers arrive here as a mouse, see MenuScreen.
+func _on_turn_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		stage.turn(event.relative.x)
+
+
+func _on_start() -> void:
+	GameSession.selected_character = selected
+	SaveGame.resuming = false
+	go_to(loading_scene)

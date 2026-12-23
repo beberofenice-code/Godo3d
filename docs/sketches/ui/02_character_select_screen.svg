@@ -887,7 +887,7 @@
 <text x="94" y="924" font-size="10.5" fill="#6fc7d6" xml:space="preserve">Fuse kit = tools. The freezer fuse is still needed.</text>
 <rect x="516" y="730" width="574" height="206" fill="#12171c" stroke="#2c3642"/>
 <text x="530" y="753" font-size="12.5" fill="#e4ebf0" font-weight="bold">CHARACTERSELECT.TSCN</text>
-<text x="1076" y="753" font-size="10.5" fill="#7a8896" text-anchor="end">START GAME writes GameSession (autoload)</text>
+<text x="1076" y="753" font-size="10.5" fill="#7a8896" text-anchor="end">START GAME writes GameSession</text>
 <text x="532" y="774" font-size="11" fill="#eef3f8" font-weight="bold">CanvasLayer<tspan fill="#c5d0d8" font-weight="normal"> [CharacterSelect]</tspan></text>
 <path d="M538 777.5L538 785.5" stroke="#46525a" stroke-width="1"/>
 <path d="M538 785.5L547 785.5" stroke="#46525a" stroke-width="1"/>
@@ -904,7 +904,7 @@
 <path d="M574 824L574 832" stroke="#46525a" stroke-width="1"/>
 <path d="M574 832L583 832" stroke="#46525a" stroke-width="1"/>
 <text x="586" y="836" font-size="11" fill="#6fe39a" font-weight="bold">SubViewport<tspan fill="#c5d0d8" font-weight="normal"></tspan></text>
-<text x="1076" y="836" font-size="10" fill="#7a8896" text-anchor="end">own_world_3d, transparent_bg</text>
+<text x="1076" y="836" font-size="10" fill="#7a8896" text-anchor="end">own_world_3d, edges fade into the page</text>
 <path d="M592 839.5L592 847.5" stroke="#46525a" stroke-width="1"/>
 <path d="M592 847.5L601 847.5" stroke="#46525a" stroke-width="1"/>
 <text x="604" y="851.5" font-size="11" fill="#6fe39a" font-weight="bold">Node3D<tspan fill="#c5d0d8" font-weight="normal"> [Pedestal]</tspan></text>

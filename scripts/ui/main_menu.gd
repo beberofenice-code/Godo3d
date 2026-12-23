@@ -61,7 +61,8 @@ func _on_continue() -> void:
 	if save.is_empty():
 		_show_save()
 		return
-	LoadingScreen.map = load(SaveGame.map_path(save.map))
+	GameSession.selected_map = load(SaveGame.map_path(save.map))
+	GameSession.selected_character = load(SaveGame.character_path(save.character))
 	SaveGame.resuming = true
 	go_to(loading_scene)
 

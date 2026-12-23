@@ -14,7 +14,7 @@
 [node name="MapSelect" type="CanvasLayer"]
 script = ExtResource("4")
 maps = Array[ExtResource("3")]([ExtResource("1"), ExtResource("2")])
-loading_scene = "res://scenes/ui/loading_screen.tscn"
+character_scene = "res://scenes/ui/character_select.tscn"
 back_scene = "res://scenes/ui/main_menu.tscn"
 
 [node name="Abyss" type="ColorRect" parent="."]

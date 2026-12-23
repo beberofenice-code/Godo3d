@@ -33,6 +33,8 @@ static func read() -> Dictionary:
 	if json.parse(FileAccess.get_file_as_string(path)) != OK or json.data is not Dictionary:
 		return {}
 	var data: Dictionary = json.data
+	# Saves from before the character select screen are all his.
+	data.get_or_add("character", GameSession.DEFAULT_CHARACTER)
 	return data if _is_good(data) else {}
 
 
@@ -50,10 +52,14 @@ static func map_path(map_id: String) -> String:
 	return "res://maps/%s.tres" % map_id
 
 
+static func character_path(character_id: String) -> String:
+	return "res://characters/%s.tres" % character_id
+
+
 static func _is_good(data: Dictionary) -> bool:
 	if data.get("version") != float(VERSION):
 		return false
-	for key: String in ["map", "lantern", "floor"]:
+	for key: String in ["map", "character", "lantern", "floor"]:
 		if data.get(key) is not String:
 			return false
 	for key: String in ["items", "open", "taken"]:
@@ -63,4 +69,5 @@ static func _is_good(data: Dictionary) -> bool:
 	if at is not Array or at.size() != 3 or not at.all(func(entry: Variant) -> bool: return entry is float):
 		return false
 	return data.get("facing") is float and data.get("crouched") is bool \
-			and data.map.is_valid_filename() and ResourceLoader.exists(map_path(data.map))
+			and data.map.is_valid_filename() and ResourceLoader.exists(map_path(data.map)) \
+			and data.character.is_valid_filename() and ResourceLoader.exists(character_path(data.character))

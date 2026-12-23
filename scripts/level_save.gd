@@ -73,6 +73,7 @@ func _save(lantern: Lantern) -> void:
 	var at := player.global_position
 	var result := SaveGame.write({
 		"map": map_id,
+		"character": GameSession.character_id(),
 		"lantern": lantern.save_name,
 		"floor": lantern.save_floor,
 		"position": [at.x, at.y, at.z],

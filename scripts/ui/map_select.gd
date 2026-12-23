@@ -4,7 +4,7 @@ extends MenuScreen
 const CARD := preload("res://scenes/ui/map_card.tscn")
 
 @export var maps: Array[MapData] = []
-@export_file("*.tscn") var loading_scene := ""
+@export_file("*.tscn") var character_scene := ""
 
 var selected: MapData
 
@@ -45,6 +45,5 @@ func _select(map: MapData) -> void:
 
 
 func _on_enter() -> void:
-	LoadingScreen.map = selected
-	SaveGame.resuming = false
-	go_to(loading_scene)
+	GameSession.selected_map = selected
+	go_to(character_scene)

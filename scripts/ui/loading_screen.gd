@@ -4,10 +4,7 @@ extends MenuScreen
 
 enum State { LOADING, READY, FAILED }
 
-## What to load. The map select screen sets it.
-static var map: MapData
-
-## Where back leads after CONTINUE, which skips the map select.
+## Where back leads after CONTINUE, which skips the two select screens.
 @export_file("*.tscn") var main_menu_scene := ""
 ## Shown when this scene is run on its own.
 @export var default_map: MapData
@@ -16,6 +13,7 @@ static var map: MapData
 @export var line_times: PackedVector2Array = []
 
 var state := State.LOADING
+var map: MapData
 
 var _progress := []
 var _call_time := 0.0
@@ -32,8 +30,9 @@ func _ready() -> void:
 	if SaveGame.resuming:
 		back_scene = main_menu_scene
 	super()
-	if not map:
-		map = default_map
+	if not GameSession.selected_map:
+		GameSession.selected_map = default_map
+	map = GameSession.selected_map
 	%Title.text = map.display_name.to_upper()
 	%Retry.pressed.connect(_load)
 	%Back.pressed.connect(go_back)

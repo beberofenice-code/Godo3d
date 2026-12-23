@@ -113,7 +113,7 @@ func _test_continue() -> void:
 	check(current_scene.get_node("%SaveNote").text == "Pedro's lantern, second floor", "with the lantern's name")
 	await _tap(_button("Continue"))
 	await _until(func() -> bool: return _at("LoadingScreen"))
-	check(_at("LoadingScreen"), "CONTINUE skips the map select")
+	check(_at("LoadingScreen") and GameSession.selected_character.character_id == "lukas", "CONTINUE skips both select screens, as Lukas")
 	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _until(func() -> bool: return _at("MainMenu"))
 	await _frames(20)
@@ -177,6 +177,7 @@ func _test_broken() -> void:
 		["cut off", good.left(good.length() / 2)], ["empty", ""], ["a list", "[]"], ["no position", good.replace("position", "x")],
 		["a word for a place", good.replace("5.6", '"here"')], ["another version", good.replace('"version": 1', '"version": 9')],
 		["an unknown map", good.replace("waipu_hospital", "nowhere")], ["a path for a map", good.replace("waipu_hospital", "../scenes/x")],
+		["an unknown survivor", good.replace('"lukas"', '"nobody"')],
 		["a number for an item", good.replace('"keycard"', "7")],
 	]:
 		var file := FileAccess.open(SaveGame.path, FileAccess.WRITE)
@@ -185,6 +186,10 @@ func _test_broken() -> void:
 		check(change[1] != good and not SaveGame.exists(), "%s is no save" % change[0])
 	await _open(MENU)
 	check(_button("Play").visible, "the menu offers PLAY then")
+	var old: Dictionary = JSON.parse_string(good)
+	old.erase("character")
+	SaveGame.write(old)
+	check(SaveGame.read().get("character") == "lukas", "a save from before the character select still works, as Lukas")
 	# A save from before a door was renamed.
 	SaveGame.erase()
 	_make_save(["Lobby/NoSuchDoor"])
@@ -220,7 +225,7 @@ func _test_sizes() -> void:
 
 
 func _make_save(open: Array[String] = []) -> void:
-	SaveGame.write({"map": "waipu_hospital", "lantern": "Pedro's lantern", "floor": "second floor", "position": [5.6, 4.02, -5.6],
+	SaveGame.write({"map": "waipu_hospital", "character": "lukas", "lantern": "Pedro's lantern", "floor": "second floor", "position": [5.6, 4.02, -5.6],
 			"facing": 0.0, "crouched": false, "items": ["keycard"], "open": open, "taken": []})
 
 

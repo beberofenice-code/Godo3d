@@ -1,10 +1,11 @@
 extends SceneTree
 ## Goes through the menus with real touches, from PLAY into the hospital:
 ##   godot --headless --path . --fixed-fps 60 -s tests/menus.gd [-- part]
-##   (parts: enter, back, failed, sizes)
+##   (parts: enter, back, survivors, failed, sizes)
 
 const MENU := "res://scenes/ui/main_menu.tscn"
 const SELECT := "res://scenes/ui/map_select.tscn"
+const SURVIVOR := "res://scenes/ui/character_select.tscn"
 const LOADING := "res://scenes/ui/loading_screen.tscn"
 ## 78 px on the sheets, which are 665 high. 48 dp on a 6.1 inch phone.
 const TOUCH := 78.0 * 720.0 / 665.0 - 0.6
@@ -18,7 +19,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["enter", "back", "failed", "sizes"]):
+	for part: String in args if args else PackedStringArray(["enter", "back", "survivors", "failed", "sizes"]):
 		await call("_test_" + part)
 	print("%d failed" % failures)
 	quit(1 if failures else 0)
@@ -43,8 +44,12 @@ func _test_enter() -> void:
 	check(cards[0].button_pressed, "tapping the picked card keeps it picked")
 
 	await _tap(_button("Enter"))
+	await _until(func() -> bool: return _at("CharacterSelect"))
+	check(_at("CharacterSelect"), "ENTER HOSPITAL opens the character select")
+	await _frames(20)
+	await _tap(_button("Start"))
 	await _until(func() -> bool: return _at("LoadingScreen"))
-	check(_at("LoadingScreen"), "ENTER HOSPITAL opens the loading screen")
+	check(_at("LoadingScreen") and GameSession.character_id() == "lukas", "START GAME opens the loading screen, as Lukas")
 	var loading: LoadingScreen = current_scene
 	check(loading.get_node("PedroCall").playing, "Pedro's call plays")
 	await _until(func() -> bool: return loading.state == LoadingScreen.State.READY, 900)
@@ -97,15 +102,95 @@ func _test_back() -> void:
 	await _until(func() -> bool: return _at("MainMenu"))
 	check(_at("MainMenu"), "so does BACK")
 
-	LoadingScreen.map = load("res://maps/waipu_hospital.tres")
+	GameSession.selected_map = load("res://maps/waipu_hospital.tres")
 	for time in 2:
 		await _open(LOADING)
 		_press_back()
-		await _until(func() -> bool: return _at("MapSelect"))
-		check(_at("MapSelect"), "back leaves the loading screen, time %d" % (time + 1))
+		await _until(func() -> bool: return _at("CharacterSelect"))
+		check(_at("CharacterSelect"), "back leaves the loading screen, time %d" % (time + 1))
 	await _open(LOADING)
 	await _until(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 900)
 	check(current_scene.state == LoadingScreen.State.READY, "loading still works after leaving it twice")
+
+
+func _test_survivors() -> void:
+	await _open(SURVIVOR)
+	var cards: Array[Node] = current_scene.get_node("%Cards").get_children()
+	check(cards.size() == 3 and cards[0].button_pressed and cards[0].get_node("%SelectedBadge").visible, "three cards, and Lukas is picked")
+	for card: CharacterCard in [cards[1], cards[2]]:
+		await _tap(card)
+		check(not card.button_pressed and cards[0].button_pressed and current_scene.selected.character_id == "lukas"
+				and card.get_node("%LockedBadge").visible and card.get_node("%Note").text == "Finish the game as Lukas to unlock",
+				"%s is locked and says why" % card.character.display_name)
+	check(current_scene.get_node("%File").text == "LUKAS // PERSONNEL FILE #88-01", "his file is open")
+	check("WAIPU HOSPITAL" in current_scene.get_node("%Eyebrow").text, "the header names the map")
+	var stealth: Control = current_scene.get_node("%Stealth")
+	check(stealth.get_node("Pips").value == 3 and stealth.get_node("Top/Value").text == "3/5", "stealth is 3 of 5")
+
+	var stage: CharacterStage = current_scene.stage
+	check(stage.model is Lukas and stage.model.current_animation() == "Idle", "the real Lukas breathes on the pedestal")
+	check(stage.get_world_3d() != root.world_3d, "in a world of his own")
+	var facing := stage.turntable.rotation.y
+	var middle: Vector2 = current_scene.get_node("%Turn").get_global_rect().get_center()
+	await _drag(middle, Vector2(100, 0))
+	var turned := absf(angle_difference(facing, stage.turntable.rotation.y))
+	check(absf(rad_to_deg(turned) - 45.0) < 3.0, "a 100 px drag turns him %.0f degrees" % rad_to_deg(turned))
+	facing = stage.turntable.rotation.y
+	await _drag(current_scene.get_node("%File").get_global_rect().get_center(), Vector2(60, 0))
+	check(is_equal_approx(facing, stage.turntable.rotation.y), "a drag on his file does not")
+	check(_at("CharacterSelect"), "and nothing else was pressed")
+
+	_press_back()
+	await _until(func() -> bool: return _at("MapSelect"))
+	check(_at("MapSelect"), "back leads to the map select")
+
+	# Finished as Lukas. Pedro has no story yet, so he stays locked, with another reason.
+	Progress.finish("lukas")
+	SaveGame.erase()
+	check(Progress.has_finished("lukas") and not Progress.has_finished("pedro"), "the ending is remembered, and not with the save")
+	await _open(SURVIVOR)
+	cards = current_scene.get_node("%Cards").get_children()
+	check(cards[1].disabled and cards[1].get_node("%Note").text == "Coming in a future update", "no story yet: still locked")
+	var pedro: CharacterData = cards[1].character
+	pedro.model_scene = load("res://scenes/characters/pedro.tscn")
+	await _open(SURVIVOR)
+	cards = current_scene.get_node("%Cards").get_children()
+	await _tap(cards[1])
+	stage = current_scene.stage
+	check(cards[1].button_pressed and not cards[0].button_pressed and stage.model is Pedro, "with a story he can be picked, and stands on the pedestal")
+	check(not stage.get_node("Turntable/ShoulderBeam").visible, "without the shoulder lamp")
+	await _tap(cards[0])
+	check(stage.model is Lukas and stage.turntable.get_children().filter(func(n: Node) -> bool: return n is Pedro).is_empty(), "and Lukas takes over again")
+	await _tap(cards[1])
+	await _tap(_button("Start"))
+	await _until(func() -> bool: return _at("LoadingScreen"))
+	check(GameSession.character_id() == "pedro", "START GAME hands on who was picked")
+	_press_back()
+	await _until(func() -> bool: return _at("CharacterSelect"))
+	await _frames(20)
+	check(current_scene.selected == pedro, "coming back, he is still picked")
+	pedro.model_scene = null
+	GameSession.selected_character = null
+	Progress.erase()
+
+
+func _drag(from: Vector2, by: Vector2) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.position = root.get_final_transform() * from
+	touch.pressed = true
+	Input.parse_input_event(touch)
+	await _frames(2)
+	for i in 10:
+		var drag := InputEventScreenDrag.new()
+		drag.position = root.get_final_transform() * (from + by * (i + 1) / 10.0)
+		drag.relative = root.get_final_transform().basis_xform(by / 10.0)
+		Input.parse_input_event(drag)
+		await _frames(1)
+	touch = touch.duplicate()
+	touch.position = root.get_final_transform() * (from + by)
+	touch.pressed = false
+	Input.parse_input_event(touch)
+	await _frames(2)
 
 
 func _test_failed() -> void:
@@ -114,7 +199,7 @@ func _test_failed() -> void:
 	map.is_unlocked = true
 	map.entry_scene_path = "res://scenes/no_such_map.tscn"
 	check(not map.can_enter(), "a map whose scene is missing cannot be entered")
-	LoadingScreen.map = map
+	GameSession.selected_map = map
 	await _open(LOADING)
 	check(current_scene.state == LoadingScreen.State.FAILED and current_scene.get_node("%Failed").visible, "a missing map shows the message")
 	await _tap_at(Vector2(640, 200))
@@ -126,19 +211,19 @@ func _test_failed() -> void:
 	map.entry_scene_path = "res://scenes/no_such_map.tscn"
 	await _open(LOADING)
 	await _tap(_button("Back"))
-	await _until(func() -> bool: return _at("MapSelect"))
-	check(_at("MapSelect"), "BACK leads to the map select")
-	LoadingScreen.map = null
+	await _until(func() -> bool: return _at("CharacterSelect"))
+	check(_at("CharacterSelect"), "BACK leads to the character select")
+	GameSession.selected_map = null
 
 
 ## Every button is big enough and on the screen, from an old 4:3 tablet to a long phone.
 func _test_sizes() -> void:
 	var broken := MapData.new()
 	broken.display_name = "Waipu Hospital"
-	LoadingScreen.map = broken
+	GameSession.selected_map = broken
 	for shape: Vector2i in [Vector2i(960, 720), Vector2i(1280, 720), Vector2i(1559, 720), Vector2i(1680, 720)]:
 		root.size = shape
-		for path: String in [MENU, SELECT, LOADING]:
+		for path: String in [MENU, SELECT, SURVIVOR, LOADING]:
 			await _open(path)
 			var screen := root.get_visible_rect()
 			var buttons: Array[Button] = []
@@ -155,8 +240,12 @@ func _test_sizes() -> void:
 					if other != button and _touch_area(other).intersects(area):
 						good = false
 						print("  %s %s overlaps %s" % [shape, button.name, other.name])
+			for label: Label in current_scene.find_children("*", "Label", true, false):
+				if _at("CharacterSelect") and label.is_visible_in_tree() and not screen.encloses(label.get_global_rect()):
+					good = false
+					print("  %s %s is cut off" % [shape, label.name])
 			check(good, "%s: %d buttons fit %d x %d" % [current_scene.name, buttons.size(), shape.x, shape.y])
-	LoadingScreen.map = null
+	GameSession.selected_map = null
 
 
 func _touch_area(button: Button) -> Rect2:
