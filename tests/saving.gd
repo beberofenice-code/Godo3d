@@ -149,7 +149,9 @@ func _test_continue() -> void:
 	# Cut the chain, take the card, open one gate, and leave the other shut.
 	var chained: DoubleDoor = current_scene.get_node("Emergency/Quarantine/Doors")
 	for thing: Pickup in current_scene.find_children("*", "Pickup", true, false):
-		thing.interact(player)
+		# That one puts out Pedro's lantern, and he saves there.
+		if thing.item != "key_3f":
+			thing.interact(player)
 	chained.interact(player)
 	var east: Gate = current_scene.get_node("Lobby/GrandStair/FlightEast/CardGate")
 	# The card readers need it.
@@ -199,7 +201,8 @@ func _test_continue() -> void:
 	check(east.is_open and is_equal_approx(east.rotation.y, swung[1]), "so is the east gate")
 	check(not current_scene.get_node("Lobby/GrandStair/FlightWest/CardGate").is_open
 			and not current_scene.get_node("Hallway/Doors/FireDoors").is_open, "the others are shut")
-	check(current_scene.find_children("*", "Pickup", true, false).is_empty(), "taken things are gone")
+	var left := current_scene.find_children("*", "Pickup", true, false)
+	check(left.size() == 1 and left[0].item == "key_3f", "taken things are gone")
 	check((player.hud.get_node("Saved") as Label).modulate.a == 0.0, "continuing does not save by itself")
 	var jose: Jose = current_scene.get_node("Jose")
 	check(jose.state == Jose.State.PATROL, "Dr. Jose heard nothing")

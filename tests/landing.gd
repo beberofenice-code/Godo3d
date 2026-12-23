@@ -78,9 +78,9 @@ func _test_climb() -> void:
 	west.interact(player)
 	check(not west.is_open and "Barricaded" in _message(), "and cannot be opened from this side")
 	await _go([Vector2(-7.0, -5.4), Vector2(8.2, -5.4), Vector2(8.6, -9)])
-	await _push(Vector2(12, -9), 90)
-	check(player.global_position.x < 10.2, "ward door is shut")
-	await _go([Vector2(8.2, -5.4), Vector2(0, -5.4), Vector2(0, -1.0)])
+	await _push(Vector2(16, -9), 240)
+	check(player.global_position.x > 13.0 and player.global_position.x < 13.8, "the way to the ward is open, its doors are shut")
+	await _go([Vector2(8.6, -9), Vector2(8.2, -5.4), Vector2(0, -5.4), Vector2(0, -1.0)])
 	await _push(Vector2(0, 3), 60)
 	check(player.global_position.z < 0.0, "windows hold")
 
