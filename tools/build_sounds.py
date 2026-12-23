@@ -333,3 +333,14 @@ for at, f in ((0, 160), (.18, 240), (.42, 120)):
 save('tape_in', clunk, .7, '')
 s = t(.04)
 save('dial_tick', np.exp(-s * 220) * (np.sin(2 * np.pi * 2100 * s) + .4 * rng.normal(size=len(s))), .5, '')
+
+# The scale puzzle: a brass weight on the pan, a pinch of powder, the drawer, and the bell of the drawer.
+s = t(.3)
+save('weight', np.exp(-s * 26) * (np.sin(2 * np.pi * 2350 * s) + .6 * np.sin(2 * np.pi * 3720 * s)) + np.exp(-s * 90) * band(rng.normal(size=len(s)), 700, 4000), .55, '')
+s = t(.09)
+save('powder', band(rng.normal(size=len(s)), 2500, 7000) * np.sin(np.pi * s / .09) ** 2, .35, '')
+s = t(.75)
+save('drawer', band(rng.normal(size=len(s)), 180, 1500) * np.clip(s * 9, 0, 1) * np.clip((.62 - s) * 14, 0, 1) + .9 * (s > .62) * np.exp(-np.clip(s - .62, 0, None) * 45) * np.sin(2 * np.pi * 140 * s), .7, '')
+s = t(2.2)
+strike = np.mod(s, .085)
+save('drawer_bell', np.exp(-strike * 14) * (np.sin(2 * np.pi * 1870 * s) + .7 * np.sin(2 * np.pi * 2960 * s) + .4 * np.sin(2 * np.pi * 4410 * s)) * np.clip((2.2 - s) * 5, 0, 1), .9, '')

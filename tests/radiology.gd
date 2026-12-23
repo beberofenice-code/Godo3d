@@ -58,6 +58,10 @@ func _test_way() -> void:
 	var doors: DoubleDoor = level.get_node("Hallway/Doors/DiagnosticsDoors")
 	check(player.interaction_target() == doors, "the doors to Diagnostics")
 	await _use()
+	check("night pharmacist" in _message() and not doors.is_open, "are locked")
+	# tests/compound.gd finds the key.
+	player.items.append("key_diagnostics")
+	await _use()
 	await _wait(90)
 	await _go([Vector2(22, -12.2), Vector2(22.9, -13.7)])
 	check(Hud.room_at(player.global_position) == "06 X-RAY", "readout says 06 X-RAY")

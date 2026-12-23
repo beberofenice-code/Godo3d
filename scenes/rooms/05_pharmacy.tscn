@@ -1,4 +1,4 @@
-[gd_scene load_steps=162 format=3]
+[gd_scene load_steps=188 format=3]
 
 [ext_resource type="Texture2D" path="res://materials/grid_1m.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
@@ -9,14 +9,21 @@
 [ext_resource type="Material" path="res://materials/green.tres" id="7"]
 [ext_resource type="Material" path="res://materials/glow_tube.tres" id="8"]
 [ext_resource type="Script" path="res://scripts/double_door.gd" id="9"]
-[ext_resource type="Script" path="res://scripts/crawl_gap.gd" id="10"]
-[ext_resource type="AudioStream" path="res://assets/sounds/crawl.wav" id="11"]
-[ext_resource type="Material" path="res://materials/mesh.tres" id="12"]
-[ext_resource type="Script" path="res://scripts/gate.gd" id="13"]
-[ext_resource type="AudioStream" path="res://assets/sounds/latch.wav" id="14"]
-[ext_resource type="Script" path="res://scripts/pickup.gd" id="15"]
-[ext_resource type="Script" path="res://scripts/noisy_floor.gd" id="16"]
-[ext_resource type="AudioStream" path="res://assets/sounds/bottles.wav" id="17"]
+[ext_resource type="Script" path="res://scripts/compound.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="11"]
+[ext_resource type="AudioStream" path="res://assets/sounds/weight.wav" id="12"]
+[ext_resource type="AudioStream" path="res://assets/sounds/powder.wav" id="13"]
+[ext_resource type="AudioStream" path="res://assets/sounds/drawer_bell.wav" id="14"]
+[ext_resource type="AudioStream" path="res://assets/sounds/drawer.wav" id="15"]
+[ext_resource type="Script" path="res://scripts/crawl_gap.gd" id="16"]
+[ext_resource type="AudioStream" path="res://assets/sounds/crawl.wav" id="17"]
+[ext_resource type="Material" path="res://materials/mesh.tres" id="18"]
+[ext_resource type="Script" path="res://scripts/gate.gd" id="19"]
+[ext_resource type="AudioStream" path="res://assets/sounds/latch.wav" id="20"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_700.ttf" id="21"]
+[ext_resource type="Script" path="res://scripts/case_note.gd" id="22"]
+[ext_resource type="Script" path="res://scripts/noisy_floor.gd" id="23"]
+[ext_resource type="AudioStream" path="res://assets/sounds/bottles.wav" id="24"]
 
 [sub_resource type="StandardMaterial3D" id="Board"]
 albedo_color = Color(0.4196, 0.3294, 0.2392, 1)
@@ -321,6 +328,87 @@ buffer = PackedFloat32Array(0.008, 0, 0, 0.4, 0, 0.6, 0, 1.62, 0, 0, 0.075, 0, 0
 [sub_resource type="BoxOccluder3D" id="StaffDoorOccluder"]
 size = Vector3(1.2, 2.1, 0.06)
 
+[sub_resource type="BoxShape3D" id="ScaleBox"]
+size = Vector3(0.74, 0.48, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="ScaleBrass"]
+albedo_color = Color(0.7882, 0.6314, 0.2275, 1)
+metallic = 0.6
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Powder"]
+albedo_color = Color(0.9333, 0.9451, 0.949, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="CounterCompoundStandUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="CounterCompoundStand"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("CounterCompoundStandUnit")
+buffer = PackedFloat32Array(0.34, 0, 0, 0, 0, 0.04, 0, 0.02, 0, 0, 0.2, 0, 0.025, 0, 0, 0, 0, 0.38, 0, 0.22, 0, 0, 0.025, 0)
+
+[sub_resource type="BoxMesh" id="CounterCompoundBoxUnit"]
+material = SubResource("ScaleBrass")
+
+[sub_resource type="MultiMesh" id="CounterCompoundBox"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("CounterCompoundBoxUnit")
+buffer = PackedFloat32Array(0.04, 0, 0, -0.02, 0, 0.03, 0, 0.03, 0, 0, 0.04, 0.13, 0.04, 0, 0, 0.035, 0, 0.034, 0, 0.03, 0, 0, 0.04, 0.13, 0.04, 0, 0, 0.09, 0, 0.038, 0, 0.03, 0, 0, 0.04, 0.13, 0.04, 0, 0, 0.145, 0, 0.042, 0, 0.03, 0, 0, 0.04, 0.13)
+
+[sub_resource type="BoxMesh" id="CounterCompoundBeamPanLeftPanLeftWiresUnit"]
+material = SubResource("Chrome")
+
+[sub_resource type="MultiMesh" id="CounterCompoundBeamPanLeftPanLeftWires"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("CounterCompoundBeamPanLeftPanLeftWiresUnit")
+buffer = PackedFloat32Array(0.0038, 0.0789, 0, -0.04, -0.0012, 0.2582, 0, -0.13, 0, 0, 0.004, 0, 0.0038, -0.0789, 0, 0.04, 0.0012, 0.2582, 0, -0.13, 0, 0, 0.004, 0)
+
+[sub_resource type="BoxMesh" id="CounterCompoundBeamPanRightPanRightWiresUnit"]
+material = SubResource("Chrome")
+
+[sub_resource type="MultiMesh" id="CounterCompoundBeamPanRightPanRightWires"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("CounterCompoundBeamPanRightPanRightWiresUnit")
+buffer = PackedFloat32Array(0.0038, 0.0789, 0, -0.04, -0.0012, 0.2582, 0, -0.13, 0, 0, 0.004, 0, 0.0038, -0.0789, 0, 0.04, 0.0012, 0.2582, 0, -0.13, 0, 0, 0.004, 0)
+
+[sub_resource type="StandardMaterial3D" id="JarWhite"]
+albedo_color = Color(0.8745, 0.898, 0.8863, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="CounterCompoundDrawerDrawerPartsUnit"]
+material = SubResource("Laminate")
+
+[sub_resource type="MultiMesh" id="CounterCompoundDrawerDrawerParts"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("CounterCompoundDrawerDrawerPartsUnit")
+buffer = PackedFloat32Array(0.52, 0, 0, 0, 0, 0.18, 0, 0, 0, 0, 0.018, 0, 0.46, 0, 0, 0, 0, 0.01, 0, -0.075, 0, 0, 0.3, -0.15, 0.01, 0, 0, -0.228, 0, 0.1, 0, -0.03, 0, 0, 0.3, -0.15, 0.01, 0, 0, 0.228, 0, 0.1, 0, -0.03, 0, 0, 0.3, -0.15)
+
+[sub_resource type="BoxMesh" id="CounterCompoundDrawerDrawerPullUnit"]
+material = SubResource("Chrome")
+
+[sub_resource type="MultiMesh" id="CounterCompoundDrawerDrawerPull"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("CounterCompoundDrawerDrawerPullUnit")
+buffer = PackedFloat32Array(0.14, 0, 0, 0, 0, 0.02, 0, 0.04, 0, 0, 0.03, 0.025)
+
+[sub_resource type="BoxShape3D" id="DrawerKeyBox"]
+size = Vector3(0.3, 0.1, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="KeyBrass"]
+albedo_color = Color(0.851, 0.698, 0.2275, 1)
+metallic = 0.6
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.851, 0.698, 0.2275, 1)
+emission_energy_multiplier = 0.25
+
 [sub_resource type="BoxMesh" id="ShutterSlatsUnit"]
 material = SubResource("Steel")
 
@@ -585,14 +673,8 @@ emission_energy_multiplier = 3
 albedo_color = Color(0.7647, 0.7412, 0.651, 1)
 roughness = 0.7
 
-[sub_resource type="BoxMesh" id="DeskTerminalLinesUnit"]
-material = SubResource("PhosphorText")
-
-[sub_resource type="MultiMesh" id="DeskTerminalLines"]
-transform_format = 1
-instance_count = 7
-mesh = SubResource("DeskTerminalLinesUnit")
-buffer = PackedFloat32Array(0.26, 0, 0, -0.02, 0, 0.012, 0, 0.35, 0, 0, 0.004, 0.229, 0.18, 0, 0, -0.06, 0, 0.012, 0, 0.316, 0, 0, 0.004, 0.229, 0.29, 0, 0, -0.005, 0, 0.012, 0, 0.282, 0, 0, 0.004, 0.229, 0.12, 0, 0, -0.09, 0, 0.012, 0, 0.248, 0, 0, 0.004, 0.229, 0.22, 0, 0, -0.04, 0, 0.012, 0, 0.214, 0, 0, 0.004, 0.229, 0.27, 0, 0, -0.015, 0, 0.012, 0, 0.18, 0, 0, 0.004, 0.229, 0.08, 0, 0, -0.11, 0, 0.012, 0, 0.146, 0, 0, 0.004, 0.229)
+[sub_resource type="BoxShape3D" id="CodeNoteBox"]
+size = Vector3(0.42, 0.36, 0.06)
 
 [sub_resource type="StandardMaterial3D" id="PageL"]
 albedo_color = Color(0.8667, 0.8392, 0.7412, 1)
@@ -610,6 +692,13 @@ transform_format = 1
 instance_count = 16
 mesh = SubResource("DeskLedgerEntriesUnit")
 buffer = PackedFloat32Array(0.1869, 0, 0, -0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, -0.13, 0.1423, 0, 0, -0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, -0.095, 0.1797, 0, 0, -0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, -0.06, 0.122, 0, 0, -0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, -0.025, 0.1429, 0, 0, -0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, 0.01, 0.132, 0, 0, -0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, 0.045, 0.1619, 0, 0, -0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, 0.08, 0.1629, 0, 0, -0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, 0.115, 0.1431, 0, 0, 0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, -0.13, 0.1333, 0, 0, 0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, -0.095, 0.1551, 0, 0, 0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, -0.06, 0.1969, 0, 0, 0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, -0.025, 0.1884, 0, 0, 0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, 0.01, 0.1336, 0, 0, 0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, 0.045, 0.1955, 0, 0, 0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, 0.08, 0.1312, 0, 0, 0.125, 0, 0.002, 0, 0.034, 0, 0, 0.006, 0.115)
+
+[sub_resource type="BoxShape3D" id="WeightNoteBox"]
+size = Vector3(0.3, 0.08, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="RxSlip"]
+albedo_color = Color(0.851, 0.7686, 0.4157, 1)
+roughness = 1.0
 
 [sub_resource type="CylinderMesh" id="SpiltBottlesUnit"]
 top_radius = 0.5
@@ -1155,6 +1244,192 @@ size = Vector3(1.85, 0.06, 0.69)
 material = SubResource("Laminate")
 layers = 524288
 
+[node name="Compound" type="StaticBody3D" parent="Counter" node_paths=PackedStringArray("weight_note", "word_note", "key")]
+script = ExtResource("10")
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -28.75, 1.02, -8.5)
+weight_note = NodePath("../../Desk/Ledger/WeightNote")
+word_note = NodePath("../../Desk/Terminal/CodeNote")
+key = NodePath("Drawer/Key")
+
+[node name="Collision" type="CollisionShape3D" parent="Counter/Compound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+shape = SubResource("ScaleBox")
+
+[node name="Stand" type="MultiMeshInstance3D" parent="Counter/Compound"]
+layers = 524288
+multimesh = SubResource("CounterCompoundStand")
+
+[node name="Box" type="MultiMeshInstance3D" parent="Counter/Compound"]
+layers = 524288
+multimesh = SubResource("CounterCompoundBox")
+
+[node name="Beam" type="Node3D" parent="Counter/Compound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+
+[node name="Bar" type="CSGBox3D" parent="Counter/Compound/Beam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+size = Vector3(0.54, 0.018, 0.018)
+material = SubResource("ScaleBrass")
+layers = 524288
+
+[node name="PanLeft" type="Node3D" parent="Counter/Compound/Beam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26, 0, 0)
+
+[node name="PanLeftWires" type="MultiMeshInstance3D" parent="Counter/Compound/Beam/PanLeft"]
+layers = 524288
+multimesh = SubResource("CounterCompoundBeamPanLeftPanLeftWires")
+
+[node name="Plate" type="CSGCylinder3D" parent="Counter/Compound/Beam/PanLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+radius = 0.09
+height = 0.012
+sides = 14
+material = SubResource("ScaleBrass")
+layers = 524288
+
+[node name="Stack" type="Node3D" parent="Counter/Compound/Beam/PanLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.254, 0)
+visible = false
+
+[node name="Brass" type="CSGCylinder3D" parent="Counter/Compound/Beam/PanLeft/Stack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+radius = 0.036
+height = 0.06
+sides = 14
+material = SubResource("ScaleBrass")
+layers = 524288
+
+[node name="PanRight" type="Node3D" parent="Counter/Compound/Beam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 0, 0)
+
+[node name="PanRightWires" type="MultiMeshInstance3D" parent="Counter/Compound/Beam/PanRight"]
+layers = 524288
+multimesh = SubResource("CounterCompoundBeamPanRightPanRightWires")
+
+[node name="Plate" type="CSGCylinder3D" parent="Counter/Compound/Beam/PanRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+radius = 0.09
+height = 0.012
+sides = 14
+material = SubResource("ScaleBrass")
+layers = 524288
+
+[node name="Mound" type="Node3D" parent="Counter/Compound/Beam/PanRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.254, 0)
+visible = false
+
+[node name="Powder" type="CSGCylinder3D" parent="Counter/Compound/Beam/PanRight/Mound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+radius = 0.075
+height = 0.05
+sides = 14
+material = SubResource("Powder")
+layers = 524288
+cone = true
+
+[node name="Jar" type="CSGCylinder3D" parent="Counter/Compound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.1, -0.12)
+radius = 0.055
+height = 0.2
+sides = 14
+material = SubResource("JarWhite")
+layers = 524288
+
+[node name="JarText" type="Label3D" parent="Counter/Compound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.1, -0.063)
+pixel_size = 0.001
+double_sided = false
+modulate = Color(0.0784, 0.0941, 0.1098, 1)
+text = "Rx"
+font_size = 48
+outline_size = 0
+layers = 524288
+
+[node name="DrawerHole" type="CSGBox3D" parent="Counter/Compound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.301)
+size = Vector3(0.5, 0.17, 0.004)
+material = SubResource("Black")
+layers = 524288
+
+[node name="Drawer" type="Node3D" parent="Counter/Compound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.31)
+
+[node name="DrawerParts" type="MultiMeshInstance3D" parent="Counter/Compound/Drawer"]
+layers = 524288
+multimesh = SubResource("CounterCompoundDrawerDrawerParts")
+
+[node name="DrawerPull" type="MultiMeshInstance3D" parent="Counter/Compound/Drawer"]
+layers = 524288
+multimesh = SubResource("CounterCompoundDrawerDrawerPull")
+
+[node name="DrawerText" type="Label3D" parent="Counter/Compound/Drawer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0.0105)
+pixel_size = 0.001
+double_sided = false
+modulate = Color(0.0784, 0.0941, 0.1098, 1)
+text = "OPENS BY WEIGHT"
+font_size = 40
+outline_size = 0
+layers = 524288
+
+[node name="Key" type="StaticBody3D" parent="Counter/Compound/Drawer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -0.12)
+visible = false
+script = ExtResource("11")
+item = "key_diagnostics"
+prompt = "Take the key"
+taken_message = "A key. The tag says DIAGNOSTICS."
+
+[node name="Collision" type="CollisionShape3D" parent="Counter/Compound/Drawer/Key"]
+shape = SubResource("DrawerKeyBox")
+disabled = true
+
+[node name="Bow" type="CSGBox3D" parent="Counter/Compound/Drawer/Key"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0, 0)
+size = Vector3(0.05, 0.008, 0.05)
+material = SubResource("KeyBrass")
+layers = 524288
+
+[node name="Bit" type="CSGBox3D" parent="Counter/Compound/Drawer/Key"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0, 0)
+size = Vector3(0.1, 0.007, 0.016)
+material = SubResource("KeyBrass")
+layers = 524288
+
+[node name="Tag" type="CSGBox3D" parent="Counter/Compound/Drawer/Key"]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, -0.1, -0.002, 0.02)
+size = Vector3(0.06, 0.003, 0.035)
+material = SubResource("Powder")
+layers = 524288
+
+[node name="Clink" type="AudioStreamPlayer3D" parent="Counter/Compound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+stream = ExtResource("12")
+bus = &"SFX"
+max_distance = 10.0
+unit_size = 2.0
+
+[node name="Pour" type="AudioStreamPlayer3D" parent="Counter/Compound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+stream = ExtResource("13")
+bus = &"SFX"
+max_distance = 8.0
+unit_size = 2.0
+
+[node name="Bell" type="AudioStreamPlayer3D" parent="Counter/Compound"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.2)
+stream = ExtResource("14")
+bus = &"SFX"
+max_distance = 30.0
+unit_size = 6.0
+
+[node name="Slide" type="AudioStreamPlayer3D" parent="Counter/Compound/Drawer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+stream = ExtResource("15")
+bus = &"SFX"
+max_distance = 12.0
+unit_size = 3.0
+
 [node name="Shutter" type="Node3D" parent="."]
 
 [node name="Slats" type="MultiMeshInstance3D" parent="Shutter"]
@@ -1188,7 +1463,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.8, 1.15, -7.95)
 shape = SubResource("ShutterShutBox")
 
 [node name="Gap" type="StaticBody3D" parent="Shutter" node_paths=PackedStringArray("one_side", "other_side")]
-script = ExtResource("10")
+script = ExtResource("16")
 prompt = "Crawl under the shutter"
 one_side = NodePath("../Outside")
 other_side = NodePath("../Inside")
@@ -1199,7 +1474,7 @@ shape = SubResource("GapBox")
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="Shutter/Gap"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.3, 0.3, -7.95)
-stream = ExtResource("11")
+stream = ExtResource("17")
 bus = &"SFX"
 max_distance = 12.0
 unit_size = 3.0
@@ -1297,7 +1572,7 @@ shape = SubResource("UnderTheRackBox")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 1.8, -15.5)
 use_collision = true
 size = Vector3(0.01, 3.6, 0.7)
-material = ExtResource("12")
+material = ExtResource("18")
 layers = 524288
 cast_shadow = 0
 
@@ -1305,7 +1580,7 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 1.8, -13.875)
 use_collision = true
 size = Vector3(0.01, 3.6, 0.75)
-material = ExtResource("12")
+material = ExtResource("18")
 layers = 524288
 cast_shadow = 0
 
@@ -1313,7 +1588,7 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.575, 1.8, -13.5)
 use_collision = true
 size = Vector3(2.85, 3.6, 0.01)
-material = ExtResource("12")
+material = ExtResource("18")
 layers = 524288
 cast_shadow = 0
 
@@ -1321,7 +1596,7 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 2.85, -14.7)
 use_collision = true
 size = Vector3(0.01, 1.5, 0.9)
-material = ExtResource("12")
+material = ExtResource("18")
 layers = 524288
 cast_shadow = 0
 
@@ -1337,7 +1612,7 @@ cast_shadow = 3
 [node name="Gate" type="AnimatableBody3D" parent="Cage"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, -14.25)
 sync_to_physics = false
-script = ExtResource("13")
+script = ExtResource("19")
 prompt = "Cage gate"
 required_item = "key_cage"
 item_prompt = "Unlock the cage"
@@ -1352,7 +1627,7 @@ shape = SubResource("CageGateBox")
 [node name="Wire" type="CSGBox3D" parent="Cage/Gate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.45)
 size = Vector3(0.01, 2.06, 0.86)
-material = ExtResource("12")
+material = ExtResource("18")
 layers = 524288
 cast_shadow = 0
 
@@ -1380,7 +1655,7 @@ layers = 524288
 
 [node name="Click" type="AudioStreamPlayer3D" parent="Cage/Gate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.8)
-stream = ExtResource("14")
+stream = ExtResource("20")
 bus = &"SFX"
 max_distance = 10.0
 unit_size = 3.0
@@ -1409,7 +1684,7 @@ multimesh = SubResource("CageSafeLines")
 
 [node name="Keycard" type="StaticBody3D" parent="Cage"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.05, 1.13, -15.56)
-script = ExtResource("15")
+script = ExtResource("11")
 item = "keycard"
 prompt = "Take the keycard"
 taken_message = "Upper floors keycard. It opens the red gates on the stairs, once their readers have power."
@@ -1514,9 +1789,24 @@ size = Vector3(0.36, 0.28, 0.01)
 material = SubResource("Phosphor")
 layers = 524288
 
-[node name="Lines" type="MultiMeshInstance3D" parent="Desk/Terminal"]
+[node name="CodeNote" type="StaticBody3D" parent="Desk/Terminal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.24)
+script = ExtResource("22")
+prompt = "Read the screen"
+
+[node name="Collision" type="CollisionShape3D" parent="Desk/Terminal/CodeNote"]
+shape = SubResource("CodeNoteBox")
+
+[node name="Text" type="Label3D" parent="Desk/Terminal/CodeNote"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
+pixel_size = 0.0007
+double_sided = false
+modulate = Color(0.0157, 0.0745, 0.0392, 1)
+text = "..."
+font = ExtResource("21")
+font_size = 38
+outline_size = 0
 layers = 524288
-multimesh = SubResource("DeskTerminalLines")
 
 [node name="Glow" type="OmniLight3D" parent="Desk"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.38, 1.05, -12.55)
@@ -1543,6 +1833,30 @@ layers = 524288
 [node name="Entries" type="MultiMeshInstance3D" parent="Desk/Ledger"]
 layers = 524288
 multimesh = SubResource("DeskLedgerEntries")
+
+[node name="WeightNote" type="StaticBody3D" parent="Desk/Ledger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 0.04, 0)
+script = ExtResource("22")
+prompt = "Read the prescription"
+
+[node name="Collision" type="CollisionShape3D" parent="Desk/Ledger/WeightNote"]
+shape = SubResource("WeightNoteBox")
+
+[node name="Slip" type="CSGBox3D" parent="Desk/Ledger/WeightNote"]
+transform = Transform3D(0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, 0.9976, 0, 0.002, 0)
+size = Vector3(0.22, 0.003, 0.3)
+material = SubResource("RxSlip")
+layers = 524288
+
+[node name="Text" type="Label3D" parent="Desk/Ledger/WeightNote"]
+transform = Transform3D(0.9976, -0.0698, 0, 0, 0, 1, -0.0698, -0.9976, 0, 0, 0.006, 0)
+pixel_size = 0.0008
+double_sided = false
+modulate = Color(0.1255, 0.1412, 0.1647, 1)
+text = "..."
+font_size = 26
+outline_size = 0
+layers = 524288
 
 [node name="Stool" type="CSGCylinder3D" parent="Desk"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.05, 0.45, -13.05)
@@ -1579,14 +1893,14 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.4, 0.3, -13.3)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("16")
+script = ExtResource("23")
 
 [node name="Collision" type="CollisionShape3D" parent="Bottles/North"]
 shape = SubResource("NorthSpill")
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="Bottles/North"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-stream = ExtResource("17")
+stream = ExtResource("24")
 bus = &"SFX"
 max_distance = 16.0
 unit_size = 4.0
@@ -1595,14 +1909,14 @@ unit_size = 4.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.65, 0.3, -9.38)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("16")
+script = ExtResource("23")
 
 [node name="Collision" type="CollisionShape3D" parent="Bottles/South"]
 shape = SubResource("SouthSpill")
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="Bottles/South"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-stream = ExtResource("17")
+stream = ExtResource("24")
 bus = &"SFX"
 max_distance = 16.0
 unit_size = 4.0

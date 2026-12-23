@@ -20,7 +20,7 @@ var work_light := false
 const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
 
 @onready var _waiting_doors: DoubleDoor = $Lobby/Doors/ToWaitingRoom
-@onready var _television: Television = $WaitingRoom/Television/Set
+@onready var _puzzles: Array[Puzzle] = [$WaitingRoom/Television/Set, $Pharmacy/Counter/Compound]
 @onready var _card_gates: Array[Gate] = [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]
 @onready var _start := _player.global_transform
 
@@ -29,7 +29,8 @@ func _ready() -> void:
 	_environment.ambient_light_energy = dark_ambient
 	_jose.caught_player.connect(_on_player_caught)
 	_waiting_doors.opened.connect(_widen_round)
-	_television.howled.connect(func() -> void: _jose.hear(_television.global_position * Vector3(1, 0, 1), Television.HOWL_CARRIES))
+	for puzzle in _puzzles:
+		puzzle.alarmed.connect(func() -> void: _jose.hear(puzzle.global_position * Vector3(1, 0, 1), Puzzle.ALARM_CARRIES))
 	for door: DoubleDoor in [$Emergency/Quarantine/Doors, $Hallway/Doors/FireDoors, $Lobby/Doors/ToHallway, _waiting_doors, $Pharmacy/CorridorDoor, $Pharmacy/StaffDoor]:
 		door.opened.connect(_jose.hear.bind(door.global_position, DOOR_NOISE))
 	var diagnostics: DoubleDoor = $Hallway/Doors/DiagnosticsDoors
@@ -46,7 +47,8 @@ func _ready() -> void:
 	# After _start is set, which stays the ambulance doors.
 	_saving.resume()
 	# One number for all puzzles of a night. The boiler room makes it and saves it.
-	_television.night = ($BoilerRoom as BoilerRoom).valves.night
+	for puzzle in _puzzles:
+		puzzle.night = ($BoilerRoom as BoilerRoom).valves.night
 	if _waiting_doors.is_open:
 		_widen_round()
 

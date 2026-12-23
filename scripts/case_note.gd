@@ -1,6 +1,6 @@
 class_name CaseNote
 extends StaticBody3D
-## A paper with a clue for a puzzle. The puzzle writes it, and pins the clue when it is read.
+## A paper or a screen with a clue for a puzzle. The puzzle writes it, and pins the clue when it is read.
 
 signal read
 
@@ -9,6 +9,8 @@ var text := "":
 	set(value):
 		text = value
 		($Text as Label3D).text = value
+## What he reads out, if not simply the text.
+var says := ""
 
 
 func get_prompt(_player: Player) -> String:
@@ -16,5 +18,5 @@ func get_prompt(_player: Player) -> String:
 
 
 func interact(player: Player) -> void:
-	player.hud.show_message("\"%s\"" % text.replace("\n", " "))
+	player.hud.show_message(says if says else "\"%s\"" % text.replace("\n", " "))
 	read.emit()

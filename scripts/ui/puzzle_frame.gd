@@ -3,11 +3,11 @@ extends CanvasLayer
 ## The frame for every puzzle, sheet docs/sketches/systems/08: STEP BACK, the puzzle's own controls, and the case notebook.
 ## The game goes on behind it. Dr. Jose can see him, hear him and catch him here.
 ##
-## A puzzle has MISSION, TITLE, WORK (the path of a scene with setup(puzzle); a preload would load in a circle), step_text(), look_at_point() and the signal `changed`.
+## What it shows is a Puzzle, see scripts/puzzle.gd.
 
 const FADE := 0.15
 
-var _puzzle: Node
+var _puzzle: Puzzle
 var _player: Player
 var _work: Control
 var _fade: Tween
@@ -29,21 +29,21 @@ func is_open() -> bool:
 	return _puzzle != null
 
 
-func open(puzzle: Node, player: Player) -> void:
+func open(puzzle: Puzzle, player: Player) -> void:
 	if is_open() or player.frozen:
 		return
 	_puzzle = puzzle
 	_player = player
-	_work = (load(puzzle.WORK) as PackedScene).instantiate()
+	_work = (load(puzzle.work_path()) as PackedScene).instantiate()
 	_place.add_child(_work)
 	_work.setup(puzzle)
-	_title.text = puzzle.TITLE
-	_notebook.current = puzzle.MISSION
+	_title.text = puzzle.title()
+	_notebook.current = puzzle.mission()
 	puzzle.changed.connect(_show_step)
 	_show_step()
 	Input.emulate_mouse_from_touch = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	player.work_at(self, puzzle.look_at_point())
+	player.work_at(self, puzzle.global_position)
 	_fade_to(1.0)
 	show()
 
@@ -69,7 +69,7 @@ func _exit_tree() -> void:
 
 
 func _show_step() -> void:
-	_step.text = "M%02d · %s" % [_puzzle.MISSION, _puzzle.step_text()]
+	_step.text = "M%02d · %s" % [_puzzle.mission(), _puzzle.step_text()]
 
 
 func _fade_to(alpha: float) -> void:
