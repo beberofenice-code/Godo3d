@@ -52,7 +52,9 @@ Purple doors lead to rooms that are not built yet.
 
 The HUD is `scenes/ui/mobile_hud.tscn`, from the sheet `docs/sketches/ui/04_hud_touch_controls.svg`. `scripts/touch_controls.gd` gives each finger one job.
 The four tiles show what Lukas carries. A red bar marks the thing that fits what he looks at. It is used by itself. Tap a tile to read what it does.
-The heart, stamina and lamp battery panel of the sheet is left out until the game has those rules.
+Lukas can run for 8 s. Then he is out of breath: he only walks for 4 s, and Dr. Jose hears him at 7 m, even standing still or crouched.
+Walking or resting brings it all back in 10 s. A thin line at the top left shows how much is left, and is red while he is out of breath.
+The heart and lamp battery of the sheet are left out until the game has those rules.
 
 Heavy grid lines are 1 m apart. The top left corner shows your position in sheet
 coordinates and the distance to whatever is straight ahead.
@@ -76,7 +78,7 @@ He walks a round through the lobby and the hallway, and pushes doors open unless
 
 - He sees your light up to 15 m ahead, or you without it up to 8 m. Crouching makes both 40 percent shorter.
 - He hears running at 12 m, walking at 5 m, crouching at 1.5 m, and doors at 16 m.
-- He hunts at 3.4 m/s. You run at 4.2 and walk at 2.4.
+- He hunts at 3.4 m/s. You run at 4.2, for 8 s at most, and walk at 2.4. Out of breath, you are heard at 7 m.
 - The turnstiles and the triage booth's doorway are too narrow for him. If he cannot reach you, he gives up after a while.
 - If the saw hits you, you go back to the last lantern that saved, and the level is again as it was then.
   Before the first save you wake up at the ambulance doors, and doors and items stay as they were.
@@ -155,6 +157,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `third_floor.gd` checks the third floor arrival and the west wing. Its parts are `climb`, `lever`, `west` and `saved`.
 `cell.gd` checks the padded cell. Its parts are `enter`, `bolt`, `change` and `saved`.
 `hud.gd` checks the HUD and the touch buttons. Its parts are `fingers`, `buttons`, `sprint`, `aim`, `satchel` and `sizes`.
+`stamina.gd` checks running out of breath. Its parts are `run`, `heard` and `screen`.
 `chapel.gd` checks the chapel. Its parts are `crawl`, `room` and `saved`.
 
     godot --headless --path . --import

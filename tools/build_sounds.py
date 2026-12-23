@@ -149,3 +149,14 @@ save('buckle', strain * .7 + .5 * clank(1.1, .86, (2100, 3350, 4700), 26, .3), .
 s = t(1.7)
 rip = band(rng.normal(size=len(s)), 250, 1500) * np.minimum(1, s * 9) * np.clip((1.6 - s) * 4, 0, 1) * (.35 + .65 * (np.sin(2 * np.pi * (26 * s + 9 * s * s)) > 0))
 save('rip', rip, .85, '')
+
+# Out of breath: six breaths, in and out, slowing down.
+s = t(5)
+breath = np.zeros(len(s))
+high, low, voice = band(rng.normal(size=len(s)), 900, 3200), band(rng.normal(size=len(s)), 350, 1500), np.sin(2 * np.pi * 118 * s)
+at = .02
+for i in range(6):
+    long, loud = .62 + .07 * i, 1 - .13 * i
+    breath += loud * (.55 * high * np.exp(-((s - at - long * .22) / (long * .11)) ** 2) + (low + .12 * voice) * np.exp(-((s - at - long * .62) / (long * .16)) ** 2))
+    at += long
+save('breath', breath * np.clip((5 - s) * 4, 0, 1), .6, '')

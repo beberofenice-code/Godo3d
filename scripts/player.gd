@@ -20,10 +20,20 @@ const CRAWL_DOWN := 0.35
 const BOB := Vector2(0.014, 0.028)
 const STEPS_PER_METER := 1.35
 
+## Seconds he can run for, and seconds from out of breath to fresh again.
+const RUN_FOR := 8.0
+const REST_FOR := 10.0
+## Out of breath he cannot run until this much is back, and can be heard this far off, in m, even if he stands still.
+const BREATH_BACK := 0.4
+const BREATH_NOISE := 7.0
+
 var items: Array[String] = []
 var crouched := false
 ## Set while he is caught: no moving, looking or using things.
 var frozen := false
+## 1 is fresh, 0 is out of breath.
+var stamina := 1.0
+var winded := false
 var view := View.EYES
 ## Set by the touch stick; keyboard input is added to it.
 var touch_move := Vector2.ZERO
@@ -37,6 +47,7 @@ var _sway := 0.0
 @onready var ray: RayCast3D = $Head/Camera/InteractRay
 @onready var measure_ray: RayCast3D = $Head/Camera/MeasureRay
 @onready var hud: Hud = $Hud
+@onready var _breath: AudioStreamPlayer = $Breath
 @onready var _eyes: Camera3D = $Head/Camera
 @onready var _outside_arm: SpringArm3D = $Head/OutsideArm
 @onready var _outside: Camera3D = $Head/OutsideArm/Camera
@@ -72,6 +83,7 @@ func look(amount: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	if frozen:
+		_use_breath(false, delta)
 		return
 	if Settings.value("crouch") == "hold":
 		if Input.is_action_pressed("crouch") != crouched:
@@ -88,9 +100,10 @@ func _physics_process(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") + touch_move
 	input = input.limit_length(1.0)
 	var speed := walk_speed
+	var running := Input.is_action_pressed("run") and not crouched and not winded
 	if crouched:
 		speed = crouch_speed
-	elif Input.is_action_pressed("run"):
+	elif running:
 		speed = run_speed
 	var direction := global_basis * Vector3(input.x, 0.0, input.y)
 	velocity.x = move_toward(velocity.x, direction.x * speed, 20.0 * delta)
@@ -98,6 +111,8 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	move_and_slide()
+	# Pushing a wall costs nothing.
+	_use_breath(running and Vector2(get_real_velocity().x, get_real_velocity().z).length() > walk_speed + 0.1, delta)
 	lukas.move(global_basis.inverse() * get_real_velocity(), crouched, delta)
 	_bob_head(delta)
 
@@ -106,6 +121,26 @@ func _physics_process(delta: float) -> void:
 	hud.show_target(target.get_prompt(self) if target else "", item, items.has(item))
 	if target and Input.is_action_just_pressed("interact"):
 		target.interact(self)
+
+
+func _use_breath(running: bool, delta: float) -> void:
+	if running:
+		stamina = maxf(0.0, stamina - delta / RUN_FOR)
+		if stamina == 0.0:
+			winded = true
+			_breath.play()
+			Settings.buzz(60)
+		return
+	stamina = minf(1.0, stamina + delta / REST_FOR)
+	if winded and stamina >= BREATH_BACK:
+		winded = false
+
+
+## Fresh again at once, when he wakes up.
+func rest() -> void:
+	stamina = 1.0
+	winded = false
+	_breath.stop()
 
 
 func _bob_head(delta: float) -> void:
@@ -177,11 +212,14 @@ func apply_settings() -> void:
 ## How far away he can be heard, in m. Follows his real speed, so pushing a wall is silent.
 func noise() -> float:
 	var speed := Vector2(get_real_velocity().x, get_real_velocity().z).length()
-	if frozen or speed < 0.3:
+	if frozen:
 		return 0.0
+	var least := BREATH_NOISE if winded else 0.0
+	if speed < 0.3:
+		return least
 	if crouched:
-		return 1.5
-	return 12.0 if speed > (walk_speed + run_speed) / 2.0 else 5.0
+		return maxf(1.5, least)
+	return 12.0 if speed > (walk_speed + run_speed) / 2.0 else maxf(5.0, least)
 
 
 ## The node in reach that can be used, or null. Looks up from the collider that was hit.

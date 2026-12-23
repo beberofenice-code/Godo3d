@@ -53,6 +53,7 @@ func _on_player_caught() -> void:
 	_player.global_transform = _start
 	_player.velocity = Vector3.ZERO
 	_player.head.rotation = Vector3.ZERO
+	_player.rest()
 	_jose.reset()
 	_player.frozen = false
 	_player.hud.show_black(false)

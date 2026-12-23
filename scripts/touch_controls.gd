@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 	if _look_by:
 		_player.look(_look_by * LOOK_SENSITIVITY)
 		_look_by = Vector2.ZERO
-	if sprint_locked and _player.frozen:
+	if sprint_locked and (_player.frozen or _player.winded):
 		_lock_sprint(false)
 	if _button_fingers.values().has(LIGHT) and not _light_done:
 		_light_since += delta
@@ -105,7 +105,7 @@ func _process(delta: float) -> void:
 			_light_done = true
 			_tap_action("work_light")
 			Settings.buzz(20)
-	var state := [_hud.can_use, _player.crouched, _player.flashlight.visible]
+	var state := [_hud.can_use, _player.crouched, _player.flashlight.visible, _player.winded]
 	if state != _drawn:
 		_drawn = state
 		queue_redraw()
@@ -208,7 +208,7 @@ func _release(finger: int) -> void:
 func _push_stick() -> void:
 	var push := _stick_at - _stick_origin
 	_player.touch_move = (push / RING).limit_length(1.0)
-	if -push.y >= LOCK_AT and absf(push.x) < RING and not _player.crouched:
+	if -push.y >= LOCK_AT and absf(push.x) < RING and not _player.crouched and not _player.winded:
 		_lock_sprint(true)
 	elif push.length() < RING:
 		_lock_sprint(false)
@@ -275,16 +275,18 @@ func _draw_button(button: String) -> void:
 	var at := button_position(button)
 	var radius: float = BUTTONS[button][2]
 	var held := _button_fingers.values().has(button) or (button == "run" and sprint_locked)
+	# Out of breath: SPRINT does nothing for a while.
+	var fade := 0.35 if button == "run" and _player.winded else 1.0
 	var hot: bool = button == USE and _hud.can_use
 	draw_circle(at, radius, HELD if held else GLASS, true, -1.0, true)
 	if hot:
 		for i in 4:
 			draw_arc(at, radius + 2.0 + i * 3.0, 0.0, TAU, 64, Color(RED, 0.22 - i * 0.05), 4.0, true)
-	draw_arc(at, radius, 0.0, TAU, 64, RED if hot else Color.WHITE if held else EDGE, 3.7 if hot else 1.7, true)
+	draw_arc(at, radius, 0.0, TAU, 64, RED if hot else Color.WHITE if held and fade == 1.0 else EDGE, 3.7 if hot else 1.7, true)
 	var icon := Vector2.ONE * radius * 1.45
-	var tint := WARM if button == LIGHT and _player.flashlight.visible else INK
+	var tint := WARM if button == LIGHT and _player.flashlight.visible else Color(INK, fade)
 	draw_texture_rect(ICONS[button], Rect2(at - icon / 2.0, icon), false, tint)
 	if button == "crouch" and _player.crouched:
 		draw_circle(at + Vector2(23, -23), 6.5, Color("090c10"), true, -1.0, true)
 		draw_circle(at + Vector2(23, -23), 4.6, RED, true, -1.0, true)
-	draw_string(FONT, at + Vector2(-60, radius + 20.0), BUTTONS[button][0], HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color.WHITE if hot else Color(INK, 0.85))
+	draw_string(FONT, at + Vector2(-60, radius + 20.0), BUTTONS[button][0], HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color.WHITE if hot else Color(INK, 0.85 * fade))

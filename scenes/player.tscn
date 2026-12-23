@@ -6,6 +6,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="5"]
 [ext_resource type="Script" path="res://scripts/outlines.gd" id="6"]
+[ext_resource type="AudioStream" path="res://assets/sounds/breath.wav" id="7"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
 radius = 0.38
@@ -59,6 +60,11 @@ near = 0.05
 far = 80.0
 
 [node name="Lukas" parent="." instance=ExtResource("4")]
+
+[node name="Breath" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7")
+volume_db = -4.0
+bus = &"SFX"
 
 [node name="Hud" parent="." instance=ExtResource("2")]
 
