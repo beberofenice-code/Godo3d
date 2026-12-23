@@ -52,6 +52,7 @@ omni_range = 0.8
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.2)
 unit_size = 4.0
 max_distance = 14.0
+bus = &"SFX"
 
 [node name="Keys" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.85, -0.13)
@@ -59,3 +60,4 @@ stream = ExtResource("6")
 volume_db = -10.0
 unit_size = 4.0
 max_distance = 14.0
+bus = &"SFX"

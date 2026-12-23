@@ -13,6 +13,9 @@ enum View { EYES, BEHIND, FRONT }
 const STAND_HEIGHT := 1.78
 const CROUCH_HEIGHT := 1.1
 const EYE_BELOW_TOP := 0.12
+## Head bob at full walking speed: how far the eyes sway sideways and dip, in m, and steps per meter.
+const BOB := Vector2(0.014, 0.028)
+const STEPS_PER_METER := 1.35
 
 var items: Array[String] = []
 var crouched := false
@@ -21,6 +24,9 @@ var frozen := false
 var view := View.EYES
 ## Set by the touch stick; keyboard input is added to it.
 var touch_move := Vector2.ZERO
+
+var _stride := 0.0
+var _sway := 0.0
 
 @onready var head: Node3D = $Head
 @onready var lukas: Lukas = $Lukas
@@ -38,6 +44,8 @@ var touch_move := Vector2.ZERO
 func _ready() -> void:
 	_outside_arm.add_excluded_object(get_rid())
 	_show_view()
+	add_to_group("settings")
+	apply_settings()
 	if not DisplayServer.is_touchscreen_available():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -45,8 +53,6 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		look(event.relative * mouse_sensitivity)
-	elif event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and not DisplayServer.is_touchscreen_available():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -54,6 +60,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func look(amount: Vector2) -> void:
 	if frozen:
 		return
+	amount *= Settings.value("sensitivity")
+	if Settings.value("invert_y"):
+		amount.y = -amount.y
 	rotate_y(-amount.x)
 	head.rotation.x = clampf(head.rotation.x - amount.y, -1.45, 1.45)
 
@@ -61,7 +70,10 @@ func look(amount: Vector2) -> void:
 func _physics_process(delta: float) -> void:
 	if frozen:
 		return
-	if Input.is_action_just_pressed("crouch"):
+	if Settings.value("crouch") == "hold":
+		if Input.is_action_pressed("crouch") != crouched:
+			_set_crouched(not crouched, true)
+	elif Input.is_action_just_pressed("crouch"):
 		_set_crouched(not crouched)
 	if Input.is_action_just_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
@@ -84,11 +96,24 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 	move_and_slide()
 	lukas.move(global_basis.inverse() * get_real_velocity(), crouched, delta)
+	_bob_head(delta)
 
 	var target := interaction_target()
 	hud.show_prompt(target.get_prompt(self) if target else "")
 	if target and Input.is_action_just_pressed("interact"):
 		target.interact(self)
+
+
+func _bob_head(delta: float) -> void:
+	var speed := Vector2(get_real_velocity().x, get_real_velocity().z).length() if is_on_floor() else 0.0
+	_stride = fmod(_stride + speed * STEPS_PER_METER * delta, 2.0)
+	_sway = lerpf(_sway, clampf(speed / walk_speed, 0.0, 1.5), 1.0 - exp(-8.0 * delta))
+	var size: float = _sway * (1.0 - Settings.value("less_bob"))
+	_eyes.position = Vector3(sin(_stride * PI) * BOB.x, -absf(sin(_stride * PI)) * BOB.y, 0.0) * size
+
+
+func apply_settings() -> void:
+	flashlight.shadow_enabled = Settings.value("shadows")
 
 
 ## How far away he can be heard, in m. Follows his real speed, so pushing a wall is silent.
@@ -126,9 +151,10 @@ func _show_view() -> void:
 	hud.show_crosshair(not outside)
 
 
-func _set_crouched(value: bool) -> void:
+func _set_crouched(value: bool, quiet := false) -> void:
 	if not value and test_move(global_transform, Vector3.UP * (STAND_HEIGHT - CROUCH_HEIGHT)):
-		hud.show_message("No room to stand up here.")
+		if not quiet:
+			hud.show_message("No room to stand up here.")
 		return
 	crouched = value
 	var height := CROUCH_HEIGHT if crouched else STAND_HEIGHT

@@ -71,7 +71,7 @@ func get_prompt(_player: Player) -> String:
 func interact(by: Player) -> void:
 	if speaking or lines.is_empty():
 		return
-	by.hud.show_message("PEDRO: " + lines[_next])
+	by.hud.show_subtitle("PEDRO: " + lines[_next])
 	_voice = voices[_next] if _next < voices.size() else null
 	# The last line repeats.
 	_next = mini(_next + 1, lines.size() - 1)

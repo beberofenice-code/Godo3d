@@ -28,8 +28,6 @@ func _test_enter() -> void:
 	check(ProjectSettings.get_setting("application/run/main_scene") == MENU, "the game starts at the main menu")
 	await _open(MENU)
 	check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "the mouse is free in the menu")
-	await _tap(_button("Settings"))
-	check(_at("MainMenu"), "SETTINGS does nothing yet")
 	await _tap(_button("Play"))
 	await _until(func() -> bool: return _at("MapSelect"))
 	check(_at("MapSelect"), "PLAY opens the map select")
@@ -61,7 +59,7 @@ func _test_enter() -> void:
 	await _until(func() -> bool: return _at("Greybox"))
 	check(_at("Greybox"), "a tap anywhere enters while he is still calling")
 	check(not Input.emulate_mouse_from_touch, "the game reads fingers itself again")
-	check(quit_on_go_back, "the back button works as before in the game")
+	check(not quit_on_go_back, "the back button cannot close the game from here")
 	await _frames(30)
 	check(_at("Greybox") and (current_scene.get_node("Player") as Player).is_on_floor(), "Lukas stands at the ambulance doors")
 
@@ -81,6 +79,13 @@ func _test_back() -> void:
 	await _tap(_button("Credits"))
 	await _tap(_button("CloseCredits"))
 	check(not panel.visible, "CLOSE closes the credits")
+
+	await _tap(_button("Settings"))
+	var settings: SettingsScreen = current_scene.get_node("SettingsScreen")
+	check(settings.visible and not quit_on_go_back, "SETTINGS opens over the menu")
+	_press_back()
+	await _frames(2)
+	check(not settings.visible and _at("MainMenu") and quit_on_go_back, "back closes the settings")
 
 	await _open(SELECT)
 	check(not quit_on_go_back, "back does not close the game from the map select")

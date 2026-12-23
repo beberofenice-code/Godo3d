@@ -42,6 +42,7 @@ func toggle_work_light() -> void:
 func _on_player_caught() -> void:
 	_player.frozen = true
 	_player.hud.show_black(true)
+	Settings.buzz(400)
 	await get_tree().create_timer(BLACKOUT, true, true).timeout
 	_player.global_transform = _start
 	_player.velocity = Vector3.ZERO

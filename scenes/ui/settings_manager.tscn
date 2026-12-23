@@ -1,0 +1,34 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/shaders/grain.gdshader" id="2"]
+[ext_resource type="Shader" path="res://assets/shaders/brightness.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="Grain"]
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="Brightness"]
+shader = ExtResource("3")
+
+[node name="SettingsManager" type="Node"]
+process_mode = 3
+script = ExtResource("1")
+
+[node name="Grain" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Noise" type="ColorRect" parent="Grain"]
+material = SubResource("Grain")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Brightness" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="Curve" type="ColorRect" parent="Brightness"]
+visible = false
+material = SubResource("Brightness")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

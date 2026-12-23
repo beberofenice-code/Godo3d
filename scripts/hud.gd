@@ -10,6 +10,8 @@ const ROOMS := {
 	"01b LANDING": AABB(Vector3(-10, 3, -14), Vector3(20, 4, 14)),
 }
 
+const MESSAGE_SIZE := 22
+
 @onready var _player: Player = owner
 @onready var _prompt: Label = $Prompt
 @onready var _message: Label = $Message
@@ -36,7 +38,16 @@ func show_prompt(text: String) -> void:
 
 func show_message(text: String) -> void:
 	_message.text = text
+	_message.add_theme_font_size_override("font_size", MESSAGE_SIZE)
 	_timer.start()
+
+
+## Something a person says. The settings can hide it or change its size.
+func show_subtitle(text: String) -> void:
+	if not Settings.value("subtitles"):
+		return
+	show_message(text)
+	_message.add_theme_font_size_override("font_size", Settings.subtitle_size(MESSAGE_SIZE))
 
 
 func show_crosshair(shown: bool) -> void:

@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/item_slot.gd" id="2"]
+
+[node name="ItemSlot" type="Button"]
+custom_minimum_size = Vector2(117, 117)
+toggle_mode = true
+theme = ExtResource("1")
+theme_type_variation = &"SlotButton"
+script = ExtResource("2")
+
+[node name="Icon" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+expand_mode = 1
+stretch_mode = 5

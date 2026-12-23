@@ -6,17 +6,25 @@ The design sheets are in `docs/sketches/`. All of them share one origin: the fro
 ## Menus
 
 Open the project in Godot 4.8 and press F5. The main menu leads to the map select, the loading screen and the hospital.
-They follow the sheets `docs/sketches/ui/00` to `02` and are in `scenes/ui/`, with colors and fonts in `assets/menu/menu_theme.tres`.
+They follow the sheets `docs/sketches/ui/00` to `04` and are in `scenes/ui/`, with colors and fonts in `assets/menu/menu_theme.tres`.
 
-- Main menu: the corridor on the right is live 3D, `scenes/ui/menu_corridor.tscn`. SETTINGS is dimmed until sheet 03 is built.
+- Main menu: the corridor on the right is live 3D, `scenes/ui/menu_corridor.tscn`.
 - Map select: one card for each `.tres` in `maps/` that is listed in `maps` on `scenes/ui/map_select.tscn`. A locked map shows nothing of itself.
   Waipu Hospital opens the grey-box, until its own first scene is built. Change `entry_scene_path` in `maps/waipu_hospital.tres` then.
 - Loading: the bar is the loader's real progress. Pedro's call is a mumbled placeholder. To replace it, import the recording with
   Compress Mode set to PCM, or the sound wave stays flat, and set `line_times` on `scenes/ui/loading_screen.tscn` to when he says each line.
 
+- Pause: the button in the top left corner, Escape, the phone's back button, a call or leaving the app. `scenes/ui/pause_menu.tscn` is part of the player.
+  What it says about carried things is in `scripts/items.gd`; add a line there for each new item. LAST SAVE says NONE YET until saving is built.
+- Settings: opens from the main menu and the pause menu. Read a value with `Settings.value("haptics")`; the list is in `scripts/ui/settings.gd`.
+  A node in the group `settings` gets `apply_settings()` after each change. Only APPLY & SAVE writes `user://settings.cfg`.
+- Put every sound on the `SFX` or `Ambience` bus, so its volume slider reaches it.
+- For haptics on Android, tick the VIBRATE permission when you make the export preset.
+
 Escape or the phone's back button goes one screen back.
 
     godot --headless --path . --fixed-fps 60 -s tests/menus.gd
+    godot --headless --path . --fixed-fps 60 -s tests/settings.gd
 
 ## Grey-box
 

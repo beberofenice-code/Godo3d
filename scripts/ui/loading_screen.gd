@@ -33,6 +33,8 @@ func _ready() -> void:
 	%Title.text = map.display_name.to_upper()
 	%Retry.pressed.connect(_load)
 	%Back.pressed.connect(go_back)
+	for row in _said:
+		row.add_theme_font_size_override("font_size", Settings.subtitle_size(row.get_theme_font_size("font_size")))
 	_wave.read(_call.stream)
 	_call.play()
 	_load()
@@ -78,7 +80,7 @@ func _show_call() -> void:
 			talking = _call_time < line_times[i].y
 	for row in _said.size():
 		var line := said - (_said.size() - 1 - row)
-		_said[row].text = lines[line] if line >= 0 else ""
+		_said[row].text = lines[line] if line >= 0 and Settings.value("subtitles") else ""
 	_radio_on.visible = talking
 	_wave.move_to(_call_time)
 
@@ -97,5 +99,4 @@ func _enter() -> void:
 		return
 	var scene: PackedScene = ResourceLoader.load_threaded_get(map.entry_scene_path)
 	Input.emulate_mouse_from_touch = false
-	get_tree().quit_on_go_back = true
 	get_tree().change_scene_to_packed(scene)

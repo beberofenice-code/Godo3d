@@ -29,6 +29,8 @@ func _ready() -> void:
 	var animations: AnimationPlayer = $Jose/AnimationPlayer
 	animations.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR
 	animations.play("Idle")
+	add_to_group("settings")
+	apply_settings()
 	get_viewport().size_changed.connect(_aim)
 	_aim()
 
@@ -48,6 +50,10 @@ func _process(delta: float) -> void:
 	_face.emission_energy_multiplier = _face_energy * bright
 	_floor.set_shader_parameter("glint_strength", 0.5 * bright)
 	_lamp.global_position = _skeleton.global_transform * (_skeleton.get_bone_global_pose(_bone_head) * LAMP_AT)
+
+
+func apply_settings() -> void:
+	get_viewport().scaling_3d_scale = Settings.value("scale")
 
 
 ## The sign dips twice every seven seconds.

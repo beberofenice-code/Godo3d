@@ -1,0 +1,315 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/shaders/backdrop_blur.gdshader" id="2"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="4"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/play.svg" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_screen.tscn" id="6"]
+
+[sub_resource type="ShaderMaterial" id="Blur"]
+shader = ExtResource("2")
+shader_parameter/tint = Color(0.0353, 0.0471, 0.0627, 0.45)
+
+[sub_resource type="Gradient" id="Dark"]
+offsets = PackedFloat32Array(0, 0.35, 0.7)
+colors = PackedColorArray(0.0353, 0.0471, 0.0627, 0.92, 0.0353, 0.0471, 0.0627, 0.7, 0.0353, 0.0471, 0.0627, 0.15)
+
+[sub_resource type="GradientTexture2D" id="DarkTexture"]
+gradient = SubResource("Dark")
+width = 256
+height = 4
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 15
+script = ExtResource("1")
+main_menu_scene = "res://scenes/ui/main_menu.tscn"
+
+[node name="BackdropBlur" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+material = SubResource("Blur")
+
+[node name="Vignette" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("DarkTexture")
+expand_mode = 1
+
+[node name="Screen" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3")
+
+[node name="SafeArea64" type="MarginContainer" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4")
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 40
+
+[node name="Row" type="HBoxContainer" parent="Screen/SafeArea64"]
+mouse_filter = 2
+
+[node name="Indent" type="Control" parent="Screen/SafeArea64/Row"]
+custom_minimum_size = Vector2(50, 0)
+mouse_filter = 2
+
+[node name="Menu" type="VBoxContainer" parent="Screen/SafeArea64/Row"]
+mouse_filter = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 13
+
+[node name="Head" type="VBoxContainer" parent="Screen/SafeArea64/Row/Menu"]
+mouse_filter = 2
+theme_override_constants/separation = -4
+
+[node name="Eyebrow" type="Label" parent="Screen/SafeArea64/Row/Menu/Head"]
+theme_type_variation = &"Eyebrow"
+text = "BETTER TO BE OUT // GAME STOPPED"
+
+[node name="Title" type="Label" parent="Screen/SafeArea64/Row/Menu/Head"]
+theme_type_variation = &"Paused"
+text = "PAUSED"
+
+[node name="Rule" type="ColorRect" parent="Screen/SafeArea64/Row/Menu"]
+custom_minimum_size = Vector2(368, 3)
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Gap" type="Control" parent="Screen/SafeArea64/Row/Menu"]
+custom_minimum_size = Vector2(0, 6)
+mouse_filter = 2
+
+[node name="Resume" type="Button" parent="Screen/SafeArea64/Row/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(368, 85)
+size_flags_horizontal = 0
+alignment = 0
+theme_type_variation = &"MainButton"
+text = "RESUME"
+theme_override_font_sizes/font_size = 34
+
+[node name="Edge" type="ColorRect" parent="Screen/SafeArea64/Row/Menu/Resume"]
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Play" type="TextureRect" parent="Screen/SafeArea64/Row/Menu/Resume"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -12.0
+offset_bottom = 12.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -42
+offset_right = -24
+modulate = Color(1, 1, 1, 1)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="OpenSettings" type="Button" parent="Screen/SafeArea64/Row/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(368, 85)
+size_flags_horizontal = 0
+alignment = 0
+theme_type_variation = &"SideButton"
+text = "SETTINGS"
+
+[node name="MainMenu" type="Button" parent="Screen/SafeArea64/Row/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(368, 85)
+size_flags_horizontal = 0
+alignment = 0
+theme_type_variation = &"SideButton"
+text = "MAIN MENU"
+
+[node name="Gap2" type="Control" parent="Screen/SafeArea64/Row/Menu"]
+custom_minimum_size = Vector2(0, 4)
+mouse_filter = 2
+
+[node name="Still" type="Label" parent="Screen/SafeArea64/Row/Menu"]
+theme_type_variation = &"Note"
+text = "Everything in the hospital stands still, Dr. Jose too."
+
+[node name="Middle" type="Control" parent="Screen/SafeArea64/Row"]
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="Status" type="PanelContainer" parent="Screen/SafeArea64/Row"]
+mouse_filter = 2
+custom_minimum_size = Vector2(563, 433)
+size_flags_vertical = 4
+theme_type_variation = &"StatusPanel"
+
+[node name="Lines" type="VBoxContainer" parent="Screen/SafeArea64/Row/Status"]
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="In" type="Label" parent="Screen/SafeArea64/Row/Status/Lines"]
+theme_type_variation = &"Eyebrow"
+text = "YOU ARE IN"
+theme_override_font_sizes/font_size = 12
+
+[node name="Place" type="HBoxContainer" parent="Screen/SafeArea64/Row/Status/Lines"]
+mouse_filter = 2
+
+[node name="Room" type="Label" parent="Screen/SafeArea64/Row/Status/Lines/Place"]
+unique_name_in_owner = true
+theme_type_variation = &"Title"
+size_flags_horizontal = 3
+text = "LOBBY"
+
+[node name="Floor" type="Label" parent="Screen/SafeArea64/Row/Status/Lines/Place"]
+unique_name_in_owner = true
+theme_type_variation = &"Body"
+size_flags_vertical = 8
+text = "FIRST FLOOR"
+
+[node name="Rule" type="ColorRect" parent="Screen/SafeArea64/Row/Status/Lines"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Carry" type="Label" parent="Screen/SafeArea64/Row/Status/Lines"]
+theme_type_variation = &"Eyebrow"
+text = "YOU CARRY"
+theme_override_font_sizes/font_size = 12
+
+[node name="Scroll" type="ScrollContainer" parent="Screen/SafeArea64/Row/Status/Lines"]
+custom_minimum_size = Vector2(507, 118)
+vertical_scroll_mode = 0
+horizontal_scroll_mode = 3
+follow_focus = true
+
+[node name="Slots" type="HBoxContainer" parent="Screen/SafeArea64/Row/Status/Lines/Scroll"]
+unique_name_in_owner = true
+theme_override_constants/separation = 13
+
+[node name="ItemName" type="Label" parent="Screen/SafeArea64/Row/Status/Lines"]
+unique_name_in_owner = true
+theme_type_variation = &"ItemName"
+
+[node name="ItemDoes" type="Label" parent="Screen/SafeArea64/Row/Status/Lines"]
+unique_name_in_owner = true
+theme_type_variation = &"Body"
+autowrap_mode = 3
+
+[node name="Space" type="Control" parent="Screen/SafeArea64/Row/Status/Lines"]
+mouse_filter = 2
+size_flags_vertical = 3
+
+[node name="Rule2" type="ColorRect" parent="Screen/SafeArea64/Row/Status/Lines"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Save" type="HBoxContainer" parent="Screen/SafeArea64/Row/Status/Lines"]
+mouse_filter = 2
+
+[node name="Word" type="Label" parent="Screen/SafeArea64/Row/Status/Lines/Save"]
+theme_type_variation = &"Eyebrow"
+text = "LAST SAVE"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+
+[node name="Where" type="Label" parent="Screen/SafeArea64/Row/Status/Lines/Save"]
+theme_type_variation = &"Body"
+text = "NONE YET"
+theme_override_font_sizes/font_size = 13
+
+[node name="Ask" type="ColorRect" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196, 0.0275, 0.0392, 0.8)
+
+[node name="Center" type="CenterContainer" parent="Screen/Ask"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Screen/Ask/Center"]
+custom_minimum_size = Vector2(640, 0)
+
+[node name="Lines" type="VBoxContainer" parent="Screen/Ask/Center/Panel"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Screen/Ask/Center/Panel/Lines"]
+theme_type_variation = &"Title"
+text = "LEAVE THE HOSPITAL?"
+theme_override_font_sizes/font_size = 38
+
+[node name="Text" type="Label" parent="Screen/Ask/Center/Panel/Lines"]
+theme_type_variation = &"Body"
+text = "You will start again at the ambulance doors."
+
+[node name="Gap" type="Control" parent="Screen/Ask/Center/Panel/Lines"]
+custom_minimum_size = Vector2(0, 8)
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Screen/Ask/Center/Panel/Lines"]
+theme_override_constants/separation = 13
+
+[node name="Stay" type="Button" parent="Screen/Ask/Center/Panel/Lines/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 85)
+size_flags_horizontal = 3
+text = "STAY"
+theme_type_variation = &"MainButton"
+alignment = 0
+
+[node name="Edge" type="ColorRect" parent="Screen/Ask/Center/Panel/Lines/Buttons/Stay"]
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Leave" type="Button" parent="Screen/Ask/Center/Panel/Lines/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 85)
+size_flags_horizontal = 3
+text = "LEAVE"
+theme_type_variation = &"SideButton"
+alignment = 0
+
+[node name="Settings" parent="." instance=ExtResource("6")]
+
+[node name="Black" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0)

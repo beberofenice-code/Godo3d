@@ -1,0 +1,693 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_screen.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/shaders/backdrop_blur.gdshader" id="2"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/tall_touch_button.gd" id="5"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/back.svg" id="6"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/chevron.svg" id="7"]
+[ext_resource type="Script" path="res://scripts/ui/setting_row.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/ui/brightness_tiles.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/ui/setting_slider.gd" id="10"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/check.svg" id="11"]
+
+[sub_resource type="ShaderMaterial" id="Blur"]
+shader = ExtResource("2")
+shader_parameter/tint = Color(0.0353, 0.0471, 0.0627, 0.72)
+
+[sub_resource type="StyleBoxFlat" id="Dot"]
+bg_color = Color(0.4353, 0.8902, 0.6039, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[node name="SettingsScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1")
+
+[node name="BackdropBlur" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+material = SubResource("Blur")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0353, 0.0471, 0.0627, 0.6)
+
+[node name="SafeArea64" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3")
+script = ExtResource("4")
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 8
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea64"]
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Header" type="HBoxContainer" parent="SafeArea64/Rows"]
+custom_minimum_size = Vector2(0, 85)
+mouse_filter = 2
+theme_override_constants/separation = 32
+
+[node name="Back" type="Button" parent="SafeArea64/Rows/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(169, 61)
+size_flags_vertical = 4
+text = "     BACK"
+script = ExtResource("5")
+reach = 12.0
+
+[node name="Arrow" type="TextureRect" parent="SafeArea64/Rows/Header/Back"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -11.0
+offset_bottom = 11.0
+offset_left = 20
+offset_right = 48
+modulate = Color(1, 1, 1, 1)
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Titles" type="VBoxContainer" parent="SafeArea64/Rows/Header"]
+mouse_filter = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = -8
+
+[node name="Eyebrow" type="Label" parent="SafeArea64/Rows/Header/Titles"]
+theme_type_variation = &"Eyebrow"
+text = "BETTER TO BE OUT // SYSTEM CONFIGURATION"
+
+[node name="Title" type="Label" parent="SafeArea64/Rows/Header/Titles"]
+theme_type_variation = &"Title"
+text = "SETTINGS"
+
+[node name="Info" type="PanelContainer" parent="SafeArea64/Rows/Header"]
+mouse_filter = 2
+size_flags_vertical = 4
+theme_type_variation = &"CountPanel"
+
+[node name="Line" type="HBoxContainer" parent="SafeArea64/Rows/Header/Info"]
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Dot" type="Panel" parent="SafeArea64/Rows/Header/Info/Line"]
+custom_minimum_size = Vector2(8, 8)
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Dot")
+
+[node name="Renderer" type="Label" parent="SafeArea64/Rows/Header/Info/Line"]
+unique_name_in_owner = true
+theme_type_variation = &"Tag"
+theme_override_colors/font_color = Color(0.4784, 0.5333, 0.5882, 1)
+
+[node name="Middle" type="HBoxContainer" parent="SafeArea64/Rows"]
+mouse_filter = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="TabList" type="VBoxContainer" parent="SafeArea64/Rows/Middle"]
+unique_name_in_owner = true
+mouse_filter = 2
+custom_minimum_size = Vector2(300, 0)
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 26.0
+theme_override_constants/separation = 13
+
+[node name="Graphics" type="Button" parent="SafeArea64/Rows/Middle/TabList"]
+custom_minimum_size = Vector2(0, 85)
+theme_type_variation = &"TabButton"
+toggle_mode = true
+text = "GRAPHICS & DISPLAY"
+alignment = 0
+
+[node name="Edge" type="ColorRect" parent="SafeArea64/Rows/Middle/TabList/Graphics"]
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Number" type="Label" parent="SafeArea64/Rows/Middle/TabList/Graphics"]
+theme_type_variation = &"Note"
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 26.0
+offset_top = -10.0
+offset_right = 50.0
+offset_bottom = 10.0
+text = "01"
+theme_override_font_sizes/font_size = 13
+
+[node name="Chevron" type="TextureRect" parent="SafeArea64/Rows/Middle/TabList/Graphics"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -7.5
+offset_bottom = 7.5
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -27
+offset_right = -18
+modulate = Color(0.851, 0.2196, 0.1608, 1)
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Controls" type="Button" parent="SafeArea64/Rows/Middle/TabList"]
+custom_minimum_size = Vector2(0, 85)
+theme_type_variation = &"TabButton"
+toggle_mode = true
+text = "CONTROLS & TOUCH"
+alignment = 0
+
+[node name="Edge" type="ColorRect" parent="SafeArea64/Rows/Middle/TabList/Controls"]
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Number" type="Label" parent="SafeArea64/Rows/Middle/TabList/Controls"]
+theme_type_variation = &"Note"
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 26.0
+offset_top = -10.0
+offset_right = 50.0
+offset_bottom = 10.0
+text = "02"
+theme_override_font_sizes/font_size = 13
+
+[node name="Chevron" type="TextureRect" parent="SafeArea64/Rows/Middle/TabList/Controls"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -7.5
+offset_bottom = 7.5
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -27
+offset_right = -18
+modulate = Color(0.851, 0.2196, 0.1608, 1)
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Audio" type="Button" parent="SafeArea64/Rows/Middle/TabList"]
+custom_minimum_size = Vector2(0, 85)
+theme_type_variation = &"TabButton"
+toggle_mode = true
+text = "AUDIO & SUBTITLES"
+alignment = 0
+
+[node name="Edge" type="ColorRect" parent="SafeArea64/Rows/Middle/TabList/Audio"]
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Number" type="Label" parent="SafeArea64/Rows/Middle/TabList/Audio"]
+theme_type_variation = &"Note"
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 26.0
+offset_top = -10.0
+offset_right = 50.0
+offset_bottom = 10.0
+text = "03"
+theme_override_font_sizes/font_size = 13
+
+[node name="Chevron" type="TextureRect" parent="SafeArea64/Rows/Middle/TabList/Audio"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -7.5
+offset_bottom = 7.5
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -27
+offset_right = -18
+modulate = Color(0.851, 0.2196, 0.1608, 1)
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Accessibility" type="Button" parent="SafeArea64/Rows/Middle/TabList"]
+custom_minimum_size = Vector2(0, 85)
+theme_type_variation = &"TabButton"
+toggle_mode = true
+text = "ACCESSIBILITY"
+alignment = 0
+
+[node name="Edge" type="ColorRect" parent="SafeArea64/Rows/Middle/TabList/Accessibility"]
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Number" type="Label" parent="SafeArea64/Rows/Middle/TabList/Accessibility"]
+theme_type_variation = &"Note"
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 26.0
+offset_top = -10.0
+offset_right = 50.0
+offset_bottom = 10.0
+text = "04"
+theme_override_font_sizes/font_size = 13
+
+[node name="Chevron" type="TextureRect" parent="SafeArea64/Rows/Middle/TabList/Accessibility"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -7.5
+offset_bottom = 7.5
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -27
+offset_right = -18
+modulate = Color(0.851, 0.2196, 0.1608, 1)
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pages" type="TabContainer" parent="SafeArea64/Rows/Middle"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 71.0
+tabs_visible = false
+theme_type_variation = &"PagesBox"
+
+[node name="Graphics" type="PanelContainer" parent="SafeArea64/Rows/Middle/Pages"]
+theme_type_variation = &"PagePanel"
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Graphics"]
+theme_override_constants/separation = 0
+
+[node name="Test" type="PanelContainer" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows"]
+custom_minimum_size = Vector2(0, 152)
+theme_type_variation = &"TestPanel"
+
+[node name="Line" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Test"]
+theme_override_constants/separation = 26
+
+[node name="Tiles" type="Control" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Test/Line"]
+mouse_filter = 2
+custom_minimum_size = Vector2(352, 130)
+script = ExtResource("9")
+
+[node name="Side" type="VBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Test/Line"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Top" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Test/Line/Side"]
+
+[node name="Name" type="Label" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Test/Line/Side/Top"]
+theme_type_variation = &"ItemName"
+text = "BRIGHTNESS"
+size_flags_horizontal = 3
+
+[node name="BrightnessNumber" type="Label" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Test/Line/Side/Top"]
+unique_name_in_owner = true
+theme_type_variation = &"Bold"
+text = "1.00"
+
+[node name="Note" type="Label" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Test/Line/Side"]
+theme_type_variation = &"Body"
+autowrap_mode = 3
+text = "Adjust until the left Waipu Hospital quarantine mark is barely visible."
+theme_override_font_sizes/font_size = 12
+theme_override_constants/line_spacing = 0
+
+[node name="Brightness" type="HSlider" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Test/Line/Side"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 78)
+size_flags_vertical = 10
+script = ExtResource("10")
+min_value = 0.5
+max_value = 1.5
+step = 0.05
+value = 1.0
+marks = PackedStringArray("0.50", "1.00", "1.50")
+
+[node name="Pad" type="MarginContainer" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 11
+theme_override_constants/margin_bottom = 0
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Pad"]
+theme_override_constants/separation = 0
+
+[node name="Preset" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "preset"
+title = "QUALITY PRESET"
+kind = 1
+options = PackedStringArray("LOW", "MEDIUM", "HIGH")
+values = ["low", "medium", "high"]
+
+[node name="Rule1" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Fps" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "fps"
+title = "FRAME RATE CAP"
+kind = 1
+options = PackedStringArray("30 FPS BATTERY", "60 FPS SMOOTH")
+values = [30, 60]
+
+[node name="Rule2" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Scale" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "scale"
+title = "3D RESOLUTION SCALE"
+kind = 0
+minimum = 0.5
+maximum = 1.0
+step = 0.05
+percent = true
+marks = PackedStringArray("50%", "100%")
+
+[node name="Rule3" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Pair" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Pad/Rows"]
+theme_override_constants/separation = 18
+
+[node name="Shadows" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Pad/Rows/Pair"]
+script = ExtResource("8")
+key = "shadows"
+title = "DYNAMIC FLASHLIGHT SHADOWS"
+kind = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.2
+
+[node name="Rule" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Pad/Rows/Pair"]
+custom_minimum_size = Vector2(1, 50)
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Grain" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Graphics/Rows/Pad/Rows/Pair"]
+script = ExtResource("8")
+key = "grain"
+title = "1988 VHS GRAIN & HAZE"
+kind = 2
+size_flags_horizontal = 3
+
+[node name="Controls" type="PanelContainer" parent="SafeArea64/Rows/Middle/Pages"]
+theme_type_variation = &"PagePanel"
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Controls"]
+theme_override_constants/separation = 0
+
+[node name="Pad" type="MarginContainer" parent="SafeArea64/Rows/Middle/Pages/Controls/Rows"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 11
+theme_override_constants/margin_bottom = 0
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Controls/Rows/Pad"]
+theme_override_constants/separation = 0
+
+[node name="Sensitivity" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Controls/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "sensitivity"
+title = "LOOK SENSITIVITY"
+kind = 0
+minimum = 0.2
+maximum = 1.8
+step = 0.1
+percent = false
+marks = PackedStringArray("0.20", "1.00", "1.80")
+
+[node name="Rule1" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Controls/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Stick" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Controls/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "stick"
+title = "MOVE STICK"
+kind = 1
+options = PackedStringArray("FIXED", "FLOAT")
+values = ["fixed", "float"]
+
+[node name="Rule2" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Controls/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Crouch" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Controls/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "crouch"
+title = "CROUCH"
+kind = 1
+options = PackedStringArray("TOGGLE", "HOLD")
+values = ["toggle", "hold"]
+
+[node name="Rule3" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Controls/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="InvertY" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Controls/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "invert_y"
+title = "INVERT Y"
+kind = 2
+
+[node name="Rule4" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Controls/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Haptics" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Controls/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "haptics"
+title = "HAPTICS"
+kind = 2
+
+[node name="Audio" type="PanelContainer" parent="SafeArea64/Rows/Middle/Pages"]
+theme_type_variation = &"PagePanel"
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Audio"]
+theme_override_constants/separation = 0
+
+[node name="Pad" type="MarginContainer" parent="SafeArea64/Rows/Middle/Pages/Audio/Rows"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 11
+theme_override_constants/margin_bottom = 0
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Audio/Rows/Pad"]
+theme_override_constants/separation = 0
+
+[node name="Master" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Audio/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "master"
+title = "MASTER"
+kind = 0
+minimum = 0.0
+maximum = 1.0
+step = 0.05
+percent = true
+
+[node name="Rule1" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Audio/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Sfx" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Audio/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "sfx"
+title = "FOOTSTEPS + SFX"
+kind = 0
+minimum = 0.0
+maximum = 1.0
+step = 0.05
+percent = true
+
+[node name="Rule2" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Audio/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Ambience" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Audio/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "ambience"
+title = "AMBIENCE + RADIO"
+kind = 0
+minimum = 0.0
+maximum = 1.0
+step = 0.05
+percent = true
+
+[node name="Rule3" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Audio/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Headphones" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Audio/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "headphones"
+title = "HEADPHONE MODE"
+kind = 2
+
+[node name="Rule4" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Audio/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Subtitles" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Audio/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "subtitles"
+title = "SUBTITLES"
+kind = 2
+
+[node name="Rule5" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Audio/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="SubtitleSize" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Audio/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "subtitle_size"
+title = "SUBTITLE SIZE"
+kind = 1
+options = PackedStringArray("S", "M", "L")
+values = ["s", "m", "l"]
+
+[node name="Accessibility" type="PanelContainer" parent="SafeArea64/Rows/Middle/Pages"]
+theme_type_variation = &"PagePanel"
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Accessibility"]
+theme_override_constants/separation = 0
+
+[node name="Pad" type="MarginContainer" parent="SafeArea64/Rows/Middle/Pages/Accessibility/Rows"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 11
+theme_override_constants/margin_bottom = 0
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Accessibility/Rows/Pad"]
+theme_override_constants/separation = 0
+
+[node name="LessBob" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Accessibility/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "less_bob"
+title = "LESS HEAD BOB"
+kind = 0
+minimum = 0.0
+maximum = 1.0
+step = 0.05
+percent = true
+marks = PackedStringArray("FULL BOB", "NO BOB")
+
+[node name="Rule1" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Accessibility/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Outlines" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Accessibility/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "outlines"
+title = "BRIGHT OUTLINES"
+kind = 2
+
+[node name="Note" type="Label" parent="SafeArea64/Rows/Middle/Pages/Accessibility/Rows/Pad/Rows"]
+theme_type_variation = &"Body"
+autowrap_mode = 3
+text = "A bold edge on everything you can use."
+theme_override_colors/font_color = Color(0.4784, 0.5333, 0.5882, 1)
+
+[node name="Footer" type="HBoxContainer" parent="SafeArea64/Rows"]
+custom_minimum_size = Vector2(0, 85)
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Reset" type="Button" parent="SafeArea64/Rows/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(238, 58)
+size_flags_vertical = 4
+text = "RESET DEFAULTS"
+script = ExtResource("5")
+reach = 13.5
+theme_type_variation = &"SideButton"
+theme_override_font_sizes/font_size = 25
+
+[node name="Problem" type="Label" parent="SafeArea64/Rows/Footer"]
+unique_name_in_owner = true
+theme_type_variation = &"Hot"
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="Apply" type="Button" parent="SafeArea64/Rows/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(290, 63)
+size_flags_vertical = 4
+theme_type_variation = &"MainButton"
+text = "APPLY & SAVE"
+alignment = 0
+script = ExtResource("5")
+reach = 11.0
+theme_override_font_sizes/font_size = 28
+
+[node name="Edge" type="ColorRect" parent="SafeArea64/Rows/Footer/Apply"]
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Check" type="TextureRect" parent="SafeArea64/Rows/Footer/Apply"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -10.0
+offset_bottom = 10.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -48
+offset_right = -24
+modulate = Color(1, 1, 1, 1)
+texture = ExtResource("11")
+expand_mode = 1
+stretch_mode = 5

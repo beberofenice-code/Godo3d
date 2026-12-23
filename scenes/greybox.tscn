@@ -9,6 +9,8 @@
 [ext_resource type="NavigationMesh" path="res://scenes/greybox_navigation.res" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/01b_landing.tscn" id="8"]
 
+[ext_resource type="PackedScene" path="res://scenes/props/mist.tscn" id="9"]
+
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
 background_color = Color(0.02, 0.03, 0.04, 1)
@@ -34,6 +36,8 @@ environment = SubResource("Environment_1")
 [node name="Lobby" parent="." instance=ExtResource("4")]
 
 [node name="Landing" parent="." instance=ExtResource("8")]
+
+[node name="Mist" parent="." instance=ExtResource("9")]
 
 [node name="Player" parent="." instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0.02, -7.2)

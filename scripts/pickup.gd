@@ -14,4 +14,5 @@ func get_prompt(_player: Player) -> String:
 func interact(player: Player) -> void:
 	player.items.append(item)
 	player.hud.show_message(taken_message)
+	Settings.buzz(30)
 	queue_free()

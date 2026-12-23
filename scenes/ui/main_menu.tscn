@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_corridor.tscn" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/ui/tall_touch_button.gd" id="6"]
 [ext_resource type="Texture2D" path="res://assets/menu/icons/arrow.svg" id="7"]
 [ext_resource type="Texture2D" path="res://assets/menu/icons/headphones.svg" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_screen.tscn" id="9"]
 
 [sub_resource type="Gradient" id="Dark"]
 offsets = PackedFloat32Array(0, 0.27, 0.38, 0.5, 0.62)
@@ -157,8 +158,6 @@ custom_minimum_size = Vector2(175, 85)
 theme_type_variation = &"QuietButton"
 text = "SETTINGS"
 alignment = 0
-disabled = true
-focus_mode = 0
 
 [node name="Credits" type="Button" parent="SafeArea/Row/Left/Second"]
 unique_name_in_owner = true
@@ -267,3 +266,5 @@ text = "GODOT ENGINE LICENSE"
 unique_name_in_owner = true
 theme_type_variation = &"Note"
 autowrap_mode = 3
+
+[node name="SettingsScreen" parent="." instance=ExtResource("9")]
