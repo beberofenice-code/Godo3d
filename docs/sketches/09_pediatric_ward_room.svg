@@ -1418,12 +1418,23 @@
 <text x="754.2" y="825.8" font-size="12" fill="#f1f6f9" text-anchor="middle" font-weight="bold">09</text>
 <text x="751.6" y="850.8" font-size="9.5" fill="#aab6bf" text-anchor="middle">08</text>
 <text x="866" y="806.2" font-size="9.5" fill="#8fb2d1" text-anchor="middle">01b</text>
+<rect x="777.6" y="788" width="15.6" height="28.1" fill="#3a3f35" stroke="#ffd257" stroke-width="1.4"/>
+<path d="M777.6 795.3L793.2 795.3" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
+<path d="M777.6 799.4L793.2 799.4" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
+<path d="M777.6 803.6L793.2 803.6" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
+<path d="M777.6 807.8L793.2 807.8" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
+<path d="M777.6 811.9L793.2 811.9" stroke="#ffd257" stroke-width="0.8" fill="none" opacity="0.6"/>
+<path d="M785.4 806.2L785.4 824.4L836.9 824.4" fill="none" stroke="#7fd0c0" stroke-width="1.8" stroke-dasharray="5 3"/>
+<path d="M836.9 819.7L836.9 829.1L845.2 824.4Z" fill="#7fd0c0"/>
+<path d="M785.4 824.4L777.6 824.4" stroke="#7fd0c0" stroke-width="1.8" fill="none"/>
+<path d="M779.7 819.7L779.7 829.1L772.4 824.4Z" fill="#7fd0c0"/>
+<text x="796.3" y="803.1" font-size="9.5" fill="#ffd257" font-weight="bold">FROM 3F</text>
 <path d="M850.4 817.1L850.4 831.7" stroke="#ff8a7a" stroke-width="3.4" fill="none"/>
-<text x="890" y="798" font-size="10.5" fill="#c8d6e5">West corridor runs from</text>
-<text x="890" y="812.5" font-size="10.5" fill="#c8d6e5">the 01b doors, still</text>
-<text x="890" y="827" font-size="10.5" fill="#ff8a7a">barricaded (red line).</text>
-<text x="890" y="841.5" font-size="10.5" fill="#8fb2d1">08: mirrored copy.</text>
-<text x="890" y="856" font-size="10.5" fill="#8fb2d1">Way in: not drawn yet.</text>
+<text x="890" y="798" font-size="10.5" fill="#ffd257">In: stair down from 3F,</text>
+<text x="890" y="812.5" font-size="10.5" fill="#c8d6e5">3 x 5.4 at (-22.5, -13.3).</text>
+<text x="890" y="827" font-size="10.5" fill="#c8d6e5">No flight below 2F.</text>
+<text x="890" y="841.5" font-size="10.5" fill="#ff8a7a">Out: shove the red doors</text>
+<text x="890" y="856" font-size="10.5" fill="#ff8a7a">open from behind, to 01b.</text>
 <rect x="1074" y="618" width="312" height="250" fill="#161b20" stroke="#59646d"/>
 <text x="1086" y="639" font-size="14" fill="#ff9f6b" font-weight="bold">GODOT SETUP</text>
 <text x="1086" y="657" font-size="10" fill="#ff9f6b">Door 1: BoxOccluder3D above the glass only,</text>

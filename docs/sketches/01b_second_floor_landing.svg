@@ -343,7 +343,7 @@
 <text x="50" y="615.8" font-size="11" fill="#8fb2d1">The lantern is out. Gate 2 squeals: the nurse leaves the ward, 13.</text>
 <circle cx="35" cy="627.4" r="7" fill="#0d1114" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="630.9" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">5</text>
-<text x="50" y="631.4" font-size="11" fill="#c8d6e5">Get through and lock it. The bars hold. Climb to 3F at +8.0.</text>
+<text x="50" y="631.4" font-size="11" fill="#c8d6e5">Lock it, climb to 3F. The west stair leads back behind doors 6.</text>
 <rect x="642" y="46" width="744" height="594" fill="#161b20" stroke="#59646d"/>
 <text x="654" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B VIEW NORTH TO THE STAIRS</text>
 <text x="654" y="83" font-size="11" fill="#8fb2d1">one-point perspective / eye 1.6 m / camera 1.5 m outside, south wall cut away</text>
@@ -1068,7 +1068,7 @@
 <circle cx="35" cy="833" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="35" y="836.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">6</text>
 <text x="52" y="830" font-size="11.5" fill="#c8d6e5">West wing doors, barricaded</text>
-<text x="52" y="843" font-size="11" fill="#8fb2d1">2.2 wide / opens later, west side</text>
+<text x="52" y="843" font-size="11" fill="#8fb2d1">2.2 wide / shoved open from behind</text>
 <text x="376" y="834" font-size="11" fill="#c8d6e5" text-anchor="end">(-10, -9)</text>
 <path d="M26 847L376 847" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="35" cy="860.6" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
