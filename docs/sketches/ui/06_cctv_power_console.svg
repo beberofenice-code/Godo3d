@@ -409,8 +409,8 @@
 <text x="1430" y="824" font-size="10.5" fill="#c5d0d8" text-anchor="start">Overload</text>
 <text x="1430" y="839" font-size="11" fill="#8fb2d1" text-anchor="start" font-weight="bold">#d93829</text>
 <path d="M1144 860L1506 860" stroke="#39434a" stroke-width="1"/>
-<text x="1144" y="878" font-size="10.5" fill="#e4ebf0" text-anchor="start" font-weight="bold">PROPOSED, TO FIT SHEET 16</text>
+<text x="1144" y="878" font-size="10.5" fill="#e4ebf0" text-anchor="start" font-weight="bold">SAME AS BOARD 4 ON SHEET 16</text>
 <text x="1144" y="894" font-size="10.5" fill="#c5d0d8" text-anchor="start">Until its generator runs: all rows dark, only static.</text>
-<text x="1144" y="909" font-size="10.5" fill="#c5d0d8" text-anchor="start">These 4 circuits replace its 3 knives.</text>
+<text x="1144" y="909" font-size="10.5" fill="#c5d0d8" text-anchor="start">Sheet 16 uses these 4 circuits, B1 first.</text>
 <text x="1144" y="924" font-size="10.5" fill="#c5d0d8" text-anchor="start">B1 cannot trip while someone rides the elevator.</text>
 </svg>

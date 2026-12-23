@@ -412,7 +412,7 @@
 <text x="50" y="548.2" font-size="10.5" fill="#d9a92b">Crank generator 3 for 5 s. Plug the saw in at board 4.</text>
 <circle cx="35" cy="560.8" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="564.3" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">4</text>
-<text x="50" y="564.8" font-size="10.5" fill="#ff3b30">Throw the 3 knives: ELEVATOR, 3F DOORS, LOBBY. Lights rise.</text>
+<text x="50" y="564.8" font-size="10.5" fill="#ff3b30">Board 4: switch B1 on for the car, then 1F or 3F. Max 2.</text>
 <circle cx="35" cy="577.4" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="580.9" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">5</text>
 <text x="50" y="581.4" font-size="10.5" fill="#ff8a7a">Boiler 5 answers: slits flare, veins 9 crawl over the deck.</text>
@@ -2521,27 +2521,38 @@
 <path d="M694.8 603Q707 613.5 712.2 606.5Q717.5 599.5 724.5 592.5L731.5 585.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#0a0c0e" stroke-width="5"/>
 <rect x="722.8" y="533" width="59.5" height="57.8" fill="#3d4549" stroke="#0a0c0e" stroke-width="2"/>
 <rect x="726.2" y="536.5" width="52.5" height="50.8" fill="#1b2023"/>
-<path d="M735.7 580.2L735.7 559.2" stroke="#6b777f" stroke-width="2" fill="none"/>
-<circle cx="735.7" cy="580.2" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
-<circle cx="735.7" cy="560.3" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
-<path d="M735.7 580.2L742.7 563.8" stroke="#e0a070" stroke-width="3.4" fill="none"/>
-<path d="M742.7 563.8L745.1 558.2" stroke="#0a0c0e" stroke-width="5" fill="none"/>
-<circle cx="735.7" cy="546.3" r="12" fill="url(#rg)"/>
-<circle cx="735.7" cy="546.3" r="5.4" fill="#ff3b30" stroke="#ffd0c8" stroke-width="1.4"/>
-<path d="M752.5 580.2L752.5 559.2" stroke="#6b777f" stroke-width="2" fill="none"/>
-<circle cx="752.5" cy="580.2" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
-<circle cx="752.5" cy="560.3" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
-<path d="M752.5 580.2L759.5 563.8" stroke="#e0a070" stroke-width="3.4" fill="none"/>
-<path d="M759.5 563.8L762 558.2" stroke="#0a0c0e" stroke-width="5" fill="none"/>
-<circle cx="752.5" cy="546.3" r="12" fill="url(#rg)"/>
-<circle cx="752.5" cy="546.3" r="5.4" fill="#ff3b30" stroke="#ffd0c8" stroke-width="1.4"/>
-<path d="M769.3 580.2L769.3 559.2" stroke="#6b777f" stroke-width="2" fill="none"/>
-<circle cx="769.3" cy="580.2" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
-<circle cx="769.3" cy="560.3" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
-<path d="M769.3 580.2L776.3 563.8" stroke="#e0a070" stroke-width="3.4" fill="none"/>
-<path d="M776.3 563.8L778.8 558.2" stroke="#0a0c0e" stroke-width="5" fill="none"/>
-<circle cx="769.3" cy="546.3" r="12" fill="url(#rg)"/>
-<circle cx="769.3" cy="546.3" r="5.4" fill="#ff3b30" stroke="#ffd0c8" stroke-width="1.4"/>
+<path d="M732.9 580.2L732.9 559.2" stroke="#6b777f" stroke-width="2" fill="none"/>
+<circle cx="732.9" cy="580.2" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
+<circle cx="732.9" cy="560.3" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
+<path d="M732.9 580.2L737.8 563.8" stroke="#e0a070" stroke-width="3.4" fill="none"/>
+<path d="M737.8 563.8L739.6 558.2" stroke="#0a0c0e" stroke-width="4.4" fill="none"/>
+<circle cx="732.9" cy="546.3" r="12" fill="url(#rg)"/>
+<text x="732.9" y="541.8" font-size="8.5" fill="#c8d6e5" text-anchor="middle">1F</text>
+<circle cx="732.9" cy="550.8" r="4.4" fill="#ff3b30" stroke="#ffd0c8" stroke-width="1.4"/>
+<path d="M745.9 580.2L745.9 559.2" stroke="#6b777f" stroke-width="2" fill="none"/>
+<circle cx="745.9" cy="580.2" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
+<circle cx="745.9" cy="560.3" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
+<path d="M745.9 580.2L750.8 563.8" stroke="#e0a070" stroke-width="3.4" fill="none"/>
+<path d="M750.8 563.8L752.5 558.2" stroke="#0a0c0e" stroke-width="4.4" fill="none"/>
+<circle cx="745.9" cy="546.3" r="12" fill="url(#rg)"/>
+<text x="745.9" y="541.8" font-size="8.5" fill="#c8d6e5" text-anchor="middle">2F</text>
+<circle cx="745.9" cy="550.8" r="4.4" fill="#ff3b30" stroke="#ffd0c8" stroke-width="1.4"/>
+<path d="M758.8 580.2L758.8 559.2" stroke="#6b777f" stroke-width="2" fill="none"/>
+<circle cx="758.8" cy="580.2" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
+<circle cx="758.8" cy="560.3" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
+<path d="M758.8 580.2L763.7 563.8" stroke="#e0a070" stroke-width="3.4" fill="none"/>
+<path d="M763.7 563.8L765.5 558.2" stroke="#0a0c0e" stroke-width="4.4" fill="none"/>
+<circle cx="758.8" cy="546.3" r="12" fill="url(#rg)"/>
+<text x="758.8" y="541.8" font-size="8.5" fill="#c8d6e5" text-anchor="middle">3F</text>
+<circle cx="758.8" cy="550.8" r="4.4" fill="#ff3b30" stroke="#ffd0c8" stroke-width="1.4"/>
+<path d="M771.8 580.2L771.8 559.2" stroke="#6b777f" stroke-width="2" fill="none"/>
+<circle cx="771.8" cy="580.2" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
+<circle cx="771.8" cy="560.3" r="3.2" fill="#c77d4a" stroke="#0a0c0e"/>
+<path d="M771.8 580.2L776.7 563.8" stroke="#e0a070" stroke-width="3.4" fill="none"/>
+<path d="M776.7 563.8L778.4 558.2" stroke="#0a0c0e" stroke-width="4.4" fill="none"/>
+<circle cx="771.8" cy="546.3" r="12" fill="url(#rg)"/>
+<text x="771.8" y="541.8" font-size="8.5" fill="#c8d6e5" text-anchor="middle">B1</text>
+<circle cx="771.8" cy="550.8" r="4.4" fill="#ff3b30" stroke="#ffd0c8" stroke-width="1.4"/>
 <path d="M787.5 620.5L787.5 583.8" stroke="#dbe4ea" stroke-width="2.4" fill="none"/>
 <path d="M857.5 620.5L857.5 583.8" stroke="#dbe4ea" stroke-width="2.4" fill="none"/>
 <path d="M927.5 620.5L927.5 583.8" stroke="#dbe4ea" stroke-width="2.4" fill="none"/>
@@ -2584,13 +2595,14 @@
 </g>
 <rect x="550" y="512" width="508" height="144" fill="none" stroke="#59646d"/>
 <text x="1072" y="520" font-size="10.8" fill="#ff3b30">BOARD 4</text>
-<text x="1072" y="536.2" font-size="10.8" fill="#c8d6e5">Knives, left to right:</text>
-<text x="1072" y="552.4" font-size="10.8" fill="#ff9f6b">1 ELEVATOR, west car</text>
-<text x="1072" y="568.6" font-size="10.8" fill="#ff9f6b">2 3F DOORS: gate 6, 01c</text>
-<text x="1072" y="584.8" font-size="10.8" fill="#ff9f6b">3 LOBBY: screens, gate</text>
-<text x="1072" y="601" font-size="10.8" fill="#8fb2d1">Each bulb is red until</text>
-<text x="1072" y="617.2" font-size="10.8" fill="#8fb2d1">its knife is thrown. Red</text>
-<text x="1072" y="633.4" font-size="10.8" fill="#8fb2d1">runs on the water below.</text>
+<text x="1072" y="534.4" font-size="10.8" fill="#c8d6e5">4 circuits, 2 on at most:</text>
+<text x="1072" y="548.8" font-size="10.8" fill="#ff9f6b">1F  lobby, ED, MRI</text>
+<text x="1072" y="563.2" font-size="10.8" fill="#ff9f6b">2F  wards, airlock</text>
+<text x="1072" y="577.6" font-size="10.8" fill="#ff9f6b">3F  gate 6 of 01c, OR</text>
+<text x="1072" y="592" font-size="10.8" fill="#ff9f6b">B1  west car, morgue</text>
+<text x="1072" y="606.4" font-size="10.8" fill="#8fb2d1">A 3rd trips the oldest.</text>
+<text x="1072" y="620.8" font-size="10.8" fill="#8fb2d1">Red bulb: off. Green: on.</text>
+<text x="1072" y="635.2" font-size="10.8" fill="#8fb2d1">Same console: UI 06B.</text>
 <path d="M1072 650L1100 650" stroke="#d95b26" stroke-width="5" fill="none"/>
 <text x="1108" y="654" font-size="10.5" fill="#c8d6e5">slits</text>
 <path d="M1156 650L1184 650" stroke="#ff3b30" stroke-width="5" fill="none"/>
@@ -2620,7 +2632,7 @@
 <path d="M26 792.8L354 792.8" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="35" cy="807.2" r="9" fill="#0d1114" stroke="#ff3b30" stroke-width="1.2"/>
 <text x="35" y="811" font-size="10.5" fill="#ff3b30" text-anchor="middle" font-weight="bold">4</text>
-<text x="51" y="804.2" font-size="11" fill="#c8d6e5">Breaker board, 3 knives</text>
+<text x="51" y="804.2" font-size="11" fill="#c8d6e5">Breaker board, 4 circuits</text>
 <text x="51" y="817.2" font-size="10.5" fill="#8fb2d1">1.7 x 1.65 / saw charger</text>
 <text x="354" y="808.2" font-size="10.5" fill="#c8d6e5" text-anchor="end">(-22.5, -16)</text>
 <path d="M26 822.2L354 822.2" stroke="#39434a" stroke-width="0.7" fill="none"/>
@@ -2703,8 +2715,8 @@
 <text x="726" y="831" font-size="10.5" fill="#c8d6e5">runs 18 m west, 3.2 wide, under the lobby.</text>
 <text x="726" y="848" font-size="10.5" fill="#ff9f6b">The west elevator opens onto it at (-1.1, -9.8).</text>
 <text x="726" y="865" font-size="10.5" fill="#ff8a7a">Once power is on, growth shuts it at X 3, so</text>
-<text x="726" y="882" font-size="10.5" fill="#ff8a7a">the car is the only way: 1F, or 3F for 11 and 13</text>
-<text x="726" y="899" font-size="10.5" fill="#ff9f6b">if you skipped them. The lobby then starts 01d.</text>
+<text x="726" y="882" font-size="10.5" fill="#ff8a7a">the car is the only way: B1 + 3F for 11 and 13,</text>
+<text x="726" y="899" font-size="10.5" fill="#ff9f6b">B1 + 1F for the lobby. With 1F on, 01d starts.</text>
 <text x="726" y="916" font-size="10.5" fill="#8fb2d1">Top of the room is -0.6, 0.6 under the 1F floor.</text>
 <rect x="1074" y="674" width="312" height="262" fill="#161b20" stroke="#59646d"/>
 <text x="1086" y="694" font-size="14" fill="#ff9f6b" font-weight="bold">GODOT SETUP</text>
@@ -2715,7 +2727,7 @@
 <text x="1086" y="765.8" font-size="10" fill="#d95b26">unshaded quads mirrored below the deck.</text>
 <text x="1086" y="779" font-size="10" fill="#ff8a7a">Veins: shader grow 0 to 1, as on sheet 12.</text>
 <text x="1086" y="792.2" font-size="10" fill="#c8d6e5">Lights: 2 omni at 5, 1 red omni at 4.</text>
-<text x="1086" y="805.4" font-size="10" fill="#ffd257">Power: set "power_on", read by 01, 01c, 01d.</text>
+<text x="1086" y="805.4" font-size="10" fill="#ffd257">Power: PowerGridManager.active, see UI 06B.</text>
 <text x="1086" y="843" font-size="12.5" fill="#c8d6e5" font-weight="bold">PALETTE</text>
 <rect x="1086" y="852" width="20" height="34" fill="#4a1419" stroke="#aab6bf" stroke-width="0.8" rx="3"/>
 <text x="1112" y="866" font-size="10.5" fill="#c8d6e5">Vein</text>
