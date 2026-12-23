@@ -1,0 +1,167 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/map_card.gd" id="2"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_400.ttf" id="3"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/padlock.svg" id="4"]
+
+[sub_resource type="StyleBoxFlat" id="Dot"]
+bg_color = Color(0.851, 0.2196, 0.1608, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="FontVariation" id="Sub"]
+base_font = ExtResource("3")
+spacing_glyph = 1
+
+[node name="MapCard" type="Button"]
+custom_minimum_size = Vector2(938, 502)
+theme = ExtResource("1")
+theme_type_variation = &"CardButton"
+toggle_mode = true
+mouse_filter = 1
+clip_contents = true
+script = ExtResource("2")
+
+[node name="Open" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Banner" type="TextureRect" parent="Open"]
+unique_name_in_owner = true
+anchor_right = 1.0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = -1.0
+offset_bottom = 273.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BannerEdge" type="ColorRect" parent="Open"]
+anchor_right = 1.0
+offset_top = 273.0
+offset_bottom = 274.0
+mouse_filter = 2
+color = Color(0.1725, 0.2118, 0.2588, 1)
+
+[node name="Case" type="PanelContainer" parent="Open"]
+offset_left = 19.0
+offset_top = 15.0
+mouse_filter = 2
+theme_type_variation = &"CasePanel"
+
+[node name="Line" type="HBoxContainer" parent="Open/Case"]
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Dot" type="Panel" parent="Open/Case/Line"]
+custom_minimum_size = Vector2(8, 8)
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Dot")
+
+[node name="CaseTag" type="Label" parent="Open/Case/Line"]
+unique_name_in_owner = true
+theme_type_variation = &"Tag"
+
+[node name="Edge" type="ColorRect" parent="Open"]
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Text" type="VBoxContainer" parent="Open"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 280.0
+offset_right = -24.0
+offset_bottom = -10.0
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="Open/Text"]
+unique_name_in_owner = true
+theme_type_variation = &"Name"
+
+[node name="Subtitle" type="Label" parent="Open/Text"]
+unique_name_in_owner = true
+theme_type_variation = &"Eyebrow"
+theme_override_fonts/font = SubResource("Sub")
+theme_override_font_sizes/font_size = 14
+
+[node name="Gap" type="Control" parent="Open/Text"]
+custom_minimum_size = Vector2(0, 16)
+mouse_filter = 2
+
+[node name="Pills" type="HBoxContainer" parent="Open/Text"]
+mouse_filter = 2
+theme_override_constants/separation = 13
+
+[node name="Levels" type="Label" parent="Open/Text/Pills"]
+unique_name_in_owner = true
+theme_type_variation = &"Pill"
+
+[node name="Sectors" type="Label" parent="Open/Text/Pills"]
+unique_name_in_owner = true
+theme_type_variation = &"Pill"
+
+[node name="Threat" type="Label" parent="Open/Text/Pills"]
+unique_name_in_owner = true
+theme_type_variation = &"HotPill"
+
+[node name="Gap2" type="Control" parent="Open/Text"]
+custom_minimum_size = Vector2(0, 16)
+mouse_filter = 2
+
+[node name="Brief" type="Label" parent="Open/Text"]
+unique_name_in_owner = true
+theme_type_variation = &"Body"
+autowrap_mode = 3
+theme_override_constants/line_spacing = 5
+theme_override_font_sizes/font_size = 14
+
+[node name="Locked" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Lines" type="VBoxContainer" parent="Locked"]
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Padlock" type="TextureRect" parent="Locked/Lines"]
+mouse_filter = 2
+custom_minimum_size = Vector2(74, 106)
+modulate = Color(0.349, 0.3961, 0.451, 1)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Gap" type="Control" parent="Locked/Lines"]
+custom_minimum_size = Vector2(0, 18)
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Locked/Lines"]
+theme_type_variation = &"Locked"
+text = "SECTOR 02 // CLASSIFIED"
+horizontal_alignment = 1
+
+[node name="Note" type="Label" parent="Locked/Lines"]
+theme_type_variation = &"Locked"
+text = "COMING IN FUTURE UPDATE"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 14

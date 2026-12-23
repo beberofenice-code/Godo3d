@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MapData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/map_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/menu/waipu_hospital_banner.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+map_id = "waipu_hospital"
+display_name = "Waipu Hospital"
+subtitle = "ABANDONED PSYCHIATRIC & GENERAL FACILITY (1988)"
+banner = ExtResource("2")
+case_tag = "CASE 01 · ACTIVE QUARANTINE"
+levels = "1F · 2F · 3F · B1"
+sectors = "16 ROOMS"
+threat = "EXTREME"
+brief = "Last night-watch radio transmission received from Security Officer Pedro inside the Ground Lobby.
+Enter as Lukas and locate a way out before Chief Surgeon Jose seals the ward."
+playtime = "45-60 MIN"
+is_unlocked = true
+entry_scene_path = "res://scenes/greybox.tscn"

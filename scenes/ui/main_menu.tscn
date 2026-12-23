@@ -1,0 +1,269 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_corridor.tscn" id="2"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="4"]
+[ext_resource type="Texture2D" path="res://assets/menu/logo.png" id="5"]
+[ext_resource type="Script" path="res://scripts/ui/tall_touch_button.gd" id="6"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/arrow.svg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/headphones.svg" id="8"]
+
+[sub_resource type="Gradient" id="Dark"]
+offsets = PackedFloat32Array(0, 0.27, 0.38, 0.5, 0.62)
+colors = PackedColorArray(0.0353, 0.0471, 0.0627, 1, 0.0353, 0.0471, 0.0627, 0.985, 0.0353, 0.0471, 0.0627, 0.86, 0.0353, 0.0471, 0.0627, 0.35, 0.0353, 0.0471, 0.0627, 0)
+
+[sub_resource type="Gradient" id="Low"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.0353, 0.0471, 0.0627, 0, 0.0353, 0.0471, 0.0627, 0.9)
+
+[sub_resource type="GradientTexture2D" id="DarkTexture"]
+gradient = SubResource("Dark")
+width = 256
+height = 4
+
+[sub_resource type="GradientTexture2D" id="LowTexture"]
+gradient = SubResource("Low")
+width = 4
+height = 64
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[node name="MainMenu" type="CanvasLayer"]
+script = ExtResource("1")
+map_select_scene = "res://scenes/ui/map_select.tscn"
+
+[node name="Live3DCorridorCam" type="SubViewportContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="View" type="SubViewport" parent="Live3DCorridorCam"]
+handle_input_locally = false
+size = Vector2i(1280, 720)
+msaa_3d = 1
+
+[node name="Corridor" parent="Live3DCorridorCam/View" instance=ExtResource("2")]
+
+[node name="Vignette" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("DarkTexture")
+stretch_mode = 0
+expand_mode = 1
+
+[node name="VignetteLow" type="TextureRect" parent="."]
+anchor_top = 0.78
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("LowTexture")
+expand_mode = 1
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3")
+script = ExtResource("4")
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 46
+
+[node name="Row" type="HBoxContainer" parent="SafeArea"]
+mouse_filter = 2
+
+[node name="Indent" type="Control" parent="SafeArea/Row"]
+custom_minimum_size = Vector2(50, 0)
+mouse_filter = 2
+
+[node name="Left" type="VBoxContainer" parent="SafeArea/Row"]
+mouse_filter = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Record" type="Label" parent="SafeArea/Row/Left"]
+theme_type_variation = &"Eyebrow"
+text = "QUARANTINE RECORD // 1988"
+
+[node name="Logo" type="Control" parent="SafeArea/Row/Left"]
+custom_minimum_size = Vector2(364, 322)
+mouse_filter = 2
+
+[node name="Title" type="TextureRect" parent="SafeArea/Row/Left/Logo"]
+offset_left = -17.0
+offset_top = 18.0
+offset_right = 386.0
+offset_bottom = 291.0
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+
+[node name="Play" type="Button" parent="SafeArea/Row/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(303, 69)
+size_flags_horizontal = 0
+theme_type_variation = &"MainButton"
+text = "PLAY"
+alignment = 0
+script = ExtResource("6")
+theme_override_constants/h_separation = 0
+
+[node name="Edge" type="ColorRect" parent="SafeArea/Row/Left/Play"]
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Arrow" type="TextureRect" parent="SafeArea/Row/Left/Play"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -11.0
+offset_bottom = 11.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -58
+offset_right = -28
+modulate = Color(1, 1, 1, 1)
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Gap" type="Control" parent="SafeArea/Row/Left"]
+custom_minimum_size = Vector2(0, 13)
+mouse_filter = 2
+
+[node name="Second" type="HBoxContainer" parent="SafeArea/Row/Left"]
+mouse_filter = 2
+theme_override_constants/separation = 13
+
+[node name="Settings" type="Button" parent="SafeArea/Row/Left/Second"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(175, 85)
+theme_type_variation = &"QuietButton"
+text = "SETTINGS"
+alignment = 0
+disabled = true
+focus_mode = 0
+
+[node name="Credits" type="Button" parent="SafeArea/Row/Left/Second"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(175, 85)
+theme_type_variation = &"QuietButton"
+text = "CREDITS"
+alignment = 0
+
+[node name="Middle" type="Control" parent="SafeArea/Row"]
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="Footer" type="VBoxContainer" parent="SafeArea/Row"]
+mouse_filter = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 5
+
+[node name="Headphones" type="HBoxContainer" parent="SafeArea/Row/Footer"]
+mouse_filter = 2
+size_flags_horizontal = 8
+theme_override_constants/separation = 9
+
+[node name="Icon" type="TextureRect" parent="SafeArea/Row/Footer/Headphones"]
+mouse_filter = 2
+custom_minimum_size = Vector2(22, 20)
+modulate = Color(0.3922, 0.4392, 0.4902, 1)
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="SafeArea/Row/Footer/Headphones"]
+theme_type_variation = &"Note"
+text = "HEADPHONES RECOMMENDED"
+theme_override_colors/font_color = Color(0.3922, 0.4392, 0.4902, 1)
+theme_override_font_sizes/font_size = 13
+
+[node name="Version" type="Label" parent="SafeArea/Row/Footer"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+text = "v0.1.0"
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.3922, 0.4392, 0.4902, 1)
+theme_override_font_sizes/font_size = 13
+
+[node name="CreditsPanel" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196, 0.0275, 0.0392, 0.8)
+theme = ExtResource("3")
+
+[node name="Center" type="CenterContainer" parent="CreditsPanel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="CreditsPanel/Center"]
+custom_minimum_size = Vector2(860, 600)
+
+[node name="Lines" type="VBoxContainer" parent="CreditsPanel/Center/Panel"]
+theme_override_constants/separation = 16
+
+[node name="Top" type="HBoxContainer" parent="CreditsPanel/Center/Panel/Lines"]
+
+[node name="Title" type="Label" parent="CreditsPanel/Center/Panel/Lines/Top"]
+theme_type_variation = &"Title"
+size_flags_horizontal = 3
+text = "CREDITS"
+
+[node name="CloseCredits" type="Button" parent="CreditsPanel/Center/Panel/Lines/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(175, 85)
+text = "CLOSE"
+
+[node name="Scroll" type="ScrollContainer" parent="CreditsPanel/Center/Panel/Lines"]
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Text" type="VBoxContainer" parent="CreditsPanel/Center/Panel/Lines/Scroll"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+mouse_filter = 1
+
+[node name="Game" type="Label" parent="CreditsPanel/Center/Panel/Lines/Scroll/Text"]
+theme_type_variation = &"Bold"
+text = "BETTER TO BE OUT"
+
+[node name="Made" type="Label" parent="CreditsPanel/Center/Panel/Lines/Scroll/Text"]
+theme_type_variation = &"Body"
+autowrap_mode = 3
+text = "Made with Godot Engine.\n\nLettering: Barlow Condensed, Copyright 2017 The Barlow Project Authors. JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors. Both under the SIL Open Font License 1.1, openfontlicense.org."
+
+[node name="EngineTitle" type="Label" parent="CreditsPanel/Center/Panel/Lines/Scroll/Text"]
+theme_type_variation = &"Hot"
+text = "GODOT ENGINE LICENSE"
+
+[node name="Licenses" type="Label" parent="CreditsPanel/Center/Panel/Lines/Scroll/Text"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+autowrap_mode = 3

@@ -1,4 +1,4 @@
-"""Makes placeholder sounds in assets/characters/{jose,pedro}/sounds. Replace them with recordings later.
+"""Makes placeholder sounds in assets/characters/{jose,pedro}/sounds and assets/menu/sounds. Replace them with recordings later.
 
     python3 tools/build_sounds.py        (needs numpy)
 """
@@ -7,7 +7,7 @@ import wave
 
 import numpy as np
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'characters')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'assets')
 RATE = 22050
 rng = np.random.default_rng(205)
 
@@ -22,8 +22,8 @@ def band(x, low, high):
     return np.fft.irfft(np.fft.rfft(x) * np.exp(-(np.clip(low - f, 0, None) / (low * .3)) ** 2) * np.exp(-(np.clip(f - high, 0, None) / (high * .3)) ** 2), len(x))
 
 
-def save(name, x, peak, who='jose'):
-    folder = os.path.join(OUT, who, 'sounds')
+def save(name, x, peak, owner='characters/jose'):
+    folder = os.path.join(OUT, owner, 'sounds')
     os.makedirs(folder, exist_ok=True)
     x = x / np.abs(x).max() * peak
     with wave.open(os.path.join(folder, name + '.wav'), 'wb') as f:
@@ -65,10 +65,10 @@ for _ in range(16):
     at, f, size = rng.uniform(0, .45), rng.uniform(2600, 7200), rng.uniform(.3, 1)
     k = np.clip(s - at, 0, None)
     keys += (s >= at) * size * np.exp(-k * rng.uniform(18, 45)) * (np.sin(2 * np.pi * f * k) + .5 * np.sin(2 * np.pi * f * 1.37 * k))
-save('keys', keys, .5, 'pedro')
+save('keys', keys, .5, 'characters/pedro')
 
-# Pedro's lines, mumbled without words, with the click of his radio at both ends.
-for n, syllables in enumerate((19, 23, 22, 12)):
+def mumble(syllables):
+    """Speech without words, five syllables a second."""
     s = t(.35 + syllables * .19)
     level, pitch, a, b = (np.zeros(len(s)) for _ in range(4))
     for i in range(syllables):
@@ -86,4 +86,28 @@ for n, syllables in enumerate((19, 23, 22, 12)):
     voice = voice * level + band(rng.normal(size=len(s)), 900, 2600) * level * .05
     for at in (.02, len(s) / RATE - .06):
         voice += (s >= at) * np.exp(-np.clip(s - at, 0, None) * 120) * rng.normal(size=len(s)) * .5
-    save(f'line_{n + 1}', band(voice, 220, 3000), .8, 'pedro')
+    return voice
+
+
+# Pedro's lines, with the click of his radio at both ends.
+for n, syllables in enumerate((19, 23, 22, 12)):
+    save(f'line_{n + 1}', band(mumble(syllables), 220, 3000), .8, 'characters/pedro')
+
+# His call on the loading screen, docs/sketches/ui/02: static, four lines, then keys, steps and static.
+s = t(14)
+hiss = band(rng.normal(size=len(s)), 500, 4200)
+call = hiss / np.abs(hiss).max() * (.1 + .4 * np.exp(-((s - .3) / .35) ** 2) + .4 * np.exp(-((s - 13.6) / .3) ** 2))
+
+
+def put(at, x, peak):
+    first = int(at * RATE)
+    x = x[:len(call) - first]
+    call[first:first + len(x)] += x / np.abs(x).max() * peak
+
+
+for at, syllables in ((1, 7), (3.5, 9), (6.5, 7), (9, 10)):
+    put(at, mumble(syllables), .75)
+put(12, keys, .3)
+for n in range(4):
+    put(12.5 + n * .42, step, .4 - n * .08)
+save('pedro_call', call, .8, 'menu')

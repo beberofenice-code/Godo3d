@@ -1,0 +1,21 @@
+class_name MapData
+extends Resource
+## One card on the map select screen. To add a map, make a .tres of this and add it to `maps` there.
+
+@export var map_id := ""
+@export var display_name := ""
+@export var subtitle := ""
+@export var banner: Texture2D
+@export var case_tag := ""
+@export var levels := ""
+@export var sectors := ""
+@export var threat := ""
+@export_multiline var brief := ""
+@export var playtime := ""
+## Off: the name stays hidden and the card cannot be picked.
+@export var is_unlocked := false
+@export_file("*.tscn") var entry_scene_path := ""
+
+
+func can_enter() -> bool:
+	return is_unlocked and ResourceLoader.exists(entry_scene_path)

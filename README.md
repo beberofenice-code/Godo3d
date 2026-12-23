@@ -1,11 +1,26 @@
-# Godo3d
+# BetterToBeOut
 
 3D survival-horror game set in an abandoned hospital, made with Godot 4.8.
 The design sheets are in `docs/sketches/`. All of them share one origin: the front doors.
 
+## Menus
+
+Open the project in Godot 4.8 and press F5. The main menu leads to the map select, the loading screen and the hospital.
+They follow the sheets `docs/sketches/ui/00` to `02` and are in `scenes/ui/`, with colors and fonts in `assets/menu/menu_theme.tres`.
+
+- Main menu: the corridor on the right is live 3D, `scenes/ui/menu_corridor.tscn`. SETTINGS is dimmed until sheet 03 is built.
+- Map select: one card for each `.tres` in `maps/` that is listed in `maps` on `scenes/ui/map_select.tscn`. A locked map shows nothing of itself.
+  Waipu Hospital opens the grey-box, until its own first scene is built. Change `entry_scene_path` in `maps/waipu_hospital.tres` then.
+- Loading: the bar is the loader's real progress. Pedro's call is a mumbled placeholder. To replace it, import the recording with
+  Compress Mode set to PCM, or the sound wave stays flat, and set `line_times` on `scenes/ui/loading_screen.tscn` to when he says each line.
+
+Escape or the phone's back button goes one screen back.
+
+    godot --headless --path . --fixed-fps 60 -s tests/menus.gd
+
 ## Grey-box
 
-Open the project in Godot 4.8 and press F5. Built so far: Emergency (03), the hallway (04), the lobby (01) and the second floor landing (01b).
+To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the lobby (01) and the second floor landing (01b).
 Purple doors lead to rooms that are not built yet.
 
 | | Keyboard | Touch |
@@ -44,7 +59,7 @@ He walks a round through the lobby and the hallway, and pushes doors open unless
 - The turnstiles and the triage booth's doorway are too narrow for him. If he cannot reach you, he gives up after a while.
 - If the saw hits you, you wake up at the ambulance doors. Doors and items stay as they were.
 
-`python3 tools/build_jose.py` builds his model and `python3 tools/build_sounds.py` the placeholder sounds for him and Pedro. Both overwrite their files.
+`python3 tools/build_jose.py` builds his model and `python3 tools/build_sounds.py` the placeholder sounds for him, Pedro and the radio call. Both overwrite their files.
 After moving walls or furniture, bake where he can walk again:
 
     godot --headless --path . -s tools/bake_navigation.gd

@@ -1,0 +1,166 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Resource" path="res://maps/waipu_hospital.tres" id="1"]
+[ext_resource type="Resource" path="res://maps/sector_02.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/map_data.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/map_select.gd" id="4"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="5"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/ui/tall_touch_button.gd" id="7"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/back.svg" id="8"]
+[ext_resource type="Script" path="res://scripts/ui/pulse_dot.gd" id="9"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/arrow.svg" id="10"]
+
+[node name="MapSelect" type="CanvasLayer"]
+script = ExtResource("4")
+maps = Array[ExtResource("3")]([ExtResource("1"), ExtResource("2")])
+loading_scene = "res://scenes/ui/loading_screen.tscn"
+back_scene = "res://scenes/ui/main_menu.tscn"
+
+[node name="Abyss" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0353, 0.0471, 0.0627, 1)
+mouse_filter = 2
+
+[node name="SafeArea64" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("5")
+script = ExtResource("6")
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 23
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea64"]
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Header" type="HBoxContainer" parent="SafeArea64/Rows"]
+custom_minimum_size = Vector2(0, 85)
+mouse_filter = 2
+theme_override_constants/separation = 32
+
+[node name="Back" type="Button" parent="SafeArea64/Rows/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(169, 61)
+size_flags_vertical = 4
+text = "     BACK"
+script = ExtResource("7")
+reach = 12.0
+
+[node name="Arrow" type="TextureRect" parent="SafeArea64/Rows/Header/Back"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -11.0
+offset_bottom = 11.0
+offset_left = 20
+offset_right = 48
+modulate = Color(1, 1, 1, 1)
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Titles" type="VBoxContainer" parent="SafeArea64/Rows/Header"]
+mouse_filter = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = -8
+
+[node name="Eyebrow" type="Label" parent="SafeArea64/Rows/Header/Titles"]
+theme_type_variation = &"Eyebrow"
+text = "BETTER TO BE OUT // DEPLOYMENT"
+
+[node name="Title" type="Label" parent="SafeArea64/Rows/Header/Titles"]
+theme_type_variation = &"Title"
+text = "SELECT LOCATION"
+
+[node name="Maps" type="PanelContainer" parent="SafeArea64/Rows/Header"]
+mouse_filter = 2
+size_flags_vertical = 4
+theme_type_variation = &"CountPanel"
+
+[node name="Line" type="HBoxContainer" parent="SafeArea64/Rows/Header/Maps"]
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Pulse" type="Control" parent="SafeArea64/Rows/Header/Maps/Line"]
+mouse_filter = 2
+custom_minimum_size = Vector2(14, 14)
+size_flags_vertical = 4
+script = ExtResource("9")
+
+[node name="Count" type="Label" parent="SafeArea64/Rows/Header/Maps/Line"]
+unique_name_in_owner = true
+theme_type_variation = &"Tag"
+theme_override_colors/font_color = Color(0.5569, 0.6078, 0.6588, 1)
+
+[node name="Cards" type="ScrollContainer" parent="SafeArea64/Rows"]
+size_flags_vertical = 3
+vertical_scroll_mode = 0
+follow_focus = true
+horizontal_scroll_mode = 3
+
+[node name="CardRow" type="HBoxContainer" parent="SafeArea64/Rows/Cards"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+theme_override_constants/separation = 16
+
+[node name="Footer" type="HBoxContainer" parent="SafeArea64/Rows"]
+custom_minimum_size = Vector2(0, 85)
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Edge" type="ColorRect" parent="SafeArea64/Rows/Footer"]
+custom_minimum_size = Vector2(3, 28)
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Selected" type="Label" parent="SafeArea64/Rows/Footer"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+size_flags_horizontal = 3
+
+[node name="Enter" type="Button" parent="SafeArea64/Rows/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(336, 69)
+size_flags_vertical = 4
+theme_type_variation = &"MainButton"
+text = "ENTER HOSPITAL"
+alignment = 0
+script = ExtResource("7")
+
+[node name="Edge" type="ColorRect" parent="SafeArea64/Rows/Footer/Enter"]
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Arrow" type="TextureRect" parent="SafeArea64/Rows/Footer/Enter"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -11.0
+offset_bottom = 11.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -60
+offset_right = -30
+modulate = Color(1, 1, 1, 1)
+texture = ExtResource("10")
+expand_mode = 1
+stretch_mode = 5

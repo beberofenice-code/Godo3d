@@ -1,0 +1,235 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Resource" path="res://maps/waipu_hospital.tres" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/loading_screen.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/menu/loading_radio_off.webp" id="3"]
+[ext_resource type="Texture2D" path="res://assets/menu/loading_radio_on.webp" id="4"]
+[ext_resource type="AudioStream" path="res://assets/menu/sounds/pedro_call.wav" id="5"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="6"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/ui/pulse_dot.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/ui/voice_wave.gd" id="9"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/barlow_condensed_600.woff2" id="10"]
+
+[node name="LoadingScreen" type="CanvasLayer"]
+script = ExtResource("2")
+layer = 30
+default_map = ExtResource("1")
+lines = PackedStringArray("This is Pedro, front lobby.", "Is anyone still on this channel?", "The front doors will not open.", "The doctor is still making his rounds.")
+line_times = PackedVector2Array(1, 2.7, 3.5, 5.6, 6.5, 8.2, 9, 11.3)
+back_scene = "res://scenes/ui/map_select.tscn"
+
+[node name="Abyss" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0353, 0.0471, 0.0627, 1)
+mouse_filter = 2
+
+[node name="LobbyRadio" type="TextureRect" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1040.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+texture = ExtResource("3")
+
+[node name="On" type="TextureRect" parent="LobbyRadio"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+texture = ExtResource("4")
+
+[node name="PedroCall" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5")
+bus = &"Radio"
+
+[node name="SafeArea64" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("6")
+script = ExtResource("7")
+inset = 119
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 82
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 18
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea64"]
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Call" type="VBoxContainer" parent="SafeArea64/Rows"]
+mouse_filter = 2
+size_flags_horizontal = 0
+theme_override_constants/separation = 0
+
+[node name="Eyebrow" type="Label" parent="SafeArea64/Rows/Call"]
+theme_type_variation = &"Eyebrow"
+text = "BETTER TO BE OUT // INCOMING CALL"
+
+[node name="Title" type="Label" parent="SafeArea64/Rows/Call"]
+unique_name_in_owner = true
+theme_type_variation = &"CallName"
+
+[node name="Rule" type="ColorRect" parent="SafeArea64/Rows/Call"]
+custom_minimum_size = Vector2(459, 3)
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Gap" type="Control" parent="SafeArea64/Rows/Call"]
+custom_minimum_size = Vector2(0, 18)
+mouse_filter = 2
+
+[node name="Caller" type="HBoxContainer" parent="SafeArea64/Rows/Call"]
+mouse_filter = 2
+theme_override_constants/separation = 11
+
+[node name="Pulse" type="Control" parent="SafeArea64/Rows/Call/Caller"]
+mouse_filter = 2
+custom_minimum_size = Vector2(10, 10)
+size_flags_vertical = 4
+script = ExtResource("8")
+
+[node name="Name" type="Label" parent="SafeArea64/Rows/Call/Caller"]
+theme_type_variation = &"Body"
+text = "PEDRO, NIGHT SECURITY · GROUND LOBBY"
+theme_override_font_sizes/font_size = 14
+
+[node name="Gap2" type="Control" parent="SafeArea64/Rows/Call"]
+custom_minimum_size = Vector2(0, 10)
+mouse_filter = 2
+
+[node name="Wave" type="Control" parent="SafeArea64/Rows/Call"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(444, 62)
+mouse_filter = 2
+script = ExtResource("9")
+
+[node name="Gap3" type="Control" parent="SafeArea64/Rows/Call"]
+custom_minimum_size = Vector2(0, 16)
+mouse_filter = 2
+
+[node name="Said1" type="Label" parent="SafeArea64/Rows/Call"]
+unique_name_in_owner = true
+theme_type_variation = &"Said"
+custom_minimum_size = Vector2(0, 32)
+
+[node name="Said2" type="Label" parent="SafeArea64/Rows/Call"]
+unique_name_in_owner = true
+theme_type_variation = &"Said"
+custom_minimum_size = Vector2(0, 32)
+
+[node name="Said3" type="Label" parent="SafeArea64/Rows/Call"]
+unique_name_in_owner = true
+theme_type_variation = &"Saying"
+custom_minimum_size = Vector2(0, 40)
+
+[node name="Space" type="Control" parent="SafeArea64/Rows"]
+mouse_filter = 2
+size_flags_vertical = 3
+
+[node name="Tip" type="HBoxContainer" parent="SafeArea64/Rows"]
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Word" type="Label" parent="SafeArea64/Rows/Tip"]
+theme_type_variation = &"Hot"
+text = "TIP"
+
+[node name="Text" type="Label" parent="SafeArea64/Rows/Tip"]
+theme_type_variation = &"Body"
+size_flags_horizontal = 3
+autowrap_mode = 3
+text = "Turn your light off and crouch. Dr. Jose must come much closer to see you."
+
+[node name="Footer" type="Control" parent="SafeArea64/Rows"]
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 112)
+
+[node name="Loading" type="VBoxContainer" parent="SafeArea64/Rows/Footer"]
+unique_name_in_owner = true
+mouse_filter = 2
+anchor_right = 1.0
+offset_top = 22.0
+theme_override_constants/separation = 8
+
+[node name="Line" type="HBoxContainer" parent="SafeArea64/Rows/Footer/Loading"]
+mouse_filter = 2
+
+[node name="Word" type="Label" parent="SafeArea64/Rows/Footer/Loading/Line"]
+theme_type_variation = &"Eyebrow"
+text = "LOADING"
+size_flags_horizontal = 3
+
+[node name="Percent" type="Label" parent="SafeArea64/Rows/Footer/Loading/Line"]
+unique_name_in_owner = true
+theme_type_variation = &"Bold"
+text = "0%"
+
+[node name="Bar" type="ProgressBar" parent="SafeArea64/Rows/Footer/Loading"]
+unique_name_in_owner = true
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 6)
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="Ready" type="VBoxContainer" parent="SafeArea64/Rows/Footer"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+anchor_right = 1.0
+offset_top = 18.0
+theme_override_constants/separation = 6
+
+[node name="Tap" type="Label" parent="SafeArea64/Rows/Footer/Ready"]
+theme_type_variation = &"Bold"
+text = "TAP TO ENTER"
+horizontal_alignment = 1
+theme_override_fonts/font = ExtResource("10")
+theme_override_font_sizes/font_size = 32
+
+[node name="Line" type="ColorRect" parent="SafeArea64/Rows/Footer/Ready"]
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 6)
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Failed" type="HBoxContainer" parent="SafeArea64/Rows/Footer"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+anchor_right = 1.0
+offset_top = 8.0
+theme_override_constants/separation = 13
+
+[node name="Why" type="Label" parent="SafeArea64/Rows/Footer/Failed"]
+theme_type_variation = &"Body"
+text = "Could not load the hospital."
+size_flags_horizontal = 3
+
+[node name="Back" type="Button" parent="SafeArea64/Rows/Footer/Failed"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(175, 85)
+text = "BACK"
+
+[node name="Retry" type="Button" parent="SafeArea64/Rows/Footer/Failed"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(175, 85)
+theme_type_variation = &"MainButton"
+text = "RETRY"
+alignment = 0
