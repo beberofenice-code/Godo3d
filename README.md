@@ -331,13 +331,14 @@ Sheet `docs/sketches/00_exterior_compound.svg`, scene `scenes/rooms/00b_yard.tsc
 
 - The way: push the west leaf of the ambulance doors into the wall (`scripts/ambulance_doors.gd`). It is loud, Dr. Jose hears it, and the door stays open. Then about 90 m along the front to the generator at the west end (`scripts/yard_generator.gd`).
 - The generator is dead until the fuse is in the box. Then hold USE for 5 s to crank it, as in the boiler room (`scripts/generator.gd`). Letting go loses it all. Once it has caught it runs, smokes and roars, and the windows of room 204 glow green.
+- The engine is heard everywhere. Dr. Jose comes to Emergency and walks round it until you have been back inside for 25 s, or for 150 s at most. He does not fit behind the triage booth. Nobody comes when a save is loaded.
 - Nobody hunts out here. Dr. Jose sees out through the open doors and comes as far as them.
 - The south gate is chained until the ending, when it stands open. Behind the fallen fence in the east the hill drops.
 - A spare battery lies in the back of the ambulance.
 - The fog gets thin and the light brighter in the ambulance bay, and both go back indoors. The rooms behind the walls are not drawn while he is out in the open.
 - Everything is on render layer 2048, lit by lamps with the mask 2052.
 
-`tests/yard.gd` checks it. Its parts are `way`, `east`, `light`, `jose` and `saved`.
+`tests/yard.gd` checks it. Its parts are `way`, `east`, `light`, `jose`, `heard` and `saved`.
 
 `tests/fuse.gd` checks the fuse box. Its parts are `way`, `saved` and `old`.
 

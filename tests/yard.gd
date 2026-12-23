@@ -1,7 +1,7 @@
 extends SceneTree
 ## The yard outside the ambulance doors, with real input: the door, the way to the generator, the shut gate, the ambulance.
 ##   godot --headless --path . --fixed-fps 60 -s tests/yard.gd -- way
-##   (parts: way, east, light, jose, saved)
+##   (parts: way, east, light, jose, heard, saved)
 
 const AT_DOOR := Vector3(38.3, 0.02, -7.4)
 
@@ -37,7 +37,7 @@ func _load() -> void:
 func _run() -> void:
 	await _wait(10)
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["way", "east", "light", "jose", "saved"]):
+	for part: String in args if args else PackedStringArray(["way", "east", "light", "jose", "heard", "saved"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.erase()
@@ -76,6 +76,7 @@ func _test_way() -> void:
 	await _wait(60)
 	check(yard.generator.running and yard.generator.get_node("Engine").playing and not player.frozen, "5 s start it: " + _message())
 	check((level.get_node("Ward") as Ward).powered and box.feeding, "and the ward has power")
+	check(jose.is_guarding(), "Dr. Jose has heard it")
 	await _look(yard.generator.get_node("Crank").global_position)
 	await _use()
 	check("roars" in _message(), _message())
@@ -158,6 +159,40 @@ func _test_jose() -> void:
 	check(jose.state == Hunter.State.PATROL, "and goes back to his round")
 
 
+## The engine brings him. The player waits in the dark outside until he turns away, and slips in behind the booth.
+func _test_heard() -> void:
+	yard.doors.open(true)
+	(level.get_node("Emergency/Quarantine/Doors") as DoubleDoor).open(true)
+	var caught := [0]
+	jose.caught_player.connect(func() -> void: caught[0] += 1)
+	var own := jose.patrol.duplicate()
+	jose.process_mode = Node.PROCESS_MODE_INHERIT
+	player.global_position = Vector3(-38.5, 0.02, -9.6)
+	player.flashlight.visible = false
+	box.switch_on()
+	await _look(yard.generator.get_node("Crank").global_position)
+	Input.action_press("interact")
+	await _wait(345)
+	Input.action_release("interact")
+	await _wait(60)
+	check(yard.generator.running and jose.is_guarding(), "he cranks it: " + _message())
+	var there := await _until(func() -> bool: return jose.global_position.distance_to(Vector3(39, 0, -8.6)) < 1.5, 60 * 45)
+	check(there < 60 * 45, "Dr. Jose is at the ambulance doors after %.0f s" % (there / 60.0))
+	player.global_position = Vector3(38.2, 0.02, 3)
+	await _wait(60 * 20)
+	check(jose.global_position.x > 24 and jose.state != Hunter.State.HUNT, "he stays in Emergency, and sees nobody in the dark outside")
+	await _until(func() -> bool: return jose.global_position.z > -9.5 and jose.global_position.x > 37, 60 * 40)
+	await _until(func() -> bool: return jose.global_position.z < -15 and jose.global_position.x > 33, 60 * 30)
+	Input.action_press("crouch")
+	await _wait(3)
+	Input.action_release("crouch")
+	await _go([Vector2(38.3, -3), Vector2(38.3, -6.62), Vector2(36.6, -6.6), Vector2(31.2, -6.6), Vector2(25.5, -8.6), Vector2(22.5, -9)])
+	check(caught[0] == 0 and jose.state != Hunter.State.HUNT, "crouched and with the lamp off he slips past behind the booth, %.0f m from him" % jose.global_position.distance_to(player.global_position))
+	player.global_position = Vector3(14.3, -3.98, -6.4)
+	await _until(func() -> bool: return not jose.is_guarding(), 60 * 40)
+	check(jose.patrol == own, "then he goes back to his own round")
+
+
 func _test_saved() -> void:
 	yard.doors.open(true)
 	player.items.append(FuseBox.FUSE)
@@ -168,6 +203,7 @@ func _test_saved() -> void:
 	check(SaveGame.exists(), "saved in the laundry")
 	await _load_again()
 	check(yard.doors.is_open and yard.generator.running, "door and generator are kept")
+	check(not jose.is_guarding(), "loading it does not call Dr. Jose")
 	check(yard.doors.position.x < 37.0, "the leaf stands in the wall")
 	await _start_over()
 	check(not yard.doors.is_open and not yard.generator.running, "a new game starts without")

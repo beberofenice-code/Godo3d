@@ -3,6 +3,9 @@ extends Generator
 ## Generator F in the yard, sheet 00. It feeds the ward. The crank does nothing until its fuse is in the box beside the
 ## ambulance doors, see fuse_box.gd.
 
+## By hand. Not when a save is loaded.
+signal cranked
+
 const SHAKE := 0.006
 
 var fused := false
@@ -38,7 +41,7 @@ func interact(player: Player) -> void:
 	else:
 		await super(player)
 		if running:
-			player.hud.show_message("It catches and roars. Up on the second floor the ward has power.")
+			player.hud.show_message("It catches and roars. The ward has power. And everybody has heard it.")
 
 
 func run() -> void:
@@ -47,6 +50,8 @@ func run() -> void:
 	super()
 	_red.visible = false
 	_smoke.emitting = true
+	if _busy:
+		cranked.emit()
 
 
 func save_state() -> Dictionary:

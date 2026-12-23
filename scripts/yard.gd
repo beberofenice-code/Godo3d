@@ -1,8 +1,8 @@
 class_name Yard
 extends Node3D
 ## The yard, sheet 00, once he has pushed the ambulance doors open: along the whole front to the generator at the west end.
-## The front of the building is the one of the ending, scripts/exterior.gd. Nobody hunts out here. The south gate is
-## chained until the ending, and behind the fallen fence the hill drops.
+## The front of the building is the one of the ending, scripts/exterior.gd. Nobody hunts out here, but the engine
+## of the generator brings Dr. Jose to the doors. The south gate is chained until the ending, and behind the fallen fence the hill drops.
 
 ## The light of room 204 on its windows, once the ward has power.
 const MONITOR_GLOW := Color(0.1, 0.3, 0.2)
@@ -13,6 +13,8 @@ const FRONT := -2.0
 const EAST_END := 32.0
 const EMERGENCY := AABB(Vector3(24, -1, -22), Vector3(22, 4, 16.2))
 const WIND := Vector2(-30.0, -10.0)
+
+signal came_in
 
 @export var player: Player
 @export var exterior: Exterior
@@ -104,6 +106,7 @@ func _step(to_outside: bool) -> void:
 		_sky.ambient_light_energy = _ambient_before
 		_wind.stop()
 		_hide_rooms(false)
+		came_in.emit()
 
 
 ## Behind the walls, nobody sees them from out here.

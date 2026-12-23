@@ -25,6 +25,13 @@ const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
 ## The same for the cafeteria, from either end. He takes the shorter way round.
 const CAFETERIA := Vector3(-12.0, 0, -20.0)
 
+## The engine in the yard brings him to the ambulance doors. He walks round Emergency until the player has been back
+## inside for a while, or gives up when nobody comes. This way round, the way out in the west is clear while he is in the
+## far corner.
+var _emergency_round := PackedVector3Array([Vector3(39, 0, -8.6), Vector3(28.5, 0, -11), Vector3(34.5, 0, -16.2), Vector3(42.5, 0, -16)])
+const WAITS_FOR_HIM := 150.0
+const WAITS_INSIDE := 25.0
+
 @onready var _waiting_doors: DoubleDoor = $Lobby/Doors/ToWaitingRoom
 @onready var _fuse_box: FuseBox = $Emergency/FuseBox
 @onready var _rear: RearCorridor = $RearCorridor
@@ -99,6 +106,8 @@ func _ready() -> void:
 	boilers.crawl.escaped.connect(front_doors.grow)
 	var room_204: PatientRoom = $Room204
 	var yard: Yard = $Yard
+	yard.generator.cranked.connect(func() -> void: _jose.guard(_emergency_round, WAITS_FOR_HIM))
+	yard.came_in.connect(func() -> void: _jose.guard_no_longer_than(WAITS_INSIDE))
 	yard.doors.slid.connect(_jose.hear.bind(yard.doors.global_position, DOOR_NOISE))
 	_fuse_box.switched_on.connect(func() -> void:
 		yard.generator.put_fuse_in()
@@ -132,10 +141,10 @@ func _process(_delta: float) -> void:
 
 
 func _widen_round() -> void:
-	if _waiting_doors.is_open and not _jose.patrol.has(WAITING_ROOM):
-		_jose.patrol.append(WAITING_ROOM)
-	if _cafeteria.fire_doors.is_open and not _jose.patrol.has(CAFETERIA):
-		_jose.patrol.append(CAFETERIA)
+	if _waiting_doors.is_open:
+		_jose.add_to_round(WAITING_ROOM)
+	if _cafeteria.fire_doors.is_open:
+		_jose.add_to_round(CAFETERIA)
 
 
 ## Wired straight to the generator, not to a circuit of the board.

@@ -29,6 +29,10 @@ const HEAD_TILT := deg_to_rad(15.0)
 ## How far it hangs while he sleeps.
 const HEAD_HANGS := deg_to_rad(38.0)
 
+## His own round, while he guards another place, and for how long he still does, in s.
+var _round := PackedVector3Array()
+var _guards_for := 0.0
+
 var _tilt := HEAD_TILT
 var _bone_head: int
 var _bone_tilt: int
@@ -65,6 +69,61 @@ func _ready() -> void:
 	chain_sound.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	chain_sound.loop_end = int(chain_sound.get_length() * chain_sound.mix_rate)
 	_scrape.play()
+
+
+func _physics_process(delta: float) -> void:
+	if _guards_for > 0.0 and state != State.HUNT and state != State.SWING:
+		_guards_for -= delta
+		if _guards_for <= 0.0:
+			_leave_post()
+	super(delta)
+
+
+func reset() -> void:
+	_leave_post()
+	super()
+
+
+## He goes to the first of these places and then walks round them, instead of his own round.
+func guard(places: PackedVector3Array, seconds: float) -> void:
+	if asleep:
+		return
+	if _round.is_empty():
+		_round = patrol
+	patrol = places
+	_patrol_index = 0
+	_guards_for = seconds
+	var first: Array[Vector3] = [places[0]]
+	lure(first)
+
+
+func is_guarding() -> bool:
+	return not _round.is_empty()
+
+
+## He gives it up after this many seconds at the latest.
+func guard_no_longer_than(seconds: float) -> void:
+	_guards_for = minf(_guards_for, seconds)
+
+
+## One more place on his own round.
+func add_to_round(place: Vector3) -> void:
+	if is_guarding():
+		if not _round.has(place):
+			_round.append(place)
+	elif not patrol.has(place):
+		patrol.append(place)
+
+
+func _leave_post() -> void:
+	_guards_for = 0.0
+	if not is_guarding():
+		return
+	patrol = _round
+	_round = PackedVector3Array()
+	_patrol_index = 0
+	if state == State.PATROL:
+		_resume_patrol()
 
 
 func sleep(on: bool) -> void:
