@@ -318,14 +318,28 @@ Sheets `docs/sketches/04b_rear_corridor_loop.svg` and `docs/sketches/07_hospital
 
 ### The fuse box and the power of the ward
 
-`scenes/props/fuse_box.tscn` and `scripts/fuse_box.gd`, on the wall beside the ambulance doors. The yard generator itself stays outside, and is only heard.
+`scenes/props/fuse_box.tscn` and `scripts/fuse_box.gd`, on the wall beside the ambulance doors. The generator it starts is out in the yard, see below.
 
 - Without the fuse the ward has no power: the corridor tubes, the call lamp of bed 7, the lamps on the key case and both heart monitors in room 204 are dark. Mission 06 cannot be started. Moonlight, neon and the red light at the end of the corridor stay.
 - The note in the box says where the spare fuse is. It and the dark monitor both write a line for mission 06 in the notebook.
 - Putting the fuse in is loud, and Dr. Jose hears it. It uses the fuse up, and the power stays on.
 - In a save from before the fuse box the power is on if mission 06 is solved or the key is taken.
 
-`tests/fuse.gd` checks it. Its parts are `way`, `saved` and `old`.
+### The yard
+
+Sheet `docs/sketches/00_exterior_compound.svg`, scene `scenes/rooms/00b_yard.tscn`, script `scripts/yard.gd`. The front of the building, the fence and the south gate are those of the ending, `00_exterior.tscn`.
+
+- The way: push the west leaf of the ambulance doors into the wall (`scripts/ambulance_doors.gd`). It is loud, Dr. Jose hears it, and the door stays open. Then about 90 m along the front to the generator at the west end (`scripts/yard_generator.gd`).
+- The generator is dead until the fuse is in the box. Then it runs, smokes and roars, and the windows of room 204 glow green.
+- Nobody hunts out here. Dr. Jose sees out through the open doors and comes as far as them.
+- The south gate is chained until the ending, when it stands open. Behind the fallen fence in the east the hill drops.
+- A spare battery lies in the back of the ambulance.
+- The fog gets thin and the light brighter in the ambulance bay, and both go back indoors. The rooms behind the walls are not drawn while he is out in the open.
+- Everything is on render layer 2048, lit by lamps with the mask 2052.
+
+`tests/yard.gd` checks it. Its parts are `way`, `east`, `light`, `jose` and `saved`.
+
+`tests/fuse.gd` checks the fuse box. Its parts are `way`, `saved` and `old`.
 
 `tests/scenes.gd` checks that no scene file loses a node when it is loaded.
 

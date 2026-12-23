@@ -98,9 +98,12 @@ func _ready() -> void:
 		front_doors.soothe(false))
 	boilers.crawl.escaped.connect(front_doors.grow)
 	var room_204: PatientRoom = $Room204
+	var yard: Yard = $Yard
+	yard.doors.slid.connect(_jose.hear.bind(yard.doors.global_position, DOOR_NOISE))
 	_fuse_box.switched_on.connect(func() -> void:
 		($Ward as Ward).power(true)
-		room_204.power(true))
+		room_204.power(true)
+		yard.power())
 	_fuse_box.clunked.connect(_jose.hear.bind(_fuse_box.global_position, DOOR_NOISE))
 	_fuse_box.note_read.connect(room_204.monitor.read_fuse_note)
 	# After _start is set, which stays the ambulance doors.

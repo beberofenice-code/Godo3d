@@ -1,5 +1,5 @@
 extends SceneTree
-## Bakes where Dr. Jose can walk on the first floor, and the night nurse in the second. Run it again after moving walls or furniture:
+## Nobody walks in the yard. Bakes where Dr. Jose can walk on the first floor, and the night nurse in the second. Run it again after moving walls or furniture:
 ##   godot --headless --path . -s tools/bake_navigation.gd
 
 const FIRST_FLOOR := "res://scenes/greybox_navigation.res"
@@ -8,7 +8,7 @@ const EAST_WING := "res://scenes/ward_navigation.res"
 
 func _initialize() -> void:
 	var level: Node3D = load("res://scenes/greybox.tscn").instantiate()
-	for name: String in ["Player", "Jose", "Nurse"]:
+	for name: String in ["Player", "Jose", "Nurse", "Yard"]:
 		var body := level.get_node_or_null(name)
 		if body:
 			level.remove_child(body)

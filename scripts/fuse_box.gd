@@ -18,13 +18,6 @@ var on := false
 @onready var _glow: OmniLight3D = $Glow
 @onready var _clunk: AudioStreamPlayer3D = $Clunk
 @onready var _start: AudioStreamPlayer3D = $Start
-@onready var _engine: AudioStreamPlayer3D = $Engine
-
-
-func _ready() -> void:
-	var loop: AudioStreamWAV = _engine.stream
-	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	loop.loop_end = int(loop.get_length() * loop.mix_rate)
 
 
 func get_prompt(player: Player) -> String:
@@ -59,7 +52,6 @@ func switch_on(at_once := false) -> void:
 	_red.visible = false
 	_green.visible = true
 	_glow.light_color = Color(0.39, 0.96, 0.6)
-	_engine.play()
 	if not at_once:
 		_clunk.play()
 		_start.play()

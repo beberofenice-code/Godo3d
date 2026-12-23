@@ -1,5 +1,6 @@
 [gd_scene load_steps=11 format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/rooms/00b_yard.tscn" id="36"]
 [ext_resource type="Script" path="res://scripts/greybox.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/03_emergency.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/04_hallway.tscn" id="3"]
@@ -179,6 +180,11 @@ player = NodePath("../Player")
 environment = NodePath("../WorldEnvironment")
 ending = NodePath("../Ending")
 rooms = [NodePath("../Hallway"), NodePath("../Landing"), NodePath("../Ward"), NodePath("../Room204"), NodePath("../ThirdFloor"), NodePath("../WestWing"), NodePath("../Chapel"), NodePath("../PaddedCell"), NodePath("../IsolationSuite"), NodePath("../ChildrensRoom"), NodePath("../SurgerySuite"), NodePath("../LaundryRoom"), NodePath("../Morgue"), NodePath("../BoilerRoom"), NodePath("../Radiology"), NodePath("../WaitingRoom"), NodePath("../Pharmacy"), NodePath("../RearCorridor"), NodePath("../Cafeteria"), NodePath("../Mist")]
+
+[node name="Yard" parent="." node_paths=PackedStringArray("player", "exterior", "doors") instance=ExtResource("36")]
+player = NodePath("../Player")
+exterior = NodePath("../Exterior")
+doors = NodePath("../Emergency/AmbulanceDoors/GlassWest")
 
 [node name="Ending" parent="." instance=ExtResource("33")]
 

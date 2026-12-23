@@ -58,6 +58,7 @@ func begin(player: Player, doors: FrontDoors) -> void:
 	_doors = doors
 	walking = true
 	visible = true
+	$OpenGate.visible = true
 	_wall(false)
 	var sky := environment.environment
 	_fog_before = sky.fog_density
@@ -96,6 +97,14 @@ func _shut_behind_him() -> void:
 	for room in rooms:
 		room.visible = false
 	_player.hud.show_message("The doors shut behind you.")
+
+
+## Every window of this kind, for good: x from, x to, and the height of its middle.
+func tint_windows(from: float, to: float, high: float, color: Color) -> void:
+	for i in window_places.size():
+		var at := window_places[i]
+		if at.x > from and at.x < to and absf(at.y - high) < 1.0:
+			_windows.set_instance_color(i, color)
 
 
 ## One at a time, and it comes after him.

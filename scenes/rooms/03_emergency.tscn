@@ -24,6 +24,8 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/clock_bell.wav" id="21"]
 [ext_resource type="AudioStream" path="res://assets/sounds/latch.wav" id="22"]
 [ext_resource type="PackedScene" path="res://scenes/props/fuse_box.tscn" id="23"]
+[ext_resource type="Script" path="res://scripts/ambulance_doors.gd" id="24"]
+[ext_resource type="AudioStream" path="res://assets/sounds/creak.wav" id="25"]
 
 [sub_resource type="StandardMaterial3D" id="Paper"]
 albedo_color = Color(0.82, 0.8, 0.7, 1)
@@ -130,9 +132,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.29, 1.3, -6.01)
 use_collision = true
 size = Vector3(1.38, 2.6, 0.06)
 material = ExtResource("5")
-script = ExtResource("4")
-prompt = "Ambulance doors"
-message = "You came in this way. The yard is not built yet."
+script = ExtResource("24")
+
+[node name="Slide" type="AudioStreamPlayer3D" parent="AmbulanceDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.3, 1.2, -6.2)
+stream = ExtResource("25")
+bus = &"SFX"
+max_distance = 20.0
+unit_size = 4.0
+pitch_scale = 0.7
 
 [node name="GlassEast" type="CSGBox3D" parent="AmbulanceDoors"]
 transform = Transform3D(0.9903, 0, -0.1392, 0, 1, 0, 0.1392, 0, 0.9903, 39.72, 1.3, -6.05)
