@@ -52,12 +52,18 @@ func _test_enter() -> void:
 	check(_at("LoadingScreen") and GameSession.character_id() == "lukas", "START GAME opens the loading screen, as Lukas")
 	var loading: LoadingScreen = current_scene
 	check(loading.get_node("PedroCall").playing, "Pedro's call plays")
-	await _until(func() -> bool: return loading.state == LoadingScreen.State.READY, 900)
+	# He may be past his second line before the level is loaded, so watch from the start.
+	var heard := [false]
+	var second := func() -> bool:
+		heard[0] = heard[0] or loading.get_node("%Said3").text == loading.lines[1] and loading.get_node("%Said2").text == loading.lines[0] and loading.get_node("LobbyRadio/On").visible
+		return heard[0]
+	await _until(func() -> bool:
+		second.call()
+		return loading.state == LoadingScreen.State.READY, 900)
 	check(loading.state == LoadingScreen.State.READY and loading.get_node("%Ready").visible, "the bar gives way to TAP TO ENTER")
 	check(is_equal_approx(loading.get_node("%Bar").value, 1.0), "the bar got to the end")
-	await _until(func() -> bool: return loading.get_node("%Said3").text == loading.lines[1], 300)
-	check(loading.get_node("%Said2").text == loading.lines[0] and loading.get_node("LobbyRadio/On").visible,
-			"his second line shows below the first, with the radio light on")
+	await _until(second, 300)
+	check(heard[0], "his second line shows below the first, with the radio light on")
 	await _until(func() -> bool: return not loading.get_node("LobbyRadio/On").visible, 300)
 	check(not loading.get_node("LobbyRadio/On").visible, "the radio light goes out between lines")
 	await _tap_at(Vector2(640, 200))

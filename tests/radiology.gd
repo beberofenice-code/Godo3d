@@ -148,7 +148,7 @@ func _test_hide() -> void:
 	check(player.interaction_target() == place, "the space under the console")
 	await _until(func() -> bool: return jose.state == Jose.State.HUNT, 200)
 	await _use()
-	check(player.hidden_in == null and "after you" in _message() and not player.frozen, "no hiding while he hunts")
+	check(player.hidden_in == null and "chased" in _message() and not player.frozen, "no hiding while he hunts")
 	jose.reset()
 	jose._ignoring = 0.0
 	player.global_position = Vector3(20.1, 0.02, -13.3)
