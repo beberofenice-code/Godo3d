@@ -397,3 +397,13 @@ rise = 2 * np.pi * np.cumsum(500 + 1500 * np.clip(s / .5, 0, 1) ** 2 + 260 * np.
 save('tape_scream', np.tanh(2.5 * (np.sin(rise) + .6 * np.sin(1.5 * rise) + .3 * rng.normal(size=len(s)))) * np.clip(s * 20, 0, 1) * np.clip((2.1 - s) * 3, 0, 1), .9, '')
 s = t(1.5)
 save('glass_slide', (band(rng.normal(size=len(s)), 500, 2600) * (.6 + .4 * np.sin(2 * np.pi * 17 * s)) + .3 * np.sin(2 * np.pi * np.cumsum(1300 + 120 * np.sin(2 * np.pi * 4 * s)) / RATE)) * np.clip(s * 6, 0, 1) * np.clip((1.4 - s) * 8, 0, 1), .5, '')
+
+# Mission 08: a glass ring turning in its lead, the window shrieking, and a chord from pipes that are not there.
+s = t(.5)
+save('glass_turn', (band(rng.normal(size=len(s)), 700, 3200) * (.5 + .5 * np.sin(2 * np.pi * 26 * s)) + .5 * np.exp(-np.clip(s - .34, 0, None) * 60) * (s >= .34) * np.sin(2 * np.pi * 1900 * s)) * np.clip(s * 30, 0, 1) * np.clip((.48 - s) * 14, 0, 1), .45, '')
+s = t(2.2)
+shriek = sum(a * np.sin(2 * np.pi * f * s + 5 * np.sin(2 * np.pi * (6 + k) * s)) for k, (f, a) in enumerate(((1480, 1), (1571, .9), (2237, .7), (3110, .5), (4190, .3))))
+save('glass_shriek', np.tanh(shriek * 1.2) * np.clip(s * 25, 0, 1) * np.exp(-s * 1.1) * np.clip((2.2 - s) * 4, 0, 1), .85, '')
+s = t(5)
+chord = sum(a / h * np.sin(2 * np.pi * f * h * s + .3 * np.sin(2 * np.pi * 4.7 * s)) for f, a in ((65.4, 1), (98, .8), (130.8, .8), (155.6, .7), (196, .5)) for h in (1, 2, 3, 4))
+save('chapel_chord', chord * np.clip(s * 1.6, 0, 1) * np.clip((5 - s) / 2.2, 0, 1), .8, '')

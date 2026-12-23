@@ -26,6 +26,23 @@
 [ext_resource type="Material" path="res://materials/yellow.tres" id="24"]
 [ext_resource type="Material" path="res://materials/chrome.tres" id="25"]
 [ext_resource type="PackedScene" path="res://scenes/props/chapel_doors.tscn" id="26"]
+[ext_resource type="Script" path="res://scripts/rose_window.gd" id="30"]
+[ext_resource type="Shader" path="res://assets/shaders/chapel_shadow.gdshader" id="31"]
+[ext_resource type="Texture2D" path="res://assets/textures/rose_shadow.png" id="32"]
+[ext_resource type="AudioStream" path="res://assets/sounds/glass_turn.wav" id="33"]
+[ext_resource type="AudioStream" path="res://assets/sounds/glass_shriek.wav" id="34"]
+[ext_resource type="AudioStream" path="res://assets/sounds/chapel_chord.wav" id="35"]
+
+[sub_resource type="ShaderMaterial" id="Shadow"]
+shader = ExtResource("31")
+shader_parameter/mask = ExtResource("32")
+
+[sub_resource type="QuadMesh" id="ShadowQuad"]
+material = SubResource("Shadow")
+size = Vector2(2.6, 2.6)
+
+[sub_resource type="BoxShape3D" id="RoseBox"]
+size = Vector3(3.9, 2.3, 0.6)
 
 [sub_resource type="ShaderMaterial" id="Vault"]
 shader = ExtResource("1")
@@ -76,7 +93,7 @@ size = Vector3(4.6, 3, 0.1)
 
 [node name="Chapel" type="Node3D"]
 script = ExtResource("4")
-materials = Array[ShaderMaterial]([SubResource("Vault"), SubResource("Rays"), SubResource("Glass")])
+materials = Array[ShaderMaterial]([SubResource("Vault"), SubResource("Rays"), SubResource("Glass"), SubResource("Shadow")])
 
 [node name="Shell" type="Node3D" parent="."]
 
@@ -357,6 +374,40 @@ light_energy = 2.0
 light_cull_mask = 130
 omni_range = 10.0
 omni_attenuation = 1.0
+
+[node name="Rose" type="StaticBody3D" parent="Window" node_paths=PackedStringArray("shadow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 10.1, -1.95)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("30")
+glass = SubResource("Glass")
+shadow_material = SubResource("Shadow")
+shadow = NodePath("../../RoseShadow")
+
+[node name="Collision" type="CollisionShape3D" parent="Window/Rose"]
+shape = SubResource("RoseBox")
+
+[node name="Turn" type="AudioStreamPlayer3D" parent="Window/Rose"]
+stream = ExtResource("33")
+max_distance = 12.0
+bus = &"SFX"
+
+[node name="Shriek" type="AudioStreamPlayer3D" parent="Window/Rose"]
+stream = ExtResource("34")
+max_distance = 40.0
+bus = &"SFX"
+
+[node name="Chord" type="AudioStreamPlayer3D" parent="Window/Rose"]
+stream = ExtResource("35")
+max_distance = 40.0
+bus = &"SFX"
+
+[node name="RoseShadow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.5, 10.15, -11.735)
+visible = false
+layers = 128
+cast_shadow = 0
+mesh = SubResource("ShadowQuad")
 
 [node name="Dais" type="Node3D" parent="."]
 

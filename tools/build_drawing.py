@@ -1,4 +1,5 @@
-"""Draws the child's chalk drawing behind the glass in the forest mural, the first clue for mission 08:
+"""Draws the child's chalk drawing behind the glass in the forest mural, the first clue for mission 08, and the shadow
+that the rose in the chapel throws when mission 08 is solved:
     python3 tools/build_drawing.py
 """
 import math
@@ -35,3 +36,14 @@ chalk([(365, 235), (312, 212)], white)
 chalk([(365, 235), (392, 262)], white)
 dust = Image.effect_noise((W, H), 70).convert('RGB')
 Image.blend(big.filter(ImageFilter.GaussianBlur(.7)), dust, .1).save('assets/textures/ring_drawing.png')
+
+# 14, in the round of the rose.
+N = 1024
+big = Image.new('L', (N, N), 0)
+d = ImageDraw.Draw(big)
+at = lambda *p: [(N / 2 + x * N / 2, N / 2 - y * N / 2) for x, y in p]
+d.polygon(at((-.42, .72), (-.24, .72), (-.24, -.72), (-.46, -.72), (-.46, .4), (-.68, .26), (-.68, .48)), fill=255)
+d.polygon(at((.34, .76), (.56, .76), (.56, -.72), (.34, -.72)), fill=255)
+d.polygon(at((.34, .76), (.44, .5), (.06, -.12), (-.14, -.12)), fill=255)
+d.polygon(at((-.14, -.12), (.74, -.12), (.74, -.34), (-.14, -.34)), fill=255)
+big.resize((256, 256), Image.LANCZOS).save('assets/textures/rose_shadow.png')

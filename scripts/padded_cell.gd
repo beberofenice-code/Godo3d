@@ -16,6 +16,7 @@ var _was_inside := false
 var _seen := false
 
 @onready var door: CellDoor = $Door
+@onready var marks: CellMarks = $Marks
 @onready var _flaps: Node3D = $Flaps
 @onready var _rings: Node3D = $Rings
 @onready var _rip: AudioStreamPlayer3D = $Rip
@@ -61,6 +62,7 @@ func _on_door_shut() -> void:
 
 func _show_wall() -> void:
 	_flaps.visible = torn
+	marks.uncover(torn)
 	wall.set_shader_parameter("torn", torn)
 	wall.set_shader_parameter("turn", turned)
 

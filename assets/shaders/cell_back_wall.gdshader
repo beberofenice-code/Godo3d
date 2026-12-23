@@ -12,6 +12,8 @@ uniform vec3 chalk : source_color = vec3(0.85, 0.847, 0.804);
 uniform bool torn = false;
 /** How far the rings have turned, in radians. */
 uniform float turn = 0.0;
+/** The large tally marks: for the outer, middle and inner ring, mission 08. */
+uniform ivec3 marks = ivec3(0);
 
 const float THICK = 0.15;
 /** Middle of the rings, from the middle of the wall. */
@@ -98,6 +100,27 @@ float tallies(vec2 p) {
 	return max(s, line(f, vec2(-0.012, 0.015), vec2(0.078, 0.068), 0.005));
 }
 
+// One row of large marks and an arrow to the right. x: the chalk, y: the wall rubbed clean behind it.
+vec2 marks_row(vec2 p, int n) {
+	float wide = n < 6 ? float(min(n - 1, 3)) * 0.05 : 0.23 + float(n - 6) * 0.05;
+	vec2 f = p + vec2(wide * 0.5 + 0.08, 0.07);
+	float s = 0.0;
+	for (int i = 0; i < n; i++) {
+		if (i == 4) {
+			s = max(s, line(f, vec2(-0.03, 0.03), vec2(0.18, 0.11), 0.012));
+		} else {
+			float x = i < 4 ? float(i) * 0.05 : 0.23 + float(i - 5) * 0.05;
+			s = max(s, line(f, vec2(x, 0.0), vec2(x + 0.006, 0.14), 0.012));
+		}
+	}
+	vec2 g = f - vec2(wide + 0.07, 0.07);
+	s = max(s, line(g, vec2(0.0), vec2(0.09, 0.0), 0.009));
+	s = max(s, line(g, vec2(0.09, 0.0), vec2(0.06, 0.025), 0.009));
+	s = max(s, line(g, vec2(0.09, 0.0), vec2(0.06, -0.025), 0.009));
+	vec2 box = abs(p) - vec2(wide * 0.5 + 0.14, 0.105);
+	return vec2(s, 1.0 - smoothstep(-0.02, 0.01, max(box.x, box.y)));
+}
+
 void fragment() {
 	vec4 pad = quilt(at, false);
 	vec3 normal = normalize(vec3(pad.xy * 0.55, 1.0));
@@ -125,6 +148,12 @@ void fragment() {
 				vec2 q = p - MIDDLE;
 				q = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * q;
 				color = mix(color, blood, rings(q) * (0.65 + 0.35 * grain));
+				if (marks.x > 0) {
+					vec2 m = p - MIDDLE;
+					vec2 row = m.y > 0.62 ? marks_row(m - vec2(0.0, 0.79), marks.x) : m.y > 0.24 ? marks_row(m - vec2(0.0, 0.45), marks.y) : marks_row(m, marks.z);
+					color = mix(color, concrete * 0.62, row.y * 0.92);
+					color = mix(color, chalk * 1.1, row.x);
+				}
 				// The torn edge throws a shadow in there.
 				color *= smoothstep(-0.02, 0.16, behind) * 0.6 + 0.4;
 			}

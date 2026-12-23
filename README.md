@@ -344,6 +344,17 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
   Any other gap works the same way with `scripts/crawl_gap.gd` and a marker on each side.
 - The lantern on the altar saves the game.
 - The window glows violet, then amber, then nearly dark (`scripts/chapel.gd`), and leaks under the doors.
+
+### Mission 08, the rose
+
+`scripts/rose_window.gd`, on `Window/Rose`: the middle window, in reach over the altar and from behind it.
+
+- The clue is in the padded cell, where the padding tears once he has been in and out again. Large marks beside the chalked rings say how many stops the outer, middle and inner ring turn (`scripts/cell_marks.gd`).
+- Tap a ring for one stop clockwise, or drag it round. Then SHINE LANTERN. Keys: 1 to 3 choose a ring, A and D turn it, E shines the lantern, and Escape steps back.
+- Wrong, and the shadow on the back wall is broken, the glass shrieks, the chapel goes dark for 2 s and the rings fall back. Nobody comes: no enemy is on the third floor yet.
+- Right, and the shadow reads 14. It stays, and is the first clue for mission 09 in the notebook.
+- The three numbers follow the rule on the sheet: night 2196 gives 4, 4, 3.
+- `assets/shaders/rose.gdshaderinc` draws glass and shadow, the same in the room and in the puzzle. `tools/build_drawing.py` makes the 14.
 - The ceiling is flat, at 3.6 m. The high arches are painted on by `assets/shaders/chapel_vault.gdshader`, seen from the middle of the aisle.
   Off the aisle they bend, and the pews' shadows lean toward you. No real shadows are used for them, so they cost little on a phone.
 
@@ -359,6 +370,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `nurse.gd` checks the night nurse. Its parts are `body`, `round`, `senses`, `hunt`, `out`, `hide`, `alarm`, `puzzle`, `reset`, `gate`, `unlocked`, `again` and `landing`.
 `vitals.gd` checks mission 6, the heart monitor. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `lullaby.gd` checks mission 7, the cassette player. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
+`rose.gd` checks mission 8, the chapel window. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `ward.gd` checks the ward, its corridor and room 204. Its parts are `way`, `key`, `hide`, `hatch`, `room`, `walls`, `seen` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
 `boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `valves_touch`, `whistle`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.

@@ -193,7 +193,8 @@ func _pin() -> void:
 		_case_file.pin(mission(), "chalk dots: a note per animal")
 	elif _player:
 		_case_file.pin(mission(), "the tape runs at a wrong speed")
-	if knows_drawing:
+	# Mission 08 may have written more since.
+	if knows_drawing and not _case_file.lines.has(8):
 		_case_file.pin(8, "chalk: count the rings")
 	changed.emit()
 

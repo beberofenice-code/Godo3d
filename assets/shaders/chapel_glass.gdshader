@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled, shadows_disabled;
-// Three stained-glass lancets in a lightbox, 3.9 x 2.3 m. The middle one is cracked, one pane is missing.
+// Three stained-glass lancets in a lightbox, 3.9 x 2.3 m. The middle one is cracked and holds the rose of mission 08.
+// One pane is missing.
+#include "rose.gdshaderinc"
 
 uniform vec3 violet : source_color = vec3(0.56, 0.4, 0.67);
 uniform vec3 amber : source_color = vec3(0.88, 0.63, 0.3);
@@ -38,6 +40,10 @@ void fragment() {
 		lead = 1.0;
 	}
 	if (which == 0.0) {
+		if (r < 0.5) {
+			color = rose(c / 0.5, violet * violet_glow, amber * amber_glow, vec3(1.0, 0.95, 0.82) * max(violet_glow, amber_glow), LEAD);
+			lead = 0.0;
+		}
 		float crack = 0.09 * (abs(fract(c.y * 1.7) - 0.5) * 4.0 - 1.0);
 		color += vec3(0.9) * max(violet_glow, amber_glow) * (1.0 - smoothstep(0.004, 0.012, abs(c.x - crack)));
 	}

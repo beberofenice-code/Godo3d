@@ -7,12 +7,15 @@ const AMBER := Color("c28438")
 const PERIOD := 9.0
 ## What is left of each lamp between its turns. In the corridor nothing is.
 const REST := 0.3
+## While the glass shrieks, mission 08.
+const OUT := 0.04
 
 ## The shaders that follow the lamps.
 @export var materials: Array[ShaderMaterial] = []
 
 var _time := 0.0
 
+@onready var _rose: RoseWindow = $Window/Rose
 @onready var _violet: OmniLight3D = $Window/Violet
 @onready var _amber: OmniLight3D = $Window/Amber
 @onready var _violet_energy := _violet.light_energy
@@ -30,6 +33,10 @@ func _process(delta: float) -> void:
 	_leak.light_energy = _leak_energy * maxf(violet, amber)
 	violet = lerpf(REST, 1.0, violet)
 	amber = lerpf(REST, 1.0, amber)
+	if _rose.is_busy():
+		_leak.light_energy = 0.0
+		violet = OUT
+		amber = OUT
 	_violet.light_energy = _violet_energy * violet
 	_amber.light_energy = _amber_energy * amber
 	for material in materials:
