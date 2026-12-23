@@ -1268,7 +1268,7 @@
 <text x="50" y="604.5" font-size="11" fill="#ff8a7a">Go near the table: the growth 11 wakes and shuts door 1.</text>
 <circle cx="35" cy="617" r="7" fill="none" stroke="#7fd0c0" stroke-width="1.2"/>
 <text x="35" y="620.5" font-size="10" fill="#7fd0c0" text-anchor="middle" font-weight="bold">3</text>
-<text x="50" y="621" font-size="11" fill="#ff9f6b">Doors 3 still swing. Back in the alcove, hatch 4 is the way out.</text>
+<text x="50" y="621" font-size="11" fill="#ff9f6b">Doors 3 still swing. Back in the alcove, hatch 4 is the only way.</text>
 <text x="26" y="642" font-size="11" fill="#ffd257">Gallery: 3.8 less 2.2 leaves 1.6 m, so there you can only crouch.</text>
 <text x="26" y="658" font-size="11" fill="#8fb2d1">Go there first and tape 14 tells you what wakes it.</text>
 <rect x="538" y="46" width="848" height="632" fill="#161b20" stroke="#59646d"/>
@@ -6022,7 +6022,7 @@
 <circle cx="35" cy="821.2" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
 <text x="35" y="825" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">4</text>
 <text x="51" y="818.2" font-size="11" fill="#c8d6e5">Laundry chute hatch, 3F</text>
-<text x="51" y="831.2" font-size="10.5" fill="#8fb2d1">0.8 x 0.8 / one-way, to 15</text>
+<text x="51" y="831.2" font-size="10.5" fill="#8fb2d1">0.8 x 0.8 / the only one clear</text>
 <text x="354" y="822.2" font-size="10.5" fill="#c8d6e5" text-anchor="end">(17, -7)</text>
 <path d="M26 836.2L354 836.2" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="35" cy="850.6" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -6103,8 +6103,8 @@
 <path d="M838.2 790.6L861.3 777.4L891 780L916.1 780L917.4 786.6" fill="none" stroke="#7fd0c0" stroke-width="1.8" stroke-dasharray="5 3"/>
 <text x="726" y="856" font-size="10.5" fill="#c8d6e5">Behind the steel doors of 01c, 4 m of corridor.</text>
 <text x="726" y="871.5" font-size="10.5" fill="#b8e3ff">North turn: stairs up 2.2 m to the gallery.</text>
-<text x="726" y="887" font-size="10.5" fill="#ff9f6b">Chute 4 is the same shaft as 08b and 04, so the</text>
-<text x="726" y="902.5" font-size="10.5" fill="#ff9f6b">fall ends in 15: the only way out once 1 shuts.</text>
+<text x="726" y="887" font-size="10.5" fill="#ff9f6b">Chute 4 falls to 15, the only way out. On the way</text>
+<text x="726" y="902.5" font-size="10.5" fill="#ffd257">down you clear the sheets jamming 08b and 04.</text>
 <text x="726" y="918" font-size="10.5" fill="#8fb2d1">3.8 m ceiling: top at +11.8, under the 12.0 roof.</text>
 <rect x="1074" y="688" width="312" height="250" fill="#161b20" stroke="#59646d"/>
 <text x="1086" y="708" font-size="14" fill="#ff9f6b" font-weight="bold">GODOT SETUP</text>
@@ -6113,7 +6113,7 @@
 <text x="1086" y="753.4" font-size="10" fill="#ff8a7a">Grow it with one shader value, 0 to 1, in 6 s.</text>
 <text x="1086" y="766.6" font-size="10" fill="#eef6fa">Beam: one SpotLight3D with shadows, 14 deg.</text>
 <text x="1086" y="779.8" font-size="10" fill="#eef6fa">Beam shaft: unshaded cone mesh, no fog.</text>
-<text x="1086" y="793" font-size="10" fill="#b8e3ff">Gallery: force crouch with an Area3D.</text>
+<text x="1086" y="793" font-size="10" fill="#b8e3ff">Hatch 4: set "chute_clear" on the first drop.</text>
 <text x="1086" y="806.2" font-size="10" fill="#b8e3ff">Glass: opaque beyond 8 m, to save fill.</text>
 <text x="1086" y="845" font-size="12.5" fill="#c8d6e5" font-weight="bold">PALETTE</text>
 <rect x="1086" y="854" width="20" height="34" fill="#55756b" stroke="#aab6bf" stroke-width="0.8" rx="3"/>

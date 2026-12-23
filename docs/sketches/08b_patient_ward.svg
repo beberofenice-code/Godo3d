@@ -287,8 +287,8 @@
 <text x="573" y="130.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">13</text>
 <rect x="66" y="353.5" width="54" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
 <text x="93" y="366.5" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">TO 01b</text>
-<rect x="173" y="389.5" width="68" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
-<text x="207" y="402.5" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">DOWN, 15</text>
+<rect x="177" y="389.5" width="60" height="18" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.3" rx="3"/>
+<text x="207" y="402.5" font-size="11" fill="#ff8a7a" text-anchor="middle" font-weight="bold">JAMMED</text>
 <path d="M66 430L606 430" stroke="#8fb2d1" stroke-width="0.9" fill="none"/>
 <path d="M66 424L66 434" stroke="#8fb2d1" stroke-width="0.7" fill="none"/>
 <path d="M63 433L69 427" stroke="#8fb2d1" stroke-width="1.3" fill="none"/>
@@ -325,7 +325,7 @@
 <rect x="210.8" y="584" width="8.4" height="5.6" fill="#0b0e10" stroke="#ff9f6b" stroke-width="1.2"/>
 <path d="M215 593.1L215 603.6" stroke="#ff9f6b" stroke-width="1.4" fill="none"/>
 <path d="M211 600.8L219 600.8L215 607.8Z" fill="#ff9f6b"/>
-<text x="223.4" y="605.2" font-size="10" fill="#ff9f6b">to 15</text>
+<text x="223.4" y="605.2" font-size="10" fill="#ff9f6b">after 12</text>
 <path d="M194 562.3L194 577.7" stroke="#ff9f6b" stroke-width="4" fill="none"/>
 <path d="M76.1 550.4L76.1 589.6L153.4 589.6L163.2 570L188.4 570" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="6 3" stroke-linejoin="round" marker-end="url(#rt)"/>
 <path d="M116 550.4L116 589.6L153.4 589.6L163.2 570L188.4 570" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="6 3" stroke-linejoin="round" marker-end="url(#rt)"/>
@@ -333,9 +333,9 @@
 <text x="330" y="520" font-size="10.5" fill="#c8d6e5">From the 01 gates: up 24 risers, across</text>
 <text x="330" y="535.5" font-size="10.5" fill="#c8d6e5">landing 01b, through one straight corridor</text>
 <text x="330" y="551" font-size="10.5" fill="#c8d6e5">(piece C), to the ward doors.</text>
-<text x="330" y="566.5" font-size="10.5" fill="#8fb2d1">The chute shaft is the same one as in the</text>
-<text x="330" y="582" font-size="10.5" fill="#8fb2d1">04 hallway, one floor down. Taking it lands</text>
-<text x="330" y="597.5" font-size="10.5" fill="#8fb2d1">the player in 15, then back up by the stairs.</text>
+<text x="330" y="566.5" font-size="10.5" fill="#ff8a7a">Chute 8 is packed with sheets: no way down</text>
+<text x="330" y="582" font-size="10.5" fill="#8fb2d1">yet. Falling from surgery, 12, clears it, and</text>
+<text x="330" y="597.5" font-size="10.5" fill="#8fb2d1">then it drops the player in 15, as in 04.</text>
 <text x="330" y="613" font-size="10.5" fill="#8fb2d1">South: a corridor to patient rooms, 08.</text>
 <rect x="642" y="46" width="744" height="594" fill="#161b20" stroke="#59646d"/>
 <text x="654" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B VIEW EAST FROM THE DOORS</text>
@@ -1122,6 +1122,11 @@
 <path d="M1329.9 370.1L1278.1 358L1278.1 281.2L1329.9 278.4Z" fill="#8d999c" stroke="#ff9f6b" stroke-width="2"/>
 <path d="M1322.9 360L1281.8 351.5L1281.8 288.5L1322.9 287.3Z" fill="#050708"/>
 <path d="M1322.9 360L1281.8 351.5L1246.5 307.2L1282.3 309Z" fill="#a5b1b4" stroke="#0a0f12"/>
+<path d="M1315.7 356.3L1315.7 304.6L1305.7 291L1292.8 297.6L1283.2 290.6L1276.9 303.5L1276.9 348.6Z" fill="#c9c3b0" stroke="#0a0f12" stroke-width="1.4"/>
+<path d="M1277.2 311.3L1263.1 304L1250.4 309.7L1249.8 364L1259.1 380.4L1267.2 364.1Z" fill="#b9b29c" stroke="#0a0f12" stroke-width="1.4"/>
+<path d="M1270 312.5L1264 361.6" stroke="#6f6a5a" stroke-width="1.2" fill="none"/>
+<path d="M1264 312.1L1258.2 360.1" stroke="#6f6a5a" stroke-width="1.2" fill="none"/>
+<path d="M1257.9 311.7L1252.3 358.5" stroke="#6f6a5a" stroke-width="1.2" fill="none"/>
 <path d="M908.1 155.7L928.3 182.4L971.1 182.4L961.1 155.7Z" fill="#0c1012" stroke="#6d7a7c" stroke-width="1"/>
 <path d="M960.5 225.2L966.2 232.7L990.1 232.7L987.3 225.2Z" fill="#0c1012" stroke="#6d7a7c" stroke-width="1"/>
 <path d="M978.2 248.6L980.9 252.1L997.4 252.1L996.1 248.6Z" fill="#0c1012" stroke="#6d7a7c" stroke-width="1"/>
@@ -1206,8 +1211,8 @@
 <path d="M26 874.6L376 874.6" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="403" cy="695" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
 <text x="403" y="698.8" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">8</text>
-<text x="420" y="692" font-size="11.5" fill="#c8d6e5">Laundry chute hatch, one-way</text>
-<text x="420" y="705" font-size="11" fill="#8fb2d1">0.8 x 0.8 / same shaft as 04</text>
+<text x="420" y="692" font-size="11.5" fill="#c8d6e5">Laundry chute hatch, jammed</text>
+<text x="420" y="705" font-size="11" fill="#8fb2d1">0.8 x 0.8 / opens after 12</text>
 <text x="744" y="696" font-size="11" fill="#c8d6e5" text-anchor="end">(17, -7)</text>
 <path d="M394 709L744 709" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="403" cy="722.6" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -1256,8 +1261,8 @@
 <text x="808" y="779" font-size="10.5" fill="#8fb2d1">shadow: it sees only within 2 m</text>
 <circle cx="793" cy="804" r="8.5" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.3"/>
 <text x="793" y="808" font-size="11" fill="#ff8a7a" text-anchor="middle" font-weight="bold">4</text>
-<text x="808" y="801" font-size="11" fill="#c8d6e5">A chase ends at the chute or in hiding</text>
-<text x="808" y="815" font-size="10.5" fill="#8fb2d1">it never follows down the chute</text>
+<text x="808" y="801" font-size="11" fill="#c8d6e5">A chase ends in hiding, or outside 1</text>
+<text x="808" y="815" font-size="10.5" fill="#8fb2d1">after 12, the chute works too</text>
 <text x="784" y="846" font-size="10.5" fill="#8fb2d1">Slow and sure in here. It leaves the ward once,</text>
 <text x="784" y="861" font-size="10.5" fill="#8fb2d1">for gate 01b, then returns. Speeds: guesses.</text>
 <rect x="1094" y="650" width="292" height="236" fill="#161b20" stroke="#59646d"/>
@@ -1267,7 +1272,7 @@
 <text x="1106" y="716" font-size="10.5" fill="#c8d6e5">Shafts: flat unshaded meshes, no fog.</text>
 <text x="1106" y="730" font-size="10.5" fill="#ffd257">Light patches: 9 Area3D, set "lit" true.</text>
 <text x="1106" y="744" font-size="10.5" fill="#ff8a7a">Loop: Path3D + NavigationAgent3D.</text>
-<text x="1106" y="758" font-size="10.5" fill="#c8d6e5">Chute 8: same scene change as 04 F.</text>
+<text x="1106" y="758" font-size="10.5" fill="#c8d6e5">Chute 8: off until "chute_clear" is set.</text>
 <text x="1106" y="781" font-size="13" fill="#c8d6e5" font-weight="bold">PALETTE</text>
 <rect x="1106" y="787" width="22" height="40" fill="#a9c8e6" stroke="#a9b9c9" rx="3"/>
 <text x="1133" y="803" font-size="10" fill="#c8d6e5">Moon</text>
