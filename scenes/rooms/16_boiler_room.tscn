@@ -41,6 +41,32 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/elevator_hum.wav" id="39"]
 [ext_resource type="AudioStream" path="res://assets/sounds/elevator_bell.wav" id="40"]
 [ext_resource type="AudioStream" path="res://assets/sounds/breaker_trip.wav" id="41"]
+[ext_resource type="PackedScene" path="res://scenes/props/saw_cut.tscn" id="42"]
+[ext_resource type="PackedScene" path="res://scenes/props/bone_saw.tscn" id="43"]
+[ext_resource type="ArrayMesh" path="res://assets/models/growth_lever_1f.res" id="44"]
+[ext_resource type="ArrayMesh" path="res://assets/models/growth_lever_3f.res" id="45"]
+[ext_resource type="Script" path="res://scripts/saw_charger.gd" id="46"]
+[ext_resource type="AudioStream" path="res://assets/sounds/charger_hum.wav" id="47"]
+[ext_resource type="AudioStream" path="res://assets/sounds/charger_full.wav" id="48"]
+
+[sub_resource type="StandardMaterial3D" id="BulbOn"]
+albedo_color = Color(0.02, 0.2, 0.06, 1)
+emission_enabled = true
+emission = Color(0.05, 0.85, 0.2, 1)
+emission_energy_multiplier = 1.0
+
+[sub_resource type="ShaderMaterial" id="LeverVeins1F"]
+shader = ExtResource("5")
+shader_parameter/grown = 1.0
+shader_parameter/awake = 0.12
+
+[sub_resource type="ShaderMaterial" id="LeverVeins3F"]
+shader = ExtResource("5")
+shader_parameter/grown = 1.0
+shader_parameter/awake = 0.12
+
+[sub_resource type="BoxShape3D" id="ChargerBox"]
+size = Vector3(0.62, 0.55, 0.3)
 
 [sub_resource type="StandardMaterial3D" id="Concrete"]
 albedo_color = Color(0.4353, 0.4235, 0.4, 1)
@@ -1814,7 +1840,7 @@ script = ExtResource("26")
 circuit = "1F"
 dark = SubResource("BulbOff")
 red = ExtResource("27")
-green = ExtResource("22")
+green = SubResource("BulbOn")
 overgrown = true
 
 [node name="Collision" type="CollisionShape3D" parent="Board/Levers/Lever1F"]
@@ -1856,13 +1882,23 @@ text = "1F"
 font_size = 64
 layers = 32768
 
+[node name="SawCut" parent="Board/Levers/Lever1F" node_paths=PackedStringArray("growth_mesh") instance=ExtResource("42")]
+growth = SubResource("LeverVeins1F")
+growth_mesh = NodePath("../../../../Shell/Veins1F")
+seconds = 3.0
+reach = 3.0
+from = Vector3(0.1, -0.62, 0.2)
+to = Vector3(0.1, 0.1, 0.2)
+shows = Vector2(1, 0.35)
+room_layers = 32768
+
 [node name="Lever2F" type="StaticBody3D" parent="Board/Levers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.65, 0.17)
 script = ExtResource("26")
 circuit = "2F"
 dark = SubResource("BulbOff")
 red = ExtResource("27")
-green = ExtResource("22")
+green = SubResource("BulbOn")
 
 [node name="Collision" type="CollisionShape3D" parent="Board/Levers/Lever2F"]
 shape = SubResource("LeverBox")
@@ -1909,7 +1945,7 @@ script = ExtResource("26")
 circuit = "3F"
 dark = SubResource("BulbOff")
 red = ExtResource("27")
-green = ExtResource("22")
+green = SubResource("BulbOn")
 overgrown = true
 
 [node name="Collision" type="CollisionShape3D" parent="Board/Levers/Lever3F"]
@@ -1951,13 +1987,23 @@ text = "3F"
 font_size = 64
 layers = 32768
 
+[node name="SawCut" parent="Board/Levers/Lever3F" node_paths=PackedStringArray("growth_mesh") instance=ExtResource("42")]
+growth = SubResource("LeverVeins3F")
+growth_mesh = NodePath("../../../../Shell/Veins3F")
+seconds = 3.0
+reach = 3.0
+from = Vector3(0.1, -0.62, 0.2)
+to = Vector3(0.1, 0.1, 0.2)
+shows = Vector2(1, 0.35)
+room_layers = 32768
+
 [node name="LeverB1" type="StaticBody3D" parent="Board/Levers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.65, 0.17)
 script = ExtResource("26")
 circuit = "B1"
 dark = SubResource("BulbOff")
 red = ExtResource("27")
-green = ExtResource("22")
+green = SubResource("BulbOn")
 
 [node name="Collision" type="CollisionShape3D" parent="Board/Levers/LeverB1"]
 shape = SubResource("LeverBox")
@@ -1997,6 +2043,97 @@ modulate = Color(0.8627, 0.9059, 0.8745, 1)
 text = "B1"
 font_size = 64
 layers = 32768
+
+[node name="Charger" type="StaticBody3D" parent="Board" node_paths=PackedStringArray("generator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28, 1.2, 0.02)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("46")
+generator = NodePath("../../Generator")
+dark = SubResource("BulbOff")
+red = ExtResource("27")
+green = SubResource("BulbOn")
+
+[node name="Collision" type="CollisionShape3D" parent="Board/Charger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.15)
+shape = SubResource("ChargerBox")
+
+[node name="Shelf" type="CSGBox3D" parent="Board/Charger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.13)
+size = Vector3(0.6, 0.03, 0.26)
+material = ExtResource("9")
+layers = 32768
+
+[node name="Lip" type="CSGBox3D" parent="Board/Charger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, 0.255)
+size = Vector3(0.6, 0.05, 0.015)
+material = ExtResource("9")
+layers = 32768
+
+[node name="Socket" type="CSGBox3D" parent="Board/Charger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.17, 0.02)
+size = Vector3(0.17, 0.2, 0.05)
+material = SubResource("Iron")
+layers = 32768
+
+[node name="Hole" type="CSGBox3D" parent="Board/Charger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.13, 0.046)
+size = Vector3(0.07, 0.07, 0.006)
+material = SubResource("Black")
+layers = 32768
+
+[node name="Bulb" type="MeshInstance3D" parent="Board/Charger"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0.18, 0.22, 0.045)
+mesh = SubResource("Bulb")
+cast_shadow = 0
+layers = 32768
+
+[node name="Label" type="Label3D" parent="Board/Charger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.18, 0.01)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.8627, 0.9059, 0.8745, 1)
+text = "CHARGER"
+font_size = 22
+layers = 32768
+
+[node name="Saw" parent="Board/Charger" instance=ExtResource("43")]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, -0.17, -0.065, 0.13)
+room_layers = 32768
+
+[node name="Cable" type="Node3D" parent="Board/Charger"]
+
+[node name="Plug" type="CSGBox3D" parent="Board/Charger/Cable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.13, 0.07)
+size = Vector3(0.05, 0.05, 0.05)
+material = SubResource("Black")
+layers = 32768
+
+[node name="Down" type="CSGCylinder3D" parent="Board/Charger/Cable"]
+transform = Transform3D(0.995, 0.097, 0.03, -0.102, 0.951, 0.292, 0, -0.293, 0.956, 0.17, 0.03, 0.1)
+radius = 0.009
+height = 0.21
+sides = 6
+material = SubResource("Black")
+layers = 32768
+
+[node name="PlugSound" type="AudioStreamPlayer3D" parent="Board/Charger"]
+stream = ExtResource("38")
+bus = &"SFX"
+max_distance = 10.0
+unit_size = 2.0
+
+[node name="Hum" type="AudioStreamPlayer3D" parent="Board/Charger"]
+stream = ExtResource("47")
+bus = &"SFX"
+max_distance = 7.0
+unit_size = 1.2
+
+[node name="Full" type="AudioStreamPlayer3D" parent="Board/Charger"]
+stream = ExtResource("48")
+bus = &"SFX"
+max_distance = 30.0
+unit_size = 5.0
 
 [node name="Light" type="OmniLight3D" parent="Board"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.9)
@@ -2039,6 +2176,20 @@ multimesh = SubResource("PipesClamps")
 mesh = ExtResource("29")
 layers = 32768
 material_override = SubResource("VeinSkin")
+extra_cull_margin = 0.2
+cast_shadow = 0
+
+[node name="Veins1F" type="MeshInstance3D" parent="Shell"]
+mesh = ExtResource("44")
+layers = 32768
+material_override = SubResource("LeverVeins1F")
+extra_cull_margin = 0.2
+cast_shadow = 0
+
+[node name="Veins3F" type="MeshInstance3D" parent="Shell"]
+mesh = ExtResource("45")
+layers = 32768
+material_override = SubResource("LeverVeins3F")
 extra_cull_margin = 0.2
 cast_shadow = 0
 

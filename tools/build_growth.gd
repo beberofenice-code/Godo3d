@@ -68,6 +68,10 @@ func _initialize() -> void:
 	_save("growth_corridor")
 	_cover_boilers()
 	_save("growth_boilers")
+	_hold_lever(-23.1)
+	_save("growth_lever_1f")
+	_hold_lever(-22.3)
+	_save("growth_lever_3f")
 	quit()
 
 
@@ -113,7 +117,7 @@ func _round_corridor(part: float, away: float) -> Vector3:
 	return Vector3(0, low.y + at.y, low.x + at.x)
 
 
-## It comes in along the pipes, goes to the central boiler, and holds two levers of the board.
+## It comes in along the pipes and goes to the central boiler.
 func _cover_boilers() -> void:
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for ends: Vector2 in [Vector2(-27.9, -20.4), Vector2(-10.1, -17.6)]:
@@ -144,13 +148,16 @@ func _cover_boilers() -> void:
 	# Out of the water and over the catwalk.
 	_tube(_smooth([Vector3(-21.4, -4.4, -6.7), Vector3(-20.9, -3.94, -7.45), Vector3(-20.6, -3.95, -8.1), Vector3(-21.2, -3.95, -8.8), Vector3(-21.6, -4.4, -9.5)] as Array[Vector3], 6), 0.4, 0.8, 0.06, 0.05)
 	_tube(_smooth([Vector3(-16.5, -4.4, -6.9), Vector3(-16.7, -3.94, -7.45), Vector3(-16.2, -3.95, -8.0), Vector3(-15.4, -3.95, -8.4)] as Array[Vector3], 6), 0.4, 0.8, 0.055, 0.02)
-	# The levers of 1F and 3F.
-	for x: float in [-23.1, -22.3]:
-		for i in 3:
-			var off := 0.055 * (i - 1)
-			_tube(_smooth([Vector3(x + off * 5.0, -0.62, -15.93), Vector3(x + off * 3.0, -1.2, -15.9), Vector3(x + off, -2.1, -15.82), Vector3(x - off * 2.0, -2.55, -15.66), Vector3(x + off * 3.0, -2.85, -15.62), Vector3(x - off, -3.15, -15.86)] as Array[Vector3], 5), 0.4, 0.9, 0.034, 0.018)
-		for y: float in [-2.62, -2.82]:
-			_tube(_smooth([Vector3(x - 0.16, y, -15.84), Vector3(x - 0.06, y + 0.03, -15.62), Vector3(x + 0.07, y - 0.02, -15.6), Vector3(x + 0.16, y + 0.03, -15.84)] as Array[Vector3], 5), 0.7, 0.95, 0.026, 0.02)
+
+
+## The levers of 1F and 3F, each its own mesh: the saw cuts them one by one.
+func _hold_lever(x: float) -> void:
+	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 3:
+		var off := 0.055 * (i - 1)
+		_tube(_smooth([Vector3(x + off * 5.0, -0.62, -15.93), Vector3(x + off * 3.0, -1.2, -15.9), Vector3(x + off, -2.1, -15.82), Vector3(x - off * 2.0, -2.55, -15.66), Vector3(x + off * 3.0, -2.85, -15.62), Vector3(x - off, -3.15, -15.86)] as Array[Vector3], 5), 0.4, 0.9, 0.034, 0.018)
+	for y: float in [-2.62, -2.82]:
+		_tube(_smooth([Vector3(x - 0.16, y, -15.84), Vector3(x - 0.06, y + 0.03, -15.62), Vector3(x + 0.07, y - 0.02, -15.6), Vector3(x + 0.16, y + 0.03, -15.84)] as Array[Vector3], 5), 0.7, 0.95, 0.026, 0.02)
 
 
 ## Round a pipe or a pillar.

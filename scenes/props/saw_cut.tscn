@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/saw_cut.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/props/bone_saw.tscn" id="2"]
+[ext_resource type="AudioStream" path="res://assets/sounds/rip.wav" id="3"]
+
+[node name="SawCut" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Saw" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.1663, -0.8040, 0.5708, 0.8187, 0.4353, 0.3746, -0.5497, 0.4050, 0.7306, 0, 0, 0)
+visible = false
+
+[node name="Tears" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+stream = ExtResource("3")
+bus = &"SFX"
+max_distance = 20.0
+unit_size = 4.0

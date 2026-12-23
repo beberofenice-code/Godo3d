@@ -1,6 +1,7 @@
 class_name BreakerLever
 extends StaticBody3D
 ## One circuit of the breaker board: a lever, and a bulb that is red while it is off and green while it is on.
+## The growth holds two of them down until the bone saw cuts them free, in mission 10.
 
 signal pulled(player: Player)
 
@@ -14,16 +15,40 @@ const ON := deg_to_rad(-55.0)
 ## The growth holds it down.
 @export var overgrown := false
 
+@onready var sawing: SawCut = get_node_or_null("SawCut")
 @onready var _handle: Node3D = $Handle
 @onready var _bulb: MeshInstance3D = $Bulb
 
 
-func get_prompt(_player: Player) -> String:
+func _ready() -> void:
+	if sawing:
+		sawing.held = overgrown
+		sawing.done.connect(func(_player: Player) -> void: overgrown = false)
+
+
+func get_prompt(player: Player) -> String:
+	if overgrown and player.items.has(BoneSaw.FULL):
+		return "Keep holding" if sawing.by else "Hold to saw"
 	return "Breaker %s" % circuit
 
 
 func interact(player: Player) -> void:
-	pulled.emit(player)
+	if overgrown and player.items.has(BoneSaw.FULL):
+		sawing.begin(player)
+	else:
+		pulled.emit(player)
+
+
+## 0 to 1, for the save.
+func cut_so_far() -> float:
+	return sawing.cut if sawing else 0.0
+
+
+func cut_to(part: float) -> void:
+	if sawing:
+		overgrown = part < 1.0
+		sawing.cut = part
+		sawing.held = overgrown
 
 
 func show_on(on: bool, powered: bool, at_once := false) -> void:

@@ -25,6 +25,8 @@ const LIT := 1.0
 var grown := false
 ## The saw has cut it off at the west door of the laundry. It does not come back.
 var cut := false
+## Both levers are free of it, and it knows.
+var stirred := false
 
 var _growth := 0.0
 var _due := false
@@ -35,6 +37,7 @@ var _loading := false
 @onready var grid: PowerGrid = $Grid
 @onready var generator: Generator = $Generator
 @onready var valves: BoilerValves = $Valves
+@onready var charger: SawCharger = $Board/Charger
 @onready var elevator: Elevator = $Elevator
 @onready var levers: Array[Node] = $Board/Levers.get_children()
 @onready var _fires: Array[Node] = $Fires.get_children()
@@ -54,6 +57,8 @@ func _ready() -> void:
 	grid.changed.connect(_show_board)
 	for lever: BreakerLever in levers:
 		lever.pulled.connect(_on_lever.bind(lever))
+		if lever.sawing:
+			lever.sawing.done.connect(_on_lever_cut.bind(lever))
 	valves.night = randi_range(1, 99999)
 	_show_board(true)
 	_show_growth()
@@ -83,7 +88,14 @@ func _physics_process(delta: float) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"running": generator.running, "on": grid.active, "grown": grown or _due, "cut": cut}
+	var cuts := {}
+	for lever: BreakerLever in levers:
+		if lever.sawing:
+			cuts[lever.circuit] = lever.cut_so_far()
+	return {
+		"running": generator.running, "on": grid.active, "grown": grown or _due, "cut": cut,
+		"levers": cuts, "charge": charger.charge if charger.plugged else -1.0,
+	}
 
 
 func load_state(state: Dictionary) -> void:
@@ -91,6 +103,16 @@ func load_state(state: Dictionary) -> void:
 	if state.get("running") == true:
 		generator.run()
 		_heat = LIT
+	var cuts: Variant = state.get("levers")
+	if cuts is Dictionary:
+		for lever: BreakerLever in levers:
+			var part: Variant = (cuts as Dictionary).get(lever.circuit)
+			if part is float:
+				lever.cut_to(clampf(part, 0.0, 1.0))
+	stirred = _all_free()
+	var charge: Variant = state.get("charge")
+	if charge is float and charge >= 0.0:
+		charger.put_in(minf(charge, 1.0))
 	var on: Variant = state.get("on")
 	if on is Array:
 		for circuit: Variant in on:
@@ -118,7 +140,7 @@ func _on_lever(_by: Player, lever: BreakerLever) -> void:
 	if not generator.running:
 		player.hud.show_message("Dead. Nothing feeds the board.")
 	elif lever.overgrown:
-		player.hud.show_message("Veins hold the lever down. " + ("The saw could cut them, if it had power." if player.items.has(WestDoor.EMPTY_SAW) else "A saw could cut them."))
+		player.hud.show_message("Veins hold the lever down. " + ("The saw could cut them, if it had power. There is a charger by the board." if player.items.has(BoneSaw.EMPTY) else "A saw could cut them."))
 	elif not valves.solved:
 		lever.fall_back()
 		valves.read_plate()
@@ -132,6 +154,20 @@ func _on_lever(_by: Player, lever: BreakerLever) -> void:
 			player.hud.show_message("B1 and 2F are on. Something in the corridor starts to move.")
 		else:
 			player.hud.show_message("%s holds. Two circuits at most." % lever.circuit)
+
+
+func _on_lever_cut(_player: Player, lever: BreakerLever) -> void:
+	if _all_free():
+		stirred = true
+		_show_growth()
+		_growth_sound.play()
+		player.hud.show_message("%s is free too. Behind you, the central boiler groans." % lever.circuit)
+	else:
+		player.hud.show_message("The veins let go. Lever %s is free." % lever.circuit)
+
+
+func _all_free() -> bool:
+	return levers.all(func(lever: BreakerLever) -> bool: return not lever.overgrown)
 
 
 ## He is in the laundry or in the end of the corridor that will be shut.
@@ -162,7 +198,7 @@ func _show_growth() -> void:
 	# Nothing behind it needs drawing once it is thick.
 	(_growth_mesh.get_node("Occluder") as Node3D).visible = _growth >= 1.0
 	corridor_growth.set_shader_parameter("grown", 1.1 * _growth)
-	veins.set_shader_parameter("awake", 0.45 if grown or cut else 0.12)
+	veins.set_shader_parameter("awake", 0.8 if stirred else 0.45 if grown or cut else 0.12)
 
 
 func _show_board(at_once := false) -> void:

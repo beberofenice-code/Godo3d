@@ -65,7 +65,7 @@ func _ready() -> void:
 	suite.hatch.entered.connect(_drop.bind(suite.hatch))
 	ward.hatch.entered.connect(_drop.bind(ward.hatch))
 	# The saw can be heard upstairs.
-	west_door.bitten.connect(func() -> void:
+	west_door.sawing.bitten.connect(func() -> void:
 		_steps_left = STEPS_FOR
 		_next_step = 1.5)
 
@@ -92,7 +92,7 @@ func is_inside() -> bool:
 
 
 func save_state() -> Dictionary:
-	return {"clear": clear, "cart": cart.blocks, "snapped": snapped, "loose": loose, "cut": west_door.cut}
+	return {"clear": clear, "cart": cart.blocks, "snapped": snapped, "loose": loose, "cut": west_door.sawing.cut}
 
 
 func load_state(state: Dictionary) -> void:
@@ -100,7 +100,7 @@ func load_state(state: Dictionary) -> void:
 	# In saves from before the MRI was built it was never stuck.
 	loose = state.get("loose", true) == true
 	var cut: Variant = state.get("cut")
-	west_door.cut = clampf(cut, 0.0, 1.0) if cut is float else 0.0
+	west_door.sawing.cut = clampf(cut, 0.0, 1.0) if cut is float else 0.0
 	if state.get("clear") == true:
 		_take_sheets_away()
 	if state.get("cart") == true:

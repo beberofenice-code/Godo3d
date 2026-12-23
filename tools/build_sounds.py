@@ -427,3 +427,9 @@ save('saw_loop', np.tanh(1.5 * sum(np.sin(2 * np.pi * 112 * h * s + h) / h for h
 s = t(1.8)
 turn = 2 * np.pi * np.cumsum(112 * np.clip(1 - s / 1.5, 0, 1) ** .7 * (1 - .45 * (np.sin(2 * np.pi * 4.2 * s) > .55))) / RATE
 save('saw_dies', np.tanh(1.5 * sum(np.sin(turn * h + h) / h for h in range(1, 12))) * np.clip((1.45 - s) * 3, 0, 1), .7, '')
+
+# The charger beside the breaker board: a transformer hum, and three beeps when the saw is full.
+s = t(1)
+save('charger_hum', sum(np.sin(2 * np.pi * 120 * h * s + h) / h for h in (1, 2, 3, 5)) * (1 + .1 * np.sin(2 * np.pi * 4 * s)) + .12 * np.sin(2 * np.pi * 3100 * s), .4, '')
+s = t(1)
+save('charger_full', np.sin(2 * np.pi * 1760 * s) * sum(((s > k) & (s < k + .12)) for k in (0, .22, .44)) * .8, .5, '')

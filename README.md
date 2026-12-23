@@ -233,8 +233,16 @@ Mission 10, step 1, the west door (`scripts/west_door.gd`, `tests/saw.gd`):
 
 - With the saw, holding USE for 6 s cuts the growth off the laundry's west door. Letting go keeps what is cut, and so does the save.
 - Then the growth in the corridor withers in 4 s, and the way to the boiler room is open for good (`cut` in `scripts/boiler_room.gd`).
-- The saw is empty after that (`bone_saw_empty`). Charging it at the breaker board and cutting the levers free are not built yet.
+- The saw is empty after that (`bone_saw_empty`).
 - The sounds `saw_loop` and `saw_dies` come from `tools/build_sounds.py`.
+
+Mission 10, step 2, the breaker board (`scripts/saw_charger.gd`, `scripts/breaker_lever.gd`):
+
+- The charger is on the shelf left of the board. The empty saw is full again after 20 s, and he need not wait there.
+- With the full saw, holding USE for 3 s cuts lever 1F or 3F free. This takes nothing from the battery: the 40 s for the lobby stay whole.
+- When both are free the veins beat harder and the boiler groans. That they crawl after him is not built yet, and circuits 1F and 3F light nothing yet.
+- `scenes/props/saw_cut.tscn` is the cut itself, on the west door and on both levers. `scenes/props/bone_saw.tscn` is the saw.
+- `growth_lever_1f.res` and `growth_lever_3f.res` come from `tools/build_growth.gd`.
 
 ### Mission 09, the autopsy report
 

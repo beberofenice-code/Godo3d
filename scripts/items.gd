@@ -35,11 +35,11 @@ const INFO := {
 		"icon": preload("res://assets/menu/icons/key.svg"),
 	},
 	"bone_saw": {
-		"name": "Bone saw", "does": "Gets through the growth. The battery holds for one long cut.",
+		"name": "Bone saw", "does": "Gets through the growth, as long as its battery holds.",
 		"icon": preload("res://assets/menu/icons/bone_saw.svg"),
 	},
 	"bone_saw_empty": {
-		"name": "Bone saw, empty", "does": "The battery is dead. It has a plug for a socket.",
+		"name": "Bone saw, empty", "does": "The battery is dead. It has a plug, for a charger.",
 		"icon": preload("res://assets/menu/icons/bone_saw.svg"),
 	},
 	"key_3f": {

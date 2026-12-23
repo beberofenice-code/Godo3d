@@ -451,7 +451,7 @@ func _test_saved() -> void:
 	check(SaveGame.read().get("lantern") == "Pedro's lantern", "saved upstairs while the car still sinks")
 	await _load_again()
 	check(car.spent and car.place == Elevator.At.BASEMENT and is_equal_approx(car.car.position.y, -4.0), "the car is down")
-	check(room.grid.active == (["2F"] as Array[String]) and room.grown and laundry.west_door.grown and laundry.west_door.growth_mesh.visible, "only 2F is on, and the growth is there")
+	check(room.grid.active == (["2F"] as Array[String]) and room.grown and laundry.west_door.grown and laundry.west_door.sawing.growth_mesh.visible, "only 2F is on, and the growth is there")
 	check((level.get_node("Landing/Elevators/WestDoors") as ElevatorDoors).gap == 0.0, "its doors upstairs are shut")
 
 	# The fall from the third floor, after all this: he must find the way out.
