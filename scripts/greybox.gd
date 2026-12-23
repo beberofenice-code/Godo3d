@@ -20,7 +20,7 @@ var work_light := false
 const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
 
 @onready var _waiting_doors: DoubleDoor = $Lobby/Doors/ToWaitingRoom
-@onready var _puzzles: Array[Puzzle] = [$WaitingRoom/Television/Set, $Pharmacy/Counter/Compound, $Radiology/Lightboxes/Puzzle]
+@onready var _puzzles: Array[Puzzle] = [$Emergency/TriageBooth/Cabinet, $WaitingRoom/Television/Set, $Pharmacy/Counter/Compound, $Radiology/Lightboxes/Puzzle]
 @onready var _card_gates: Array[Gate] = [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]
 @onready var _start := _player.global_transform
 

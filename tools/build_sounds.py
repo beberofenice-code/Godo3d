@@ -352,3 +352,8 @@ save('film_clip', clank(.3, .02, (1240, 2380, 3900), 48, .8), .55, '')
 s = t(2.2)
 save('buzzer', np.tanh(3 * np.sin(2 * np.pi * 118 * s) + 1.6 * np.sin(2 * np.pi * 236 * s) + .8 * np.sin(2 * np.pi * 355 * s)) * (np.mod(s, .74) < .56) * np.clip((2.2 - s) * 20, 0, 1), .85, '')
 save('lead_lock', clank(1.6, .05, (88, 176, 410), 7, .9) + .7 * clank(1.6, .55, (64, 130, 298), 6, 1), .9, '')
+
+# The time lock: an old alarm bell, with a hammer.
+s = t(2.2)
+strike = np.mod(s, .052)
+save('clock_bell', np.exp(-strike * 22) * (np.sin(2 * np.pi * 2240 * s) + .8 * np.sin(2 * np.pi * 3390 * s) + .5 * np.sin(2 * np.pi * 5230 * s)) * (1 + .3 * np.sin(2 * np.pi * 9 * s)) * np.clip((2.2 - s) * 6, 0, 1), .9, '')

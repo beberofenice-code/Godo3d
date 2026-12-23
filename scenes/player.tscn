@@ -48,6 +48,7 @@ spot_angle = 32.0
 spot_angle_attenuation = 0.6
 
 [node name="InteractRay" type="RayCast3D" parent="Head/Camera"]
+collision_mask = 9
 target_position = Vector3(0, 0, -2)
 
 [node name="MeasureRay" type="RayCast3D" parent="Head/Camera"]

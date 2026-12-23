@@ -35,9 +35,15 @@ func _run(level: Node) -> void:
 
 	# Fetch the cutters from the booth.
 	await _go([Vector2(28, -9.15), Vector2(31, -9.15), Vector2(34.3, -9.15)])
-	await _look(Vector3(35.25, 0.82, -9.05))
+	# tests/clock.gd plays the time lock.
+	var lock: TimeLock = level.get_node("Emergency/TriageBooth/Cabinet")
+	lock.set_hour(lock.hours[lock.right_color])
+	lock.set_minute(lock.right_minute)
+	lock.try_time()
+	await _wait(70)
+	await _look(Vector3(35.17, 0.86, -9.05))
 	await _use()
-	check(player.items.has("bolt_cutters"), "cutters can be taken from the booth desk")
+	check(player.items.has("bolt_cutters"), "cutters can be taken from the cabinet in the booth")
 
 	await _go([Vector2(31, -9.15), Vector2(25.2, -9)])
 	await _look(Vector3(24, 1.2, -9))

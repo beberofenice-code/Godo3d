@@ -19,6 +19,42 @@
 [ext_resource type="Material" path="res://materials/cloth.tres" id="17"]
 [ext_resource type="Material" path="res://materials/blue.tres" id="18"]
 
+[ext_resource type="Script" path="res://scripts/time_lock.gd" id="19"]
+[ext_resource type="Script" path="res://scripts/case_note.gd" id="20"]
+[ext_resource type="AudioStream" path="res://assets/sounds/clock_bell.wav" id="21"]
+[ext_resource type="AudioStream" path="res://assets/sounds/latch.wav" id="22"]
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.82, 0.8, 0.7, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="TagGreen"]
+albedo_color = Color(0.2, 0.55, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="TagYellow"]
+albedo_color = Color(0.88, 0.7, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="TagRed"]
+albedo_color = Color(0.72, 0.16, 0.13, 1)
+
+[sub_resource type="StandardMaterial3D" id="TagBlack"]
+albedo_color = Color(0.05, 0.05, 0.06, 1)
+
+[sub_resource type="BoxShape3D" id="ClockPanelBox"]
+size = Vector3(0.8, 0.44, 0.6)
+
+[sub_resource type="BoxShape3D" id="CabinetDoorBox"]
+size = Vector3(0.8, 0.4, 0.04)
+
+[sub_resource type="BoxShape3D" id="LogBox"]
+size = Vector3(0.62, 0.5, 0.06)
+
+[sub_resource type="BoxShape3D" id="WardClockBox"]
+size = Vector3(0.7, 0.7, 0.1)
+
+[sub_resource type="BoxShape3D" id="TagBox"]
+size = Vector3(0.4, 0.34, 0.08)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(0.35, 0.25, 0.7)
 
@@ -273,7 +309,7 @@ text = "TRIAGE"
 font_size = 48
 
 [node name="BoltCutters" type="StaticBody3D" parent="TriageBooth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.25, 0.82, -9.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.17, 0.86, -9.05)
 script = ExtResource("14")
 item = "bolt_cutters"
 prompt = "Take the bolt cutters"
@@ -293,7 +329,7 @@ size = Vector3(0.05, 0.05, 0.6)
 material = ExtResource("15")
 
 [node name="Hint" type="OmniLight3D" parent="TriageBooth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.25, 1.5, -9.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.6, 1.5, -9.05)
 light_color = Color(1, 0.8235, 0.3412, 1)
 light_energy = 0.35
 omni_range = 1.6
@@ -620,3 +656,536 @@ material = ExtResource("18")
 
 [node name="Start" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0, -7.2)
+
+[node name="Cabinet" type="StaticBody3D" parent="TriageBooth" node_paths=PackedStringArray("log_note", "ward_clock", "tags", "cutters")]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 34.95, 0.78, -9.05)
+script = ExtResource("19")
+log_note = NodePath("../AmbulanceLog")
+ward_clock = NodePath("../../WardClock")
+tags = [NodePath("../../Props/TagGreen"), NodePath("../../Props/TagYellow"), NodePath("../../Props/TagRed"), NodePath("../../Props/TagBlack")]
+cutters = NodePath("../BoltCutters")
+
+[node name="Collision" type="CollisionShape3D" parent="TriageBooth/Cabinet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, -0.3)
+shape = SubResource("ClockPanelBox")
+
+[node name="DoorCollision" type="CollisionShape3D" parent="TriageBooth/Cabinet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("CabinetDoorBox")
+
+[node name="Top" type="CSGBox3D" parent="TriageBooth/Cabinet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, -0.3)
+size = Vector3(0.8, 0.44, 0.58)
+material = ExtResource("11")
+
+[node name="Left" type="CSGBox3D" parent="TriageBooth/Cabinet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.385, 0.2, -0.3)
+use_collision = true
+size = Vector3(0.03, 0.4, 0.58)
+material = ExtResource("11")
+
+[node name="Right" type="CSGBox3D" parent="TriageBooth/Cabinet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.385, 0.2, -0.3)
+use_collision = true
+size = Vector3(0.03, 0.4, 0.58)
+material = ExtResource("11")
+
+[node name="Back" type="CSGBox3D" parent="TriageBooth/Cabinet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.585)
+use_collision = true
+size = Vector3(0.74, 0.4, 0.03)
+material = ExtResource("11")
+
+[node name="Bottom" type="CSGBox3D" parent="TriageBooth/Cabinet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.3)
+size = Vector3(0.74, 0.02, 0.55)
+material = ExtResource("6")
+
+[node name="Clock" type="Node3D" parent="TriageBooth/Cabinet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+
+[node name="Rim" type="CSGCylinder3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+radius = 0.19
+height = 0.03
+sides = 32
+material = ExtResource("7")
+
+[node name="Dial" type="CSGCylinder3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+radius = 0.1748
+height = 0.034
+sides = 32
+material = SubResource("Paper")
+
+[node name="N1" type="Label3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0703, 0.12176, 0.019)
+pixel_size = 0.00099
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "1"
+font_size = 48
+outline_size = 0
+
+[node name="N2" type="Label3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12176, 0.0703, 0.019)
+pixel_size = 0.00099
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "2"
+font_size = 48
+outline_size = 0
+
+[node name="N3" type="Label3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1406, 8.6093e-18, 0.019)
+pixel_size = 0.00099
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "3"
+font_size = 48
+outline_size = 0
+
+[node name="N4" type="Label3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12176, -0.0703, 0.019)
+pixel_size = 0.00099
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "4"
+font_size = 48
+outline_size = 0
+
+[node name="N5" type="Label3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0703, -0.12176, 0.019)
+pixel_size = 0.00099
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "5"
+font_size = 48
+outline_size = 0
+
+[node name="N6" type="Label3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7219e-17, -0.1406, 0.019)
+pixel_size = 0.00099
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "6"
+font_size = 48
+outline_size = 0
+
+[node name="N7" type="Label3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0703, -0.12176, 0.019)
+pixel_size = 0.00099
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "7"
+font_size = 48
+outline_size = 0
+
+[node name="N8" type="Label3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12176, -0.0703, 0.019)
+pixel_size = 0.00099
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "8"
+font_size = 48
+outline_size = 0
+
+[node name="N9" type="Label3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1406, -2.5828e-17, 0.019)
+pixel_size = 0.00099
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "9"
+font_size = 48
+outline_size = 0
+
+[node name="N10" type="Label3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12176, 0.0703, 0.019)
+pixel_size = 0.00099
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "10"
+font_size = 48
+outline_size = 0
+
+[node name="N11" type="Label3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0703, 0.12176, 0.019)
+pixel_size = 0.00099
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "11"
+font_size = 48
+outline_size = 0
+
+[node name="N12" type="Label3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4437e-17, 0.1406, 0.019)
+pixel_size = 0.00099
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "12"
+font_size = 48
+outline_size = 0
+
+[node name="HourHand" type="Node3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.022)
+
+[node name="Bar" type="CSGBox3D" parent="TriageBooth/Cabinet/Clock/HourHand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0437, 0)
+size = Vector3(0.0171, 0.0874, 0.004)
+material = ExtResource("6")
+
+[node name="MinuteHand" type="Node3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.027)
+
+[node name="Bar" type="CSGBox3D" parent="TriageBooth/Cabinet/Clock/MinuteHand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0646, 0)
+size = Vector3(0.01045, 0.1292, 0.004)
+material = ExtResource("6")
+
+[node name="Pin" type="CSGBox3D" parent="TriageBooth/Cabinet/Clock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+size = Vector3(0.0228, 0.0228, 0.006)
+material = ExtResource("13")
+
+[node name="Name" type="Label3D" parent="TriageBooth/Cabinet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.79, -0.008)
+pixel_size = 0.0012
+double_sided = false
+modulate = Color(1, 0.82, 0.34, 1)
+text = "TIME\nLOCK"
+font_size = 32
+outline_size = 0
+
+[node name="Door" type="Node3D" parent="TriageBooth/Cabinet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.385, 0.2, 0)
+
+[node name="Pane" type="CSGBox3D" parent="TriageBooth/Cabinet/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.385, 0, 0)
+size = Vector3(0.7, 0.32, 0.012)
+material = ExtResource("5")
+
+[node name="RailTop" type="CSGBox3D" parent="TriageBooth/Cabinet/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.385, 0.18, 0)
+size = Vector3(0.77, 0.04, 0.03)
+material = ExtResource("7")
+
+[node name="RailBottom" type="CSGBox3D" parent="TriageBooth/Cabinet/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.385, -0.18, 0)
+size = Vector3(0.77, 0.04, 0.03)
+material = ExtResource("7")
+
+[node name="RailLeft" type="CSGBox3D" parent="TriageBooth/Cabinet/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0, 0)
+size = Vector3(0.04, 0.32, 0.03)
+material = ExtResource("7")
+
+[node name="RailRight" type="CSGBox3D" parent="TriageBooth/Cabinet/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0, 0)
+size = Vector3(0.04, 0.32, 0.03)
+material = ExtResource("7")
+
+[node name="Handle" type="CSGBox3D" parent="TriageBooth/Cabinet/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0, 0.03)
+size = Vector3(0.02, 0.12, 0.03)
+material = ExtResource("7")
+
+[node name="Bell" type="AudioStreamPlayer3D" parent="TriageBooth/Cabinet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+stream = ExtResource("21")
+volume_db = 2.0
+max_distance = 40.0
+bus = &"SFX"
+
+[node name="Latch" type="AudioStreamPlayer3D" parent="TriageBooth/Cabinet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+stream = ExtResource("22")
+volume_db = 0.0
+max_distance = 40.0
+bus = &"SFX"
+
+[node name="AmbulanceLog" type="StaticBody3D" parent="TriageBooth"]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 35.9, 1.4, -7.95)
+script = ExtResource("20")
+prompt = "Read the ambulance log"
+
+[node name="Collision" type="CollisionShape3D" parent="TriageBooth/AmbulanceLog"]
+shape = SubResource("LogBox")
+
+[node name="Board" type="CSGBox3D" parent="TriageBooth/AmbulanceLog"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
+size = Vector3(0.6, 0.48, 0.015)
+material = ExtResource("12")
+
+[node name="Sheet" type="CSGBox3D" parent="TriageBooth/AmbulanceLog"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0)
+size = Vector3(0.56, 0.42, 0.006)
+material = SubResource("Paper")
+
+[node name="Clip" type="CSGBox3D" parent="TriageBooth/AmbulanceLog"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.215, 0.006)
+size = Vector3(0.16, 0.04, 0.02)
+material = ExtResource("7")
+
+[node name="Text" type="Label3D" parent="TriageBooth/AmbulanceLog"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0.005)
+pixel_size = 0.0011
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "AMBULANCE LOG"
+font_size = 40
+outline_size = 0
+
+[node name="WardClock" type="StaticBody3D" parent="."]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, 24.18, 2.15, -12.6)
+script = ExtResource("20")
+prompt = "Look at the ward clock"
+
+[node name="Collision" type="CollisionShape3D" parent="WardClock"]
+shape = SubResource("WardClockBox")
+
+[node name="Rim" type="CSGCylinder3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.01)
+radius = 0.33
+height = 0.03
+sides = 32
+material = ExtResource("7")
+
+[node name="Dial" type="CSGCylinder3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.01)
+radius = 0.30360000000000004
+height = 0.034
+sides = 32
+material = SubResource("Paper")
+
+[node name="N1" type="Label3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1221, 0.21148, 0.029)
+pixel_size = 0.00172
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "1"
+font_size = 48
+outline_size = 0
+
+[node name="N2" type="Label3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21148, 0.1221, 0.029)
+pixel_size = 0.00172
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "2"
+font_size = 48
+outline_size = 0
+
+[node name="N3" type="Label3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2442, 1.4953e-17, 0.029)
+pixel_size = 0.00172
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "3"
+font_size = 48
+outline_size = 0
+
+[node name="N4" type="Label3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21148, -0.1221, 0.029)
+pixel_size = 0.00172
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "4"
+font_size = 48
+outline_size = 0
+
+[node name="N5" type="Label3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1221, -0.21148, 0.029)
+pixel_size = 0.00172
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "5"
+font_size = 48
+outline_size = 0
+
+[node name="N6" type="Label3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9906e-17, -0.2442, 0.029)
+pixel_size = 0.00172
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "6"
+font_size = 48
+outline_size = 0
+
+[node name="N7" type="Label3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1221, -0.21148, 0.029)
+pixel_size = 0.00172
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "7"
+font_size = 48
+outline_size = 0
+
+[node name="N8" type="Label3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.21148, -0.1221, 0.029)
+pixel_size = 0.00172
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "8"
+font_size = 48
+outline_size = 0
+
+[node name="N9" type="Label3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2442, -4.4859e-17, 0.029)
+pixel_size = 0.00172
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "9"
+font_size = 48
+outline_size = 0
+
+[node name="N10" type="Label3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.21148, 0.1221, 0.029)
+pixel_size = 0.00172
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "10"
+font_size = 48
+outline_size = 0
+
+[node name="N11" type="Label3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1221, 0.21148, 0.029)
+pixel_size = 0.00172
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "11"
+font_size = 48
+outline_size = 0
+
+[node name="N12" type="Label3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9812e-17, 0.2442, 0.029)
+pixel_size = 0.00172
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "12"
+font_size = 48
+outline_size = 0
+
+[node name="MinuteHand" type="Node3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.037)
+
+[node name="Bar" type="CSGBox3D" parent="WardClock/MinuteHand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1122, 0)
+size = Vector3(0.01815, 0.2244, 0.004)
+material = ExtResource("6")
+
+[node name="Pin" type="CSGBox3D" parent="WardClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+size = Vector3(0.0396, 0.0396, 0.006)
+material = ExtResource("13")
+
+[node name="TagGreen" type="StaticBody3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.15, 1.35, -16.48)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("20")
+prompt = "Read the green tag"
+
+[node name="Collision" type="CollisionShape3D" parent="Props/TagGreen"]
+shape = SubResource("TagBox")
+
+[node name="Card" type="CSGBox3D" parent="Props/TagGreen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+size = Vector3(0.34, 0.28, 0.008)
+material = SubResource("Paper")
+
+[node name="Band" type="CSGBox3D" parent="Props/TagGreen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0.002)
+size = Vector3(0.34, 0.06, 0.01)
+material = SubResource("TagGreen")
+
+[node name="Text" type="Label3D" parent="Props/TagGreen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.035, 0.006)
+pixel_size = 0.0013
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "GREEN"
+font_size = 36
+outline_size = 0
+
+[node name="TagYellow" type="StaticBody3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 1.35, -16.48)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("20")
+prompt = "Read the yellow tag"
+
+[node name="Collision" type="CollisionShape3D" parent="Props/TagYellow"]
+shape = SubResource("TagBox")
+
+[node name="Card" type="CSGBox3D" parent="Props/TagYellow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+size = Vector3(0.34, 0.28, 0.008)
+material = SubResource("Paper")
+
+[node name="Band" type="CSGBox3D" parent="Props/TagYellow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0.002)
+size = Vector3(0.34, 0.06, 0.01)
+material = SubResource("TagYellow")
+
+[node name="Text" type="Label3D" parent="Props/TagYellow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.035, 0.006)
+pixel_size = 0.0013
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "YELLOW"
+font_size = 36
+outline_size = 0
+
+[node name="TagRed" type="StaticBody3D" parent="Props"]
+transform = Transform3D(0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, 0.9903, 36.143, 0.625, -17.48)
+script = ExtResource("20")
+prompt = "Read the red tag"
+
+[node name="Collision" type="CollisionShape3D" parent="Props/TagRed"]
+shape = SubResource("TagBox")
+
+[node name="Card" type="CSGBox3D" parent="Props/TagRed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+size = Vector3(0.34, 0.28, 0.008)
+material = SubResource("Paper")
+
+[node name="Band" type="CSGBox3D" parent="Props/TagRed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0.002)
+size = Vector3(0.34, 0.06, 0.01)
+material = SubResource("TagRed")
+
+[node name="Text" type="Label3D" parent="Props/TagRed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.035, 0.006)
+pixel_size = 0.0013
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "RED"
+font_size = 36
+outline_size = 0
+
+[node name="TagBlack" type="StaticBody3D" parent="Props"]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 40.21, 0.625, -17.474)
+script = ExtResource("20")
+prompt = "Read the black tag"
+
+[node name="Collision" type="CollisionShape3D" parent="Props/TagBlack"]
+shape = SubResource("TagBox")
+
+[node name="Card" type="CSGBox3D" parent="Props/TagBlack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+size = Vector3(0.34, 0.28, 0.008)
+material = SubResource("Paper")
+
+[node name="Band" type="CSGBox3D" parent="Props/TagBlack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0.002)
+size = Vector3(0.34, 0.06, 0.01)
+material = SubResource("TagBlack")
+
+[node name="Text" type="Label3D" parent="Props/TagBlack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.035, 0.006)
+pixel_size = 0.0013
+double_sided = false
+modulate = Color(0.08, 0.09, 0.1, 1)
+text = "BLACK"
+font_size = 36
+outline_size = 0

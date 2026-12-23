@@ -208,6 +208,17 @@ Sheet `docs/sketches/06_radiology_mri_suite.svg`, `scenes/rooms/06_radiology.tsc
 - The cage itself is in the pharmacy (05), see the section before this one.
 - The lead door is locked until the film puzzle on the last lightbox is solved.
 
+### The clock puzzle
+
+Mission 01 of `docs/sketches/systems/08_ten_puzzle_missions_blueprint.svg`, in Emergency. The code is in `scripts/time_lock.gd`.
+
+- The bolt cutters are behind glass in a cabinet in the triage booth. Its lock is a clock.
+- The ambulance log in the booth names a color. The tag of that color gives the hour. The green and yellow tags are on curtains, the red and black ones on gurneys.
+- The ward clock on the west wall has lost its hour hand. Its minute hand gives the minute.
+- Choose a hand and turn it with a finger. Keys: 1 and 2 choose a hand, A and D turn it, E tries the lock, and Escape steps back.
+- A wrong time rings a bell that Dr. Jose hears from 24 m, and the hands spring back to 12:00. The chain keeps him out until it is cut.
+- A save made before this puzzle, with the cutters taken, loads with the cabinet open.
+
 ### The film puzzle
 
 Mission 04 of `docs/sketches/systems/08_ten_puzzle_missions_blueprint.svg`. The code is in `scripts/xray_films.gd`.
@@ -291,6 +302,8 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
 `boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.
 `lamps.gd` checks which lamps with shadows are on in which room.
+`clock.gd` checks the clock puzzle. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
+
 `xray.gd` checks the film puzzle. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 
 `compound.gd` checks the scale puzzle. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
