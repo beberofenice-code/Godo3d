@@ -1081,8 +1081,9 @@
 <path d="M336 463H362M353 454.5L362 463L353 471.5" fill="none" stroke="#ffffff" stroke-width="2"/>
 </g>
 <g id="secondary">
-<path d="M0.9 -3.9V-4.5Q0.9 -4.8 1.1 -4.8H2.8Q3 -4.8 3 -4.5V-4Q3 -3 3.6 -2.4Q4.1 -1.7 4.9 -1.7Q5.8 -1.7 6.3 -2.3Q6.8 -2.9 6.8 -3.9Q6.8 -4.6 6.5 -5.1Q6.3 -5.6 5.8 -6Q5.3 -6.4 4.3 -7.2Q3.1 -8.1 2.4 -8.7Q1.7 -9.3 1.3 -10.2Q0.8 -11.1 0.8 -12.2Q0.8 -14.1 1.9 -15.2Q3 -16.3 4.8 -16.3Q6.6 -16.3 7.8 -15.1Q8.9 -13.9 8.9 -12V-11.5Q8.9 -11.2 8.6 -11.2H6.9Q6.7 -11.2 6.7 -11.5V-12.1Q6.7 -13.1 6.2 -13.7Q5.7 -14.4 4.8 -14.4Q4 -14.4 3.5 -13.8Q3 -13.2 3 -12.2Q3 -11.3 3.5 -10.7Q4 -10.1 5.5 -9Q6.8 -8 7.5 -7.3Q8.2 -6.7 8.6 -5.9Q9 -5.1 9 -4.1Q9 -2.1 7.9 -1Q6.7 0.2 4.9 0.2Q3.1 0.2 2 -1Q0.9 -2.1 0.9 -3.9ZM23.2 -14.2H18Q17.9 -14.2 17.9 -14.1V-9.1Q17.9 -9 18 -9H21.2Q21.4 -9 21.4 -8.8V-7.3Q21.4 -7.1 21.2 -7.1H18Q17.9 -7.1 17.9 -7V-2Q17.9 -1.9 18 -1.9H23.2Q23.4 -1.9 23.4 -1.7V-0.2Q23.4 0 23.2 0H16Q15.7 0 15.7 -0.2V-15.9Q15.7 -16.1 16 -16.1H23.2Q23.4 -16.1 23.4 -15.9V-14.4Q23.4 -14.2 23.2 -14.2ZM38.1 -15.9V-14.4Q38.1 -14.2 37.9 -14.2H34.9Q34.8 -14.2 34.8 -14.1V-0.2Q34.8 0 34.6 0H32.8Q32.6 0 32.6 -0.2V-14.1Q32.6 -14.2 32.5 -14.2H29.7Q29.4 -14.2 29.4 -14.4V-15.9Q29.4 -16.1 29.7 -16.1H37.9Q38.1 -16.1 38.1 -15.9ZM52.7 -15.9V-14.4Q52.7 -14.2 52.5 -14.2H49.5Q49.4 -14.2 49.4 -14.1V-0.2Q49.4 0 49.2 0H47.4Q47.2 0 47.2 -0.2V-14.1Q47.2 -14.2 47.1 -14.2H44.3Q44 -14.2 44 -14.4V-15.9Q44 -16.1 44.3 -16.1H52.5Q52.7 -16.1 52.7 -15.9ZM59.4 -0.2V-15.9Q59.4 -16.1 59.6 -16.1H61.3Q61.6 -16.1 61.6 -15.9V-0.2Q61.6 0 61.3 0H59.6Q59.4 0 59.4 -0.2ZM75.6 -16.1H77.4Q77.6 -16.1 77.6 -15.9V-0.2Q77.6 0 77.4 0H75.4Q75.2 0 75.1 -0.2L71.2 -10.7Q71.2 -10.7 71.1 -10.7Q71.1 -10.7 71.1 -10.7L71.1 -0.2Q71.1 0 70.9 0H69.1Q68.9 0 68.9 -0.2V-15.9Q68.9 -16.1 69.1 -16.1H71.1Q71.3 -16.1 71.4 -15.9L75.3 -5.4Q75.3 -5.3 75.4 -5.3Q75.4 -5.4 75.4 -5.4V-15.9Q75.4 -16.1 75.6 -16.1ZM84.6 -3.8V-12.3Q84.6 -14.1 85.8 -15.2Q86.9 -16.3 88.8 -16.3Q90.6 -16.3 91.8 -15.2Q92.9 -14.1 92.9 -12.2V-11.3Q92.9 -11 92.7 -11H90.9Q90.7 -11 90.7 -11.3V-12.3Q90.7 -13.2 90.2 -13.8Q89.6 -14.4 88.8 -14.4Q87.9 -14.4 87.3 -13.8Q86.8 -13.2 86.8 -12.3V-3.8Q86.8 -2.9 87.3 -2.3Q87.9 -1.7 88.8 -1.7Q89.6 -1.7 90.2 -2.3Q90.7 -2.9 90.7 -3.8V-6.3Q90.7 -6.4 90.6 -6.4H88.9Q88.6 -6.4 88.6 -6.7V-8.1Q88.6 -8.3 88.9 -8.3H92.7Q92.9 -8.3 92.9 -8.1V-3.8Q92.9 -2 91.8 -0.9Q90.6 0.2 88.8 0.2Q86.9 0.2 85.8 -0.9Q84.6 -2 84.6 -3.8ZM99.4 -3.9V-4.5Q99.4 -4.8 99.6 -4.8H101.3Q101.6 -4.8 101.6 -4.5V-4Q101.6 -3 102.1 -2.4Q102.6 -1.7 103.4 -1.7Q104.3 -1.7 104.8 -2.3Q105.4 -2.9 105.4 -3.9Q105.4 -4.6 105.1 -5.1Q104.8 -5.6 104.3 -6Q103.8 -6.4 102.8 -7.2Q101.6 -8.1 100.9 -8.7Q100.3 -9.3 99.8 -10.2Q99.3 -11.1 99.3 -12.2Q99.3 -14.1 100.5 -15.2Q101.6 -16.3 103.3 -16.3Q105.2 -16.3 106.3 -15.1Q107.4 -13.9 107.4 -12V-11.5Q107.4 -11.2 107.2 -11.2H105.5Q105.2 -11.2 105.2 -11.5V-12.1Q105.2 -13.1 104.7 -13.7Q104.2 -14.4 103.3 -14.4Q102.5 -14.4 102 -13.8Q101.5 -13.2 101.5 -12.2Q101.5 -11.3 102 -10.7Q102.5 -10.1 104 -9Q105.4 -8 106.1 -7.3Q106.8 -6.7 107.1 -5.9Q107.5 -5.1 107.5 -4.1Q107.5 -2.1 106.4 -1Q105.3 0.2 103.4 0.2Q101.6 0.2 100.5 -1Q99.4 -2.1 99.4 -3.9Z" transform="translate(138 538)" fill="#8e9ba8"/>
-<path d="M1.1 -4V-12.1Q1.1 -14 2.2 -15.2Q3.4 -16.3 5.2 -16.3Q7.1 -16.3 8.3 -15.2Q9.4 -14 9.4 -12.1V-11.8Q9.4 -11.5 9.2 -11.5L7.4 -11.5Q7.2 -11.5 7.2 -11.7V-12.3Q7.2 -13.2 6.7 -13.8Q6.1 -14.4 5.2 -14.4Q4.4 -14.4 3.8 -13.8Q3.3 -13.2 3.3 -12.3V-3.8Q3.3 -2.9 3.8 -2.3Q4.4 -1.7 5.2 -1.7Q6.1 -1.7 6.7 -2.3Q7.2 -2.9 7.2 -3.8V-4.4Q7.2 -4.6 7.4 -4.6L9.2 -4.6Q9.4 -4.6 9.4 -4.3V-4Q9.4 -2.1 8.3 -1Q7.1 0.2 5.2 0.2Q3.4 0.2 2.2 -1Q1.1 -2.1 1.1 -4ZM22.4 -0.2 20.3 -7Q20.3 -7.1 20.2 -7.1H18.6Q18.5 -7.1 18.5 -7V-0.2Q18.5 0 18.3 0H16.6Q16.3 0 16.3 -0.2V-15.9Q16.3 -16.1 16.6 -16.1H20.7Q21.8 -16.1 22.7 -15.5Q23.6 -14.9 24.1 -13.9Q24.6 -12.9 24.6 -11.5Q24.6 -10.1 24 -9Q23.4 -7.9 22.4 -7.5Q22.3 -7.4 22.3 -7.3L24.7 -0.3L24.7 -0.2Q24.7 0 24.5 0H22.7Q22.5 0 22.4 -0.2ZM18.5 -14.1V-8.9Q18.5 -8.9 18.6 -8.9H20.3Q21.3 -8.9 21.8 -9.6Q22.4 -10.3 22.4 -11.5Q22.4 -12.7 21.8 -13.5Q21.3 -14.2 20.3 -14.2H18.6Q18.5 -14.2 18.5 -14.1ZM38.7 -14.2H33.5Q33.4 -14.2 33.4 -14.1V-9.1Q33.4 -9 33.5 -9H36.7Q36.9 -9 36.9 -8.8V-7.3Q36.9 -7.1 36.7 -7.1H33.5Q33.4 -7.1 33.4 -7V-2Q33.4 -1.9 33.5 -1.9H38.7Q38.9 -1.9 38.9 -1.7V-0.2Q38.9 0 38.7 0H31.5Q31.2 0 31.2 -0.2V-15.9Q31.2 -16.1 31.5 -16.1H38.7Q38.9 -16.1 38.9 -15.9V-14.4Q38.9 -14.2 38.7 -14.2ZM45.7 -0.2V-15.9Q45.7 -16.1 45.9 -16.1H49.7Q51.6 -16.1 52.7 -14.9Q53.8 -13.8 53.8 -11.8V-4.3Q53.8 -2.3 52.7 -1.2Q51.6 0 49.7 0H45.9Q45.7 0 45.7 -0.2ZM48 -1.9 49.7 -1.9Q50.5 -1.9 51.1 -2.6Q51.6 -3.3 51.6 -4.5V-11.6Q51.6 -12.8 51.1 -13.5Q50.6 -14.2 49.7 -14.2H48Q47.9 -14.2 47.9 -14.1V-2Q47.9 -1.9 48 -1.9ZM61 -0.2V-15.9Q61 -16.1 61.2 -16.1H62.9Q63.2 -16.1 63.2 -15.9V-0.2Q63.2 0 62.9 0H61.2Q61 0 61 -0.2ZM78.5 -15.9V-14.4Q78.5 -14.2 78.3 -14.2H75.3Q75.2 -14.2 75.2 -14.1V-0.2Q75.2 0 74.9 0H73.2Q73 0 73 -0.2V-14.1Q73 -14.2 72.9 -14.2H70Q69.8 -14.2 69.8 -14.4V-15.9Q69.8 -16.1 70 -16.1H78.3Q78.5 -16.1 78.5 -15.9ZM84.6 -3.9V-4.5Q84.6 -4.8 84.8 -4.8H86.5Q86.7 -4.8 86.7 -4.5V-4Q86.7 -3 87.3 -2.4Q87.8 -1.7 88.6 -1.7Q89.4 -1.7 90 -2.3Q90.5 -2.9 90.5 -3.9Q90.5 -4.6 90.2 -5.1Q90 -5.6 89.5 -6Q89 -6.4 87.9 -7.2Q86.8 -8.1 86.1 -8.7Q85.4 -9.3 85 -10.2Q84.5 -11.1 84.5 -12.2Q84.5 -14.1 85.6 -15.2Q86.7 -16.3 88.5 -16.3Q90.3 -16.3 91.5 -15.1Q92.6 -13.9 92.6 -12V-11.5Q92.6 -11.2 92.3 -11.2H90.6Q90.4 -11.2 90.4 -11.5V-12.1Q90.4 -13.1 89.9 -13.7Q89.4 -14.4 88.5 -14.4Q87.7 -14.4 87.2 -13.8Q86.7 -13.2 86.7 -12.2Q86.7 -11.3 87.2 -10.7Q87.7 -10.1 89.1 -9Q90.5 -8 91.2 -7.3Q91.9 -6.7 92.3 -5.9Q92.7 -5.1 92.7 -4.1Q92.7 -2.1 91.6 -1Q90.4 0.2 88.6 0.2Q86.8 0.2 85.7 -1Q84.6 -2.1 84.6 -3.9Z" transform="translate(138 584)" fill="#8e9ba8"/>
+<path d="M278 534L278 558" stroke="#2c3642" stroke-width="1"/>
+<path d="M0.9 -3.9V-4.5Q0.9 -4.8 1.1 -4.8H2.8Q3 -4.8 3 -4.5V-4Q3 -3 3.6 -2.4Q4.1 -1.7 4.9 -1.7Q5.8 -1.7 6.3 -2.3Q6.8 -2.9 6.8 -3.9Q6.8 -4.6 6.5 -5.1Q6.3 -5.6 5.8 -6Q5.3 -6.4 4.3 -7.2Q3.1 -8.1 2.4 -8.7Q1.7 -9.3 1.3 -10.2Q0.8 -11.1 0.8 -12.2Q0.8 -14.1 1.9 -15.2Q3 -16.3 4.8 -16.3Q6.6 -16.3 7.8 -15.1Q8.9 -13.9 8.9 -12V-11.5Q8.9 -11.2 8.6 -11.2H6.9Q6.7 -11.2 6.7 -11.5V-12.1Q6.7 -13.1 6.2 -13.7Q5.7 -14.4 4.8 -14.4Q4 -14.4 3.5 -13.8Q3 -13.2 3 -12.2Q3 -11.3 3.5 -10.7Q4 -10.1 5.5 -9Q6.8 -8 7.5 -7.3Q8.2 -6.7 8.6 -5.9Q9 -5.1 9 -4.1Q9 -2.1 7.9 -1Q6.7 0.2 4.9 0.2Q3.1 0.2 2 -1Q0.9 -2.1 0.9 -3.9ZM23.2 -14.2H18Q17.9 -14.2 17.9 -14.1V-9.1Q17.9 -9 18 -9H21.2Q21.4 -9 21.4 -8.8V-7.3Q21.4 -7.1 21.2 -7.1H18Q17.9 -7.1 17.9 -7V-2Q17.9 -1.9 18 -1.9H23.2Q23.4 -1.9 23.4 -1.7V-0.2Q23.4 0 23.2 0H16Q15.7 0 15.7 -0.2V-15.9Q15.7 -16.1 16 -16.1H23.2Q23.4 -16.1 23.4 -15.9V-14.4Q23.4 -14.2 23.2 -14.2ZM38.1 -15.9V-14.4Q38.1 -14.2 37.9 -14.2H34.9Q34.8 -14.2 34.8 -14.1V-0.2Q34.8 0 34.6 0H32.8Q32.6 0 32.6 -0.2V-14.1Q32.6 -14.2 32.5 -14.2H29.7Q29.4 -14.2 29.4 -14.4V-15.9Q29.4 -16.1 29.7 -16.1H37.9Q38.1 -16.1 38.1 -15.9ZM52.7 -15.9V-14.4Q52.7 -14.2 52.5 -14.2H49.5Q49.4 -14.2 49.4 -14.1V-0.2Q49.4 0 49.2 0H47.4Q47.2 0 47.2 -0.2V-14.1Q47.2 -14.2 47.1 -14.2H44.3Q44 -14.2 44 -14.4V-15.9Q44 -16.1 44.3 -16.1H52.5Q52.7 -16.1 52.7 -15.9ZM59.4 -0.2V-15.9Q59.4 -16.1 59.6 -16.1H61.3Q61.6 -16.1 61.6 -15.9V-0.2Q61.6 0 61.3 0H59.6Q59.4 0 59.4 -0.2ZM75.6 -16.1H77.4Q77.6 -16.1 77.6 -15.9V-0.2Q77.6 0 77.4 0H75.4Q75.2 0 75.1 -0.2L71.2 -10.7Q71.2 -10.7 71.1 -10.7Q71.1 -10.7 71.1 -10.7L71.1 -0.2Q71.1 0 70.9 0H69.1Q68.9 0 68.9 -0.2V-15.9Q68.9 -16.1 69.1 -16.1H71.1Q71.3 -16.1 71.4 -15.9L75.3 -5.4Q75.3 -5.3 75.4 -5.3Q75.4 -5.4 75.4 -5.4V-15.9Q75.4 -16.1 75.6 -16.1ZM84.6 -3.8V-12.3Q84.6 -14.1 85.8 -15.2Q86.9 -16.3 88.8 -16.3Q90.6 -16.3 91.8 -15.2Q92.9 -14.1 92.9 -12.2V-11.3Q92.9 -11 92.7 -11H90.9Q90.7 -11 90.7 -11.3V-12.3Q90.7 -13.2 90.2 -13.8Q89.6 -14.4 88.8 -14.4Q87.9 -14.4 87.3 -13.8Q86.8 -13.2 86.8 -12.3V-3.8Q86.8 -2.9 87.3 -2.3Q87.9 -1.7 88.8 -1.7Q89.6 -1.7 90.2 -2.3Q90.7 -2.9 90.7 -3.8V-6.3Q90.7 -6.4 90.6 -6.4H88.9Q88.6 -6.4 88.6 -6.7V-8.1Q88.6 -8.3 88.9 -8.3H92.7Q92.9 -8.3 92.9 -8.1V-3.8Q92.9 -2 91.8 -0.9Q90.6 0.2 88.8 0.2Q86.9 0.2 85.8 -0.9Q84.6 -2 84.6 -3.8ZM99.4 -3.9V-4.5Q99.4 -4.8 99.6 -4.8H101.3Q101.6 -4.8 101.6 -4.5V-4Q101.6 -3 102.1 -2.4Q102.6 -1.7 103.4 -1.7Q104.3 -1.7 104.8 -2.3Q105.4 -2.9 105.4 -3.9Q105.4 -4.6 105.1 -5.1Q104.8 -5.6 104.3 -6Q103.8 -6.4 102.8 -7.2Q101.6 -8.1 100.9 -8.7Q100.3 -9.3 99.8 -10.2Q99.3 -11.1 99.3 -12.2Q99.3 -14.1 100.5 -15.2Q101.6 -16.3 103.3 -16.3Q105.2 -16.3 106.3 -15.1Q107.4 -13.9 107.4 -12V-11.5Q107.4 -11.2 107.2 -11.2H105.5Q105.2 -11.2 105.2 -11.5V-12.1Q105.2 -13.1 104.7 -13.7Q104.2 -14.4 103.3 -14.4Q102.5 -14.4 102 -13.8Q101.5 -13.2 101.5 -12.2Q101.5 -11.3 102 -10.7Q102.5 -10.1 104 -9Q105.4 -8 106.1 -7.3Q106.8 -6.7 107.1 -5.9Q107.5 -5.1 107.5 -4.1Q107.5 -2.1 106.4 -1Q105.3 0.2 103.4 0.2Q101.6 0.2 100.5 -1Q99.4 -2.1 99.4 -3.9Z" transform="translate(138 554)" fill="#8e9ba8"/>
+<path d="M1.1 -4V-12.1Q1.1 -14 2.2 -15.2Q3.4 -16.3 5.2 -16.3Q7.1 -16.3 8.3 -15.2Q9.4 -14 9.4 -12.1V-11.8Q9.4 -11.5 9.2 -11.5L7.4 -11.5Q7.2 -11.5 7.2 -11.7V-12.3Q7.2 -13.2 6.7 -13.8Q6.1 -14.4 5.2 -14.4Q4.4 -14.4 3.8 -13.8Q3.3 -13.2 3.3 -12.3V-3.8Q3.3 -2.9 3.8 -2.3Q4.4 -1.7 5.2 -1.7Q6.1 -1.7 6.7 -2.3Q7.2 -2.9 7.2 -3.8V-4.4Q7.2 -4.6 7.4 -4.6L9.2 -4.6Q9.4 -4.6 9.4 -4.3V-4Q9.4 -2.1 8.3 -1Q7.1 0.2 5.2 0.2Q3.4 0.2 2.2 -1Q1.1 -2.1 1.1 -4ZM22.4 -0.2 20.3 -7Q20.3 -7.1 20.2 -7.1H18.6Q18.5 -7.1 18.5 -7V-0.2Q18.5 0 18.3 0H16.6Q16.3 0 16.3 -0.2V-15.9Q16.3 -16.1 16.6 -16.1H20.7Q21.8 -16.1 22.7 -15.5Q23.6 -14.9 24.1 -13.9Q24.6 -12.9 24.6 -11.5Q24.6 -10.1 24 -9Q23.4 -7.9 22.4 -7.5Q22.3 -7.4 22.3 -7.3L24.7 -0.3L24.7 -0.2Q24.7 0 24.5 0H22.7Q22.5 0 22.4 -0.2ZM18.5 -14.1V-8.9Q18.5 -8.9 18.6 -8.9H20.3Q21.3 -8.9 21.8 -9.6Q22.4 -10.3 22.4 -11.5Q22.4 -12.7 21.8 -13.5Q21.3 -14.2 20.3 -14.2H18.6Q18.5 -14.2 18.5 -14.1ZM38.7 -14.2H33.5Q33.4 -14.2 33.4 -14.1V-9.1Q33.4 -9 33.5 -9H36.7Q36.9 -9 36.9 -8.8V-7.3Q36.9 -7.1 36.7 -7.1H33.5Q33.4 -7.1 33.4 -7V-2Q33.4 -1.9 33.5 -1.9H38.7Q38.9 -1.9 38.9 -1.7V-0.2Q38.9 0 38.7 0H31.5Q31.2 0 31.2 -0.2V-15.9Q31.2 -16.1 31.5 -16.1H38.7Q38.9 -16.1 38.9 -15.9V-14.4Q38.9 -14.2 38.7 -14.2ZM45.7 -0.2V-15.9Q45.7 -16.1 45.9 -16.1H49.7Q51.6 -16.1 52.7 -14.9Q53.8 -13.8 53.8 -11.8V-4.3Q53.8 -2.3 52.7 -1.2Q51.6 0 49.7 0H45.9Q45.7 0 45.7 -0.2ZM48 -1.9 49.7 -1.9Q50.5 -1.9 51.1 -2.6Q51.6 -3.3 51.6 -4.5V-11.6Q51.6 -12.8 51.1 -13.5Q50.6 -14.2 49.7 -14.2H48Q47.9 -14.2 47.9 -14.1V-2Q47.9 -1.9 48 -1.9ZM61 -0.2V-15.9Q61 -16.1 61.2 -16.1H62.9Q63.2 -16.1 63.2 -15.9V-0.2Q63.2 0 62.9 0H61.2Q61 0 61 -0.2ZM78.5 -15.9V-14.4Q78.5 -14.2 78.3 -14.2H75.3Q75.2 -14.2 75.2 -14.1V-0.2Q75.2 0 74.9 0H73.2Q73 0 73 -0.2V-14.1Q73 -14.2 72.9 -14.2H70Q69.8 -14.2 69.8 -14.4V-15.9Q69.8 -16.1 70 -16.1H78.3Q78.5 -16.1 78.5 -15.9ZM84.6 -3.9V-4.5Q84.6 -4.8 84.8 -4.8H86.5Q86.7 -4.8 86.7 -4.5V-4Q86.7 -3 87.3 -2.4Q87.8 -1.7 88.6 -1.7Q89.4 -1.7 90 -2.3Q90.5 -2.9 90.5 -3.9Q90.5 -4.6 90.2 -5.1Q90 -5.6 89.5 -6Q89 -6.4 87.9 -7.2Q86.8 -8.1 86.1 -8.7Q85.4 -9.3 85 -10.2Q84.5 -11.1 84.5 -12.2Q84.5 -14.1 85.6 -15.2Q86.7 -16.3 88.5 -16.3Q90.3 -16.3 91.5 -15.1Q92.6 -13.9 92.6 -12V-11.5Q92.6 -11.2 92.3 -11.2H90.6Q90.4 -11.2 90.4 -11.5V-12.1Q90.4 -13.1 89.9 -13.7Q89.4 -14.4 88.5 -14.4Q87.7 -14.4 87.2 -13.8Q86.7 -13.2 86.7 -12.2Q86.7 -11.3 87.2 -10.7Q87.7 -10.1 89.1 -9Q90.5 -8 91.2 -7.3Q91.9 -6.7 92.3 -5.9Q92.7 -5.1 92.7 -4.1Q92.7 -2.1 91.6 -1Q90.4 0.2 88.6 0.2Q86.8 0.2 85.7 -1Q84.6 -2.1 84.6 -3.9Z" transform="translate(300 554)" fill="#8e9ba8"/>
 </g>
 <g id="footer">
 <text x="1352" y="619" font-size="12" fill="#64707d" text-anchor="end" letter-spacing="0.6">v0.1.0 · GODOT 4.8</text>
@@ -1102,11 +1103,13 @@
 <path d="M110 108L110 117" stroke="#6fc7d6" stroke-width="1"/>
 <text x="112" y="103" font-size="10.5" fill="#6fc7d6">x 110, y 130 / title string: BetterToBeOut</text>
 <rect x="110" y="431" width="280" height="64" fill="none" stroke="#6fc7d6" stroke-width="1" stroke-dasharray="3 4" opacity="0.8"/>
-<text x="400" y="467" font-size="10.5" fill="#6fc7d6">280 x 64</text>
-<rect x="110" y="507" width="240" height="46" fill="none" stroke="#6fc7d6" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>
-<text x="360" y="534" font-size="10.5" fill="#6fc7d6">240 x 46</text>
-<rect x="110" y="553" width="240" height="46" fill="none" stroke="#6fc7d6" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>
-<text x="360" y="580" font-size="10.5" fill="#6fc7d6">240 x 46</text>
+<rect x="110" y="424" width="280" height="78" fill="none" stroke="#6fc7d6" stroke-width="1" stroke-dasharray="1 4" opacity="0.8"/>
+<text x="400" y="460" font-size="10.5" fill="#6fc7d6">280 x 64</text>
+<text x="400" y="475" font-size="10.5" fill="#6fc7d6">touch 280 x 78</text>
+<rect x="110" y="507" width="162" height="78" fill="none" stroke="#6fc7d6" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>
+<rect x="284" y="507" width="162" height="78" fill="none" stroke="#6fc7d6" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>
+<text x="456" y="543" font-size="10.5" fill="#6fc7d6">162 x 78 each</text>
+<text x="456" y="558" font-size="10.5" fill="#6fc7d6">gap 12</text>
 <path d="M547.2 631L547.2 653" stroke="#6fc7d6" stroke-width="1"/>
 <text x="554.2" y="637" font-size="10.5" fill="#6fc7d6">38% vignette ends</text>
 </g>
@@ -1115,31 +1118,35 @@
 </g>
 <rect x="80" y="730" width="560" height="206" fill="#12171c" stroke="#2c3642"/>
 <text x="96" y="754" font-size="13" fill="#e4ebf0" font-weight="bold">GODOT 4.8 CONTROL TREE</text>
-<text x="98" y="778" font-size="11.5" fill="#eef3f8" font-weight="bold">CanvasLayer<tspan fill="#c5d0d8" font-weight="normal"> [MainMenu]</tspan></text>
-<path d="M105 783L105 794" stroke="#46525a" stroke-width="1"/>
-<path d="M105 794L115 794" stroke="#46525a" stroke-width="1"/>
-<text x="118" y="798" font-size="11.5" fill="#8fb2d1" font-weight="bold">SubViewportContainer<tspan fill="#c5d0d8" font-weight="normal"> [Live3DCorridorCam]</tspan></text>
-<text x="626" y="798" font-size="10" fill="#7a8896" text-anchor="end">full rect, stretch on, drawn first</text>
-<path d="M105 783L105 814" stroke="#46525a" stroke-width="1"/>
-<path d="M105 814L115 814" stroke="#46525a" stroke-width="1"/>
-<text x="118" y="818" font-size="11.5" fill="#8fb2d1" font-weight="bold">TextureRect<tspan fill="#c5d0d8" font-weight="normal"> [Vignette]</tspan></text>
-<text x="626" y="818" font-size="10" fill="#7a8896" text-anchor="end">left-to-right gradient, mouse ignore</text>
-<path d="M105 783L105 834" stroke="#46525a" stroke-width="1"/>
-<path d="M105 834L115 834" stroke="#46525a" stroke-width="1"/>
-<text x="118" y="838" font-size="11.5" fill="#6fe39a" font-weight="bold">MarginContainer<tspan fill="#c5d0d8" font-weight="normal"> [SafeArea]</tspan></text>
-<text x="626" y="838" font-size="10" fill="#7a8896" text-anchor="end">left + right 64, or the real notch</text>
-<path d="M125 843L125 854" stroke="#46525a" stroke-width="1"/>
-<path d="M125 854L135 854" stroke="#46525a" stroke-width="1"/>
-<text x="138" y="858" font-size="11.5" fill="#6fe39a" font-weight="bold">HBoxContainer<tspan fill="#c5d0d8" font-weight="normal"></tspan></text>
-<text x="626" y="858" font-size="10" fill="#7a8896" text-anchor="end">fills the safe area</text>
-<path d="M145 863L145 874" stroke="#46525a" stroke-width="1"/>
-<path d="M145 874L155 874" stroke="#46525a" stroke-width="1"/>
-<text x="158" y="878" font-size="11.5" fill="#6fe39a" font-weight="bold">VBoxContainer<tspan fill="#c5d0d8" font-weight="normal"> [Logo + PlayButton]</tspan></text>
-<text x="626" y="878" font-size="10" fill="#7a8896" text-anchor="end">holds Settings and Credits too</text>
-<path d="M145 863L145 894" stroke="#46525a" stroke-width="1"/>
-<path d="M145 894L155 894" stroke="#46525a" stroke-width="1"/>
-<text x="158" y="898" font-size="11.5" fill="#6fe39a" font-weight="bold">VBoxContainer<tspan fill="#c5d0d8" font-weight="normal"> [Footer]</tspan></text>
-<text x="626" y="898" font-size="10" fill="#7a8896" text-anchor="end">expand, align end, bottom right</text>
+<text x="98" y="776" font-size="11.5" fill="#eef3f8" font-weight="bold">CanvasLayer<tspan fill="#c5d0d8" font-weight="normal"> [MainMenu]</tspan></text>
+<path d="M105 781L105 790" stroke="#46525a" stroke-width="1"/>
+<path d="M105 790L115 790" stroke="#46525a" stroke-width="1"/>
+<text x="118" y="794" font-size="11.5" fill="#8fb2d1" font-weight="bold">SubViewportContainer<tspan fill="#c5d0d8" font-weight="normal"> [Live3DCorridorCam]</tspan></text>
+<text x="626" y="794" font-size="10" fill="#7a8896" text-anchor="end">full rect, stretch on, drawn first</text>
+<path d="M105 781L105 808" stroke="#46525a" stroke-width="1"/>
+<path d="M105 808L115 808" stroke="#46525a" stroke-width="1"/>
+<text x="118" y="812" font-size="11.5" fill="#8fb2d1" font-weight="bold">TextureRect<tspan fill="#c5d0d8" font-weight="normal"> [Vignette]</tspan></text>
+<text x="626" y="812" font-size="10" fill="#7a8896" text-anchor="end">left-to-right gradient, mouse ignore</text>
+<path d="M105 781L105 826" stroke="#46525a" stroke-width="1"/>
+<path d="M105 826L115 826" stroke="#46525a" stroke-width="1"/>
+<text x="118" y="830" font-size="11.5" fill="#6fe39a" font-weight="bold">MarginContainer<tspan fill="#c5d0d8" font-weight="normal"> [SafeArea]</tspan></text>
+<text x="626" y="830" font-size="10" fill="#7a8896" text-anchor="end">left + right 64, or the real notch</text>
+<path d="M125 835L125 844" stroke="#46525a" stroke-width="1"/>
+<path d="M125 844L135 844" stroke="#46525a" stroke-width="1"/>
+<text x="138" y="848" font-size="11.5" fill="#6fe39a" font-weight="bold">HBoxContainer<tspan fill="#c5d0d8" font-weight="normal"></tspan></text>
+<text x="626" y="848" font-size="10" fill="#7a8896" text-anchor="end">fills the safe area</text>
+<path d="M145 853L145 862" stroke="#46525a" stroke-width="1"/>
+<path d="M145 862L155 862" stroke="#46525a" stroke-width="1"/>
+<text x="158" y="866" font-size="11.5" fill="#6fe39a" font-weight="bold">VBoxContainer<tspan fill="#c5d0d8" font-weight="normal"> [Logo + PlayButton]</tspan></text>
+<text x="626" y="866" font-size="10" fill="#7a8896" text-anchor="end">left column</text>
+<path d="M165 871L165 880" stroke="#46525a" stroke-width="1"/>
+<path d="M165 880L175 880" stroke="#46525a" stroke-width="1"/>
+<text x="178" y="884" font-size="11.5" fill="#6fe39a" font-weight="bold">HBoxContainer<tspan fill="#c5d0d8" font-weight="normal"> [Settings + Credits]</tspan></text>
+<text x="626" y="884" font-size="10" fill="#7a8896" text-anchor="end">side by side, gap 12</text>
+<path d="M145 853L145 898" stroke="#46525a" stroke-width="1"/>
+<path d="M145 898L155 898" stroke="#46525a" stroke-width="1"/>
+<text x="158" y="902" font-size="11.5" fill="#6fe39a" font-weight="bold">VBoxContainer<tspan fill="#c5d0d8" font-weight="normal"> [Footer]</tspan></text>
+<text x="626" y="902" font-size="10" fill="#7a8896" text-anchor="end">expand, align end, bottom right</text>
 <text x="98" y="923" font-size="10.5" fill="#6fc7d6">PLAY takes focus on start. Set the insets from get_display_safe_area().</text>
 <rect x="660" y="730" width="430" height="206" fill="#12171c" stroke="#2c3642"/>
 <text x="676" y="754" font-size="13" fill="#e4ebf0" font-weight="bold">TOUCH</text>
@@ -1151,27 +1158,27 @@
 <circle cx="674" cy="868.5" r="82" fill="#6fe39a" opacity="0.17" stroke="#6fe39a"/>
 </g>
 <rect x="691" y="830.7" width="38.1" height="8.7" fill="#d93829"/>
-<rect x="691" y="841" width="32.7" height="5.3" fill="#8e9ba8"/>
-<rect x="691" y="847.3" width="32.7" height="5.3" fill="#8e9ba8"/>
+<rect x="691" y="841" width="22" height="10.6" fill="#8e9ba8"/>
+<rect x="714.7" y="841" width="22" height="10.6" fill="#8e9ba8"/>
 <rect x="691" y="787" width="45.7" height="39.1" fill="none" stroke="#8e9ba8" stroke-width="0.8"/>
 <circle cx="682" cy="879.5" r="4" fill="#6fe39a"/>
 <text x="691" y="883.5" font-size="10.5" fill="#7a8896">easy</text>
 <circle cx="738" cy="879.5" r="4" fill="#e0a958"/>
 <text x="747" y="883.5" font-size="10.5" fill="#7a8896">stretch</text>
 <text x="890" y="786" font-size="11.5" fill="#eef3f8" font-weight="bold">PLAY</text>
-<text x="990" y="786" font-size="11.5" fill="#c5d0d8">64 px</text>
-<text x="1076" y="786" font-size="11.5" fill="#ffd257" text-anchor="end">6.3 mm</text>
+<text x="990" y="786" font-size="11.5" fill="#c5d0d8">78 px</text>
+<text x="1076" y="786" font-size="11.5" fill="#6fe39a" text-anchor="end">7.6 mm</text>
 <text x="890" y="807" font-size="11.5" fill="#8e9ba8" font-weight="bold">SETTINGS</text>
-<text x="990" y="807" font-size="11.5" fill="#c5d0d8">46 px</text>
-<text x="1076" y="807" font-size="11.5" fill="#ffb35c" text-anchor="end">4.5 mm</text>
+<text x="990" y="807" font-size="11.5" fill="#c5d0d8">78 px</text>
+<text x="1076" y="807" font-size="11.5" fill="#6fe39a" text-anchor="end">7.6 mm</text>
 <text x="890" y="828" font-size="11.5" fill="#8e9ba8" font-weight="bold">CREDITS</text>
-<text x="990" y="828" font-size="11.5" fill="#c5d0d8">46 px</text>
-<text x="1076" y="828" font-size="11.5" fill="#ffb35c" text-anchor="end">4.5 mm</text>
+<text x="990" y="828" font-size="11.5" fill="#c5d0d8">78 px</text>
+<text x="1076" y="828" font-size="11.5" fill="#6fe39a" text-anchor="end">7.6 mm</text>
 <path d="M890 837L1076 837" stroke="#39434a" stroke-width="1"/>
-<text x="890" y="854" font-size="11" fill="#ffb35c">Android asks 48 dp</text>
-<text x="890" y="870" font-size="11" fill="#ffb35c">= 7.6 mm = 78 px here</text>
-<text x="676" y="905" font-size="10.5" fill="#6fc7d6">All three rows are under the Android size. PLAY can grow its</text>
-<text x="676" y="922" font-size="10.5" fill="#6fc7d6">hidden hitbox to 78. The two rows touch, so they need more room.</text>
+<text x="890" y="854" font-size="11" fill="#7a8896">Android asks 48 dp</text>
+<text x="890" y="870" font-size="11" fill="#7a8896">= 7.6 mm = 78 px here</text>
+<text x="676" y="905" font-size="10.5" fill="#6fc7d6">Heights are touch areas. PLAY is drawn 64 px high and takes</text>
+<text x="676" y="922" font-size="10.5" fill="#6fc7d6">touches 7 px above and below. None of the areas overlap.</text>
 <rect x="1110" y="730" width="410" height="206" fill="#12171c" stroke="#2c3642"/>
 <text x="1126" y="754" font-size="13" fill="#e4ebf0" font-weight="bold">PALETTE</text>
 <text x="1190" y="754" font-size="11" fill="#7a8896">contrast is against #090c10</text>
