@@ -249,7 +249,7 @@
 <text x="26" y="567.6" font-size="11" fill="#ff8a7a">toe tag of the body in drawer 4. The tubes die and steps come.</text>
 <text x="26" y="583.4" font-size="11" fill="#ffd257">Hide in drawer 3 (#04): they search for 15 s, the cold hurts at 20.</text>
 <text x="26" y="599.2" font-size="11" fill="#ff8a7a">When you slide out, drawer 4 (#11) is empty. Doors 1 still open.</text>
-<text x="26" y="615" font-size="11" fill="#ffd257">Take saw 8 too: it cuts the boards off the lobby doors, 01d.</text>
+<text x="26" y="615" font-size="11" fill="#ffd257">Take saw 8 too: it cuts the way into 16, then the boards in 01d.</text>
 <rect x="538" y="46" width="848" height="582" fill="#161b20" stroke="#59646d"/>
 <text x="550" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">B DRAWER WALL AND COLD MIST</text>
 <text x="550" y="83" font-size="11" fill="#8fb2d1">interior elevation looking north / south wall cut away / eye 1.6 m / back wall 66 px = 1 m</text>
@@ -1531,7 +1531,7 @@
 <circle cx="373" cy="683" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
 <text x="373" y="686.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">8</text>
 <text x="389" y="680" font-size="11" fill="#c8d6e5">Bone saw, on a wheeled tray</text>
-<text x="389" y="693" font-size="10.5" fill="#8fb2d1">take it: opens the way out, 01d</text>
+<text x="389" y="693" font-size="10.5" fill="#8fb2d1">take it: cuts into 16, then 01d</text>
 <text x="692" y="684" font-size="10.5" fill="#c8d6e5" text-anchor="end">(38.1, -3.4)</text>
 <path d="M364 698L692 698" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="373" cy="712.4" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>

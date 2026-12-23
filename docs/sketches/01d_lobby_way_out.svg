@@ -8,7 +8,7 @@
 <radialGradient id="dg"><stop offset="0" stop-color="#cfe0ea" stop-opacity="0.6"/><stop offset=".45" stop-color="#cfe0ea" stop-opacity="0.17"/><stop offset="1" stop-color="#cfe0ea" stop-opacity="0"/></radialGradient><radialGradient id="rg"><stop offset="0" stop-color="#ff5a48" stop-opacity="0.55"/><stop offset=".45" stop-color="#ff5a48" stop-opacity="0.15"/><stop offset="1" stop-color="#ff5a48" stop-opacity="0"/></radialGradient><radialGradient id="sg"><stop offset="0" stop-color="#e0a958" stop-opacity="0.5"/><stop offset=".45" stop-color="#e0a958" stop-opacity="0.14"/><stop offset="1" stop-color="#e0a958" stop-opacity="0"/></radialGradient><clipPath id="fr"><rect x="550" y="92" width="824" height="500"/></clipPath></defs>
 <rect x="0" y="0" width="1400" height="1030" fill="#0d1114"/>
 <text x="20" y="31" font-size="19" fill="#c8d6e5" font-weight="bold">01d THE WAY OUT</text>
-<text x="213.8" y="31" font-size="12" fill="#8fb2d1">LOBBY, AFTER THE MORGUE / FLOOR AT 0.0 m / SAME ROOM AS SHEET 01</text>
+<text x="213.8" y="31" font-size="12" fill="#8fb2d1">LOBBY, POWER BACK ON / FLOOR AT 0.0 m / SAME ROOM AS SHEET 01</text>
 <text x="1380" y="31" font-size="12" fill="#8fb2d1" text-anchor="end">GODOT 4.8 / 1 UNIT = 1 m / SAME ORIGIN AS SHEET 00</text>
 <rect x="14" y="46" width="512" height="562" fill="#161b20" stroke="#59646d"/>
 <text x="26" y="66" font-size="14" fill="#c8d6e5" font-weight="bold">A LOBBY PLAN, LAST SCENE</text>
@@ -199,7 +199,8 @@
 <rect x="249" y="465.4" width="50" height="0.8" fill="#8a6844"/>
 <path d="M70.2 209.5L70.2 264.5" stroke="#ff8a7a" stroke-width="5" fill="none"/>
 <path d="M477.7 209.5L477.7 264.5" stroke="#ff8a7a" stroke-width="5" fill="none"/>
-<path d="M499 237L431.5 237L414 387L279 393.2L274 427L274 443.2" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="6 3"/>
+<rect x="224" y="169.5" width="42.5" height="42.5" fill="#6f7a80" stroke="#ff9f6b" stroke-width="1.6"/>
+<path d="M246.5 197L246.5 262L186.5 282L186.5 387L269 393.2L274 427L274 443.2" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="6 3"/>
 <path d="M274 451.2L269 443.2L279 443.2Z" fill="#7fd0c0"/>
 <path d="M379 162L379 262L354 282L351.5 382L299 394.5L299 444.5L281.5 444.5" fill="none" stroke="#ff8a7a" stroke-width="1.4" stroke-dasharray="2 4"/>
 <ellipse cx="382.2" cy="170.3" rx="4" ry="2.1" fill="#ff8a7a" transform="rotate(90 382.2 170.3)"/>
@@ -225,14 +226,14 @@
 <ellipse cx="290.2" cy="447.8" rx="4" ry="2.1" fill="#ff8a7a" transform="rotate(180 290.2 447.8)"/>
 <path d="M274 469.5L274 499.5" fill="none" stroke="#7fd0c0" stroke-width="2" stroke-dasharray="6 3"/>
 <path d="M274 507.5L269 499.5L279 499.5Z" fill="#7fd0c0"/>
-<rect x="404.8" y="184.2" width="66" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
-<text x="437.8" y="197.2" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">FROM 04</text>
+<rect x="213.5" y="134.2" width="66" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
+<text x="246.5" y="147.2" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">FROM 16</text>
 <rect x="292" y="486.8" width="94" height="18" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.3" rx="3"/>
 <text x="339" y="499.8" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="bold">TO THE GATE</text>
 <circle cx="230.2" cy="448.2" r="9" fill="#0d1114" stroke="#ff9f6b" stroke-width="1.2"/>
 <text x="230.2" y="452.1" font-size="10.5" fill="#ff9f6b" text-anchor="middle" font-weight="bold">1</text>
-<circle cx="255.2" cy="394.5" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
-<text x="255.2" y="398.3" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="234" cy="403.2" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
+<text x="234" y="407.1" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">2</text>
 <circle cx="407.8" cy="143.2" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
 <text x="407.8" y="147.1" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">3</text>
 <circle cx="299" cy="380.8" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
@@ -243,16 +244,16 @@
 <text x="96.5" y="240.8" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">5</text>
 <circle cx="282.8" cy="337" r="9" fill="#0d1114" stroke="#6fe39a" stroke-width="1.2"/>
 <text x="282.8" y="340.8" font-size="10.5" fill="#6fe39a" text-anchor="middle" font-weight="bold">6</text>
-<circle cx="274" cy="192" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
-<text x="274" y="195.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">7</text>
+<circle cx="301.5" cy="189.5" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
+<text x="301.5" y="193.3" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">7</text>
 <circle cx="134" cy="147" r="9" fill="#0d1114" stroke="#ff5a48" stroke-width="1.2"/>
 <text x="134" y="150.8" font-size="10.5" fill="#ff5a48" text-anchor="middle" font-weight="bold">8</text>
 <circle cx="399" cy="445.8" r="9" fill="#0d1114" stroke="#8fb2d1" stroke-width="1.2"/>
 <text x="399" y="449.6" font-size="10.5" fill="#8fb2d1" text-anchor="middle" font-weight="bold">9</text>
 <path d="M26 512L514 512" stroke="#39434a" stroke-width="1" fill="none"/>
-<text x="26" y="531" font-size="11" fill="#ffd257">Starts only if you carry the saw 2. Without it the lobby is quiet:</text>
-<text x="26" y="547.5" font-size="11" fill="#ffd257">go back down the chute in 04 and fetch it from 14.</text>
-<text x="26" y="564" font-size="11" fill="#ff8a7a">Doors 5 shut behind you. In 04, the doors to Emergency (03) are</text>
+<text x="26" y="531" font-size="11" fill="#ffd257">Starts when car 7 brings you up from 16: power on, saw 2 charged.</text>
+<text x="26" y="547.5" font-size="11" fill="#ffd257">Come by the 04 stairs instead and the lobby stays dark and quiet.</text>
+<text x="26" y="564" font-size="11" fill="#ff8a7a">Doors 5 lock as you step out. In 04, the doors to Emergency are</text>
 <text x="26" y="580.5" font-size="11" fill="#ff8a7a">chained again, and the bolt cutters broke at the start.</text>
 <text x="26" y="597" font-size="11" fill="#c8d6e5">So the front doors are the only way out.</text>
 <rect x="538" y="46" width="848" height="562" fill="#161b20" stroke="#59646d"/>
@@ -941,7 +942,7 @@
 <circle cx="35" cy="860" r="9" fill="#0d1114" stroke="#ffd257" stroke-width="1.2"/>
 <text x="35" y="863.8" font-size="10.5" fill="#ffd257" text-anchor="middle" font-weight="bold">2</text>
 <text x="51" y="857" font-size="11" fill="#c8d6e5">Bone saw, from morgue 14</text>
-<text x="51" y="870" font-size="10.5" fill="#8fb2d1">battery / loud</text>
+<text x="51" y="870" font-size="10.5" fill="#8fb2d1">charged at board 4 of 16</text>
 <text x="354" y="861" font-size="10.5" fill="#c8d6e5" text-anchor="end">carried</text>
 <path d="M26 875L354 875" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="35" cy="897" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
@@ -959,7 +960,7 @@
 <circle cx="35" cy="971" r="9" fill="#0d1114" stroke="#ff8a7a" stroke-width="1.2"/>
 <text x="35" y="974.8" font-size="10.5" fill="#ff8a7a" text-anchor="middle" font-weight="bold">5</text>
 <text x="51" y="968" font-size="11" fill="#c8d6e5">Side doors, both pairs</text>
-<text x="51" y="981" font-size="10.5" fill="#8fb2d1">shut and locked behind you</text>
+<text x="51" y="981" font-size="10.5" fill="#8fb2d1">lock as you leave the car</text>
 <text x="354" y="972" font-size="10.5" fill="#c8d6e5" text-anchor="end">(8, -9)</text>
 <path d="M26 986L354 986" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="373" cy="823" r="9" fill="#0d1114" stroke="#6fe39a" stroke-width="1.2"/>
@@ -970,8 +971,8 @@
 <path d="M364 838L692 838" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="373" cy="860" r="9" fill="#0d1114" stroke="#c8d6e5" stroke-width="1.2"/>
 <text x="373" y="863.8" font-size="10.5" fill="#c8d6e5" text-anchor="middle" font-weight="bold">7</text>
-<text x="389" y="857" font-size="11" fill="#c8d6e5">Elevator car, falls</text>
-<text x="389" y="870" font-size="10.5" fill="#8fb2d1">loud, no danger</text>
+<text x="389" y="857" font-size="11" fill="#c8d6e5">Elevator car, you rode it up</text>
+<text x="389" y="870" font-size="10.5" fill="#8fb2d1">falls at 12 s: no way back</text>
 <text x="692" y="861" font-size="10.5" fill="#c8d6e5" text-anchor="end">(-1.1, -9.8)</text>
 <path d="M364 875L692 875" stroke="#39434a" stroke-width="0.7" fill="none"/>
 <circle cx="373" cy="897" r="9" fill="#0d1114" stroke="#ff5a48" stroke-width="1.2"/>
@@ -1044,10 +1045,10 @@
 <text x="822" y="994" font-size="10" fill="#8fb2d1">morgue was empty.</text>
 <rect x="1074" y="778" width="312" height="238" fill="#161b20" stroke="#59646d"/>
 <text x="1086" y="798" font-size="14" fill="#ff9f6b" font-weight="bold">GODOT SETUP</text>
-<text x="1086" y="817" font-size="10" fill="#ffd257">Start: Area3D in the lobby, checks for the saw.</text>
+<text x="1086" y="817" font-size="10" fill="#ffd257">Start: car door opens and "power_on" is set.</text>
 <text x="1086" y="830.2" font-size="10" fill="#ff8a7a">Nurse: PathFollow3D, moves while saw is on.</text>
 <text x="1086" y="843.4" font-size="10" fill="#7fd0c0">Saw time: one float, 0 to 40, drives it all.</text>
-<text x="1086" y="856.6" font-size="10" fill="#ff8a7a">Caught: reload the save at the door from 15.</text>
+<text x="1086" y="856.6" font-size="10" fill="#ff8a7a">Caught: reload the save made in the car.</text>
 <text x="1086" y="869.8" font-size="10" fill="#ff9f6b">Doors 5: occluders on again, 03 side too.</text>
 <text x="1086" y="883" font-size="10" fill="#c8d6e5">Walk: load scene 00, hide it until doors open.</text>
 <text x="1086" y="923" font-size="12.5" fill="#c8d6e5" font-weight="bold">PALETTE</text>
