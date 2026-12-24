@@ -355,6 +355,8 @@ Sheets `docs/sketches/02_main_waiting_room.svg` and `docs/sketches/05_pharmacy_d
 - The corridor door is locked until you have the key from the television puzzle.
 - The cafeteria doors are chained from the other side, see below.
 - `python3 tools/build_waiting_textures.py` makes the mold and the peeled paint.
+- The look of the waiting room follows sheet 02: padded and torn vinyl chairs on round legs, a worn tile floor, framed windows behind the boards, sagging ceiling tiles, a television with an aerial, and vending machines with trims and buttons. Added beyond the sheet: arm rests, a notice board, a QUIET sign, dead ceiling lights, colored leaflets and loose papers. The old puddle spheres stay hidden because the drip sound uses their places.
+- The look of the pharmacy follows sheet 05: steel racks with lips and price tags, labels on the amber bottles, a keyboard and vents on the terminal, desk drawers, round cage posts, a safe with two dials and a rolled shutter housing. Added beyond the sheet: a wall cabinet with old bottles, a stopped clock, a rule plate, a CLOSED note, a bench and hand rails in the corridor, dead ceiling lights and loose papers.
 
 ## The rear corridor and the cafeteria
 
@@ -472,6 +474,7 @@ Sheet `docs/sketches/16_boiler_generator_room.svg`, `scenes/rooms/16_boiler_room
 - The wheels of the valves sit out over the rail, not on the boiler as on the sheet: from the catwalk their chains would be out of reach.
 - There are rails all the way round, so he cannot get into the water. Nothing hunts him down here yet, and the lantern in the car belongs to mission 10.
 - Marks, grating and gauge come from `tools/build_boiler_textures.py`, the growth from `tools/build_growth.gd`. The water works out its own reflections of the fires and the board (`assets/shaders/water.gdshader`).
+- The look follows the sheet: riveted boilers with maker plates and small gauges, a worn yellow generator with dials and a hazard stripe, lagged pipes with round valves, a concrete switchboard corner and panels in the elevator car. Added beyond the sheet: ceiling beams, dead cage lamps, conduit and boxes, wall pipes, a battery, puddles and a painted band in the corridor.
 
 ## The surgery suite
 
