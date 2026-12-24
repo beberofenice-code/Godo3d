@@ -492,6 +492,8 @@ Sheet `docs/sketches/10_bio_isolation_suite.svg`, `scenes/rooms/10_isolation_sui
 - A spare battery lies on the bed.
 - The scratches are one picture, `assets/textures/scratches.png`, made by `tools/build_scratches.py`.
 
+The look uses the same tiles, plaster and floor as the corridor outside. `scripts/airlock.gd` needs the bulbs as `CSGBox3D` nodes, and the doors need their `WheelFront` and `WheelBack`, so those stay separate parts.
+
 ## Padded cell
 
 Sheet `docs/sketches/11_psychiatric_padded_cell.svg`, `scenes/rooms/11_padded_cell.tscn`, the first door on the left in the third floor corridor.

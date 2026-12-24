@@ -1,339 +1,1860 @@
-[gd_scene load_steps=57 format=3]
+[gd_scene load_steps=350 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/scratches.png" id="1"]
-[ext_resource type="Shader" path="res://assets/shaders/scratched_glass.gdshader" id="2"]
-[ext_resource type="Shader" path="res://assets/shaders/plastic_curtain.gdshader" id="3"]
-[ext_resource type="Script" path="res://scripts/isolation_suite.gd" id="4"]
-[ext_resource type="Material" path="res://materials/floor.tres" id="5"]
-[ext_resource type="Material" path="res://materials/ceiling.tres" id="6"]
-[ext_resource type="Material" path="res://materials/tile.tres" id="7"]
-[ext_resource type="Material" path="res://materials/wall.tres" id="8"]
-[ext_resource type="Material" path="res://materials/steel.tres" id="9"]
-[ext_resource type="Material" path="res://materials/dark.tres" id="10"]
-[ext_resource type="Material" path="res://materials/yellow.tres" id="11"]
-[ext_resource type="Material" path="res://materials/red.tres" id="12"]
-[ext_resource type="Script" path="res://scripts/airlock.gd" id="13"]
-[ext_resource type="Material" path="res://materials/glow_red.tres" id="14"]
-[ext_resource type="Material" path="res://materials/glow_green.tres" id="15"]
-[ext_resource type="Script" path="res://scripts/airlock_door.gd" id="16"]
-[ext_resource type="Material" path="res://materials/glass.tres" id="17"]
-[ext_resource type="Material" path="res://materials/chrome.tres" id="18"]
-[ext_resource type="AudioStream" path="res://assets/sounds/bolt.wav" id="19"]
-[ext_resource type="AudioStream" path="res://assets/sounds/seal.wav" id="20"]
-[ext_resource type="AudioStream" path="res://assets/sounds/air.wav" id="21"]
-[ext_resource type="Material" path="res://materials/wood.tres" id="22"]
-[ext_resource type="Material" path="res://materials/glow_tube.tres" id="23"]
-[ext_resource type="AudioStream" path="res://assets/sounds/fan_loop.wav" id="24"]
-[ext_resource type="AudioStream" path="res://assets/sounds/nails.wav" id="25"]
+[ext_resource type="Texture2D" path="res://materials/grid_1m.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/peeled_paint.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/ed_wall_tiles.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/ed_plaster.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/textures/ed_floor.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/textures/ed_hazard.png" id="7"]
+[ext_resource type="Material" path="res://materials/glass.tres" id="8"]
+[ext_resource type="Shader" path="res://assets/shaders/scratched_glass.gdshader" id="9"]
+[ext_resource type="Texture2D" path="res://assets/textures/scratches.png" id="10"]
+[ext_resource type="Shader" path="res://assets/shaders/plastic_curtain.gdshader" id="11"]
+[ext_resource type="Material" path="res://materials/dark.tres" id="12"]
+[ext_resource type="Texture2D" path="res://assets/textures/lb_terrazzo.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/textures/lb_laminate.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/textures/hw_blister.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/textures/hw_paint.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/textures/ticking.png" id="17"]
+[ext_resource type="Script" path="res://scripts/isolation_suite.gd" id="18"]
+[ext_resource type="Script" path="res://scripts/airlock.gd" id="19"]
+[ext_resource type="Material" path="res://materials/glow_red.tres" id="20"]
+[ext_resource type="Material" path="res://materials/glow_green.tres" id="21"]
+[ext_resource type="Script" path="res://scripts/airlock_door.gd" id="22"]
+[ext_resource type="Material" path="res://materials/steel.tres" id="23"]
+[ext_resource type="Material" path="res://materials/chrome.tres" id="24"]
+[ext_resource type="AudioStream" path="res://assets/sounds/bolt.wav" id="25"]
+[ext_resource type="AudioStream" path="res://assets/sounds/seal.wav" id="26"]
+[ext_resource type="AudioStream" path="res://assets/sounds/air.wav" id="27"]
+[ext_resource type="Material" path="res://materials/glow_tube.tres" id="28"]
+[ext_resource type="AudioStream" path="res://assets/sounds/fan_loop.wav" id="29"]
+[ext_resource type="AudioStream" path="res://assets/sounds/nails.wav" id="30"]
 
-[sub_resource type="StandardMaterial3D" id="Paint"]
+[sub_resource type="StandardMaterial3D" id="Board"]
+albedo_color = Color(0.4196, 0.3294, 0.2392, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Chrome"]
+albedo_color = Color(0.6667, 0.7137, 0.749, 1)
+metallic = 0.5
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Black"]
+albedo_color = Color(0.0392, 0.051, 0.0588, 1)
+
+[sub_resource type="StandardMaterial3D" id="Puddle"]
+albedo_color = Color(0.5608, 0.698, 0.8196, 0.28)
+transparency = 1
+roughness = 0.05
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mold"]
+transparency = 1
+roughness = 1.0
+albedo_texture = ExtResource("2")
+
+[sub_resource type="StandardMaterial3D" id="Peel"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+roughness = 1.0
+albedo_texture = ExtResource("3")
+specular_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="OldPaint"]
 albedo_color = Color(0.4275, 0.498, 0.4784, 1)
 roughness = 0.8
 
-[sub_resource type="StandardMaterial3D" id="Leaf"]
+[sub_resource type="StandardMaterial3D" id="OldLeaf"]
 albedo_color = Color(0.349, 0.3961, 0.4157, 1)
 roughness = 0.5
 metallic = 0.3
 
-[sub_resource type="StandardMaterial3D" id="Suit"]
+[sub_resource type="StandardMaterial3D" id="OldSuit"]
 albedo_color = Color(0.702, 0.6039, 0.1725, 1)
 roughness = 0.6
 
-[sub_resource type="StandardMaterial3D" id="Visor"]
+[sub_resource type="StandardMaterial3D" id="OldVisor"]
 albedo_color = Color(0.0824, 0.098, 0.1059, 1)
 roughness = 0.15
 
-[sub_resource type="StandardMaterial3D" id="Mattress"]
+[sub_resource type="StandardMaterial3D" id="OldMattress"]
 albedo_color = Color(0.6627, 0.651, 0.5412, 1)
 
-[sub_resource type="StandardMaterial3D" id="Pillow"]
+[sub_resource type="StandardMaterial3D" id="OldPillow"]
 albedo_color = Color(0.7882, 0.7765, 0.6667, 1)
 
-[sub_resource type="StandardMaterial3D" id="Strap"]
+[sub_resource type="StandardMaterial3D" id="OldStrap"]
 albedo_color = Color(0.4784, 0.2902, 0.1647, 1)
 
-[sub_resource type="StandardMaterial3D" id="Hose"]
+[sub_resource type="StandardMaterial3D" id="OldHose"]
 albedo_color = Color(0.5608, 0.651, 0.6706, 1)
 roughness = 0.4
 
-[sub_resource type="StandardMaterial3D" id="DialFace"]
+[sub_resource type="StandardMaterial3D" id="OldDialFace"]
 albedo_color = Color(0.9255, 0.9059, 0.8471, 1)
 
-[sub_resource type="StandardMaterial3D" id="Rubber"]
+[sub_resource type="StandardMaterial3D" id="OldRubber"]
 albedo_color = Color(0.1059, 0.1255, 0.1373, 1)
 roughness = 0.9
 
-[sub_resource type="ShaderMaterial" id="ScratchedGlass"]
-shader = ExtResource("2")
-shader_parameter/marks = ExtResource("1")
-shader_parameter/sets = ExtResource("1")
+[sub_resource type="ShaderMaterial" id="OldScratchedGlass"]
+shader = ExtResource("9")
+shader_parameter/marks = ExtResource("10")
+shader_parameter/sets = ExtResource("10")
 
-[sub_resource type="ShaderMaterial" id="Curtain"]
-shader = ExtResource("3")
+[sub_resource type="ShaderMaterial" id="OldCurtain"]
+shader = ExtResource("11")
 
-[sub_resource type="BoxShape3D" id="PaneBox"]
+[sub_resource type="BoxShape3D" id="OldPaneBox"]
 size = Vector3(3.2, 1.6, 0.06)
 
-[sub_resource type="QuadMesh" id="PaneQuad"]
-material = SubResource("ScratchedGlass")
+[sub_resource type="QuadMesh" id="OldPaneQuad"]
+material = SubResource("OldScratchedGlass")
 size = Vector2(3.2, 1.6)
 
-[sub_resource type="BoxMesh" id="BoltHead"]
-material = ExtResource("10")
+[sub_resource type="BoxMesh" id="OldBoltHead"]
+material = ExtResource("12")
 size = Vector3(0.03, 0.03, 0.012)
 
-[sub_resource type="MultiMesh" id="BoltRows"]
+[sub_resource type="MultiMesh" id="OldBoltRows"]
 transform_format = 1
 instance_count = 14
-mesh = SubResource("BoltHead")
+mesh = SubResource("OldBoltHead")
 buffer = PackedFloat32Array(1, 0, 0, -16.65, 0, 1, 0, 4.85, 0, 0, 1, -9.955, 1, 0, 0, -16.65, 0, 1, 0, 5.133, 0, 0, 1, -9.955, 1, 0, 0, -16.65, 0, 1, 0, 5.416, 0, 0, 1, -9.955, 1, 0, 0, -16.65, 0, 1, 0, 5.699, 0, 0, 1, -9.955, 1, 0, 0, -16.65, 0, 1, 0, 5.982, 0, 0, 1, -9.955, 1, 0, 0, -16.65, 0, 1, 0, 6.265, 0, 0, 1, -9.955, 1, 0, 0, -16.65, 0, 1, 0, 6.548, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 4.85, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 5.133, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 5.416, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 5.699, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 5.982, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 6.265, 0, 0, 1, -9.955, 1, 0, 0, -13.35, 0, 1, 0, 6.548, 0, 0, 1, -9.955)
 
-[sub_resource type="BoxShape3D" id="OuterBox"]
+[sub_resource type="BoxShape3D" id="OldOuterBox"]
 size = Vector3(1.16, 2.06, 0.09)
 
-[sub_resource type="BoxShape3D" id="InnerBox"]
+[sub_resource type="BoxShape3D" id="OldInnerBox"]
 size = Vector3(1.16, 2.06, 0.09)
 
-[sub_resource type="BoxShape3D" id="NorthBox"]
+[sub_resource type="BoxShape3D" id="OldNorthBox"]
 size = Vector3(3, 2.28, 0.06)
 
-[sub_resource type="QuadMesh" id="NorthQuad"]
-material = SubResource("Curtain")
+[sub_resource type="QuadMesh" id="OldNorthQuad"]
+material = SubResource("OldCurtain")
 size = Vector2(3, 2.28)
 subdivide_width = 60
 subdivide_depth = 6
 
-[sub_resource type="BoxShape3D" id="WestBox"]
+[sub_resource type="BoxShape3D" id="OldWestBox"]
 size = Vector3(3, 2.28, 0.06)
 
-[sub_resource type="QuadMesh" id="WestQuad"]
-material = SubResource("Curtain")
+[sub_resource type="QuadMesh" id="OldWestQuad"]
+material = SubResource("OldCurtain")
 size = Vector2(3, 2.28)
 subdivide_width = 60
 subdivide_depth = 6
 
-[sub_resource type="BoxShape3D" id="EastBox"]
+[sub_resource type="BoxShape3D" id="OldEastBox"]
 size = Vector3(3, 2.28, 0.06)
 
-[sub_resource type="QuadMesh" id="EastQuad"]
-material = SubResource("Curtain")
+[sub_resource type="QuadMesh" id="OldEastQuad"]
+material = SubResource("OldCurtain")
 size = Vector2(3, 2.28)
 subdivide_width = 60
 subdivide_depth = 6
 
-[sub_resource type="BoxShape3D" id="SouthWestBox"]
+[sub_resource type="BoxShape3D" id="OldSouthWestBox"]
 size = Vector3(0.3, 2.28, 0.06)
 
-[sub_resource type="QuadMesh" id="SouthWestQuad"]
-material = SubResource("Curtain")
+[sub_resource type="QuadMesh" id="OldSouthWestQuad"]
+material = SubResource("OldCurtain")
 size = Vector2(0.3, 2.28)
 subdivide_width = 6
 subdivide_depth = 6
 
-[sub_resource type="BoxShape3D" id="SouthEastBox"]
+[sub_resource type="BoxShape3D" id="OldSouthEastBox"]
 size = Vector3(1.8, 2.28, 0.06)
 
-[sub_resource type="QuadMesh" id="SouthEastQuad"]
-material = SubResource("Curtain")
+[sub_resource type="QuadMesh" id="OldSouthEastQuad"]
+material = SubResource("OldCurtain")
 size = Vector2(1.8, 2.28)
 subdivide_width = 36
 subdivide_depth = 6
 
-[sub_resource type="BoxOccluder3D" id="Wall0"]
+[sub_resource type="BoxOccluder3D" id="OldWall0"]
 size = Vector3(7.6, 0.12, 5.4)
 
-[sub_resource type="BoxOccluder3D" id="Wall1"]
+[sub_resource type="BoxOccluder3D" id="OldWall1"]
 size = Vector3(0.12, 3.1, 5.4)
 
-[sub_resource type="BoxOccluder3D" id="Wall2"]
+[sub_resource type="BoxOccluder3D" id="OldWall2"]
 size = Vector3(0.12, 3.1, 5.4)
+
+[sub_resource type="StandardMaterial3D" id="WallTiles"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("4")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.4167, 0.4167, 0.4167)
+texture_filter = 5
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Plaster"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.3333, 0.3333, 0.3333)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Linoleum"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("6")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 5
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="CeilingBoard"]
+albedo_color = Color(0.5608, 0.6039, 0.5804, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Hazard"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("7")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.4286, 1.4286, 1.4286)
+texture_filter = 5
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="MSteel"]
+albedo_color = Color(0.5529, 0.6039, 0.6392, 1)
+metallic = 0.45
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="MSteelDark"]
+albedo_color = Color(0.302, 0.349, 0.3765, 1)
+metallic = 0.4
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="MCartRed"]
+albedo_color = Color(0.6392, 0.2275, 0.1882, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="MCartYellow"]
+albedo_color = Color(0.7882, 0.6275, 0.1882, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="MMattress"]
+albedo_color = Color(0.349, 0.4039, 0.4157, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="MSheet"]
+albedo_color = Color(0.7255, 0.7137, 0.6431, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="MBlood"]
+albedo_color = Color(0.2902, 0.0824, 0.0706, 1)
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="MRubber"]
+albedo_color = Color(0.0902, 0.098, 0.102, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="MWhite"]
+albedo_color = Color(0.7882, 0.8078, 0.7843, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="MScreen"]
+albedo_color = Color(0.051, 0.102, 0.0902, 1)
+roughness = 0.15
+metallic = 0.2
+
+[sub_resource type="StandardMaterial3D" id="MAmber"]
+albedo_color = Color(0.7843, 0.4784, 0.149, 1)
+roughness = 0.15
+metallic = 0.2
+
+[sub_resource type="StandardMaterial3D" id="MShard"]
+albedo_color = Color(0.8118, 0.8941, 0.902, 1)
+roughness = 0.1
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="LandTiles"]
+albedo_color = Color(0.7255, 0.7765, 0.7529, 1)
+albedo_texture = ExtResource("4")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.4167, 0.4167, 0.4167)
+texture_filter = 5
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="LandPlaster"]
+albedo_color = Color(0.8392, 0.8118, 0.7294, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.3333, 0.3333, 0.3333)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="LandFloor"]
+albedo_color = Color(0.8941, 0.9176, 0.8941, 1)
+albedo_texture = ExtResource("6")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="ShaftWall"]
+albedo_color = Color(0.302, 0.3216, 0.3059, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="LandSteps"]
+albedo_color = Color(0.6549, 0.6902, 0.6667, 1)
+albedo_texture = ExtResource("13")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Rubble"]
+albedo_color = Color(0.6392, 0.6471, 0.6078, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_scale = Vector3(0.6667, 0.6667, 0.6667)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="MBrick"]
+albedo_color = Color(0.4549, 0.251, 0.1843, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="PlankWood"]
+albedo_color = Color(0.7686, 0.6784, 0.5255, 1)
+albedo_texture = ExtResource("14")
+uv1_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="DeskWood"]
+albedo_color = Color(0.6353, 0.4863, 0.3451, 1)
+albedo_texture = ExtResource("14")
+uv1_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Blister"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+specular_mode = 2
+roughness = 1.0
+albedo_texture = ExtResource("15")
+
+[sub_resource type="StandardMaterial3D" id="MRust"]
+albedo_color = Color(0.3529, 0.2275, 0.1725, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MRustDoor"]
+albedo_color = Color(0.5412, 0.2902, 0.1725, 1)
+roughness = 0.7
+metallic = 0.2
+
+[sub_resource type="StandardMaterial3D" id="MTrim"]
+albedo_color = Color(0.6627, 0.6902, 0.6353, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="MDarkTrim"]
+albedo_color = Color(0.2314, 0.2784, 0.2588, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="MChrome"]
+albedo_color = Color(0.6824, 0.7255, 0.7569, 1)
+metallic = 0.55
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="MGateIron"]
+albedo_color = Color(0.6588, 0.4784, 0.2118, 1)
+roughness = 0.55
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="MLockPlate"]
+albedo_color = Color(0.8392, 0.6627, 0.2353, 1)
+roughness = 0.4
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="MSeat"]
+albedo_color = Color(0.3725, 0.4431, 0.4235, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="MCork"]
+albedo_color = Color(0.4902, 0.3843, 0.2667, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="MBoardTile"]
+albedo_color = Color(0.451, 0.4863, 0.4588, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="MSignGreen"]
+albedo_color = Color(0.0902, 0.2275, 0.1725, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="MPaper"]
+albedo_color = Color(0.7765, 0.7529, 0.6588, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="MChunk"]
+albedo_color = Color(0.549, 0.5373, 0.4784, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="MReader"]
+albedo_color = Color(0.1059, 0.1255, 0.1333, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="CorridorTiles"]
+albedo_color = Color(0.7255, 0.7765, 0.7529, 1)
+albedo_texture = ExtResource("4")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.4167, 0.4167, 0.4167)
+texture_filter = 5
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="PaintGreen"]
+albedo_color = Color(0.2471, 0.4784, 0.3216, 1)
+albedo_texture = ExtResource("16")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5
+transparency = 2
+alpha_scissor_threshold = 0.5
+specular_mode = 2
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="MWestDoor"]
+albedo_color = Color(0.298, 0.4039, 0.3882, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Cardboard"]
+albedo_color = Color(0.6588, 0.5176, 0.3529, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_scale = Vector3(1.4286, 1.4286, 1.4286)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="MFolder"]
+albedo_color = Color(0.6392, 0.5804, 0.4235, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="TickingGrey"]
+albedo_color = Color(0.5608, 0.5608, 0.4863, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Sheet"]
+albedo_color = Color(0.7647, 0.7765, 0.7216, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="LineYellow"]
+albedo_color = Color(0.7216, 0.5686, 0.1725, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="MStrap"]
+albedo_color = Color(0.5451, 0.4275, 0.2627, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="SuitePaint"]
+albedo_color = Color(0.6392, 0.7098, 0.6745, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.3333, 0.3333, 0.3333)
+texture_filter = 5
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="LeafPaint"]
+albedo_color = Color(0.5294, 0.5882, 0.6039, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_scale = Vector3(0.7692, 0.7692, 0.7692)
+texture_filter = 5
+metallic = 0.2
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="SuitVinyl"]
+albedo_color = Color(0.7529, 0.6353, 0.2275, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_scale = Vector3(2, 2, 2)
+texture_filter = 5
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="VisorGlass"]
+albedo_color = Color(0.0824, 0.098, 0.1059, 1)
+roughness = 0.15
+
+[sub_resource type="StandardMaterial3D" id="TickingCloth"]
+albedo_texture = ExtResource("17")
+albedo_color = Color(0.7176, 0.6941, 0.6039, 1)
+uv1_triplanar = true
+uv1_scale = Vector3(1.6, 1.6, 1.6)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="PillowCloth"]
+albedo_color = Color(0.8235, 0.8039, 0.7137, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_scale = Vector3(1.25, 1.25, 1.25)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StrapLeather"]
+albedo_color = Color(0.4784, 0.2902, 0.1647, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="HosePlastic"]
+albedo_color = Color(0.5608, 0.651, 0.6706, 1)
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="PlateInk"]
+albedo_color = Color(0.0863, 0.098, 0.1137, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="PlacardYellow"]
+albedo_color = Color(0.851, 0.698, 0.2353, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="DialWhite"]
+albedo_color = Color(0.8941, 0.8667, 0.7843, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="DialRed"]
+albedo_color = Color(0.6471, 0.1882, 0.1647, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="OldStain"]
+albedo_color = Color(0.3569, 0.2745, 0.2118, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="BellowsPlastic"]
+transparency = 1
+albedo_color = Color(0.62, 0.72, 0.72, 0.6)
+roughness = 0.3
+
+[sub_resource type="BoxShape3D" id="ShellWallWestBox"]
+size = Vector3(0.2, 3.2, 5.8)
+
+[sub_resource type="BoxShape3D" id="ShellWallEastBox"]
+size = Vector3(0.2, 3.2, 5.8)
+
+[sub_resource type="BoxShape3D" id="ShellWallNorthBox"]
+size = Vector3(7.6, 3.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="ShellFanWallBox"]
+size = Vector3(0.2, 3.2, 3.9)
+
+[sub_resource type="BoxShape3D" id="ShellFanWall2Box"]
+size = Vector3(2.2, 3.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="ShellPartitionBox"]
+size = Vector3(0.2, 3.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="ShellPartition2Box"]
+size = Vector3(0.2, 3.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="ShellPartition3Box"]
+size = Vector3(0.2, 1.1, 1.2)
+
+[sub_resource type="BoxShape3D" id="ShellWallSouthBox"]
+size = Vector3(0.4, 3.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="ShellWallSouth2Box"]
+size = Vector3(1.2, 1.1, 0.2)
+
+[sub_resource type="BoxShape3D" id="ShellWallSouth3Box"]
+size = Vector3(1.6, 3.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="ShellWallSouth4Box"]
+size = Vector3(3.2, 0.9, 0.2)
+
+[sub_resource type="BoxShape3D" id="ShellWallSouth5Box"]
+size = Vector3(3.2, 0.7, 0.2)
+
+[sub_resource type="BoxShape3D" id="ShellWallSouth6Box"]
+size = Vector3(1.2, 3.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="ShellFloorBox"]
+size = Vector3(7.6, 0.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="ShellFloor2Box"]
+size = Vector3(8, 0.2, 5.8)
+
+[sub_resource type="BoxShape3D" id="ShellCeilingBox"]
+size = Vector3(7.6, 0.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="ShellCeiling2Box"]
+size = Vector3(8, 0.2, 5.8)
+
+[sub_resource type="BoxMesh" id="ShellFloorsUnit"]
+material = SubResource("LandFloor")
+
+[sub_resource type="MultiMesh" id="ShellFloors"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ShellFloorsUnit")
+buffer = PackedFloat32Array(7.6, 0, 0, -16, 0, 0.2, 0, 3.9, 0, 0, 0.2, -10.1, 8, 0, 0, -16, 0, 0.2, 0, 3.9, 0, 0, 5.8, -13.1)
+
+[sub_resource type="BoxMesh" id="ShellCeilingsUnit"]
+material = SubResource("CeilingBoard")
+
+[sub_resource type="MultiMesh" id="ShellCeilings"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ShellCeilingsUnit")
+buffer = PackedFloat32Array(7.6, 0, 0, -16, 0, 0.2, 0, 7.3, 0, 0, 0.2, -10.1, 8, 0, 0, -16, 0, 0.2, 0, 7.3, 0, 0, 5.8, -13.1)
+
+[sub_resource type="BoxMesh" id="ShellTiledWallsUnit"]
+material = SubResource("CorridorTiles")
+
+[sub_resource type="MultiMesh" id="ShellTiledWalls"]
+transform_format = 1
+instance_count = 9
+mesh = SubResource("ShellTiledWallsUnit")
+buffer = PackedFloat32Array(0.2, 0, 0, -19.9, 0, 1.3, 0, 4.65, 0, 0, 5.8, -13.1, 0.2, 0, 0, -12.1, 0, 1.3, 0, 4.65, 0, 0, 5.8, -13.1, 7.6, 0, 0, -16, 0, 1.3, 0, 4.65, 0, 0, 0.2, -15.9, 0.2, 0, 0, -17.5, 0, 1.3, 0, 4.65, 0, 0, 3.9, -13.85, 2.2, 0, 0, -18.7, 0, 1.3, 0, 4.65, 0, 0, 0.2, -12, 0.2, 0, 0, -17.5, 0, 1.3, 0, 4.65, 0, 0, 0.3, -11.75, 0.2, 0, 0, -17.5, 0, 1.3, 0, 4.65, 0, 0, 0.2, -10.3, 0.006, 0, 0, -19.797, 0, 1.3, 0, 4.65, 0, 0, 0.42, -10.41, 0.006, 0, 0, -12.203, 0, 1.3, 0, 4.65, 0, 0, 0.42, -10.41)
+
+[sub_resource type="BoxMesh" id="ShellPaintedWallsUnit"]
+material = SubResource("SuitePaint")
+
+[sub_resource type="MultiMesh" id="ShellPaintedWalls"]
+transform_format = 1
+instance_count = 10
+mesh = SubResource("ShellPaintedWallsUnit")
+buffer = PackedFloat32Array(0.2, 0, 0, -19.9, 0, 1.9, 0, 6.25, 0, 0, 5.8, -13.1, 0.2, 0, 0, -12.1, 0, 1.9, 0, 6.25, 0, 0, 5.8, -13.1, 7.6, 0, 0, -16, 0, 1.9, 0, 6.25, 0, 0, 0.2, -15.9, 0.2, 0, 0, -17.5, 0, 1.9, 0, 6.25, 0, 0, 3.9, -13.85, 2.2, 0, 0, -18.7, 0, 1.9, 0, 6.25, 0, 0, 0.2, -12, 0.2, 0, 0, -17.5, 0, 1.9, 0, 6.25, 0, 0, 0.3, -11.75, 0.2, 0, 0, -17.5, 0, 1.9, 0, 6.25, 0, 0, 0.2, -10.3, 0.2, 0, 0, -17.5, 0, 1.1, 0, 6.65, 0, 0, 1.2, -11, 0.006, 0, 0, -19.797, 0, 1.9, 0, 6.25, 0, 0, 0.42, -10.41, 0.006, 0, 0, -12.203, 0, 1.9, 0, 6.25, 0, 0, 0.42, -10.41)
+
+[sub_resource type="BoxMesh" id="ShellTiledSouthUnit"]
+material = SubResource("CorridorTiles")
+
+[sub_resource type="MultiMesh" id="ShellTiledSouth"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("ShellTiledSouthUnit")
+buffer = PackedFloat32Array(0.4, 0, 0, -19.6, 0, 1.3, 0, 4.65, 0, 0, 0.2, -10.1, 1.6, 0, 0, -17.4, 0, 1.3, 0, 4.65, 0, 0, 0.2, -10.1, 3.2, 0, 0, -15, 0, 0.9, 0, 4.45, 0, 0, 0.2, -10.1, 1.2, 0, 0, -12.8, 0, 1.3, 0, 4.65, 0, 0, 0.2, -10.1)
+
+[sub_resource type="BoxMesh" id="ShellPaintedSouthUnit"]
+material = SubResource("SuitePaint")
+
+[sub_resource type="MultiMesh" id="ShellPaintedSouth"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("ShellPaintedSouthUnit")
+buffer = PackedFloat32Array(0.4, 0, 0, -19.6, 0, 1.9, 0, 6.25, 0, 0, 0.2, -10.1, 1.2, 0, 0, -18.8, 0, 1.1, 0, 6.65, 0, 0, 0.2, -10.1, 1.6, 0, 0, -17.4, 0, 1.9, 0, 6.25, 0, 0, 0.2, -10.1, 3.2, 0, 0, -15, 0, 0.7, 0, 6.85, 0, 0, 0.2, -10.1, 1.2, 0, 0, -12.8, 0, 1.9, 0, 6.25, 0, 0, 0.2, -10.1)
+
+[sub_resource type="BoxMesh" id="ShellDadoUnit"]
+material = SubResource("MTrim")
+
+[sub_resource type="MultiMesh" id="ShellDado"]
+transform_format = 1
+instance_count = 9
+mesh = SubResource("ShellDadoUnit")
+buffer = PackedFloat32Array(0.025, 0, 0, -17.3875, 0, 0.06, 0, 5.31, 0, 0, 4.14, -13.73, 0.025, 0, 0, -12.2125, 0, 0.06, 0, 5.31, 0, 0, 5.6, -13, 5.2, 0, 0, -14.8, 0, 0.06, 0, 5.31, 0, 0, 0.025, -15.7875, 0.68, 0, 0, -17.06, 0, 0.06, 0, 5.31, 0, 0, 0.025, -10.2125, 1.08, 0, 0, -12.74, 0, 0.06, 0, 5.31, 0, 0, 0.025, -10.2125, 0.025, 0, 0, -19.7875, 0, 0.06, 0, 5.31, 0, 0, 1.7, -11.05, 2.2, 0, 0, -18.7, 0, 0.06, 0, 5.31, 0, 0, 0.025, -11.8875, 0.34, 0, 0, -19.63, 0, 0.06, 0, 5.31, 0, 0, 0.025, -10.2125, 0.54, 0, 0, -17.87, 0, 0.06, 0, 5.31, 0, 0, 0.025, -10.2125)
+
+[sub_resource type="BoxMesh" id="ShellSkirtingUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="ShellSkirting"]
+transform_format = 1
+instance_count = 10
+mesh = SubResource("ShellSkirtingUnit")
+buffer = PackedFloat32Array(0.02, 0, 0, -17.39, 0, 0.12, 0, 4.06, 0, 0, 4.14, -13.73, 0.02, 0, 0, -12.21, 0, 0.12, 0, 4.06, 0, 0, 5.6, -13, 5.2, 0, 0, -14.8, 0, 0.12, 0, 4.06, 0, 0, 0.02, -15.79, 0.68, 0, 0, -17.06, 0, 0.12, 0, 4.06, 0, 0, 0.02, -10.21, 1.08, 0, 0, -12.74, 0, 0.12, 0, 4.06, 0, 0, 0.02, -10.21, 0.02, 0, 0, -19.79, 0, 0.12, 0, 4.06, 0, 0, 1.7, -11.05, 2.2, 0, 0, -18.7, 0, 0.12, 0, 4.06, 0, 0, 0.02, -11.89, 0.34, 0, 0, -19.63, 0, 0.12, 0, 4.06, 0, 0, 0.02, -10.21, 0.54, 0, 0, -17.87, 0, 0.12, 0, 4.06, 0, 0, 0.02, -10.21, 3.44, 0, 0, -15, 0, 0.12, 0, 4.06, 0, 0, 0.02, -10.21)
+
+[sub_resource type="BoxMesh" id="ShellCeilingSeamsUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="ShellCeilingSeams"]
+transform_format = 1
+instance_count = 9
+mesh = SubResource("ShellCeilingSeamsUnit")
+buffer = PackedFloat32Array(0.024, 0, 0, -16.2, 0, 0.01, 0, 7.195, 0, 0, 5.6, -13, 0.024, 0, 0, -15, 0, 0.01, 0, 7.195, 0, 0, 5.6, -13, 0.024, 0, 0, -13.8, 0, 0.01, 0, 7.195, 0, 0, 5.6, -13, 0.024, 0, 0, -12.6, 0, 0.01, 0, 7.195, 0, 0, 5.6, -13, 5.2, 0, 0, -14.8, 0, 0.01, 0, 7.195, 0, 0, 0.024, -14.6, 5.2, 0, 0, -14.8, 0, 0.01, 0, 7.195, 0, 0, 0.024, -13.4, 5.2, 0, 0, -14.8, 0, 0.01, 0, 7.195, 0, 0, 0.024, -12.2, 5.2, 0, 0, -14.8, 0, 0.01, 0, 7.195, 0, 0, 0.024, -11, 0.024, 0, 0, -18.7, 0, 0.01, 0, 7.195, 0, 0, 1.7, -11.05)
+
+[sub_resource type="QuadMesh" id="ShellCeilingStainsPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("Peel")
+
+[sub_resource type="MultiMesh" id="ShellCeilingStainsPic"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("ShellCeilingStainsPicUnit")
+buffer = PackedFloat32Array(1.3, 0, 0, -13.3, 0, 0, -1, 7.188, 0, 1.3, 0, -11.4, 1.2, 0, 0, -16.4, 0, 0, -1, 7.188, 0, 1.2, 0, -13.2, 0.9, 0, 0, -19.2, 0, 0, -1, 7.188, 0, 0.9, 0, -11.4)
+
+[sub_resource type="QuadMesh" id="ShellMoldStreaksPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("Mold")
+
+[sub_resource type="MultiMesh" id="ShellMoldStreaksPic"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("ShellMoldStreaksPicUnit")
+buffer = PackedFloat32Array(1.3, 0, 0, -13, 0, 1.65, 0, 6.35, 0, 0, 1, -15.785, 1, 0, 0, -16.6, 0, 1.65, 0, 6.35, 0, 0, 1, -15.785, 0, 0, -1, -12.215, 0, 1.65, 0, 6.35, 1.2, 0, 0, -14.6, 0, 0, -1, -12.215, 0, 1.65, 0, 6.35, 1.1, 0, 0, -11.6, 0, 0, 1, -17.385, 0, 1.65, 0, 6.35, -1.2, 0, 0, -13, 0, 0, 1, -19.785, 0, 1.65, 0, 6.35, -0.8, 0, 0, -11.4)
+
+[sub_resource type="QuadMesh" id="ShellPeeledPaintPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("Peel")
+
+[sub_resource type="MultiMesh" id="ShellPeeledPaintPic"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("ShellPeeledPaintPicUnit")
+buffer = PackedFloat32Array(0, -0, -1, -12.212, 0.45, 0.383, 0, 6.75, 0.5362, -0.3214, 0, -13.2, -0, -0, -1, -12.212, 0.2394, -0.4698, 0, 6.2, -0.6578, -0.171, 0, -10.8, 0, -0, 1, -17.388, 0.6578, 0.171, 0, 6.7, -0.2394, 0.4698, 0, -14.7, -0.6578, 0.171, 0, -14.2, -0.2394, -0.4698, 0, 6.75, 0, 0, 1, -15.788)
+
+[sub_resource type="QuadMesh" id="ShellBlistersPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("Blister")
+
+[sub_resource type="MultiMesh" id="ShellBlistersPic"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ShellBlistersPicUnit")
+buffer = PackedFloat32Array(-0, -0, -1, -12.21, 0.6128, -0.5142, 0, 6.1, -0.5142, -0.6128, 0, -12.7, 0, -0, 1, -17.39, 0.45, 0.5362, 0, 6, -0.5362, 0.45, 0, -12.4)
+
+[sub_resource type="BoxMesh" id="ShellCrumbsUnit"]
+material = SubResource("MChunk")
+
+[sub_resource type="MultiMesh" id="ShellCrumbs"]
+transform_format = 1
+instance_count = 19
+mesh = SubResource("ShellCrumbsUnit")
+buffer = PackedFloat32Array(-0.016, 0, -0.029, -12.3584, 0, 0.02, 0, 4.012, 0.0363, 0, -0.0128, -12.6906, 0.0015, 0, -0.0252, -12.3377, 0, 0.02, 0, 4.012, 0.0316, 0, 0.0012, -12.6066, 0.0347, 0, 0.0321, -12.4185, 0, 0.02, 0, 4.012, -0.0402, 0, 0.0278, -12.3717, 0.0406, 0, -0.0007, -12.4275, 0, 0.02, 0, 4.012, 0.0009, 0, 0.0325, -12.7605, -0.0549, 0, 0.0307, -12.3203, 0, 0.02, 0, 4.012, -0.0384, 0, -0.0439, -12.672, 0.0367, 0, -0.0085, -12.3342, 0, 0.02, 0, 4.012, 0.0106, 0, 0.0294, -12.4878, -0.0471, 0, -0.0116, -12.3207, 0, 0.02, 0, 4.012, 0.0144, 0, -0.0377, -12.5306, 0.0108, 0, 0.029, -12.5196, 0, 0.02, 0, 4.012, -0.0362, 0, 0.0086, -12.8368, -0.002, 0, -0.0171, -12.4862, 0, 0.02, 0, 4.012, 0.0214, 0, -0.0016, -13.3427, 0.0089, 0, -0.0237, -12.4179, 0, 0.02, 0, 4.012, 0.0296, 0, 0.0071, -12.967, 0.01, 0, 0.0409, -17.29, 0, 0.02, 0, 4.012, -0.0511, 0, 0.008, -12.5302, -0.0292, 0, 0.0178, -17.1951, 0, 0.02, 0, 4.012, -0.0223, 0, -0.0233, -12.3534, 0.0673, 0, -0.008, -17.1621, 0, 0.02, 0, 4.012, 0.01, 0, 0.0539, -12.7032, 0.0158, 0, 0.0253, -17.0882, 0, 0.02, 0, 4.012, -0.0316, 0, 0.0126, -12.4144, 0.0447, 0, 0.0238, -17.1926, 0, 0.02, 0, 4.012, -0.0298, 0, 0.0358, -12.5763, -0.0169, 0, -0.0377, -17.2049, 0, 0.02, 0, 4.012, 0.0471, 0, -0.0135, -11.9782, -0.0387, 0, -0.0423, -17.2001, 0, 0.02, 0, 4.012, 0.0528, 0, -0.031, -12.2859, 0.0133, 0, -0.0325, -17.2206, 0, 0.02, 0, 4.012, 0.0406, 0, 0.0107, -12.4069, 0.0355, 0, 0.026, -17.101, 0, 0.02, 0, 4.012, -0.0325, 0, 0.0284, -12.2798)
+
+[sub_resource type="BoxMesh" id="ShellDrainUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="ShellDrain"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("ShellDrainUnit")
+buffer = PackedFloat32Array(0.3, 0, 0, -18.7, 0, 0.006, 0, 4.004, 0, 0, 0.3, -10.85)
+
+[sub_resource type="BoxMesh" id="ShellDrainSlotsUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="ShellDrainSlots"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("ShellDrainSlotsUnit")
+buffer = PackedFloat32Array(0.018, 0, 0, -18.8, 0, 0.003, 0, 4.008, 0, 0, 0.24, -10.85, 0.018, 0, 0, -18.75, 0, 0.003, 0, 4.008, 0, 0, 0.24, -10.85, 0.018, 0, 0, -18.7, 0, 0.003, 0, 4.008, 0, 0, 0.24, -10.85, 0.018, 0, 0, -18.65, 0, 0.003, 0, 4.008, 0, 0, 0.24, -10.85, 0.018, 0, 0, -18.6, 0, 0.003, 0, 4.008, 0, 0, 0.24, -10.85)
+
+[sub_resource type="BoxMesh" id="ShellPapersUnit"]
+material = SubResource("MPaper")
+
+[sub_resource type="MultiMesh" id="ShellPapers"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("ShellPapersUnit")
+buffer = PackedFloat32Array(0.1708, 0, 0.1746, -15.9, 0, 0.002, 0, 4.006, -0.1222, 0, 0.244, -10.8, 0.2088, 0, -0.032, -14.1, 0, 0.002, 0, 4.0068, 0.0224, 0, 0.2983, -11.4, 0.1537, 0, 0.2044, -12.7, 0, 0.002, 0, 4.0076, -0.1431, 0, 0.2196, -12.9, 0.0722, 0, 0.2817, -16.9, 0, 0.002, 0, 4.0084, -0.1972, 0, 0.1032, -13.6, -0.1071, 0, 0.258, -13, 0, 0.002, 0, 4.0092, -0.1806, 0, -0.1531, -14.9)
+
+[sub_resource type="BoxMesh" id="ShellRulePlateUnit"]
+material = SubResource("MPaper")
+
+[sub_resource type="MultiMesh" id="ShellRulePlate"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("ShellRulePlateUnit")
+buffer = PackedFloat32Array(0.015, 0, 0, -19.7925, 0, 0.65, 0, 5.875, 0, 0, 0.55, -11.075)
+
+[sub_resource type="BoxMesh" id="ShellRuleEdgeUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="ShellRuleEdge"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("ShellRuleEdgeUnit")
+buffer = PackedFloat32Array(0.02, 0, 0, -19.79, 0, 0.02, 0, 5.54, 0, 0, 0.59, -11.075, 0.02, 0, 0, -19.79, 0, 0.02, 0, 6.21, 0, 0, 0.59, -11.075, 0.02, 0, 0, -19.79, 0, 0.69, 0, 5.875, 0, 0, 0.02, -11.36, 0.02, 0, 0, -19.79, 0, 0.69, 0, 5.875, 0, 0, 0.02, -10.79)
+
+[sub_resource type="BoxMesh" id="ShellGasPanelUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="ShellGasPanel"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ShellGasPanelUnit")
+buffer = PackedFloat32Array(0.6, 0, 0, -12.7, 0, 0.24, 0, 5.54, 0, 0, 0.03, -15.785, 0.035, 0, 0, -12.2175, 0, 0.2, 0, 5.52, 0, 0, 0.4, -14)
+
+[sub_resource type="CylinderMesh" id="ShellGasOutletsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+material = SubResource("MDarkTrim")
+
+[sub_resource type="MultiMesh" id="ShellGasOutletsCyl"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("ShellGasOutletsCylUnit")
+buffer = PackedFloat32Array(0.08, 0, 0, -12.88, 0, 0, -0.08, 5.54, 0, 0.04, 0, -15.76, 0.08, 0, 0, -12.7, 0, 0, -0.08, 5.54, 0, 0.04, 0, -15.76, 0.08, 0, 0, -12.52, 0, 0, -0.08, 5.54, 0, 0.04, 0, -15.76)
+
+[sub_resource type="BoxMesh" id="WindowFrameUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="WindowFrame"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("WindowFrameUnit")
+buffer = PackedFloat32Array(0.14, 0, 0, -16.65, 0, 1.84, 0, 5.7, 0, 0, 0.27, -10.095, 0.14, 0, 0, -13.35, 0, 1.84, 0, 5.7, 0, 0, 0.27, -10.095, 3.16, 0, 0, -15, 0, 0.14, 0, 4.85, 0, 0, 0.27, -10.095, 3.16, 0, 0, -15, 0, 0.14, 0, 6.55, 0, 0, 0.27, -10.095)
+
+[sub_resource type="BoxMesh" id="WindowGasketUnit"]
+material = SubResource("MRubber")
+
+[sub_resource type="MultiMesh" id="WindowGasket"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("WindowGasketUnit")
+buffer = PackedFloat32Array(0.018, 0, 0, -16.571, 0, 1.56, 0, 5.7, 0, 0, 0.08, -10.1, 0.018, 0, 0, -13.429, 0, 1.56, 0, 5.7, 0, 0, 0.08, -10.1, 3.16, 0, 0, -15, 0, 0.018, 0, 4.929, 0, 0, 0.08, -10.1, 3.16, 0, 0, -15, 0, 0.018, 0, 6.471, 0, 0, 0.08, -10.1)
+
+[sub_resource type="BoxMesh" id="WindowBoltsInsideUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="WindowBoltsInside"]
+transform_format = 1
+instance_count = 16
+mesh = SubResource("WindowBoltsInsideUnit")
+buffer = PackedFloat32Array(0.03, 0, 0, -16.65, 0, 0.03, 0, 4.9, 0, 0, 0.012, -10.235, 0.03, 0, 0, -16.65, 0, 0.03, 0, 5.3, 0, 0, 0.012, -10.235, 0.03, 0, 0, -16.65, 0, 0.03, 0, 5.7, 0, 0, 0.012, -10.235, 0.03, 0, 0, -16.65, 0, 0.03, 0, 6.1, 0, 0, 0.012, -10.235, 0.03, 0, 0, -16.65, 0, 0.03, 0, 6.5, 0, 0, 0.012, -10.235, 0.03, 0, 0, -13.35, 0, 0.03, 0, 4.9, 0, 0, 0.012, -10.235, 0.03, 0, 0, -13.35, 0, 0.03, 0, 5.3, 0, 0, 0.012, -10.235, 0.03, 0, 0, -13.35, 0, 0.03, 0, 5.7, 0, 0, 0.012, -10.235, 0.03, 0, 0, -13.35, 0, 0.03, 0, 6.1, 0, 0, 0.012, -10.235, 0.03, 0, 0, -13.35, 0, 0.03, 0, 6.5, 0, 0, 0.012, -10.235, 0.03, 0, 0, -15.9, 0, 0.03, 0, 4.85, 0, 0, 0.012, -10.235, 0.03, 0, 0, -15.9, 0, 0.03, 0, 6.55, 0, 0, 0.012, -10.235, 0.03, 0, 0, -15, 0, 0.03, 0, 4.85, 0, 0, 0.012, -10.235, 0.03, 0, 0, -15, 0, 0.03, 0, 6.55, 0, 0, 0.012, -10.235, 0.03, 0, 0, -14.1, 0, 0.03, 0, 4.85, 0, 0, 0.012, -10.235, 0.03, 0, 0, -14.1, 0, 0.03, 0, 6.55, 0, 0, 0.012, -10.235)
+
+[sub_resource type="BoxMesh" id="CorridorSignBoxUnit"]
+material = SubResource("MSignGreen")
+
+[sub_resource type="MultiMesh" id="CorridorSignBox"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("CorridorSignBoxUnit")
+buffer = PackedFloat32Array(1.5, 0, 0, -15, 0, 0.27, 0, 6.835, 0, 0, 0.05, -9.975)
+
+[sub_resource type="BoxMesh" id="CorridorSignEdgeUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="CorridorSignEdge"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("CorridorSignEdgeUnit")
+buffer = PackedFloat32Array(1.53, 0, 0, -15, 0, 0.018, 0, 6.7, 0, 0, 0.058, -9.973, 1.53, 0, 0, -15, 0, 0.018, 0, 6.97, 0, 0, 0.058, -9.973, 0.018, 0, 0, -15.755, 0, 0.27, 0, 6.835, 0, 0, 0.058, -9.973, 0.018, 0, 0, -14.245, 0, 0.27, 0, 6.835, 0, 0, 0.058, -9.973)
+
+[sub_resource type="BoxMesh" id="CorridorPlacardsUnit"]
+material = SubResource("PlacardYellow")
+
+[sub_resource type="MultiMesh" id="CorridorPlacards"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("CorridorPlacardsUnit")
+buffer = PackedFloat32Array(0.62, 0, 0, -17.26, 0, 0.7, 0, 6.25, 0, 0, 0.02, -9.99, 0.62, 0, 0, -12.8, 0, 0.8, 0, 5.73, 0, 0, 0.02, -9.99)
+
+[sub_resource type="BoxMesh" id="CorridorPlacardEdgesUnit"]
+material = SubResource("PlateInk")
+
+[sub_resource type="MultiMesh" id="CorridorPlacardEdges"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("CorridorPlacardEdgesUnit")
+buffer = PackedFloat32Array(0.59, 0, 0, -17.26, 0, 0.012, 0, 5.92, 0, 0, 0.004, -9.98, 0.59, 0, 0, -17.26, 0, 0.012, 0, 6.58, 0, 0, 0.004, -9.98, 0.59, 0, 0, -12.8, 0, 0.012, 0, 5.35, 0, 0, 0.004, -9.98, 0.59, 0, 0, -12.8, 0, 0.012, 0, 6.11, 0, 0, 0.004, -9.98, 0.012, 0, 0, -17.55, 0, 0.67, 0, 6.25, 0, 0, 0.004, -9.98, 0.012, 0, 0, -16.97, 0, 0.67, 0, 6.25, 0, 0, 0.004, -9.98, 0.012, 0, 0, -13.09, 0, 0.77, 0, 5.73, 0, 0, 0.004, -9.98, 0.012, 0, 0, -12.51, 0, 0.77, 0, 5.73, 0, 0, 0.004, -9.98)
+
+[sub_resource type="BoxMesh" id="CorridorBiohazardUnit"]
+material = SubResource("PlateInk")
+
+[sub_resource type="MultiMesh" id="CorridorBiohazard"]
+transform_format = 1
+instance_count = 96
+mesh = SubResource("CorridorBiohazardUnit")
+buffer = PackedFloat32Array(0.022, 0, 0, -17.1975, 0, 0.027, 0, 6.445, 0, 0, 0.01, -9.978, 0.0203, -0.0103, 0, -17.2023, 0.0084, 0.0249, 0, 6.4689, 0, 0, 0.01, -9.978, 0.0156, -0.0191, 0, -17.2158, 0.0156, 0.0191, 0, 6.4892, 0, 0, 0.01, -9.978, 0.0084, -0.0249, 0, -17.2361, 0.0203, 0.0103, 0, 6.5027, 0, 0, 0.01, -9.978, 0, -0.027, 0, -17.26, 0.022, 0, 0, 6.5075, 0, 0, 0.01, -9.978, -0.0084, -0.0249, 0, -17.2839, 0.0203, -0.0103, 0, 6.5027, 0, 0, 0.01, -9.978, -0.0156, -0.0191, 0, -17.3042, 0.0156, -0.0191, 0, 6.4892, 0, 0, 0.01, -9.978, -0.0203, -0.0103, 0, -17.3177, 0.0084, -0.0249, 0, 6.4689, 0, 0, 0.01, -9.978, -0.022, -0, 0, -17.3225, 0, -0.027, 0, 6.445, 0, 0, 0.01, -9.978, -0.0203, 0.0103, 0, -17.3177, -0.0084, -0.0249, 0, 6.4211, 0, 0, 0.01, -9.978, -0.0156, 0.0191, 0, -17.3042, -0.0156, -0.0191, 0, 6.4008, 0, 0, 0.01, -9.978, -0.0084, 0.0249, 0, -17.2839, -0.0203, -0.0103, 0, 6.3873, 0, 0, 0.01, -9.978, -0, 0.027, 0, -17.26, -0.022, -0, 0, 6.3825, 0, 0, 0.01, -9.978, 0.0084, 0.0249, 0, -17.2361, -0.0203, 0.0103, 0, 6.3873, 0, 0, 0.01, -9.978, 0.0156, 0.0191, 0, -17.2158, -0.0156, 0.0191, 0, 6.4008, 0, 0, 0.01, -9.978, 0.0203, 0.0103, 0, -17.2023, -0.0084, 0.0249, 0, 6.4211, 0, 0, 0.01, -9.978, 0.022, 0, 0, -17.2625, 0, 0.027, 0, 6.3325, 0, 0, 0.01, -9.978, 0.0203, -0.0103, 0, -17.2673, 0.0084, 0.0249, 0, 6.3564, 0, 0, 0.01, -9.978, 0.0156, -0.0191, 0, -17.2808, 0.0156, 0.0191, 0, 6.3767, 0, 0, 0.01, -9.978, 0.0084, -0.0249, 0, -17.3011, 0.0203, 0.0103, 0, 6.3902, 0, 0, 0.01, -9.978, 0, -0.027, 0, -17.325, 0.022, 0, 0, 6.395, 0, 0, 0.01, -9.978, -0.0084, -0.0249, 0, -17.3489, 0.0203, -0.0103, 0, 6.3902, 0, 0, 0.01, -9.978, -0.0156, -0.0191, 0, -17.3692, 0.0156, -0.0191, 0, 6.3767, 0, 0, 0.01, -9.978, -0.0203, -0.0103, 0, -17.3827, 0.0084, -0.0249, 0, 6.3564, 0, 0, 0.01, -9.978, -0.022, -0, 0, -17.3875, 0, -0.027, 0, 6.3325, 0, 0, 0.01, -9.978, -0.0203, 0.0103, 0, -17.3827, -0.0084, -0.0249, 0, 6.3086, 0, 0, 0.01, -9.978, -0.0156, 0.0191, 0, -17.3692, -0.0156, -0.0191, 0, 6.2883, 0, 0, 0.01, -9.978, -0.0084, 0.0249, 0, -17.3489, -0.0203, -0.0103, 0, 6.2748, 0, 0, 0.01, -9.978, -0, 0.027, 0, -17.325, -0.022, -0, 0, 6.27, 0, 0, 0.01, -9.978, 0.0084, 0.0249, 0, -17.3011, -0.0203, 0.0103, 0, 6.2748, 0, 0, 0.01, -9.978, 0.0156, 0.0191, 0, -17.2808, -0.0156, 0.0191, 0, 6.2883, 0, 0, 0.01, -9.978, 0.0203, 0.0103, 0, -17.2673, -0.0084, 0.0249, 0, 6.3086, 0, 0, 0.01, -9.978, 0.022, 0, 0, -17.1325, 0, 0.027, 0, 6.3325, 0, 0, 0.01, -9.978, 0.0203, -0.0103, 0, -17.1373, 0.0084, 0.0249, 0, 6.3564, 0, 0, 0.01, -9.978, 0.0156, -0.0191, 0, -17.1508, 0.0156, 0.0191, 0, 6.3767, 0, 0, 0.01, -9.978, 0.0084, -0.0249, 0, -17.1711, 0.0203, 0.0103, 0, 6.3902, 0, 0, 0.01, -9.978, 0, -0.027, 0, -17.195, 0.022, 0, 0, 6.395, 0, 0, 0.01, -9.978, -0.0084, -0.0249, 0, -17.2189, 0.0203, -0.0103, 0, 6.3902, 0, 0, 0.01, -9.978, -0.0156, -0.0191, 0, -17.2392, 0.0156, -0.0191, 0, 6.3767, 0, 0, 0.01, -9.978, -0.0203, -0.0103, 0, -17.2527, 0.0084, -0.0249, 0, 6.3564, 0, 0, 0.01, -9.978, -0.022, -0, 0, -17.2575, 0, -0.027, 0, 6.3325, 0, 0, 0.01, -9.978, -0.0203, 0.0103, 0, -17.2527, -0.0084, -0.0249, 0, 6.3086, 0, 0, 0.01, -9.978, -0.0156, 0.0191, 0, -17.2392, -0.0156, -0.0191, 0, 6.2883, 0, 0, 0.01, -9.978, -0.0084, 0.0249, 0, -17.2189, -0.0203, -0.0103, 0, 6.2748, 0, 0, 0.01, -9.978, -0, 0.027, 0, -17.195, -0.022, -0, 0, 6.27, 0, 0, 0.01, -9.978, 0.0084, 0.0249, 0, -17.1711, -0.0203, 0.0103, 0, 6.2748, 0, 0, 0.01, -9.978, 0.0156, 0.0191, 0, -17.1508, -0.0156, 0.0191, 0, 6.2883, 0, 0, 0.01, -9.978, 0.0203, 0.0103, 0, -17.1373, -0.0084, 0.0249, 0, 6.3086, 0, 0, 0.01, -9.978, 0.022, 0, 0, -12.7375, 0, 0.027, 0, 5.925, 0, 0, 0.01, -9.978, 0.0203, -0.0103, 0, -12.7423, 0.0084, 0.0249, 0, 5.9489, 0, 0, 0.01, -9.978, 0.0156, -0.0191, 0, -12.7558, 0.0156, 0.0191, 0, 5.9692, 0, 0, 0.01, -9.978, 0.0084, -0.0249, 0, -12.7761, 0.0203, 0.0103, 0, 5.9827, 0, 0, 0.01, -9.978, 0, -0.027, 0, -12.8, 0.022, 0, 0, 5.9875, 0, 0, 0.01, -9.978, -0.0084, -0.0249, 0, -12.8239, 0.0203, -0.0103, 0, 5.9827, 0, 0, 0.01, -9.978, -0.0156, -0.0191, 0, -12.8442, 0.0156, -0.0191, 0, 5.9692, 0, 0, 0.01, -9.978, -0.0203, -0.0103, 0, -12.8577, 0.0084, -0.0249, 0, 5.9489, 0, 0, 0.01, -9.978, -0.022, -0, 0, -12.8625, 0, -0.027, 0, 5.925, 0, 0, 0.01, -9.978, -0.0203, 0.0103, 0, -12.8577, -0.0084, -0.0249, 0, 5.9011, 0, 0, 0.01, -9.978, -0.0156, 0.0191, 0, -12.8442, -0.0156, -0.0191, 0, 5.8808, 0, 0, 0.01, -9.978, -0.0084, 0.0249, 0, -12.8239, -0.0203, -0.0103, 0, 5.8673, 0, 0, 0.01, -9.978, -0, 0.027, 0, -12.8, -0.022, -0, 0, 5.8625, 0, 0, 0.01, -9.978, 0.0084, 0.0249, 0, -12.7761, -0.0203, 0.0103, 0, 5.8673, 0, 0, 0.01, -9.978, 0.0156, 0.0191, 0, -12.7558, -0.0156, 0.0191, 0, 5.8808, 0, 0, 0.01, -9.978, 0.0203, 0.0103, 0, -12.7423, -0.0084, 0.0249, 0, 5.9011, 0, 0, 0.01, -9.978, 0.022, 0, 0, -12.8025, 0, 0.027, 0, 5.8125, 0, 0, 0.01, -9.978, 0.0203, -0.0103, 0, -12.8073, 0.0084, 0.0249, 0, 5.8364, 0, 0, 0.01, -9.978, 0.0156, -0.0191, 0, -12.8208, 0.0156, 0.0191, 0, 5.8567, 0, 0, 0.01, -9.978, 0.0084, -0.0249, 0, -12.8411, 0.0203, 0.0103, 0, 5.8702, 0, 0, 0.01, -9.978, 0, -0.027, 0, -12.865, 0.022, 0, 0, 5.875, 0, 0, 0.01, -9.978, -0.0084, -0.0249, 0, -12.8889, 0.0203, -0.0103, 0, 5.8702, 0, 0, 0.01, -9.978, -0.0156, -0.0191, 0, -12.9092, 0.0156, -0.0191, 0, 5.8567, 0, 0, 0.01, -9.978, -0.0203, -0.0103, 0, -12.9227, 0.0084, -0.0249, 0, 5.8364, 0, 0, 0.01, -9.978, -0.022, -0, 0, -12.9275, 0, -0.027, 0, 5.8125, 0, 0, 0.01, -9.978, -0.0203, 0.0103, 0, -12.9227, -0.0084, -0.0249, 0, 5.7886, 0, 0, 0.01, -9.978, -0.0156, 0.0191, 0, -12.9092, -0.0156, -0.0191, 0, 5.7683, 0, 0, 0.01, -9.978, -0.0084, 0.0249, 0, -12.8889, -0.0203, -0.0103, 0, 5.7548, 0, 0, 0.01, -9.978, -0, 0.027, 0, -12.865, -0.022, -0, 0, 5.75, 0, 0, 0.01, -9.978, 0.0084, 0.0249, 0, -12.8411, -0.0203, 0.0103, 0, 5.7548, 0, 0, 0.01, -9.978, 0.0156, 0.0191, 0, -12.8208, -0.0156, 0.0191, 0, 5.7683, 0, 0, 0.01, -9.978, 0.0203, 0.0103, 0, -12.8073, -0.0084, 0.0249, 0, 5.7886, 0, 0, 0.01, -9.978, 0.022, 0, 0, -12.6725, 0, 0.027, 0, 5.8125, 0, 0, 0.01, -9.978, 0.0203, -0.0103, 0, -12.6773, 0.0084, 0.0249, 0, 5.8364, 0, 0, 0.01, -9.978, 0.0156, -0.0191, 0, -12.6908, 0.0156, 0.0191, 0, 5.8567, 0, 0, 0.01, -9.978, 0.0084, -0.0249, 0, -12.7111, 0.0203, 0.0103, 0, 5.8702, 0, 0, 0.01, -9.978, 0, -0.027, 0, -12.735, 0.022, 0, 0, 5.875, 0, 0, 0.01, -9.978, -0.0084, -0.0249, 0, -12.7589, 0.0203, -0.0103, 0, 5.8702, 0, 0, 0.01, -9.978, -0.0156, -0.0191, 0, -12.7792, 0.0156, -0.0191, 0, 5.8567, 0, 0, 0.01, -9.978, -0.0203, -0.0103, 0, -12.7927, 0.0084, -0.0249, 0, 5.8364, 0, 0, 0.01, -9.978, -0.022, -0, 0, -12.7975, 0, -0.027, 0, 5.8125, 0, 0, 0.01, -9.978, -0.0203, 0.0103, 0, -12.7927, -0.0084, -0.0249, 0, 5.7886, 0, 0, 0.01, -9.978, -0.0156, 0.0191, 0, -12.7792, -0.0156, -0.0191, 0, 5.7683, 0, 0, 0.01, -9.978, -0.0084, 0.0249, 0, -12.7589, -0.0203, -0.0103, 0, 5.7548, 0, 0, 0.01, -9.978, -0, 0.027, 0, -12.735, -0.022, -0, 0, 5.75, 0, 0, 0.01, -9.978, 0.0084, 0.0249, 0, -12.7111, -0.0203, 0.0103, 0, 5.7548, 0, 0, 0.01, -9.978, 0.0156, 0.0191, 0, -12.6908, -0.0156, 0.0191, 0, 5.7683, 0, 0, 0.01, -9.978, 0.0203, 0.0103, 0, -12.6773, -0.0084, 0.0249, 0, 5.7886, 0, 0, 0.01, -9.978)
+
+[sub_resource type="CylinderMesh" id="CorridorBiohazardHubsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("PlateInk")
+
+[sub_resource type="MultiMesh" id="CorridorBiohazardHubsCyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("CorridorBiohazardHubsCylUnit")
+buffer = PackedFloat32Array(0.06, 0, 0, -17.26, 0, 0, -0.06, 6.37, 0, 0.012, 0, -9.978, 0.06, 0, 0, -12.8, 0, 0, -0.06, 5.85, 0, 0.012, 0, -9.978)
+
+[sub_resource type="CylinderMesh" id="CorridorDialCaseCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 1
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="CorridorDialCaseCyl"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("CorridorDialCaseCylUnit")
+buffer = PackedFloat32Array(0.5, 0, 0, -17.26, 0, 0, -0.5, 5.46, 0, 0.06, 0, -9.97)
+
+[sub_resource type="CylinderMesh" id="CorridorDialFaceCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 1
+material = SubResource("DialWhite")
+
+[sub_resource type="MultiMesh" id="CorridorDialFaceCyl"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("CorridorDialFaceCylUnit")
+buffer = PackedFloat32Array(0.43, 0, 0, -17.26, 0, 0, -0.43, 5.46, 0, 0.01, 0, -9.94)
+
+[sub_resource type="BoxMesh" id="CorridorDialTicksUnit"]
+material = SubResource("PlateInk")
+
+[sub_resource type="MultiMesh" id="CorridorDialTicks"]
+transform_format = 1
+instance_count = 9
+mesh = SubResource("CorridorDialTicksUnit")
+buffer = PackedFloat32Array(-0.0433, 0.006, 0, -17.4159, -0.025, -0.0104, 0, 5.37, 0, 0, 0.004, -9.932, -0.0497, 0.0013, 0, -17.439, -0.0052, -0.0119, 0, 5.4412, 0, 0, 0.004, -9.932, -0.0476, -0.0037, 0, -17.4312, 0.0155, -0.0114, 0, 5.5156, 0, 0, 0.004, -9.932, -0.0372, -0.008, 0, -17.3938, 0.0335, -0.0089, 0, 5.5804, 0, 0, 0.004, -9.932, -0.0203, -0.011, 0, -17.3332, 0.0457, -0.0049, 0, 5.6244, 0, 0, 0.004, -9.932, 0, -0.012, 0, -17.26, 0.05, 0, 0, 5.64, 0, 0, 0.004, -9.932, 0.0203, -0.011, 0, -17.1868, 0.0457, 0.0049, 0, 5.6244, 0, 0, 0.004, -9.932, 0.0372, -0.008, 0, -17.1262, 0.0335, 0.0089, 0, 5.5804, 0, 0, 0.004, -9.932, 0.197, 0.0024, 0, -17.2009, -0.0347, 0.0138, 0, 5.4496, 0, 0, 0.004, -9.928)
+
+[sub_resource type="BoxMesh" id="CorridorDialRedTicksUnit"]
+material = SubResource("DialRed")
+
+[sub_resource type="MultiMesh" id="CorridorDialRedTicks"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("CorridorDialRedTicksUnit")
+buffer = PackedFloat32Array(0.0476, -0.0108, 0, -17.0888, 0.0155, 0.0333, 0, 5.5156, 0, 0, 0.004, -9.932, 0.0497, 0.0037, 0, -17.081, -0.0052, 0.0348, 0, 5.4412, 0, 0, 0.004, -9.932, 0.0433, 0.0175, 0, -17.1041, -0.025, 0.0303, 0, 5.37, 0, 0, 0.004, -9.932)
+
+[sub_resource type="CylinderMesh" id="CorridorNeedleHubCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("PlateInk")
+
+[sub_resource type="MultiMesh" id="CorridorNeedleHubCyl"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("CorridorNeedleHubCylUnit")
+buffer = PackedFloat32Array(0.044, 0, 0, -17.26, 0, 0, -0.044, 5.46, 0, 0.008, 0, -9.926)
+
+[sub_resource type="BoxMesh" id="CorridorBulbPlateUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="CorridorBulbPlate"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("CorridorBulbPlateUnit")
+buffer = PackedFloat32Array(0.12, 0, 0, -18.03, 0, 0.16, 0, 5.25, 0, 0, 0.015, -9.9925)
+
+[sub_resource type="BoxMesh" id="AirlockOuterEdgesUnit"]
+material = SubResource("MRubber")
+
+[sub_resource type="MultiMesh" id="AirlockOuterEdges"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("AirlockOuterEdgesUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, 0.045, 0, 2.06, 0, 1.05, 0, 0, 0.012, -0.05, 0.05, 0, 0, 0.045, 0, 2.06, 0, 1.05, 0, 0, 0.012, 0.05, 0.05, 0, 0, 1.155, 0, 2.06, 0, 1.05, 0, 0, 0.012, -0.05, 0.05, 0, 0, 1.155, 0, 2.06, 0, 1.05, 0, 0, 0.012, 0.05, 1.06, 0, 0, 0.6, 0, 0.05, 0, 0.045, 0, 0, 0.012, -0.05, 1.06, 0, 0, 0.6, 0, 0.05, 0, 0.045, 0, 0, 0.012, 0.05, 1.06, 0, 0, 0.6, 0, 0.05, 0, 2.055, 0, 0, 0.012, -0.05, 1.06, 0, 0, 0.6, 0, 0.05, 0, 2.055, 0, 0, 0.012, 0.05)
+
+[sub_resource type="BoxMesh" id="AirlockOuterPlatesUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="AirlockOuterPlates"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("AirlockOuterPlatesUnit")
+buffer = PackedFloat32Array(0.96, 0, 0, 0.6, 0, 0.32, 0, 0.24, 0, 0, 0.012, -0.05, 0.96, 0, 0, 0.6, 0, 0.32, 0, 0.24, 0, 0, 0.012, 0.05, 0.08, 0, 0, 0.01, 0, 0.2, 0, 0.3, 0, 0, 0.12, 0, 0.08, 0, 0, 0.01, 0, 0.2, 0, 1.05, 0, 0, 0.12, 0, 0.08, 0, 0, 0.01, 0, 0.2, 0, 1.8, 0, 0, 0.12, 0, 0.7, 0, 0, 0.6, 0, 0.09, 0, 1.98, 0, 0, 0.01, -0.048, 0.7, 0, 0, 0.6, 0, 0.09, 0, 1.98, 0, 0, 0.01, 0.048)
+
+[sub_resource type="BoxMesh" id="AirlockOuterRivetsUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="AirlockOuterRivets"]
+transform_format = 1
+instance_count = 40
+mesh = SubResource("AirlockOuterRivetsUnit")
+buffer = PackedFloat32Array(0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 0.5, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 0.78, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.06, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.34, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.62, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.9, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 0.5, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 0.78, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.06, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.34, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.62, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.9, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 0.5, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 0.78, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.06, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.34, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.62, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.9, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 0.5, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 0.78, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.06, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.34, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.62, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.9, 0, 0, 0.016, 0.049, 0.02, 0, 0, 0.8451, 0, 0.02, 0, 1.6068, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.7021, 0, 0.02, 0, 1.7592, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.4993, 0, 0.02, 0, 1.7598, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.3554, 0, 0.02, 0, 1.6082, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.3549, 0, 0.02, 0, 1.3932, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.4979, 0, 0.02, 0, 1.2408, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.7007, 0, 0.02, 0, 1.2402, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.8446, 0, 0.02, 0, 1.3918, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.8451, 0, 0.02, 0, 1.6068, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.7021, 0, 0.02, 0, 1.7592, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.4993, 0, 0.02, 0, 1.7598, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.3554, 0, 0.02, 0, 1.6082, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.3549, 0, 0.02, 0, 1.3932, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.4979, 0, 0.02, 0, 1.2408, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.7007, 0, 0.02, 0, 1.2402, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.8446, 0, 0.02, 0, 1.3918, 0, 0, 0.014, 0.049)
+
+[sub_resource type="BoxMesh" id="AirlockOuterSeamsUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="AirlockOuterSeams"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AirlockOuterSeamsUnit")
+buffer = PackedFloat32Array(0.94, 0, 0, 0.6, 0, 0.012, 0, 0.72, 0, 0, 0.006, -0.0465, 0.94, 0, 0, 0.6, 0, 0.012, 0, 0.72, 0, 0, 0.006, 0.0465)
+
+[sub_resource type="BoxMesh" id="AirlockOuterWheelFrontSpokesUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="AirlockOuterWheelFrontSpokes"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("AirlockOuterWheelFrontSpokesUnit")
+buffer = PackedFloat32Array(0, -0.022, 0, 0, 0.16, 0, 0, 0.08, 0, 0, 0.018, 0, -0.1386, 0.011, 0, -0.0693, -0.08, -0.0191, 0, -0.04, 0, 0, 0.018, 0, 0.1386, 0.011, 0, 0.0693, -0.08, 0.0191, 0, -0.04, 0, 0, 0.018, 0)
+
+[sub_resource type="CylinderMesh" id="AirlockOuterWheelFrontAxleCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="AirlockOuterWheelFrontAxleCyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AirlockOuterWheelFrontAxleCylUnit")
+buffer = PackedFloat32Array(0.06, 0, 0, 0, 0, 0, -0.06, 0, 0, 0.1, 0, -0.04, 0.075, 0, 0, 0, 0, 0, -0.075, 0, 0, 0.02, 0, 0.008)
+
+[sub_resource type="BoxMesh" id="AirlockOuterWheelBackSpokesUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="AirlockOuterWheelBackSpokes"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("AirlockOuterWheelBackSpokesUnit")
+buffer = PackedFloat32Array(0, -0.022, 0, 0, 0.16, 0, 0, 0.08, 0, 0, 0.018, 0, -0.1386, 0.011, 0, -0.0693, -0.08, -0.0191, 0, -0.04, 0, 0, 0.018, 0, 0.1386, 0.011, 0, 0.0693, -0.08, 0.0191, 0, -0.04, 0, 0, 0.018, 0)
+
+[sub_resource type="CylinderMesh" id="AirlockOuterWheelBackAxleCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="AirlockOuterWheelBackAxleCyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AirlockOuterWheelBackAxleCylUnit")
+buffer = PackedFloat32Array(0.06, 0, 0, 0, 0, 0, -0.06, 0, 0, 0.1, 0, 0.04, 0.075, 0, 0, 0, 0, 0, -0.075, 0, 0, 0.02, 0, -0.008)
+
+[sub_resource type="BoxMesh" id="AirlockInnerEdgesUnit"]
+material = SubResource("MRubber")
+
+[sub_resource type="MultiMesh" id="AirlockInnerEdges"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("AirlockInnerEdgesUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, 0.045, 0, 2.06, 0, 1.05, 0, 0, 0.012, -0.05, 0.05, 0, 0, 0.045, 0, 2.06, 0, 1.05, 0, 0, 0.012, 0.05, 0.05, 0, 0, 1.155, 0, 2.06, 0, 1.05, 0, 0, 0.012, -0.05, 0.05, 0, 0, 1.155, 0, 2.06, 0, 1.05, 0, 0, 0.012, 0.05, 1.06, 0, 0, 0.6, 0, 0.05, 0, 0.045, 0, 0, 0.012, -0.05, 1.06, 0, 0, 0.6, 0, 0.05, 0, 0.045, 0, 0, 0.012, 0.05, 1.06, 0, 0, 0.6, 0, 0.05, 0, 2.055, 0, 0, 0.012, -0.05, 1.06, 0, 0, 0.6, 0, 0.05, 0, 2.055, 0, 0, 0.012, 0.05)
+
+[sub_resource type="BoxMesh" id="AirlockInnerPlatesUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="AirlockInnerPlates"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("AirlockInnerPlatesUnit")
+buffer = PackedFloat32Array(0.96, 0, 0, 0.6, 0, 0.32, 0, 0.24, 0, 0, 0.012, -0.05, 0.96, 0, 0, 0.6, 0, 0.32, 0, 0.24, 0, 0, 0.012, 0.05, 0.08, 0, 0, 0.01, 0, 0.2, 0, 0.3, 0, 0, 0.12, 0, 0.08, 0, 0, 0.01, 0, 0.2, 0, 1.05, 0, 0, 0.12, 0, 0.08, 0, 0, 0.01, 0, 0.2, 0, 1.8, 0, 0, 0.12, 0, 0.7, 0, 0, 0.6, 0, 0.09, 0, 1.98, 0, 0, 0.01, -0.048, 0.7, 0, 0, 0.6, 0, 0.09, 0, 1.98, 0, 0, 0.01, 0.048)
+
+[sub_resource type="BoxMesh" id="AirlockInnerRivetsUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="AirlockInnerRivets"]
+transform_format = 1
+instance_count = 40
+mesh = SubResource("AirlockInnerRivetsUnit")
+buffer = PackedFloat32Array(0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 0.5, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 0.78, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.06, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.34, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.62, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.9, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 0.5, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 0.78, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.06, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.34, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.62, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.9, 0, 0, 0.016, -0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 0.5, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 0.78, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.06, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.34, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.62, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 0.11, 0.0156, 0.0156, 0, 1.9, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 0.5, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 0.78, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.06, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.34, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.62, 0, 0, 0.016, 0.049, 0.0156, -0.0156, 0, 1.09, 0.0156, 0.0156, 0, 1.9, 0, 0, 0.016, 0.049, 0.02, 0, 0, 0.8451, 0, 0.02, 0, 1.6068, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.7021, 0, 0.02, 0, 1.7592, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.4993, 0, 0.02, 0, 1.7598, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.3554, 0, 0.02, 0, 1.6082, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.3549, 0, 0.02, 0, 1.3932, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.4979, 0, 0.02, 0, 1.2408, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.7007, 0, 0.02, 0, 1.2402, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.8446, 0, 0.02, 0, 1.3918, 0, 0, 0.014, -0.049, 0.02, 0, 0, 0.8451, 0, 0.02, 0, 1.6068, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.7021, 0, 0.02, 0, 1.7592, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.4993, 0, 0.02, 0, 1.7598, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.3554, 0, 0.02, 0, 1.6082, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.3549, 0, 0.02, 0, 1.3932, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.4979, 0, 0.02, 0, 1.2408, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.7007, 0, 0.02, 0, 1.2402, 0, 0, 0.014, 0.049, 0.02, 0, 0, 0.8446, 0, 0.02, 0, 1.3918, 0, 0, 0.014, 0.049)
+
+[sub_resource type="BoxMesh" id="AirlockInnerSeamsUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="AirlockInnerSeams"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AirlockInnerSeamsUnit")
+buffer = PackedFloat32Array(0.94, 0, 0, 0.6, 0, 0.012, 0, 0.72, 0, 0, 0.006, -0.0465, 0.94, 0, 0, 0.6, 0, 0.012, 0, 0.72, 0, 0, 0.006, 0.0465)
+
+[sub_resource type="BoxMesh" id="AirlockInnerWheelFrontSpokesUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="AirlockInnerWheelFrontSpokes"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("AirlockInnerWheelFrontSpokesUnit")
+buffer = PackedFloat32Array(0, -0.022, 0, 0, 0.16, 0, 0, 0.08, 0, 0, 0.018, 0, -0.1386, 0.011, 0, -0.0693, -0.08, -0.0191, 0, -0.04, 0, 0, 0.018, 0, 0.1386, 0.011, 0, 0.0693, -0.08, 0.0191, 0, -0.04, 0, 0, 0.018, 0)
+
+[sub_resource type="CylinderMesh" id="AirlockInnerWheelFrontAxleCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="AirlockInnerWheelFrontAxleCyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AirlockInnerWheelFrontAxleCylUnit")
+buffer = PackedFloat32Array(0.06, 0, 0, 0, 0, 0, -0.06, 0, 0, 0.1, 0, -0.04, 0.075, 0, 0, 0, 0, 0, -0.075, 0, 0, 0.02, 0, 0.008)
+
+[sub_resource type="BoxMesh" id="AirlockInnerWheelBackSpokesUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="AirlockInnerWheelBackSpokes"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("AirlockInnerWheelBackSpokesUnit")
+buffer = PackedFloat32Array(0, -0.022, 0, 0, 0.16, 0, 0, 0.08, 0, 0, 0.018, 0, -0.1386, 0.011, 0, -0.0693, -0.08, -0.0191, 0, -0.04, 0, 0, 0.018, 0, 0.1386, 0.011, 0, 0.0693, -0.08, 0.0191, 0, -0.04, 0, 0, 0.018, 0)
+
+[sub_resource type="CylinderMesh" id="AirlockInnerWheelBackAxleCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="AirlockInnerWheelBackAxleCyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AirlockInnerWheelBackAxleCylUnit")
+buffer = PackedFloat32Array(0.06, 0, 0, 0, 0, 0, -0.06, 0, 0, 0.1, 0, 0.04, 0.075, 0, 0, 0, 0, 0, -0.075, 0, 0, 0.02, 0, -0.008)
+
+[sub_resource type="BoxMesh" id="AirlockOuterFrameUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="AirlockOuterFrame"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("AirlockOuterFrameUnit")
+buffer = PackedFloat32Array(0.08, 0, 0, -19.42, 0, 2.16, 0, 5.08, 0, 0, 0.25, -10.095, 0.08, 0, 0, -18.18, 0, 2.16, 0, 5.08, 0, 0, 0.25, -10.095, 1.16, 0, 0, -18.8, 0, 0.08, 0, 6.12, 0, 0, 0.25, -10.095)
+
+[sub_resource type="BoxMesh" id="AirlockInnerFrameUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="AirlockInnerFrame"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("AirlockInnerFrameUnit")
+buffer = PackedFloat32Array(0.26, 0, 0, -17.49, 0, 2.16, 0, 5.08, 0, 0, 0.08, -11.62, 0.26, 0, 0, -17.49, 0, 2.16, 0, 5.08, 0, 0, 0.08, -10.38, 0.26, 0, 0, -17.49, 0, 0.08, 0, 6.12, 0, 0, 1.16, -11)
+
+[sub_resource type="BoxMesh" id="AirlockBulbHousingsUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="AirlockBulbHousings"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("AirlockBulbHousingsUnit")
+buffer = PackedFloat32Array(0.28, 0, 0, -18.8, 0, 0.14, 0, 6.27, 0, 0, 0.014, -10.207, 0.014, 0, 0, -17.607, 0, 0.14, 0, 6.27, 0, 0, 0.28, -11, 0.014, 0, 0, -17.393, 0, 0.14, 0, 6.27, 0, 0, 0.28, -11)
+
+[sub_resource type="BoxShape3D" id="AirlockSinkBox"]
+size = Vector3(0.6, 0.16, 0.45)
+
+[sub_resource type="BoxMesh" id="AirlockBasinUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="AirlockBasin"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("AirlockBasinUnit")
+buffer = PackedFloat32Array(0.56, 0, 0, -19.5, 0, 0.02, 0, 4.73, 0, 0, 0.41, -11.525, 0.06, 0, 0, -19.77, 0, 0.16, 0, 4.8, 0, 0, 0.45, -11.525, 0.06, 0, 0, -19.23, 0, 0.16, 0, 4.8, 0, 0, 0.45, -11.525, 0.48, 0, 0, -19.5, 0, 0.16, 0, 4.8, 0, 0, 0.06, -11.72, 0.48, 0, 0, -19.5, 0, 0.16, 0, 4.8, 0, 0, 0.06, -11.33, 0.03, 0, 0, -19.785, 0, 0.3, 0, 5, 0, 0, 0.6, -11.525)
+
+[sub_resource type="BoxMesh" id="AirlockBasinShadeUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="AirlockBasinShade"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("AirlockBasinShadeUnit")
+buffer = PackedFloat32Array(0.48, 0, 0, -19.5, 0, 0.012, 0, 4.745, 0, 0, 0.33, -11.525)
+
+[sub_resource type="CylinderMesh" id="AirlockPipesCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="AirlockPipesCyl"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("AirlockPipesCylUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, -19.6, 0, 0.46, 0, 4.5, 0, 0, 0.05, -11.525, 0, -0.22, 0, -19.7, 0.05, 0, 0, 4.29, 0, 0, 0.05, -11.525, 0.028, 0, 0, -19.73, 0, 0.2, 0, 5, 0, 0, 0.028, -11.525, 0, -0.18, 0, -19.65, 0.028, 0, 0, 5.1, 0, 0, 0.028, -11.525, 0.026, 0, 0, -19.57, 0, 0.05, 0, 5.07, 0, 0, 0.026, -11.525, 0, -0.05, 0, -19.74, 0.05, 0, 0, 4.95, 0, 0, 0.05, -11.635, 0, -0.05, 0, -19.74, 0.05, 0, 0, 4.95, 0, 0, 0.05, -11.415, 0.05, 0, 0, -19.5, 0, 0.01, 0, 4.754, 0, 0, 0.05, -11.525)
+
+[sub_resource type="BoxMesh" id="AirlockDispenserUnit"]
+material = SubResource("MWhite")
+
+[sub_resource type="MultiMesh" id="AirlockDispenser"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("AirlockDispenserUnit")
+buffer = PackedFloat32Array(0.08, 0, 0, -19.76, 0, 0.2, 0, 5.45, 0, 0, 0.12, -11.72)
+
+[sub_resource type="BoxMesh" id="AirlockHookRailUnit"]
+material = SubResource("DeskWood")
+
+[sub_resource type="MultiMesh" id="AirlockHookRail"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("AirlockHookRailUnit")
+buffer = PackedFloat32Array(1.24, 0, 0, -18.39, 0, 0.1, 0, 5.9, 0, 0, 0.03, -11.865)
+
+[sub_resource type="BoxMesh" id="AirlockHooksUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="AirlockHooks"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("AirlockHooksUnit")
+buffer = PackedFloat32Array(0.024, 0, 0, -18.84, 0, 0.024, 0, 5.86, 0, 0, 0.08, -11.82, 0.024, 0, 0, -18.54, 0, 0.024, 0, 5.86, 0, 0, 0.08, -11.82, 0.024, 0, 0, -18.24, 0, 0.024, 0, 5.86, 0, 0, 0.08, -11.82, 0.024, 0, 0, -17.94, 0, 0.024, 0, 5.86, 0, 0, 0.08, -11.82, 0.024, 0, 0, -18.84, 0, 0.05, 0, 5.875, 0, 0, 0.02, -11.785, 0.024, 0, 0, -18.54, 0, 0.05, 0, 5.875, 0, 0, 0.02, -11.785, 0.024, 0, 0, -18.24, 0, 0.05, 0, 5.875, 0, 0, 0.02, -11.785, 0.024, 0, 0, -17.94, 0, 0.05, 0, 5.875, 0, 0, 0.02, -11.785)
+
+[sub_resource type="CylinderMesh" id="AirlockSuitsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("SuitVinyl")
+
+[sub_resource type="MultiMesh" id="AirlockSuitsCyl"]
+transform_format = 1
+instance_count = 39
+mesh = SubResource("AirlockSuitsCylUnit")
+buffer = PackedFloat32Array(0.1992, -0.0064, -0.0145, -18.8366, 0.0052, 0.1995, -0.0119, 5.71, 0.0174, 0.0134, 0.169, -11.7497, 0.1295, -0.0013, -0.0087, -18.8388, 0.0034, 0.05, 0, 5.81, 0.0113, -0.0001, 0.0996, -11.7549, 0.1593, -0.0021, -0.0113, -18.8335, 0.0042, 0.08, 0, 5.5901, 0.0139, -0.0002, 0.1295, -11.7494, 0.2499, -0.0131, -0.0019, -18.8254, 0.0065, 0.4998, -0.0019, 5.2802, 0.0033, 0.0063, 0.145, -11.7487, 0.2639, -0.0052, -0.014, -18.818, 0.0069, 0.1999, 0.0004, 4.9803, 0.0232, -0.001, 0.1594, -11.743, 0.0844, 0.0257, -0.0086, -18.9562, -0.0067, 0.3388, -0.003, 5.3368, 0.0071, 0.0125, 0.0996, -11.7401, 0.084, -0.0435, -0.0088, -18.7012, 0.0111, 0.337, 0.0023, 5.3435, 0.0071, -0.0117, 0.0996, -11.7178, 0.0777, 0.0054, -0.0081, -18.9688, -0.0007, 0.2984, 0.0094, 5.0464, 0.0071, -0.031, 0.0891, -11.7261, 0.0776, -0.0155, -0.0081, -18.676, 0.0047, 0.2978, 0.0094, 5.0541, 0.0065, -0.0328, 0.0891, -11.7005, 0.1245, -0.0111, -0.0123, -18.877, 0.004, 0.3598, 0.0019, 4.7386, 0.0109, -0.0058, 0.1395, -11.7532, 0.1245, -0.0012, -0.0122, -18.7456, 0.0003, 0.36, -0.002, 4.7421, 0.0108, 0.005, 0.1395, -11.7417, 0.1145, -0.0065, -0.0116, -18.8711, 0.003, 0.3388, 0.0103, 4.4387, 0.01, -0.0277, 0.1291, -11.7427, 0.1145, -0.0065, -0.0116, -18.7376, 0.003, 0.3389, 0.0101, 4.4422, 0.01, -0.027, 0.1291, -11.731, 0.1995, 0.0044, 0.0116, -18.5423, -0.0035, 0.1995, -0.0119, 5.71, -0.0139, 0.0137, 0.1692, -11.7498, 0.1297, 0.0009, 0.007, -18.5409, -0.0023, 0.05, 0, 5.81, -0.0091, -0.0001, 0.0998, -11.755, 0.1596, 0.0014, 0.0091, -18.5443, -0.0028, 0.08, 0, 5.59, -0.0112, -0.0001, 0.1297, -11.7497, 0.2484, 0.0096, 0.0159, -18.5497, -0.0044, 0.4998, -0.0024, 5.2801, -0.0275, 0.0072, 0.1441, -11.7493, 0.2629, 0.0047, 0.0199, -18.5546, -0.0046, 0.1997, -0.0081, 4.9802, -0.0332, 0.0096, 0.1586, -11.744, 0.0842, 0.0407, 0.007, -18.675, -0.0104, 0.3373, 0.0026, 5.3423, -0.0057, -0.0115, 0.0997, -11.7205, 0.0845, -0.0289, 0.0069, -18.4196, 0.0074, 0.3386, -0.0028, 5.3379, -0.0057, 0.0114, 0.0997, -11.7384, 0.0777, 0.0134, 0.0064, -18.6979, -0.0041, 0.2979, 0.0094, 5.0527, -0.0051, -0.0324, 0.0893, -11.7039, 0.0778, -0.0074, 0.0064, -18.4047, 0.0013, 0.2983, 0.0094, 5.0476, -0.0057, -0.0309, 0.0893, -11.7244, 0.1247, 0.0104, 0.0096, -18.625, -0.0032, 0.3594, -0.0071, 4.7414, -0.0088, 0.0176, 0.1395, -11.7441, 0.1247, 0.0073, 0.0099, -18.4933, -0.003, 0.3594, 0.0072, 4.7391, -0.0087, -0.019, 0.1395, -11.7533, 0.1147, 0.0043, 0.0092, -18.6305, -0.002, 0.3392, 0.0088, 4.4415, -0.008, -0.0233, 0.1294, -11.7337, 0.1147, 0.0041, 0.0092, -18.4968, -0.002, 0.339, 0.0097, 4.4391, -0.008, -0.0258, 0.1293, -11.743, 0.1996, -0.0077, -0.0085, -18.2355, 0.007, 0.1994, -0.0119, 5.7101, 0.0105, 0.0136, 0.1694, -11.7498, 0.1297, -0.0017, -0.0052, -18.2387, 0.0045, 0.05, 0, 5.81, 0.0068, -0.0001, 0.0999, -11.7549, 0.1597, -0.0028, -0.0068, -18.2313, 0.0056, 0.08, 0, 5.5901, 0.0084, -0.0001, 0.1298, -11.7495, 0.2477, -0.0154, -0.0191, -18.2205, 0.0087, 0.4995, 0.0042, 5.2803, 0.0326, -0.0166, 0.1437, -11.749, 0.262, -0.0081, -0.0231, -18.2102, 0.0092, 0.1997, -0.0066, 4.9805, 0.0387, 0.0072, 0.1582, -11.7435, 0.0847, 0.0235, -0.0052, -18.3513, -0.0059, 0.3392, -0.0012, 5.3358, 0.0043, 0.0053, 0.0999, -11.7358, 0.0841, -0.0467, -0.0053, -18.0959, 0.0118, 0.3365, 0.0031, 5.3448, 0.0041, -0.0128, 0.0998, -11.7224, 0.0779, 0.0017, -0.005, -18.361, 0, 0.2984, 0.0094, 5.0453, 0.0044, -0.0313, 0.0894, -11.7213, 0.0777, -0.0192, -0.005, -18.0676, 0.0054, 0.2976, 0.0094, 5.0556, 0.0038, -0.0324, 0.0894, -11.7059, 0.1247, -0.018, -0.0075, -18.2675, 0.0065, 0.3593, 0.0045, 4.7384, 0.0065, -0.0125, 0.1397, -11.7515, 0.1248, -0.0062, -0.0074, -18.1357, 0.0023, 0.3599, 0.0029, 4.743, 0.0066, -0.0079, 0.1398, -11.7446, 0.1148, -0.0109, -0.007, -18.2585, 0.004, 0.3393, 0.0072, 4.4385, 0.006, -0.0194, 0.1296, -11.741, 0.1148, -0.0112, -0.007, -18.1248, 0.004, 0.3395, 0.005, 4.4432, 0.006, -0.0138, 0.1297, -11.734)
+
+[sub_resource type="BoxMesh" id="AirlockSuitShouldersUnit"]
+material = SubResource("SuitVinyl")
+
+[sub_resource type="MultiMesh" id="AirlockSuitShoulders"]
+transform_format = 1
+instance_count = 12
+mesh = SubResource("AirlockSuitShouldersUnit")
+buffer = PackedFloat32Array(0.2689, -0.0018, -0.0105, -18.8319, 0.0071, 0.07, 0, 5.5301, 0.0235, -0.0002, 0.1195, -11.7493, 0.1992, -0.0026, -0.0113, -18.8322, 0.0052, 0.1, 0, 5.5401, 0.0174, -0.0002, 0.1295, -11.7493, 0.051, -0.0364, -0.0096, -18.9613, 0.0314, 0.0597, 0, 5.5067, 0.0045, -0.0032, 0.1096, -11.7556, 0.0525, 0.0333, -0.0096, -18.7024, -0.0286, 0.0615, 0, 5.5135, 0.0046, 0.0029, 0.1096, -11.7329, 0.2693, 0.0012, 0.0084, -18.5454, -0.0047, 0.07, 0, 5.5301, -0.0188, -0.0001, 0.1197, -11.7496, 0.1995, 0.0017, 0.0091, -18.5452, -0.0035, 0.1, 0, 5.5401, -0.0139, -0.0001, 0.1297, -11.7496, 0.0523, -0.0339, 0.0077, -18.6751, 0.0291, 0.0612, 0, 5.5123, -0.0037, 0.0024, 0.1097, -11.7356, 0.0513, 0.036, 0.0077, -18.4157, -0.0309, 0.06, 0, 5.5078, -0.0036, -0.0025, 0.1097, -11.7537, 0.2695, -0.0024, -0.0063, -18.2292, 0.0094, 0.07, 0, 5.5302, 0.0141, -0.0001, 0.1198, -11.7494, 0.1996, -0.0035, -0.0068, -18.2295, 0.007, 0.0999, 0, 5.5402, 0.0105, -0.0002, 0.1298, -11.7495, 0.0508, -0.037, -0.0058, -18.3585, 0.0318, 0.0594, 0, 5.5057, 0.0027, -0.0019, 0.1098, -11.7512, 0.0529, 0.0328, -0.0058, -18.099, -0.0282, 0.0618, 0, 5.5147, 0.0028, 0.0017, 0.1098, -11.7376)
+
+[sub_resource type="BoxMesh" id="AirlockSuitVisorsUnit"]
+material = SubResource("VisorGlass")
+
+[sub_resource type="MultiMesh" id="AirlockSuitVisors"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("AirlockSuitVisorsUnit")
+buffer = PackedFloat32Array(0.1394, -0.002, -0.0011, -18.8437, 0.0037, 0.0997, 0.0008, 5.705, 0.0122, -0.0072, 0.0119, -11.667, 0.1396, 0.0012, 0.0009, -18.5366, -0.0025, 0.0997, 0.0008, 5.705, -0.0098, -0.0071, 0.0119, -11.667, 0.1397, -0.0031, -0.0007, -18.2396, 0.0049, 0.0997, 0.0008, 5.7051, 0.0073, -0.0071, 0.012, -11.6669)
+
+[sub_resource type="BoxMesh" id="AirlockSuitRubberUnit"]
+material = SubResource("MRubber")
+
+[sub_resource type="MultiMesh" id="AirlockSuitRubber"]
+transform_format = 1
+instance_count = 24
+mesh = SubResource("AirlockSuitRubberUnit")
+buffer = PackedFloat32Array(0.0139, -0.0162, -0.0005, -18.831, 0.0004, 0.6198, 0, 5.2402, 0.0012, -0.0014, 0.006, -11.6724, 0.0597, 0.005, -0.0045, -18.9683, -0.0015, 0.1181, 0.0087, 4.8764, 0.0058, -0.0205, 0.049, -11.716, 0.0596, -0.0075, -0.0045, -18.6695, 0.0047, 0.1178, 0.0087, 4.8842, 0.0047, -0.0215, 0.049, -11.6899, 0.1095, -0.0031, -0.0174, -18.8681, 0.0029, 0.12, 0, 4.2187, 0.0096, -0.0003, 0.1992, -11.7223, 0.1095, -0.0031, -0.0174, -18.7326, 0.0029, 0.12, 0, 4.2223, 0.0096, -0.0003, 0.1992, -11.7105, 0.1245, -0.001, -0.0113, -18.8668, 0.0033, 0.04, 0, 4.2887, 0.0109, -0.0001, 0.1295, -11.7573, 0.1245, -0.001, -0.0113, -18.7314, 0.0033, 0.04, 0, 4.2922, 0.0109, -0.0001, 0.1295, -11.7455, 0.1643, -0.0025, -0.0009, -18.8434, 0.0043, 0.1247, 0.0007, 5.705, 0.0144, -0.009, 0.0099, -11.671, 0.014, 0.0108, 0.0004, -18.5451, -0.0002, 0.6199, 0, 5.2401, -0.001, -0.0007, 0.006, -11.673, 0.0597, 0.0069, 0.0036, -18.7032, -0.0041, 0.1179, 0.0087, 4.8828, -0.0036, -0.0213, 0.0491, -11.6935, 0.0598, -0.0057, 0.0036, -18.404, 0.002, 0.1181, 0.0087, 4.8776, -0.0047, -0.0205, 0.0491, -11.7144, 0.1097, 0.0021, 0.014, -18.6339, -0.0019, 0.12, 0, 4.2215, -0.0077, -0.0001, 0.1995, -11.7134, 0.1097, 0.0021, 0.014, -18.4983, -0.0019, 0.12, 0, 4.2191, -0.0077, -0.0001, 0.1995, -11.7229, 0.1247, 0.0007, 0.0091, -18.6351, -0.0022, 0.04, 0, 4.2915, -0.0087, -0, 0.1297, -11.7484, 0.1247, 0.0007, 0.0091, -18.4995, -0.0022, 0.04, 0, 4.2891, -0.0087, -0, 0.1297, -11.7579, 0.1646, 0.0016, 0.0007, -18.5368, -0.0029, 0.1247, 0.0007, 5.705, -0.0115, -0.0088, 0.01, -11.671, 0.014, -0.0216, -0.0003, -18.2231, 0.0005, 0.6196, 0, 5.2404, 0.0007, -0.0011, 0.006, -11.6725, 0.0599, 0.0032, -0.0029, -18.3585, -0.001, 0.1182, 0.0087, 4.8753, 0.0037, -0.0207, 0.0492, -11.7112, 0.0597, -0.0093, -0.0029, -18.0591, 0.0052, 0.1177, 0.0087, 4.8858, 0.0026, -0.0213, 0.0492, -11.6955, 0.1098, -0.0042, -0.0105, -18.2529, 0.0038, 0.1199, 0, 4.2186, 0.0058, -0.0002, 0.1997, -11.7207, 0.1098, -0.0042, -0.0105, -18.1172, 0.0038, 0.1199, 0, 4.2233, 0.0058, -0.0002, 0.1997, -11.7136, 0.1247, -0.0014, -0.0068, -18.2535, 0.0044, 0.04, 0, 4.2886, 0.0065, -0.0001, 0.1298, -11.7558, 0.1247, -0.0014, -0.0068, -18.1178, 0.0044, 0.04, 0, 4.2933, 0.0065, -0.0001, 0.1298, -11.7486, 0.1647, -0.0039, -0.0005, -18.2394, 0.0058, 0.1246, 0.0007, 5.7051, 0.0086, -0.0089, 0.01, -11.6709)
+
+[sub_resource type="BoxShape3D" id="QuarantinePostBox"]
+size = Vector3(0.05, 2.45, 0.05)
+
+[sub_resource type="BoxShape3D" id="QuarantinePost2Box"]
+size = Vector3(0.05, 2.45, 0.05)
+
+[sub_resource type="BoxShape3D" id="QuarantinePost3Box"]
+size = Vector3(0.05, 2.45, 0.05)
+
+[sub_resource type="BoxShape3D" id="QuarantinePost4Box"]
+size = Vector3(0.05, 2.45, 0.05)
+
+[sub_resource type="CylinderMesh" id="QuarantinePostsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="QuarantinePostsCyl"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("QuarantinePostsCylUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, -16.3, 0, 2.45, 0, 5.225, 0, 0, 0.05, -15.4, 0.05, 0, 0, -16.3, 0, 2.45, 0, 5.225, 0, 0, 0.05, -12.4, 0.05, 0, 0, -13.3, 0, 2.45, 0, 5.225, 0, 0, 0.05, -15.4, 0.05, 0, 0, -13.3, 0, 2.45, 0, 5.225, 0, 0, 0.05, -12.4, 0.045, 0, 0, -16.3, 0, 0, -0.045, 6.425, 0, 3, 0, -13.9, 0.045, 0, 0, -13.3, 0, 0, -0.045, 6.425, 0, 3, 0, -13.9, 0, -3, 0, -14.8, 0.045, 0, 0, 6.425, 0, 0, 0.045, -15.4, 0, -3, 0, -14.8, 0.045, 0, 0, 6.425, 0, 0, 0.045, -12.4)
+
+[sub_resource type="BoxMesh" id="QuarantineJointsUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="QuarantineJoints"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("QuarantineJointsUnit")
+buffer = PackedFloat32Array(0.075, 0, 0, -16.3, 0, 0.075, 0, 6.425, 0, 0, 0.075, -15.4, 0.075, 0, 0, -16.3, 0, 0.075, 0, 6.425, 0, 0, 0.075, -12.4, 0.075, 0, 0, -13.3, 0, 0.075, 0, 6.425, 0, 0, 0.075, -15.4, 0.075, 0, 0, -13.3, 0, 0.075, 0, 6.425, 0, 0, 0.075, -12.4, 0.14, 0, 0, -16.3, 0, 0.03, 0, 4.015, 0, 0, 0.14, -15.4, 0.14, 0, 0, -16.3, 0, 0.03, 0, 4.015, 0, 0, 0.14, -12.4, 0.14, 0, 0, -13.3, 0, 0.03, 0, 4.015, 0, 0, 0.14, -15.4, 0.14, 0, 0, -13.3, 0, 0.03, 0, 4.015, 0, 0, 0.14, -12.4)
+
+[sub_resource type="BoxMesh" id="QuarantineRingsUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="QuarantineRings"]
+transform_format = 1
+instance_count = 71
+mesh = SubResource("QuarantineRingsUnit")
+buffer = PackedFloat32Array(0.012, 0, 0, -16.15, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -16, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -15.85, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -15.7, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -15.55, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -15.4, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -15.25, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -15.1, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -14.95, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -14.8, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -14.65, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -14.5, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -14.35, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -14.2, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -14.05, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -13.9, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -13.75, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -13.6, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.012, 0, 0, -13.45, 0, 0.07, 0, 6.415, 0, 0, 0.06, -15.4, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -15.25, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -15.1, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.95, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.8, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.65, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.5, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.35, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.2, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.05, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13.9, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13.75, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13.6, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13.45, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13.3, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13.15, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -12.85, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -12.7, 0.06, 0, 0, -16.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -12.55, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -15.25, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -15.1, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.95, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.8, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.65, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.5, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.35, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.2, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -14.05, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13.9, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13.75, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13.6, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13.45, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13.3, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13.15, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -13, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -12.85, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -12.7, 0.06, 0, 0, -13.3, 0, 0.07, 0, 6.415, 0, 0, 0.012, -12.55, 0.012, 0, 0, -16.22, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4, 0.012, 0, 0, -16.1, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4, 0.012, 0, 0, -15.02, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4, 0.012, 0, 0, -14.87, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4, 0.012, 0, 0, -14.72, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4, 0.012, 0, 0, -14.57, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4, 0.012, 0, 0, -14.42, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4, 0.012, 0, 0, -14.27, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4, 0.012, 0, 0, -14.12, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4, 0.012, 0, 0, -13.97, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4, 0.012, 0, 0, -13.82, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4, 0.012, 0, 0, -13.67, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4, 0.012, 0, 0, -13.52, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4, 0.012, 0, 0, -13.37, 0, 0.07, 0, 6.415, 0, 0, 0.06, -12.4)
+
+[sub_resource type="BoxShape3D" id="BedFrameBox"]
+size = Vector3(1, 0.08, 2.1)
+
+[sub_resource type="BoxShape3D" id="BedMattressBox"]
+size = Vector3(0.88, 0.12, 2)
+
+[sub_resource type="BoxMesh" id="BedRailsUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="BedRails"]
+transform_format = 1
+instance_count = 10
+mesh = SubResource("BedRailsUnit")
+buffer = PackedFloat32Array(0.04, 0, 0, -15.28, 0, 0.08, 0, 4.46, 0, 0, 2.1, -14.1, 0.04, 0, 0, -14.32, 0, 0.08, 0, 4.46, 0, 0, 2.1, -14.1, 0.92, 0, 0, -14.8, 0, 0.08, 0, 4.46, 0, 0, 0.04, -15.13, 0.92, 0, 0, -14.8, 0, 0.08, 0, 4.46, 0, 0, 0.04, -13.07, 0.92, 0, 0, -14.8, 0, 0.02, 0, 4.47, 0, 0, 0.06, -14.9, 0.92, 0, 0, -14.8, 0, 0.02, 0, 4.47, 0, 0, 0.06, -14.58, 0.92, 0, 0, -14.8, 0, 0.02, 0, 4.47, 0, 0, 0.06, -14.26, 0.92, 0, 0, -14.8, 0, 0.02, 0, 4.47, 0, 0, 0.06, -13.94, 0.92, 0, 0, -14.8, 0, 0.02, 0, 4.47, 0, 0, 0.06, -13.62, 0.92, 0, 0, -14.8, 0, 0.02, 0, 4.47, 0, 0, 0.06, -13.3)
+
+[sub_resource type="CylinderMesh" id="BedEndsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="BedEndsCyl"]
+transform_format = 1
+instance_count = 12
+mesh = SubResource("BedEndsCylUnit")
+buffer = PackedFloat32Array(0.04, 0, 0, -15.28, 0, 1, 0, 4.5, 0, 0, 0.04, -15.15, 0.04, 0, 0, -14.32, 0, 1, 0, 4.5, 0, 0, 0.04, -15.15, 0.04, 0, 0, -15.28, 0, 0.75, 0, 4.375, 0, 0, 0.04, -13.05, 0.04, 0, 0, -14.32, 0, 0.75, 0, 4.375, 0, 0, 0.04, -13.05, 0, -0.96, 0, -14.8, 0.034, 0, 0, 4.98, 0, 0, 0.034, -15.15, 0, -0.96, 0, -14.8, 0.034, 0, 0, 4.7, 0, 0, 0.034, -15.15, 0, -0.96, 0, -14.8, 0.034, 0, 0, 4.73, 0, 0, 0.034, -13.05, 0.018, 0, 0, -15.1, 0, 0.28, 0, 4.84, 0, 0, 0.018, -15.15, 0.018, 0, 0, -14.95, 0, 0.28, 0, 4.84, 0, 0, 0.018, -15.15, 0.018, 0, 0, -14.8, 0, 0.28, 0, 4.84, 0, 0, 0.018, -15.15, 0.018, 0, 0, -14.65, 0, 0.28, 0, 4.84, 0, 0, 0.018, -15.15, 0.018, 0, 0, -14.5, 0, 0.28, 0, 4.84, 0, 0, 0.018, -15.15)
+
+[sub_resource type="CylinderMesh" id="BedCastersCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+material = SubResource("MRubber")
+
+[sub_resource type="MultiMesh" id="BedCastersCyl"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("BedCastersCylUnit")
+buffer = PackedFloat32Array(0, -0.0303, -0.05, -15.28, 0.1, 0, 0, 4.05, 0, -0.0175, 0.0866, -15.15, 0, -0.0303, -0.05, -15.28, 0.1, 0, 0, 4.05, 0, -0.0175, 0.0866, -13.05, 0, -0.0303, 0.05, -14.32, 0.1, 0, 0, 4.05, -0, 0.0175, 0.0866, -15.15, 0, -0.0303, 0.05, -14.32, 0.1, 0, 0, 4.05, -0, 0.0175, 0.0866, -13.05)
+
+[sub_resource type="BoxMesh" id="BedTickingUnit"]
+material = SubResource("TickingCloth")
+
+[sub_resource type="MultiMesh" id="BedTicking"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BedTickingUnit")
+buffer = PackedFloat32Array(0.88, 0, 0, -14.8, 0, 0.116, 0, 4.56, 0, 0, 2, -14.1)
+
+[sub_resource type="BoxMesh" id="BedPillowUnit"]
+material = SubResource("PillowCloth")
+
+[sub_resource type="MultiMesh" id="BedPillow"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("BedPillowUnit")
+buffer = PackedFloat32Array(0.5786, 0, -0.023, -14.8, 0, 0.08, 0, 4.655, 0.0405, 0, 0.3292, -14.82, 0.4788, 0, -0.0174, -14.8, 0, 0.08, 0, 4.67, 0.0335, 0, 0.2494, -14.82)
+
+[sub_resource type="BoxMesh" id="BedStrapsUnit"]
+material = SubResource("StrapLeather")
+
+[sub_resource type="MultiMesh" id="BedStraps"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("BedStrapsUnit")
+buffer = PackedFloat32Array(0.2911, 0, -0.0145, -15.16, 0, 0.014, 0, 4.63, 0.0726, 0, 0.0582, -14.4, 0.2911, 0, 0.0145, -14.44, 0, 0.014, 0, 4.63, -0.0726, 0, 0.0582, -14.4, 0.2911, 0, -0.0145, -15.16, 0, 0.014, 0, 4.63, 0.0726, 0, 0.0582, -13.55, 0.2911, 0, 0.0145, -14.44, 0, 0.014, 0, 4.63, -0.0726, 0, 0.0582, -13.55, 0.014, 0.0279, 0, -15.33, -0.001, 0.3975, 0.0052, 4.42, 0.0001, -0.0348, 0.0598, -14.44, 0.014, -0.0279, 0, -14.27, 0.001, 0.3975, -0.0052, 4.42, 0.0001, 0.0348, 0.0598, -14.36, 0.014, 0.0279, 0, -15.33, -0.001, 0.3975, 0.0052, 4.42, 0.0001, -0.0348, 0.0598, -13.59, 0.014, -0.0279, 0, -14.27, 0.001, 0.3975, -0.0052, 4.42, 0.0001, 0.0348, 0.0598, -13.51)
+
+[sub_resource type="BoxMesh" id="BedBucklesUnit"]
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="BedBuckles"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("BedBucklesUnit")
+buffer = PackedFloat32Array(0.02, 0, 0, -15.34, 0, 0.06, 0, 4.24, 0, 0, 0.075, -14.455, 0.02, 0, 0, -14.26, 0, 0.06, 0, 4.24, 0, 0, 0.075, -14.345, 0.02, 0, 0, -15.34, 0, 0.06, 0, 4.24, 0, 0, 0.075, -13.605, 0.02, 0, 0, -14.26, 0, 0.06, 0, 4.24, 0, 0, 0.075, -13.495)
+
+[sub_resource type="BoxMesh" id="BedLampCaseUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="BedLampCase"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BedLampCaseUnit")
+buffer = PackedFloat32Array(0.58, 0, 0, -14.8, 0, 0.05, 0, 6.39, 0, 0, 0.17, -13.9)
+
+[sub_resource type="CylinderMesh" id="BedLampStemCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 6
+rings = 1
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="BedLampStemCyl"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BedLampStemCylUnit")
+buffer = PackedFloat32Array(0.02, 0, 0, -14.8, 0, 0.8, 0, 6.8, 0, 0, 0.02, -13.9)
+
+[sub_resource type="BoxMesh" id="DuctSheetsUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="DuctSheets"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("DuctSheetsUnit")
+buffer = PackedFloat32Array(3.05, 0, 0, -15.875, 0, 0.38, 0, 6.91, 0, 0, 0.45, -14.975, 0.7, 0, 0, -14.8, 0, 0.22, 0, 6.61, 0, 0, 0.39, -14.975)
+
+[sub_resource type="BoxMesh" id="DuctFlangesUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="DuctFlanges"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("DuctFlangesUnit")
+buffer = PackedFloat32Array(0.04, 0, 0, -17.38, 0, 0.44, 0, 6.91, 0, 0, 0.51, -14.975, 0.04, 0, 0, -16.8, 0, 0.44, 0, 6.91, 0, 0, 0.51, -14.975, 0.04, 0, 0, -15.8, 0, 0.44, 0, 6.91, 0, 0, 0.51, -14.975, 0.04, 0, 0, -14.8, 0, 0.44, 0, 6.91, 0, 0, 0.51, -14.975, 0.76, 0, 0, -14.8, 0, 0.03, 0, 6.705, 0, 0, 0.45, -14.975)
+
+[sub_resource type="BoxMesh" id="DuctHangersUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="DuctHangers"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("DuctHangersUnit")
+buffer = PackedFloat32Array(0.03, 0, 0, -16.3, 0, 0.5, 0, 6.94, 0, 0, 0.008, -15.237, 0.03, 0, 0, -16.3, 0, 0.5, 0, 6.94, 0, 0, 0.008, -14.713, 0.03, 0, 0, -15.3, 0, 0.5, 0, 6.94, 0, 0, 0.008, -15.237, 0.03, 0, 0, -15.3, 0, 0.5, 0, 6.94, 0, 0, 0.008, -14.713, 0.03, 0, 0, -16.3, 0, 0.008, 0, 6.695, 0, 0, 0.53, -14.975, 0.03, 0, 0, -15.3, 0, 0.008, 0, 6.695, 0, 0, 0.53, -14.975)
+
+[sub_resource type="BoxMesh" id="DuctGrilleUnit"]
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="DuctGrille"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DuctGrilleUnit")
+buffer = PackedFloat32Array(0.6, 0, 0, -14.8, 0, 0.01, 0, 6.495, 0, 0, 0.31, -14.975)
+
+[sub_resource type="BoxMesh" id="DuctSlatsUnit"]
+material = SubResource("MSteel")
+
+[sub_resource type="MultiMesh" id="DuctSlats"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("DuctSlatsUnit")
+buffer = PackedFloat32Array(0.6, 0, 0, -14.8, 0, 0.013, -0.007, 6.4825, 0, 0.0075, 0.0121, -15.1, 0.6, 0, 0, -14.8, 0, 0.013, -0.007, 6.4825, 0, 0.0075, 0.0121, -15.0583, 0.6, 0, 0, -14.8, 0, 0.013, -0.007, 6.4825, 0, 0.0075, 0.0121, -15.0166, 0.6, 0, 0, -14.8, 0, 0.013, -0.007, 6.4825, 0, 0.0075, 0.0121, -14.9749, 0.6, 0, 0, -14.8, 0, 0.013, -0.007, 6.4825, 0, 0.0075, 0.0121, -14.9332, 0.6, 0, 0, -14.8, 0, 0.013, -0.007, 6.4825, 0, 0.0075, 0.0121, -14.8915, 0.6, 0, 0, -14.8, 0, 0.013, -0.007, 6.4825, 0, 0.0075, 0.0121, -14.8498)
+
+[sub_resource type="QuadMesh" id="DuctDuctStainsPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("Peel")
+
+[sub_resource type="MultiMesh" id="DuctDuctStainsPic"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("DuctDuctStainsPicUnit")
+buffer = PackedFloat32Array(0.8, 0, 0, -16.3, 0, 0.34, 0, 6.9, 0, 0, 1, -14.746, -0.7, -0, 0, -15.2, 0, -0.3, 0, 6.9, 0, 0, 1, -14.746)
+
+[sub_resource type="ConcavePolygonShape3D" id="HullVentilatorCase"]
+data = PackedVector3Array(-0.35, -0.275, -0.25, -0.35, 0.275, -0.25, -0.35, 0.275, 0.25, -0.35, -0.275, -0.25, -0.35, 0.275, 0.25, -0.35, -0.275, 0.25, 0.35, -0.275, 0.25, 0.35, 0.275, 0.25, 0.35, 0.275, -0.25, 0.35, -0.275, 0.25, 0.35, 0.275, -0.25, 0.35, -0.275, -0.25, -0.35, -0.275, -0.25, -0.35, -0.275, 0.25, 0.35, -0.275, 0.25, -0.35, -0.275, -0.25, 0.35, -0.275, 0.25, 0.35, -0.275, -0.25, 0.35, 0.275, -0.25, 0.35, 0.275, 0.25, -0.35, 0.275, 0.25, 0.35, 0.275, -0.25, -0.35, 0.275, 0.25, -0.35, 0.275, -0.25, -0.35, -0.275, -0.25, 0.35, -0.275, -0.25, 0.35, 0.275, -0.25, -0.35, -0.275, -0.25, 0.35, 0.275, -0.25, -0.35, 0.275, -0.25, -0.35, 0.275, 0.25, 0.35, 0.275, 0.25, 0.35, -0.275, 0.25, -0.35, 0.275, 0.25, 0.35, -0.275, 0.25, -0.35, -0.275, 0.25)
+
+[sub_resource type="BoxMesh" id="VentilatorPanelsUnit"]
+material = SubResource("MWhite")
+
+[sub_resource type="MultiMesh" id="VentilatorPanels"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("VentilatorPanelsUnit")
+buffer = PackedFloat32Array(0.7, 0, 0, -0.12, 0, 0.55, 0, 0.275, 0, 0, 0.49, 0)
+
+[sub_resource type="BoxMesh" id="VentilatorTrimUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="VentilatorTrim"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("VentilatorTrimUnit")
+buffer = PackedFloat32Array(0.704, 0, 0, -0.12, 0, 0.02, 0, 0.01, 0, 0, 0.5, 0.005, 0.704, 0, 0, -0.12, 0, 0.02, 0, 0.54, 0, 0, 0.5, 0.005, 0.012, 0, 0, 0.225, 0, 0.552, 0, 0.275, 0, 0, 0.502, 0, 0.32, 0, 0, -0.2, 0, 0.36, 0, 0.3, 0, 0, 0.012, 0.249)
+
+[sub_resource type="BoxMesh" id="VentilatorFaceUnit"]
+material = SubResource("VisorGlass")
+
+[sub_resource type="MultiMesh" id="VentilatorFace"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("VentilatorFaceUnit")
+buffer = PackedFloat32Array(0.26, 0, 0, -0.2, 0, 0.3, 0, 0.3, 0, 0, 0.008, 0.256)
+
+[sub_resource type="BoxMesh" id="VentilatorVentsUnit"]
+material = SubResource("MSteelDark")
+
+[sub_resource type="MultiMesh" id="VentilatorVents"]
+transform_format = 1
+instance_count = 9
+mesh = SubResource("VentilatorVentsUnit")
+buffer = PackedFloat32Array(0.02, 0, 0, -0.36, 0, 0.004, 0, 0.5505, 0, 0, 0.32, 0, 0.02, 0, 0, -0.3, 0, 0.004, 0, 0.5505, 0, 0, 0.32, 0, 0.02, 0, 0, -0.24, 0, 0.004, 0, 0.5505, 0, 0, 0.32, 0, 0.02, 0, 0, -0.18, 0, 0.004, 0, 0.5505, 0, 0, 0.32, 0, 0.02, 0, 0, -0.12, 0, 0.004, 0, 0.5505, 0, 0, 0.32, 0, 0.02, 0, 0, -0.06, 0, 0.004, 0, 0.5505, 0, 0, 0.32, 0, 0.02, 0, 0, 0, 0, 0.004, 0, 0.5505, 0, 0, 0.32, 0, 0.02, 0, 0, 0.06, 0, 0.004, 0, 0.5505, 0, 0, 0.32, 0, 0.02, 0, 0, 0.12, 0, 0.004, 0, 0.5505, 0, 0, 0.32, 0)
+
+[sub_resource type="CylinderMesh" id="VentilatorKnobsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+material = SubResource("Black")
+
+[sub_resource type="MultiMesh" id="VentilatorKnobsCyl"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("VentilatorKnobsCylUnit")
+buffer = PackedFloat32Array(0.06, 0, 0, 0.08, 0, 0, -0.06, 0.12, 0, 0.03, 0, 0.262, 0.06, 0, 0, 0.08, 0, 0, -0.06, 0.24, 0, 0.03, 0, 0.262, 0.06, 0, 0, 0.08, 0, 0, -0.06, 0.36, 0, 0.03, 0, 0.262)
+
+[sub_resource type="CylinderMesh" id="VentilatorBellowsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 1
+material = SubResource("BellowsPlastic")
+
+[sub_resource type="MultiMesh" id="VentilatorBellowsCyl"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("VentilatorBellowsCylUnit")
+buffer = PackedFloat32Array(0, -0.12, 0, -0.53, 0.24, 0, 0, 0.27, 0, 0, 0.24, 0)
+
+[sub_resource type="CylinderMesh" id="VentilatorBellowRibsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 1
+material = SubResource("HosePlastic")
+
+[sub_resource type="MultiMesh" id="VentilatorBellowRibsCyl"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("VentilatorBellowRibsCylUnit")
+buffer = PackedFloat32Array(0, -0.008, 0, -0.485, 0.27, 0, 0, 0.27, 0, 0, 0.27, 0, 0, -0.008, 0, -0.51, 0.27, 0, 0, 0.27, 0, 0, 0.27, 0, 0, -0.008, 0, -0.535, 0.27, 0, 0, 0.27, 0, 0, 0.27, 0, 0, -0.008, 0, -0.56, 0.27, 0, 0, 0.27, 0, 0, 0.27, 0, 0, -0.008, 0, -0.585, 0.27, 0, 0, 0.27, 0, 0, 0.27, 0)
+
+[sub_resource type="CylinderMesh" id="VentilatorLegsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("MChrome")
+
+[sub_resource type="MultiMesh" id="VentilatorLegsCyl"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("VentilatorLegsCylUnit")
+buffer = PackedFloat32Array(0, -0.24, 0, 0.34, 0.03, 0, 0, 0.06, 0, 0, 0.03, -0.2, 0, -0.24, 0, 0.34, 0.03, 0, 0, 0.06, 0, 0, 0.03, 0.2, 0, -0.24, 0, 0.34, 0.03, 0, 0, 0.49, 0, 0, 0.03, -0.2, 0, -0.24, 0, 0.34, 0.03, 0, 0, 0.49, 0, 0, 0.03, 0.2)
+
+[sub_resource type="CylinderMesh" id="VentilatorWheelsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+material = SubResource("MRubber")
+
+[sub_resource type="MultiMesh" id="VentilatorWheelsCyl"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("VentilatorWheelsCylUnit")
+buffer = PackedFloat32Array(0.09, 0, 0, 0.48, 0, 0, -0.09, 0.06, 0, 0.03, 0, -0.2, 0.09, 0, 0, 0.48, 0, 0, -0.09, 0.06, 0, 0.03, 0, 0.2, 0.09, 0, 0, 0.48, 0, 0, -0.09, 0.49, 0, 0.03, 0, -0.2, 0.09, 0, 0, 0.48, 0, 0, -0.09, 0.49, 0, 0.03, 0, 0.2)
+
+[sub_resource type="CylinderMesh" id="HoseTubeCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("HosePlastic")
+
+[sub_resource type="MultiMesh" id="HoseTubeCyl"]
+transform_format = 1
+instance_count = 9
+mesh = SubResource("HoseTubeCylUnit")
+buffer = PackedFloat32Array(-0.0165, -0.3827, 0.0206, -13.725, 0, -0.2624, -0.0355, 4.18, 0.0386, -0.164, 0.0088, -11.675, -0.0188, -0.4375, 0.0025, -14.1, 0, -0.0328, -0.0419, 4.045, 0.0376, -0.2187, 0.0013, -11.85, -0.0287, -0.3506, -0, -14.46, 0, 0, -0.042, 4.03, 0.0306, -0.3287, -0, -12.1, -0.0409, -0.0893, -0, -14.66, 0, 0, -0.042, 4.03, 0.0094, -0.3909, -0, -12.425, -0.04, 0.0924, 0.0033, -14.66, 0, 0.0808, -0.0406, 4.065, -0.0128, -0.2887, -0.0103, -12.725, -0.037, 0.0788, 0.0179, -14.585, 0, 0.3377, -0.0185, 4.25, -0.0199, -0.1463, -0.0332, -12.915, -0.0376, -0.0574, -0.0173, -14.575, 0, 0.2986, -0.0166, 4.53, 0.0188, -0.1148, -0.0345, -13.03, -0.038, -0.1678, -0, -14.675, 0, 0, -0.042, 4.66, 0.0178, -0.358, -0, -13.24, -0.0417, -0.0552, -0, -14.775, 0, 0, -0.042, 4.66, 0.0052, -0.4417, -0, -13.6)
+
+[sub_resource type="CylinderMesh" id="HoseRibsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("HosePlastic")
+
+[sub_resource type="MultiMesh" id="HoseRibsCyl"]
+transform_format = 1
+instance_count = 125
+mesh = SubResource("HoseRibsCylUnit")
+buffer = PackedFloat32Array(-0.0213, -0.0086, 0.0265, -13.5493, 0, -0.0059, -0.0457, 4.3005, 0.0496, -0.0037, 0.0113, -11.5997, -0.0213, -0.0086, 0.0265, -13.5713, 0, -0.0059, -0.0457, 4.2854, 0.0496, -0.0037, 0.0113, -11.6091, -0.0213, -0.0086, 0.0265, -13.5932, 0, -0.0059, -0.0457, 4.2703, 0.0496, -0.0037, 0.0113, -11.6185, -0.0213, -0.0086, 0.0265, -13.6152, 0, -0.0059, -0.0457, 4.2553, 0.0496, -0.0037, 0.0113, -11.6279, -0.0213, -0.0086, 0.0265, -13.6372, 0, -0.0059, -0.0457, 4.2402, 0.0496, -0.0037, 0.0113, -11.6373, -0.0213, -0.0086, 0.0265, -13.6591, 0, -0.0059, -0.0457, 4.2252, 0.0496, -0.0037, 0.0113, -11.6468, -0.0213, -0.0086, 0.0265, -13.6811, 0, -0.0059, -0.0457, 4.2101, 0.0496, -0.0037, 0.0113, -11.6562, -0.0213, -0.0086, 0.0265, -13.703, 0, -0.0059, -0.0457, 4.1951, 0.0496, -0.0037, 0.0113, -11.6656, -0.0213, -0.0086, 0.0265, -13.725, 0, -0.0059, -0.0457, 4.18, 0.0496, -0.0037, 0.0113, -11.675, -0.0213, -0.0086, 0.0265, -13.747, 0, -0.0059, -0.0457, 4.1649, 0.0496, -0.0037, 0.0113, -11.6844, -0.0213, -0.0086, 0.0265, -13.7689, 0, -0.0059, -0.0457, 4.1499, 0.0496, -0.0037, 0.0113, -11.6938, -0.0213, -0.0086, 0.0265, -13.7909, 0, -0.0059, -0.0457, 4.1348, 0.0496, -0.0037, 0.0113, -11.7032, -0.0213, -0.0086, 0.0265, -13.8128, 0, -0.0059, -0.0457, 4.1198, 0.0496, -0.0037, 0.0113, -11.7127, -0.0213, -0.0086, 0.0265, -13.8348, 0, -0.0059, -0.0457, 4.1047, 0.0496, -0.0037, 0.0113, -11.7221, -0.0213, -0.0086, 0.0265, -13.8568, 0, -0.0059, -0.0457, 4.0897, 0.0496, -0.0037, 0.0113, -11.7315, -0.0213, -0.0086, 0.0265, -13.8787, 0, -0.0059, -0.0457, 4.0746, 0.0496, -0.0037, 0.0113, -11.7409, -0.0213, -0.0086, 0.0265, -13.9007, 0, -0.0059, -0.0457, 4.0595, 0.0496, -0.0037, 0.0113, -11.7503, -0.0241, -0.0098, 0.0032, -13.8992, 0, -0.0007, -0.0539, 4.0601, 0.0483, -0.0049, 0.0016, -11.7496, -0.0241, -0.0098, 0.0032, -13.9243, 0, -0.0007, -0.0539, 4.0582, 0.0483, -0.0049, 0.0016, -11.7621, -0.0241, -0.0098, 0.0032, -13.9494, 0, -0.0007, -0.0539, 4.0563, 0.0483, -0.0049, 0.0016, -11.7747, -0.0241, -0.0098, 0.0032, -13.9745, 0, -0.0007, -0.0539, 4.0544, 0.0483, -0.0049, 0.0016, -11.7872, -0.0241, -0.0098, 0.0032, -13.9996, 0, -0.0007, -0.0539, 4.0525, 0.0483, -0.0049, 0.0016, -11.7998, -0.0241, -0.0098, 0.0032, -14.0247, 0, -0.0007, -0.0539, 4.0506, 0.0483, -0.0049, 0.0016, -11.8123, -0.0241, -0.0098, 0.0032, -14.0498, 0, -0.0007, -0.0539, 4.0488, 0.0483, -0.0049, 0.0016, -11.8249, -0.0241, -0.0098, 0.0032, -14.0749, 0, -0.0007, -0.0539, 4.0469, 0.0483, -0.0049, 0.0016, -11.8374, -0.0241, -0.0098, 0.0032, -14.1, 0, -0.0007, -0.0539, 4.045, 0.0483, -0.0049, 0.0016, -11.85, -0.0241, -0.0098, 0.0032, -14.1251, 0, -0.0007, -0.0539, 4.0431, 0.0483, -0.0049, 0.0016, -11.8626, -0.0241, -0.0098, 0.0032, -14.1502, 0, -0.0007, -0.0539, 4.0412, 0.0483, -0.0049, 0.0016, -11.8751, -0.0241, -0.0098, 0.0032, -14.1753, 0, -0.0007, -0.0539, 4.0394, 0.0483, -0.0049, 0.0016, -11.8877, -0.0241, -0.0098, 0.0032, -14.2004, 0, -0.0007, -0.0539, 4.0375, 0.0483, -0.0049, 0.0016, -11.9002, -0.0241, -0.0098, 0.0032, -14.2255, 0, -0.0007, -0.0539, 4.0356, 0.0483, -0.0049, 0.0016, -11.9128, -0.0241, -0.0098, 0.0032, -14.2506, 0, -0.0007, -0.0539, 4.0337, 0.0483, -0.0049, 0.0016, -11.9253, -0.0241, -0.0098, 0.0032, -14.2757, 0, -0.0007, -0.0539, 4.0318, 0.0483, -0.0049, 0.0016, -11.9379, -0.0241, -0.0098, 0.0032, -14.3008, 0, -0.0007, -0.0539, 4.0299, 0.0483, -0.0049, 0.0016, -11.9504, -0.0369, -0.008, -0, -14.2998, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -11.9498, -0.0369, -0.008, -0, -14.3211, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -11.9698, -0.0369, -0.008, -0, -14.3425, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -11.9898, -0.0369, -0.008, -0, -14.3639, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -12.0099, -0.0369, -0.008, -0, -14.3852, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -12.0299, -0.0369, -0.008, -0, -14.4066, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -12.0499, -0.0369, -0.008, -0, -14.428, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -12.07, -0.0369, -0.008, -0, -14.4493, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -12.09, -0.0369, -0.008, -0, -14.4707, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -12.11, -0.0369, -0.008, -0, -14.492, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -12.13, -0.0369, -0.008, -0, -14.5134, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -12.1501, -0.0369, -0.008, -0, -14.5348, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -12.1701, -0.0369, -0.008, -0, -14.5561, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -12.1901, -0.0369, -0.008, -0, -14.5775, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -12.2102, -0.0369, -0.008, -0, -14.5989, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -12.2302, -0.0369, -0.008, -0, -14.6202, 0, 0, -0.054, 4.03, 0.0394, -0.0075, -0, -12.2502, -0.0526, -0.0025, -0, -14.62, 0, 0, -0.054, 4.03, 0.012, -0.0107, -0, -12.25, -0.0526, -0.0025, -0, -14.6267, 0, 0, -0.054, 4.03, 0.012, -0.0107, -0, -12.2791, -0.0526, -0.0025, -0, -14.6333, 0, 0, -0.054, 4.03, 0.012, -0.0107, -0, -12.3083, -0.0526, -0.0025, -0, -14.64, 0, 0, -0.054, 4.03, 0.012, -0.0107, -0, -12.3375, -0.0526, -0.0025, -0, -14.6467, 0, 0, -0.054, 4.03, 0.012, -0.0107, -0, -12.3667, -0.0526, -0.0025, -0, -14.6533, 0, 0, -0.054, 4.03, 0.012, -0.0107, -0, -12.3958, -0.0526, -0.0025, -0, -14.66, 0, 0, -0.054, 4.03, 0.012, -0.0107, -0, -12.425, -0.0526, -0.0025, -0, -14.6667, 0, 0, -0.054, 4.03, 0.012, -0.0107, -0, -12.4542, -0.0526, -0.0025, -0, -14.6733, 0, 0, -0.054, 4.03, 0.012, -0.0107, -0, -12.4833, -0.0526, -0.0025, -0, -14.68, 0, 0, -0.054, 4.03, 0.012, -0.0107, -0, -12.5125, -0.0526, -0.0025, -0, -14.6867, 0, 0, -0.054, 4.03, 0.012, -0.0107, -0, -12.5417, -0.0526, -0.0025, -0, -14.6933, 0, 0, -0.054, 4.03, 0.012, -0.0107, -0, -12.5709, -0.0526, -0.0025, -0, -14.7, 0, 0, -0.054, 4.03, 0.012, -0.0107, -0, -12.6, -0.0514, 0.0032, 0.0042, -14.7, 0, 0.0028, -0.0522, 4.03, -0.0165, -0.0101, -0.0133, -12.6001, -0.0514, 0.0032, 0.0042, -14.6911, 0, 0.0028, -0.0522, 4.0378, -0.0165, -0.0101, -0.0133, -12.6278, -0.0514, 0.0032, 0.0042, -14.6822, 0, 0.0028, -0.0522, 4.0456, -0.0165, -0.0101, -0.0133, -12.6556, -0.0514, 0.0032, 0.0042, -14.6733, 0, 0.0028, -0.0522, 4.0533, -0.0165, -0.0101, -0.0133, -12.6834, -0.0514, 0.0032, 0.0042, -14.6644, 0, 0.0028, -0.0522, 4.0611, -0.0165, -0.0101, -0.0133, -12.7111, -0.0514, 0.0032, 0.0042, -14.6556, 0, 0.0028, -0.0522, 4.0689, -0.0165, -0.0101, -0.0133, -12.7389, -0.0514, 0.0032, 0.0042, -14.6467, 0, 0.0028, -0.0522, 4.0767, -0.0165, -0.0101, -0.0133, -12.7666, -0.0514, 0.0032, 0.0042, -14.6378, 0, 0.0028, -0.0522, 4.0844, -0.0165, -0.0101, -0.0133, -12.7944, -0.0514, 0.0032, 0.0042, -14.6289, 0, 0.0028, -0.0522, 4.0922, -0.0165, -0.0101, -0.0133, -12.8222, -0.0514, 0.0032, 0.0042, -14.62, 0, 0.0028, -0.0522, 4.1, -0.0165, -0.0101, -0.0133, -12.8499, -0.0475, 0.0023, 0.023, -14.6202, 0, 0.0099, -0.0238, 4.0991, -0.0256, -0.0043, -0.0427, -12.8496, -0.0475, 0.0023, 0.023, -14.6143, 0, 0.0099, -0.0238, 4.1243, -0.0256, -0.0043, -0.0427, -12.8605, -0.0475, 0.0023, 0.023, -14.6085, 0, 0.0099, -0.0238, 4.1494, -0.0256, -0.0043, -0.0427, -12.8714, -0.0475, 0.0023, 0.023, -14.6026, 0, 0.0099, -0.0238, 4.1746, -0.0256, -0.0043, -0.0427, -12.8823, -0.0475, 0.0023, 0.023, -14.5967, 0, 0.0099, -0.0238, 4.1997, -0.0256, -0.0043, -0.0427, -12.8932, -0.0475, 0.0023, 0.023, -14.5909, 0, 0.0099, -0.0238, 4.2249, -0.0256, -0.0043, -0.0427, -12.9041, -0.0475, 0.0023, 0.023, -14.585, 0, 0.0099, -0.0238, 4.25, -0.0256, -0.0043, -0.0427, -12.915, -0.0475, 0.0023, 0.023, -14.5791, 0, 0.0099, -0.0238, 4.2751, -0.0256, -0.0043, -0.0427, -12.9259, -0.0475, 0.0023, 0.023, -14.5733, 0, 0.0099, -0.0238, 4.3003, -0.0256, -0.0043, -0.0427, -12.9368, -0.0475, 0.0023, 0.023, -14.5674, 0, 0.0099, -0.0238, 4.3254, -0.0256, -0.0043, -0.0427, -12.9477, -0.0475, 0.0023, 0.023, -14.5615, 0, 0.0099, -0.0238, 4.3506, -0.0256, -0.0043, -0.0427, -12.9586, -0.0475, 0.0023, 0.023, -14.5557, 0, 0.0099, -0.0238, 4.3757, -0.0256, -0.0043, -0.0427, -12.9695, -0.0475, 0.0023, 0.023, -14.5498, 0, 0.0099, -0.0238, 4.4009, -0.0256, -0.0043, -0.0427, -12.9804, -0.0483, -0.0019, -0.0222, -14.5499, 0, 0.0101, -0.0213, 4.3993, 0.0241, -0.0039, -0.0444, -12.9797, -0.0483, -0.0019, -0.0222, -14.5549, 0, 0.0101, -0.0213, 4.4254, 0.0241, -0.0039, -0.0444, -12.9898, -0.0483, -0.0019, -0.0222, -14.5599, 0, 0.0101, -0.0213, 4.4516, 0.0241, -0.0039, -0.0444, -12.9998, -0.0483, -0.0019, -0.0222, -14.5649, 0, 0.0101, -0.0213, 4.4777, 0.0241, -0.0039, -0.0444, -13.0099, -0.0483, -0.0019, -0.0222, -14.57, 0, 0.0101, -0.0213, 4.5039, 0.0241, -0.0039, -0.0444, -13.0199, -0.0483, -0.0019, -0.0222, -14.575, 0, 0.0101, -0.0213, 4.53, 0.0241, -0.0039, -0.0444, -13.03, -0.0483, -0.0019, -0.0222, -14.58, 0, 0.0101, -0.0213, 4.5561, 0.0241, -0.0039, -0.0444, -13.0401, -0.0483, -0.0019, -0.0222, -14.5851, 0, 0.0101, -0.0213, 4.5823, 0.0241, -0.0039, -0.0444, -13.0501, -0.0483, -0.0019, -0.0222, -14.5901, 0, 0.0101, -0.0213, 4.6084, 0.0241, -0.0039, -0.0444, -13.0602, -0.0483, -0.0019, -0.0222, -14.5951, 0, 0.0101, -0.0213, 4.6346, 0.0241, -0.0039, -0.0444, -13.0702, -0.0483, -0.0019, -0.0222, -14.6001, 0, 0.0101, -0.0213, 4.6607, 0.0241, -0.0039, -0.0444, -13.0803, -0.0489, -0.0047, -0, -14.5999, 0, 0, -0.054, 4.66, 0.0229, -0.01, -0, -13.0798, -0.0489, -0.0047, -0, -14.6124, 0, 0, -0.054, 4.66, 0.0229, -0.01, -0, -13.1065, -0.0489, -0.0047, -0, -14.6249, 0, 0, -0.054, 4.66, 0.0229, -0.01, -0, -13.1332, -0.0489, -0.0047, -0, -14.6375, 0, 0, -0.054, 4.66, 0.0229, -0.01, -0, -13.1599, -0.0489, -0.0047, -0, -14.65, 0, 0, -0.054, 4.66, 0.0229, -0.01, -0, -13.1866, -0.0489, -0.0047, -0, -14.6625, 0, 0, -0.054, 4.66, 0.0229, -0.01, -0, -13.2133, -0.0489, -0.0047, -0, -14.675, 0, 0, -0.054, 4.66, 0.0229, -0.01, -0, -13.24, -0.0489, -0.0047, -0, -14.6875, 0, 0, -0.054, 4.66, 0.0229, -0.01, -0, -13.2667, -0.0489, -0.0047, -0, -14.7, 0, 0, -0.054, 4.66, 0.0229, -0.01, -0, -13.2934, -0.0489, -0.0047, -0, -14.7125, 0, 0, -0.054, 4.66, 0.0229, -0.01, -0, -13.3201, -0.0489, -0.0047, -0, -14.7251, 0, 0, -0.054, 4.66, 0.0229, -0.01, -0, -13.3468, -0.0489, -0.0047, -0, -14.7376, 0, 0, -0.054, 4.66, 0.0229, -0.01, -0, -13.3735, -0.0489, -0.0047, -0, -14.7501, 0, 0, -0.054, 4.66, 0.0229, -0.01, -0, -13.4002, -0.0536, -0.0014, -0, -14.7499, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.3994, -0.0536, -0.0014, -0, -14.7535, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.4281, -0.0536, -0.0014, -0, -14.7571, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.4567, -0.0536, -0.0014, -0, -14.7607, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.4854, -0.0536, -0.0014, -0, -14.7643, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.514, -0.0536, -0.0014, -0, -14.7678, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.5427, -0.0536, -0.0014, -0, -14.7714, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.5713, -0.0536, -0.0014, -0, -14.775, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.6, -0.0536, -0.0014, -0, -14.7786, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.6287, -0.0536, -0.0014, -0, -14.7822, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.6573, -0.0536, -0.0014, -0, -14.7857, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.686, -0.0536, -0.0014, -0, -14.7893, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.7146, -0.0536, -0.0014, -0, -14.7929, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.7433, -0.0536, -0.0014, -0, -14.7965, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.7719, -0.0536, -0.0014, -0, -14.8001, 0, 0, -0.054, 4.66, 0.0067, -0.0109, -0, -13.8006)
+
+[sub_resource type="CylinderMesh" id="HoseMaskCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+material = SubResource("BellowsPlastic")
+
+[sub_resource type="MultiMesh" id="HoseMaskCyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("HoseMaskCylUnit")
+buffer = PackedFloat32Array(0.1, 0, 0, -14.8, 0, 0.0693, -0.0181, 4.672, 0, 0.0097, 0.1287, -13.86, 0.055, 0, 0, -14.8, 0, 0.0495, -0.0077, 4.7, 0, 0.007, 0.0545, -13.86)
+
+[sub_resource type="BoxOccluder3D" id="HideFanWall"]
+size = Vector3(0.12, 3.1, 3.7)
+
+[sub_resource type="BoxOccluder3D" id="HideFloor"]
+size = Vector3(7.6, 0.12, 5.4)
 
 [node name="IsolationSuite" type="Node3D"]
-script = ExtResource("4")
-window = SubResource("ScratchedGlass")
-curtain = SubResource("Curtain")
+script = ExtResource("18")
+window = SubResource("OldScratchedGlass")
+curtain = SubResource("OldCurtain")
 
 [node name="Shell" type="Node3D" parent="."]
 
-[node name="Floor" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3.9, -10.1)
-use_collision = true
-size = Vector3(7.6, 0.2, 0.2)
-material = ExtResource("5")
-layers = 512
-
-[node name="Floor2" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3.9, -13.1)
-use_collision = true
-size = Vector3(8, 0.2, 5.8)
-material = ExtResource("5")
-layers = 512
-
-[node name="Ceiling" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 7.3, -10.1)
-use_collision = true
-size = Vector3(7.6, 0.2, 0.2)
-material = ExtResource("6")
-layers = 512
-
-[node name="Ceiling2" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 7.3, -13.1)
-use_collision = true
-size = Vector3(8, 0.2, 5.8)
-material = ExtResource("6")
-layers = 512
-
-[node name="WallWest" type="CSGBox3D" parent="Shell"]
+[node name="WallWest" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.9, 5.6, -13.1)
-use_collision = true
-size = Vector3(0.2, 3.2, 5.8)
-material = SubResource("Paint")
-layers = 512
 
-[node name="WallEast" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallWest"]
+shape = SubResource("ShellWallWestBox")
+
+[node name="WallEast" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 5.6, -13.1)
-use_collision = true
-size = Vector3(0.2, 3.2, 5.8)
-material = SubResource("Paint")
-layers = 512
 
-[node name="WallNorth" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallEast"]
+shape = SubResource("ShellWallEastBox")
+
+[node name="WallNorth" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 5.6, -15.9)
-use_collision = true
-size = Vector3(7.6, 3.2, 0.2)
-material = SubResource("Paint")
-layers = 512
 
-[node name="FanWall" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallNorth"]
+shape = SubResource("ShellWallNorthBox")
+
+[node name="FanWall" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5.6, -13.85)
-use_collision = true
-size = Vector3(0.2, 3.2, 3.9)
-material = SubResource("Paint")
-layers = 512
 
-[node name="FanWall2" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/FanWall"]
+shape = SubResource("ShellFanWallBox")
+
+[node name="FanWall2" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.7, 5.6, -12)
-use_collision = true
-size = Vector3(2.2, 3.2, 0.2)
-material = SubResource("Paint")
-layers = 512
 
-[node name="Partition" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/FanWall2"]
+shape = SubResource("ShellFanWall2Box")
+
+[node name="Partition" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5.6, -11.75)
-use_collision = true
-size = Vector3(0.2, 3.2, 0.3)
-material = SubResource("Paint")
-layers = 512
 
-[node name="Partition2" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/Partition"]
+shape = SubResource("ShellPartitionBox")
+
+[node name="Partition2" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5.6, -10.3)
-use_collision = true
-size = Vector3(0.2, 3.2, 0.2)
-material = SubResource("Paint")
-layers = 512
 
-[node name="Partition3" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/Partition2"]
+shape = SubResource("ShellPartition2Box")
+
+[node name="Partition3" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 6.65, -11)
-use_collision = true
-size = Vector3(0.2, 1.1, 1.2)
-material = SubResource("Paint")
-layers = 512
 
-[node name="Tiles" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.39, 4.65, -13.7)
-size = Vector3(0.02, 1.3, 4.2)
-material = ExtResource("7")
-layers = 512
+[node name="Collision" type="CollisionShape3D" parent="Shell/Partition3"]
+shape = SubResource("ShellPartition3Box")
 
-[node name="Tiles2" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.39, 4.65, -10.3)
-size = Vector3(0.02, 1.3, 0.2)
-material = ExtResource("7")
-layers = 512
-
-[node name="Tiles3" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.21, 4.65, -13)
-size = Vector3(0.02, 1.3, 5.6)
-material = ExtResource("7")
-layers = 512
-
-[node name="Tiles4" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 4.65, -15.79)
-size = Vector3(5.2, 1.3, 0.02)
-material = ExtResource("7")
-layers = 512
-
-[node name="Tiles5" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 4.65, -10.21)
-size = Vector3(0.8, 1.3, 0.02)
-material = ExtResource("7")
-layers = 512
-
-[node name="Tiles6" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 4.65, -10.21)
-size = Vector3(1.2, 1.3, 0.02)
-material = ExtResource("7")
-layers = 512
-
-[node name="Tiles7" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.79, 4.65, -11.05)
-size = Vector3(0.02, 1.3, 1.7)
-material = ExtResource("7")
-layers = 512
-
-[node name="Tiles8" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.7, 4.65, -11.89)
-size = Vector3(2.2, 1.3, 0.02)
-material = ExtResource("7")
-layers = 512
-
-[node name="Tiles9" type="CSGBox3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4.45, -10.21)
-size = Vector3(3.2, 0.9, 0.02)
-material = ExtResource("7")
-layers = 512
-
-[node name="WallSouth" type="CSGBox3D" parent="Shell"]
+[node name="WallSouth" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.6, 5.6, -10.1)
-use_collision = true
-size = Vector3(0.4, 3.2, 0.2)
-material = ExtResource("8")
-layers = 576
 
-[node name="WallSouth2" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallSouth"]
+shape = SubResource("ShellWallSouthBox")
+
+[node name="WallSouth2" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.8, 6.65, -10.1)
-use_collision = true
-size = Vector3(1.2, 1.1, 0.2)
-material = ExtResource("8")
-layers = 576
 
-[node name="WallSouth3" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallSouth2"]
+shape = SubResource("ShellWallSouth2Box")
+
+[node name="WallSouth3" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 5.6, -10.1)
-use_collision = true
-size = Vector3(1.6, 3.2, 0.2)
-material = ExtResource("8")
-layers = 576
 
-[node name="WallSouth4" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallSouth3"]
+shape = SubResource("ShellWallSouth3Box")
+
+[node name="WallSouth4" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4.45, -10.1)
-use_collision = true
-size = Vector3(3.2, 0.9, 0.2)
-material = ExtResource("8")
-layers = 576
 
-[node name="WallSouth5" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallSouth4"]
+shape = SubResource("ShellWallSouth4Box")
+
+[node name="WallSouth5" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6.85, -10.1)
-use_collision = true
-size = Vector3(3.2, 0.7, 0.2)
-material = ExtResource("8")
-layers = 576
 
-[node name="WallSouth6" type="CSGBox3D" parent="Shell"]
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallSouth5"]
+shape = SubResource("ShellWallSouth5Box")
+
+[node name="WallSouth6" type="StaticBody3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 5.6, -10.1)
-use_collision = true
-size = Vector3(1.2, 3.2, 0.2)
-material = ExtResource("8")
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/WallSouth6"]
+shape = SubResource("ShellWallSouth6Box")
+
+[node name="Floor" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3.9, -10.1)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/Floor"]
+shape = SubResource("ShellFloorBox")
+
+[node name="Floor2" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3.9, -13.1)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/Floor2"]
+shape = SubResource("ShellFloor2Box")
+
+[node name="Ceiling" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 7.3, -10.1)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/Ceiling"]
+shape = SubResource("ShellCeilingBox")
+
+[node name="Ceiling2" type="StaticBody3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 7.3, -13.1)
+
+[node name="Collision" type="CollisionShape3D" parent="Shell/Ceiling2"]
+shape = SubResource("ShellCeiling2Box")
+
+[node name="Floors" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellFloors")
+
+[node name="Ceilings" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellCeilings")
+
+[node name="TiledWalls" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellTiledWalls")
+
+[node name="PaintedWalls" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellPaintedWalls")
+
+[node name="TiledSouth" type="MultiMeshInstance3D" parent="Shell"]
 layers = 576
+multimesh = SubResource("ShellTiledSouth")
+
+[node name="PaintedSouth" type="MultiMeshInstance3D" parent="Shell"]
+layers = 576
+multimesh = SubResource("ShellPaintedSouth")
+
+[node name="Dado" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellDado")
+cast_shadow = 0
+
+[node name="Skirting" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellSkirting")
+cast_shadow = 0
+
+[node name="CeilingSeams" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellCeilingSeams")
+cast_shadow = 0
+
+[node name="CeilingStains" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+cast_shadow = 0
+multimesh = SubResource("ShellCeilingStainsPic")
+
+[node name="MoldStreaks" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+cast_shadow = 0
+multimesh = SubResource("ShellMoldStreaksPic")
+
+[node name="PeeledPaint" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+cast_shadow = 0
+multimesh = SubResource("ShellPeeledPaintPic")
+
+[node name="Blisters" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+cast_shadow = 0
+multimesh = SubResource("ShellBlistersPic")
+
+[node name="Crumbs" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellCrumbs")
+cast_shadow = 0
+
+[node name="Puddle" type="CSGSphere3D" parent="Shell"]
+transform = Transform3D(0.6, 0, 0, 0, 0.004, 0, 0, 0, 0.4, -16.6, 4.004, -11.9)
+radius = 1
+radial_segments = 12
+rings = 7
+material = SubResource("Puddle")
+layers = 512
+cast_shadow = 0
+
+[node name="Puddle2" type="CSGSphere3D" parent="Shell"]
+transform = Transform3D(0.4, 0, 0, 0, 0.004, 0, 0, 0, 0.3, -19, 4.004, -11.3)
+radius = 1
+radial_segments = 12
+rings = 7
+material = SubResource("Puddle")
+layers = 512
+cast_shadow = 0
+
+[node name="Drain" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellDrain")
+cast_shadow = 0
+
+[node name="DrainSlots" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellDrainSlots")
+cast_shadow = 0
+
+[node name="Papers" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellPapers")
+cast_shadow = 0
+
+[node name="RulePlate" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellRulePlate")
+cast_shadow = 0
+
+[node name="RuleEdge" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellRuleEdge")
+cast_shadow = 0
+
+[node name="Rule" type="Label3D" parent="Shell"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.781, 5.875, -11.075)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.1373, 0.1882, 0.1725, 1)
+text = "ONE DOOR\nAT A TIME\n \nWAIT FOR\nGREEN"
+font_size = 26
+layers = 512
+outline_size = 0
+
+[node name="GasPanel" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellGasPanel")
+cast_shadow = 0
+
+[node name="GasOutlets" type="MultiMeshInstance3D" parent="Shell"]
+layers = 512
+multimesh = SubResource("ShellGasOutletsCyl")
 
 [node name="Window" type="Node3D" parent="."]
 
@@ -341,41 +1862,31 @@ layers = 576
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.7, -10.1)
 
 [node name="Collision" type="CollisionShape3D" parent="Window/Pane"]
-shape = SubResource("PaneBox")
+shape = SubResource("OldPaneBox")
 
 [node name="Glass" type="MeshInstance3D" parent="Window/Pane"]
-mesh = SubResource("PaneQuad")
+mesh = SubResource("OldPaneQuad")
 layers = 576
 cast_shadow = 0
 
-[node name="Frame" type="CSGBox3D" parent="Window"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.65, 5.7, -10.095)
-size = Vector3(0.14, 1.84, 0.27)
-material = ExtResource("9")
+[node name="Frame" type="MultiMeshInstance3D" parent="Window"]
 layers = 576
+multimesh = SubResource("WindowFrame")
 
-[node name="Frame2" type="CSGBox3D" parent="Window"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.35, 5.7, -10.095)
-size = Vector3(0.14, 1.84, 0.27)
-material = ExtResource("9")
+[node name="Gasket" type="MultiMeshInstance3D" parent="Window"]
 layers = 576
-
-[node name="Frame3" type="CSGBox3D" parent="Window"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4.85, -10.095)
-size = Vector3(3.16, 0.14, 0.27)
-material = ExtResource("9")
-layers = 576
-
-[node name="Frame4" type="CSGBox3D" parent="Window"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6.55, -10.095)
-size = Vector3(3.16, 0.14, 0.27)
-material = ExtResource("9")
-layers = 576
+multimesh = SubResource("WindowGasket")
+cast_shadow = 0
 
 [node name="Bolts" type="MultiMeshInstance3D" parent="Window"]
 layers = 576
 cast_shadow = 0
-multimesh = SubResource("BoltRows")
+multimesh = SubResource("OldBoltRows")
+
+[node name="BoltsInside" type="MultiMeshInstance3D" parent="Window"]
+layers = 576
+multimesh = SubResource("WindowBoltsInside")
+cast_shadow = 0
 
 [node name="WindowPoints" type="Node3D" parent="."]
 
@@ -399,11 +1910,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 6.3, -10.1)
 
 [node name="Corridor" type="Node3D" parent="."]
 
-[node name="SignBox" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6.835, -9.975)
-size = Vector3(1.5, 0.27, 0.05)
-material = ExtResource("10")
+[node name="SignBox" type="MultiMeshInstance3D" parent="Corridor"]
 layers = 64
+multimesh = SubResource("CorridorSignBox")
+
+[node name="SignEdge" type="MultiMeshInstance3D" parent="Corridor"]
+layers = 64
+multimesh = SubResource("CorridorSignEdge")
+cast_shadow = 0
 
 [node name="Sign" type="Label3D" parent="Corridor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6.835, -9.945)
@@ -414,11 +1928,25 @@ text = "ISOLATION 2N"
 font_size = 56
 layers = 64
 
-[node name="Placard" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.26, 6.25, -9.99)
-size = Vector3(0.62, 0.7, 0.02)
-material = ExtResource("11")
+outline_size = 0
+
+[node name="Placards" type="MultiMeshInstance3D" parent="Corridor"]
 layers = 64
+multimesh = SubResource("CorridorPlacards")
+
+[node name="PlacardEdges" type="MultiMeshInstance3D" parent="Corridor"]
+layers = 64
+multimesh = SubResource("CorridorPlacardEdges")
+cast_shadow = 0
+
+[node name="Biohazard" type="MultiMeshInstance3D" parent="Corridor"]
+layers = 64
+multimesh = SubResource("CorridorBiohazard")
+cast_shadow = 0
+
+[node name="BiohazardHubs" type="MultiMeshInstance3D" parent="Corridor"]
+layers = 64
+multimesh = SubResource("CorridorBiohazardHubsCyl")
 
 [node name="Text" type="Label3D" parent="Corridor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.26, 6.05, -9.975)
@@ -429,50 +1957,7 @@ text = "BIOHAZARD\nNO ENTRY"
 font_size = 22
 layers = 64
 
-[node name="Ring" type="CSGTorus3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.26, 6.445, -9.978)
-inner_radius = 0.05
-outer_radius = 0.075
-sides = 14
-ring_sides = 4
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="Ring2" type="CSGTorus3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.325, 6.3325, -9.978)
-inner_radius = 0.05
-outer_radius = 0.075
-sides = 14
-ring_sides = 4
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="Ring3" type="CSGTorus3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.195, 6.3325, -9.978)
-inner_radius = 0.05
-outer_radius = 0.075
-sides = 14
-ring_sides = 4
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="Hub" type="CSGCylinder3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.26, 6.37, -9.978)
-radius = 0.03
-height = 0.012
-sides = 10
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="Placard2" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 5.73, -9.99)
-size = Vector3(0.62, 0.8, 0.02)
-material = ExtResource("11")
-layers = 64
+outline_size = 0
 
 [node name="Text2" type="Label3D" parent="Corridor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 5.53, -9.975)
@@ -483,153 +1968,29 @@ text = "BIOHAZARD\nAIR FLOWS IN"
 font_size = 22
 layers = 64
 
-[node name="Ring4" type="CSGTorus3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -12.8, 5.925, -9.978)
-inner_radius = 0.05
-outer_radius = 0.075
-sides = 14
-ring_sides = 4
-material = ExtResource("10")
+outline_size = 0
+
+[node name="DialCase" type="MultiMeshInstance3D" parent="Corridor"]
 layers = 64
+multimesh = SubResource("CorridorDialCaseCyl")
+
+[node name="DialFace" type="MultiMeshInstance3D" parent="Corridor"]
+layers = 64
+multimesh = SubResource("CorridorDialFaceCyl")
+
+[node name="DialTicks" type="MultiMeshInstance3D" parent="Corridor"]
+layers = 64
+multimesh = SubResource("CorridorDialTicks")
 cast_shadow = 0
 
-[node name="Ring5" type="CSGTorus3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -12.865, 5.8125, -9.978)
-inner_radius = 0.05
-outer_radius = 0.075
-sides = 14
-ring_sides = 4
-material = ExtResource("10")
+[node name="DialRedTicks" type="MultiMeshInstance3D" parent="Corridor"]
 layers = 64
+multimesh = SubResource("CorridorDialRedTicks")
 cast_shadow = 0
 
-[node name="Ring6" type="CSGTorus3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -12.735, 5.8125, -9.978)
-inner_radius = 0.05
-outer_radius = 0.075
-sides = 14
-ring_sides = 4
-material = ExtResource("10")
+[node name="NeedleHub" type="MultiMeshInstance3D" parent="Corridor"]
 layers = 64
-cast_shadow = 0
-
-[node name="Hub2" type="CSGCylinder3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -12.8, 5.85, -9.978)
-radius = 0.03
-height = 0.012
-sides = 10
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="DialCase" type="CSGCylinder3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.26, 5.46, -9.97)
-radius = 0.25
-height = 0.06
-sides = 24
-material = ExtResource("10")
-layers = 64
-
-[node name="DialFace" type="CSGCylinder3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.26, 5.46, -9.94)
-radius = 0.215
-height = 0.01
-sides = 24
-material = SubResource("DialFace")
-layers = 64
-
-[node name="Tick" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(-0.866, 0.5, 0, -0.5, -0.866, 0, 0, 0, 1, -17.4159, 5.37, -9.932)
-size = Vector3(0.05, 0.012, 0.004)
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="Tick2" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(-0.9945, 0.1045, 0, -0.1045, -0.9945, 0, 0, 0, 1, -17.439, 5.4412, -9.932)
-size = Vector3(0.05, 0.012, 0.004)
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="Tick3" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(-0.9511, -0.309, 0, 0.309, -0.9511, 0, 0, 0, 1, -17.4312, 5.5156, -9.932)
-size = Vector3(0.05, 0.012, 0.004)
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="Tick4" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(-0.7431, -0.6691, 0, 0.6691, -0.7431, 0, 0, 0, 1, -17.3938, 5.5804, -9.932)
-size = Vector3(0.05, 0.012, 0.004)
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="Tick5" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(-0.4067, -0.9135, 0, 0.9135, -0.4067, 0, 0, 0, 1, -17.3332, 5.6244, -9.932)
-size = Vector3(0.05, 0.012, 0.004)
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="Tick6" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -17.26, 5.64, -9.932)
-size = Vector3(0.05, 0.012, 0.004)
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="Tick7" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(0.4067, -0.9135, 0, 0.9135, 0.4067, 0, 0, 0, 1, -17.1868, 5.6244, -9.932)
-size = Vector3(0.05, 0.012, 0.004)
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="Tick8" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(0.7431, -0.6691, 0, 0.6691, 0.7431, 0, 0, 0, 1, -17.1262, 5.5804, -9.932)
-size = Vector3(0.05, 0.012, 0.004)
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="Tick9" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(0.9511, -0.309, 0, 0.309, 0.9511, 0, 0, 0, 1, -17.0888, 5.5156, -9.932)
-size = Vector3(0.05, 0.035, 0.004)
-material = ExtResource("12")
-layers = 64
-cast_shadow = 0
-
-[node name="Tick10" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(0.9945, 0.1045, 0, -0.1045, 0.9945, 0, 0, 0, 1, -17.081, 5.4412, -9.932)
-size = Vector3(0.05, 0.035, 0.004)
-material = ExtResource("12")
-layers = 64
-cast_shadow = 0
-
-[node name="Tick11" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(0.866, 0.5, 0, -0.5, 0.866, 0, 0, 0, 1, -17.1041, 5.37, -9.932)
-size = Vector3(0.05, 0.035, 0.004)
-material = ExtResource("12")
-layers = 64
-cast_shadow = 0
-
-[node name="Needle" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(0.9848, 0.1736, 0, -0.1736, 0.9848, 0, 0, 0, 1, -17.2009, 5.4496, -9.928)
-size = Vector3(0.2, 0.014, 0.004)
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
-
-[node name="NeedleHub" type="CSGCylinder3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -17.26, 5.46, -9.926)
-radius = 0.022
-height = 0.008
-sides = 10
-material = ExtResource("10")
-layers = 64
-cast_shadow = 0
+multimesh = SubResource("CorridorNeedleHubCyl")
 
 [node name="Unit" type="Label3D" parent="Corridor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.26, 5.36, -9.93)
@@ -640,8 +2001,10 @@ text = "Pa"
 font_size = 22
 layers = 64
 
+outline_size = 0
+
 [node name="Pressure" type="Label3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.26, 5.13, -9.995)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.26, 5.13, -9.99)
 pixel_size = 0.0035
 double_sided = false
 modulate = Color(0.6627, 0.7529, 0.7686, 1)
@@ -649,21 +2012,28 @@ text = "PRESSURE"
 font_size = 24
 layers = 64
 
+outline_size = 0
+
+[node name="BulbPlate" type="MultiMeshInstance3D" parent="Corridor"]
+layers = 64
+multimesh = SubResource("CorridorBulbPlate")
+cast_shadow = 0
+
 [node name="Airlock" type="Node3D" parent="."]
-script = ExtResource("13")
-red = ExtResource("14")
-green = ExtResource("15")
+script = ExtResource("19")
+red = ExtResource("20")
+green = ExtResource("21")
 
 [node name="Outer" type="AnimatableBody3D" parent="Airlock"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.4, 4, -10.08)
 sync_to_physics = false
-script = ExtResource("16")
+script = ExtResource("22")
 degrees = -105.0
 prompt = "Turn the wheel"
 
 [node name="Collision" type="CollisionShape3D" parent="Airlock/Outer"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
-shape = SubResource("OuterBox")
+shape = SubResource("OldOuterBox")
 
 [node name="Leaf" type="CSGCombiner3D" parent="Airlock/Outer"]
 layers = 576
@@ -671,7 +2041,7 @@ layers = 576
 [node name="Plate" type="CSGBox3D" parent="Airlock/Outer/Leaf"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
 size = Vector3(1.16, 2.06, 0.09)
-material = SubResource("Leaf")
+material = SubResource("LeafPaint")
 layers = 576
 
 [node name="Hole" type="CSGCylinder3D" parent="Airlock/Outer/Leaf"]
@@ -680,14 +2050,14 @@ operation = 2
 radius = 0.22
 height = 0.3
 sides = 20
-material = ExtResource("9")
+material = ExtResource("23")
 
 [node name="Porthole" type="CSGCylinder3D" parent="Airlock/Outer"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.6, 1.5, 0)
 radius = 0.22
 height = 0.012
 sides = 20
-material = ExtResource("17")
+material = ExtResource("8")
 layers = 576
 cast_shadow = 0
 
@@ -697,37 +2067,7 @@ inner_radius = 0.21
 outer_radius = 0.255
 sides = 20
 ring_sides = 6
-material = ExtResource("18")
-layers = 576
-
-[node name="Kick" type="CSGBox3D" parent="Airlock/Outer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.24, -0.05)
-size = Vector3(0.96, 0.32, 0.012)
-material = ExtResource("9")
-layers = 576
-
-[node name="Edge" type="CSGBox3D" parent="Airlock/Outer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 1.05, -0.05)
-size = Vector3(0.05, 2.06, 0.012)
-material = SubResource("Rubber")
-layers = 576
-
-[node name="Edge2" type="CSGBox3D" parent="Airlock/Outer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.155, 1.05, -0.05)
-size = Vector3(0.05, 2.06, 0.012)
-material = SubResource("Rubber")
-layers = 576
-
-[node name="Edge3" type="CSGBox3D" parent="Airlock/Outer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.045, -0.05)
-size = Vector3(1.06, 0.05, 0.012)
-material = SubResource("Rubber")
-layers = 576
-
-[node name="Edge4" type="CSGBox3D" parent="Airlock/Outer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.055, -0.05)
-size = Vector3(1.06, 0.05, 0.012)
-material = SubResource("Rubber")
+material = ExtResource("24")
 layers = 576
 
 [node name="PortholeRing2" type="CSGTorus3D" parent="Airlock/Outer"]
@@ -736,38 +2076,47 @@ inner_radius = 0.21
 outer_radius = 0.255
 sides = 20
 ring_sides = 6
-material = ExtResource("18")
+material = ExtResource("24")
 layers = 576
 
-[node name="Kick2" type="CSGBox3D" parent="Airlock/Outer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.24, 0.05)
-size = Vector3(0.96, 0.32, 0.012)
-material = ExtResource("9")
+[node name="Edges" type="MultiMeshInstance3D" parent="Airlock/Outer"]
 layers = 576
+multimesh = SubResource("AirlockOuterEdges")
+cast_shadow = 0
 
-[node name="Edge5" type="CSGBox3D" parent="Airlock/Outer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 1.05, 0.05)
-size = Vector3(0.05, 2.06, 0.012)
-material = SubResource("Rubber")
+[node name="Plates" type="MultiMeshInstance3D" parent="Airlock/Outer"]
 layers = 576
+multimesh = SubResource("AirlockOuterPlates")
 
-[node name="Edge6" type="CSGBox3D" parent="Airlock/Outer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.155, 1.05, 0.05)
-size = Vector3(0.05, 2.06, 0.012)
-material = SubResource("Rubber")
+[node name="Rivets" type="MultiMeshInstance3D" parent="Airlock/Outer"]
 layers = 576
+multimesh = SubResource("AirlockOuterRivets")
+cast_shadow = 0
 
-[node name="Edge7" type="CSGBox3D" parent="Airlock/Outer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.045, 0.05)
-size = Vector3(1.06, 0.05, 0.012)
-material = SubResource("Rubber")
+[node name="Seams" type="MultiMeshInstance3D" parent="Airlock/Outer"]
 layers = 576
+multimesh = SubResource("AirlockOuterSeams")
+cast_shadow = 0
 
-[node name="Edge8" type="CSGBox3D" parent="Airlock/Outer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.055, 0.05)
-size = Vector3(1.06, 0.05, 0.012)
-material = SubResource("Rubber")
+[node name="DoorTextFront" type="Label3D" parent="Airlock/Outer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.98, 0.0545)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.1059, 0.1333, 0.1412, 1)
+text = "SEALED DOOR"
+font_size = 20
 layers = 576
+outline_size = 0
+
+[node name="DoorTextBack" type="Label3D" parent="Airlock/Outer"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0.6, 1.98, -0.0545)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.1059, 0.1333, 0.1412, 1)
+text = "SEALED DOOR"
+font_size = 20
+layers = 576
+outline_size = 0
 
 [node name="WheelFront" type="Node3D" parent="Airlock/Outer"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.98, 0.12)
@@ -778,34 +2127,16 @@ inner_radius = 0.15
 outer_radius = 0.185
 sides = 18
 ring_sides = 6
-material = ExtResource("18")
+material = ExtResource("24")
 layers = 576
 
-[node name="Spoke" type="CSGBox3D" parent="Airlock/Outer/WheelFront"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.08, 0)
-size = Vector3(0.16, 0.022, 0.018)
-material = ExtResource("18")
+[node name="Spokes" type="MultiMeshInstance3D" parent="Airlock/Outer/WheelFront"]
 layers = 576
+multimesh = SubResource("AirlockOuterWheelFrontSpokes")
 
-[node name="Spoke2" type="CSGBox3D" parent="Airlock/Outer/WheelFront"]
-transform = Transform3D(-0.866, 0.5, 0, -0.5, -0.866, 0, 0, 0, 1, -0.0693, -0.04, 0)
-size = Vector3(0.16, 0.022, 0.018)
-material = ExtResource("18")
+[node name="Axle" type="MultiMeshInstance3D" parent="Airlock/Outer/WheelFront"]
 layers = 576
-
-[node name="Spoke3" type="CSGBox3D" parent="Airlock/Outer/WheelFront"]
-transform = Transform3D(0.866, 0.5, 0, -0.5, 0.866, 0, 0, 0, 1, 0.0693, -0.04, 0)
-size = Vector3(0.16, 0.022, 0.018)
-material = ExtResource("18")
-layers = 576
-
-[node name="Axle" type="CSGCylinder3D" parent="Airlock/Outer/WheelFront"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.04)
-radius = 0.03
-height = 0.1
-sides = 10
-material = ExtResource("10")
-layers = 576
+multimesh = SubResource("AirlockOuterWheelFrontAxleCyl")
 
 [node name="WheelBack" type="Node3D" parent="Airlock/Outer"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.98, -0.12)
@@ -816,63 +2147,27 @@ inner_radius = 0.15
 outer_radius = 0.185
 sides = 18
 ring_sides = 6
-material = ExtResource("18")
+material = ExtResource("24")
 layers = 576
 
-[node name="Spoke" type="CSGBox3D" parent="Airlock/Outer/WheelBack"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.08, 0)
-size = Vector3(0.16, 0.022, 0.018)
-material = ExtResource("18")
+[node name="Spokes" type="MultiMeshInstance3D" parent="Airlock/Outer/WheelBack"]
 layers = 576
+multimesh = SubResource("AirlockOuterWheelBackSpokes")
 
-[node name="Spoke2" type="CSGBox3D" parent="Airlock/Outer/WheelBack"]
-transform = Transform3D(-0.866, 0.5, 0, -0.5, -0.866, 0, 0, 0, 1, -0.0693, -0.04, 0)
-size = Vector3(0.16, 0.022, 0.018)
-material = ExtResource("18")
+[node name="Axle" type="MultiMeshInstance3D" parent="Airlock/Outer/WheelBack"]
 layers = 576
-
-[node name="Spoke3" type="CSGBox3D" parent="Airlock/Outer/WheelBack"]
-transform = Transform3D(0.866, 0.5, 0, -0.5, 0.866, 0, 0, 0, 1, 0.0693, -0.04, 0)
-size = Vector3(0.16, 0.022, 0.018)
-material = ExtResource("18")
-layers = 576
-
-[node name="Axle" type="CSGCylinder3D" parent="Airlock/Outer/WheelBack"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.04)
-radius = 0.03
-height = 0.1
-sides = 10
-material = ExtResource("10")
-layers = 576
-
-[node name="Hinge" type="CSGBox3D" parent="Airlock/Outer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.3, 0)
-size = Vector3(0.08, 0.2, 0.12)
-material = ExtResource("9")
-layers = 576
-
-[node name="Hinge2" type="CSGBox3D" parent="Airlock/Outer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 1.05, 0)
-size = Vector3(0.08, 0.2, 0.12)
-material = ExtResource("9")
-layers = 576
-
-[node name="Hinge3" type="CSGBox3D" parent="Airlock/Outer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 1.8, 0)
-size = Vector3(0.08, 0.2, 0.12)
-material = ExtResource("9")
-layers = 576
+multimesh = SubResource("AirlockOuterWheelBackAxleCyl")
 
 [node name="Turn" type="AudioStreamPlayer3D" parent="Airlock/Outer"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1, 0)
-stream = ExtResource("19")
+stream = ExtResource("25")
 bus = &"SFX"
 max_distance = 15.0
 unit_size = 3.0
 
 [node name="Seal" type="AudioStreamPlayer3D" parent="Airlock/Outer"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1, 0)
-stream = ExtResource("20")
+stream = ExtResource("26")
 bus = &"SFX"
 max_distance = 25.0
 unit_size = 4.0
@@ -880,13 +2175,13 @@ unit_size = 4.0
 [node name="Inner" type="AnimatableBody3D" parent="Airlock"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -17.48, 4, -11.6)
 sync_to_physics = false
-script = ExtResource("16")
+script = ExtResource("22")
 degrees = 105.0
 prompt = "Turn the wheel"
 
 [node name="Collision" type="CollisionShape3D" parent="Airlock/Inner"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
-shape = SubResource("InnerBox")
+shape = SubResource("OldInnerBox")
 
 [node name="Leaf" type="CSGCombiner3D" parent="Airlock/Inner"]
 layers = 512
@@ -894,7 +2189,7 @@ layers = 512
 [node name="Plate" type="CSGBox3D" parent="Airlock/Inner/Leaf"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
 size = Vector3(1.16, 2.06, 0.09)
-material = SubResource("Leaf")
+material = SubResource("LeafPaint")
 layers = 512
 
 [node name="Hole" type="CSGCylinder3D" parent="Airlock/Inner/Leaf"]
@@ -903,14 +2198,14 @@ operation = 2
 radius = 0.22
 height = 0.3
 sides = 20
-material = ExtResource("9")
+material = ExtResource("23")
 
 [node name="Porthole" type="CSGCylinder3D" parent="Airlock/Inner"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.6, 1.5, 0)
 radius = 0.22
 height = 0.012
 sides = 20
-material = ExtResource("17")
+material = ExtResource("8")
 layers = 512
 cast_shadow = 0
 
@@ -920,37 +2215,7 @@ inner_radius = 0.21
 outer_radius = 0.255
 sides = 20
 ring_sides = 6
-material = ExtResource("18")
-layers = 512
-
-[node name="Kick" type="CSGBox3D" parent="Airlock/Inner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.24, -0.05)
-size = Vector3(0.96, 0.32, 0.012)
-material = ExtResource("9")
-layers = 512
-
-[node name="Edge" type="CSGBox3D" parent="Airlock/Inner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 1.05, -0.05)
-size = Vector3(0.05, 2.06, 0.012)
-material = SubResource("Rubber")
-layers = 512
-
-[node name="Edge2" type="CSGBox3D" parent="Airlock/Inner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.155, 1.05, -0.05)
-size = Vector3(0.05, 2.06, 0.012)
-material = SubResource("Rubber")
-layers = 512
-
-[node name="Edge3" type="CSGBox3D" parent="Airlock/Inner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.045, -0.05)
-size = Vector3(1.06, 0.05, 0.012)
-material = SubResource("Rubber")
-layers = 512
-
-[node name="Edge4" type="CSGBox3D" parent="Airlock/Inner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.055, -0.05)
-size = Vector3(1.06, 0.05, 0.012)
-material = SubResource("Rubber")
+material = ExtResource("24")
 layers = 512
 
 [node name="PortholeRing2" type="CSGTorus3D" parent="Airlock/Inner"]
@@ -959,38 +2224,47 @@ inner_radius = 0.21
 outer_radius = 0.255
 sides = 20
 ring_sides = 6
-material = ExtResource("18")
+material = ExtResource("24")
 layers = 512
 
-[node name="Kick2" type="CSGBox3D" parent="Airlock/Inner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.24, 0.05)
-size = Vector3(0.96, 0.32, 0.012)
-material = ExtResource("9")
+[node name="Edges" type="MultiMeshInstance3D" parent="Airlock/Inner"]
 layers = 512
+multimesh = SubResource("AirlockInnerEdges")
+cast_shadow = 0
 
-[node name="Edge5" type="CSGBox3D" parent="Airlock/Inner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 1.05, 0.05)
-size = Vector3(0.05, 2.06, 0.012)
-material = SubResource("Rubber")
+[node name="Plates" type="MultiMeshInstance3D" parent="Airlock/Inner"]
 layers = 512
+multimesh = SubResource("AirlockInnerPlates")
 
-[node name="Edge6" type="CSGBox3D" parent="Airlock/Inner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.155, 1.05, 0.05)
-size = Vector3(0.05, 2.06, 0.012)
-material = SubResource("Rubber")
+[node name="Rivets" type="MultiMeshInstance3D" parent="Airlock/Inner"]
 layers = 512
+multimesh = SubResource("AirlockInnerRivets")
+cast_shadow = 0
 
-[node name="Edge7" type="CSGBox3D" parent="Airlock/Inner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.045, 0.05)
-size = Vector3(1.06, 0.05, 0.012)
-material = SubResource("Rubber")
+[node name="Seams" type="MultiMeshInstance3D" parent="Airlock/Inner"]
 layers = 512
+multimesh = SubResource("AirlockInnerSeams")
+cast_shadow = 0
 
-[node name="Edge8" type="CSGBox3D" parent="Airlock/Inner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.055, 0.05)
-size = Vector3(1.06, 0.05, 0.012)
-material = SubResource("Rubber")
+[node name="DoorTextFront" type="Label3D" parent="Airlock/Inner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.98, 0.0545)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.1059, 0.1333, 0.1412, 1)
+text = "SEALED DOOR"
+font_size = 20
 layers = 512
+outline_size = 0
+
+[node name="DoorTextBack" type="Label3D" parent="Airlock/Inner"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0.6, 1.98, -0.0545)
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.1059, 0.1333, 0.1412, 1)
+text = "SEALED DOOR"
+font_size = 20
+layers = 512
+outline_size = 0
 
 [node name="WheelFront" type="Node3D" parent="Airlock/Inner"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.98, 0.12)
@@ -1001,34 +2275,16 @@ inner_radius = 0.15
 outer_radius = 0.185
 sides = 18
 ring_sides = 6
-material = ExtResource("18")
+material = ExtResource("24")
 layers = 512
 
-[node name="Spoke" type="CSGBox3D" parent="Airlock/Inner/WheelFront"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.08, 0)
-size = Vector3(0.16, 0.022, 0.018)
-material = ExtResource("18")
+[node name="Spokes" type="MultiMeshInstance3D" parent="Airlock/Inner/WheelFront"]
 layers = 512
+multimesh = SubResource("AirlockInnerWheelFrontSpokes")
 
-[node name="Spoke2" type="CSGBox3D" parent="Airlock/Inner/WheelFront"]
-transform = Transform3D(-0.866, 0.5, 0, -0.5, -0.866, 0, 0, 0, 1, -0.0693, -0.04, 0)
-size = Vector3(0.16, 0.022, 0.018)
-material = ExtResource("18")
+[node name="Axle" type="MultiMeshInstance3D" parent="Airlock/Inner/WheelFront"]
 layers = 512
-
-[node name="Spoke3" type="CSGBox3D" parent="Airlock/Inner/WheelFront"]
-transform = Transform3D(0.866, 0.5, 0, -0.5, 0.866, 0, 0, 0, 1, 0.0693, -0.04, 0)
-size = Vector3(0.16, 0.022, 0.018)
-material = ExtResource("18")
-layers = 512
-
-[node name="Axle" type="CSGCylinder3D" parent="Airlock/Inner/WheelFront"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.04)
-radius = 0.03
-height = 0.1
-sides = 10
-material = ExtResource("10")
-layers = 512
+multimesh = SubResource("AirlockInnerWheelFrontAxleCyl")
 
 [node name="WheelBack" type="Node3D" parent="Airlock/Inner"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.98, -0.12)
@@ -1039,116 +2295,57 @@ inner_radius = 0.15
 outer_radius = 0.185
 sides = 18
 ring_sides = 6
-material = ExtResource("18")
+material = ExtResource("24")
 layers = 512
 
-[node name="Spoke" type="CSGBox3D" parent="Airlock/Inner/WheelBack"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.08, 0)
-size = Vector3(0.16, 0.022, 0.018)
-material = ExtResource("18")
+[node name="Spokes" type="MultiMeshInstance3D" parent="Airlock/Inner/WheelBack"]
 layers = 512
+multimesh = SubResource("AirlockInnerWheelBackSpokes")
 
-[node name="Spoke2" type="CSGBox3D" parent="Airlock/Inner/WheelBack"]
-transform = Transform3D(-0.866, 0.5, 0, -0.5, -0.866, 0, 0, 0, 1, -0.0693, -0.04, 0)
-size = Vector3(0.16, 0.022, 0.018)
-material = ExtResource("18")
+[node name="Axle" type="MultiMeshInstance3D" parent="Airlock/Inner/WheelBack"]
 layers = 512
-
-[node name="Spoke3" type="CSGBox3D" parent="Airlock/Inner/WheelBack"]
-transform = Transform3D(0.866, 0.5, 0, -0.5, 0.866, 0, 0, 0, 1, 0.0693, -0.04, 0)
-size = Vector3(0.16, 0.022, 0.018)
-material = ExtResource("18")
-layers = 512
-
-[node name="Axle" type="CSGCylinder3D" parent="Airlock/Inner/WheelBack"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.04)
-radius = 0.03
-height = 0.1
-sides = 10
-material = ExtResource("10")
-layers = 512
-
-[node name="Hinge" type="CSGBox3D" parent="Airlock/Inner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.3, 0)
-size = Vector3(0.08, 0.2, 0.12)
-material = ExtResource("9")
-layers = 512
-
-[node name="Hinge2" type="CSGBox3D" parent="Airlock/Inner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 1.05, 0)
-size = Vector3(0.08, 0.2, 0.12)
-material = ExtResource("9")
-layers = 512
-
-[node name="Hinge3" type="CSGBox3D" parent="Airlock/Inner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 1.8, 0)
-size = Vector3(0.08, 0.2, 0.12)
-material = ExtResource("9")
-layers = 512
+multimesh = SubResource("AirlockInnerWheelBackAxleCyl")
 
 [node name="Turn" type="AudioStreamPlayer3D" parent="Airlock/Inner"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1, 0)
-stream = ExtResource("19")
+stream = ExtResource("25")
 bus = &"SFX"
 max_distance = 15.0
 unit_size = 3.0
 
 [node name="Seal" type="AudioStreamPlayer3D" parent="Airlock/Inner"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1, 0)
-stream = ExtResource("20")
+stream = ExtResource("26")
 bus = &"SFX"
 max_distance = 25.0
 unit_size = 4.0
 
-[node name="OuterFrame" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.42, 5.08, -10.095)
-size = Vector3(0.08, 2.16, 0.25)
-material = ExtResource("9")
+[node name="OuterFrame" type="MultiMeshInstance3D" parent="Airlock"]
 layers = 576
+multimesh = SubResource("AirlockOuterFrame")
 
-[node name="OuterFrame2" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.18, 5.08, -10.095)
-size = Vector3(0.08, 2.16, 0.25)
-material = ExtResource("9")
-layers = 576
-
-[node name="OuterFrame3" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.8, 6.12, -10.095)
-size = Vector3(1.16, 0.08, 0.25)
-material = ExtResource("9")
-layers = 576
-
-[node name="InnerFrame" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.49, 5.08, -11.62)
-size = Vector3(0.26, 2.16, 0.08)
-material = ExtResource("9")
+[node name="InnerFrame" type="MultiMeshInstance3D" parent="Airlock"]
 layers = 512
+multimesh = SubResource("AirlockInnerFrame")
 
-[node name="InnerFrame2" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.49, 5.08, -10.38)
-size = Vector3(0.26, 2.16, 0.08)
-material = ExtResource("9")
+[node name="BulbHousings" type="MultiMeshInstance3D" parent="Airlock"]
 layers = 512
-
-[node name="InnerFrame3" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.49, 6.12, -11)
-size = Vector3(0.26, 0.08, 1.16)
-material = ExtResource("9")
-layers = 512
+multimesh = SubResource("AirlockBulbHousings")
+cast_shadow = 0
 
 [node name="OuterBulbs" type="Node3D" parent="Airlock"]
 
 [node name="Inside" type="CSGBox3D" parent="Airlock/OuterBulbs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.8, 6.27, -10.22)
 size = Vector3(0.2, 0.08, 0.05)
-material = ExtResource("15")
+material = ExtResource("21")
 layers = 512
 cast_shadow = 0
 
 [node name="Outside" type="CSGBox3D" parent="Airlock/OuterBulbs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.03, 5.25, -9.98)
 size = Vector3(0.07, 0.1, 0.05)
-material = ExtResource("15")
+material = ExtResource("21")
 layers = 64
 cast_shadow = 0
 
@@ -1157,14 +2354,14 @@ cast_shadow = 0
 [node name="Inside" type="CSGBox3D" parent="Airlock/InnerBulbs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.62, 6.27, -11)
 size = Vector3(0.05, 0.08, 0.2)
-material = ExtResource("15")
+material = ExtResource("21")
 layers = 512
 cast_shadow = 0
 
 [node name="Outside" type="CSGBox3D" parent="Airlock/InnerBulbs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.38, 6.27, -11)
 size = Vector3(0.05, 0.08, 0.2)
-material = ExtResource("15")
+material = ExtResource("21")
 layers = 512
 cast_shadow = 0
 
@@ -1178,323 +2375,106 @@ omni_attenuation = 1.1
 
 [node name="Air" type="AudioStreamPlayer3D" parent="Airlock"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.7, 6.8, -11)
-stream = ExtResource("21")
+stream = ExtResource("27")
 bus = &"SFX"
 max_distance = 15.0
 unit_size = 4.0
 
-[node name="Sink" type="CSGBox3D" parent="Airlock"]
+[node name="Sink" type="StaticBody3D" parent="Airlock"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 4.8, -11.525)
-use_collision = true
-size = Vector3(0.6, 0.16, 0.45)
-material = ExtResource("9")
+
+[node name="Collision" type="CollisionShape3D" parent="Airlock/Sink"]
+shape = SubResource("AirlockSinkBox")
+
+[node name="Basin" type="MultiMeshInstance3D" parent="Airlock"]
 layers = 512
+multimesh = SubResource("AirlockBasin")
 
-[node name="Bowl" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 4.872, -11.525)
-size = Vector3(0.44, 0.024, 0.27)
-material = ExtResource("10")
+[node name="BasinShade" type="MultiMeshInstance3D" parent="Airlock"]
 layers = 512
+multimesh = SubResource("AirlockBasinShade")
+cast_shadow = 0
 
-[node name="SinkFoot" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.68, 4.36, -11.525)
-size = Vector3(0.16, 0.72, 0.19)
-material = ExtResource("9")
+[node name="Pipes" type="MultiMeshInstance3D" parent="Airlock"]
 layers = 512
+multimesh = SubResource("AirlockPipesCyl")
 
-[node name="Tap" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.745, 4.99, -11.525)
-size = Vector3(0.03, 0.22, 0.03)
-material = ExtResource("18")
+[node name="Dispenser" type="MultiMeshInstance3D" parent="Airlock"]
 layers = 512
+multimesh = SubResource("AirlockDispenser")
 
-[node name="Tap2" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.68, 5.095, -11.525)
-size = Vector3(0.16, 0.03, 0.03)
-material = ExtResource("18")
+[node name="HookRail" type="MultiMeshInstance3D" parent="Airlock"]
 layers = 512
+multimesh = SubResource("AirlockHookRail")
 
-[node name="HookRail" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.39, 5.9, -11.865)
-size = Vector3(1.18, 0.08, 0.03)
-material = ExtResource("22")
+[node name="Hooks" type="MultiMeshInstance3D" parent="Airlock"]
 layers = 512
+multimesh = SubResource("AirlockHooks")
 
-[node name="Hook" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.84, 5.86, -11.82)
-size = Vector3(0.024, 0.08, 0.08)
-material = ExtResource("18")
+[node name="Suits" type="MultiMeshInstance3D" parent="Airlock"]
 layers = 512
+multimesh = SubResource("AirlockSuitsCyl")
 
-[node name="Suit" type="Node3D" parent="Airlock"]
-transform = Transform3D(0.9959, -0.0261, -0.0872, 0.0262, 0.9997, 0, 0.0871, -0.0023, 0.9962, -18.84, 5.84, -11.75)
-
-[node name="Hood" type="CSGBox3D" parent="Airlock/Suit"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
-size = Vector3(0.2, 0.26, 0.17)
-material = SubResource("Suit")
+[node name="SuitShoulders" type="MultiMeshInstance3D" parent="Airlock"]
 layers = 512
+multimesh = SubResource("AirlockSuitShoulders")
 
-[node name="Visor" type="CSGBox3D" parent="Airlock/Suit"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0.086)
-size = Vector3(0.15, 0.12, 0.01)
-material = SubResource("Visor")
+[node name="SuitVisors" type="MultiMeshInstance3D" parent="Airlock"]
 layers = 512
+multimesh = SubResource("AirlockSuitVisors")
+cast_shadow = 0
 
-[node name="Body" type="CSGBox3D" parent="Airlock/Suit"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
-size = Vector3(0.26, 0.7, 0.15)
-material = SubResource("Suit")
+[node name="SuitRubber" type="MultiMeshInstance3D" parent="Airlock"]
 layers = 512
-
-[node name="Zip" type="CSGBox3D" parent="Airlock/Suit"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0.077)
-size = Vector3(0.015, 0.66, 0.006)
-material = ExtResource("10")
-layers = 512
-
-[node name="Arm" type="CSGBox3D" parent="Airlock/Suit"]
-transform = Transform3D(0.9994, 0.0349, 0, -0.0349, 0.9994, 0, 0, 0, 1, -0.125, -0.62, 0.03)
-size = Vector3(0.075, 0.68, 0.1)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Leg" type="CSGBox3D" parent="Airlock/Suit"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, -1.26, 0)
-size = Vector3(0.115, 0.64, 0.13)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Boot" type="CSGBox3D" parent="Airlock/Suit"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, -1.62, 0.03)
-size = Vector3(0.11, 0.12, 0.2)
-material = SubResource("Rubber")
-layers = 512
-
-[node name="Arm2" type="CSGBox3D" parent="Airlock/Suit"]
-transform = Transform3D(0.9994, -0.0349, 0, 0.0349, 0.9994, 0, 0, 0, 1, 0.125, -0.62, 0.03)
-size = Vector3(0.075, 0.68, 0.1)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Leg2" type="CSGBox3D" parent="Airlock/Suit"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, -1.26, 0)
-size = Vector3(0.115, 0.64, 0.13)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Boot2" type="CSGBox3D" parent="Airlock/Suit"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, -1.62, 0.03)
-size = Vector3(0.11, 0.12, 0.2)
-material = SubResource("Rubber")
-layers = 512
-
-[node name="Hook2" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.54, 5.86, -11.82)
-size = Vector3(0.024, 0.08, 0.08)
-material = ExtResource("18")
-layers = 512
-
-[node name="Suit2" type="Node3D" parent="Airlock"]
-transform = Transform3D(0.9974, 0.0174, 0.0698, -0.0175, 0.9998, 0, -0.0697, -0.0012, 0.9976, -18.54, 5.84, -11.75)
-
-[node name="Hood" type="CSGBox3D" parent="Airlock/Suit2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
-size = Vector3(0.2, 0.26, 0.17)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Visor" type="CSGBox3D" parent="Airlock/Suit2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0.086)
-size = Vector3(0.15, 0.12, 0.01)
-material = SubResource("Visor")
-layers = 512
-
-[node name="Body" type="CSGBox3D" parent="Airlock/Suit2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
-size = Vector3(0.26, 0.7, 0.15)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Zip" type="CSGBox3D" parent="Airlock/Suit2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0.077)
-size = Vector3(0.015, 0.66, 0.006)
-material = ExtResource("10")
-layers = 512
-
-[node name="Arm" type="CSGBox3D" parent="Airlock/Suit2"]
-transform = Transform3D(0.9994, 0.0349, 0, -0.0349, 0.9994, 0, 0, 0, 1, -0.125, -0.62, 0.03)
-size = Vector3(0.075, 0.68, 0.1)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Leg" type="CSGBox3D" parent="Airlock/Suit2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, -1.26, 0)
-size = Vector3(0.115, 0.64, 0.13)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Boot" type="CSGBox3D" parent="Airlock/Suit2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, -1.62, 0.03)
-size = Vector3(0.11, 0.12, 0.2)
-material = SubResource("Rubber")
-layers = 512
-
-[node name="Arm2" type="CSGBox3D" parent="Airlock/Suit2"]
-transform = Transform3D(0.9994, -0.0349, 0, 0.0349, 0.9994, 0, 0, 0, 1, 0.125, -0.62, 0.03)
-size = Vector3(0.075, 0.68, 0.1)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Leg2" type="CSGBox3D" parent="Airlock/Suit2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, -1.26, 0)
-size = Vector3(0.115, 0.64, 0.13)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Boot2" type="CSGBox3D" parent="Airlock/Suit2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, -1.62, 0.03)
-size = Vector3(0.11, 0.12, 0.2)
-material = SubResource("Rubber")
-layers = 512
-
-[node name="Hook3" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.24, 5.86, -11.82)
-size = Vector3(0.024, 0.08, 0.08)
-material = ExtResource("18")
-layers = 512
-
-[node name="Suit3" type="Node3D" parent="Airlock"]
-transform = Transform3D(0.998, -0.0349, -0.0523, 0.0349, 0.9994, 0, 0.0523, -0.0018, 0.9986, -18.24, 5.84, -11.75)
-
-[node name="Hood" type="CSGBox3D" parent="Airlock/Suit3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
-size = Vector3(0.2, 0.26, 0.17)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Visor" type="CSGBox3D" parent="Airlock/Suit3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0.086)
-size = Vector3(0.15, 0.12, 0.01)
-material = SubResource("Visor")
-layers = 512
-
-[node name="Body" type="CSGBox3D" parent="Airlock/Suit3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
-size = Vector3(0.26, 0.7, 0.15)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Zip" type="CSGBox3D" parent="Airlock/Suit3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0.077)
-size = Vector3(0.015, 0.66, 0.006)
-material = ExtResource("10")
-layers = 512
-
-[node name="Arm" type="CSGBox3D" parent="Airlock/Suit3"]
-transform = Transform3D(0.9994, 0.0349, 0, -0.0349, 0.9994, 0, 0, 0, 1, -0.125, -0.62, 0.03)
-size = Vector3(0.075, 0.68, 0.1)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Leg" type="CSGBox3D" parent="Airlock/Suit3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, -1.26, 0)
-size = Vector3(0.115, 0.64, 0.13)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Boot" type="CSGBox3D" parent="Airlock/Suit3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, -1.62, 0.03)
-size = Vector3(0.11, 0.12, 0.2)
-material = SubResource("Rubber")
-layers = 512
-
-[node name="Arm2" type="CSGBox3D" parent="Airlock/Suit3"]
-transform = Transform3D(0.9994, -0.0349, 0, 0.0349, 0.9994, 0, 0, 0, 1, 0.125, -0.62, 0.03)
-size = Vector3(0.075, 0.68, 0.1)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Leg2" type="CSGBox3D" parent="Airlock/Suit3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, -1.26, 0)
-size = Vector3(0.115, 0.64, 0.13)
-material = SubResource("Suit")
-layers = 512
-
-[node name="Boot2" type="CSGBox3D" parent="Airlock/Suit3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, -1.62, 0.03)
-size = Vector3(0.11, 0.12, 0.2)
-material = SubResource("Rubber")
-layers = 512
-
-[node name="Hook4" type="CSGBox3D" parent="Airlock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.94, 5.86, -11.82)
-size = Vector3(0.024, 0.08, 0.08)
-material = ExtResource("18")
-layers = 512
+multimesh = SubResource("AirlockSuitRubber")
 
 [node name="Quarantine" type="Node3D" parent="."]
 
-[node name="Post" type="CSGBox3D" parent="Quarantine"]
+[node name="Post" type="StaticBody3D" parent="Quarantine"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 5.225, -15.4)
-use_collision = true
-size = Vector3(0.05, 2.45, 0.05)
-material = ExtResource("18")
-layers = 512
 
-[node name="Post2" type="CSGBox3D" parent="Quarantine"]
+[node name="Collision" type="CollisionShape3D" parent="Quarantine/Post"]
+shape = SubResource("QuarantinePostBox")
+
+[node name="Post2" type="StaticBody3D" parent="Quarantine"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 5.225, -12.4)
-use_collision = true
-size = Vector3(0.05, 2.45, 0.05)
-material = ExtResource("18")
-layers = 512
 
-[node name="Rail" type="CSGBox3D" parent="Quarantine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 6.425, -13.9)
-size = Vector3(0.05, 0.05, 3)
-material = ExtResource("18")
-layers = 512
+[node name="Collision" type="CollisionShape3D" parent="Quarantine/Post2"]
+shape = SubResource("QuarantinePost2Box")
 
-[node name="Post3" type="CSGBox3D" parent="Quarantine"]
+[node name="Post3" type="StaticBody3D" parent="Quarantine"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 5.225, -15.4)
-use_collision = true
-size = Vector3(0.05, 2.45, 0.05)
-material = ExtResource("18")
-layers = 512
 
-[node name="Post4" type="CSGBox3D" parent="Quarantine"]
+[node name="Collision" type="CollisionShape3D" parent="Quarantine/Post3"]
+shape = SubResource("QuarantinePost3Box")
+
+[node name="Post4" type="StaticBody3D" parent="Quarantine"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 5.225, -12.4)
-use_collision = true
-size = Vector3(0.05, 2.45, 0.05)
-material = ExtResource("18")
-layers = 512
 
-[node name="Rail2" type="CSGBox3D" parent="Quarantine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 6.425, -13.9)
-size = Vector3(0.05, 0.05, 3)
-material = ExtResource("18")
-layers = 512
+[node name="Collision" type="CollisionShape3D" parent="Quarantine/Post4"]
+shape = SubResource("QuarantinePost4Box")
 
-[node name="Rail3" type="CSGBox3D" parent="Quarantine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.425, -15.4)
-size = Vector3(3, 0.05, 0.05)
-material = ExtResource("18")
+[node name="Posts" type="MultiMeshInstance3D" parent="Quarantine"]
 layers = 512
+multimesh = SubResource("QuarantinePostsCyl")
 
-[node name="Rail4" type="CSGBox3D" parent="Quarantine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.425, -12.4)
-size = Vector3(3, 0.05, 0.05)
-material = ExtResource("18")
+[node name="Joints" type="MultiMeshInstance3D" parent="Quarantine"]
 layers = 512
+multimesh = SubResource("QuarantineJoints")
+
+[node name="Rings" type="MultiMeshInstance3D" parent="Quarantine"]
+layers = 512
+multimesh = SubResource("QuarantineRings")
+cast_shadow = 0
 
 [node name="North" type="StaticBody3D" parent="Quarantine"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 5.26, -15.4)
 
 [node name="Collision" type="CollisionShape3D" parent="Quarantine/North"]
-shape = SubResource("NorthBox")
+shape = SubResource("OldNorthBox")
 
 [node name="Plastic" type="MeshInstance3D" parent="Quarantine/North"]
-mesh = SubResource("NorthQuad")
+mesh = SubResource("OldNorthQuad")
 layers = 512
 cast_shadow = 0
 
@@ -1502,10 +2482,10 @@ cast_shadow = 0
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.3, 5.26, -13.9)
 
 [node name="Collision" type="CollisionShape3D" parent="Quarantine/West"]
-shape = SubResource("WestBox")
+shape = SubResource("OldWestBox")
 
 [node name="Plastic" type="MeshInstance3D" parent="Quarantine/West"]
-mesh = SubResource("WestQuad")
+mesh = SubResource("OldWestQuad")
 layers = 512
 cast_shadow = 0
 
@@ -1513,10 +2493,10 @@ cast_shadow = 0
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.3, 5.26, -13.9)
 
 [node name="Collision" type="CollisionShape3D" parent="Quarantine/East"]
-shape = SubResource("EastBox")
+shape = SubResource("OldEastBox")
 
 [node name="Plastic" type="MeshInstance3D" parent="Quarantine/East"]
-mesh = SubResource("EastQuad")
+mesh = SubResource("OldEastQuad")
 layers = 512
 cast_shadow = 0
 
@@ -1524,10 +2504,10 @@ cast_shadow = 0
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -16.15, 5.26, -12.4)
 
 [node name="Collision" type="CollisionShape3D" parent="Quarantine/SouthWest"]
-shape = SubResource("SouthWestBox")
+shape = SubResource("OldSouthWestBox")
 
 [node name="Plastic" type="MeshInstance3D" parent="Quarantine/SouthWest"]
-mesh = SubResource("SouthWestQuad")
+mesh = SubResource("OldSouthWestQuad")
 layers = 512
 cast_shadow = 0
 
@@ -1535,147 +2515,68 @@ cast_shadow = 0
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -14.2, 5.26, -12.4)
 
 [node name="Collision" type="CollisionShape3D" parent="Quarantine/SouthEast"]
-shape = SubResource("SouthEastBox")
+shape = SubResource("OldSouthEastBox")
 
 [node name="Plastic" type="MeshInstance3D" parent="Quarantine/SouthEast"]
-mesh = SubResource("SouthEastQuad")
+mesh = SubResource("OldSouthEastQuad")
 layers = 512
 cast_shadow = 0
 
 [node name="Bed" type="Node3D" parent="."]
 
-[node name="Frame" type="CSGBox3D" parent="Bed"]
+[node name="Frame" type="StaticBody3D" parent="Bed"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 4.46, -14.1)
-use_collision = true
-size = Vector3(1, 0.08, 2.1)
-material = ExtResource("9")
-layers = 512
 
-[node name="Mattress" type="CSGBox3D" parent="Bed"]
+[node name="Collision" type="CollisionShape3D" parent="Bed/Frame"]
+shape = SubResource("BedFrameBox")
+
+[node name="Mattress" type="StaticBody3D" parent="Bed"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 4.56, -14.1)
-use_collision = true
-size = Vector3(0.88, 0.12, 2)
-material = SubResource("Mattress")
-layers = 512
 
-[node name="Pillow" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, 0.9976, -14.8, 4.66, -14.82)
-size = Vector3(0.6, 0.1, 0.34)
-material = SubResource("Pillow")
-layers = 512
+[node name="Collision" type="CollisionShape3D" parent="Bed/Mattress"]
+shape = SubResource("BedMattressBox")
 
-[node name="Leg" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.28, 4.5, -15.15)
-size = Vector3(0.04, 1, 0.04)
-material = ExtResource("9")
+[node name="Rails" type="MultiMeshInstance3D" parent="Bed"]
 layers = 512
+multimesh = SubResource("BedRails")
 
-[node name="Leg2" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.32, 4.5, -15.15)
-size = Vector3(0.04, 1, 0.04)
-material = ExtResource("9")
+[node name="Ends" type="MultiMeshInstance3D" parent="Bed"]
 layers = 512
+multimesh = SubResource("BedEndsCyl")
 
-[node name="EndRail" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 4.98, -15.15)
-size = Vector3(0.96, 0.04, 0.036)
-material = ExtResource("9")
+[node name="Casters" type="MultiMeshInstance3D" parent="Bed"]
 layers = 512
+multimesh = SubResource("BedCastersCyl")
 
-[node name="Leg3" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.28, 4.375, -13.05)
-size = Vector3(0.04, 0.75, 0.04)
-material = ExtResource("9")
+[node name="Ticking" type="MultiMeshInstance3D" parent="Bed"]
 layers = 512
+multimesh = SubResource("BedTicking")
 
-[node name="Leg4" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.32, 4.375, -13.05)
-size = Vector3(0.04, 0.75, 0.04)
-material = ExtResource("9")
+[node name="Pillow" type="MultiMeshInstance3D" parent="Bed"]
 layers = 512
+multimesh = SubResource("BedPillow")
 
-[node name="EndRail2" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 4.73, -13.05)
-size = Vector3(0.96, 0.04, 0.036)
-material = ExtResource("9")
+[node name="Straps" type="MultiMeshInstance3D" parent="Bed"]
 layers = 512
+multimesh = SubResource("BedStraps")
 
-[node name="Strap" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(0.9703, 0, -0.2419, 0, 1, 0, 0.2419, 0, 0.9703, -15.16, 4.63, -14.4)
-size = Vector3(0.3, 0.014, 0.06)
-material = SubResource("Strap")
+[node name="Buckles" type="MultiMeshInstance3D" parent="Bed"]
 layers = 512
+multimesh = SubResource("BedBuckles")
 
-[node name="StrapEnd" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(0.9976, 0.0698, 0, -0.0695, 0.9938, 0.0872, 0.0061, -0.0869, 0.9962, -15.33, 4.42, -14.44)
-size = Vector3(0.014, 0.4, 0.06)
-material = SubResource("Strap")
+[node name="LampCase" type="MultiMeshInstance3D" parent="Bed"]
 layers = 512
+multimesh = SubResource("BedLampCase")
+cast_shadow = 0
 
-[node name="Buckle" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.34, 4.24, -14.455)
-size = Vector3(0.02, 0.06, 0.075)
-material = ExtResource("18")
+[node name="LampStem" type="MultiMeshInstance3D" parent="Bed"]
 layers = 512
-
-[node name="Strap2" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, -14.44, 4.63, -14.4)
-size = Vector3(0.3, 0.014, 0.06)
-material = SubResource("Strap")
-layers = 512
-
-[node name="StrapEnd2" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(0.9976, -0.0698, 0, 0.0695, 0.9938, -0.0872, 0.0061, 0.0869, 0.9962, -14.27, 4.42, -14.36)
-size = Vector3(0.014, 0.4, 0.06)
-material = SubResource("Strap")
-layers = 512
-
-[node name="Buckle2" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.26, 4.24, -14.345)
-size = Vector3(0.02, 0.06, 0.075)
-material = ExtResource("18")
-layers = 512
-
-[node name="Strap3" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(0.9703, 0, -0.2419, 0, 1, 0, 0.2419, 0, 0.9703, -15.16, 4.63, -13.55)
-size = Vector3(0.3, 0.014, 0.06)
-material = SubResource("Strap")
-layers = 512
-
-[node name="StrapEnd3" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(0.9976, 0.0698, 0, -0.0695, 0.9938, 0.0872, 0.0061, -0.0869, 0.9962, -15.33, 4.42, -13.59)
-size = Vector3(0.014, 0.4, 0.06)
-material = SubResource("Strap")
-layers = 512
-
-[node name="Buckle3" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.34, 4.24, -13.605)
-size = Vector3(0.02, 0.06, 0.075)
-material = ExtResource("18")
-layers = 512
-
-[node name="Strap4" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, -14.44, 4.63, -13.55)
-size = Vector3(0.3, 0.014, 0.06)
-material = SubResource("Strap")
-layers = 512
-
-[node name="StrapEnd4" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(0.9976, -0.0698, 0, 0.0695, 0.9938, -0.0872, 0.0061, 0.0869, 0.9962, -14.27, 4.42, -13.51)
-size = Vector3(0.014, 0.4, 0.06)
-material = SubResource("Strap")
-layers = 512
-
-[node name="Buckle4" type="CSGBox3D" parent="Bed"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.26, 4.24, -13.495)
-size = Vector3(0.02, 0.06, 0.075)
-material = ExtResource("18")
-layers = 512
+multimesh = SubResource("BedLampStemCyl")
 
 [node name="Lamp" type="CSGBox3D" parent="Bed"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.35, -13.9)
 size = Vector3(0.5, 0.05, 0.12)
-material = ExtResource("23")
+material = ExtResource("28")
 layers = 512
 cast_shadow = 0
 
@@ -1689,242 +2590,125 @@ omni_attenuation = 1.2
 
 [node name="Duct" type="Node3D" parent="."]
 
-[node name="Duct" type="CSGBox3D" parent="Duct"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.875, 6.91, -14.975)
-size = Vector3(3.05, 0.38, 0.45)
-material = ExtResource("9")
+[node name="Sheets" type="MultiMeshInstance3D" parent="Duct"]
 layers = 512
+multimesh = SubResource("DuctSheets")
 
-[node name="Flange" type="CSGBox3D" parent="Duct"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 6.91, -14.975)
-size = Vector3(0.04, 0.44, 0.51)
-material = ExtResource("18")
+[node name="Flanges" type="MultiMeshInstance3D" parent="Duct"]
 layers = 512
+multimesh = SubResource("DuctFlanges")
 
-[node name="Flange2" type="CSGBox3D" parent="Duct"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8, 6.91, -14.975)
-size = Vector3(0.04, 0.44, 0.51)
-material = ExtResource("18")
+[node name="Hangers" type="MultiMeshInstance3D" parent="Duct"]
 layers = 512
+multimesh = SubResource("DuctHangers")
+cast_shadow = 0
 
-[node name="Flange3" type="CSGBox3D" parent="Duct"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.91, -14.975)
-size = Vector3(0.04, 0.44, 0.51)
-material = ExtResource("18")
+[node name="Grille" type="MultiMeshInstance3D" parent="Duct"]
 layers = 512
+multimesh = SubResource("DuctGrille")
+cast_shadow = 0
 
-[node name="Drop" type="CSGBox3D" parent="Duct"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.61, -14.975)
-size = Vector3(0.7, 0.22, 0.39)
-material = ExtResource("9")
+[node name="Slats" type="MultiMeshInstance3D" parent="Duct"]
 layers = 512
+multimesh = SubResource("DuctSlats")
+cast_shadow = 0
 
-[node name="Grille" type="CSGBox3D" parent="Duct"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.495, -14.975)
-size = Vector3(0.6, 0.01, 0.31)
-material = ExtResource("10")
+[node name="DuctStains" type="MultiMeshInstance3D" parent="Duct"]
 layers = 512
-
-[node name="Slat" type="CSGBox3D" parent="Duct"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.4825, -15.1)
-size = Vector3(0.6, 0.015, 0.02)
-material = ExtResource("18")
-layers = 512
-
-[node name="Slat2" type="CSGBox3D" parent="Duct"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.4825, -15.035)
-size = Vector3(0.6, 0.015, 0.02)
-material = ExtResource("18")
-layers = 512
-
-[node name="Slat3" type="CSGBox3D" parent="Duct"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.4825, -14.97)
-size = Vector3(0.6, 0.015, 0.02)
-material = ExtResource("18")
-layers = 512
-
-[node name="Slat4" type="CSGBox3D" parent="Duct"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.4825, -14.905)
-size = Vector3(0.6, 0.015, 0.02)
-material = ExtResource("18")
-layers = 512
-
-[node name="Slat5" type="CSGBox3D" parent="Duct"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.4825, -14.84)
-size = Vector3(0.6, 0.015, 0.02)
-material = ExtResource("18")
-layers = 512
+cast_shadow = 0
+multimesh = SubResource("DuctDuctStainsPic")
 
 [node name="Ventilator" type="Node3D" parent="."]
 transform = Transform3D(0.8829, 0, -0.4695, 0, 1, 0, 0.4695, 0, 0.8829, -13, 4, -11.35)
 
-[node name="Case" type="CSGBox3D" parent="Ventilator"]
+[node name="Case" type="StaticBody3D" parent="Ventilator"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.275, 0)
-use_collision = true
-size = Vector3(0.7, 0.55, 0.5)
-material = ExtResource("9")
-layers = 512
 
-[node name="Screen" type="CSGBox3D" parent="Ventilator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.3, 0.255)
-size = Vector3(0.26, 0.3, 0.012)
-material = SubResource("Visor")
-layers = 512
+[node name="Collision" type="CollisionShape3D" parent="Ventilator/Case"]
+shape = SubResource("HullVentilatorCase")
 
-[node name="Bellows" type="CSGBox3D" parent="Ventilator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 0.27, 0)
-size = Vector3(0.12, 0.3, 0.3)
-material = ExtResource("17")
+[node name="Panels" type="MultiMeshInstance3D" parent="Ventilator"]
 layers = 512
+multimesh = SubResource("VentilatorPanels")
 
-[node name="Knob" type="CSGCylinder3D" parent="Ventilator"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.08, 0.12, 0.262)
-radius = 0.03
-height = 0.03
-sides = 10
-material = ExtResource("10")
+[node name="Trim" type="MultiMeshInstance3D" parent="Ventilator"]
 layers = 512
+multimesh = SubResource("VentilatorTrim")
 
-[node name="Knob2" type="CSGCylinder3D" parent="Ventilator"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.08, 0.24, 0.262)
-radius = 0.03
-height = 0.03
-sides = 10
-material = ExtResource("10")
+[node name="Face" type="MultiMeshInstance3D" parent="Ventilator"]
 layers = 512
+multimesh = SubResource("VentilatorFace")
+cast_shadow = 0
 
-[node name="Knob3" type="CSGCylinder3D" parent="Ventilator"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.08, 0.36, 0.262)
-radius = 0.03
-height = 0.03
-sides = 10
-material = ExtResource("10")
+[node name="Vents" type="MultiMeshInstance3D" parent="Ventilator"]
 layers = 512
+multimesh = SubResource("VentilatorVents")
+cast_shadow = 0
 
-[node name="Leg" type="CSGBox3D" parent="Ventilator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.06, -0.2)
-size = Vector3(0.24, 0.03, 0.03)
-material = ExtResource("18")
+[node name="Knobs" type="MultiMeshInstance3D" parent="Ventilator"]
 layers = 512
+multimesh = SubResource("VentilatorKnobsCyl")
 
-[node name="Wheel" type="CSGBox3D" parent="Ventilator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0.06, -0.2)
-size = Vector3(0.09, 0.09, 0.03)
-material = SubResource("Rubber")
+[node name="Bellows" type="MultiMeshInstance3D" parent="Ventilator"]
 layers = 512
+multimesh = SubResource("VentilatorBellowsCyl")
 
-[node name="Leg2" type="CSGBox3D" parent="Ventilator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.06, 0.2)
-size = Vector3(0.24, 0.03, 0.03)
-material = ExtResource("18")
+[node name="BellowRibs" type="MultiMeshInstance3D" parent="Ventilator"]
 layers = 512
+multimesh = SubResource("VentilatorBellowRibsCyl")
 
-[node name="Wheel2" type="CSGBox3D" parent="Ventilator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0.06, 0.2)
-size = Vector3(0.09, 0.09, 0.03)
-material = SubResource("Rubber")
+[node name="Legs" type="MultiMeshInstance3D" parent="Ventilator"]
 layers = 512
+multimesh = SubResource("VentilatorLegsCyl")
 
-[node name="Leg3" type="CSGBox3D" parent="Ventilator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.49, -0.2)
-size = Vector3(0.24, 0.03, 0.03)
-material = ExtResource("18")
+[node name="Wheels" type="MultiMeshInstance3D" parent="Ventilator"]
 layers = 512
+multimesh = SubResource("VentilatorWheelsCyl")
 
-[node name="Wheel3" type="CSGBox3D" parent="Ventilator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0.49, -0.2)
-size = Vector3(0.09, 0.09, 0.03)
-material = SubResource("Rubber")
-layers = 512
+[node name="Hose" type="Node3D" parent="."]
 
-[node name="Leg4" type="CSGBox3D" parent="Ventilator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.49, 0.2)
-size = Vector3(0.24, 0.03, 0.03)
-material = ExtResource("18")
+[node name="Tube" type="MultiMeshInstance3D" parent="Hose"]
 layers = 512
+multimesh = SubResource("HoseTubeCyl")
 
-[node name="Wheel4" type="CSGBox3D" parent="Ventilator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0.49, 0.2)
-size = Vector3(0.09, 0.09, 0.03)
-material = SubResource("Rubber")
+[node name="Ribs" type="MultiMeshInstance3D" parent="Hose"]
 layers = 512
+multimesh = SubResource("HoseRibsCyl")
 
-[node name="Hose" type="CSGBox3D" parent="."]
-transform = Transform3D(-0.3939, -0.4901, -0.7776, 0, 0.846, -0.5332, 0.9191, -0.21, -0.3333, -13.725, 4.18, -11.675)
-size = Vector3(0.045, 0.045, 0.4801)
-material = SubResource("Hose")
+[node name="Mask" type="MultiMeshInstance3D" parent="Hose"]
 layers = 512
-
-[node name="Hose2" type="CSGBox3D" parent="."]
-transform = Transform3D(-0.4472, -0.0599, -0.8924, 0, 0.9978, -0.0669, 0.8944, -0.0299, -0.4462, -14.1, 4.045, -11.85)
-size = Vector3(0.045, 0.045, 0.4782)
-material = SubResource("Hose")
-layers = 512
-
-[node name="Hose3" type="CSGBox3D" parent="."]
-transform = Transform3D(-0.6839, 0, -0.7295, 0, 1, 0, 0.7295, 0, -0.6839, -14.46, 4.03, -12.1)
-size = Vector3(0.045, 0.045, 0.4686)
-material = SubResource("Hose")
-layers = 512
-
-[node name="Hose4" type="CSGBox3D" parent="."]
-transform = Transform3D(-0.9749, 0, -0.2228, 0, 1, 0, 0.2228, 0, -0.9749, -14.66, 4.03, -12.425)
-size = Vector3(0.045, 0.045, 0.389)
-material = SubResource("Hose")
-layers = 512
-
-[node name="Hose5" type="CSGBox3D" parent="."]
-transform = Transform3D(-0.9524, -0.0785, 0.2945, 0, 0.9662, 0.2577, -0.3048, 0.2454, -0.9203, -14.66, 4.065, -12.725)
-size = Vector3(0.045, 0.045, 0.3017)
-material = SubResource("Hose")
-layers = 512
-
-[node name="Hose6" type="CSGBox3D" parent="."]
-transform = Transform3D(-0.8805, -0.4254, 0.2094, 0, 0.4416, 0.8972, -0.4741, 0.79, -0.3888, -14.585, 4.25, -12.915)
-size = Vector3(0.045, 0.045, 0.3644)
-material = SubResource("Hose")
-layers = 512
-
-[node name="Hose7" type="CSGBox3D" parent="."]
-transform = Transform3D(-0.8944, 0.4108, -0.1767, 0, 0.395, 0.9187, 0.4472, 0.8217, -0.3533, -14.575, 4.53, -13.03)
-size = Vector3(0.045, 0.045, 0.313)
-material = SubResource("Hose")
-layers = 512
-
-[node name="Hose8" type="CSGBox3D" parent="."]
-transform = Transform3D(-0.9055, 0, -0.4244, 0, 1, 0, 0.4244, 0, -0.9055, -14.675, 4.66, -13.24)
-size = Vector3(0.045, 0.045, 0.3834)
-material = SubResource("Hose")
-layers = 512
-
-[node name="Hose9" type="CSGBox3D" parent="."]
-transform = Transform3D(-0.9923, 0, -0.124, 0, 1, 0, 0.124, 0, -0.9923, -14.775, 4.66, -13.6)
-size = Vector3(0.045, 0.045, 0.4331)
-material = SubResource("Hose")
-layers = 512
+multimesh = SubResource("HoseMaskCyl")
 
 [node name="Fan" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.6, 6.4, -14.6)
-stream = ExtResource("24")
+stream = ExtResource("29")
 bus = &"SFX"
 max_distance = 14.0
 unit_size = 3.0
 
 [node name="Nails" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.7, -10.1)
-stream = ExtResource("25")
+stream = ExtResource("30")
 bus = &"SFX"
 max_distance = 14.0
 unit_size = 3.0
 
 [node name="Occluder" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 7.3, -13.1)
-occluder = SubResource("Wall0")
+occluder = SubResource("OldWall0")
 
 [node name="Occluder2" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.9, 5.6, -13.1)
-occluder = SubResource("Wall1")
+occluder = SubResource("OldWall1")
 
 [node name="Occluder3" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 5.6, -13.1)
-occluder = SubResource("Wall2")
+occluder = SubResource("OldWall2")
+
+[node name="Occluder4" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5.6, -13.85)
+occluder = SubResource("HideFanWall")
+
+[node name="Occluder5" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3.9, -13.1)
+occluder = SubResource("HideFloor")
