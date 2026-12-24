@@ -1,6 +1,7 @@
 extends Node
 ## Test builds only, take it out before the release. Notes how far the start of the hospital gets, because a phone that
 ## closes the game says nothing. After a failed start the main menu shows the notes, and each new try leaves something out.
+## It also keeps a trail of the whole game, the lobby and co-op too. One that breaks off is shown at the next start.
 
 const DIARY := "user://start_diary.txt"
 ## Exists only while Android is asked why the game closed, so that a phone that cannot answer is asked once.
@@ -9,6 +10,11 @@ const GOOD := "PLAYED"
 ## The way that got to the game. It is used from then on.
 const GOOD_WAY := "user://start_way.txt"
 const PLAYED_AFTER := 10.0
+## What the game has done since it was opened.
+const TRAIL := "user://trail.txt"
+const TRAIL_EVERY := 5.0
+## Such a line at the end of the trail means that the game was not closed by a fault.
+const CLOSED_WELL: Array[String] = ["CLOSED", "IN THE BACKGROUND"]
 const NOTED_FRAMES: Array[int] = [1, 2, 3, 10, 60, 300]
 const TRIES: Array[String] = ["normal", "without sound, shadows, culling and the third floor look", "no sound", "no occlusion culling", "third floor plain"]
 const REASONS := {1: "closed itself", 2: "killed by a signal", 3: "LOW MEMORY", 4: "crash in Java", 5: "CRASH IN NATIVE CODE", 6: "not responding", 7: "failed to start", 9: "used too much", 10: "closed by the user", 11: "user stopped", 13: "other"}
@@ -19,12 +25,73 @@ var active := OS.has_feature("android")
 var _began := 0
 var _frame := 0
 var _way := 0
+var _since := 0.0
+var _team := -1
+## The end of the last trail, if it broke off.
+var _broke_off := PackedStringArray()
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if active and failed_starts() > 0:
+	if active:
+		follow()
+
+
+## Looks at the last trail and begins a new one.
+func follow() -> void:
+	_broke_off = _last_trail()
+	_write("version %s\n" % _version(), FileAccess.WRITE, TRAIL)
+	step("OPENED")
+	if failed_starts() > 0 or _broke_off:
 		show_report()
+	get_tree().scene_changed.connect(func() -> void: step("scene " + get_tree().current_scene.name))
+	# It comes after this one.
+	await get_tree().process_frame
+	var net := Network.it
+	net.joined.connect(step.bind("joined a room"))
+	net.team_changed.connect(_on_team)
+	net.called.connect(step.bind("co-op: loading"))
+	net.entered.connect(step.bind("co-op: everybody enters"))
+	net.closed.connect(func(why: String) -> void: step("co-op closed: " + why))
+
+
+## It also comes with every ping.
+func _on_team() -> void:
+	if GameSession.players.size() != _team:
+		_team = GameSession.players.size()
+		step("squad of %d" % _team)
+
+
+func _process(delta: float) -> void:
+	_since += delta
+	if active and _since > TRAIL_EVERY:
+		step("%d fps" % Engine.get_frames_per_second())
+
+
+func _notification(what: int) -> void:
+	if not active:
+		return
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED:
+			step(CLOSED_WELL[1])
+		NOTIFICATION_APPLICATION_RESUMED:
+			step("BACK")
+		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_EXIT_TREE:
+			step(CLOSED_WELL[0])
+
+
+func step(what: String) -> void:
+	_since = 0.0
+	_write("%.0f s  %s%s\n" % [Time.get_ticks_msec() / 1000.0, what, _memory()], FileAccess.READ_WRITE, TRAIL)
+
+
+func _last_trail() -> PackedStringArray:
+	if not FileAccess.file_exists(TRAIL):
+		return []
+	var lines := FileAccess.get_file_as_string(TRAIL).strip_edges().split("\n")
+	if lines[0] != "version " + _version() or CLOSED_WELL.any(func(end: String) -> bool: return lines[-1].contains(end)):
+		return []
+	return lines.slice(maxi(1, lines.size() - 12))
 
 
 ## How many starts in a row did not reach the game, with this version of the app.
@@ -96,10 +163,10 @@ func _note(what: String) -> void:
 	_write("%.1f s  %s%s\n" % [(Time.get_ticks_msec() - _began) / 1000.0, what, _memory()], FileAccess.READ_WRITE)
 
 
-func _write(text: String, mode: FileAccess.ModeFlags) -> void:
-	if not FileAccess.file_exists(DIARY):
+func _write(text: String, mode: FileAccess.ModeFlags, path := DIARY) -> void:
+	if not FileAccess.file_exists(path):
 		mode = FileAccess.WRITE
-	var file := FileAccess.open(DIARY, mode)
+	var file := FileAccess.open(path, mode)
 	if file:
 		file.seek_end()
 		file.store_string(text)
@@ -139,7 +206,10 @@ func report() -> String:
 	if device == null:
 		lines.append("no Vulkan")
 	lines.append_array(_android_says())
-	var parts := _parts()
+	if _broke_off:
+		lines.append("THE END OF THE LAST TIME:")
+		lines.append_array(_broke_off)
+	var parts := _parts() if failed_starts() > 0 else PackedStringArray()
 	for part in parts:
 		var notes := part.strip_edges().split("\n")
 		lines.append("TRY: %s" % notes[0])
@@ -223,7 +293,7 @@ func show_report() -> void:
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
 	back.add_child(box)
 	var title := Label.new()
-	title.text = "The game closed while it was starting."
+	title.text = "The game closed while it was starting." if failed_starts() > 0 else "The game closed by itself last time."
 	title.add_theme_font_size_override("font_size", 30)
 	box.add_child(title)
 	var text := report()
@@ -238,7 +308,7 @@ func show_report() -> void:
 		copy.text = "COPIED. PASTE IT IN THE CHAT")
 	var close := Button.new()
 	close.name = "Close"
-	close.text = "2. TRY AGAIN (TRY %d)" % (next_way() + 1)
+	close.text = "2. TRY AGAIN (TRY %d)" % (next_way() + 1) if failed_starts() > 0 else "2. PLAY ON"
 	close.pressed.connect(layer.queue_free)
 	for button: Button in [copy, close]:
 		button.custom_minimum_size.y = 90

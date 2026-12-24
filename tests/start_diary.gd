@@ -49,8 +49,39 @@ func _initialize() -> void:
 	check(diary.next_way() == 2, "a way that worked is kept")
 	DirAccess.remove_absolute(diary.GOOD_WAY)
 	DirAccess.remove_absolute(diary.DIARY)
+	await _trail()
 	print("%d failed" % failures)
 	quit(mini(failures, 1))
+
+
+## The trail of the whole game: what is shown at the next start if it breaks off.
+func _trail() -> void:
+	DirAccess.remove_absolute(diary.TRAIL)
+	await diary.follow()
+	check(not diary.has_node("Report"), "no report the first time")
+	change_scene_to_file("res://scenes/ui/squad_lobby.tscn")
+	for i in 30:
+		await process_frame
+	Network.it.host(load("res://maps/waipu_hospital.tres"))
+	await process_frame
+	Network.it.leave()
+	var text := FileAccess.get_file_as_string(diary.TRAIL)
+	check(text.contains("OPENED") and text.contains("scene SquadLobby") and text.contains("squad of 1"), "it follows him into the lobby")
+	var last: PackedStringArray = diary._last_trail()
+	check(last.size() == 3 and last[-1].contains("SquadLobby"), "a trail that breaks off is found")
+	diary._broke_off = last
+	check(diary.report().contains("THE END OF THE LAST TIME") and diary.report().contains("squad of 1"), "and it is in the report")
+	diary.show_report()
+	check(diary.get_node("Report").find_child("Close", true, false).text == "2. PLAY ON", "it can be closed")
+	diary.get_node("Report").free()
+	diary.step("IN THE BACKGROUND")
+	check(diary._last_trail().is_empty(), "closed from the background is no fault")
+	diary.step("BACK")
+	check(not diary._last_trail().is_empty(), "after he came back it is one again")
+	diary.step("CLOSED")
+	check(diary._last_trail().is_empty(), "closed well is no fault")
+	diary.active = false
+	DirAccess.remove_absolute(diary.TRAIL)
 
 
 func check(passed: bool, text: String) -> void:

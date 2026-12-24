@@ -46,6 +46,8 @@ func _look() -> void:
 	var desk: Node3D = level.get_node("Lobby/Reception")
 	var solids := desk.find_children("*", "CollisionShape3D", true, false).size()
 	check(solids > 0, "and they are as solid as before")
+	# The engine keeps room for so many at once, 4 MB each. 64 of them are more than some phones have left.
+	check(ProjectSettings.get_setting("rendering/reflections/reflection_atlas/reflection_count") == 1, "room for one reflection, not for 64")
 
 
 func _rooms() -> void:
