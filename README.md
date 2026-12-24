@@ -10,6 +10,7 @@ They follow the sheets `docs/sketches/ui/00` to `04_pause_menu` and are in `scen
 
 - Main menu: the corridor on the right is live 3D, `scenes/ui/menu_corridor.tscn`.
 - Map select: one card for each `.tres` in `maps/` that is listed in `maps` on `scenes/ui/map_select.tscn`. A locked map shows nothing of itself.
+  The second map is planned for an update after the release, and its card says so.
   Waipu Hospital opens the grey-box, until its own first scene is built. Change `entry_scene_path` in `maps/waipu_hospital.tres` then.
 - Character select: one card for each `.tres` in `characters/` that is listed in `characters` on `scenes/ui/character_select.tscn`.
   In the solo game Pedro and Jose are locked until it is finished as Lukas, and until they have a story: give them a `model_scene` then.
