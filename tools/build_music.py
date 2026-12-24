@@ -2,9 +2,9 @@
 
     python3 tools/build_music.py        (needs numpy and ffmpeg)
 
-Derelict Wards, Shrouded Breath and Dawn After are songs made with Google's Gemini. calm, hunted and piano are sounds from
-ElevenLabs. They stand in for the two songs that are not there yet: calm and chase. To put a real one in, save it in
-tools/music and use whole() or loop() for it below.
+Derelict Wards, Deserted Wards, Shrouded Breath and Dawn After are songs made with Google's Gemini. hunted is a sound from
+ElevenLabs, for the stand-in of the one song that is not there yet: chase. To put the real one in, save it in tools/music
+and use whole() or loop() for it below.
 """
 import os
 import re
@@ -75,16 +75,10 @@ def main():
     breath = read('shrouded_breath')
     save('near', loop(breath, *NEAR))
 
-    # Calm, until there is a real song: the drone, and the same one a third lower and longer, so that together they only
-    # repeat after 100 seconds. Three times a note of the piano, tuned to the drone.
-    drone = read('calm')[:20 * RATE]
-    low = as_long(drone, 25 * RATE)
-    calm = np.tile(drone, (5, 1)) + .7 * np.roll(np.tile(low, (4, 1)), 7 * RATE, 0)
-    for at, half_tones, size in ((13.0, -6, .8), (47.5, 1, .55), (71.0, -6, .7)):
-        note = at_speed(read('piano'), 2 ** (half_tones / 12))
-        note = note * np.clip(np.arange(len(note))[::-1] / RATE, 0, 1)[:, None]
-        calm[int(at * RATE):int(at * RATE) + len(note)] += size * note
-    save('calm', calm)
+    # It says everything twice, 80 s apart. So it plays once from its beginning, and then goes round from CALM on: that is
+    # loop_offset in assets/music/calm.ogg.import.
+    wards = read('deserted_wards')
+    save('calm', np.concatenate([wards[:int(CALM[0] * RATE)], loop(wards, *CALM)]))
 
     # Chase, until there is a real song: Shrouded Breath, faster, over the drone with the heartbeat.
     chase = at_speed(loop(breath, *NEAR), 1.18)
@@ -94,8 +88,9 @@ def main():
     save('chase', chase * .1)
 
 
-# Where the loop of Shrouded Breath begins and ends, in seconds: two places that sound alike.
+# Where the loops of Shrouded Breath and Deserted Wards begin and end, in seconds: two places that sound alike.
 NEAR = 14.42, 89.85
+CALM = 45.8, 125.8
 
 if __name__ == '__main__':
     main()

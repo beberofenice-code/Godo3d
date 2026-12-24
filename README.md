@@ -52,7 +52,7 @@ Up to three phones on the same Wi-Fi or hotspot, sheet `docs/sketches/ui/05_mult
   The morgue visitor only comes for whoever took the key; the others hear the feet.
 - `scripts/net/rescue.gd`: whoever is caught goes down and bleeds for 45 s. A teammate within 1.8 m holds INTERACT for 3.5 s (Jose 2 s) and helps him up. The clock stands still meanwhile, and letting go starts over. Out of time he watches the others until one of them comes to a lit lantern. With everybody down, all wake at the last lantern the squad has reached, and what they have done stays done.
 - `scripts/net/pings.gd` and `scripts/ui/squad_hud.gd`, sheet `docs/sketches/ui/06_multiplayer_coop_hud_overlay.svg`: PING (Q) marks what is straight ahead for 6 s, twice at once means THREAT. The overlay has a row for each teammate, names over their heads, a cross over whoever is down, and the ring while somebody is helped up.
-- Not built: talking over the radio, which needs an add-on that packs voices and the permission to use the microphone, and rooms over the internet, which need a server.
+- **The game is offline, on purpose.** Co-op only works between phones on the same Wi-Fi or hotspot, and nothing in the game reaches the internet. Android still needs the internet permission, because it covers the local network too. There is no voice chat either.
 - `scripts/survivor_body.gd` is the body of a survivor, for the player himself and for teammates. In co-op all three can be picked: `body_scene` in `characters/*.tres`. `tools/build_surgeon.py` builds Jose as a survivor, `tools/human.py` is what the bodies share.
 - Phones need the same version of the game, test build number included.
 - The menu does not stop a match. When the host leaves, it ends for everybody; when a guest leaves, the others go on.
@@ -122,7 +122,7 @@ The music follows that line too (`scripts/music.gd`, the autoload MusicManager w
 | Song | When | From |
 | --- | --- | --- |
 | `menu` | all menus, but not while Pedro calls | Derelict Wards |
-| `calm` | nothing is near | stand-in, made of ElevenLabs sounds |
+| `calm` | nothing is near | Deserted Wards |
 | `near` | something is near or looks for him | Shrouded Breath |
 | `chase` | it hunts him | stand-in, Shrouded Breath faster over a heartbeat |
 | `ending` | from the end card on, and on into the main menu | Dawn After |
@@ -212,7 +212,7 @@ He stands at his desk with the lantern. Use him to talk. His lines are the `line
 His voice is Callum from ElevenLabs (model `eleven_v4`). The recordings are in `tools/voices/pedro`: lines 1 and 2, lines 4 and 3 in one take, and the radio call. After a change there run `python3 tools/build_sounds.py`.
 The jaw follows the volume, so the import needs Compress Mode set to PCM.
 **Before the game earns money:** these recordings were made on the free plan, which allows no commercial use and asks for credit (it is in CREDITS). Make them again on a paid plan first.
-The same goes for the two tapes (`tools/voices/tapes`, the voices Lily and George), for six sounds of the stalker (`tools/voices/stalker`), and for `calm`, `hunted` and `piano` in `tools/music`.
+The same goes for the two tapes (`tools/voices/tapes`, the voices Lily and George), for six sounds of the stalker (`tools/voices/stalker`), and for `hunted` in `tools/music`.
 His cap is its own part: turn `cap_on` off to hide it.
 
 Once you have the third floor key the landing is dark: the lantern is out, Pedro is gone, and only his radio blinks on the desk.

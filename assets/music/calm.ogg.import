@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/calm.ogg-a07729b7ad8405b303947e6e4b3478d5.ogg
 [params]
 
 loop=true
-loop_offset=0
+loop_offset=45.8
 bpm=0
 beat_count=0
 bar_beats=4
