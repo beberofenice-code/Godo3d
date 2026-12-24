@@ -254,6 +254,7 @@ albedo_texture = ExtResource("12")
 uv1_triplanar = true
 uv1_scale = Vector3(1, 1, 1)
 roughness = 0.9
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="MRust"]
 albedo_color = Color(0.3529, 0.2275, 0.1725, 1)
@@ -286,6 +287,7 @@ uv1_triplanar = true
 uv1_world_triplanar = true
 uv1_scale = Vector3(2, 2, 2)
 roughness = 0.85
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="MCrtCase"]
 albedo_color = Color(0.5608, 0.5804, 0.5176, 1)
@@ -1310,6 +1312,7 @@ albedo_texture = ExtResource("7")
 uv1_triplanar = true
 uv1_scale = Vector3(2.8571, 2.8571, 2.8571)
 roughness = 0.8
+texture_filter = 5
 
 [sub_resource type="BoxMesh" id="ElevatorsShaftTapeUnit"]
 material = SubResource("Tape")

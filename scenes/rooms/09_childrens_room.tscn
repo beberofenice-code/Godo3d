@@ -504,6 +504,7 @@ transparency = 2
 alpha_scissor_threshold = 0.5
 specular_mode = 2
 roughness = 0.7
+cull_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="MWestDoor"]
 albedo_color = Color(0.298, 0.4039, 0.3882, 1)
@@ -610,6 +611,7 @@ albedo_color = Color(0.7176, 0.6941, 0.6039, 1)
 uv1_triplanar = true
 uv1_scale = Vector3(1.6, 1.6, 1.6)
 roughness = 1.0
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="PillowCloth"]
 albedo_color = Color(0.8235, 0.8039, 0.7137, 1)

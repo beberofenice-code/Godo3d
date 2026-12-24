@@ -102,4 +102,6 @@ func _enter() -> void:
 		return
 	var scene: PackedScene = ResourceLoader.load_threaded_get(map.entry_scene_path)
 	Input.emulate_mouse_from_touch = false
-	get_tree().change_scene_to_packed(scene)
+	var level := scene.instantiate()
+	StartDiary.begin(level)
+	get_tree().change_scene_to_node(level)

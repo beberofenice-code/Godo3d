@@ -342,10 +342,9 @@ roughness = 0.5
 [sub_resource type="StandardMaterial3D" id="WiredPane"]
 transparency = 1
 cull_mode = 2
-albedo_color = Color(1, 1, 1, 0.34)
+albedo_color = Color(1, 1, 1, 0.12)
 albedo_texture = ExtResource("13")
-uv1_triplanar = true
-uv1_scale = Vector3(4, 4, 4)
+uv1_scale = Vector3(12, 8, 1)
 roughness = 0.25
 
 [sub_resource type="StandardMaterial3D" id="Crack"]

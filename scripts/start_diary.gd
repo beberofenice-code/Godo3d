@@ -1,0 +1,228 @@
+extends Node
+## Test builds only, take it out before the release. Notes how far the start of the hospital gets, because a phone that
+## closes the game says nothing. After a failed start the main menu shows the notes, and each new try leaves something out.
+
+const DIARY := "user://start_diary.txt"
+## Exists only while Android is asked why the game closed, so that a phone that cannot answer is asked once.
+const ASKING := "user://asking_android"
+const GOOD := "PLAYED"
+const PLAYED_AFTER := 10.0
+const NOTED_FRAMES: Array[int] = [1, 2, 3, 10, 60, 300]
+const TRIES: Array[String] = ["normal", "no occlusion culling", "third floor plain", "no shadows, no culling, third floor plain"]
+const REASONS := {1: "closed itself", 2: "killed by a signal", 3: "LOW MEMORY", 4: "crash in Java", 5: "CRASH IN NATIVE CODE", 6: "not responding", 7: "failed to start", 9: "used too much", 10: "closed by the user", 11: "user stopped", 13: "other"}
+
+## Tests switch it on by hand.
+var active := OS.has_feature("android")
+
+var _began := 0
+var _frame := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if active and failed_starts() > 0:
+		show_report()
+
+
+## How many starts in a row did not reach the game, with this version of the app.
+func failed_starts() -> int:
+	var count := 0
+	for part in _parts():
+		count = 0 if part.contains(GOOD) else count + 1
+	return count
+
+
+## Called with the hospital before it enters the tree.
+func begin(level: Node) -> void:
+	if not active:
+		return
+	var number := failed_starts()
+	var way := number % TRIES.size()
+	if number == 0:
+		_write("", FileAccess.WRITE)
+	_began = Time.get_ticks_msec()
+	_frame = 0
+	_note("START app %s, way %d: %s" % [_version(), way + 1, TRIES[way]])
+	get_tree().root.use_occlusion_culling = way != 1 and way != 3
+	if way >= 2:
+		for thing: MultiMeshInstance3D in level.get_node("ThirdFloor").find_children("*", "MultiMeshInstance3D", true, false):
+			thing.multimesh = null
+	if way == 3:
+		for light: Light3D in level.find_children("*", "Light3D", true, false):
+			light.shadow_enabled = false
+	for child in level.get_children():
+		child.tree_entered.connect(_note.bind("in: " + child.name), CONNECT_ONE_SHOT)
+	level.ready.connect(_on_level_ready, CONNECT_ONE_SHOT)
+
+
+func _on_level_ready() -> void:
+	_note("all rooms ready")
+	RenderingServer.frame_pre_draw.connect(_on_drawing)
+	RenderingServer.frame_post_draw.connect(_on_drawn)
+	await get_tree().create_timer(PLAYED_AFTER).timeout
+	RenderingServer.frame_pre_draw.disconnect(_on_drawing)
+	RenderingServer.frame_post_draw.disconnect(_on_drawn)
+	_note(GOOD)
+
+
+func _on_drawing() -> void:
+	_frame += 1
+	if _frame in NOTED_FRAMES:
+		_note("drawing picture %d" % _frame)
+
+
+func _on_drawn() -> void:
+	if _frame in NOTED_FRAMES:
+		_note("picture %d done, %d materials ready, video %d MB" % [_frame,
+				Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE),
+				Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
+
+
+func _note(what: String) -> void:
+	_write("%.1f s  %s%s\n" % [(Time.get_ticks_msec() - _began) / 1000.0, what, _memory()], FileAccess.READ_WRITE)
+
+
+func _write(text: String, mode: FileAccess.ModeFlags) -> void:
+	if not FileAccess.file_exists(DIARY):
+		mode = FileAccess.WRITE
+	var file := FileAccess.open(DIARY, mode)
+	if file:
+		file.seek_end()
+		file.store_string(text)
+		# Closing it writes it out, so the last line is there after a crash.
+		file.close()
+
+
+func _parts() -> PackedStringArray:
+	var parts := PackedStringArray()
+	for part in FileAccess.get_file_as_string(DIARY).split("0.0 s  START ", false) if FileAccess.file_exists(DIARY) else PackedStringArray():
+		if part.begins_with("app %s," % _version()):
+			parts.append(part)
+	return parts
+
+
+func _version() -> String:
+	return str(ProjectSettings.get_setting("application/config/test_build", 0))
+
+
+## What this program holds in memory, and what the phone has left.
+func _memory() -> String:
+	var file := FileAccess.open("/proc/self/status", FileAccess.READ)
+	while file and not file.eof_reached():
+		var line := file.get_line()
+		if line.begins_with("VmRSS"):
+			return ", uses %d MB, free %d MB" % [line.to_int() / 1024.0, OS.get_memory_info().available / 1048576.0]
+		if line.begins_with("Threads"):
+			break
+	return ""
+
+
+func report() -> String:
+	var lines := PackedStringArray()
+	var device := RenderingServer.get_rendering_device()
+	lines.append("%s, Android %s, %s, memory %d MB, %s" % [OS.get_model_name(), OS.get_version(), RenderingServer.get_video_adapter_name(),
+			OS.get_memory_info().physical / 1048576.0, RenderingServer.get_video_adapter_api_version()])
+	if device == null:
+		lines.append("no Vulkan")
+	lines.append_array(_android_says())
+	var parts := _parts()
+	for part in parts:
+		var notes := part.strip_edges().split("\n")
+		lines.append("TRY: %s" % notes[0])
+		# The last try in full, of the others only how far they came.
+		lines.append_array(notes.slice(maxi(1, notes.size() - (9 if part == parts[-1] else 1))))
+	lines.append_array(_errors())
+	return "\n".join(lines)
+
+
+## Android 11 and newer remember why a program ended.
+func _android_says() -> PackedStringArray:
+	var said := PackedStringArray()
+	if not Engine.has_singleton("AndroidRuntime"):
+		return said
+	if FileAccess.file_exists(ASKING):
+		said.append("Android was not asked: that failed before")
+		return said
+	FileAccess.open(ASKING, FileAccess.WRITE).close()
+	var activity: Variant = Engine.get_singleton("AndroidRuntime").getActivity()
+	var manager: Variant = activity.getSystemService("activity") if activity else null
+	var ends: Variant = manager.getHistoricalProcessExitReasons(activity.getPackageName(), 0, 3) if manager else null
+	for i: int in ends.size() if ends else 0:
+		var end: Variant = ends.get(i)
+		if end == null:
+			continue
+		var reason: int = end.getReason()
+		said.append("ANDROID: %s (%d, %d), %s, used %d MB" % [REASONS.get(reason, "reason"), reason, end.getStatus(), end.getDescription(), end.getRss() / 1024.0])
+		if i == 0 and reason == 5:
+			said.append_array(_trace(end))
+	DirAccess.remove_absolute(ASKING)
+	return said
+
+
+## The trace of a native crash is binary. The names of the libraries and functions in it can be read.
+func _trace(end: Variant) -> PackedStringArray:
+	var names := PackedStringArray()
+	var stream: Variant = end.getTraceInputStream()
+	var bytes: Variant = stream.readAllBytes() if stream else null
+	if bytes is PackedByteArray:
+		names = readable(bytes)
+	return names
+
+
+static func readable(bytes: PackedByteArray) -> PackedStringArray:
+	var found := PackedStringArray()
+	var word := ""
+	for byte in bytes.slice(0, 60000):
+		if byte >= 32 and byte < 127:
+			word += char(byte)
+			continue
+		if word.length() > 5 and (word.contains(".so") or word.contains("SIG") or word.contains("abort") or word.begins_with("_Z") or word.contains("vk") or word.contains("Vulkan")) and word not in found:
+			found.append(word.right(90))
+			if found.size() >= 14:
+				break
+		word = ""
+	return found
+
+
+## What the engine itself complained about last time.
+func _errors() -> PackedStringArray:
+	var found := PackedStringArray()
+	var logs := Array(DirAccess.get_files_at("user://logs")).filter(func(file: String) -> bool: return file != "godot.log")
+	logs.sort()
+	if logs.is_empty():
+		return found
+	for line in FileAccess.get_file_as_string("user://logs/" + logs[-1]).split("\n"):
+		if line.contains("ERROR") and line.left(150) not in found:
+			found.append(line.left(150))
+	return found.slice(-6)
+
+
+func show_report() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "Report"
+	layer.layer = 100
+	var back := ColorRect.new()
+	back.color = Color(0.02, 0.03, 0.04, 1)
+	back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(back)
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+	back.add_child(box)
+	var close := Button.new()
+	close.name = "Close"
+	close.text = "The last start failed. Please take a screenshot of this page and send it. Then TAP HERE and try again."
+	close.custom_minimum_size.y = 64
+	close.pressed.connect(layer.queue_free)
+	box.add_child(close)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var label := Label.new()
+	label.name = "Text"
+	label.text = report()
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.add_theme_font_size_override("font_size", 17)
+	scroll.add_child(label)
+	add_child(layer)

@@ -12,3 +12,4 @@ albedo_texture = ExtResource("1")
 uv1_scale = Vector3(10, 10, 10)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5

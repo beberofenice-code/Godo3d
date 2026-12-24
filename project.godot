@@ -12,6 +12,7 @@ config_version=5
 
 config/name="BetterToBeOut"
 config/version="0.1.0"
+config/test_build=13
 run/main_scene="res://scenes/ui/main_menu.tscn"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0, 0, 0, 1)
@@ -24,6 +25,11 @@ buses/default_bus_layout="res://default_bus_layout.tres"
 [autoload]
 
 SettingsManager="*res://scenes/ui/settings_manager.tscn"
+StartDiary="*res://scripts/start_diary.gd"
+
+[debug]
+
+file_logging/enable_file_logging.android=true
 
 [display]
 

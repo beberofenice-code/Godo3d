@@ -575,3 +575,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
     godot --headless --path . --fixed-fps 60 -s tests/third_floor.gd -- climb
     godot --headless --path . --fixed-fps 60 -s tests/chapel.gd -- crawl
     godot --headless --path . --fixed-fps 60 -s tests/cell.gd -- bolt
+
+## Start notes in the test builds
+
+`scripts/start_diary.gd` (autoload `StartDiary`, Android only) notes how far the start of the hospital gets. After a failed start the main menu shows a report, and each new try starts a little differently. Raise `config/test_build` together with `version/code`. Take both out before the release, like the FPS readout.
