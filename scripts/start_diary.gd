@@ -6,9 +6,11 @@ const DIARY := "user://start_diary.txt"
 ## Exists only while Android is asked why the game closed, so that a phone that cannot answer is asked once.
 const ASKING := "user://asking_android"
 const GOOD := "PLAYED"
+## The way that got to the game. It is used from then on.
+const GOOD_WAY := "user://start_way.txt"
 const PLAYED_AFTER := 10.0
 const NOTED_FRAMES: Array[int] = [1, 2, 3, 10, 60, 300]
-const TRIES: Array[String] = ["normal", "no occlusion culling", "third floor plain", "no shadows, no culling, third floor plain"]
+const TRIES: Array[String] = ["normal", "without sound, shadows, culling and the third floor look", "no sound", "no occlusion culling", "third floor plain"]
 const REASONS := {1: "closed itself", 2: "killed by a signal", 3: "LOW MEMORY", 4: "crash in Java", 5: "CRASH IN NATIVE CODE", 6: "not responding", 7: "failed to start", 9: "used too much", 10: "closed by the user", 11: "user stopped", 13: "other"}
 
 ## Tests switch it on by hand.
@@ -16,6 +18,7 @@ var active := OS.has_feature("android")
 
 var _began := 0
 var _frame := 0
+var _way := 0
 
 
 func _ready() -> void:
@@ -32,22 +35,30 @@ func failed_starts() -> int:
 	return count
 
 
+func next_way() -> int:
+	var good := FileAccess.get_file_as_string(GOOD_WAY).to_int() if FileAccess.file_exists(GOOD_WAY) else 0
+	return (good + failed_starts()) % TRIES.size()
+
+
 ## Called with the hospital before it enters the tree.
 func begin(level: Node) -> void:
 	if not active:
 		return
 	var number := failed_starts()
-	var way := number % TRIES.size()
+	_way = next_way()
 	if number == 0:
 		_write("", FileAccess.WRITE)
 	_began = Time.get_ticks_msec()
 	_frame = 0
-	_note("START app %s, way %d: %s" % [_version(), way + 1, TRIES[way]])
-	get_tree().root.use_occlusion_culling = way != 1 and way != 3
-	if way >= 2:
+	_note("START app %s, way %d: %s" % [_version(), _way + 1, TRIES[_way]])
+	if _way in [1, 2]:
+		# Held for good, the sound thread has nothing to do.
+		AudioServer.lock()
+	get_tree().root.use_occlusion_culling = _way not in [1, 3]
+	if _way in [1, 4]:
 		for thing: MultiMeshInstance3D in level.get_node("ThirdFloor").find_children("*", "MultiMeshInstance3D", true, false):
 			thing.multimesh = null
-	if way == 3:
+	if _way == 1:
 		for light: Light3D in level.find_children("*", "Light3D", true, false):
 			light.shadow_enabled = false
 	for child in level.get_children():
@@ -63,6 +74,9 @@ func _on_level_ready() -> void:
 	RenderingServer.frame_pre_draw.disconnect(_on_drawing)
 	RenderingServer.frame_post_draw.disconnect(_on_drawn)
 	_note(GOOD)
+	var file := FileAccess.open(GOOD_WAY, FileAccess.WRITE)
+	if file:
+		file.store_string(str(_way))
 
 
 func _on_drawing() -> void:
@@ -208,19 +222,36 @@ func show_report() -> void:
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
 	back.add_child(box)
+	var title := Label.new()
+	title.text = "The game closed while it was starting."
+	title.add_theme_font_size_override("font_size", 30)
+	box.add_child(title)
+	var text := report()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	box.add_child(row)
+	var copy := Button.new()
+	copy.name = "Copy"
+	copy.text = "1. COPY THE REPORT"
+	copy.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(text)
+		copy.text = "COPIED. PASTE IT IN THE CHAT")
 	var close := Button.new()
 	close.name = "Close"
-	close.text = "The last start failed. Please take a screenshot of this page and send it. Then TAP HERE and try again."
-	close.custom_minimum_size.y = 64
+	close.text = "2. TRY AGAIN (TRY %d)" % (next_way() + 1)
 	close.pressed.connect(layer.queue_free)
-	box.add_child(close)
+	for button: Button in [copy, close]:
+		button.custom_minimum_size.y = 90
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 28)
+		row.add_child(button)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	box.add_child(scroll)
 	var label := Label.new()
 	label.name = "Text"
-	label.text = report()
+	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_font_size_override("font_size", 17)

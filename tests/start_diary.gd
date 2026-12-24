@@ -11,20 +11,23 @@ func _initialize() -> void:
 	diary = root.get_node("StartDiary")
 	check(not diary.active, "it does nothing on a computer")
 	DirAccess.remove_absolute(diary.DIARY)
+	DirAccess.remove_absolute(diary.GOOD_WAY)
 	diary.active = true
 	check(diary.failed_starts() == 0, "no failed start yet")
-	for way in 4:
+	for way in 5:
 		var level: Node = load("res://scenes/greybox.tscn").instantiate()
 		diary.begin(level)
 		root.add_child(level)
 		await process_frame
 		var plain: bool = level.get_node("ThirdFloor").find_children("*", "MultiMeshInstance3D", true, false).all(func(m: MultiMeshInstance3D) -> bool: return m.multimesh == null)
-		check(plain == (way >= 2), "way %d %s the look of the third floor" % [way + 1, "leaves out" if way >= 2 else "has"])
-		check(root.use_occlusion_culling == (way == 0 or way == 2), "way %d culling" % (way + 1))
+		check(plain == (way in [1, 4]), "way %d %s the look of the third floor" % [way + 1, "leaves out" if way in [1, 4] else "has"])
+		check(root.use_occlusion_culling == (way not in [1, 3]), "way %d culling" % (way + 1))
 		check(diary.failed_starts() == way + 1, "a start that never got to the game counts, %d" % (way + 1))
 		var text := FileAccess.get_file_as_string(diary.DIARY)
 		check(text.contains("in: Chapel") and text.contains("all rooms ready"), "it notes the rooms")
-		if way < 3:
+		if way in [1, 2]:
+			AudioServer.unlock()
+		if way < 4:
 			level.free()
 			for link: Dictionary in RenderingServer.get_signal_connection_list("frame_pre_draw"):
 				RenderingServer.disconnect("frame_pre_draw", link.callable)
@@ -32,16 +35,19 @@ func _initialize() -> void:
 				RenderingServer.disconnect("frame_post_draw", link.callable)
 	var report: String = diary.report()
 	print(report)
-	check(report.count("TRY:") == 4, "the report has all four tries")
+	check(report.count("TRY:") == 5, "the report has all five tries")
 	diary.show_report()
 	await process_frame
-	var button: Button = diary.get_node("Report/Close")if diary.has_node("Report/Close") else diary.find_children("Close", "Button", true, false)[0]
+	var button: Button = diary.get_node("Report").find_child("Close", true, false)
 	button.pressed.emit()
 	await process_frame
 	check(not diary.has_node("Report"), "it closes")
 	check(diary.readable("xx\u0001libGLES_mali.so\u0001SIGSEGV\u0001hello there".to_utf8_buffer()) == PackedStringArray(["libGLES_mali.so", "SIGSEGV"]), "it finds names in a trace")
 	diary._note(diary.GOOD)
 	check(diary.failed_starts() == 0, "reaching the game clears it")
+	FileAccess.open(diary.GOOD_WAY, FileAccess.WRITE).store_string("2")
+	check(diary.next_way() == 2, "a way that worked is kept")
+	DirAccess.remove_absolute(diary.GOOD_WAY)
 	DirAccess.remove_absolute(diary.DIARY)
 	print("%d failed" % failures)
 	quit(mini(failures, 1))
