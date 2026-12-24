@@ -583,3 +583,10 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 Phones draw with OpenGL (`rendering_method.mobile="gl_compatibility"`): in Vulkan the start takes more than twice the memory. Take pictures for the look with `--rendering-method gl_compatibility --rendering-driver opengl3`.
 
 Check every built app with `tools/check_apk.sh game.apk` before it goes to a phone: it starts the hospital with nothing but the app in reach.
+
+## Smooth on a phone
+
+- `scenes/baked/look.scn`: the pieces that never move or change, merged into a few large meshes. The pieces stay in their rooms for their solids and scripts, only the camera no longer sees them. **After any change to a room run** `godot --headless --path . -s tools/bake_static.gd`; `tests/smooth.gd` fails until then. Anything new that moves, hides or changes color goes into `tools/moving_parts.txt`, unless a script holds it in a variable.
+- `scripts/room_keeper.gd`: switches off the rooms that cannot be seen from the player's floor.
+- `scripts/smooth_frames.gd`: fewer dots when the phone is too slow, never above the RESOLUTION setting. The top left corner shows how many percent.
+- `scripts/warm_up.gd`: draws the hospital once from all over before the game starts, so that it does not stand still later. Only the first start takes long.

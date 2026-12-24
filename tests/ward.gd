@@ -203,7 +203,13 @@ func _test_seen() -> void:
 		player.global_position = at
 		await _wait(4)
 		check(eyes.cull_mask & (4096 | 262144) == 0, "no surgery and no waiting room from %s" % at)
-	var parts := ward.find_children("*", "VisualInstance3D", true, false) + level.get_node("Room204").find_children("*", "VisualInstance3D", true, false) + landing.find_children("*", "VisualInstance3D", true, false)
+	# Most pieces are drawn in the merged meshes of their room.
+	var look: StaticLook = level.get_node("Look")
+	var parts: Array[Node] = []
+	for room: Node in [ward, level.get_node("Room204"), landing, look.get_node("Ward"), look.get_node("Room204"), look.get_node("Landing")]:
+		var drawn := room.find_children("*", "VisualInstance3D", true, false).filter(func(part: Node) -> bool: return str(level.get_path_to(part)) not in look.replaced)
+		check(not drawn.is_empty(), "%s has parts to draw" % level.get_path_to(room))
+		parts.append_array(drawn)
 	for part: VisualInstance3D in parts:
 		if part.layers & eyes.cull_mask == 0:
 			print("      ", level.get_path_to(part), " ", part.layers)

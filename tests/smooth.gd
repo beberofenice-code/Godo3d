@@ -1,0 +1,114 @@
+extends SceneTree
+## What keeps the game smooth on a phone: merged rooms, rooms switched off, the resolution and the warm-up.
+##   godot --headless --path . --fixed-fps 60 -s tests/smooth.gd -- [look|rooms|frames|warm]
+
+var failed := 0
+var level: Node
+
+
+func check(ok: bool, what: String) -> void:
+	print("ok    " if ok else "FAIL  ", what)
+	failed += int(not ok)
+
+
+func _initialize() -> void:
+	await process_frame
+	var parts := OS.get_cmdline_user_args()
+	for part: String in ["look", "rooms", "frames", "warm"]:
+		if parts.is_empty() or part in parts:
+			level = (load("res://scenes/greybox.tscn") as PackedScene).instantiate()
+			await call("_" + part)
+			level.queue_free()
+			await process_frame
+			paused = false
+	print("%d failed" % failed)
+	quit(failed)
+
+
+func _enter() -> void:
+	root.add_child(level)
+	current_scene = level
+	for i in 5:
+		await process_frame
+
+
+func _look() -> void:
+	var count := StaticLook.count(level)
+	await _enter()
+	var look: StaticLook = level.get_node("Look")
+	check(look.replaced.size() > 1500, "most of the hospital is merged: %d pieces" % look.replaced.size())
+	var again := "run: godot --headless --path . -s tools/bake_static.gd"
+	check(count == look.pieces_then, "no piece was added or taken away since, or " + again)
+	check(look.fingerprint_now() == look.fingerprint_then, "and none looks different or stands elsewhere, or " + again)
+	check(Array(look.replaced).all(func(path: String) -> bool: return level.get_node(path).layers == 0), "the pieces themselves are not drawn a second time")
+	var moving := FileAccess.get_file_as_string("res://tools/moving_parts.txt").split("\n", false)
+	check(moving.size() > 500 and not Array(look.replaced).any(func(path: String) -> bool: return moving.has(path)), "nothing that moves is among them")
+	var desk: Node3D = level.get_node("Lobby/Reception")
+	var solids := desk.find_children("*", "CollisionShape3D", true, false).size()
+	check(solids > 0, "and they are as solid as before")
+
+
+func _rooms() -> void:
+	await _enter()
+	var player: Player = level.get_node("Player")
+	player.set_physics_process(false)
+	var shown := func(path: String) -> bool: return (level.get_node(path) as Node3D).visible
+	for place: Array in [
+		["the lobby", Vector3(0, 0, -3), ["Lobby", "Landing", "Hallway", "Look/Lobby"], ["Ward", "Chapel", "Morgue", "SurgerySuite", "Look/BoilerRoom", "Look/Chapel"]],
+		["halfway up the grand stair", Vector3(2, 2, -12.8), ["Lobby", "Landing", "ThirdFloor"], ["Morgue", "PaddedCell"]],
+		["the ward", Vector3(16, 4, -9), ["Ward", "Room204", "Landing", "Look/Ward"], ["Emergency", "Morgue", "Cafeteria"]],
+		["the chapel", Vector3(-26, 8, -4), ["Chapel", "WestWing", "ThirdFloor"], ["WaitingRoom", "Ward", "Look/Pharmacy"]],
+		["the boiler room", Vector3(-11, -4, -8), ["BoilerRoom/Valves", "Look/BoilerRoom", "Hallway"], ["Lobby", "Chapel"]],
+		["the chute", Vector3(17, 5, -6.6), ["SurgerySuite", "Ward", "Hallway", "LaundryRoom"], ["Chapel"]],
+	]:
+		player.global_position = place[1]
+		await process_frame
+		await process_frame
+		check(place[2].all(shown) and not place[3].any(shown), "%s: there is %s, not %s" % [place[0], ", ".join(place[2]), ", ".join(place[3])])
+	check(shown.call("BoilerRoom/Elevator") and shown.call("BoilerRoom"), "the elevator is there on every floor")
+
+
+func _frames() -> void:
+	await _enter()
+	var smooth: SmoothFrames = level.get_node("SmoothFrames")
+	var most: float = Settings.value("scale")
+	check(is_equal_approx(root.scaling_3d_scale, most), "it starts at the setting")
+	smooth.judge(60.0, 1.5)
+	check(is_equal_approx(smooth.scale, most), "fast enough: nothing changes")
+	smooth.judge(30.0, 1.5)
+	check(is_equal_approx(root.scaling_3d_scale, most - 0.1), "too slow: fewer dots")
+	smooth.judge(38.0, 1.5)
+	smooth.judge(38.0, 1.5)
+	check(is_equal_approx(smooth.scale, most - 0.2), "it helped, and once more")
+	smooth.judge(38.2, 1.5)
+	check(is_equal_approx(smooth.scale, most - 0.1), "no help: back to the better picture")
+	smooth.judge(38.0, 1.5)
+	check(is_equal_approx(smooth.scale, most - 0.1), "and it leaves it alone")
+	for i in 9:
+		smooth.judge(60.0, 1.5)
+	check(is_equal_approx(smooth.scale, most), "fast for a while: the full picture again")
+	Settings.change("scale", 0.6)
+	check(is_equal_approx(smooth.scale, 0.6) and is_equal_approx(root.scaling_3d_scale, 0.6), "a new setting counts at once")
+	for i in 40:
+		smooth._useless_for = 0.0
+		smooth.judge(10.0 + i, 1.5)
+	check(smooth.scale >= 0.499, "never below half")
+	Settings.reset("graphics")
+
+
+func _warm() -> void:
+	var warm: WarmUp = level.get_node("WarmUp")
+	warm.on_phones_only = false
+	root.add_child(level)
+	current_scene = level
+	await process_frame
+	var player: Player = level.get_node("Player")
+	var stood := player.global_position
+	check(paused and warm.visible, "the game waits behind the cover")
+	await warm.finished
+	await process_frame
+	await process_frame
+	check(not paused and not level.has_node("WarmUp"), "then it starts and the cover is gone")
+	check(root.get_camera_3d() == player.get_node("Head/Camera"), "he looks through his own eyes")
+	check(player.global_position.distance_to(stood) < 0.05, "and stands where he did")
+	check(level.get_node("Emergency").visible and not level.get_node("Chapel").visible, "with the rooms of his own floor")

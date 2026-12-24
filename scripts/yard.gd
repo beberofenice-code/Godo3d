@@ -111,6 +111,10 @@ func _step(to_outside: bool) -> void:
 		came_in.emit()
 
 
+func rooms_hidden() -> bool:
+	return not _hidden.is_empty()
+
+
 ## Behind the walls, nobody sees them from out here.
 func _hide_rooms(on: bool) -> void:
 	if on == not _hidden.is_empty():

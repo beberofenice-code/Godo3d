@@ -39,6 +39,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/ending_screen.tscn" id="33"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/04b_rear_corridor.tscn" id="34"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/07_cafeteria.tscn" id="35"]
+[ext_resource type="PackedScene" path="res://scenes/baked/look.scn" id="37"]
+[ext_resource type="Script" path="res://scripts/room_keeper.gd" id="38"]
+[ext_resource type="Script" path="res://scripts/smooth_frames.gd" id="39"]
+[ext_resource type="PackedScene" path="res://scenes/ui/warm_up.tscn" id="40"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -144,6 +148,8 @@ player = NodePath("../Player")
 [node name="Cafeteria" parent="." node_paths=PackedStringArray("chained_doors") instance=ExtResource("35")]
 chained_doors = NodePath("../WaitingRoom/CafeteriaDoors")
 
+[node name="Look" parent="." instance=ExtResource("37")]
+
 [node name="Mist" parent="." instance=ExtResource("9")]
 
 [node name="Player" parent="." instance=ExtResource("5")]
@@ -152,6 +158,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0.02, -7.2)
 [node name="LampKeeper" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("24")
 player = NodePath("../Player")
+
+[node name="RoomKeeper" type="Node" parent="." node_paths=PackedStringArray("player", "exterior", "yard")]
+script = ExtResource("38")
+player = NodePath("../Player")
+exterior = NodePath("../Exterior")
+yard = NodePath("../Yard")
+
+[node name="SmoothFrames" type="Node" parent="."]
+script = ExtResource("39")
 
 [node name="Navigation" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("7")
@@ -200,3 +215,8 @@ reception = NodePath("../Reception")
 exterior = NodePath("../../Exterior")
 
 [editable path="Lobby"]
+
+[node name="WarmUp" parent="." node_paths=PackedStringArray("player", "lamps", "rooms") instance=ExtResource("40")]
+player = NodePath("../Player")
+lamps = NodePath("../LampKeeper")
+rooms = NodePath("../RoomKeeper")
