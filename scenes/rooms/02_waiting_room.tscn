@@ -820,6 +820,7 @@ roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="WaitPuddle"]
 transparency = 1
+albedo_color = Color(1.6, 1.7, 1.75, 0.55)
 albedo_texture = ExtResource("31")
 roughness = 0.04
 metallic = 0.2

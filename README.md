@@ -177,6 +177,7 @@ Room 204 is sheet `docs/sketches/08_standard_patient_room.svg`, `scenes/rooms/08
 - With the generator running (see "The fuse box and the power of the ward") the heart monitor over bed A shows a flat line. The one over bed B shows a beating heart, though nobody lies there.
 - Give the room a `ward` only where the mission is, as in `scenes/greybox.tscn`. In a copy without it both monitors are dark.
 - The look of room 204 follows sheet 08: round bed frames, soft mattresses and pillows, a curtain in folds, steel cabinets, a wooden door with its number and a tiled bathroom with a cracked mirror. Added beyond the sheet: a wall bumper, reading lamps, call cords, oxygen hoses, blankets, slippers, dead flowers in a vase, a towel shelf and a medicine box, a dead ceiling light and loose papers.
+- The look of the ward follows sheet 08b: a tiled lower wall under plaster, round iron beds with soft stained mattresses, wheeled screens in folds, lockers with vents and cards, a glazed nurses' station with a wooden counter and framed barred windows. Bed 7 stays the only clean one. Added beyond the sheet: number plates, bed cards, a wall bumper, a telephone and a desk lamp in the station, hand rails and a notice board in the corridor, dead ceiling lights, sagging tiles and loose papers.
 
 ### The night nurse
 
