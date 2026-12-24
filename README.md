@@ -371,6 +371,7 @@ Sheets `docs/sketches/04b_rear_corridor_loop.svg` and `docs/sketches/07_hospital
 - Once the cafeteria doors have been opened, Dr. Jose looks in there on his round. While the chain is on he comes and goes by the rear corridor. After that a `NavigationLink3D` lets him take the shorter way.
 - The moonlight on the floor is painted on with flat shapes, not with the light projector on the sheet, so that it also shows in the Compatibility renderer.
 - Both rooms use the render layer of surgery (4096), which is two floors up.
+- The look of the cafeteria follows sheet 07: a checkered floor, rounded plastic chairs on thin legs, worn table tops, a steel serving line with a round tray rail, a tiled kitchen wall and a riveted freezer with a sealed door. Added beyond the sheet: trays, cups and a till, posters on the columns, dead ceiling lights, taps, a pot rack, a gas pipe, a hood pipe, tins and a cooling unit in the freezer.
 
 ### The fuse box and the power of the ward
 
