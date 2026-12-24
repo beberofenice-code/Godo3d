@@ -1,24 +1,31 @@
-// Quilted vinyl, and the shadow the bulb's cage throws. In m, on a quad's own plane.
+// Old quilted vinyl, and the shadow the bulb's cage throws. In m, on a quad's own plane.
 
-const vec2 DIAMOND = vec2(0.42, 0.5);
+/** R, G: the slope of the cushions. B: how open to the light, dark in the seams. */
+uniform sampler2D cushions : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D dirt : filter_linear_mipmap, repeat_enable;
+
 /** Where the bulb hangs. */
 const vec2 BULB = vec2(-14.25, -5.15);
-const float WIRES = 16.0;
+const float WIRES = 8.0;
+const float FLOOR = 8.0;
 
-// x, y: slope of the cushion. z: 1 in the seams. w: 1 on the buttons.
-vec4 quilt(vec2 p, bool square) {
-	vec2 cell = square ? p / 0.35 : vec2(p.x / DIAMOND.x + p.y / DIAMOND.y, p.x / DIAMOND.x - p.y / DIAMOND.y);
-	vec2 f = fract(cell) * 2.0 - 1.0;
-	vec2 bulge = f * abs(f);
-	vec2 slope = square ? bulge : vec2(bulge.x + bulge.y, bulge.x - bulge.y) * 0.7;
-	float seam = smoothstep(0.88, 0.98, max(abs(f.x), abs(f.y)));
-	vec2 corner = (fract(cell + 0.5) - 0.5) * 0.4;
-	return vec4(slope, seam, square ? 0.0 : 1.0 - smoothstep(0.022, 0.03, length(corner)));
+vec3 quilt_normal(vec3 cushion) {
+	return normalize(vec3((cushion.xy * 2.0 - 1.0) * 1.15, 1.0));
+}
+
+// Stained by years of damp and hands, and scuffed black near the floor.
+vec3 worn(vec3 vinyl, float open, vec2 place, float height) {
+	float damp = texture(dirt, place * 0.31).r;
+	float grime = texture(dirt, place * vec2(1.3, 0.55) + 0.37).r;
+	vec3 color = mix(vinyl * vec3(0.5, 0.42, 0.33), vinyl, smoothstep(0.3, 0.56, damp));
+	color *= mix(0.62, 1.12, smoothstep(0.3, 0.62, grime));
+	color *= mix(0.45, 1.0, smoothstep(0.0, 0.75, height + (grime - 0.45) * 1.4));
+	return color * open;
 }
 
 // 1 in the shadow of a wire. The wires hang down, so it runs out over the floor and up the walls.
 float cage(vec3 world) {
 	vec2 out_from = world.xz - BULB;
-	float wire = fract(atan(out_from.y, out_from.x) / TAU * WIRES + 0.25);
-	return (1.0 - smoothstep(0.07, 0.11, abs(wire - 0.5))) * smoothstep(0.3, 0.7, length(out_from));
+	float wire = abs(fract(atan(out_from.y, out_from.x) / TAU * WIRES + 0.5) - 0.5);
+	return (1.0 - smoothstep(0.025, 0.075, wire)) * smoothstep(0.3, 0.8, length(out_from));
 }

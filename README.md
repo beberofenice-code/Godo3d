@@ -503,7 +503,10 @@ Sheet `docs/sketches/11_psychiatric_padded_cell.svg`, `scenes/rooms/11_padded_ce
 - Inside there is no handle. Aim at the tray slot, low in the door, and hold USE for 3 s to draw the bolt. Letting go drops it.
 - On the first visit the back wall is whole. Once you are out and the door has shut, it tears (`scripts/padded_cell.gd`).
   From then on the rings behind it turn 10 degrees each time you look away. Both are saved.
-- Padding, tear, tally marks and rings are drawn by `assets/shaders/padding.gdshader` and `cell_back_wall.gdshader`, without textures.
+- Padding, tear, tally marks and rings are drawn by `assets/shaders/padding.gdshader` and `cell_back_wall.gdshader`. The cushions are in `assets/textures/cell_padding.png` and `cell_floor.png` (red and green: their slope, blue: how dark the seams are).
+  `cell_marks.png` holds what is behind the padding: red the rings, green the small tally marks, blue the shape of the tear.
+
+The look has its own textures, `assets/textures/cell_*.png`, and three soft shapes in `assets/models`: `cell_mattress.res`, `cell_straps.res` and `cell_flaps.res`. Everything that appears with the tear is under `Flaps`.
 
 ## Chapel
 
