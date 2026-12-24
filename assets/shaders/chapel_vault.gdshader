@@ -4,6 +4,7 @@ render_mode fog_disabled;
 // What is painted is seen from the middle of the aisle, level with the camera: there the ribs stand upright
 // and close into arches. Off the aisle they bend. The pews' shadows lean toward whoever is looking.
 
+uniform sampler2D grain : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 plaster : source_color = vec3(0.318, 0.29, 0.341);
 uniform vec3 violet : source_color = vec3(0.56, 0.4, 0.69);
 uniform vec3 amber : source_color = vec3(0.761, 0.518, 0.22);
@@ -86,10 +87,19 @@ void fragment() {
 	float turn = atan(away.y, away.x);
 	float far = distance(at, WINDOW);
 	turn += 0.09 * step(4.5, far) - 0.06 * step(7.0, far);
-	float ray = smoothstep(-0.12, 0.12, sin(turn * 11.0));
-	vec3 glow = mix(violet * violet_glow, amber * amber_glow, ray) * exp(-far * 0.2);
+	// Beams of different width and strength. Few of them are amber.
+	float place = (turn / TAU + 0.5) * 34.0;
+	vec2 odds = fract(sin(floor(place) * vec2(12.9898, 78.233)) * 437.585);
+	float side = fract(place);
+	float beam = smoothstep(0.0, 0.3, side) * (1.0 - smoothstep(0.45 + 0.25 * odds.y, 0.75 + 0.25 * odds.y, side)) * (0.35 + 0.65 * odds.y);
+	vec3 glow = violet * violet_glow * 0.3 + mix(violet * violet_glow * 0.55, amber * amber_glow * 0.75, step(0.62, odds.x)) * beam;
+	float old = texture(grain, overhead ? at.xz * 0.31 : at.zy * 0.31).g;
+	// Soot, thickest where wall and ceiling meet.
+	float soot = 1.0 - 0.45 * (overhead ? smoothstep(4.6, 6.0, abs(at.x)) : smoothstep(2.7, 3.6, at.y));
+	old = (0.35 + 1.05 * old) * soot;
+	glow *= exp(-far * 0.17) * old;
 
-	ALBEDO = plaster * (1.0 - 0.9 * dark);
+	ALBEDO = plaster * (1.0 - 0.9 * dark) * old;
 	ROUGHNESS = 1.0;
 	EMISSION = glow * (1.0 - dark) * 0.8 + violet * violet_glow * edge * 0.5 * exp(-far * 0.1);
 }

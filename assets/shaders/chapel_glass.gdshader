@@ -31,6 +31,11 @@ void fragment() {
 	vec3 color = n < 0.5 ? violet * violet_glow : amber * amber_glow;
 	color *= 0.75 + 0.35 * fract(sin(floor(part) * 12.9 + which * 7.0) * 43.7);
 	color += vec3(1.0, 0.9, 0.7) * 0.5 * max(violet_glow, amber_glow) * exp(-r * 4.0);
+	// No two pieces have the same tint, and dirt has gathered along the edges.
+	float ring = step(0.3, r) + step(0.62, r);
+	color *= 0.78 + 0.4 * fract(sin(floor(part) * 7.3 + ring * 31.7 + which * 3.1) * 91.7);
+	color *= 0.9 + 0.1 * sin(p.x * 61.0 + 3.0 * sin(p.y * 23.0)) * sin(p.y * 47.0);
+	color *= 0.45 + 0.55 * smoothstep(0.0, 0.14, -edge);
 	float near = min(fract(part), 1.0 - fract(part)) * r * TAU / 12.0;
 	float lead = 1.0 - smoothstep(0.012, 0.022, near);
 	lead = max(lead, 1.0 - smoothstep(0.014, 0.024, abs(r - 0.3)));

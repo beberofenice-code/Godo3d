@@ -526,6 +526,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 - `assets/shaders/rose.gdshaderinc` draws glass and shadow, the same in the room and in the puzzle. `tools/build_drawing.py` makes the 14.
 - The ceiling is flat, at 3.6 m. The high arches are painted on by `assets/shaders/chapel_vault.gdshader`, seen from the middle of the aisle.
   Off the aisle they bend, and the pews' shadows lean toward you. No real shadows are used for them, so they cost little on a phone.
+- The oak doors are `scenes/props/chapel_doors.tscn`. All pews are drawn as one mesh in the room's own scene, and only their solids are separate nodes.
 
 ## Tests
 

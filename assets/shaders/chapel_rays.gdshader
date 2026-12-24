@@ -19,7 +19,8 @@ void fragment() {
 	float far = length(at);
 	turn += 0.05 * step(5.0, far) - 0.04 * step(7.5, far);
 	float side = sin(turn * 9.0 + 0.6);
-	float beam = smoothstep(0.25, 0.4, abs(side));
+	float width = 0.3 + 0.3 * sin(turn * 5.3 + 1.0);
+	float beam = smoothstep(width, width + 0.3, abs(side));
 	vec3 color = side > 0.0 ? amber * amber_glow : violet * violet_glow;
-	ALBEDO = color * beam * 0.3 * exp(-far * 0.17) * smoothstep(1.55, 1.2, abs(turn));
+	ALBEDO = color * beam * 0.26 * exp(-far * 0.17) * smoothstep(1.55, 1.2, abs(turn));
 }
