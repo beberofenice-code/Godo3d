@@ -192,6 +192,12 @@ player = NodePath("../Player")
 navigation_mesh = ExtResource("42")
 navigation_layers = 4
 
+[node name="GateLink" type="NavigationLink3D" parent="."]
+enabled = false
+navigation_layers = 4
+start_position = Vector3(-6.75, 8.05, -6.95)
+end_position = Vector3(-5.3, 8.05, -6.95)
+
 [node name="Stalker" parent="." node_paths=PackedStringArray("player") instance=ExtResource("41")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30.4, 8.02, -13.5)
 over_ceiling = PackedInt32Array(3, 4, 5)
@@ -199,6 +205,12 @@ upright = PackedInt32Array(7, 0)
 stops = PackedInt32Array(0, 4, 7)
 patrol = PackedVector3Array(-30.4, 8, -13.5, -23, 8, -13.5, -18.4, 8, -13.3, -18.4, 8, -9.2, -12, 8, -9, -18.4, 8, -9, -18.4, 8, -13.3, -24, 8, -13.5)
 player = NodePath("../Player")
+holes = PackedVector3Array(-12.5, 8, -8, -15.5, 8, -9.2, -18.5, 8, -12.8, -23.5, 8, -12.8, -29.5, 8, -14, -27.5, 8, -12.8, -0.5, 8, -3, 3.5, 8, -6.6, 8.5, 8, -5.4, 7.5, 8, -10.2)
+
+[node name="Director" parent="Stalker" node_paths=PackedStringArray("player", "gate", "gate_link")]
+player = NodePath("../../Player")
+gate = NodePath("../../ThirdFloor/Gate")
+gate_link = NodePath("../../GateLink")
 
 [node name="Saving" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("10")
@@ -237,3 +249,5 @@ exterior = NodePath("../../Exterior")
 player = NodePath("../Player")
 lamps = NodePath("../LampKeeper")
 rooms = NodePath("../RoomKeeper")
+
+[editable path="Stalker"]

@@ -435,6 +435,30 @@ def clinging(seconds=4., frames=40):
     return seconds, out, worst
 
 
+def striking(seconds=.95, frames=28):
+    """From all fours it rears up, the blade goes back over the shoulder and comes down ahead, the snares reach out."""
+    def at(p, *keys):
+        for (a, x), (b, y) in zip(keys, keys[1:]):
+            if p <= b:
+                k = smooth((p - a) / (b - a))
+                return [u + (v - u) * k for u, v in zip(x, y)]
+        return list(keys[-1][1])
+    out, worst = [], 0
+    for i in range(frames + 1):
+        p = i / frames
+        hips, back, pitch, look, jaw = at(p, (0, (.44, -.60, 78, 74, 14)), (.34, (.78, -.46, 38, 36, 30)), (.56, (.66, -.30, 56, 58, 34)), (.70, (.62, -.32, 60, 60, 24)), (1, (.44, -.60, 78, 74, 14)))
+        r, offset = body((0, hips, back), pitch, -4, look, yaw=at(p, (0, (0,)), (.34, (16,)), (.56, (-14,)), (1, (0,)))[0], jaw=jaw)
+        blade = at(p, (0, (.54, WRIST, .40, 98)), (.34, (.62, 1.62, -.02, 170)), (.56, (.22, .80, .74, 272)), (.70, (.10, .55, .62, 290)), (.86, (.40, .40, .50, 300)), (1, (.54, WRIST, .40, 458)))
+        worst = max(worst, limb(r, offset, 'LeftUpperArm', 'LeftLowerArm', 'LeftHand', blade[:3], (.75, .6, -.3), euler(y=26 * (1 - min(1, p * 3))) @ euler(x=blade[3]), (.3, 0, -1)))
+        reach = at(p, (0, (-.54, WRIST, .40, -93)), (.34, (-.50, .95, .30, -60)), (.56, (-.36, .90, .82, -84)), (1, (-.54, WRIST, .40, -93)))
+        worst = max(worst, limb(r, offset, 'RightUpperArm', 'RightLowerArm', 'RightHand', reach[:3], (-.75, 1, -.1), euler(y=-18) @ euler(x=reach[3]), (-.3, 0, -1)))
+        for side, s, z in (('Left', 1, -.42), ('Right', -1, -.10)):
+            worst = max(worst, limb(r, offset, side + 'UpperLeg', side + 'LowerLeg', side + 'Foot', (s * .46, ANKLE, z), (s * .8, 1, .3), euler(y=s * 32), (s * .15, 0, 1)))
+        snares(r, 12, -10 * S(p * .5), p, 8)
+        out.append((r, offset))
+    return seconds, out, worst
+
+
 def standing(seconds=5., frames=50):
     out, worst = [], 0
     for i in range(frames + 1):
@@ -475,6 +499,7 @@ takes = {
     'Cling': clinging(),
     'Crawl': crawling(3.0, .50, .56, .42, 82, -8, 80, .80, -.22, .56, .50, .13, (0, .5, .56, .06)),
     'Chase': crawling(4.85, .46, .42, .47, 80, -10, 84, .78, -.16, .48, .44, .20, (0, .16, .52, .66), bob=.035, sway=4, jaw=22, flex=13),
+    'Strike': striking(),
 }
 animations = {}
 print(f'{m.count} triangles, {len(sk.names)} bones', {k: len(v) for k, v in m.tris.items()})

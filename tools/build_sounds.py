@@ -488,3 +488,20 @@ gurgle = .35 + .65 * np.abs(np.sin(2 * np.pi * 13 * s + 5 * np.sin(2 * np.pi * .
 save('breath', air * gurgle * (band(rng.normal(size=len(s)), 180, 900) + .5 * band(rng.normal(size=len(s)), 900, 2600)), .55, 'characters/stalker')
 s = t(1.6)
 save('hiss', band(rng.normal(size=len(s)), 1500, 7000) * np.clip(s * 7, 0, 1) * np.exp(-s * 2.1) * (.7 + .3 * np.sin(2 * np.pi * 31 * s)) + .5 * band(rng.normal(size=len(s)), 90, 420) * np.exp(-((s - .3) / .25) ** 2), .75, 'characters/stalker')
+
+# The hunt of the stalker: a thick black drop, the radio when it is near (loops), its weight on the floor, something in the
+# pipes, and the blade.
+s = t(.34)
+save('drip', np.sin(2 * np.pi * (190 + 420 * s) * s) * np.exp(-s * 24) + .5 * np.sin(2 * np.pi * (330 + 700 * s) * s) * np.exp(-((s - .07) / .025) ** 2) + .25 * band(rng.normal(size=len(s)), 200, 1600) * np.exp(-s * 45), .7, 'characters/stalker')
+s = t(3)
+hiss = band(rng.normal(size=len(s)), 600, 3400)
+chop = np.repeat(rng.random(60) ** 2, len(s) // 60 + 1)[:len(s)]
+seam = np.clip(np.minimum(s, 3 - s) * 60, 0, 1)
+save('static', (hiss * (.45 + .55 * chop) + .25 * np.sign(np.sin(2 * np.pi * 61 * s)) * (chop > .55) + .18 * np.sin(2 * np.pi * np.cumsum(1500 + 500 * np.sin(2 * np.pi * s / 1.5)) / RATE) * (chop > .3)) * seam, .5, 'characters/stalker')
+s = t(.7)
+save('thud', np.tanh(2.2 * (np.sin(2 * np.pi * (74 - 30 * s) * s) * np.exp(-s * 9) + .7 * band(rng.normal(size=len(s)), 90, 900) * np.exp(-s * 22) + .35 * band(rng.normal(size=len(s)), 600, 3000) * np.exp(-((s - .09) / .04) ** 2))), .9, 'characters/stalker')
+s = t(2.8)
+wet = band(rng.normal(size=len(s)), 160, 1100) * (.3 + .7 * np.abs(np.sin(2 * np.pi * 3.7 * s + 2 * np.sin(2 * np.pi * .6 * s)))) + .3 * np.sin(2 * np.pi * 143 * s) * np.abs(np.sin(2 * np.pi * 1.9 * s)) ** 6
+save('slither', wet * np.clip(s * 2.5, 0, 1) * np.clip((2.8 - s) * 1.6, 0, 1), .6, 'characters/stalker')
+s = t(.75)
+save('strike', band(rng.normal(size=len(s)), 500, 3800) * np.exp(-((s - .40) / .09) ** 2) + .8 * (s > .46) * np.exp(-np.clip(s - .46, 0, 9) * 20) * (np.sin(2 * np.pi * 105 * s) + .6 * band(rng.normal(size=len(s)), 250, 2500)) + .4 * band(rng.normal(size=len(s)), 120, 500) * np.exp(-((s - .15) / .12) ** 2), .85, 'characters/stalker')

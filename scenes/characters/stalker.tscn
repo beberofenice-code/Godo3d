@@ -9,6 +9,26 @@
 [ext_resource type="AudioStream" path="res://assets/characters/stalker/sounds/step.wav" id="10"]
 [ext_resource type="AudioStream" path="res://assets/characters/stalker/sounds/breath.wav" id="11"]
 [ext_resource type="AudioStream" path="res://assets/characters/stalker/sounds/hiss.wav" id="12"]
+[ext_resource type="AudioStream" path="res://assets/characters/stalker/sounds/thud.wav" id="13"]
+[ext_resource type="AudioStream" path="res://assets/characters/stalker/sounds/slither.wav" id="14"]
+[ext_resource type="AudioStream" path="res://assets/characters/stalker/sounds/strike.wav" id="15"]
+[ext_resource type="AudioStream" path="res://assets/characters/stalker/sounds/drip.wav" id="16"]
+[ext_resource type="AudioStream" path="res://assets/characters/stalker/sounds/static.wav" id="17"]
+[ext_resource type="Script" path="res://scripts/menace_director.gd" id="18"]
+[ext_resource type="ArrayMesh" path="res://assets/models/tar_stain.res" id="19"]
+
+[sub_resource type="StandardMaterial3D" id="Tar"]
+albedo_color = Color(0.012, 0.015, 0.02, 1)
+metallic_specular = 0.8
+roughness = 0.12
+cull_mode = 2
+
+[sub_resource type="SphereMesh" id="Drop"]
+material = SubResource("Tar")
+radius = 0.022
+height = 0.11
+radial_segments = 8
+rings = 4
 
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 resource_local_to_scene = true
@@ -62,4 +82,196 @@ stream = ExtResource("12")
 volume_db = -2.0
 unit_size = 5.0
 max_distance = 18.0
+bus = &"SFX"
+
+[node name="Thud" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+stream = ExtResource("13")
+volume_db = 0.0
+unit_size = 6.0
+max_distance = 26.0
+bus = &"SFX"
+
+[node name="Slither" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+stream = ExtResource("14")
+volume_db = -4.0
+unit_size = 4.0
+max_distance = 18.0
+bus = &"SFX"
+
+[node name="Slash" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+stream = ExtResource("15")
+volume_db = 0.0
+unit_size = 5.0
+max_distance = 18.0
+bus = &"SFX"
+
+[node name="Director" type="Node" parent="."]
+script = ExtResource("18")
+
+[node name="Drops" type="Node3D" parent="Director"]
+top_level = true
+
+[node name="Drop1" type="MeshInstance3D" parent="Director/Drops"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.0, 9, -13.2)
+layers = 4
+cast_shadow = 0
+mesh = SubResource("Drop")
+
+[node name="Drop2" type="MeshInstance3D" parent="Director/Drops"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.7, 9, -13.2)
+layers = 4
+cast_shadow = 0
+mesh = SubResource("Drop")
+
+[node name="Drop3" type="MeshInstance3D" parent="Director/Drops"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.4, 9, -13.2)
+layers = 4
+cast_shadow = 0
+mesh = SubResource("Drop")
+
+[node name="Stains" type="Node3D" parent="Director"]
+top_level = true
+
+[node name="Stain1" type="Node3D" parent="Director/Stains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.9, 8.01, -13.6)
+
+[node name="Tar" type="MeshInstance3D" parent="Director/Stains/Stain1"]
+transform = Transform3D(0.075, 0, 0, 0, 1, 0, 0, 0, 0.064, 0, 0, 0)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("19")
+surface_material_override/0 = SubResource("Tar")
+
+[node name="Stain2" type="Node3D" parent="Director/Stains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.6, 8.01, -13.6)
+
+[node name="Tar" type="MeshInstance3D" parent="Director/Stains/Stain2"]
+transform = Transform3D(0.111, 0, 0, 0, 1, 0, 0, 0, 0.094, 0, 0, 0)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("19")
+surface_material_override/0 = SubResource("Tar")
+
+[node name="Stain3" type="Node3D" parent="Director/Stains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.3, 8.01, -13.6)
+
+[node name="Tar" type="MeshInstance3D" parent="Director/Stains/Stain3"]
+transform = Transform3D(0.096, 0, 0, 0, 1, 0, 0, 0, 0.082, 0, 0, 0)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("19")
+surface_material_override/0 = SubResource("Tar")
+
+[node name="Stain4" type="Node3D" parent="Director/Stains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.0, 8.01, -13.6)
+
+[node name="Tar" type="MeshInstance3D" parent="Director/Stains/Stain4"]
+transform = Transform3D(0.082, 0, 0, 0, 1, 0, 0, 0, 0.070, 0, 0, 0)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("19")
+surface_material_override/0 = SubResource("Tar")
+
+[node name="Stain5" type="Node3D" parent="Director/Stains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.7, 8.01, -13.6)
+
+[node name="Tar" type="MeshInstance3D" parent="Director/Stains/Stain5"]
+transform = Transform3D(0.118, 0, 0, 0, 1, 0, 0, 0, 0.100, 0, 0, 0)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("19")
+surface_material_override/0 = SubResource("Tar")
+
+[node name="Stain6" type="Node3D" parent="Director/Stains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.4, 8.01, -13.6)
+
+[node name="Tar" type="MeshInstance3D" parent="Director/Stains/Stain6"]
+transform = Transform3D(0.104, 0, 0, 0, 1, 0, 0, 0, 0.088, 0, 0, 0)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("19")
+surface_material_override/0 = SubResource("Tar")
+
+[node name="Stain7" type="Node3D" parent="Director/Stains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.9, 8.01, -13.2)
+
+[node name="Tar" type="MeshInstance3D" parent="Director/Stains/Stain7"]
+transform = Transform3D(0.089, 0, 0, 0, 1, 0, 0, 0, 0.076, 0, 0, 0)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("19")
+surface_material_override/0 = SubResource("Tar")
+
+[node name="Stain8" type="Node3D" parent="Director/Stains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.6, 8.01, -13.2)
+
+[node name="Tar" type="MeshInstance3D" parent="Director/Stains/Stain8"]
+transform = Transform3D(0.075, 0, 0, 0, 1, 0, 0, 0, 0.064, 0, 0, 0)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("19")
+surface_material_override/0 = SubResource("Tar")
+
+[node name="Stain9" type="Node3D" parent="Director/Stains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.3, 8.01, -13.2)
+
+[node name="Tar" type="MeshInstance3D" parent="Director/Stains/Stain9"]
+transform = Transform3D(0.111, 0, 0, 0, 1, 0, 0, 0, 0.094, 0, 0, 0)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("19")
+surface_material_override/0 = SubResource("Tar")
+
+[node name="Stain10" type="Node3D" parent="Director/Stains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.0, 8.01, -13.2)
+
+[node name="Tar" type="MeshInstance3D" parent="Director/Stains/Stain10"]
+transform = Transform3D(0.096, 0, 0, 0, 1, 0, 0, 0, 0.082, 0, 0, 0)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("19")
+surface_material_override/0 = SubResource("Tar")
+
+[node name="Stain11" type="Node3D" parent="Director/Stains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.7, 8.01, -13.2)
+
+[node name="Tar" type="MeshInstance3D" parent="Director/Stains/Stain11"]
+transform = Transform3D(0.082, 0, 0, 0, 1, 0, 0, 0, 0.070, 0, 0, 0)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("19")
+surface_material_override/0 = SubResource("Tar")
+
+[node name="Stain12" type="Node3D" parent="Director/Stains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.4, 8.01, -13.2)
+
+[node name="Tar" type="MeshInstance3D" parent="Director/Stains/Stain12"]
+transform = Transform3D(0.118, 0, 0, 0, 1, 0, 0, 0, 0.100, 0, 0, 0)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("19")
+surface_material_override/0 = SubResource("Tar")
+
+[node name="Radio" type="AudioStreamPlayer" parent="Director"]
+stream = ExtResource("17")
+volume_db = -34.0
+bus = &"SFX"
+
+[node name="Plop" type="AudioStreamPlayer3D" parent="Director"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+stream = ExtResource("16")
+volume_db = -2.0
+unit_size = 4.0
+max_distance = 16.0
+bus = &"SFX"
+
+[node name="Pipes" type="AudioStreamPlayer3D" parent="Director"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+stream = ExtResource("14")
+volume_db = -12.0
+unit_size = 4.0
+max_distance = 16.0
 bus = &"SFX"

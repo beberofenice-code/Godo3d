@@ -20,6 +20,7 @@ var work_light := false
 @onready var _jose: Jose = $Jose
 @onready var _nurse: NightNurse = $Nurse
 @onready var _stalker: Stalker = $Stalker
+@onready var _menace: MenaceDirector = $Stalker/Director
 @onready var _saving: LevelSave = $Saving
 ## Once the doors of the waiting room stand open, his round takes him in there too.
 const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
@@ -47,6 +48,7 @@ func _ready() -> void:
 	_jose.caught_player.connect(_on_player_caught.bind("He dragged you back."))
 	($Morgue as Morgue).visitor.caught_player.connect(_on_player_caught.bind("Cold hands carried you back."))
 	($BoilerRoom as BoilerRoom).crawl.caught_player.connect(_on_player_caught.bind("The veins let go of you there."))
+	_stalker.caught_player.connect(_on_player_caught.bind("Something wet dragged you there."))
 	_nurse.caught_player.connect(_on_player_caught.bind("The nurse carried you back."))
 	_waiting_doors.opened.connect(_widen_round)
 	_cafeteria.fire_doors.opened.connect(_widen_round)
@@ -56,8 +58,9 @@ func _ready() -> void:
 			# It brings the visitor to the door, see scripts/childrens_room.gd.
 			continue
 		if puzzle is RoseWindow:
-			# The stalker does not hunt yet. The chapel goes dark, see scripts/chapel.gd.
+			# The chapel goes dark, see scripts/chapel.gd, and the stalker hears it.
 			puzzle.set_up(($PaddedCell as PaddedCell).marks)
+			puzzle.alarmed.connect(func() -> void: _menace.alarm(puzzle.place()))
 			continue
 		if puzzle is AutopsyReport:
 			# It brings the visitor of the morgue, see scripts/morgue.gd.
@@ -182,6 +185,7 @@ func _on_player_caught(how: String) -> void:
 	_jose.reset()
 	_nurse.reset()
 	_stalker.reset()
+	_menace.restart()
 	($Lobby/WayOut as WayOut).reset()
 	($Radiology as Radiology).tuner.stop()
 	if ($BoilerRoom as BoilerRoom).crawl.state != VeinCrawl.State.SEALED:

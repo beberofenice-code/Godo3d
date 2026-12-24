@@ -23,9 +23,9 @@ const LURED_WALK := 45.0
 ## Stuck behind something for this long, it gives up and does not look for a while.
 const GIVE_UP_TIME := 6.0
 const IGNORE_TIME := 8.0
+## Stuck for this long, it looks for the way again.
+const ASKS_AGAIN := 0.4
 const DOOR_WAIT := 1.3
-## How near it comes while it strikes, in m.
-const COMES_CLOSE := 1.1
 ## Woken by the end of the tone, it needs this long to see and hear again.
 const COMES_ROUND := 3.0
 
@@ -54,8 +54,12 @@ var walk_pace := 1.0
 var hunt_pace := 2.0
 ## Faster than this it moves as in a hunt.
 var hunts_above := 1.5
+## How fast it starts and stops, in m/s per second.
+var grip := 12.0
 ## How near it must be to strike.
 var reach := 1.5
+## How near it comes while it strikes, in m.
+var comes_close := 1.1
 ## The animation of State.SWING.
 var strike := ""
 
@@ -64,6 +68,7 @@ var _last_known := Vector3.ZERO
 var _unseen := INF
 var _waited := 0.0
 var _stuck := 0.0
+var _asks_at := ASKS_AGAIN
 var _ignoring := 0.0
 var _lured := false
 ## Where it still has to look, after the place it is going to.
@@ -208,7 +213,7 @@ func _strike(_delta: float) -> Vector3:
 ## While it raises its arm it keeps up with somebody who walks away. Who runs still gets away.
 func _follow_through() -> Vector3:
 	var wanted := _toward(player.global_position, hunt_speed)
-	if _agent.is_navigation_finished() or _flat_distance(player.global_position) < COMES_CLOSE:
+	if _agent.is_navigation_finished() or _flat_distance(player.global_position) < comes_close:
 		return Vector3.ZERO
 	return wanted
 
@@ -316,8 +321,12 @@ func _way_to(target: Vector3) -> Vector3:
 ## The velocity that follows the path to a point. Zero while it waits for a door.
 func _toward(target: Vector3, speed: float) -> Vector3:
 	target = _way_to(target)
-	if _agent.target_position.distance_to(target) > 0.25:
+	if _stuck < ASKS_AGAIN:
+		_asks_at = ASKS_AGAIN
+	if _agent.target_position.distance_to(target) > 0.25 or _stuck >= _asks_at:
+		# A door that swings can push it off its way.
 		_agent.target_position = target
+		_asks_at = _stuck + ASKS_AGAIN
 	_check_door()
 	if _door_wait > 0.0 or _door_blocked:
 		return Vector3.ZERO
@@ -357,8 +366,8 @@ func _move(wanted: Vector3, delta: float) -> void:
 		rotation.y = rotate_toward(rotation.y, angle, TURN_SPEED * delta)
 		# Slow down for corners instead of walking sideways.
 		wanted *= clampf(cos(angle_difference(rotation.y, angle)), 0.0, 1.0)
-	velocity.x = move_toward(velocity.x, wanted.x, 12.0 * delta)
-	velocity.z = move_toward(velocity.z, wanted.z, 12.0 * delta)
+	velocity.x = move_toward(velocity.x, wanted.x, grip * delta)
+	velocity.z = move_toward(velocity.z, wanted.z, grip * delta)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	move_and_slide()

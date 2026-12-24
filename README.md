@@ -233,15 +233,34 @@ Surgery (12) is a purple wall for now.
 
 ### The stalker
 
-`scenes/characters/stalker.tscn`, `scripts/stalker.gd`, sheet `docs/sketches/characters/04_monster_symbiote_stalker.svg`. So far it has its body and its movement: **it neither sees nor hears, and does no harm**. The hunt, the drips and radio static that warn of it, the ceiling ambush and the camouflage are still to come.
+`scenes/characters/stalker.tscn`, `scripts/stalker.gd`, `scripts/menace_director.gd`, sheet `docs/sketches/characters/04_monster_symbiote_stalker.svg`.
 
-- `python3 tools/build_stalker.py` builds the model: 9,000 triangles, 66 bones, and five takes, `Idle`, `Walk`, `Cling`, `Crawl` and `Chase`. `Chase` is made and tested but not used yet.
+When it is out, part C of the sheet (`MenaceDirector`):
+
+- Retreat, 35 to 45 s: it is gone, and something moves in the pipes. The time runs out only while he is in the west wing, and he always has 12 s on the way in.
+- Warning, 8 s: black drops fall in front of him, then along the way to the hole it will come out of. After 4 s his radio hisses. The first time a message says what that means, later only `[146.52 MHz · STATIC]`. These 8 s come before the 15 to 25 s of the sheet, not out of them.
+- Stalk, 15 to 25 s: it comes out of a hole in the ceiling, 7 m or more from him and where he does not look. The nearer it is, the louder the radio. Half the times it stays on the ceiling.
+- Hunt: it has seen him. It ends after 8 s without seeing him, or 25 s at the most. Then it goes to the nearest hole and is gone.
+- A wrong answer at the rose in the chapel calls it. In the first 30 s of its retreat it only marks the spot, after that it comes at once.
+
+How it hunts (`Stalker`):
+
+- It sees a lamp at 15 m and somebody without one at 8 m, less if he crouches (4.8 m). It hears like Dr. Jose: running at 12 m, walking at 5 m.
+- It hisses first, for 0.8 s. From the ceiling it then drops, in 0.5 s. It runs at 4.85 m/s: faster than a walk, slower than a run.
+- Safe from it are the chapel, the padded cell (`REFUGES`, it waits at the door), the stairs down, and the far side of the sliding gate if it is shut. Through the open gate it follows, up to the surgery doors (`GateLink` in `scenes/greybox.tscn`).
+- Caught, he wakes at the last lantern.
+- Still to come from the sheet: the 9 m snares, the ambush from the ceiling and the camouflage.
+
+Body and movement:
+
+- `python3 tools/build_stalker.py` builds the model: 9,000 triangles, 66 bones, and six takes, `Idle`, `Walk`, `Cling`, `Crawl`, `Chase` and `Strike`.
 - Its head differs from the sheet, to stay clear of known comic characters: a torn bandage with a dim eye behind it, three slits on the other side, and staples.
 - Its round (`patrol` in `scenes/greybox.tscn`) goes through the west corridors. `over_ceiling` says which places it goes to along the ceiling, `upright` where it walks standing, and `stops` where it waits 4 s. It crawls at 3 m/s and walks at 1.3 m/s.
-- It climbs a flat, solid wall, no more than 2.6 m away and at least 1.1 m wide, under a ceiling of 2.7 m or more. Somebody within 6 m drives it up, and it goes over his head.
+- `holes` are the missing ceiling tiles, as points on the floor below. The first six are over the west wing (`west_holes`), and it comes out of those only.
+- It climbs a flat, solid wall, no more than 2.6 m away and at least 1.1 m wide, under a ceiling of 2.7 m or more.
 - The body stays on the floor, where the walk map is (`scenes/third_floor_navigation.res`, layer 3, `tools/bake_navigation.gd`). Up there only the model hangs, and nobody bumps into it.
-- Tongue, snares and wisps swing (`SpringBoneSimulator3D`) while he is within 14 m. With nobody on the third floor it stands still and is not drawn.
-- `assets/characters/stalker/flesh.gdshader` is the wet skin, `glow.gdshader` the ribs and eyes. The sounds are placeholders from `tools/build_sounds.py`.
+- Tongue, snares and wisps swing (`SpringBoneSimulator3D`) while he is within 14 m. With nobody on the third floor it is gone.
+- `assets/characters/stalker/flesh.gdshader` is the wet skin, `glow.gdshader` the ribs and eyes, which beat faster in a hunt. The sounds are placeholders from `tools/build_sounds.py`.
 
 Both corridors and the stair have their finished look, from the tiles, plaster and floor of Emergency and the steps of the lobby. The green stripes lead to the stair only.
 On the second floor the walls of the isolation suite and the children's room are covered with thin panels on the corridor side (in `SecondFloor`), so those rooms keep their own scenes unchanged.
@@ -545,7 +564,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 
 - The clue is in the padded cell, where the padding tears once he has been in and out again. Large marks beside the chalked rings say how many stops the outer, middle and inner ring turn (`scripts/cell_marks.gd`).
 - Tap a ring for one stop clockwise, or drag it round. Then SHINE LANTERN. Keys: 1 to 3 choose a ring, A and D turn it, E shines the lantern, and Escape steps back.
-- Wrong, and the shadow on the back wall is broken, the glass shrieks, the chapel goes dark for 2 s and the rings fall back. Nobody comes: the stalker does not hunt yet.
+- Wrong, and the shadow on the back wall is broken, the glass shrieks, the chapel goes dark for 2 s and the rings fall back. The stalker hears it.
 - Right, and the shadow reads 14. It stays, and is the first clue for mission 09 in the notebook.
 - The three numbers follow the rule on the sheet: night 2196 gives 4, 4, 3.
 - `assets/shaders/rose.gdshaderinc` draws glass and shadow, the same in the room and in the puzzle. `tools/build_drawing.py` makes the 14.
@@ -563,7 +582,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `childrens_room.gd` checks the children's room. Its parts are `door`, `tray`, `shoes`, `toys` and `saved`.
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
 `nurse.gd` checks the night nurse. Its parts are `body`, `round`, `senses`, `hunt`, `out`, `hide`, `alarm`, `puzzle`, `reset`, `gate`, `unlocked`, `again` and `landing`.
-`stalker.gd` checks the stalker of the third floor. Its parts are `body`, `feet`, `climb`, `round`, `shy`, `harmless`, `away` and `tendrils`.
+`stalker.gd` checks the stalker of the third floor. Its parts are `body`, `feet`, `climb`, `round`, `tendrils`, `holes`, `senses`, `fall`, `strike`, `escape`, `refuge`, `gate`, `ends`, `windows`, `drops`, `alarm`, `away` and `caught`.
 `vitals.gd` checks mission 6, the heart monitor. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `lullaby.gd` checks mission 7, the cassette player. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `rose.gd` checks mission 8, the chapel window. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.

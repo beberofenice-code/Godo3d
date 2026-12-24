@@ -1,15 +1,17 @@
 class_name Stalker
 extends Hunter
-## The parasite amalgam of the third floor, sheet docs/sketches/characters/04_monster_symbiote_stalker.svg. It crawls round
-## the west wing, over the floor, up the walls and along the ceiling, and sometimes stands up to its full 2.15 m.
+## The parasite amalgam of the third floor, sheet docs/sketches/characters/04_monster_symbiote_stalker.svg. It crawls over
+## the floor, up the walls and along the ceiling, and sometimes stands up to its full 2.15 m.
 ##
-## So far it only moves. It neither sees nor hears and does no harm: somebody who comes near it on the floor drives it up
-## the wall, and it crawls away over his head.
+## scripts/menace_director.gd says when it is out. It comes and goes through the holes in the ceiling. Out, it goes its
+## round until it sees or hears somebody. It hisses, drops from the ceiling and hunts: faster than a walk, slower than a
+## run. It gets into neither the chapel nor the padded cell, and stays on its floor.
 ##
 ## The body itself stays on the floor, where the walk map is. Up there only the model hangs from the ceiling above it, and
 ## nobody can bump into it.
 
-enum On { FLOOR, CLIMBING, CEILING }
+## HOLE: on its way through a hole in the ceiling. GONE: above it, out of the game.
+enum On { FLOOR, CLIMBING, CEILING, FALLING, HOLE, GONE }
 
 const WALK_SPEED := 1.3
 const CRAWL_SPEED := 3.0
@@ -17,7 +19,7 @@ const CHASE_SPEED := 4.85
 
 const STANDS := 4.0
 const RISES := 0.7
-## Half its width, and how high it is on all fours and standing, in m.
+## How high it is on all fours and standing, in m.
 const LOW := 0.95
 const TALL := 2.1
 
@@ -31,10 +33,46 @@ const GETS_THERE := 2.5
 ## Under a lower ceiling than this it stays on the floor.
 const LOWEST_CEILING := 2.7
 
-## Nearer than the first, in m, it goes up. It does not come down on somebody nearer than the second.
-const SHY := 6.0
-const COMES_DOWN := 8.0
-const STAYS_UP := 5.0
+## Through a hole: how far it is round the edge, how much of it has to follow, how fast, and how narrow it makes itself.
+const EDGE := 0.6
+const LONG := 2.8
+const POURS := 2.7
+const NARROW := 0.45
+const HOLE_HALF := 0.5
+## It starts to go in from this far off the middle, in m.
+const AT_HOLE := 0.6
+const GOES_ANYWAY := 5.0
+## How often it stays on the ceiling until it leaves.
+const STAYS_UP := 0.5
+
+## Let go of the ceiling: seconds to the floor, and how high its middle is over its feet.
+const FALLS := 0.5
+const MIDDLE := 0.45
+
+## How far it sees, in m: a lamp, or somebody without one. Crouching makes him harder to spot, as for Dr. Jose.
+const SEE_LIT := 15.0
+const SEE_DARK := 8.0
+const SEE_CROUCHED := 0.6
+const SEE_ANGLE := deg_to_rad(55.0)
+## Nobody is this near without it noticing.
+const FEELS := 1.2
+const EYES := 0.6
+## It strikes from farther off than the others: its head is far ahead of its feet.
+const REACH := 2.2
+const STAYS_OFF := 2.1
+const GRIP := 24.0
+const GRASP := 2.3
+## Seconds into the Strike animation when the blade comes down.
+const CUT_START := 0.42
+const CUT_END := 0.62
+
+## The west wing, and through the open gate the arrival, up to the doors of the surgery.
+const GROUND: Array[AABB] = [AABB(Vector3(-32.2, 7.0, -15.4), Vector3(26.2, 5.0, 14.6)), AABB(Vector3(-6.2, 7.0, -14.0), Vector3(15.8, 5.0, 14.0))]
+## It does not get in here, and waits at the door: the chapel and the padded cell.
+const REFUGES: Dictionary[AABB, Vector3] = {
+	AABB(Vector3(-32.2, 7.0, -12.0), Vector3(12.0, 5.0, 12.0)): Vector3(-26, 8, -13.2),
+	AABB(Vector3(-16.2, 7.0, -7.35), Vector3(4.0, 5.0, 7.0)): Vector3(-14.25, 8, -8.6),
+}
 
 ## Farther than this from the player, in m, its tendrils hang still.
 const TENDRILS_LIVE := 14.0
@@ -43,11 +81,24 @@ const TENDRILS_LIVE := 14.0
 @export var over_ceiling := PackedInt32Array()
 @export var upright := PackedInt32Array()
 @export var stops := PackedInt32Array()
+## The holes in the ceiling, as points on the floor under their middle.
+@export var holes := PackedVector3Array()
 
-var on := On.FLOOR
+var on := On.GONE
 var stands := false
+## On its way out, it takes no notice of anybody.
+var leaving := false
+## This time it does not come down on its round.
+var stays_up := false
 
-var _alarmed := 0.0
+var _home := Vector3.ZERO
+## The edge of the hole, which way it lies from there, and what is left of the step to the edge.
+var _edge := Vector3.ZERO
+var _into := Vector3.ZERO
+var _goes_in := false
+var _step_over := Vector3.ZERO
+var _fell := 0.0
+var _anger := 0.0
 var _wall_check := 0.0
 ## The climb: the foot of the wall, the way out of it, how high, how far along it is, and whether it goes up.
 var _foot := Vector3.ZERO
@@ -62,6 +113,9 @@ var _climb_pace := 0.0
 @onready var _shape: CollisionShape3D = $Collision
 @onready var _breath: AudioStreamPlayer3D = $Breath
 @onready var _hiss: AudioStreamPlayer3D = $Hiss
+@onready var _thud: AudioStreamPlayer3D = $Thud
+@onready var _slither: AudioStreamPlayer3D = $Slither
+@onready var _slash: AudioStreamPlayer3D = $Slash
 @onready var _tendrils: SpringBoneSimulator3D = _grow_tendrils()
 
 
@@ -72,6 +126,10 @@ func _init() -> void:
 	walk_pace = CRAWL_SPEED
 	hunt_pace = CHASE_SPEED
 	hunts_above = (CRAWL_SPEED + CHASE_SPEED) / 2.0
+	reach = REACH
+	comes_close = STAYS_OFF
+	grip = GRIP
+	strike = "Strike"
 
 
 func _ready() -> void:
@@ -80,35 +138,126 @@ func _ready() -> void:
 	air.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	air.loop_end = int(air.get_length() * air.mix_rate)
 	_animations.play("Cling")
+	_solid(false)
 
 
 func _physics_process(delta: float) -> void:
-	var here := not _other_floor(player.global_position)
+	var here := on != On.GONE and not _other_floor(player.global_position)
 	_animations.active = here
+	# Until the first frame it stays in sight, for scripts/warm_up.gd.
+	_model.visible = on != On.GONE
 	if here != _breath.playing:
 		_breath.playing = here
 	if not here:
-		# Nobody is up here. It waits.
 		_tendrils.active = false
 		return
-	_tendrils.active = _flat_distance(player.global_position) < TENDRILS_LIVE
-	_alarmed = maxf(0.0, _alarmed - delta)
+	_tendrils.active = on != On.HOLE and _flat_distance(player.global_position) < TENDRILS_LIVE
 	_wall_check = maxf(0.0, _wall_check - delta)
-	if on == On.CLIMBING:
-		_climb(delta)
+	_show_anger(delta)
+	match on:
+		On.CLIMBING:
+			_climb(delta)
+		On.FALLING:
+			_fall(delta)
+		On.HOLE:
+			_pass_hole(delta)
+		_:
+			super(delta)
+			return
+	if on != On.GONE:
 		_animate()
 		_place_parts(delta)
-		return
-	super(delta)
 
 
+## Back into the ceiling at once, and it remembers nothing.
 func reset() -> void:
-	on = On.FLOOR
-	_alarmed = 0.0
-	_solid(true)
 	super()
+	vanish()
+
+
+func vanish() -> void:
+	on = On.GONE
+	leaving = false
+	stays_up = false
+	_climb_pace = 0.0
+	velocity = Vector3.ZERO
 	_stand(false)
+	_solid(false)
+	_unseen = INF
+	_ignoring = 0.0
+	_enter(State.PATROL)
+	_model.visible = false
+
+
+## On the floor or under the ceiling here, on its round to this place. The tests use it too.
+func put(at: Vector3, next: int, overhead := false) -> void:
+	vanish()
+	global_position = at
+	_patrol_index = next
+	var way := patrol[next] - at
+	if Vector2(way.x, way.z).length() > 0.1:
+		rotation.y = atan2(-way.x, -way.z)
+	if overhead:
+		_height = _ceiling_over(at)
+	on = On.CEILING if overhead else On.FLOOR
+	_solid(not overhead)
+	_model.visible = true
 	_place_parts(0.0)
+
+
+## Out of a hole, and on along the ceiling toward a place.
+func come_out(hole: Vector3, toward: Vector3) -> void:
+	vanish()
+	var path := NavigationServer3D.map_get_path(get_world_3d().navigation_map, hole, toward, true, _agent.navigation_layers)
+	var way := (path[mini(path.size() - 1, 4)] if path else toward) - hole
+	var out := _along_axis(way)
+	_into = -out
+	_edge = hole + out * HOLE_HALF
+	_height = _ceiling_over(hole)
+	global_position = _edge
+	rotation.y = atan2(-out.x, -out.z)
+	_step_over = Vector3.ZERO
+	_goes_in = false
+	_along = 0.0
+	on = On.HOLE
+	_slither.play()
+	stays_up = randf() < STAYS_UP
+	_go_round_from(toward)
+	_place_parts(0.0)
+	_model.visible = true
+
+
+## Whatever it does, it stops, goes to the nearest hole and is gone.
+func leave() -> void:
+	if on == On.GONE or leaving:
+		return
+	leaving = true
+	_home = holes[0]
+	var nearest := INF
+	for hole in holes:
+		var far := way_length(global_position, hole)
+		if far < nearest:
+			nearest = far
+			_home = hole
+	_unseen = INF
+	_ignoring = INF
+	_enter(State.PATROL)
+
+
+## In m along the floor. INF when there is no way.
+func way_length(from: Vector3, to: Vector3) -> float:
+	var path := NavigationServer3D.map_get_path(get_world_3d().navigation_map, from, to, true, _agent.navigation_layers)
+	if path.is_empty() or path[-1].distance_to(to) > 1.0:
+		return INF
+	var length := 0.0
+	for i in range(1, path.size()):
+		length += path[i].distance_to(path[i - 1])
+	return length
+
+
+## How long it has not seen him, in s.
+func unseen_for() -> float:
+	return _unseen
 
 
 ## Does it hang from the ceiling, or is it on its way up or down?
@@ -116,21 +265,81 @@ func is_off_floor() -> bool:
 	return on != On.FLOOR
 
 
+func is_out() -> bool:
+	return on != On.GONE
+
+
 ## Where its back is, in the room.
 func place() -> Vector3:
 	return _model.global_position
 
 
+func threat() -> float:
+	return super() if is_out() and not leaving else 0.0
+
+
+# ---------------------------------------------------------------- eyes and ears
+
+func can_see_player() -> bool:
+	var at := player.global_position
+	if player.is_away() or asleep or _ignoring > 0.0 or _other_floor(at) or is_in_refuge(at) or not GROUND.any(func(place: AABB) -> bool: return place.has_point(at)):
+		return false
+	var eye := place() + _model.global_basis.y.normalized() * EYES
+	var to := at - global_position
+	var sight := SEE_LIT if player.flashlight.visible else SEE_DARK
+	if player.crouched:
+		sight *= SEE_CROUCHED
+	if to.length() > sight:
+		return false
+	to.y = 0.0
+	if to.length() > FEELS and (-global_basis.z).angle_to(to) > SEE_ANGLE:
+		return false
+	return _clear(eye, player.head.global_position) or _clear(eye, at + Vector3.UP * 0.7)
+
+
+static func is_in_refuge(at: Vector3) -> bool:
+	return REFUGES.keys().any(func(place: AABB) -> bool: return place.has_point(at))
+
+
+## To somebody in the chapel or the cell it can only go as far as the door.
+static func door_of(at: Vector3) -> Vector3:
+	for refuge in REFUGES:
+		if refuge.has_point(at):
+			return REFUGES[refuge]
+	return at
+
+
+func _way_to(target: Vector3) -> Vector3:
+	return door_of(target)
+
+
+func _enter(next: State) -> void:
+	super(next)
+	match next:
+		State.LISTEN:
+			_hiss.play()
+		State.HUNT:
+			_stand(false)
+		State.SWING:
+			_slash.play()
+
+
 # ---------------------------------------------------------------- the round
 
+## On the round it goes on from the point that is nearest to here.
+func _go_round_from(here: Vector3) -> void:
+	here = door_of(here)
+	for i in patrol.size():
+		if patrol[i].distance_to(here) < patrol[_patrol_index].distance_to(here):
+			_patrol_index = i
+
+
 func _patrol() -> Vector3:
+	if leaving:
+		return _go_home()
 	if patrol.is_empty():
 		return Vector3.ZERO
-	if on == On.FLOOR and _flat_distance(player.global_position) < SHY:
-		_alarmed = STAYS_UP
-	var overhead := _alarmed > 0.0 or _patrol_index in over_ceiling
-	if on == On.CEILING and not overhead and _flat_distance(player.global_position) < COMES_DOWN:
-		overhead = true
+	var overhead := stays_up or _patrol_index in over_ceiling
 	if overhead != (on == On.CEILING) and _wall_check == 0.0:
 		_wall_check = LOOKS_FOR_WALL
 		if _find_wall():
@@ -138,7 +347,7 @@ func _patrol() -> Vector3:
 			return Vector3.ZERO
 	var target := patrol[_patrol_index]
 	if _flat_distance(target) < 0.6 or _stuck > 3.0:
-		var stop := _patrol_index in stops and _alarmed == 0.0
+		var stop := _patrol_index in stops
 		_stand(stop and on == On.FLOOR)
 		if not stop or _waited > STANDS:
 			_patrol_index = (_patrol_index + 1) % patrol.size()
@@ -152,6 +361,52 @@ func _patrol() -> Vector3:
 	return _toward(target, _pace())
 
 
+func _go_home() -> Vector3:
+	_stand(false)
+	if on == On.FLOOR:
+		if _wall_check == 0.0:
+			_wall_check = LOOKS_FOR_WALL
+			if _find_wall():
+				_start_climb(true)
+				return Vector3.ZERO
+	elif _flat_distance(_home) < AT_HOLE or _waited > GOES_ANYWAY and _stuck > 1.0:
+		_into = _along_axis(-global_basis.z)
+		_edge = _home - _into * HOLE_HALF
+		_step_over = global_position - _edge
+		_step_over.y = 0.0
+		_goes_in = true
+		_along = 0.0
+		on = On.HOLE
+		_slither.play()
+		return Vector3.ZERO
+	return _toward(_home, CRAWL_SPEED)
+
+
+## Down to him first.
+func _hunt(delta: float) -> Vector3:
+	if on == On.CEILING:
+		on = On.FALLING
+		_fell = 0.0
+		return Vector3.ZERO
+	return super(delta)
+
+
+func _strike(delta: float) -> Vector3:
+	var at := _animations.current_animation_position if _animations.current_animation == strike else INF
+	if at < CUT_START:
+		_turn_to(player.global_position, delta)
+		return _follow_through()
+	if at <= CUT_END:
+		if not player.is_away() and not is_in_refuge(player.global_position) and _flat_distance(player.global_position) < GRASP \
+				and _angle_to(player.global_position) < 0.9 and _clear(global_position + Vector3.UP * 0.9, player.global_position + Vector3.UP * 0.8):
+			_ignoring = IGNORE_TIME
+			_enter(State.PATROL)
+			caught_player.emit()
+	elif at == INF:
+		_enter(State.HUNT)
+	return Vector3.ZERO
+
+
 func _pace() -> float:
 	return WALK_SPEED if stands else CRAWL_SPEED
 
@@ -163,8 +418,6 @@ func _stand(up: bool) -> void:
 	var shape: CapsuleShape3D = _shape.shape
 	shape.height = TALL if up else LOW
 	_shape.position.y = shape.height / 2.0
-	if up:
-		_hiss.play()
 
 
 func _solid(yes: bool) -> void:
@@ -176,6 +429,16 @@ func _solid(yes: bool) -> void:
 
 func _ray(from: Vector3, to: Vector3) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+
+
+func _ceiling_over(at: Vector3) -> float:
+	var hit := _ray(at + Vector3.UP, at + Vector3.UP * 5.0)
+	return hit.position.y - _start.origin.y if hit else _height
+
+
+## The way along a wall that is nearest to this one.
+static func _along_axis(way: Vector3) -> Vector3:
+	return Vector3(signf(way.x), 0, 0) if absf(way.x) > absf(way.z) else Vector3(0, 0, -1 if way.z <= 0.0 else 1)
 
 
 ## The nearest wall that is flat and solid from the floor to the ceiling. False when there is none here.
@@ -263,6 +526,51 @@ func _arrive(up: bool) -> void:
 	_stuck = 0.0
 
 
+## It lets go of the ceiling, turns over and lands on its feet.
+func _fall(delta: float) -> void:
+	velocity = Vector3.ZERO
+	_turn_to(player.global_position, delta * 0.5)
+	_fell += delta
+	if _fell < FALLS:
+		return
+	on = On.FLOOR
+	_solid(true)
+	_thud.play()
+	_wall_check = 1.0
+	_stuck = 0.0
+	if _flat_distance(player.global_position) < 6.0:
+		Settings.buzz(60)
+
+
+## Head first over the edge and up, or out again.
+func _pass_hole(delta: float) -> void:
+	_step_over = _step_over.move_toward(Vector3.ZERO, 2.5 * delta)
+	global_position = Vector3(_edge.x, global_position.y, _edge.z) + _step_over
+	rotation.y = atan2(-_into.x, -_into.z) if _goes_in else atan2(_into.x, _into.z)
+	_along += POURS * delta
+	_climb_pace = POURS
+	if _along < EDGE + LONG:
+		return
+	_climb_pace = 0.0
+	if _goes_in:
+		vanish()
+	else:
+		on = On.CEILING
+		_wall_check = 1.0
+		_stuck = 0.0
+
+
+func _in_hole(gone: float) -> Transform3D:
+	var a := clampf(gone / EDGE, 0.0, 1.0) * PI / 2.0
+	var at := _edge + _step_over + Vector3.UP * (_height + maxf(0.0, gone - EDGE))
+	at.y += _start.origin.y - _edge.y
+	var there := _facing(at, Vector3.DOWN * cos(a) + _into * sin(a), _into * cos(a) + Vector3.UP * sin(a))
+	if not _goes_in:
+		there = _facing(there.origin, there.basis.y, -there.basis.z)
+	there.basis = there.basis * Basis.from_scale(Vector3(lerpf(1.0, NARROW, smoothstep(0.0, EDGE, gone)), 1, 1))
+	return there
+
+
 ## Where it is on the wall after so many metres of the way up: the point under it, and the way it faces.
 func _on_wall(gone: float) -> Transform3D:
 	var bend := CORNER * PI / 2.0
@@ -299,6 +607,13 @@ func _place_parts(_delta: float) -> void:
 			_model.global_transform = _facing(global_position, Vector3.UP, ahead)
 		On.CEILING:
 			_model.global_transform = _facing(global_position + Vector3.UP * _height, Vector3.DOWN, ahead)
+		On.FALLING:
+			var done := clampf(_fell / FALLS, 0.0, 1.0)
+			var up := Vector3.DOWN.rotated(ahead, PI * smoothstep(0.0, 0.85, done))
+			var middle := global_position + Vector3.UP * lerpf(_height - MIDDLE, MIDDLE, done * done)
+			_model.global_transform = _facing(middle - up * MIDDLE, up, ahead)
+		On.HOLE:
+			_model.global_transform = _in_hole(_along if _goes_in else EDGE + LONG - _along)
 		On.CLIMBING:
 			if _along == 0.0:
 				_model.global_transform = _facing(global_position + (Vector3.ZERO if _up else Vector3.UP * _height), Vector3.UP if _up else Vector3.DOWN, ahead)
@@ -307,17 +622,28 @@ func _place_parts(_delta: float) -> void:
 			else:
 				var there := _on_wall(_climb_length() - _along)
 				_model.global_transform = _facing(there.origin, there.basis.y, -there.basis.z)
-	for sound: Node3D in [_steps, _breath, _hiss]:
-		sound.global_position = _model.global_transform * Vector3(0, 0.6, 0)
+	var middle_of_it := _model.global_position + _model.global_basis.y.normalized() * MIDDLE
+	for sound: Node3D in [_steps, _breath, _hiss, _thud, _slither, _slash]:
+		sound.global_position = middle_of_it
 
 
 # ---------------------------------------------------------------- looks
 
 func _speed() -> float:
-	return _climb_pace if on == On.CLIMBING else super()
+	return _climb_pace if on == On.CLIMBING or on == On.HOLE else super()
+
+
+## Its ribs beat faster in a hunt.
+func _show_anger(delta: float) -> void:
+	var to := 1.0 if state == State.HUNT or state == State.SWING else 0.0
+	if _anger != to:
+		_anger = move_toward(_anger, to, delta / 0.6)
+		(surface_materials[1] as ShaderMaterial).set_shader_parameter("hunts", _anger)
 
 
 func _animate() -> void:
+	if state == State.SWING:
+		return
 	var speed := _speed()
 	var title := "Idle" if stands else "Cling"
 	var pace := 1.0
