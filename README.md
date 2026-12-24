@@ -280,6 +280,7 @@ Sheet `docs/sketches/14_basement_morgue.svg`, `scenes/rooms/14_morgue.tscn`, 14 
 - Caught, he is back at the last lantern, without the key. If he reaches the laundry or the stair he has got away.
 - Afterwards drawer 14 is empty, and prints of bare feet lead to the doors. One weak tube burns.
 - The bone saw on the tray can be taken. It is the first step of mission 10.
+- The look follows the sheet: cold green tiles, a stone floor, steel drawer fronts with brass numbers, frost and icicles, two porcelain tables that drain into the floor, the organ scale, and a trolley with instruments. The textures are `assets/textures/mo_*.png`, the shaped pieces `assets/models/mo_*.res`. The tubes and the lamp of drawer 10 stay CSG boxes, because the scripts change their material.
 
 Mission 10, step 1, the west door (`scripts/west_door.gd`, `tests/saw.gd`):
 
