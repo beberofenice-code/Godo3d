@@ -31,6 +31,9 @@ const NOT_FROM_THERE := 128 | 256 | 4096 | 8192 | 16384 | 65536 | 131072 | 26214
 
 @export var player: Player
 
+## Where the camera hangs that he watches on the security desk. Meanwhile nothing else is drawn.
+var watched := Vector3.INF
+
 var _lamps: Dictionary[Light3D, Array] = {}
 
 
@@ -40,7 +43,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	apply(player.global_position)
+	apply(watched if watched.is_finite() else player.global_position)
 
 
 func apply(at: Vector3) -> void:

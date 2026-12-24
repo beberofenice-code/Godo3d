@@ -15,6 +15,11 @@ func is_on(circuit: String) -> bool:
 	return active.has(circuit)
 
 
+## The circuit that one more would trip, or "".
+func trips_next() -> String:
+	return active[0] if active.size() == MOST else ""
+
+
 func turn_on(circuit: String) -> void:
 	if is_on(circuit) or not CIRCUITS.has(circuit):
 		return

@@ -117,6 +117,9 @@ func _on_car_button(_by: Player) -> void:
 		return
 	if not grid.is_on("B1"):
 		player.hud.show_message("The buttons are dark. Circuit B1 is off.")
+	elif place == At.LOBBY and not grid.is_on("1F") and not grid.is_on("2F"):
+		# The door to the levers is shut for good by then: down there he could not get out again.
+		player.hud.show_message("1 and 2 are dark. The car would not come up again.")
 	elif place != At.BASEMENT:
 		_go(At.BASEMENT)
 	elif grid.is_on("2F"):

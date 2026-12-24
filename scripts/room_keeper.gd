@@ -47,6 +47,9 @@ static var seen_from: Dictionary[NodePath, Array] = {
 @export var exterior: Exterior
 @export var yard: Yard
 
+## Where the camera hangs that he watches on the security desk. Meanwhile nothing else is drawn.
+var watched := Vector3.INF
+
 var _rooms: Dictionary[Node3D, Array] = {}
 
 
@@ -60,7 +63,7 @@ func _process(_delta: float) -> void:
 		# The ending, from here on it decides.
 		set_process(false)
 	elif not yard.rooms_hidden():
-		apply(player.global_position)
+		apply(watched if watched.is_finite() else player.global_position)
 
 
 func apply(at: Vector3) -> void:

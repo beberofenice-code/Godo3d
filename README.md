@@ -355,7 +355,7 @@ Mission 10, step 2, the breaker board (`scripts/saw_charger.gd`, `scripts/breake
 
 - The charger is on the shelf left of the board. The empty saw is full again after 20 s, and he need not wait there.
 - With the full saw, holding USE for 3 s cuts lever 1F or 3F free. This takes nothing from the battery: the 40 s for the lobby stay whole.
-- When both are free the veins beat harder. 1F does not hold as long as 3F is overgrown. The two circuits light nothing yet.
+- When both are free the veins beat harder. 1F does not hold as long as 3F is overgrown.
 - `scenes/props/saw_cut.tscn` is the cut itself, on the west door and on both levers. `scenes/props/bone_saw.tscn` is the saw.
 - `growth_lever_1f.res` and `growth_lever_3f.res` come from `tools/build_growth.gd`.
 
@@ -533,13 +533,27 @@ Sheet `docs/sketches/16_boiler_generator_room.svg`, `scenes/rooms/16_boiler_room
 - Mission 5, in order (`scripts/boiler_room.gd`): hold USE for 5 s to crank the generator, which wakes the card readers in the lobby. USE any of the three chains and turn the valves until the gauge stands at 200 PSI. Switch on 2F and B1 on the board. Then call the elevator.
 - The valves are mission 05 of sheet SYS 08 (`scripts/boiler_valves.gd`), in the puzzle screen with the notebook. A tap on A, B or C is one more turn, up to three, and then it falls shut. Keys: 1, 2 and 3, and Escape steps back. The screen and the notebook show what a valve adds once it has been turned.
 - Above 220 PSI the whistle blows and all three valves fall shut. Dr. Jose hears it upstairs from 24 m, but he cannot come down. Each new game has its own amounts, with exactly one answer. Pulling the chains in a row over and over, from either end, never reaches it.
-- The board feeds two circuits at most, and a third trips the oldest (`scripts/power_grid.gd`). Growth holds the levers of 1F and 3F, until mission 10 is built.
+- The board feeds two circuits at most, and a third trips the oldest (`scripts/power_grid.gd`). Growth holds the levers of 1F and 3F, until the bone saw cuts them free in mission 10.
 - With 2F and B1 on, growth shuts the corridor back to the laundry, but never while he is on its far side.
 - The car hangs 1.35 m above the lobby floor until it is called (`scripts/elevator.gd`). Once he has walked away from it on the second floor, B1 trips and it sinks back.
 - The wheels of the valves sit out over the rail, not on the boiler as on the sheet: from the catwalk their chains would be out of reach.
 - There are rails all the way round, so he cannot get into the water. Nothing hunts him down here yet, and the lantern in the car belongs to mission 10.
 - Marks, grating and gauge come from `tools/build_boiler_textures.py`, the growth from `tools/build_growth.gd`. The water works out its own reflections of the fires and the board (`assets/shaders/water.gdshader`).
 - The look follows the sheet: riveted boilers with maker plates and small gauges, a worn yellow generator with dials and a hazard stripe, lagged pipes with round valves, a concrete switchboard corner and panels in the elevator car. Added beyond the sheet: ceiling beams, dead cage lamps, conduit and boxes, wall pipes, a battery, puddles and a painted band in the corridor.
+
+### The security desk
+
+Sheet `docs/sketches/ui/06_cctv_power_console.svg`, on the north side of the reception desk in the lobby: `scenes/props/security_desk.tscn` with `scripts/security_desk.gd`, and the console close up in `scenes/ui/console_screen.tscn` with `scripts/ui/console_screen.gd`. The game goes on behind it, and Dr. Jose can catch him there. When somebody is within 10 m or looks for him, STEP BACK turns red.
+
+- It runs on its own battery. Before the boiler room generator runs the rows are dark and all cameras show static, but the pager works.
+- The four cameras hang in Emergency, the ward, the scrub corridor of the surgery suite and the morgue. Each needs the circuit of its floor. Once, for 4.5 s, somebody stands at the sinks on the third floor.
+- The switches are the levers of the boiler room, by the same rules (`BoilerRoom.switch_from_desk()`): overgrown levers and missing steam make them snap back, a third circuit trips the oldest, and B1 with 2F wakes the growth in the corridor. The first time, 1F has to be thrown by hand down there, so the run of mission 10 never starts from here.
+- After the run he may switch as he likes. The car in the lobby does not go down when neither 1F nor 2F is on, because down there he could not get out again. Once he saws at the front doors the console is dead.
+- The pager rings a bell in the cafeteria, every 15 s at most. Dr. Jose goes there if he is within 24 m of it, and is back in the lobby about half a minute later. It does not stop a hunt.
+- BRIGHT changes the picture. HOLD makes it roll unless it stands in the middle.
+- Keys: A and D change the camera, 1 to 4 are the switches, E rings, Escape steps back.
+- The console covers the whole screen, so the main picture is switched off meanwhile. Only the camera is drawn, 160 x 120 dots, ten times a second. `RoomKeeper.watched` and `LampKeeper.watched` switch on the room it hangs in.
+- Different from the sheet: the texts in the rows say what the circuits do in this game. The airlock, the cell doors and the drawers do not hang on them, or the story could lock him out. The line about teammates on the radio waits for co-op.
 
 ## The surgery suite
 
@@ -623,6 +637,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `morgue.gd` checks the morgue. Its parts are `way`, `caught`, `flee`, `cold`, `walls` and `saved`.
 `ward.gd` checks the ward, its corridor and room 204. Its parts are `way`, `key`, `hide`, `hatch`, `room`, `walls`, `seen` and `saved`.
 `laundry.gd` checks the chute and the basement. Its parts are `fall`, `out`, `hallway`, `cart`, `walls` and `saved`.
+`console.gd` checks the security desk. Its parts are `battery`, `switches`, `growth`, `after`, `cameras`, `figure`, `pager`, `touch`, `sizes`, `danger` and `ending`.
 `boiler.gd` checks mission 5, the boiler room and the elevator. Its parts are `trip`, `order`, `valves`, `valves_touch`, `whistle`, `amounts`, `ride`, `gates`, `walls`, `saved` and `old`.
 `lamps.gd` checks which lamps with shadows are on in which room.
 `clock.gd` checks the clock puzzle. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.

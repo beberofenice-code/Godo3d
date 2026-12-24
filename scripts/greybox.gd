@@ -38,6 +38,7 @@ const WAITS_INSIDE := 25.0
 @onready var _fuse_box: FuseBox = $Emergency/FuseBox
 @onready var _rear: RearCorridor = $RearCorridor
 @onready var _cafeteria: Cafeteria = $Cafeteria
+@onready var _desk: SecurityDesk = $Lobby/Reception/SecurityDesk
 @onready var _puzzles: Array[Puzzle] = [$Emergency/TriageBooth/Cabinet, $WaitingRoom/Television/Set, $Pharmacy/Counter/Compound, $Radiology/Lightboxes/Puzzle, $BoilerRoom/Valves, $Room204/Bedside/MonitorB, $ChildrensRoom/Tray/Cassette, $Chapel/Window/Rose, $Morgue/Report, $Radiology/Console/Tuner]
 @onready var _card_gates: Array[Gate] = [$Lobby/GrandStair/FlightWest/CardGate, $Lobby/GrandStair/FlightEast/CardGate]
 @onready var _start := _player.global_transform
@@ -72,6 +73,7 @@ func _ready() -> void:
 		puzzle.alarmed.connect(func() -> void: _jose.hear(puzzle.place() * Vector3(1, 0, 1), Puzzle.ALARM_CARRIES))
 	for door: DoubleDoor in [$Emergency/Quarantine/Doors, $Hallway/Doors/FireDoors, $Lobby/Doors/ToHallway, _waiting_doors, $Pharmacy/CorridorDoor, $Pharmacy/StaffDoor, _rear.service_door, _rear.fire_doors, _cafeteria.fire_doors, _cafeteria.to_waiting_room, _cafeteria.chained_doors]:
 		door.opened.connect(_jose.hear.bind(door.global_position, DOOR_NOISE))
+	_desk.rang.connect(_on_pager)
 	var landing: Landing = $Landing
 	landing.third_floor_gate.opened.connect(func() -> void:
 		# On the return only, sheet 01b: with the lantern burning again, the nurse stays in the ward.
@@ -152,6 +154,14 @@ func _widen_round() -> void:
 		_jose.add_to_round(WAITING_ROOM)
 	if _cafeteria.fire_doors.is_open:
 		_jose.add_to_round(CAFETERIA)
+
+
+## The bell in the cafeteria: he goes and looks there first, and stays out of the lobby for half a minute.
+func _on_pager() -> void:
+	_cafeteria.ring()
+	if _jose.global_position.distance_to(_cafeteria.speaker.global_position) < SecurityDesk.BELL_CARRIES:
+		var there: Array[Vector3] = [CAFETERIA]
+		_jose.lure(there)
 
 
 ## Wired straight to the generator, not to a circuit of the board.

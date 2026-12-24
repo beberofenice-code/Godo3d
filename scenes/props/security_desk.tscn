@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/security_desk.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/shaders/phosphor_tube.gdshader" id="2"]
+[ext_resource type="Material" path="res://materials/glow_amber.tres" id="3"]
+[ext_resource type="Material" path="res://materials/dark.tres" id="4"]
+[ext_resource type="AudioStream" path="res://assets/sounds/switch.wav" id="5"]
+[ext_resource type="AudioStream" path="res://assets/sounds/breaker_trip.wav" id="6"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/barlow_condensed_700.woff2" id="7"]
+
+[sub_resource type="StandardMaterial3D" id="Housing"]
+albedo_color = Color(0.27, 0.31, 0.34, 1)
+metallic = 0.3
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Bezel"]
+albedo_color = Color(0.075, 0.09, 0.11, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Knob"]
+albedo_color = Color(0.62, 0.65, 0.68, 1)
+metallic = 0.5
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Battery"]
+albedo_color = Color(0.52, 0.41, 0.16, 1)
+roughness = 0.8
+
+[sub_resource type="ShaderMaterial" id="TubeGlow"]
+shader = ExtResource("2")
+
+[sub_resource type="BoxShape3D" id="Box"]
+size = Vector3(1.1, 0.5, 0.42)
+
+[sub_resource type="BoxShape3D" id="BatteryShape"]
+size = Vector3(0.2, 0.2, 0.32)
+
+[sub_resource type="BoxMesh" id="BezelBox"]
+material = SubResource("Bezel")
+size = Vector3(0.47, 0.35, 0.05)
+
+[sub_resource type="QuadMesh" id="TubeQuad"]
+size = Vector2(0.4, 0.29)
+
+[sub_resource type="BoxMesh" id="DarkUnit"]
+material = SubResource("Bezel")
+
+[sub_resource type="MultiMesh" id="DarkParts"]
+transform_format = 1
+instance_count = 9
+mesh = SubResource("DarkUnit")
+buffer = PackedFloat32Array(0.15, 0, 0, 0, 0, 0.042, 0, 0.12, 0, 0, 0.012, 0.004, 0.15, 0, 0, 0, 0, 0.042, 0, 0.055, 0, 0, 0.012, 0.004, 0.15, 0, 0, 0, 0, 0.042, 0, -0.01, 0, 0, 0.012, 0.004, 0.15, 0, 0, 0, 0, 0.042, 0, -0.075, 0, 0, 0.012, 0.004, 0.09, 0, 0, -0.66, 0, 0.02, 0, -0.178, 0, 0, 0.02, 0.008, 0.09, 0, 0, -0.56, 0, 0.02, 0, -0.178, 0, 0, 0.02, 0.008, 0.09, 0, 0, -0.46, 0, 0.02, 0, -0.178, 0, 0, 0.02, 0.008, 0.09, 0, 0, -0.36, 0, 0.02, 0, -0.178, 0, 0, 0.02, 0.008, 0.36, 0, 0, 0.03, 0, 0.055, 0, -0.143, 0, 0, 0.008, 0.002)
+
+[sub_resource type="BoxMesh" id="PagerBox"]
+material = ExtResource("3")
+size = Vector3(0.12, 0.034, 0.03)
+
+[sub_resource type="BoxMesh" id="HandleBox"]
+material = SubResource("Knob")
+size = Vector3(0.05, 0.034, 0.045)
+
+[sub_resource type="BoxMesh" id="BulbBox"]
+size = Vector3(0.022, 0.022, 0.014)
+
+[sub_resource type="BoxMesh" id="BatteryBox"]
+material = SubResource("Battery")
+size = Vector3(0.2, 0.2, 0.32)
+
+[sub_resource type="MultiMesh" id="Cables"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("DarkUnit")
+buffer = PackedFloat32Array(0.03, 0, 0, 0.66, 0, 0.02, 0, 0.21, 0, 0, 0.03, -0.08, 0.03, 0, 0, 0.72, 0, 0.02, 0, 0.21, 0, 0, 0.03, -0.08, 0.16, 0, 0, 0.6, 0, 0.022, 0, 0.012, 0, 0, 0.022, -0.17, 0.8, 0, 0, 0, 0, 0.012, 0, 0.485, 0, 0, 0.16, -0.05)
+
+[node name="SecurityDesk" type="StaticBody3D"]
+script = ExtResource("1")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("Box")
+
+[node name="BatteryCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.69, 0.1, 0)
+shape = SubResource("BatteryShape")
+
+[node name="Housing" type="CSGPolygon3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.55, 0, 0)
+polygon = PackedVector2Array(-0.21, 0, 0.21, 0, 0.21, 0.08, 0.1, 0.46, 0.07, 0.48, -0.21, 0.48)
+depth = 1.1
+material = SubResource("Housing")
+
+[node name="Bezel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9606, 0.2781, 0, -0.2781, 0.9606, -0.27, 0.289, 0.149)
+mesh = SubResource("BezelBox")
+
+[node name="Tube" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9606, 0.2781, 0, -0.2781, 0.9606, -0.27, 0.297, 0.175)
+cast_shadow = 0
+mesh = SubResource("TubeQuad")
+surface_material_override/0 = SubResource("TubeGlow")
+
+[node name="Slots" type="MultiMeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9606, 0.2781, 0, -0.2781, 0.9606, 0.24, 0.27, 0.155)
+multimesh = SubResource("DarkParts")
+
+[node name="PagerButton" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9606, 0.2781, 0, -0.2781, 0.9606, 0.27, 0.1355, 0.2041)
+mesh = SubResource("PagerBox")
+
+[node name="Handles" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9606, 0.2781, 0, -0.2781, 0.9606, 0.24, 0.27, 0.155)
+
+[node name="H1F" type="MeshInstance3D" parent="Handles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, 0.12, 0.022)
+mesh = SubResource("HandleBox")
+
+[node name="H2F" type="MeshInstance3D" parent="Handles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, 0.055, 0.022)
+mesh = SubResource("HandleBox")
+
+[node name="H3F" type="MeshInstance3D" parent="Handles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, -0.01, 0.022)
+mesh = SubResource("HandleBox")
+
+[node name="HB1" type="MeshInstance3D" parent="Handles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, -0.075, 0.022)
+mesh = SubResource("HandleBox")
+
+[node name="Bulbs" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9606, 0.2781, 0, -0.2781, 0.9606, 0.37, 0.27, 0.155)
+
+[node name="B1F" type="MeshInstance3D" parent="Bulbs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.006)
+material_override = ExtResource("4")
+mesh = SubResource("BulbBox")
+
+[node name="B2F" type="MeshInstance3D" parent="Bulbs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, 0.006)
+material_override = ExtResource("4")
+mesh = SubResource("BulbBox")
+
+[node name="B3F" type="MeshInstance3D" parent="Bulbs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0.006)
+material_override = ExtResource("4")
+mesh = SubResource("BulbBox")
+
+[node name="BB1" type="MeshInstance3D" parent="Bulbs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.075, 0.006)
+material_override = ExtResource("4")
+mesh = SubResource("BulbBox")
+
+[node name="Names" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9606, 0.2781, 0, -0.2781, 0.9606, 0.123, 0.2923, 0.1505)
+pixel_size = 0.0006
+text = "1F
+2F
+3F
+B1"
+font = ExtResource("7")
+font_size = 64
+outline_size = 0
+line_spacing = 31.0
+modulate = Color(0.86, 0.89, 0.92, 1)
+
+[node name="Plate" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9606, 0.2781, 0, -0.2781, 0.9606, 0.27, 0.4351, 0.1093)
+pixel_size = 0.0006
+text = "WAIPU SECURITY  1988-B"
+font = ExtResource("7")
+font_size = 48
+outline_size = 0
+modulate = Color(0.72, 0.77, 0.82, 1)
+
+[node name="Battery" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.69, 0.1, 0)
+mesh = SubResource("BatteryBox")
+
+[node name="Cables" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Cables")
+
+[node name="Click" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.2)
+stream = ExtResource("5")
+volume_db = -8.0
+unit_size = 3.0
+max_distance = 12.0
+bus = &"SFX"
+
+[node name="Trip" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.2)
+stream = ExtResource("6")
+volume_db = -14.0
+unit_size = 3.0
+max_distance = 16.0
+bus = &"SFX"

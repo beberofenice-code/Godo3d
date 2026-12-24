@@ -517,3 +517,12 @@ wood = lambda at, f, d=20: (s > at) * np.exp(-np.clip(s - at, 0, 9) * d) * (np.s
 save('pews_hit', np.tanh(1.6 * (wood(0, 88, 11) + .8 * wood(.012, 214) + .5 * wood(.09, 390, 34) + .35 * wood(.21, 520, 40) + .25 * wood(.36, 460, 40))), .9, '')
 s = t(2.4)
 save('pews_break', np.tanh(1.9 * (1.3 * wood(0, 62, 6) + wood(.02, 148, 12) + sum(a * wood(k, f, 22) for k, f, a in ((.12, 310, .8), (.2, 190, .9), (.31, 420, .6), (.44, 130, 1), (.55, 260, .7), (.68, 150, .8), (.83, 340, .4), (1.02, 170, .45), (1.3, 230, .25))))), .95, '')
+
+# The pager of the security desk: the speaker in the cafeteria clicks on, a bell strikes six times, and it clicks off.
+s = t(3.4)
+ding = lambda at: (s > at) * np.exp(-np.clip(s - at, 0, 9) * 4.2) * sum(a * np.sin(2 * np.pi * f * (s - at)) for f, a in ((1244, 1), (1567, .7), (2489, .45), (3710, .2)))
+ringing = sum(ding(.12 + .42 * i) for i in range(6))
+speaker = band(rng.normal(size=len(s)), 700, 3200) * (.05 + .5 * np.exp(-np.abs(s - .03) * 90) + .5 * np.exp(-np.abs(s - 3.2) * 90)) * (s < 3.25)
+save('pager_bell', np.tanh(1.5 * band(ringing, 500, 3400)) + speaker, .9, '')
+s = t(.09)
+save('switch', (np.sin(2 * np.pi * 1900 * s) * np.exp(-s * 160) + .9 * band(rng.normal(size=len(s)), 700, 4200) * np.exp(-s * 95) + .6 * np.sin(2 * np.pi * 210 * s) * np.exp(-s * 60)) * np.minimum(1, s * 900), .7, '')

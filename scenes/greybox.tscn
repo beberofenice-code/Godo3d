@@ -45,6 +45,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/warm_up.tscn" id="40"]
 [ext_resource type="PackedScene" path="res://scenes/characters/stalker.tscn" id="41"]
 [ext_resource type="NavigationMesh" path="res://scenes/third_floor_navigation.res" id="42"]
+[ext_resource type="PackedScene" path="res://scenes/props/security_desk.tscn" id="43"]
+[ext_resource type="PackedScene" path="res://scenes/ui/console_screen.tscn" id="44"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -74,6 +76,10 @@ environment = SubResource("Environment_1")
 script = ExtResource("25")
 
 [node name="PuzzleFrame" parent="." instance=ExtResource("26")]
+
+[node name="ConsoleScreen" parent="." node_paths=PackedStringArray("rooms", "lamps") instance=ExtResource("44")]
+rooms = NodePath("../RoomKeeper")
+lamps = NodePath("../LampKeeper")
 
 [node name="Landing" parent="." instance=ExtResource("8")]
 
@@ -262,6 +268,11 @@ nurse = NodePath("../../Nurse")
 tuner = NodePath("../../Radiology/Console/Tuner")
 reception = NodePath("../Reception")
 exterior = NodePath("../../Exterior")
+
+[node name="SecurityDesk" parent="Lobby/Reception" index="99" node_paths=PackedStringArray("boilers", "front_doors") instance=ExtResource("43")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.62, 1.1, -6.15)
+boilers = NodePath("../../../BoilerRoom")
+front_doors = NodePath("../../Doors/MainDoors")
 
 [editable path="Lobby"]
 

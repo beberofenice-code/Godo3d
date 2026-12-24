@@ -41,8 +41,8 @@ var stamina := 1.0
 var loud_floor := 0.0
 ## Where he hides now, or null. He is frozen too, but can look about.
 var hidden_in: HidingPlace
-## The puzzle he works at, or null. He is frozen too, but can be seen, heard and caught.
-var puzzle: PuzzleFrame
+## The puzzle or the console he works at, or null. He is frozen too, but can be seen, heard and caught.
+var puzzle: WorkScreen
 var winded := false
 ## Something holds on to him for so many seconds more: half as fast.
 var snagged := 0.0
@@ -261,7 +261,7 @@ func _come_out() -> void:
 
 
 ## Stands still at a puzzle and turns to it.
-func work_at(frame: PuzzleFrame, to: Vector3) -> void:
+func work_at(frame: WorkScreen, to: Vector3) -> void:
 	puzzle = frame
 	frozen = true
 	velocity = Vector3.ZERO

@@ -1,5 +1,6 @@
 [gd_scene load_steps=440 format=3]
 
+[ext_resource type="AudioStream" path="res://assets/sounds/pager_bell.wav" id="90"]
 [ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/textures/peeled_paint.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/textures/ed_wall_tiles.png" id="4"]
@@ -2289,6 +2290,18 @@ instance_count = 2
 mesh = SubResource("ShellPlatesUnit")
 buffer = PackedFloat32Array(0.9, 0, 0, -13, 0, 0.18, 0, 2.5, 0, 0, 0.013, -16.1615, 0.013, 0, 0, -10.1615, 0, 0.18, 0, 2.5, 0, 0, 0.9, -20)
 
+[sub_resource type="BoxMesh" id="SpeakerBox"]
+material = SubResource("OldSteel")
+size = Vector3(0.14, 0.24, 0.34)
+
+[sub_resource type="CylinderMesh" id="SpeakerCone"]
+material = SubResource("OldChrome")
+top_radius = 0.085
+bottom_radius = 0.05
+height = 0.03
+radial_segments = 14
+rings = 1
+
 [node name="Cafeteria" type="Node3D"]
 script = ExtResource("19")
 
@@ -4212,3 +4225,21 @@ multimesh = SubResource("ToWaitingRoomLeafRightRustPic")
 layers = 4096
 multimesh = SubResource("ShellPlates")
 cast_shadow = 0
+
+[node name="Speaker" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.22, 2.85, -20)
+
+[node name="Box" type="MeshInstance3D" parent="Speaker"]
+layers = 4096
+mesh = SubResource("SpeakerBox")
+
+[node name="Cone" type="MeshInstance3D" parent="Speaker"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.08, 0, 0)
+layers = 4096
+mesh = SubResource("SpeakerCone")
+
+[node name="Bell" type="AudioStreamPlayer3D" parent="Speaker"]
+stream = ExtResource("90")
+bus = &"SFX"
+max_distance = 45.0
+unit_size = 7.0

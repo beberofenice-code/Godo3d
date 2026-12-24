@@ -10,6 +10,9 @@ extends Node3D
 @onready var fire_doors: DoubleDoor = $FireDoors
 @onready var to_waiting_room: DoubleDoor = $ToWaitingRoom
 @onready var freezer: DoubleDoor = $Freezer/Door
+## The pager of the security desk rings here.
+@onready var speaker: Node3D = $Speaker
+@onready var _bell: AudioStreamPlayer3D = $Speaker/Bell
 @onready var _creak: AudioStreamPlayer3D = $Freezer/Door/Creak
 ## Lets Dr. Jose plan a way through the chained doors.
 @onready var _way: NavigationLink3D = $Link/Way
@@ -25,3 +28,7 @@ func _ready() -> void:
 ## After a save is loaded: doors that open that way say nothing.
 func settle() -> void:
 	_way.enabled = chained_doors.is_open
+
+
+func ring() -> void:
+	_bell.play()

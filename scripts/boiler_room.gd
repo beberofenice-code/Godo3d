@@ -164,8 +164,7 @@ func _on_lever(_by: Player, lever: BreakerLever) -> void:
 		grid.turn_off(lever.circuit)
 	else:
 		grid.turn_on(lever.circuit)
-		if grid.is_on("B1") and grid.is_on("2F") and not cut:
-			_due = true
+		if _stirs_growth():
 			player.hud.show_message("B1 and 2F are on. Something in the corridor starts to move.")
 		elif grid.is_on("B1") and grid.is_on("1F"):
 			crawl.start()
@@ -173,6 +172,38 @@ func _on_lever(_by: Player, lever: BreakerLever) -> void:
 			player.hud.show_message("B1 and 1F are on. The central boiler answers. RUN!")
 		else:
 			player.hud.show_message("%s holds. Two circuits at most." % lever.circuit)
+
+
+## The security desk in the lobby switches the same four circuits, sheet UI 06B. Returns what comes of it. The run in
+## mission 10 never starts from up there: the first time, 1F has to be thrown down here.
+func switch_from_desk(circuit: String) -> String:
+	if not generator.running:
+		return "Nothing feeds the board. Its generator stands still."
+	var lever: BreakerLever = levers[levers.find_custom(func(one: BreakerLever) -> bool: return one.circuit == circuit)]
+	if lever.overgrown:
+		return "%s snaps back. Something in the boiler room holds its lever down." % circuit
+	if not valves.solved:
+		return "%s snaps back. The boilers are not at 200 PSI." % circuit
+	if elevator.moving:
+		return "%s is locked while the elevator car moves." % circuit
+	if circuit == "1F" and crawl.state != VeinCrawl.State.SEALED:
+		return "1F snaps back. The first time, it has to be thrown by hand in the boiler room."
+	if grid.is_on(circuit):
+		grid.turn_off(circuit)
+		return "%s is off." % circuit
+	var oldest := grid.trips_next()
+	grid.turn_on(circuit)
+	if _stirs_growth():
+		return "%s is on. Far below, something starts to move." % circuit
+	return "%s is on. %s tripped." % [circuit, oldest] if oldest else "%s is on." % circuit
+
+
+## B1 and 2F together wake the growth in the corridor to the laundry.
+func _stirs_growth() -> bool:
+	if not grid.is_on("B1") or not grid.is_on("2F") or cut:
+		return false
+	_due = true
+	return true
 
 
 func _on_lever_cut(_player: Player, lever: BreakerLever) -> void:

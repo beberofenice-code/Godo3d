@@ -86,6 +86,9 @@ func _held(level: Node) -> void:
 
 
 func _hold(level: Node, value: Variant) -> void:
+	if typeof(value) == TYPE_OBJECT and not is_instance_valid(value):
+		# Nothing, or one of the keepers that are gone here.
+		return
 	if value is Array:
 		for one: Variant in value:
 			_hold(level, one)

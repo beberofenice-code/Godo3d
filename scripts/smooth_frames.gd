@@ -45,8 +45,8 @@ func apply_settings() -> void:
 
 
 func _process(delta: float) -> void:
-	# The one long frame after loading or a call says nothing.
-	if delta > 0.5:
+	# The one long frame after loading or a call says nothing, nor do the short ones at the security desk.
+	if delta > 0.5 or get_tree().root.disable_3d:
 		_time = 0.0
 		_frames = 0
 		return
