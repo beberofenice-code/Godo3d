@@ -5,7 +5,7 @@ extends CharacterBody3D
 
 signal caught_player
 
-enum State { PATROL, LISTEN, SEARCH, HUNT, SWING, WATCH }
+enum State { PATROL, LISTEN, SEARCH, HUNT, SWING, WATCH, AMBUSH }
 
 ## Walls, doors and furniture, and the cover over the cafeteria tables, which only stops eyes.
 const SIGHT_STOPS := 1 | 16
@@ -152,7 +152,7 @@ func threat() -> float:
 	match state:
 		State.HUNT, State.SWING:
 			return 1.0
-		State.LISTEN, State.SEARCH, State.WATCH:
+		State.LISTEN, State.SEARCH, State.WATCH, State.AMBUSH:
 			return 0.65
 	return 0.5 * clampf(inverse_lerp(FELT_FROM, FELT_MOST, global_position.distance_to(player.global_position)), 0.0, 1.0)
 
@@ -181,7 +181,7 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.PATROL:
 			if sees:
-				_enter(State.LISTEN)
+				_on_seen()
 			else:
 				wanted = _patrol()
 		State.LISTEN:
@@ -190,7 +190,7 @@ func _physics_process(delta: float) -> void:
 				_enter(State.HUNT if sees else State.SEARCH)
 		State.SEARCH:
 			if sees:
-				_enter(State.HUNT)
+				_on_seen()
 			else:
 				wanted = _search(delta)
 		State.HUNT:
@@ -199,6 +199,8 @@ func _physics_process(delta: float) -> void:
 			wanted = _strike(delta)
 		State.WATCH:
 			wanted = _watch(delta)
+		State.AMBUSH:
+			wanted = _ambush(delta)
 
 	_move(wanted, delta)
 	_animate()
@@ -221,6 +223,16 @@ func _follow_through() -> Vector3:
 ## Only for the night nurse, at the third floor gate.
 func _watch(_delta: float) -> Vector3:
 	return Vector3.ZERO
+
+
+## Only for the stalker, on the ceiling.
+func _ambush(_delta: float) -> Vector3:
+	return Vector3.ZERO
+
+
+## On its round or its search it has just seen him.
+func _on_seen() -> void:
+	_enter(State.LISTEN if state == State.PATROL else State.HUNT)
 
 
 func can_see_player() -> bool:

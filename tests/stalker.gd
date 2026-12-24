@@ -2,7 +2,7 @@ extends SceneTree
 ## The stalker of the third floor: model, its way over floor, walls and ceiling, its warnings and its hunt.
 ##   godot --headless --path . --fixed-fps 60 -s tests/stalker.gd -- round
 ##   (parts: body, feet, climb, round, tendrils, holes, senses, fall, strike, escape, refuge, gate, ends, windows, drops,
-##   alarm, away, caught)
+##   alarm, away, caught, over_him, look_up, walls, passes, wakes, lies)
 
 const FLOOR := 8.0
 const CEILING := 11.2
@@ -26,6 +26,7 @@ func _initialize() -> void:
 	player = level.get_node("Player")
 	stalker = level.get_node("Stalker")
 	menace = stalker.get_node("Director")
+	menace.lies = 0.0
 	floor_3 = level.get_node("ThirdFloor")
 	skeleton = stalker.get_node("Model/Skeleton3D")
 	stalker.caught_player.connect(func() -> void: caught += 1)
@@ -44,7 +45,7 @@ func _run() -> void:
 	_direct(false)
 	SaveGame.erase()
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["body", "feet", "climb", "round", "tendrils", "holes", "senses", "fall", "strike", "escape", "refuge", "gate", "ends", "windows", "drops", "alarm", "away", "caught"]):
+	for part: String in args if args else PackedStringArray(["body", "feet", "climb", "round", "tendrils", "holes", "senses", "fall", "strike", "escape", "refuge", "gate", "ends", "windows", "drops", "alarm", "away", "caught", "over_him", "look_up", "walls", "passes", "wakes", "lies"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.erase()
@@ -231,6 +232,7 @@ func _test_fall() -> void:
 	stalker.put(Vector3(-28, 8.02, -13.5), 1, true)
 	player.flashlight.visible = true
 	player.global_position = Vector3(-20, 8.02, -13.5)
+	player.rotation.y = PI / 2.0
 	await _until(func() -> bool: return stalker.state == Hunter.State.LISTEN, 60)
 	check(stalker.state == Hunter.State.LISTEN and (stalker.get_node("Hiss") as AudioStreamPlayer3D).playing, "it sees him and hisses")
 	var ticks := 0
@@ -557,6 +559,301 @@ func _test_caught() -> void:
 	menace = current_scene.get_node("Stalker/Director")
 	player = current_scene.get_node("Player")
 	check(player.global_position.distance_to(Vector3(-8.6, 8, -6.4)) < 0.3 and menace.told and menace.part == MenaceDirector.Part.RETREAT and not menace.stalker.is_out(), "he wakes there, it is away, and he still knows the drops: %s %s" % [player.global_position, menace.told])
+
+
+# ---------------------------------------------------------------- the ambush from the ceiling
+
+## He stands with his back to it, and does not look up.
+func _test_over_him() -> void:
+	_direct(true)
+	for one: Array in [[Vector3(-20, 8.02, -13.5), -PI / 2.0, Vector3(-28, 8.02, -13.5), "in the corridor"], [Vector3(-17.4, 8.02, -9.0), -PI / 2.0, Vector3(-18.4, 8.02, -14.0), "round the corner"]]:
+		player.flashlight.visible = true
+		player.global_position = one[0]
+		player.rotation.y = one[1]
+		player.head.rotation.x = 0.0
+		stalker.put(one[2], 1 if one[2].x < -20.0 else 3, true)
+		stalker.stays_up = true
+		if one[2].x > -20.0:
+			# It has heard him, and comes to look.
+			stalker._last_known = player.global_position
+			stalker._enter(Hunter.State.SEARCH)
+		menace._begin(MenaceDirector.Part.STALK)
+		menace._left = 0.0
+		var hiss: AudioStreamPlayer3D = stalker.get_node("Hiss")
+		hiss.stop()
+		await _until(func() -> bool: return stalker.state == Hunter.State.AMBUSH, 400)
+		check(stalker.state == Hunter.State.AMBUSH and not hiss.playing, "%s it has seen him, and he does not know it" % one[3])
+		await _until(stalker.hangs_over_him, 500)
+		var head := _bone("Head")
+		var eyes := player.head.global_position
+		check(stalker.hangs_over_him() and stalker.on == Stalker.On.CEILING, "it hangs over him, though its time is up")
+		await _wait(50)
+		head = _bone("Head")
+		check(Vector2(head.x - eyes.x, head.z - eyes.z).length() < 0.35 and head.y - eyes.y > 0.3, "its head %.1f m over his, %.1f m beside it" % [head.y - eyes.y, Vector2(head.x - eyes.x, head.z - eyes.z).length()])
+		var before := 0
+		var landed: Array[Vector3] = []
+		var ticks := 50
+		while stalker.hangs_over_him() and ticks < 400:
+			await physics_frame
+			ticks += 1
+			for i in menace._stains.size():
+				var stain: Vector3 = menace._stains[i].global_position
+				if menace._stain_age[i] < 0.02 and not landed.has(stain):
+					landed.append(stain)
+					before += int((stain - player.global_position).dot(-player.global_basis.z) > 0.4)
+		check(before >= 3, "%d drops land before his feet" % before)
+		check(absf(ticks / 60.0 - Stalker.HANGS_FOR) < 0.2 and stalker.on == Stalker.On.FALLING, "after %.1f s it drops" % (ticks / 60.0))
+		await _until(func() -> bool: return stalker.on == Stalker.On.FLOOR, 60)
+		var to := stalker.global_position - player.global_position
+		check(to.normalized().dot(-player.global_basis.z) > 0.5 and to.length() > 1.9 and to.length() < 2.7, "in front of him, %.1f m away" % to.length())
+		caught = 0
+		await _until(func() -> bool: return caught > 0, 120)
+		check(caught == 1, "and who still stands there is caught")
+		await _wait(170)
+
+
+## Whoever looks up, runs, or walks on gets away.
+func _test_look_up() -> void:
+	var start := func() -> void:
+		player.flashlight.visible = true
+		player.global_position = Vector3(-20, 8.02, -13.5)
+		player.rotation.y = -PI / 2.0
+		player.head.rotation.x = 0.0
+		stalker.put(Vector3(-26, 8.02, -13.5), 1, true)
+		stalker.stays_up = true
+	start.call()
+	await _until(stalker.hangs_over_him, 500)
+	await _wait(40)
+	check(stalker.hangs_over_him() and not stalker.is_seen(), "over him, unseen")
+	player.head.rotation.x = 0.35
+	await _wait(3)
+	check(stalker.hangs_over_him(), "a little higher is not enough")
+	player.head.rotation.x = 0.9
+	await _wait(3)
+	check(stalker.is_seen() and stalker.state == Hunter.State.LISTEN and (stalker.get_node("Hiss") as AudioStreamPlayer3D).playing, "he looks up: it hisses")
+	var ticks := 0
+	while stalker.on != Stalker.On.FLOOR and ticks < 200:
+		await physics_frame
+		ticks += 1
+	check(ticks > 60 and stalker.state == Hunter.State.HUNT, "and he has %.1f s before it is down" % (ticks / 60.0))
+	# He walks faster than it creeps.
+	start.call()
+	await _until(func() -> bool: return stalker.state == Hunter.State.AMBUSH, 60)
+	for i in 60:
+		player.global_position.x += player.walk_speed / 60.0
+		await physics_frame
+		if player.global_position.x > -17.4:
+			break
+	check(stalker.state == Hunter.State.AMBUSH and not stalker.hangs_over_him(), "walking on, he keeps ahead of it")
+	# Round the corner and away: it gives up.
+	player.global_position = Vector3(-8.6, 8.02, -6.4)
+	await _wait(60 * 5)
+	check(stalker.state == Hunter.State.PATROL and stalker.on == Stalker.On.CEILING, "out of sight, it goes back to its round")
+	# In the lamp it does not even try.
+	start.call()
+	player.rotation.y = PI / 2.0
+	await _until(func() -> bool: return stalker.state != Hunter.State.PATROL, 60)
+	check(stalker.state == Hunter.State.LISTEN, "seen from afar it hisses at once")
+	# Nor does it come over him in the chapel.
+	stalker.put(Vector3(-24, 8.02, -13.5), 1, true)
+	player.global_position = Vector3(-26, 8.02, -9)
+	await _wait(120)
+	check(stalker.state == Hunter.State.PATROL, "nor in the chapel")
+
+
+# ---------------------------------------------------------------- flat on a wall
+
+## All its walls are good ones, and it hangs flat on them.
+func _test_walls() -> void:
+	var patch: MeshInstance3D = stalker.get_node("Patch")
+	var space := stalker.get_world_3d().direct_space_state
+	for wall in menace.walls:
+		var there := stalker.lie_in_wait(wall)
+		var at := stalker.patch_place()
+		var flat := there
+		# The whole patch, swollen too, has solid wall behind it, and nothing before it.
+		for x: float in [-0.7, 0.0, 0.7]:
+			for y: float in [-0.7, 0.0, 0.7]:
+				var side := stalker._normal.cross(Vector3.UP) * x + Vector3.UP * y
+				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + side + stalker._normal * 0.8, at + side - stalker._normal * 0.2, 1))
+				flat = flat and not hit.is_empty() and absf((hit.position - at).dot(stalker._normal)) < 0.03
+		check(flat and patch.global_position.distance_to(at) < 0.01 and patch.global_basis.z.dot(stalker._normal) > 0.99, "flat on the wall at (%.1f, %.1f)" % [at.x, at.z])
+		check(Vector2(at.x - wall.x, at.z - wall.z).length() < 1.1 and stalker.way_length(wall, stalker.patrol[4]) < INF, "and it can get down from there")
+	await _wait(2)
+	check(patch.visible and not stalker._model.visible and not stalker.get_collision_layer_value(3) and stalker.threat() < 1.0, "only the patch is to be seen")
+	check(not (stalker.get_node("Breath") as AudioStreamPlayer3D).playing, "and it holds its breath")
+	check(patch.get_aabb().size.z < 0.01 and (patch.material_override as ShaderMaterial).get_shader_parameter("swell") == 0.0, "it is as flat as can be")
+	var hears := player.global_position
+	stalker.vanish()
+	check(not patch.visible and not stalker.is_out() and hears == player.global_position, "and gone")
+
+
+## Walking past, or crouching, with the lamp on it for a moment, is safe.
+func _test_passes() -> void:
+	for wall in menace.walls:
+		stalker.lie_in_wait(wall)
+		var out := stalker._normal
+		var along := out.cross(Vector3.UP)
+		# On the far side of the middle of the corridor, 1.9 m from the wall.
+		var middle := stalker._foot + out * 1.9 + Vector3.UP * 0.02
+		var nearest := INF
+		player.flashlight.visible = true
+		player.head.rotation.x = 0.0
+		player.rotation.y = atan2(-along.x, -along.z)
+		for i in 130:
+			player.velocity = along * player.walk_speed
+			player.global_position = middle + along * (-3.6 + i * player.walk_speed / 60.0)
+			nearest = minf(nearest, player.global_position.distance_to(stalker._foot))
+			await physics_frame
+		player.velocity = Vector3.ZERO
+		check(stalker.on == Stalker.On.FLAT and stalker.swollen == 0.0, "he walks past the one at (%.1f, %.1f), %.1f m away" % [stalker._foot.x, stalker._foot.z, nearest])
+	stalker.vanish()
+
+
+## What wakes it, and what then happens.
+func _test_wakes() -> void:
+	var wall := menace.walls[3]
+	for one: Array in [["who stands beside it", 1.5, false, 0.0, 1.2], ["who keeps his lamp on it", 3.0, true, 0.0, 1.5], ["who runs past it", 2.6, false, 5.4, 0.0], ["who touches it", 0.6, false, 1.0, 0.0]]:
+		stalker.lie_in_wait(wall)
+		var out := stalker._normal
+		player.head.rotation.x = 0.0
+		player.flashlight.visible = one[2]
+		player.rotation.y = atan2(out.x, out.z) if one[2] else atan2(-out.x, -out.z)
+		player.global_position = stalker._foot + out.rotated(Vector3.UP, 0.7 if one[1] == 3.0 else 0.0) * one[1] + Vector3.UP * 0.02
+		if one[2]:
+			var to := stalker.patch_place() - player.head.global_position
+			player.rotation.y = atan2(-to.x, -to.z)
+		var along := out.cross(Vector3.UP)
+		var ticks := 0
+		while stalker.swollen == 0.0 and ticks < 200:
+			if one[3] > 0.0:
+				# Moves on the spot. get_real_velocity() is what makes the noise.
+				player.velocity = along * one[3]
+				player.move_and_slide()
+				player.global_position = stalker._foot + out * one[1] + Vector3.UP * 0.02
+			await physics_frame
+			ticks += 1
+		player.velocity = Vector3.ZERO
+		player.move_and_slide()
+		check(stalker.swollen > 0.0 and absf(ticks / 60.0 - one[4]) < 0.15, "%s wakes it, after %.1f s" % [one[0], ticks / 60.0])
+	# It swells for 0.8 s. He is 1.5 m away and stands there: held, and then hunted.
+	player.snagged = 0.0
+	stalker.lie_in_wait(wall)
+	player.global_position = stalker._foot + stalker._normal * 1.5 + Vector3.UP * 0.02
+	stalker.wake_up()
+	check((stalker.get_node("Hiss") as AudioStreamPlayer3D).playing, "it hisses")
+	var ticks := 0
+	while stalker.on == Stalker.On.FLAT and ticks < 200:
+		await physics_frame
+		ticks += 1
+	check(absf(ticks / 60.0 - Stalker.SWELLS) < 0.05, "it swells for %.2f s" % (ticks / 60.0))
+	check(player.snagged > 0.6 and stalker.state == Hunter.State.HUNT, "whoever is within 2 m then is held, and hunted")
+	await _wait(12)
+	var grab: MeshInstance3D = stalker.get_node("Grab")
+	var tip := grab.global_transform * Vector3(0, 0, 1)
+	check(grab.visible and tip.distance_to(player.head.global_position) < 0.7, "its tendrils reach him: %.1f m from his eyes" % tip.distance_to(player.head.global_position))
+	await _until(func() -> bool: return stalker.on == Stalker.On.FLOOR, 200)
+	check(stalker.on == Stalker.On.FLOOR and stalker._model.global_basis.x.length() > 0.99 and stalker._model.global_basis.y.y > 0.99, "it comes down the wall, in its full size")
+	check(not grab.visible and not (stalker.get_node("Patch") as MeshInstance3D).visible, "and leaves nothing on it")
+	# Held, he is half as fast, and only for a moment.
+	stalker.vanish()
+	player.global_position = Vector3(-22, 8.02, -13.5)
+	player.rotation.y = PI / 2.0
+	player.set_physics_process(true)
+	player.touch_move = Vector2(0, -1)
+	await _wait(40)
+	player.snagged = 0.7
+	await _wait(20)
+	var slow := player.velocity.length()
+	await _wait(40)
+	var quick := player.velocity.length()
+	player.touch_move = Vector2.ZERO
+	player.set_physics_process(false)
+	check(absf(slow - 1.7) < 0.2 and absf(quick - 3.4) < 0.2, "held, he makes %.1f m/s instead of %.1f" % [slow, quick])
+	# Whoever gets out of its reach in time is not held, and whoever runs then gets away.
+	player.snagged = 0.0
+	caught = 0
+	stalker.lie_in_wait(wall)
+	player.global_position = stalker._foot + stalker._normal * 1.5 + Vector3.UP * 0.02
+	stalker.wake_up()
+	var held := false
+	var gap := INF
+	await _wait(18)
+	for i in 200:
+		player.global_position = player.global_position.move_toward(Vector3(-26.0, 8.02, -13.2), player.run_speed / 60.0)
+		held = held or player.snagged > 0.0
+		if player.global_position.x < -25.9:
+			break
+		if stalker.on != Stalker.On.FLAT:
+			gap = minf(gap, stalker._flat_distance(player.global_position))
+		await physics_frame
+	check(not held and caught == 0 and gap > 1.5, "whoever runs off as it swells is not held, and keeps %.1f m ahead to the chapel" % gap)
+
+
+## The director: when it lies on a wall, and for how long.
+func _test_lies() -> void:
+	_direct(true)
+	var visit := func() -> void:
+		menace._begin(MenaceDirector.Part.WARNING)
+		menace._since = MenaceDirector.WARNS_FOR
+		await _wait(2)
+	player.flashlight.visible = true
+	player.global_position = Vector3(-22, 8.02, -13.5)
+	player.rotation.y = -PI / 2.0
+	menace.restart()
+	menace.lies = 1.0
+	menace.told = false
+	await visit.call()
+	check(stalker.on == Stalker.On.HOLE, "the first time it comes out of a hole")
+	menace.restart()
+	menace.told = true
+	await visit.call()
+	check(stalker.on == Stalker.On.FLAT and menace.part == MenaceDirector.Part.STALK, "later it may lie on a wall")
+	var far := stalker.way_length(player.global_position, menace._wall)
+	check(far > 4.0 and far < 18.0 and not menace._sees_wall(menace._wall), "%.0f m away, where he does not look" % far)
+	check(menace._left >= 40.0 and menace._left <= 60.0, "for %.0f s" % menace._left)
+	menace.hiss = 0.0
+	await _wait(60)
+	check(menace.hiss < 0.05 and menace._falling.is_empty(), "his radio is silent, and nothing drips")
+	# It does not go while he looks at it.
+	menace._wall = menace.walls[3]
+	stalker.lie_in_wait(menace._wall)
+	player.global_position = Vector3(-26, 8.02, -13.6)
+	menace._left = 0.0
+	await _wait(60)
+	check(stalker.on == Stalker.On.FLAT, "its time is up, but he looks that way")
+	player.rotation.y = PI / 2.0
+	await _wait(3)
+	check(not stalker.is_out() and menace.part == MenaceDirector.Part.RETREAT, "he turns away, and it is gone")
+	await visit.call()
+	check(stalker.on == Stalker.On.HOLE, "never twice in a row")
+	menace.restart()
+	menace.grid.turn_on("3F")
+	await visit.call()
+	check(stalker.on == Stalker.On.HOLE, "and not when the third floor has power")
+	menace.grid.turn_off("3F")
+	# Near it the radio crackles a little. Woken, it is a hunt.
+	menace.restart()
+	await visit.call()
+	player.global_position = stalker._foot + stalker._normal * 1.9 + Vector3.UP * 0.02
+	player.flashlight.visible = false
+	player.velocity = Vector3(1, 0, 0)
+	await _wait(40)
+	check(stalker.on == Stalker.On.FLAT and menace.hiss > 0.15 and menace.hiss < 0.4, "near it his radio crackles")
+	player.velocity = Vector3.ZERO
+	stalker.wake_up()
+	await _until(func() -> bool: return menace.part == MenaceDirector.Part.HUNT, 120)
+	check(menace.part == MenaceDirector.Part.HUNT, "woken, it hunts")
+	# A wrong answer in the chapel calls it off the wall.
+	menace.restart()
+	menace._was_on_wall = false
+	player.global_position = Vector3(-26, 8.02, -4.5)
+	await visit.call()
+	check(stalker.on == Stalker.On.FLAT, "he is in the chapel, and it lies outside")
+	(level.get_node("Chapel/Window/Rose") as RoseWindow).alarmed.emit()
+	await _until(func() -> bool: return stalker._flat_distance(Vector3(-26, 8, -13.2)) < 1.2 and stalker.on != Stalker.On.CLIMBING, 60 * 14)
+	check(stalker._flat_distance(Vector3(-26, 8, -13.2)) < 1.2, "a wrong answer there draws it to the doors")
+	menace.lies = 0.0
 
 
 func _direct(on: bool) -> void:

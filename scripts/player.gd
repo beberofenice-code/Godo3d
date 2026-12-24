@@ -44,6 +44,8 @@ var hidden_in: HidingPlace
 ## The puzzle he works at, or null. He is frozen too, but can be seen, heard and caught.
 var puzzle: PuzzleFrame
 var winded := false
+## Something holds on to him for so many seconds more: half as fast.
+var snagged := 0.0
 var view := View.EYES
 ## Set by the touch stick; keyboard input is added to it.
 var touch_move := Vector2.ZERO
@@ -127,6 +129,9 @@ func _physics_process(delta: float) -> void:
 		speed = crouch_speed
 	elif running:
 		speed = run_speed
+	if snagged > 0.0:
+		snagged -= delta
+		speed *= 0.5
 	var direction := global_basis * Vector3(input.x, 0.0, input.y)
 	velocity.x = move_toward(velocity.x, direction.x * speed, GRIP * delta)
 	velocity.z = move_toward(velocity.z, direction.z * speed, GRIP * delta)
@@ -162,6 +167,7 @@ func _use_breath(running: bool, delta: float) -> void:
 func rest() -> void:
 	stamina = 1.0
 	winded = false
+	snagged = 0.0
 	_breath.stop()
 	heart.calm()
 

@@ -207,10 +207,12 @@ patrol = PackedVector3Array(-30.4, 8, -13.5, -23, 8, -13.5, -18.4, 8, -13.3, -18
 player = NodePath("../Player")
 holes = PackedVector3Array(-12.5, 8, -8, -15.5, 8, -9.2, -18.5, 8, -12.8, -23.5, 8, -12.8, -29.5, 8, -14, -27.5, 8, -12.8, -0.5, 8, -3, 3.5, 8, -6.6, 8.5, 8, -5.4, 7.5, 8, -10.2)
 
-[node name="Director" parent="Stalker" node_paths=PackedStringArray("player", "gate", "gate_link")]
+[node name="Director" parent="Stalker" node_paths=PackedStringArray("player", "gate", "gate_link", "grid")]
 player = NodePath("../../Player")
 gate = NodePath("../../ThirdFloor/Gate")
 gate_link = NodePath("../../GateLink")
+grid = NodePath("../../BoilerRoom/Grid")
+walls = PackedVector3Array(-13.9, 8, -9.7, -19.1, 8, -10.6, -17.7, 8, -12.9, -20.3, 8, -14.3, -22.7, 8, -12.9, -28.3, 8, -14.3, -30.2, 8, -12.9)
 
 [node name="Saving" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("10")

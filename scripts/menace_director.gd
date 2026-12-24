@@ -4,6 +4,8 @@ extends Node
 ##   RETREAT, 35 to 45 s: it is gone. Only something in the pipes.
 ##   WARNING, 8 s: black drops fall near him, then along the way to the hole it will use. After 4 s the radio hisses.
 ##   STALK, 15 to 25 s: it is out, and goes its round. The nearer it is, the louder the radio.
+##     From the ceiling it may creep over his head first, and drips before his feet: look up (stalker.gd, State.AMBUSH).
+##     Or it lies flat on a dark wall for 40 to 60 s, and the radio is silent until he is near.
 ##   HUNT: it has seen him. Over after 8 s without seeing him, or 25 s at the most.
 ## Then it leaves, and the time starts again once it is gone.
 ##
@@ -14,6 +16,11 @@ enum Part { RETREAT, WARNING, STALK, HUNT }
 const RETREATS := Vector2(35.0, 45.0)
 const STALKS := Vector2(15.0, 25.0)
 const HUNTS_MOST := 25.0
+## How many of its visits it spends on a wall: never the first, never two in a row, never where the lights are on.
+const LIES := 0.45
+const LIES_FOR := Vector2(40.0, 60.0)
+## How far from him it lies, in m along the floor.
+const LIES_AWAY := Vector2(4.0, 18.0)
 const LOSES_HIM := 8.0
 const DRIPS_FOR := 4.0
 const WARNS_FOR := 8.0
@@ -27,7 +34,7 @@ const FORGETS := 2.0
 
 ## Not nearer to him than this, in m along the floor, does it come out.
 const COMES_OUT := 7.0
-const IN_VIEW := deg_to_rad(50.0)
+const IN_VIEW := deg_to_rad(62.0)
 
 ## The west wing with chapel and cell, up to the bars.
 const HAUNTS := AABB(Vector3(-32.2, 7.0, -15.4), Vector3(26.1, 5.0, 15.4))
@@ -35,6 +42,7 @@ const HAUNTS := AABB(Vector3(-32.2, 7.0, -15.4), Vector3(26.1, 5.0, 15.4))
 ## In s and m.
 const DROP_EVERY := 0.8
 const HANGS_DROP_EVERY := 1.1
+const OVER_HIM_DROP_EVERY := 0.55
 const DROPS_AHEAD := 2.2
 const DROPS_APART := 1.8
 const GRAVITY := 9.8
@@ -44,6 +52,9 @@ const HISS_DB := -34.0
 const NEAR_DB := -7.0
 const HEARD_FROM := 22.0
 const LOUDEST_AT := 4.0
+## The same while it lies on a wall: a faint crackle.
+const LIES_HEARD_FROM := 6.0
+const LIES_HISS := 0.25
 const PIPES_EVERY := Vector2(9.0, 16.0)
 
 const RADIO := "[146.52 MHz · STATIC]"
@@ -55,12 +66,18 @@ const FIRST_TIME := "Black drops, and your radio hisses. Something is in the cei
 @export var gate_link: NavigationLink3D
 ## The first of the stalker's holes are over the west wing. It comes out of these only.
 @export var west_holes := 6
+## What feeds the lamps up there.
+@export var grid: PowerGrid
+## Points on the floor before dark walls that are flat, solid and empty.
+@export var walls := PackedVector3Array()
 
 var part := Part.RETREAT
 ## How loud the radio hisses, from 0 to 1.
 var hiss := 0.0
 ## He has been told what it means.
 var told := false
+## See LIES. The tests change it.
+var lies := LIES
 
 var _since := 0.0
 var _left := 0.0
@@ -69,6 +86,10 @@ var _was_in := false
 ## Where a wrong answer was, or INF.
 var _spot := Vector3.INF
 var _hole := Vector3.ZERO
+## This time it comes onto a wall. The last time it did.
+var _on_wall := false
+var _was_on_wall := false
+var _wall := Vector3.ZERO
 var _way := PackedVector3Array()
 var _next_drop := 0.0
 var _dropped := 0
@@ -122,6 +143,7 @@ func alarm(at: Vector3) -> void:
 		Part.WARNING:
 			_spot = at
 		Part.STALK:
+			stalker.peel_off()
 			var places: Array[Vector3] = [Stalker.door_of(at)]
 			stalker.lure(places)
 
@@ -146,16 +168,19 @@ func _physics_process(delta: float) -> void:
 			_left -= delta
 			if stalker.state == Hunter.State.HUNT:
 				_begin(Part.HUNT)
-			elif _left <= 0.0 and stalker.state != Hunter.State.LISTEN:
+			elif _left <= 0.0 and stalker.state != Hunter.State.LISTEN and stalker.state != Hunter.State.AMBUSH \
+					and not (stalker.on == Stalker.On.FLAT and _sees_wall(_wall)):
 				_send_away()
 		Part.HUNT:
 			if stalker.state != Hunter.State.SWING and (_since > HUNTS_MOST or stalker.unseen_for() > LOSES_HIM):
 				_send_away()
 	if stalker.on == Stalker.On.CEILING:
 		_next_drop -= delta
+		if stalker.hangs_over_him():
+			_next_drop = minf(_next_drop, OVER_HIM_DROP_EVERY)
 		if _next_drop <= 0.0:
 			_next_drop = HANGS_DROP_EVERY * randf_range(0.7, 1.3)
-			_drop_from(stalker.place() + Vector3.DOWN * 0.7)
+			_drop_from(_before_his_eyes() if stalker.hangs_over_him() else stalker.place() + Vector3.DOWN * 0.7)
 	_set_hiss(_wanted_hiss(), delta)
 
 
@@ -167,11 +192,14 @@ func _begin(next: Part) -> void:
 			_left = randf_range(RETREATS.x, RETREATS.y)
 			_next_pipes = randf_range(PIPES_EVERY.x, PIPES_EVERY.y)
 		Part.WARNING:
-			_choose_hole()
+			_on_wall = told and not _was_on_wall and _spot == Vector3.INF and not grid.is_on("3F") and randf() < lies and _choose_wall()
+			if not _on_wall:
+				_choose_hole()
 			_next_drop = 0.0
 			_dropped = 0
 		Part.STALK:
-			_left = randf_range(STALKS.x, STALKS.y)
+			_was_on_wall = _on_wall
+			_left = randf_range(LIES_FOR.x, LIES_FOR.y) if _on_wall else randf_range(STALKS.x, STALKS.y)
 			_spot = Vector3.INF
 
 
@@ -214,6 +242,12 @@ func _warn(delta: float) -> void:
 			player.hud.show_message(FIRST_TIME)
 	if _since < WARNS_FOR:
 		return
+	if _on_wall:
+		_on_wall = _spot == Vector3.INF and (not _sees_wall(_wall) or _choose_wall()) and stalker.lie_in_wait(_wall)
+		if _on_wall:
+			_begin(Part.STALK)
+			return
+		_choose_hole()
 	if _sees(_hole):
 		if _since < WARNS_FOR + WAITS_UNSEEN:
 			_choose_hole()
@@ -245,6 +279,27 @@ func _choose_hole() -> void:
 	_way = NavigationServer3D.map_get_path(stalker.get_world_3d().navigation_map, from, _hole, true, 4)
 
 
+## A wall near him that he does not look at now. False when there is none.
+func _choose_wall() -> bool:
+	var from := Stalker.door_of(player.global_position)
+	var good: Array[Vector3] = []
+	for wall in walls:
+		var far := stalker.way_length(from, wall)
+		if far > LIES_AWAY.x and far < LIES_AWAY.y and not _sees_wall(wall):
+			good.append(wall)
+	if good.is_empty():
+		return false
+	_wall = good.pick_random()
+	_way = NavigationServer3D.map_get_path(stalker.get_world_3d().navigation_map, from, _wall, true, 4)
+	return true
+
+
+func _sees_wall(wall: Vector3) -> bool:
+	var eye := player.head.global_position
+	var at := wall + Vector3.UP * Stalker.PATCH_HEIGHT
+	return (-player.head.global_basis.z).angle_to(at - eye) < IN_VIEW and stalker._clear(eye, at)
+
+
 ## Could he see it come out here?
 func _sees(hole: Vector3) -> bool:
 	var eye := player.head.global_position
@@ -268,6 +323,10 @@ func _drip() -> void:
 		if stalker._clear(eye, eye + ahead * (far + 0.2)):
 			_drop_from(eye + ahead * far)
 			return
+
+
+func _before_his_eyes() -> Vector3:
+	return player.head.global_position + Vector3.UP * 0.6 - player.global_basis.z.rotated(Vector3.UP, randf_range(-0.5, 0.5)) * randf_range(0.6, 0.9)
 
 
 func _along_way(far: float) -> Vector3:
@@ -339,6 +398,9 @@ func _wanted_hiss() -> float:
 		return 0.35 * clampf((_since - DRIPS_FOR) / 1.5, 0.0, 1.0)
 	if part == Part.HUNT:
 		return 1.0
+	if stalker.on == Stalker.On.FLAT:
+		var near := inverse_lerp(LIES_HEARD_FROM, Stalker.STANDS_NEAR, stalker.global_position.distance_to(player.global_position))
+		return 1.0 if stalker.swollen > 0.0 else LIES_HISS * clampf(near, 0.0, 1.0)
 	if part == Part.STALK or stalker.is_out():
 		return lerpf(0.35, 0.9, clampf(inverse_lerp(HEARD_FROM, LOUDEST_AT, stalker.global_position.distance_to(player.global_position)), 0.0, 1.0))
 	return 0.0

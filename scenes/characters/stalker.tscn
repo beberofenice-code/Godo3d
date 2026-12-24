@@ -16,12 +16,19 @@
 [ext_resource type="AudioStream" path="res://assets/characters/stalker/sounds/static.wav" id="17"]
 [ext_resource type="Script" path="res://scripts/menace_director.gd" id="18"]
 [ext_resource type="ArrayMesh" path="res://assets/models/tar_stain.res" id="19"]
+[ext_resource type="ArrayMesh" path="res://assets/models/tar_patch.res" id="20"]
+[ext_resource type="Shader" path="res://assets/characters/stalker/patch.gdshader" id="21"]
+[ext_resource type="ArrayMesh" path="res://assets/models/tar_tendrils.res" id="22"]
 
 [sub_resource type="StandardMaterial3D" id="Tar"]
 albedo_color = Color(0.012, 0.015, 0.02, 1)
 metallic_specular = 0.8
 roughness = 0.12
 cull_mode = 2
+
+[sub_resource type="ShaderMaterial" id="Patch"]
+shader = ExtResource("21")
+shader_parameter/swell = 0.0
 
 [sub_resource type="SphereMesh" id="Drop"]
 material = SubResource("Tar")
@@ -107,6 +114,23 @@ volume_db = 0.0
 unit_size = 5.0
 max_distance = 18.0
 bus = &"SFX"
+
+[node name="Patch" type="MeshInstance3D" parent="."]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.2, 9.9, -15.18)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("20")
+material_override = SubResource("Patch")
+extra_cull_margin = 0.5
+
+[node name="Grab" type="MeshInstance3D" parent="."]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.2, 9.0, -15.1)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("22")
+material_override = SubResource("Tar")
 
 [node name="Director" type="Node" parent="."]
 script = ExtResource("18")

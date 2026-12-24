@@ -239,7 +239,7 @@ When it is out, part C of the sheet (`MenaceDirector`):
 
 - Retreat, 35 to 45 s: it is gone, and something moves in the pipes. The time runs out only while he is in the west wing, and he always has 12 s on the way in.
 - Warning, 8 s: black drops fall in front of him, then along the way to the hole it will come out of. After 4 s his radio hisses. The first time a message says what that means, later only `[146.52 MHz · STATIC]`. These 8 s come before the 15 to 25 s of the sheet, not out of them.
-- Stalk, 15 to 25 s: it comes out of a hole in the ceiling, 7 m or more from him and where he does not look. The nearer it is, the louder the radio. Half the times it stays on the ceiling.
+- Stalk, 15 to 25 s: it comes out of a hole in the ceiling, 7 m or more from him and where he does not look. The nearer it is, the louder the radio. Half the times it stays on the ceiling. Or it does not come out at all, but lies on a wall, see below.
 - Hunt: it has seen him. It ends after 8 s without seeing him, or 25 s at the most. Then it goes to the nearest hole and is gone.
 - A wrong answer at the rose in the chapel calls it. In the first 30 s of its retreat it only marks the spot, after that it comes at once.
 
@@ -249,7 +249,22 @@ How it hunts (`Stalker`):
 - It hisses first, for 0.8 s. From the ceiling it then drops, in 0.5 s. It runs at 4.85 m/s: faster than a walk, slower than a run.
 - Safe from it are the chapel, the padded cell (`REFUGES`, it waits at the door), the stairs down, and the far side of the sliding gate if it is shut. Through the open gate it follows, up to the surgery doors (`GateLink` in `scenes/greybox.tscn`).
 - Caught, he wakes at the last lantern.
-- Still to come from the sheet: the 9 m snares, the ambush from the ceiling and the camouflage.
+- Still to come from the sheet: the 9 m snares, and smashing barricades.
+
+The ambush from the ceiling (`State.AMBUSH`):
+
+- On the ceiling it does not hiss as long as he has not seen it. It creeps after him at 3 m/s, slower than he walks, so it only gets over him when he stops or crouches.
+- Its head hangs above his, and for 3.6 s black drops fall in front of him. Then it drops, and lands 2.4 m in front of him.
+- If he looks up (about 25 degrees), it hisses, and he has 1.3 s before it is down. The same if he runs. If he walks on out of sight, it gives up.
+
+The camouflage (`On.FLAT`):
+
+- Of its visits, 45 in 100 it lies flat on a wall for 40 to 60 s (`LIES`): never the first one, never two in a row, never with the third floor's circuit on. The warning comes as always, then the radio is silent, and only crackles from 6 m on.
+- It comes and goes only where he does not look. `walls` in `scenes/greybox.tscn` are its seven places: flat, solid walls with nothing on them or before them.
+- Flat, it is matte: the lamp finds no shine on it. Walking past is safe.
+- It wakes when he runs past within 3 m, stands within 2 m for 1.2 s, keeps his lamp on it for 1.5 s within 4 m, or touches it.
+- Then it swells for 0.8 s: it shines, its ribs and eyes light up, it hisses. Whoever is within 2 m after that is held for 0.7 s, at half his speed, and then the hunt begins.
+- `tools/build_tar_patch.gd` makes the patch and the tendrils, `assets/characters/stalker/patch.gdshader` lets it swell.
 
 Body and movement:
 
@@ -582,7 +597,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `childrens_room.gd` checks the children's room. Its parts are `door`, `tray`, `shoes`, `toys` and `saved`.
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
 `nurse.gd` checks the night nurse. Its parts are `body`, `round`, `senses`, `hunt`, `out`, `hide`, `alarm`, `puzzle`, `reset`, `gate`, `unlocked`, `again` and `landing`.
-`stalker.gd` checks the stalker of the third floor. Its parts are `body`, `feet`, `climb`, `round`, `tendrils`, `holes`, `senses`, `fall`, `strike`, `escape`, `refuge`, `gate`, `ends`, `windows`, `drops`, `alarm`, `away` and `caught`.
+`stalker.gd` checks the stalker of the third floor. Its parts are `body`, `feet`, `climb`, `round`, `tendrils`, `holes`, `senses`, `fall`, `strike`, `escape`, `refuge`, `gate`, `ends`, `windows`, `drops`, `alarm`, `away`, `caught`, `over_him`, `look_up`, `walls`, `passes`, `wakes` and `lies`.
 `vitals.gd` checks mission 6, the heart monitor. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `lullaby.gd` checks mission 7, the cassette player. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `rose.gd` checks mission 8, the chapel window. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
