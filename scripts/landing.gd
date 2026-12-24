@@ -49,7 +49,7 @@ func open_west(at_once := false) -> void:
 		var node: Node3D = _doors.get_node(thing[0])
 		var turn: Vector3 = thing[2] * PI / 180.0
 		if thing[0].begins_with("Plank"):
-			(node as CSGBox3D).use_collision = false
+			(node as CollisionObject3D).collision_layer = 0
 		if at_once:
 			node.position = thing[1]
 			node.rotation = turn

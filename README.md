@@ -158,6 +158,9 @@ The key hangs in the ward. The nurse is not built yet.
 
 `python3 tools/build_pedro.py` builds his model and overwrites the `.glb`.
 
+The look of the landing uses the tiles, plaster and floor of Emergency and the steps of the lobby.
+What blocks the west wing doors (`Doors/Bookcase`, `BedFrame`, `Crate` and the planks) are solid bodies with their pictures as children, so that `scripts/landing.gd` can shove them aside whole.
+
 ## The ward and room 204
 
 Sheet `docs/sketches/08b_patient_ward.svg`, `scenes/rooms/08b_ward.tscn`, floor at 4.0 m. A corridor leads from the landing to its doors, and on round its south side to room 204.
