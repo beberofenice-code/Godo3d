@@ -1,596 +1,1558 @@
-[gd_scene load_steps=147 format=3]
+[gd_scene load_steps=303 format=3]
 
-[ext_resource type="Texture2D" path="res://materials/grid_1m.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/textures/peeled_paint.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/textures/ticking.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/textures/window_rain.png" id="5"]
-[ext_resource type="Script" path="res://scripts/patient_room.gd" id="6"]
-[ext_resource type="Script" path="res://scripts/swing_door.gd" id="7"]
-[ext_resource type="AudioStream" path="res://assets/sounds/creak.wav" id="8"]
-[ext_resource type="AudioStream" path="res://assets/sounds/latch.wav" id="9"]
-[ext_resource type="Texture2D" path="res://assets/textures/cracked_glass.png" id="10"]
-[ext_resource type="Script" path="res://scripts/heart_monitor.gd" id="12"]
-[ext_resource type="Shader" path="res://assets/shaders/heart_world.gdshader" id="13"]
-[ext_resource type="AudioStream" path="res://assets/sounds/heart_beep.wav" id="14"]
-[ext_resource type="AudioStream" path="res://assets/sounds/heart_alarm.wav" id="15"]
-[ext_resource type="AudioStream" path="res://assets/sounds/heart_flat.wav" id="16"]
-[ext_resource type="Script" path="res://scripts/case_note.gd" id="17"]
-[ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_700.ttf" id="18"]
-[ext_resource type="Material" path="res://materials/red.tres" id="19"]
-[ext_resource type="Material" path="res://materials/glass.tres" id="20"]
-[ext_resource type="Material" path="res://materials/rust.tres" id="21"]
-[ext_resource type="Script" path="res://scripts/noisy_floor.gd" id="22"]
-[ext_resource type="Script" path="res://scripts/flat_monitor.gd" id="f1"]
-
-[sub_resource type="StandardMaterial3D" id="Board"]
-albedo_color = Color(0.4196, 0.3294, 0.2392, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="Chrome"]
-albedo_color = Color(0.6667, 0.7137, 0.749, 1)
-metallic = 0.5
-roughness = 0.35
-
-[sub_resource type="StandardMaterial3D" id="Black"]
-albedo_color = Color(0.0392, 0.051, 0.0588, 1)
-
-[sub_resource type="StandardMaterial3D" id="Puddle"]
-albedo_color = Color(0.5608, 0.698, 0.8196, 0.28)
-transparency = 1
-roughness = 0.05
-metallic = 0.3
+[ext_resource type="Texture2D" path="res://assets/textures/ed_wall_tiles.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/ed_plaster.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/textures/ed_floor.png" id="6"]
+[ext_resource type="Material" path="res://materials/glass.tres" id="8"]
+[ext_resource type="Texture2D" path="res://assets/textures/ticking.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/textures/window_rain.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/textures/cracked_glass.png" id="11"]
+[ext_resource type="Shader" path="res://assets/shaders/heart_world.gdshader" id="12"]
+[ext_resource type="Texture2D" path="res://assets/textures/lb_laminate.png" id="16"]
+[ext_resource type="Script" path="res://scripts/patient_room.gd" id="19"]
+[ext_resource type="Script" path="res://scripts/swing_door.gd" id="20"]
+[ext_resource type="AudioStream" path="res://assets/sounds/creak.wav" id="21"]
+[ext_resource type="AudioStream" path="res://assets/sounds/latch.wav" id="22"]
+[ext_resource type="Script" path="res://scripts/flat_monitor.gd" id="23"]
+[ext_resource type="Script" path="res://scripts/heart_monitor.gd" id="24"]
+[ext_resource type="AudioStream" path="res://assets/sounds/heart_beep.wav" id="25"]
+[ext_resource type="AudioStream" path="res://assets/sounds/heart_alarm.wav" id="26"]
+[ext_resource type="AudioStream" path="res://assets/sounds/heart_flat.wav" id="27"]
+[ext_resource type="Script" path="res://scripts/case_note.gd" id="28"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_700.ttf" id="29"]
+[ext_resource type="Script" path="res://scripts/noisy_floor.gd" id="30"]
+[ext_resource type="Texture2D" path="res://assets/textures/mo_steel.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/textures/la_canvas.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/textures/cell_rust.png" id="33"]
+[ext_resource type="Texture2D" path="res://assets/textures/la_puddle.png" id="34"]
+[ext_resource type="ArrayMesh" path="res://assets/models/rl_seat.res" id="35"]
+[ext_resource type="ArrayMesh" path="res://assets/models/rl_mattress.res" id="36"]
+[ext_resource type="ArrayMesh" path="res://assets/models/rl_pillow.res" id="37"]
 
 [sub_resource type="StandardMaterial3D" id="Mold"]
 transparency = 1
 roughness = 1.0
 albedo_texture = ExtResource("2")
 
-[sub_resource type="StandardMaterial3D" id="Peel"]
+[sub_resource type="StandardMaterial3D" id="OldBoard"]
+albedo_color = Color(0.5662, 0.5842, 0.6188, 1)
+albedo_texture = ExtResource("16")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.25, 1.25, 1.25)
+texture_filter = 5
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="OldChrome"]
+albedo_color = Color(0.6872, 0.7068, 0.7396, 1)
+albedo_texture = ExtResource("31")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.4286, 1.4286, 1.4286)
+texture_filter = 5
+metallic = 0.5
+roughness = 0.42
+
+[sub_resource type="StandardMaterial3D" id="OldBlack"]
+albedo_color = Color(0.0392, 0.051, 0.0588, 1)
+
+[sub_resource type="StandardMaterial3D" id="OldMold"]
+transparency = 1
+roughness = 1.0
+albedo_texture = ExtResource("2")
+
+[sub_resource type="StandardMaterial3D" id="OldPeel"]
 transparency = 2
 specular_mode = 2
 alpha_scissor_threshold = 0.5
 roughness = 1.0
 albedo_texture = ExtResource("3")
 
-[sub_resource type="StandardMaterial3D" id="WallGreen"]
-albedo_color = Color(0.3451, 0.4118, 0.3725, 1)
-albedo_texture = ExtResource("1")
+[sub_resource type="StandardMaterial3D" id="OldWallGreen"]
+albedo_color = Color(0.6882, 0.7811, 0.803, 1)
+albedo_texture = ExtResource("5")
 uv1_triplanar = true
 uv1_world_triplanar = true
+uv1_scale = Vector3(0.3333, 0.3333, 0.3333)
 texture_filter = 5
+roughness = 0.95
 
-[sub_resource type="StandardMaterial3D" id="Lino"]
-albedo_color = Color(0.3608, 0.3804, 0.3412, 1)
-albedo_texture = ExtResource("1")
+[sub_resource type="StandardMaterial3D" id="OldLino"]
+albedo_color = Color(1, 0.9543, 0.9048, 1)
+albedo_texture = ExtResource("6")
 uv1_triplanar = true
 uv1_world_triplanar = true
+uv1_scale = Vector3(0.5, 0.5, 0.5)
 texture_filter = 5
-roughness = 0.6
+roughness = 0.55
 
-[sub_resource type="StandardMaterial3D" id="LinoDark"]
-albedo_color = Color(0.2784, 0.298, 0.2667, 1)
-roughness = 0.7
-
-[sub_resource type="StandardMaterial3D" id="CeilingTiles"]
-albedo_color = Color(0.3569, 0.3843, 0.3608, 1)
-albedo_texture = ExtResource("1")
+[sub_resource type="StandardMaterial3D" id="OldLinoDark"]
+albedo_color = Color(0.7754, 0.7513, 0.7107, 1)
+albedo_texture = ExtResource("6")
 uv1_triplanar = true
 uv1_world_triplanar = true
+uv1_scale = Vector3(0.5, 0.5, 0.5)
 texture_filter = 5
+roughness = 0.55
 
-[sub_resource type="StandardMaterial3D" id="BathTile"]
-albedo_color = Color(0.3176, 0.3961, 0.4157, 1)
-albedo_texture = ExtResource("1")
+[sub_resource type="StandardMaterial3D" id="OldCeilingTiles"]
+albedo_color = Color(0.7053, 0.7352, 0.7769, 1)
+albedo_texture = ExtResource("5")
 uv1_triplanar = true
 uv1_world_triplanar = true
+uv1_scale = Vector3(0.5, 0.5, 0.5)
 texture_filter = 5
-roughness = 0.4
+roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="Porcelain"]
-albedo_color = Color(0.7647, 0.7882, 0.7686, 1)
+[sub_resource type="StandardMaterial3D" id="OldBathTile"]
+albedo_color = Color(0.8631, 0.8841, 1, 1)
+albedo_texture = ExtResource("4")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.7143, 0.7143, 0.7143)
+texture_filter = 5
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="OldPorcelain"]
+albedo_color = Color(0.9135, 0.9088, 1, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.1111, 1.1111, 1.1111)
+texture_filter = 5
 roughness = 0.3
 
-[sub_resource type="StandardMaterial3D" id="BedSteel"]
-albedo_color = Color(0.6667, 0.7059, 0.698, 1)
-roughness = 0.4
+[sub_resource type="StandardMaterial3D" id="OldBedSteel"]
+albedo_color = Color(0.6872, 0.6991, 0.6893, 1)
+albedo_texture = ExtResource("31")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.4286, 1.4286, 1.4286)
+texture_filter = 5
+roughness = 0.42
 metallic = 0.3
 
-[sub_resource type="StandardMaterial3D" id="Ticking"]
-albedo_texture = ExtResource("4")
+[sub_resource type="StandardMaterial3D" id="OldTickingPlain"]
+albedo_color = Color(1, 0.9376, 0.9276, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.8333, 0.8333, 0.8333)
+texture_filter = 5
 roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="TickingPlain"]
-albedo_color = Color(0.7882, 0.7608, 0.6588, 1)
-roughness = 1.0
-
-[sub_resource type="StandardMaterial3D" id="Curtain"]
-albedo_color = Color(0.5608, 0.6588, 0.6039, 1)
+[sub_resource type="StandardMaterial3D" id="OldCurtain"]
+albedo_color = Color(0.6969, 0.8467, 0.9066, 1)
+albedo_texture = ExtResource("32")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.25, 1.25, 1.25)
+texture_filter = 5
 roughness = 1.0
 cull_mode = 2
 
-[sub_resource type="StandardMaterial3D" id="Cabinet"]
-albedo_color = Color(0.4353, 0.498, 0.5176, 1)
+[sub_resource type="StandardMaterial3D" id="OldCabinet"]
+albedo_color = Color(0.7324, 0.8, 0.9324, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.1111, 1.1111, 1.1111)
+texture_filter = 5
 roughness = 0.5
 metallic = 0.2
 
-[sub_resource type="StandardMaterial3D" id="Rust"]
-albedo_color = Color(0.5412, 0.3529, 0.2353, 1)
-roughness = 0.8
+[sub_resource type="StandardMaterial3D" id="OldRust"]
+albedo_color = Color(0.4922, 0.3084, 0.205, 1)
+albedo_texture = ExtResource("31")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(2, 2, 2)
+texture_filter = 5
+roughness = 0.85
 
-[sub_resource type="StandardMaterial3D" id="Screen"]
+[sub_resource type="StandardMaterial3D" id="OldScreen"]
 albedo_color = Color(0.0588, 0.1098, 0.0941, 1)
 roughness = 0.15
 metallic = 0.2
 
-[sub_resource type="StandardMaterial3D" id="MonitorCase"]
-albedo_color = Color(0.3529, 0.3843, 0.3608, 1)
+[sub_resource type="StandardMaterial3D" id="OldMonitorCase"]
+albedo_color = Color(0.5894, 0.6162, 0.6552, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.1111, 1.1111, 1.1111)
+texture_filter = 5
 roughness = 0.6
 
-[sub_resource type="StandardMaterial3D" id="WardDoor"]
-albedo_color = Color(0.4157, 0.3216, 0.2196, 1)
-roughness = 0.8
+[sub_resource type="StandardMaterial3D" id="OldWardDoor"]
+albedo_color = Color(0.596, 0.606, 0.6036, 1)
+albedo_texture = ExtResource("16")
+uv1_triplanar = true
+uv1_scale = Vector3(0.7143, 0.7143, 0.7143)
+texture_filter = 5
+roughness = 0.75
 
-[sub_resource type="StandardMaterial3D" id="NeonLight"]
+[sub_resource type="StandardMaterial3D" id="OldNeonLight"]
 transparency = 1
 blend_mode = 1
 cull_mode = 2
 shading_mode = 0
 disable_receive_shadows = true
 albedo_color = Color(0.3529, 0.1098, 0.0706, 1)
-albedo_texture = ExtResource("5")
+albedo_texture = ExtResource("10")
 disable_fog = true
 
-[sub_resource type="BoxMesh" id="ShellBuckledTilesUnit"]
-material = SubResource("LinoDark")
+[sub_resource type="BoxMesh" id="OldShellBuckledTilesUnit"]
+material = SubResource("OldLinoDark")
 
-[sub_resource type="MultiMesh" id="ShellBuckledTiles"]
+[sub_resource type="MultiMesh" id="OldShellBuckledTiles"]
 transform_format = 1
 instance_count = 5
-mesh = SubResource("ShellBuckledTilesUnit")
+mesh = SubResource("OldShellBuckledTilesUnit")
 buffer = PackedFloat32Array(0.4881, 0.001, 0, 3.75, -0.0424, 0.0119, -0.0597, 0.04, -0.0052, 0.0015, 0.4863, 3.6, 0.4873, -0.0013, 0, 4.9, 0.0507, 0.0118, 0.0682, 0.044, -0.0071, -0.0017, 0.4852, 2.95, 0.4852, -0.0017, 0, 5.2, 0.0679, 0.0118, -0.0427, 0.036, 0.0059, 0.001, 0.4881, 4.2, 0.4863, 0.0015, 0, 3, -0.0594, 0.0118, 0.0512, 0.04, 0.0062, -0.0012, 0.4873, 4.2, 0.4888, 0.0008, 0, 4.35, -0.0341, 0.0119, -0.0342, 0.032, -0.0024, 0.0008, 0.4888, 4.45)
 
-[sub_resource type="BoxMesh" id="ShellTileHolesUnit"]
-material = SubResource("Black")
+[sub_resource type="BoxMesh" id="OldShellTileHolesUnit"]
+material = SubResource("OldBlack")
 
-[sub_resource type="MultiMesh" id="ShellTileHoles"]
+[sub_resource type="MultiMesh" id="OldShellTileHoles"]
 transform_format = 1
 instance_count = 5
-mesh = SubResource("ShellTileHolesUnit")
+mesh = SubResource("OldShellTileHolesUnit")
 buffer = PackedFloat32Array(0.48, 0, 0, 3.8, 0, 0.005, 0, 0.0035, 0, 0, 0.48, 3.65, 0.48, 0, 0, 4.95, 0, 0.005, 0, 0.0035, 0, 0, 0.48, 3, 0.48, 0, 0, 5.2, 0, 0.005, 0, 0.0035, 0, 0, 0.48, 4.25, 0.48, 0, 0, 3, 0, 0.005, 0, 0.0035, 0, 0, 0.48, 4.25, 0.48, 0, 0, 4.4, 0, 0.005, 0, 0.0035, 0, 0, 0.48, 4.5)
 
-[sub_resource type="QuadMesh" id="PeeledUnit"]
+[sub_resource type="QuadMesh" id="OldPeeledUnit"]
 size = Vector2(1, 1)
-material = SubResource("Peel")
+material = SubResource("OldPeel")
 
-[sub_resource type="MultiMesh" id="Peeled"]
+[sub_resource type="MultiMesh" id="OldPeeled"]
 transform_format = 1
 instance_count = 11
-mesh = SubResource("PeeledUnit")
+mesh = SubResource("OldPeeledUnit")
 buffer = PackedFloat32Array(0.8457, -0.2309, 0, 0.8, 0.3078, 0.6343, 0, 2.4, 0, 0, 1, 0.158, 0.191, -0.8125, 0, 2.7, 1.0833, 0.1433, 0, 2.6, 0, 0, 1, 0.158, -0.4596, -0.2893, 0, 3.9, 0.3857, -0.3447, 0, 2.75, 0, 0, 1, 0.158, 0.6062, -0.2625, 0, 5.3, 0.35, 0.4547, 0, 1.6, 0, 0, 1, 0.158, 0, 0, 1, 0.158, 0, 0.56, 0, 2.5, -0.8, 0, 0, 0.8, 0, 0, 1, 0.158, 0, 0.42, 0, 1.8, -0.6, 0, 0, 0.7, 0, 0, -1, 5.842, 0, 0.56, 0, 0.5, 0.8, 0, 0, 1, 0, 0, -1, 5.842, 0, 0.63, 0, 0.45, 0.9, 0, 0, 3, 0, 0, -1, 5.842, 0, 0.35, 0, 3, 0.5, 0, 0, 3.1, -1.4, 0, 0, 4.4, 0, 1, 0, 2.2, -0, 0, -1, 4.842, -0.8, 0, 0, 2.9, 0, 0.6, 0, 1, -0, 0, -1, 4.842)
 
-[sub_resource type="QuadMesh" id="MoldUnit"]
+[sub_resource type="QuadMesh" id="OldMoldUnit"]
 size = Vector2(1, 1)
-material = SubResource("Mold")
+material = SubResource("OldMold")
 
-[sub_resource type="MultiMesh" id="MoldParts"]
+[sub_resource type="MultiMesh" id="OldMoldParts"]
 transform_format = 1
 instance_count = 3
-mesh = SubResource("MoldUnit")
+mesh = SubResource("OldMoldUnit")
 buffer = PackedFloat32Array(1.3, 0, 0, 4.5, 0, 1.7, 0, 2.3, 0, 0, 1, 0.156, -1.1, 0, 0, 5.2, 0, 1.7, 0, 2.2, -0, 0, -1, 4.844, 0, 0, 1, 0.157, 0, 1.6, 0, 2.2, -0.9, 0, 0, 3.5)
 
-[sub_resource type="BoxShape3D" id="DoorBox"]
+[sub_resource type="BoxShape3D" id="OldDoorBox"]
 size = Vector3(1.16, 2.06, 0.06)
 
-[sub_resource type="StandardMaterial3D" id="Frosted"]
-albedo_color = Color(0.6549, 0.7216, 0.7216, 1)
+[sub_resource type="StandardMaterial3D" id="OldFrosted"]
+albedo_color = Color(0.3686, 0.4157, 0.4157, 1)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="DoorPaneUnit"]
-material = SubResource("Frosted")
+[sub_resource type="BoxMesh" id="OldDoorPaneUnit"]
+material = SubResource("OldFrosted")
 
-[sub_resource type="MultiMesh" id="DoorPane"]
+[sub_resource type="MultiMesh" id="OldDoorPane"]
 transform_format = 1
 instance_count = 1
-mesh = SubResource("DoorPaneUnit")
+mesh = SubResource("OldDoorPaneUnit")
 buffer = PackedFloat32Array(0.28, 0, 0, 0.6, 0, 0.46, 0, 1.6, 0, 0, 0.052, 0)
 
-[sub_resource type="BoxMesh" id="DoorFittingsUnit"]
-material = SubResource("Chrome")
+[sub_resource type="BoxMesh" id="OldDoorFittingsUnit"]
+material = SubResource("OldChrome")
 
-[sub_resource type="MultiMesh" id="DoorFittings"]
+[sub_resource type="MultiMesh" id="OldDoorFittings"]
 transform_format = 1
 instance_count = 2
-mesh = SubResource("DoorFittingsUnit")
+mesh = SubResource("OldDoorFittingsUnit")
 buffer = PackedFloat32Array(0.12, 0, 0, 1.06, 0, 0.03, 0, 1.02, 0, 0, 0.14, 0, 1.08, 0, 0, 0.6, 0, 0.26, 0, 0.16, 0, 0, 0.052, 0)
 
-[sub_resource type="BoxOccluder3D" id="DoorLeaf"]
+[sub_resource type="BoxOccluder3D" id="OldDoorLeaf"]
 size = Vector3(1.12, 2, 0.03)
 
-[sub_resource type="BoxMesh" id="DoorFrameUnit"]
-material = SubResource("Chrome")
+[sub_resource type="BoxMesh" id="OldDoorFrameUnit"]
+material = SubResource("OldChrome")
 
-[sub_resource type="MultiMesh" id="DoorFrame"]
+[sub_resource type="MultiMesh" id="OldDoorFrame"]
 transform_format = 1
 instance_count = 6
-mesh = SubResource("DoorFrameUnit")
+mesh = SubResource("OldDoorFrameUnit")
 buffer = PackedFloat32Array(0.2, 0, 0, 0.08, 0, 2.18, 0, 1.09, 0, 0, 0.08, 1.36, 0.2, 0, 0, 0.08, 0, 2.18, 0, 1.09, 0, 0, 0.08, 2.64, 0.2, 0, 0, 0.08, 0, 0.08, 0, 2.14, 0, 0, 1.2, 2, 0.045, 0, 0, 0.0225, 0, 2.1, 0, 1.05, 0, 0, 0.03, 1.415, 0.045, 0, 0, 0.0225, 0, 2.1, 0, 1.05, 0, 0, 0.03, 2.585, 0.045, 0, 0, 0.0225, 0, 0.03, 0, 2.085, 0, 0, 1.2, 2)
 
-[sub_resource type="BoxShape3D" id="BathroomOpenDoorDoorLeafBox"]
+[sub_resource type="BoxShape3D" id="OldBathroomOpenDoorDoorLeafBox"]
 size = Vector3(0.04, 2, 0.8)
 
-[sub_resource type="BoxShape3D" id="BathroomToiletBodyBox"]
+[sub_resource type="BoxShape3D" id="OldBathroomToiletBodyBox"]
 size = Vector3(0.42, 0.6, 0.65)
 
-[sub_resource type="BoxMesh" id="BathroomGrabBarsUnit"]
-material = SubResource("Rust")
-
-[sub_resource type="MultiMesh" id="BathroomGrabBars"]
-transform_format = 1
-instance_count = 4
-mesh = SubResource("BathroomGrabBarsUnit")
-buffer = PackedFloat32Array(0.04, 0, 0, 0.19, 0, 0.03, 0, 0.765, 0, 0, 0.85, 3.675, 0.04, 0, 0, 0.19, 0, 0.03, 0, 0.915, 0, 0, 0.85, 3.675, 0.04, 0, 0, 0.19, 0, 0.33, 0, 0.765, 0, 0, 0.03, 3.265, 0.04, 0, 0, 0.19, 0, 0.33, 0, 0.765, 0, 0, 0.03, 4.085)
-
-[sub_resource type="BoxMesh" id="BathroomTapUnit"]
-material = SubResource("Chrome")
-
-[sub_resource type="MultiMesh" id="BathroomTap"]
-transform_format = 1
-instance_count = 2
-mesh = SubResource("BathroomTapUnit")
-buffer = PackedFloat32Array(0.03, 0, 0, 1.88, 0, 0.14, 0, 0.95, 0, 0, 0.03, 4.55, 0.12, 0, 0, 1.83, 0, 0.02, 0, 1.01, 0, 0, 0.03, 4.55)
-
-[sub_resource type="StandardMaterial3D" id="MirrorGlass"]
-albedo_color = Color(0.5608, 0.6549, 0.6745, 1)
+[sub_resource type="StandardMaterial3D" id="OldMirrorGlass"]
+albedo_color = Color(0.3608, 0.4235, 0.4392, 1)
 roughness = 0.08
 metallic = 0.6
 
-[sub_resource type="StandardMaterial3D" id="Cracks"]
+[sub_resource type="StandardMaterial3D" id="OldCracks"]
 transparency = 1
-albedo_texture = ExtResource("10")
+albedo_texture = ExtResource("11")
 
-[sub_resource type="QuadMesh" id="MirrorCracksUnit"]
+[sub_resource type="QuadMesh" id="OldMirrorCracksUnit"]
 size = Vector2(1, 1)
-material = SubResource("Cracks")
+material = SubResource("OldCracks")
 
-[sub_resource type="MultiMesh" id="MirrorCracks"]
+[sub_resource type="MultiMesh" id="OldMirrorCracks"]
 transform_format = 1
 instance_count = 1
-mesh = SubResource("MirrorCracksUnit")
+mesh = SubResource("OldMirrorCracksUnit")
 buffer = PackedFloat32Array(0, 0, -1, 1.934, 0, 0.76, 0, 1.5, 0.64, 0, 0, 4.55)
 
-[sub_resource type="BoxMesh" id="PillowA"]
-size = Vector3(0.6, 0.11, 0.34)
-material = SubResource("TickingPlain")
-
-[sub_resource type="BoxShape3D" id="BedsBedABox"]
+[sub_resource type="BoxShape3D" id="OldBedsBedABox"]
 size = Vector3(1, 0.72, 2)
 
-[sub_resource type="BoxMesh" id="PillowB"]
-size = Vector3(0.6, 0.11, 0.34)
-material = SubResource("TickingPlain")
-
-[sub_resource type="BoxShape3D" id="BedsBedBBox"]
+[sub_resource type="BoxShape3D" id="OldBedsBedBBox"]
 size = Vector3(1, 0.72, 2)
 
-[sub_resource type="BoxMesh" id="BedsFramesUnit"]
-material = SubResource("BedSteel")
-
-[sub_resource type="MultiMesh" id="BedsFrames"]
-transform_format = 1
-instance_count = 48
-mesh = SubResource("BedsFramesUnit")
-buffer = PackedFloat32Array(0.044, 0, 0, 1.63, 0, 0.97, 0, 0.565, 0, 0, 0.044, 0.2, 0.044, 0, 0, 1.63, 0, 0.72, 0, 0.44, 0, 0, 0.044, 2.12, 0.044, 0, 0, 2.57, 0, 0.97, 0, 0.565, 0, 0, 0.044, 0.2, 0.044, 0, 0, 2.57, 0, 0.72, 0, 0.44, 0, 0, 0.044, 2.12, 0.94, 0, 0, 2.1, 0, 0.035, 0, 1.0375, 0, 0, 0.036, 0.2, 0.94, 0, 0, 2.1, 0, 0.035, 0, 0.7875, 0, 0, 0.036, 2.12, 0.94, 0, 0, 2.1, 0, 0.035, 0, 0.5175, 0, 0, 0.036, 0.2, 0.94, 0, 0, 2.1, 0, 0.035, 0, 0.5175, 0, 0, 0.036, 2.12, 0.02, 0, 0, 1.8, 0, 0.52, 0, 0.76, 0, 0, 0.02, 0.2, 0.02, 0, 0, 2, 0, 0.52, 0, 0.76, 0, 0, 0.02, 0.2, 0.02, 0, 0, 2.2, 0, 0.52, 0, 0.76, 0, 0, 0.02, 0.2, 0.02, 0, 0, 2.4, 0, 0.52, 0, 0.76, 0, 0, 0.02, 0.2, 0.02, 0, 0, 1.8, 0, 0.27, 0, 0.635, 0, 0, 0.02, 2.12, 0.02, 0, 0, 2, 0, 0.27, 0, 0.635, 0, 0, 0.02, 2.12, 0.02, 0, 0, 2.2, 0, 0.27, 0, 0.635, 0, 0, 0.02, 2.12, 0.02, 0, 0, 2.4, 0, 0.27, 0, 0.635, 0, 0, 0.02, 2.12, 0.04, 0, 0, 1.63, 0, 0.06, 0, 0.47, 0, 0, 1.92, 1.16, 0.04, 0, 0, 2.57, 0, 0.06, 0, 0.47, 0, 0, 1.92, 1.16, 0.18, 0, 0, 2.1, 0, 0.03, 0, 0.395, 0, 0, 0.12, 2.18, 0.02, 0, 0, 2.18, 0, 0.03, 0, 0.395, 0, 0, 0.1, 2.27, 0.04, 0, 0, 1.63, 0, 0.1, 0, 0.05, 0, 0, 0.1, 0.2, 0.04, 0, 0, 1.63, 0, 0.1, 0, 0.05, 0, 0, 0.1, 2.12, 0.04, 0, 0, 2.57, 0, 0.1, 0, 0.05, 0, 0, 0.1, 0.2, 0.04, 0, 0, 2.57, 0, 0.1, 0, 0.05, 0, 0, 0.1, 2.12, 0.044, 0, 0, 4.13, 0, 0.97, 0, 0.565, 0, 0, 0.044, 0.2, 0.044, 0, 0, 4.13, 0, 0.72, 0, 0.44, 0, 0, 0.044, 2.12, 0.044, 0, 0, 5.07, 0, 0.97, 0, 0.565, 0, 0, 0.044, 0.2, 0.044, 0, 0, 5.07, 0, 0.72, 0, 0.44, 0, 0, 0.044, 2.12, 0.94, 0, 0, 4.6, 0, 0.035, 0, 1.0375, 0, 0, 0.036, 0.2, 0.94, 0, 0, 4.6, 0, 0.035, 0, 0.7875, 0, 0, 0.036, 2.12, 0.94, 0, 0, 4.6, 0, 0.035, 0, 0.5175, 0, 0, 0.036, 0.2, 0.94, 0, 0, 4.6, 0, 0.035, 0, 0.5175, 0, 0, 0.036, 2.12, 0.02, 0, 0, 4.3, 0, 0.52, 0, 0.76, 0, 0, 0.02, 0.2, 0.02, 0, 0, 4.5, 0, 0.52, 0, 0.76, 0, 0, 0.02, 0.2, 0.02, 0, 0, 4.7, 0, 0.52, 0, 0.76, 0, 0, 0.02, 0.2, 0.02, 0, 0, 4.9, 0, 0.52, 0, 0.76, 0, 0, 0.02, 0.2, 0.02, 0, 0, 4.3, 0, 0.27, 0, 0.635, 0, 0, 0.02, 2.12, 0.02, 0, 0, 4.5, 0, 0.27, 0, 0.635, 0, 0, 0.02, 2.12, 0.02, 0, 0, 4.7, 0, 0.27, 0, 0.635, 0, 0, 0.02, 2.12, 0.02, 0, 0, 4.9, 0, 0.27, 0, 0.635, 0, 0, 0.02, 2.12, 0.04, 0, 0, 4.13, 0, 0.06, 0, 0.47, 0, 0, 1.92, 1.16, 0.04, 0, 0, 5.07, 0, 0.06, 0, 0.47, 0, 0, 1.92, 1.16, 0.18, 0, 0, 4.6, 0, 0.03, 0, 0.395, 0, 0, 0.12, 2.18, 0.02, 0, 0, 4.68, 0, 0.03, 0, 0.395, 0, 0, 0.1, 2.27, 0.04, 0, 0, 4.13, 0, 0.1, 0, 0.05, 0, 0, 0.1, 0.2, 0.04, 0, 0, 4.13, 0, 0.1, 0, 0.05, 0, 0, 0.1, 2.12, 0.04, 0, 0, 5.07, 0, 0.1, 0, 0.05, 0, 0, 0.1, 0.2, 0.04, 0, 0, 5.07, 0, 0.1, 0, 0.05, 0, 0, 0.1, 2.12)
-
-[sub_resource type="BoxMesh" id="BedsMattressesUnit"]
-material = SubResource("TickingPlain")
-
-[sub_resource type="MultiMesh" id="BedsMattresses"]
-transform_format = 1
-instance_count = 3
-mesh = SubResource("BedsMattressesUnit")
-buffer = PackedFloat32Array(0.94, 0, 0, 2.1, 0, 0.13, 0, 0.56, 0, 0, 1.9, 1.15, 0.94, 0, 0, 4.6, 0, 0.13, 0, 0.56, 0, 0, 1.16, 1.5, 0.94, 0, 0, 4.6, 0, 0.1148, -0.3521, 0.7361, 0, 0.061, 0.6622, 0.5889)
-
-[sub_resource type="StandardMaterial3D" id="TickingTopSkin"]
-albedo_texture = ExtResource("4")
+[sub_resource type="StandardMaterial3D" id="OldTickingTopSkin"]
+albedo_texture = ExtResource("9")
 roughness = 1.0
 cull_mode = 2
 
-[sub_resource type="QuadMesh" id="TickingTopUnit"]
+[sub_resource type="QuadMesh" id="OldTickingTopUnit"]
 size = Vector2(1, 1)
-material = SubResource("TickingTopSkin")
+material = SubResource("OldTickingTopSkin")
 
-[sub_resource type="MultiMesh" id="TickingTop"]
+[sub_resource type="MultiMesh" id="OldTickingTop"]
 transform_format = 1
 instance_count = 3
-mesh = SubResource("TickingTopUnit")
+mesh = SubResource("OldTickingTopUnit")
 buffer = PackedFloat32Array(0.93, 0, -0, 2.1, 0, 0, 1.7577, 0.628, 0, -1.89, 0, 1.15, 0.93, 0, -0, 4.6, 0, 0, 1.0695, 0.628, 0, -1.15, 0, 1.5, 0.93, 0, -0, 4.6, 0, 0.3486, 0.6097, 0.797, 0, -0.6556, 0.3242, 0.6213)
 
-[sub_resource type="BoxMesh" id="CurtainTrackUnit"]
-material = SubResource("Chrome")
-
-[sub_resource type="MultiMesh" id="CurtainTrack"]
-transform_format = 1
-instance_count = 7
-mesh = SubResource("CurtainTrackUnit")
-buffer = PackedFloat32Array(0.03, 0, 0, 3.3, 0, 0.03, 0, 2.305, 0, 0, 2.45, 1.375, 2.455, 0, 0, 4.5125, 0, 0.03, 0, 2.305, 0, 0, 0.03, 2.6, 0.03, 0, 0, 5.725, 0, 0.03, 0, 2.305, 0, 0, 2.45, 1.375, 0.02, 0, 0, 3.3, 0, 0.88, 0, 2.76, 0, 0, 0.02, 2.6, 0.02, 0, 0, 5.72, 0, 0.88, 0, 2.76, 0, 0, 0.02, 2.6, 0.02, 0, 0, 4.5, 0, 0.88, 0, 2.76, 0, 0, 0.02, 2.6, 0.02, 0, 0, 3.3, 0, 0.88, 0, 2.76, 0, 0, 0.02, 1.3)
-
-[sub_resource type="BoxMesh" id="CurtainClothUnit"]
-material = SubResource("Curtain")
-
-[sub_resource type="MultiMesh" id="CurtainCloth"]
-transform_format = 1
-instance_count = 14
-mesh = SubResource("CurtainClothUnit")
-buffer = PackedFloat32Array(0.0081, 0, -0.0705, 3.2825, 0, 2, 0, 1.27, 0.0059, 0, 0.0971, 0.18, 0.0081, 0, 0.0705, 3.3175, 0, 2, 0, 1.27, -0.0059, 0, 0.0971, 0.275, 0.0081, 0, -0.0705, 3.2825, 0, 2, 0, 1.27, 0.0059, 0, 0.0971, 0.37, 0.0081, 0, 0.0705, 3.3175, 0, 2, 0, 1.27, -0.0059, 0, 0.0971, 0.465, 0.0081, 0, -0.0705, 3.2825, 0, 2, 0, 1.27, 0.0059, 0, 0.0971, 0.56, 0.0081, 0, 0.0705, 3.3175, 0, 2, 0, 1.27, -0.0059, 0, 0.0971, 0.655, 0.0081, 0, -0.0705, 3.2825, 0, 2, 0, 1.27, 0.0059, 0, 0.0971, 0.75, 0.0081, 0, 0.0705, 3.3175, 0, 2, 0, 1.27, -0.0059, 0, 0.0971, 0.845, 0.0081, 0, -0.0705, 3.2825, 0, 2, 0, 1.27, 0.0059, 0, 0.0971, 0.94, 0.0081, 0, 0.0705, 3.3175, 0, 2, 0, 1.27, -0.0059, 0, 0.0971, 1.035, 0.0081, 0, -0.0705, 3.2825, 0, 2, 0, 1.27, 0.0059, 0, 0.0971, 1.13, 0.0081, 0, 0.0705, 3.3175, 0, 2, 0, 1.27, -0.0059, 0, 0.0971, 1.225, 0.0081, 0, -0.0705, 3.2825, 0, 2, 0, 1.27, 0.0059, 0, 0.0971, 1.32, 0.0081, 0, 0.0705, 3.3175, 0, 2, 0, 1.27, -0.0059, 0, 0.0971, 1.415)
-
-[sub_resource type="StandardMaterial3D" id="Drawer"]
-albedo_color = Color(0.4902, 0.5529, 0.5725, 1)
+[sub_resource type="StandardMaterial3D" id="OldDrawer"]
+albedo_color = Color(0.7983, 0.8609, 1, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.1111, 1.1111, 1.1111)
+texture_filter = 5
 roughness = 0.5
 metallic = 0.2
 
-[sub_resource type="BoxMesh" id="BedsideDrawersUnit"]
-material = SubResource("Drawer")
+[sub_resource type="BoxMesh" id="OldBedsideDrawersUnit"]
+material = SubResource("OldDrawer")
 
-[sub_resource type="MultiMesh" id="BedsideDrawers"]
+[sub_resource type="MultiMesh" id="OldBedsideDrawers"]
 transform_format = 1
 instance_count = 6
-mesh = SubResource("BedsideDrawersUnit")
+mesh = SubResource("OldBedsideDrawersUnit")
 buffer = PackedFloat32Array(0.4, 0, 0, 1.2, 0, 0.2, 0, 0.18, 0, 0, 0.01, 0.625, 0.4, 0, 0, 1.2, 0, 0.2, 0, 0.41, 0, 0, 0.01, 0.625, 0.4, 0, 0, 1.2, 0, 0.2, 0, 0.64, 0, 0, 0.01, 0.625, 0.4, 0, 0, 3.75, 0, 0.2, 0, 0.18, 0, 0, 0.01, 0.625, 0.4, 0, 0, 3.75, 0, 0.2, 0, 0.41, 0, 0, 0.01, 0.625, 0.4, 0, 0, 3.75, 0, 0.2, 0, 0.64, 0, 0, 0.01, 0.625)
 
-[sub_resource type="BoxMesh" id="BedsideKnobsUnit"]
-material = SubResource("Chrome")
+[sub_resource type="BoxMesh" id="OldBedsideKnobsUnit"]
+material = SubResource("OldChrome")
 
-[sub_resource type="MultiMesh" id="BedsideKnobs"]
+[sub_resource type="MultiMesh" id="OldBedsideKnobs"]
 transform_format = 1
 instance_count = 6
-mesh = SubResource("BedsideKnobsUnit")
+mesh = SubResource("OldBedsideKnobsUnit")
 buffer = PackedFloat32Array(0.1, 0, 0, 1.2, 0, 0.02, 0, 0.19, 0, 0, 0.025, 0.6425, 0.1, 0, 0, 1.2, 0, 0.02, 0, 0.42, 0, 0, 0.025, 0.6425, 0.1, 0, 0, 1.2, 0, 0.02, 0, 0.65, 0, 0, 0.025, 0.6425, 0.1, 0, 0, 3.75, 0, 0.02, 0, 0.19, 0, 0, 0.025, 0.6425, 0.1, 0, 0, 3.75, 0, 0.02, 0, 0.42, 0, 0, 0.025, 0.6425, 0.1, 0, 0, 3.75, 0, 0.02, 0, 0.65, 0, 0, 0.025, 0.6425)
 
-[sub_resource type="BoxShape3D" id="MonitorABox"]
+[sub_resource type="BoxShape3D" id="OldMonitorABox"]
 size = Vector3(0.42, 0.36, 0.36)
 
-[sub_resource type="BoxMesh" id="BedsideMonitorACaseUnit"]
-material = SubResource("MonitorCase")
+[sub_resource type="BoxMesh" id="OldBedsideMonitorACaseUnit"]
+material = SubResource("OldMonitorCase")
 
-[sub_resource type="MultiMesh" id="BedsideMonitorACase"]
+[sub_resource type="MultiMesh" id="OldBedsideMonitorACase"]
 transform_format = 1
 instance_count = 2
-mesh = SubResource("BedsideMonitorACaseUnit")
+mesh = SubResource("OldBedsideMonitorACaseUnit")
 buffer = PackedFloat32Array(0.4, 0, 0, 0, 0, 0.34, 0, 0, 0, 0, 0.34, 0, 0.1, 0, 0, 0, 0, 0.06, 0, -0.2, 0, 0, 0.2, -0.08)
 
-[sub_resource type="BoxMesh" id="BedsideMonitorAGlassUnit"]
-material = SubResource("Screen")
+[sub_resource type="BoxMesh" id="OldBedsideMonitorAGlassUnit"]
+material = SubResource("OldScreen")
 
-[sub_resource type="MultiMesh" id="BedsideMonitorAGlass"]
+[sub_resource type="MultiMesh" id="OldBedsideMonitorAGlass"]
 transform_format = 1
 instance_count = 1
-mesh = SubResource("BedsideMonitorAGlassUnit")
+mesh = SubResource("OldBedsideMonitorAGlassUnit")
 buffer = PackedFloat32Array(0.26, 0, 0, -0.05, 0, 0.22, 0, 0.02, 0, 0, 0.006, 0.172)
 
-[sub_resource type="BoxMesh" id="BedsideMonitorAKnobsUnit"]
-material = SubResource("Black")
+[sub_resource type="BoxMesh" id="OldBedsideMonitorAKnobsUnit"]
+material = SubResource("OldBlack")
 
-[sub_resource type="MultiMesh" id="BedsideMonitorAKnobs"]
+[sub_resource type="MultiMesh" id="OldBedsideMonitorAKnobs"]
 transform_format = 1
 instance_count = 3
-mesh = SubResource("BedsideMonitorAKnobsUnit")
+mesh = SubResource("OldBedsideMonitorAKnobsUnit")
 buffer = PackedFloat32Array(0.035, 0, 0, 0.14, 0, 0.035, 0, 0.1, 0, 0, 0.02, 0.178, 0.035, 0, 0, 0.14, 0, 0.035, 0, 0.02, 0, 0, 0.02, 0.178, 0.035, 0, 0, 0.14, 0, 0.035, 0, -0.06, 0, 0, 0.02, 0.178)
 
-[sub_resource type="BoxShape3D" id="MonitorBBox"]
+[sub_resource type="BoxShape3D" id="OldMonitorBBox"]
 size = Vector3(0.42, 0.36, 0.36)
 
-[sub_resource type="BoxMesh" id="BedsideMonitorBCaseUnit"]
-material = SubResource("MonitorCase")
+[sub_resource type="BoxMesh" id="OldBedsideMonitorBCaseUnit"]
+material = SubResource("OldMonitorCase")
 
-[sub_resource type="MultiMesh" id="BedsideMonitorBCase"]
+[sub_resource type="MultiMesh" id="OldBedsideMonitorBCase"]
 transform_format = 1
 instance_count = 2
-mesh = SubResource("BedsideMonitorBCaseUnit")
+mesh = SubResource("OldBedsideMonitorBCaseUnit")
 buffer = PackedFloat32Array(0.4, 0, 0, 0, 0, 0.34, 0, 0, 0, 0, 0.34, 0, 0.1, 0, 0, 0, 0, 0.06, 0, -0.2, 0, 0, 0.2, -0.08)
 
-[sub_resource type="BoxMesh" id="BedsideMonitorBGlassUnit"]
-material = SubResource("Screen")
+[sub_resource type="BoxMesh" id="OldBedsideMonitorBGlassUnit"]
+material = SubResource("OldScreen")
 
-[sub_resource type="MultiMesh" id="BedsideMonitorBGlass"]
+[sub_resource type="MultiMesh" id="OldBedsideMonitorBGlass"]
 transform_format = 1
 instance_count = 1
-mesh = SubResource("BedsideMonitorBGlassUnit")
+mesh = SubResource("OldBedsideMonitorBGlassUnit")
 buffer = PackedFloat32Array(0.26, 0, 0, -0.05, 0, 0.22, 0, 0.02, 0, 0, 0.006, 0.172)
 
-[sub_resource type="BoxMesh" id="BedsideMonitorBKnobsUnit"]
-material = SubResource("Black")
+[sub_resource type="BoxMesh" id="OldBedsideMonitorBKnobsUnit"]
+material = SubResource("OldBlack")
 
-[sub_resource type="MultiMesh" id="BedsideMonitorBKnobs"]
+[sub_resource type="MultiMesh" id="OldBedsideMonitorBKnobs"]
 transform_format = 1
 instance_count = 3
-mesh = SubResource("BedsideMonitorBKnobsUnit")
+mesh = SubResource("OldBedsideMonitorBKnobsUnit")
 buffer = PackedFloat32Array(0.035, 0, 0, 0.14, 0, 0.035, 0, 0.1, 0, 0, 0.02, 0.178, 0.035, 0, 0, 0.14, 0, 0.035, 0, 0.02, 0, 0, 0.02, 0.178, 0.035, 0, 0, 0.14, 0, 0.035, 0, -0.06, 0, 0, 0.02, 0.178)
 
-[sub_resource type="QuadMesh" id="HeartQuad"]
+[sub_resource type="QuadMesh" id="OldHeartQuad"]
 size = Vector2(0.25, 0.21)
 
-[sub_resource type="ShaderMaterial" id="HeartTrace"]
+[sub_resource type="ShaderMaterial" id="OldHeartTrace"]
 resource_local_to_scene = true
-shader = ExtResource("13")
+shader = ExtResource("12")
 
-[sub_resource type="ShaderMaterial" id="FlatTrace"]
+[sub_resource type="ShaderMaterial" id="OldFlatTrace"]
 resource_local_to_scene = true
-shader = ExtResource("13")
+shader = ExtResource("12")
 shader_parameter/flat_line = 1.0
 
-[sub_resource type="BoxShape3D" id="OrderBox"]
+[sub_resource type="BoxShape3D" id="OldOrderBox"]
 size = Vector3(0.4, 0.42, 0.06)
 
-[sub_resource type="BoxMesh" id="BedsideGaugeRailsUnit"]
-material = SubResource("Cabinet")
+[sub_resource type="BoxMesh" id="OldBedsideGaugeRailsUnit"]
+material = SubResource("OldCabinet")
 
-[sub_resource type="MultiMesh" id="BedsideGaugeRails"]
+[sub_resource type="MultiMesh" id="OldBedsideGaugeRails"]
 transform_format = 1
 instance_count = 2
-mesh = SubResource("BedsideGaugeRailsUnit")
+mesh = SubResource("OldBedsideGaugeRailsUnit")
 buffer = PackedFloat32Array(0.9, 0, 0, 2.1, 0, 0.08, 0, 1.5, 0, 0, 0.03, 0.165, 0.9, 0, 0, 4.6, 0, 0.08, 0, 1.5, 0, 0, 0.03, 0.165)
 
-[sub_resource type="CylinderMesh" id="GaugesUnit"]
+[sub_resource type="CylinderMesh" id="OldGaugesUnit"]
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 16
 rings = 1
-material = SubResource("Porcelain")
+material = SubResource("OldPorcelain")
 
-[sub_resource type="MultiMesh" id="Gauges"]
+[sub_resource type="MultiMesh" id="OldGauges"]
 transform_format = 1
 instance_count = 4
-mesh = SubResource("GaugesUnit")
+mesh = SubResource("OldGaugesUnit")
 buffer = PackedFloat32Array(0.15, 0, 0, 1.9, 0, 0, -0.15, 1.58, 0, 0.05, 0, 0.2, 0.15, 0, 0, 2.3, 0, 0, -0.15, 1.58, 0, 0.05, 0, 0.2, 0.15, 0, 0, 4.4, 0, 0, -0.15, 1.58, 0, 0.05, 0, 0.2, 0.15, 0, 0, 4.8, 0, 0, -0.15, 1.58, 0, 0.05, 0, 0.2)
 
-[sub_resource type="BoxMesh" id="BedsideGaugeNeedlesUnit"]
-material = ExtResource("19")
+[sub_resource type="StandardMaterial3D" id="NeedleRed"]
+albedo_color = Color(0.4784, 0.1255, 0.0941, 1)
 
-[sub_resource type="MultiMesh" id="BedsideGaugeNeedles"]
+[sub_resource type="BoxMesh" id="OldBedsideGaugeNeedlesUnit"]
+material = SubResource("NeedleRed")
+
+[sub_resource type="MultiMesh" id="OldBedsideGaugeNeedles"]
 transform_format = 1
 instance_count = 4
-mesh = SubResource("BedsideGaugeNeedlesUnit")
+mesh = SubResource("OldBedsideGaugeNeedlesUnit")
 buffer = PackedFloat32Array(0.0061, 0.0386, 0, 1.92, -0.0051, 0.046, 0, 1.6, 0, 0, 0.004, 0.228, 0.0061, 0.0386, 0, 2.32, -0.0051, 0.046, 0, 1.6, 0, 0, 0.004, 0.228, 0.0061, 0.0386, 0, 4.42, -0.0051, 0.046, 0, 1.6, 0, 0, 0.004, 0.228, 0.0061, 0.0386, 0, 4.82, -0.0051, 0.046, 0, 1.6, 0, 0, 0.004, 0.228)
 
-[sub_resource type="CylinderMesh" id="BottlesUnit"]
+[sub_resource type="CylinderMesh" id="OldBottlesUnit"]
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 12
 rings = 1
-material = ExtResource("20")
+material = ExtResource("8")
 
-[sub_resource type="MultiMesh" id="Bottles"]
+[sub_resource type="MultiMesh" id="OldBottles"]
 transform_format = 1
 instance_count = 2
-mesh = SubResource("BottlesUnit")
+mesh = SubResource("OldBottlesUnit")
 buffer = PackedFloat32Array(0.11, 0, 0, 2.12, 0, 0.2, 0, 1.32, 0, 0, 0.11, 0.24, 0.11, 0, 0, 4.62, 0, 0.2, 0, 1.32, 0, 0, 0.11, 0.24)
 
-[sub_resource type="BoxMesh" id="DripStandsStandTubesUnit"]
-material = SubResource("Chrome")
+[sub_resource type="BoxMesh" id="OldDripStandsStandBagUnit"]
+material = ExtResource("8")
 
-[sub_resource type="MultiMesh" id="DripStandsStandTubes"]
-transform_format = 1
-instance_count = 7
-mesh = SubResource("DripStandsStandTubesUnit")
-buffer = PackedFloat32Array(0.024, 0, 0, 0, 0, 1.89, 0, 1.005, 0, 0, 0.024, 0, 0.26, 0, 0, 0, 0, 0.02, 0, 1.94, 0, 0, 0.016, 0, 0.26, 0, 0, 0.13, 0, 0.025, 0, 0.05, 0, 0, 0.025, 0, 0.0803, 0, -0.0238, 0.0402, 0, 0.025, 0, 0.05, 0.2473, 0, 0.0077, 0.1236, -0.2103, 0, -0.0147, -0.1052, 0, 0.025, 0, 0.05, 0.1528, 0, -0.0202, 0.0764, -0.2103, 0, 0.0147, -0.1052, 0, 0.025, 0, 0.05, -0.1528, 0, -0.0202, -0.0764, 0.0803, 0, 0.0238, 0.0402, 0, 0.025, 0, 0.05, -0.2473, 0, 0.0077, -0.1236)
-
-[sub_resource type="BoxMesh" id="DripStandsStandBagUnit"]
-material = ExtResource("20")
-
-[sub_resource type="MultiMesh" id="DripStandsStandBag"]
+[sub_resource type="MultiMesh" id="OldDripStandsStandBag"]
 transform_format = 1
 instance_count = 1
-mesh = SubResource("DripStandsStandBagUnit")
+mesh = SubResource("OldDripStandsStandBagUnit")
 buffer = PackedFloat32Array(0.12, 0, 0, 0.12, 0, 0.24, 0, 1.74, 0, 0, 0.03, 0)
 
-[sub_resource type="BoxShape3D" id="DripStandsStandBodyBox"]
+[sub_resource type="BoxShape3D" id="OldDripStandsStandBodyBox"]
 size = Vector3(0.12, 1.95, 0.12)
 
-[sub_resource type="BoxMesh" id="DripStandsStand2TubesUnit"]
-material = SubResource("Chrome")
+[sub_resource type="BoxMesh" id="OldDripStandsStand2BagUnit"]
+material = ExtResource("8")
 
-[sub_resource type="MultiMesh" id="DripStandsStand2Tubes"]
-transform_format = 1
-instance_count = 7
-mesh = SubResource("DripStandsStand2TubesUnit")
-buffer = PackedFloat32Array(0.024, 0, 0, 0, 0, 1.89, 0, 1.005, 0, 0, 0.024, 0, 0.26, 0, 0, 0, 0, 0.02, 0, 1.94, 0, 0, 0.016, 0, 0.26, 0, 0, 0.13, 0, 0.025, 0, 0.05, 0, 0, 0.025, 0, 0.0803, 0, -0.0238, 0.0402, 0, 0.025, 0, 0.05, 0.2473, 0, 0.0077, 0.1236, -0.2103, 0, -0.0147, -0.1052, 0, 0.025, 0, 0.05, 0.1528, 0, -0.0202, 0.0764, -0.2103, 0, 0.0147, -0.1052, 0, 0.025, 0, 0.05, -0.1528, 0, -0.0202, -0.0764, 0.0803, 0, 0.0238, 0.0402, 0, 0.025, 0, 0.05, -0.2473, 0, 0.0077, -0.1236)
-
-[sub_resource type="BoxMesh" id="DripStandsStand2BagUnit"]
-material = ExtResource("20")
-
-[sub_resource type="MultiMesh" id="DripStandsStand2Bag"]
+[sub_resource type="MultiMesh" id="OldDripStandsStand2Bag"]
 transform_format = 1
 instance_count = 1
-mesh = SubResource("DripStandsStand2BagUnit")
+mesh = SubResource("OldDripStandsStand2BagUnit")
 buffer = PackedFloat32Array(0.12, 0, 0, 0.12, 0, 0.24, 0, 1.74, 0, 0, 0.03, 0)
 
-[sub_resource type="BoxShape3D" id="DripStandsStand2BodyBox"]
+[sub_resource type="BoxShape3D" id="OldDripStandsStand2BodyBox"]
 size = Vector3(0.12, 1.95, 0.12)
 
-[sub_resource type="StandardMaterial3D" id="RedNight"]
+[sub_resource type="StandardMaterial3D" id="OldRedNight"]
 shading_mode = 0
 albedo_color = Color(0.1137, 0.0627, 0.0784, 1)
 
-[sub_resource type="BoxMesh" id="WindowsNightUnit"]
-material = SubResource("RedNight")
+[sub_resource type="BoxMesh" id="OldWindowsNightUnit"]
+material = SubResource("OldRedNight")
 
-[sub_resource type="MultiMesh" id="WindowsNight"]
+[sub_resource type="MultiMesh" id="OldWindowsNight"]
 transform_format = 1
 instance_count = 2
-mesh = SubResource("WindowsNightUnit")
+mesh = SubResource("OldWindowsNightUnit")
 buffer = PackedFloat32Array(0.02, 0, 0, 5.98, 0, 1.8, 0, 1.8, 0, 0, 1.2, 2, 0.02, 0, 0, 5.98, 0, 1.8, 0, 1.8, 0, 0, 1.2, 4)
 
-[sub_resource type="BoxMesh" id="WindowsBarsUnit"]
-material = ExtResource("21")
+[sub_resource type="StandardMaterial3D" id="WindowBars"]
+albedo_color = Color(0.3448, 0.2513, 0.205, 1)
+albedo_texture = ExtResource("31")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.6667, 1.6667, 1.6667)
+texture_filter = 5
+roughness = 0.8
 
-[sub_resource type="MultiMesh" id="WindowsBars"]
+[sub_resource type="BoxMesh" id="OldWindowsBarsUnit"]
+material = SubResource("WindowBars")
+
+[sub_resource type="MultiMesh" id="OldWindowsBars"]
 transform_format = 1
 instance_count = 12
-mesh = SubResource("WindowsBarsUnit")
+mesh = SubResource("OldWindowsBarsUnit")
 buffer = PackedFloat32Array(0.03, 0, 0, 5.885, 0, 1.8, 0, 1.8, 0, 0, 0.026, 1.6, 0.03, 0, 0, 5.885, 0, 1.8, 0, 1.8, 0, 0, 0.026, 1.8, 0.03, 0, 0, 5.885, 0, 1.8, 0, 1.8, 0, 0, 0.026, 2, 0.03, 0, 0, 5.885, 0, 1.8, 0, 1.8, 0, 0, 0.026, 2.2, 0.03, 0, 0, 5.885, 0, 1.8, 0, 1.8, 0, 0, 0.026, 2.4, 0.03, 0, 0, 5.885, 0, 1.8, 0, 1.8, 0, 0, 0.026, 3.6, 0.03, 0, 0, 5.885, 0, 1.8, 0, 1.8, 0, 0, 0.026, 3.8, 0.03, 0, 0, 5.885, 0, 1.8, 0, 1.8, 0, 0, 0.026, 4, 0.03, 0, 0, 5.885, 0, 1.8, 0, 1.8, 0, 0, 0.026, 4.2, 0.03, 0, 0, 5.885, 0, 1.8, 0, 1.8, 0, 0, 0.026, 4.4, 0.05, 0, 0, 5.885, 0, 0.04, 0, 1.8, 0, 0, 1.2, 2, 0.05, 0, 0, 5.885, 0, 0.04, 0, 1.8, 0, 0, 1.2, 4)
 
-[sub_resource type="BoxMesh" id="WindowsSillsUnit"]
-material = SubResource("Chrome")
+[sub_resource type="BoxMesh" id="OldWindowsSillsUnit"]
+material = SubResource("OldChrome")
 
-[sub_resource type="MultiMesh" id="WindowsSills"]
+[sub_resource type="MultiMesh" id="OldWindowsSills"]
 transform_format = 1
 instance_count = 2
-mesh = SubResource("WindowsSillsUnit")
+mesh = SubResource("OldWindowsSillsUnit")
 buffer = PackedFloat32Array(0.16, 0, 0, 5.8, 0, 0.04, 0, 0.88, 0, 0, 1.32, 2, 0.16, 0, 0, 5.8, 0, 0.04, 0, 0.88, 0, 0, 1.32, 4)
 
-[sub_resource type="BoxShape3D" id="WindowsPanesBox"]
+[sub_resource type="BoxShape3D" id="OldWindowsPanesBox"]
 size = Vector3(0.1, 1.8, 3.3)
 
-[sub_resource type="QuadMesh" id="NeonFloorUnit"]
+[sub_resource type="QuadMesh" id="OldNeonFloorUnit"]
 size = Vector2(1, 1)
-material = SubResource("NeonLight")
+material = SubResource("OldNeonLight")
 
-[sub_resource type="MultiMesh" id="NeonFloor"]
+[sub_resource type="MultiMesh" id="OldNeonFloor"]
 transform_format = 1
 instance_count = 2
-mesh = SubResource("NeonFloorUnit")
+mesh = SubResource("OldNeonFloorUnit")
 buffer = PackedFloat32Array(0, -3.6, -0, 2.25, 0, 0, -4.32, 0.015, 1.2, -1.26, 0, 2.74, 0, -1.7, -0, 3.2, 0, 0, -2.04, 0.015, 1.2, -0.595, 0, 1.0725)
 
-[sub_resource type="QuadMesh" id="NeonWallUnit"]
+[sub_resource type="QuadMesh" id="OldNeonWallUnit"]
 size = Vector2(1, 1)
-material = SubResource("NeonLight")
+material = SubResource("OldNeonLight")
 
-[sub_resource type="MultiMesh" id="NeonWall"]
+[sub_resource type="MultiMesh" id="OldNeonWall"]
 transform_format = 1
 instance_count = 2
-mesh = SubResource("NeonWallUnit")
+mesh = SubResource("OldNeonWallUnit")
 buffer = PackedFloat32Array(1.5, -0.35, 0, 3, 0, 2.5, -0, 1.75, 0, 0, 3.75, 0.162, 0.9, -0.2, 0, 5, 0, 1.7, -0, 2.05, 0, 0, 1.53, 0.162)
 
-[sub_resource type="BoxShape3D" id="CreakBox"]
+[sub_resource type="BoxShape3D" id="OldCreakBox"]
 size = Vector3(3.2, 0.6, 1.9)
 
-[sub_resource type="BoxOccluder3D" id="Occluder0"]
+[sub_resource type="BoxOccluder3D" id="OldOccluder0"]
 size = Vector3(5.6, 3.1, 0.1)
 
-[sub_resource type="BoxOccluder3D" id="Occluder1"]
+[sub_resource type="BoxOccluder3D" id="OldOccluder1"]
 size = Vector3(5.6, 3.1, 0.1)
 
-[sub_resource type="BoxOccluder3D" id="Occluder2"]
+[sub_resource type="BoxOccluder3D" id="OldOccluder2"]
 size = Vector3(5.8, 0.1, 4.8)
 
-[sub_resource type="BoxOccluder3D" id="Occluder3"]
+[sub_resource type="BoxOccluder3D" id="OldOccluder3"]
 size = Vector3(5.8, 0.1, 4.8)
 
-[sub_resource type="BoxOccluder3D" id="Occluder4"]
+[sub_resource type="BoxOccluder3D" id="OldOccluder4"]
 size = Vector3(0.1, 3.1, 2.1)
 
-[sub_resource type="BoxOccluder3D" id="Occluder5"]
+[sub_resource type="BoxOccluder3D" id="OldOccluder5"]
 size = Vector3(0.1, 3.1, 1.2)
 
-[sub_resource type="BoxOccluder3D" id="Occluder6"]
+[sub_resource type="BoxOccluder3D" id="OldOccluder6"]
 size = Vector3(0.1, 1, 1.3)
 
+[sub_resource type="StandardMaterial3D" id="TwoIron"]
+albedo_color = Color(0.315, 0.337, 0.3531, 1)
+albedo_texture = ExtResource("31")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.25, 1.25, 1.25)
+texture_filter = 5
+roughness = 0.55
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="TwoRubber"]
+albedo_color = Color(0.0824, 0.0941, 0.102, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="TwoRust"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+specular_mode = 2
+albedo_color = Color(0.4157, 0.3843, 0.3451, 1)
+albedo_texture = ExtResource("33")
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="TwoPuddle"]
+transparency = 1
+albedo_texture = ExtResource("34")
+roughness = 0.04
+metallic = 0.2
+metallic_specular = 0.9
+
+[sub_resource type="StandardMaterial3D" id="TubeHouse"]
+albedo_color = Color(0.9251, 0.9386, 1, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.25, 1.25, 1.25)
+texture_filter = 5
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="DeadTube"]
+albedo_color = Color(0.5529, 0.5843, 0.5608, 1)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="TwoPaper"]
+albedo_color = Color(0.6392, 0.6235, 0.5451, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="TwoRubble"]
+albedo_color = Color(0.6934, 0.7266, 0.7644, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="ShellBaseUnit"]
+material = SubResource("TwoRubber")
+
+[sub_resource type="MultiMesh" id="ShellBase"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("ShellBaseUnit")
+buffer = PackedFloat32Array(5.7, 0, 0, 3, 0, 0.1, 0, 0.05, 0, 0, 0.015, 0.1575, 0.015, 0, 0, 5.8425, 0, 0.1, 0, 0.05, 0, 0, 4.7, 2.5, 3.8, 0, 0, 3.95, 0, 0.1, 0, 0.05, 0, 0, 0.015, 4.8425, 0.015, 0, 0, 0.1575, 0, 0.1, 0, 0.05, 0, 0, 1.21, 0.755, 0.015, 0, 0, 0.1575, 0, 0.1, 0, 0.05, 0, 0, 0.38, 2.83, 0.015, 0, 0, 2.0575, 0, 0.1, 0, 0.05, 0, 0, 1.75, 3.975)
+
+[sub_resource type="StandardMaterial3D" id="BumperWood"]
+albedo_color = Color(0.5027, 0.5043, 0.5073, 1)
+albedo_texture = ExtResource("16")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="ShellBumperUnit"]
+material = SubResource("BumperWood")
+
+[sub_resource type="MultiMesh" id="ShellBumper"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("ShellBumperUnit")
+buffer = PackedFloat32Array(5.7, 0, 0, 3, 0, 0.12, 0, 0.88, 0, 0, 0.035, 0.1675, 3.8, 0, 0, 3.95, 0, 0.12, 0, 0.88, 0, 0, 0.035, 4.8325, 0.03, 0, 0, 2.065, 0, 0.12, 0, 0.88, 0, 0, 1.75, 3.975)
+
+[sub_resource type="BoxMesh" id="ShellCeilingBarsUnit"]
+material = SubResource("TwoIron")
+
+[sub_resource type="MultiMesh" id="ShellCeilingBars"]
+transform_format = 1
+instance_count = 9
+mesh = SubResource("ShellCeilingBarsUnit")
+buffer = PackedFloat32Array(0.024, 0, 0, 1, 0, 0.012, 0, 3.194, 0, 0, 4.7, 2.5, 0.024, 0, 0, 2, 0, 0.012, 0, 3.194, 0, 0, 4.7, 2.5, 0.024, 0, 0, 3, 0, 0.012, 0, 3.194, 0, 0, 4.7, 2.5, 0.024, 0, 0, 4, 0, 0.012, 0, 3.194, 0, 0, 4.7, 2.5, 0.024, 0, 0, 5, 0, 0.012, 0, 3.194, 0, 0, 4.7, 2.5, 5.7, 0, 0, 3, 0, 0.012, 0, 3.194, 0, 0, 0.024, 1.05, 5.7, 0, 0, 3, 0, 0.012, 0, 3.194, 0, 0, 0.024, 2.05, 5.7, 0, 0, 3, 0, 0.012, 0, 3.194, 0, 0, 0.024, 3.05, 5.7, 0, 0, 3, 0, 0.012, 0, 3.194, 0, 0, 0.024, 4.05)
+
+[sub_resource type="BoxMesh" id="ShellOpenTilesUnit"]
+material = SubResource("OldBlack")
+
+[sub_resource type="MultiMesh" id="ShellOpenTiles"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ShellOpenTilesUnit")
+buffer = PackedFloat32Array(0.96, 0, 0, 4.5, 0, 0.007, 0, 3.1915, 0, 0, 0.96, 3.55, 0.96, 0, 0, 1.5, 0, 0.007, 0, 3.1915, 0, 0, 0.91, 2.525)
+
+[sub_resource type="BoxMesh" id="ShellSagTileUnit"]
+material = SubResource("TwoRubble")
+
+[sub_resource type="MultiMesh" id="ShellSagTile"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("ShellSagTileUnit")
+buffer = PackedFloat32Array(0.9377, -0.0014, 0, 4.5, 0.0594, 0.0181, -0.3973, 3, 0.0277, 0.0084, 0.8519, 3.5)
+
+[sub_resource type="BoxMesh" id="ShellFallenTileUnit"]
+material = SubResource("TwoRubble")
+
+[sub_resource type="MultiMesh" id="ShellFallenTile"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("ShellFallenTileUnit")
+buffer = PackedFloat32Array(0.5196, 0, 0.25, 5, 0, 0.02, 0, 0.02, -0.3, 0, 0.433, 3.6)
+
+[sub_resource type="CylinderMesh" id="ShellWiresCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 5
+rings = 1
+material = SubResource("TwoRubber")
+
+[sub_resource type="MultiMesh" id="ShellWiresCyl"]
+transform_format = 1
+instance_count = 18
+mesh = SubResource("ShellWiresCylUnit")
+buffer = PackedFloat32Array(0, 0.0118, -0.0139, 4.6059, -0.0005, -0.1333, -0.0012, 3.1334, -0.014, 0.005, 0, 3.7025, 0, -0.0113, -0.014, 4.6061, -0.001, -0.1434, 0.0011, 2.995, -0.014, 0.0107, -0.0001, 3.7103, 0, -0.0142, -0.0139, 4.5934, -0.001, -0.1467, 0.0013, 2.85, -0.014, 0.0102, -0.0001, 3.7208, 0, 0.0031, -0.014, 4.5879, -0.0003, -0.1434, -0.0003, 2.705, -0.014, 0.0035, 0, 3.7277, 0, 0.0406, -0.0134, 4.6097, 0.001, -0.1333, -0.0041, 2.5666, -0.014, -0.0094, -0.0003, 3.7247, 0, 0.0034, -0.011, 4.7217, 0.0007, -0.1155, -0.0003, 3.1423, -0.011, -0.007, -0, 3.6965, 0, 0.0241, -0.0108, 4.7355, 0.001, -0.126, -0.002, 3.0215, -0.011, -0.0117, -0.0002, 3.6871, 0, 0.0203, -0.0108, 4.7577, 0.0002, -0.1207, -0.0018, 2.8981, -0.011, -0.0023, -0, 3.6801, 0, -0.0078, -0.011, 4.7639, -0.0023, -0.0997, 0.0008, 2.7879, -0.0108, 0.0211, -0.0002, 3.6895, 0, 0.0118, -0.0139, 1.4059, -0.0007, -0.0952, -0.0017, 3.1524, -0.014, 0.005, 0.0001, 2.5025, 0, -0.0113, -0.0139, 1.4061, -0.0015, -0.1024, 0.0015, 3.0536, -0.0139, 0.0107, -0.0002, 2.5103, 0, -0.0142, -0.0139, 1.3934, -0.0014, -0.1048, 0.0019, 2.95, -0.0139, 0.0102, -0.0002, 2.5208, 0, 0.0031, -0.014, 1.3879, -0.0005, -0.1024, -0.0004, 2.8464, -0.014, 0.0035, 0, 2.5277, 0, 0.0406, -0.0129, 1.4097, 0.0014, -0.0952, -0.0054, 2.7476, -0.0139, -0.0094, -0.0005, 2.5247, 0, 0.0034, -0.011, 1.5217, 0.0009, -0.0825, -0.0005, 3.1588, -0.011, -0.007, -0, 2.4965, 0, 0.0241, -0.0106, 1.5355, 0.0014, -0.09, -0.0028, 3.0725, -0.0109, -0.0117, -0.0004, 2.4871, 0, 0.0203, -0.0107, 1.5577, 0.0003, -0.0863, -0.0025, 2.9844, -0.011, -0.0023, -0.0001, 2.4801, 0, -0.0078, -0.0109, 1.5639, -0.0031, -0.0713, 0.0011, 2.9056, -0.0105, 0.0211, -0.0003, 2.4895)
+
+[sub_resource type="BoxMesh" id="ShellLightHouseUnit"]
+material = SubResource("TubeHouse")
+
+[sub_resource type="MultiMesh" id="ShellLightHouse"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("ShellLightHouseUnit")
+buffer = PackedFloat32Array(1.25, 0, 0, 3, 0, 0.06, 0, 3.16, 0, 0, 0.26, 2.55, 0.05, 0, 0, 3.595, 0, 0.05, 0, 3.11, 0, 0, 0.2, 2.55, 0.05, 0, 0, 2.405, 0, 0.05, 0, 3.11, 0, 0, 0.2, 2.55)
+
+[sub_resource type="CylinderMesh" id="ShellLightTubesCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 7
+rings = 1
+material = SubResource("DeadTube")
+
+[sub_resource type="MultiMesh" id="ShellLightTubesCyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ShellLightTubesCylUnit")
+buffer = PackedFloat32Array(0, 1.13, 0, 3, 0, 0, -0.034, 3.105, -0.034, 0, 0, 2.49, 0, 1.13, 0, 3, 0, 0, -0.034, 3.105, -0.034, 0, 0, 2.61)
+
+[sub_resource type="QuadMesh" id="ShellMoldLowPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("Mold")
+
+[sub_resource type="MultiMesh" id="ShellMoldLowPic"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("ShellMoldLowPicUnit")
+buffer = PackedFloat32Array(-1.4, -0, 0, 3.35, 0, -1.1, 0, 0.6, 0, 0, 1, 0.157, 1.8, 0, 0, 5.2, 0, -1.1, 0, 0.6, 0, 0, -1, 4.843, -0, -0, -1, 5.843, 0, -1.1, 0, 0.6, -1.4, -0, 0, 3)
+
+[sub_resource type="QuadMesh" id="ShellRustPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("TwoRust")
+
+[sub_resource type="MultiMesh" id="ShellRustPic"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ShellRustPicUnit")
+buffer = PackedFloat32Array(0, 0, -1, 5.843, 0, 0.6, 0, 0.55, 0.3, 0, 0, 2.3, 0, 0, -1, 5.843, 0, 0.6, 0, 0.55, 0.3, 0, 0, 4.3)
+
+[sub_resource type="QuadMesh" id="ShellWaterPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("TwoPuddle")
+
+[sub_resource type="MultiMesh" id="ShellWaterPic"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("ShellWaterPicUnit")
+buffer = PackedFloat32Array(1.0725, -0.6428, 0, 5, 0, 0, 1, 0.013, -0.8999, -0.766, 0, 3.9, 0.8863, -0.1216, 0, 2.7, 0, 0, 1, 0.013, -0.1563, -0.6894, 0, 2.9)
+
+[sub_resource type="BoxMesh" id="ShellPapersUnit"]
+material = SubResource("TwoPaper")
+
+[sub_resource type="MultiMesh" id="ShellPapers"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("ShellPapersUnit")
+buffer = PackedFloat32Array(0.1472, 0, 0.2118, 3.612, 0, 0.0015, 0, 0.006, -0.1497, 0, 0.2082, 4.1599, 0.0034, 0, 0.297, 3.4645, 0, 0.0015, 0, 0.0067, -0.21, 0, 0.0048, 3.2785, -0.132, 0, -0.231, 3.7056, 0, 0.0015, 0, 0.0074, 0.1634, 0, -0.1866, 3.3989, -0.2099, 0, 0.0094, 0.6812, 0, 0.0015, 0, 0.0081, -0.0066, 0, -0.2969, 2.4837, 0.1776, 0, 0.1585, 1.2007, 0, 0.0015, 0, 0.0088, -0.112, 0, 0.2512, 2.9284, -0.0221, 0, 0.2954, 1.006, 0, 0.0015, 0, 0.0095, -0.2088, 0, -0.0312, 2.46)
+
+[sub_resource type="BoxMesh" id="ShellCrumbsUnit"]
+material = SubResource("TwoRubble")
+
+[sub_resource type="MultiMesh" id="ShellCrumbs"]
+transform_format = 1
+instance_count = 32
+mesh = SubResource("ShellCrumbsUnit")
+buffer = PackedFloat32Array(0.032, 0.0001, -0.0011, 4.8591, 0, 0.0179, 0.0016, 0.01, 0.0017, -0.0014, 0.0206, 0.8954, -0.0115, 0.0009, -0.0257, 5.7851, 0, 0.018, 0.0014, 0.01, 0.0298, 0.0003, -0.01, 0.7343, 0.0511, -0.0008, 0.0181, 4.9655, 0, 0.0179, 0.0052, 0.01, -0.0219, -0.0019, 0.0423, 0.6055, -0.0031, -0.0004, -0.023, 5.7277, 0, 0.018, -0.0006, 0.01, 0.0235, -0.0001, -0.0031, 0.5037, 0.0028, 0.0021, -0.0292, 5.5804, 0, 0.0179, 0.0034, 0.01, 0.0309, -0.0002, 0.0026, 0.4605, -0.0466, -0, -0.001, 5.7755, 0, 0.0179, -0.0049, 0.01, 0.0011, -0.0019, -0.0454, 0.8203, 0.0318, 0.0014, -0.0177, 5.4553, 0, 0.0178, 0.0042, 0.01, 0.0222, -0.002, 0.0254, 0.735, -0.0138, -0.0023, 0.0143, 4.9341, 0, 0.0178, 0.0027, 0.01, -0.0207, 0.0015, -0.0095, 0.5819, 0.0145, 0.002, 0.0264, 5.4667, 0, 0.0179, -0.0037, 0.01, -0.0285, 0.001, 0.0134, 4.7609, 0.0046, 0.0017, -0.044, 5.3562, 0, 0.0179, 0.0042, 0.01, 0.0446, -0.0002, 0.0046, 4.5914, -0.0454, -0.0007, 0.0142, 5.4849, 0, 0.0179, 0.0038, 0.01, -0.0194, 0.0017, -0.0333, 4.5388, -0.0085, 0.0005, 0.0261, 5.5353, 0, 0.018, -0.0007, 0.01, -0.034, -0.0001, -0.0065, 4.7552, 0.007, 0.0007, -0.0149, 5.6047, 0, 0.018, 0.0007, 0.01, 0.0185, -0.0003, 0.0057, 4.5594, 0.0376, -0.0021, 0.0282, 5.0294, 0, 0.0178, 0.0056, 0.01, -0.0456, -0.0017, 0.0232, 4.4879, 0.0485, 0, 0.0007, 5.204, 0, 0.0178, -0.0052, 0.01, -0.0009, 0.0026, 0.0355, 4.7138, 0.0032, -0.0026, -0.0329, 5.6056, 0, 0.0178, -0.0049, 0.01, 0.0543, 0.0002, 0.0019, 4.3526, 0.0199, -0.0002, 0.0114, 2.8945, 0, 0.018, 0.0004, 0.01, -0.0115, -0.0003, 0.0197, 4.4803, -0.0317, 0.001, -0.0116, 2.2226, 0, 0.0179, 0.0028, 0.01, 0.0176, 0.0019, -0.0208, 4.3197, -0.0342, 0.0002, 0.0055, 2.3508, 0, 0.018, -0.0021, 0.01, -0.0062, -0.0012, -0.0304, 4.5381, 0.0196, -0.0002, 0.0107, 2.2771, 0, 0.018, 0.0003, 0.01, -0.0158, -0.0002, 0.0133, 4.6464, -0.0387, -0.0003, 0.0107, 2.4267, 0, 0.018, 0.0011, 0.01, -0.0175, 0.0007, -0.0236, 4.1123, 0.0149, 0.0011, 0.0373, 3.155, 0, 0.018, -0.0025, 0.01, -0.0467, 0.0004, 0.0119, 4.8626, -0.0367, 0.0018, -0.0268, 2.5472, 0, 0.0178, 0.0064, 0.01, 0.0316, 0.0021, -0.0312, 4.8028, -0.0163, -0.0015, 0.0537, 2.9158, 0, 0.0179, 0.0049, 0.01, -0.0543, 0.0004, -0.0161, 4.2766, -0.0315, -0.0002, -0.0031, 3.7131, 0, 0.0179, -0.0034, 0.01, 0.0032, -0.002, -0.0305, 3.099, 0.0168, 0.0018, 0.0338, 3.9681, 0, 0.0179, -0.0039, 0.01, -0.0474, 0.0007, 0.012, 2.8561, -0.0403, 0.0008, -0.025, 3.9819, 0, 0.018, 0.0025, 0.01, 0.0346, 0.0009, -0.0291, 3.76, -0.0451, -0.0011, -0.031, 4.7505, 0, 0.0179, -0.0051, 0.01, 0.035, -0.0014, -0.04, 2.9829, -0.0044, 0.0019, 0.0297, 4.2947, 0, 0.0179, -0.0032, 0.01, -0.0368, -0.0002, -0.0035, 3.5011, 0.013, 0.0019, -0.0182, 4.943, 0, 0.0179, 0.0025, 0.01, 0.0239, -0.001, 0.0099, 3.4698, 0.0391, 0.0008, -0.0264, 4.4627, 0, 0.018, 0.0029, 0.01, 0.033, -0.001, 0.0313, 3.5053, 0, 0.0014, 0.0534, 4.2584, 0, 0.0179, -0.0042, 0.01, -0.0584, 0, 0, 3.4246)
+
+[sub_resource type="BoxMesh" id="ShellWindowFramesUnit"]
+material = SubResource("OldBedSteel")
+
+[sub_resource type="MultiMesh" id="ShellWindowFrames"]
+transform_format = 1
+instance_count = 10
+mesh = SubResource("ShellWindowFramesUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, 5.845, 0, 1.84, 0, 1.8, 0, 0, 0.06, 1.38, 0.05, 0, 0, 5.845, 0, 1.84, 0, 1.8, 0, 0, 0.06, 2.62, 0.05, 0, 0, 5.845, 0, 0.06, 0, 2.71, 0, 0, 1.3, 2, 0.03, 0, 0, 5.945, 0, 0.04, 0, 1.8, 0, 0, 1.2, 2, 0.03, 0, 0, 5.945, 0, 1.8, 0, 1.8, 0, 0, 0.04, 2, 0.05, 0, 0, 5.845, 0, 1.84, 0, 1.8, 0, 0, 0.06, 3.38, 0.05, 0, 0, 5.845, 0, 1.84, 0, 1.8, 0, 0, 0.06, 4.62, 0.05, 0, 0, 5.845, 0, 0.06, 0, 2.71, 0, 0, 1.3, 4, 0.03, 0, 0, 5.945, 0, 0.04, 0, 1.8, 0, 0, 1.2, 4, 0.03, 0, 0, 5.945, 0, 1.8, 0, 1.8, 0, 0, 0.04, 4)
+
+[sub_resource type="BoxMesh" id="DoorPanelsUnit"]
+material = SubResource("OldWardDoor")
+
+[sub_resource type="MultiMesh" id="DoorPanels"]
+transform_format = 1
+instance_count = 14
+mesh = SubResource("DoorPanelsUnit")
+buffer = PackedFloat32Array(0.86, 0, 0, 0.6, 0, 0.014, 0, 0.36, 0, 0, 0.008, -0.0245, 0.86, 0, 0, 0.6, 0, 0.014, 0, 0.94, 0, 0, 0.008, -0.0245, 0.86, 0, 0, 0.6, 0, 0.014, 0, 1.24, 0, 0, 0.008, -0.0245, 0.86, 0, 0, 0.6, 0, 0.014, 0, 0.36, 0, 0, 0.008, 0.0245, 0.86, 0, 0, 0.6, 0, 0.014, 0, 0.94, 0, 0, 0.008, 0.0245, 0.86, 0, 0, 0.6, 0, 0.014, 0, 1.24, 0, 0, 0.008, 0.0245, 0.014, 0, 0, 0.17, 0, 0.59, 0, 0.65, 0, 0, 0.008, -0.0245, 0.014, 0, 0, 1.03, 0, 0.59, 0, 0.65, 0, 0, 0.008, -0.0245, 0.014, 0, 0, 0.17, 0, 0.59, 0, 0.65, 0, 0, 0.008, 0.0245, 0.014, 0, 0, 1.03, 0, 0.59, 0, 0.65, 0, 0, 0.008, 0.0245, 0.03, 0, 0, 0.44, 0, 0.52, 0, 1.6, 0, 0, 0.058, 0, 0.03, 0, 0, 0.76, 0, 0.52, 0, 1.6, 0, 0, 0.058, 0, 0.35, 0, 0, 0.6, 0, 0.03, 0, 1.35, 0, 0, 0.058, 0, 0.35, 0, 0, 0.6, 0, 0.03, 0, 1.85, 0, 0, 0.058, 0)
+
+[sub_resource type="CylinderMesh" id="DoorHingesCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("TwoIron")
+
+[sub_resource type="MultiMesh" id="DoorHingesCyl"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("DoorHingesCylUnit")
+buffer = PackedFloat32Array(0, 0, -0.03, 0.01, 0, 0.12, 0, 0.3, 0.03, 0, 0, -0.03, 0, 0, -0.03, 0.01, 0, 0.12, 0, 0.3, 0.03, 0, 0, 0.03, 0, 0, -0.03, 0.01, 0, 0.12, 0, 1.05, 0.03, 0, 0, -0.03, 0, 0, -0.03, 0.01, 0, 0.12, 0, 1.05, 0.03, 0, 0, 0.03, 0, 0, -0.03, 0.01, 0, 0.12, 0, 1.8, 0.03, 0, 0, -0.03, 0, 0, -0.03, 0.01, 0, 0.12, 0, 1.8, 0.03, 0, 0, 0.03)
+
+[sub_resource type="BoxMesh" id="DoorNumberUnit"]
+material = SubResource("TwoPaper")
+
+[sub_resource type="MultiMesh" id="DoorNumber"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("DoorNumberUnit")
+buffer = PackedFloat32Array(0.2, 0, 0, 0.6, 0, 0.11, 0, 1.93, 0, 0, 0.004, -0.0245, 0.2, 0, 0, 0.6, 0, 0.11, 0, 1.93, 0, 0, 0.004, 0.0245)
+
+[sub_resource type="BoxMesh" id="BathroomOpenDoorPanelsUnit"]
+material = SubResource("TwoIron")
+
+[sub_resource type="MultiMesh" id="BathroomOpenDoorPanels"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("BathroomOpenDoorPanelsUnit")
+buffer = PackedFloat32Array(0.008, 0, 0, -0.022, 0, 0.014, 0, -0.6, 0, 0, 0.6, 0.4, 0.008, 0, 0, -0.022, 0, 0.014, 0, -0.1, 0, 0, 0.6, 0.4, 0.008, 0, 0, -0.022, 0, 0.014, 0, 0.1, 0, 0, 0.6, 0.4, 0.008, 0, 0, -0.022, 0, 0.014, 0, 0.75, 0, 0, 0.6, 0.4, 0.008, 0, 0, 0.022, 0, 0.014, 0, -0.6, 0, 0, 0.6, 0.4, 0.008, 0, 0, 0.022, 0, 0.014, 0, -0.1, 0, 0, 0.6, 0.4, 0.008, 0, 0, 0.022, 0, 0.014, 0, 0.1, 0, 0, 0.6, 0.4, 0.008, 0, 0, 0.022, 0, 0.014, 0, 0.75, 0, 0, 0.6, 0.4)
+
+[sub_resource type="BoxMesh" id="BathroomTileBaseUnit"]
+material = SubResource("TwoRubber")
+
+[sub_resource type="MultiMesh" id="BathroomTileBase"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("BathroomTileBaseUnit")
+buffer = PackedFloat32Array(0.015, 0, 0, 0.1575, 0, 0.108, 0, 0.066, 0, 0, 1.75, 3.975, 1.8, 0, 0, 1.05, 0, 0.108, 0, 0.066, 0, 0, 0.015, 4.8425)
+
+[sub_resource type="CylinderMesh" id="BathroomLidHingeCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("OldChrome")
+
+[sub_resource type="MultiMesh" id="BathroomLidHingeCyl"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("BathroomLidHingeCylUnit")
+buffer = PackedFloat32Array(0, 0.26, 0, 0.55, 0, 0, -0.03, 0.46, -0.03, 0, 0, 3.42, 0, 0.05, 0, 0.745, 0, 0, -0.02, 0.88, -0.02, 0, 0, 3.325, 0, 0, -0.05, 0.55, 0, 0.015, 0, 0.9275, 0.05, 0, 0, 3.22)
+
+[sub_resource type="MultiMesh" id="BathroomLidMany"]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("35")
+buffer = PackedFloat32Array(0.82, 0, 0, 0.55, 0, 0.0487, -0.8417, 0.68, 0, 0.3466, 0.1183, 3.35)
+
+[sub_resource type="BoxMesh" id="BathroomCisternLidUnit"]
+material = SubResource("OldPorcelain")
+
+[sub_resource type="MultiMesh" id="BathroomCisternLid"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BathroomCisternLidUnit")
+buffer = PackedFloat32Array(0.5, 0, 0, 0.55, 0, 0.025, 0, 0.9325, 0, 0, 0.23, 3.225)
+
+[sub_resource type="CylinderMesh" id="BathroomPipesCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("OldRust")
+
+[sub_resource type="MultiMesh" id="BathroomPipesCyl"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("BathroomPipesCylUnit")
+buffer = PackedFloat32Array(0, 0.07, -0.0241, 0.785, 0.002, -0.25, -0.0067, 0.475, -0.0249, -0.02, -0.0005, 3.19, -0.025, 0, -0, 0.82, 0, -0.05, -0.0203, 0.325, -0, -0.07, 0.0145, 3.145, 0, -0.06, -0, 1.83, -0, 0, -0.06, 0.72, 0.06, 0, 0, 4.55)
+
+[sub_resource type="QuadMesh" id="BathroomStainsPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("TwoRust")
+
+[sub_resource type="MultiMesh" id="BathroomStainsPic"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("BathroomStainsPicUnit")
+buffer = PackedFloat32Array(0.3, 0, 0, 0.55, 0, 0.35, 0, 0.4, 0, 0, 1, 3.93, 0, 0, -1, 1.585, 0, 0.3, 0, 0.8, 0.35, 0, 0, 4.55)
+
+[sub_resource type="QuadMesh" id="BathroomBathMoldPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("Mold")
+
+[sub_resource type="MultiMesh" id="BathroomBathMoldPic"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("BathroomBathMoldPicUnit")
+buffer = PackedFloat32Array(1.7, 0, 0, 1.1, 0, -1.2, 0, 0.6, 0, 0, -1, 4.842, -0, -0, 1, 0.158, 0, -1.2, 0, 0.6, 0.9, 0, 0, 4.4)
+
+[sub_resource type="CylinderMesh" id="BathroomRoundBarsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("OldRust")
+
+[sub_resource type="MultiMesh" id="BathroomRoundBarsCyl"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("BathroomRoundBarsCylUnit")
+buffer = PackedFloat32Array(0.035, 0, 0, 0.19, 0, 0, -0.035, 0.765, 0, 0.85, 0, 3.675, 0.035, 0, 0, 0.19, 0, 0, -0.035, 0.915, 0, 0.85, 0, 3.675, 0.035, 0, 0, 0.19, 0, 0.33, 0, 0.765, 0, 0, 0.035, 3.265, 0.035, 0, 0, 0.19, 0, 0.33, 0, 0.765, 0, 0, 0.035, 4.085)
+
+[sub_resource type="CylinderMesh" id="BathroomTapsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 9
+rings = 1
+material = SubResource("OldChrome")
+
+[sub_resource type="MultiMesh" id="BathroomTapsCyl"]
+transform_format = 1
+instance_count = 11
+mesh = SubResource("BathroomTapsCylUnit")
+buffer = PackedFloat32Array(0, -0.0046, -0.024, 1.8777, -0, 0.0748, -0.0015, 0.9174, 0.024, 0, -0, 4.55, 0, -0.0124, -0.0234, 1.8692, -0, 0.0537, -0.0054, 0.9817, 0.024, 0, 0, 4.55, -0, -0.0184, -0.021, 1.8538, 0, 0.0334, -0.0116, 1.0252, 0.024, -0, -0, 4.55, 0, -0.0224, -0.0127, 1.8334, -0, 0.014, -0.0204, 1.0489, 0.024, 0, 0, 4.55, 0, -0.0245, 0.0044, 1.8099, -0, -0.0046, -0.0236, 1.0536, 0.024, 0, -0, 4.55, 0, -0.0247, 0.0161, 1.7853, -0, -0.0222, -0.0178, 1.0402, 0.024, 0, -0, 4.55, 0, -0.0229, 0.0207, 1.7615, -0, -0.039, -0.0122, 1.0095, 0.024, 0, -0, 4.55, 0, 0, -0.032, 1.88, 0, 0.07, 0, 0.915, 0.032, 0, 0, 4.43, 0, 0, -0.032, 1.88, 0, 0.07, 0, 0.915, 0.032, 0, 0, 4.67, 0.018, 0, 0, 1.88, 0, 0, -0.018, 0.95, 0, 0.06, 0, 4.43, 0.018, 0, 0, 1.88, 0, 0, -0.018, 0.95, 0, 0.06, 0, 4.67)
+
+[sub_resource type="BoxMesh" id="BathroomMirrorFrameUnit"]
+material = SubResource("OldChrome")
+
+[sub_resource type="MultiMesh" id="BathroomMirrorFrame"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("BathroomMirrorFrameUnit")
+buffer = PackedFloat32Array(0.02, 0, 0, 1.94, 0, 0.024, 0, 1.11, 0, 0, 0.66, 4.55, 0.02, 0, 0, 1.94, 0, 0.024, 0, 1.89, 0, 0, 0.66, 4.55, 0.02, 0, 0, 1.94, 0, 0.8, 0, 1.5, 0, 0, 0.024, 4.23, 0.02, 0, 0, 1.94, 0, 0.8, 0, 1.5, 0, 0, 0.024, 4.87)
+
+[sub_resource type="BoxMesh" id="BathroomSoapShelfUnit"]
+material = SubResource("OldPorcelain")
+
+[sub_resource type="MultiMesh" id="BathroomSoapShelf"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BathroomSoapShelfUnit")
+buffer = PackedFloat32Array(0.12, 0, 0, 1.89, 0, 0.015, 0, 1.0375, 0, 0, 0.5, 4.55)
+
+[sub_resource type="CylinderMesh" id="BathroomCupCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("TwoPaper")
+
+[sub_resource type="MultiMesh" id="BathroomCupCyl"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BathroomCupCylUnit")
+buffer = PackedFloat32Array(0, 0, -0.055, 1.89, 0, 0.085, 0, 1.0875, 0.055, 0, 0, 4.38)
+
+[sub_resource type="CylinderMesh" id="BathroomRollCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+material = SubResource("TwoPaper")
+
+[sub_resource type="MultiMesh" id="BathroomRollCyl"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BathroomRollCylUnit")
+buffer = PackedFloat32Array(0, 0.12, 0, 0.23, 0, 0, -0.1, 0.62, -0.1, 0, 0, 4.25)
+
+[sub_resource type="BoxMesh" id="BathroomMedicineUnit"]
+material = SubResource("OldDrawer")
+
+[sub_resource type="MultiMesh" id="BathroomMedicine"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BathroomMedicineUnit")
+buffer = PackedFloat32Array(0.36, 0, 0, 0.8, 0, 0.5, 0, 1.65, 0, 0, 0.13, 4.785)
+
+[sub_resource type="BoxMesh" id="BathroomMedicineLineUnit"]
+material = SubResource("OldPorcelain")
+
+[sub_resource type="MultiMesh" id="BathroomMedicineLine"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BathroomMedicineLineUnit")
+buffer = PackedFloat32Array(0.34, 0, 0, 0.8, 0, 0.48, 0, 1.65, 0, 0, 0.008, 4.716)
+
+[sub_resource type="QuadMesh" id="BathroomBathWaterPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("TwoPuddle")
+
+[sub_resource type="MultiMesh" id="BathroomBathWaterPic"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BathroomBathWaterPicUnit")
+buffer = PackedFloat32Array(1.0337, -0.2736, 0, 1.2, 0, 0, 1, 0.02, -0.3762, -0.7518, 0, 4.2)
+
+[sub_resource type="CylinderMesh" id="BedsRoundFramesCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("OldBedSteel")
+
+[sub_resource type="MultiMesh" id="BedsRoundFramesCyl"]
+transform_format = 1
+instance_count = 48
+mesh = SubResource("BedsRoundFramesCylUnit")
+buffer = PackedFloat32Array(0.0418, 0, 0, 1.63, 0, 0.97, 0, 0.565, 0, 0, 0.0418, 0.2, 0.0418, 0, 0, 1.63, 0, 0.72, 0, 0.44, 0, 0, 0.0418, 2.12, 0.0418, 0, 0, 2.57, 0, 0.97, 0, 0.565, 0, 0, 0.0418, 0.2, 0.0418, 0, 0, 2.57, 0, 0.72, 0, 0.44, 0, 0, 0.0418, 2.12, 0, -0.94, 0, 2.1, 0.0337, 0, 0, 1.0375, 0, 0, 0.0337, 0.2, 0, -0.94, 0, 2.1, 0.0337, 0, 0, 0.7875, 0, 0, 0.0337, 2.12, 0, -0.94, 0, 2.1, 0.0337, 0, 0, 0.5175, 0, 0, 0.0337, 0.2, 0, -0.94, 0, 2.1, 0.0337, 0, 0, 0.5175, 0, 0, 0.0337, 2.12, 0.019, 0, 0, 1.8, 0, 0.52, 0, 0.76, 0, 0, 0.019, 0.2, 0.019, 0, 0, 2, 0, 0.52, 0, 0.76, 0, 0, 0.019, 0.2, 0.019, 0, 0, 2.2, 0, 0.52, 0, 0.76, 0, 0, 0.019, 0.2, 0.019, 0, 0, 2.4, 0, 0.52, 0, 0.76, 0, 0, 0.019, 0.2, 0.019, 0, 0, 1.8, 0, 0.27, 0, 0.635, 0, 0, 0.019, 2.12, 0.019, 0, 0, 2, 0, 0.27, 0, 0.635, 0, 0, 0.019, 2.12, 0.019, 0, 0, 2.2, 0, 0.27, 0, 0.635, 0, 0, 0.019, 2.12, 0.019, 0, 0, 2.4, 0, 0.27, 0, 0.635, 0, 0, 0.019, 2.12, 0.0475, 0, 0, 1.63, 0, 0, -0.0475, 0.47, 0, 1.92, 0, 1.16, 0.0475, 0, 0, 2.57, 0, 0, -0.0475, 0.47, 0, 1.92, 0, 1.16, 0, -0.18, 0, 2.1, 0.0712, 0, 0, 0.395, 0, 0, 0.0712, 2.18, 0.0238, 0, 0, 2.18, 0, 0, -0.0238, 0.395, 0, 0.1, 0, 2.27, 0.0665, 0, 0, 1.63, 0, 0.1, 0, 0.05, 0, 0, 0.0665, 0.2, 0.0665, 0, 0, 1.63, 0, 0.1, 0, 0.05, 0, 0, 0.0665, 2.12, 0.0665, 0, 0, 2.57, 0, 0.1, 0, 0.05, 0, 0, 0.0665, 0.2, 0.0665, 0, 0, 2.57, 0, 0.1, 0, 0.05, 0, 0, 0.0665, 2.12, 0.0418, 0, 0, 4.13, 0, 0.97, 0, 0.565, 0, 0, 0.0418, 0.2, 0.0418, 0, 0, 4.13, 0, 0.72, 0, 0.44, 0, 0, 0.0418, 2.12, 0.0418, 0, 0, 5.07, 0, 0.97, 0, 0.565, 0, 0, 0.0418, 0.2, 0.0418, 0, 0, 5.07, 0, 0.72, 0, 0.44, 0, 0, 0.0418, 2.12, 0, -0.94, 0, 4.6, 0.0337, 0, 0, 1.0375, 0, 0, 0.0337, 0.2, 0, -0.94, 0, 4.6, 0.0337, 0, 0, 0.7875, 0, 0, 0.0337, 2.12, 0, -0.94, 0, 4.6, 0.0337, 0, 0, 0.5175, 0, 0, 0.0337, 0.2, 0, -0.94, 0, 4.6, 0.0337, 0, 0, 0.5175, 0, 0, 0.0337, 2.12, 0.019, 0, 0, 4.3, 0, 0.52, 0, 0.76, 0, 0, 0.019, 0.2, 0.019, 0, 0, 4.5, 0, 0.52, 0, 0.76, 0, 0, 0.019, 0.2, 0.019, 0, 0, 4.7, 0, 0.52, 0, 0.76, 0, 0, 0.019, 0.2, 0.019, 0, 0, 4.9, 0, 0.52, 0, 0.76, 0, 0, 0.019, 0.2, 0.019, 0, 0, 4.3, 0, 0.27, 0, 0.635, 0, 0, 0.019, 2.12, 0.019, 0, 0, 4.5, 0, 0.27, 0, 0.635, 0, 0, 0.019, 2.12, 0.019, 0, 0, 4.7, 0, 0.27, 0, 0.635, 0, 0, 0.019, 2.12, 0.019, 0, 0, 4.9, 0, 0.27, 0, 0.635, 0, 0, 0.019, 2.12, 0.0475, 0, 0, 4.13, 0, 0, -0.0475, 0.47, 0, 1.92, 0, 1.16, 0.0475, 0, 0, 5.07, 0, 0, -0.0475, 0.47, 0, 1.92, 0, 1.16, 0, -0.18, 0, 4.6, 0.0712, 0, 0, 0.395, 0, 0, 0.0712, 2.18, 0.0238, 0, 0, 4.68, 0, 0, -0.0238, 0.395, 0, 0.1, 0, 2.27, 0.0665, 0, 0, 4.13, 0, 0.1, 0, 0.05, 0, 0, 0.0665, 0.2, 0.0665, 0, 0, 4.13, 0, 0.1, 0, 0.05, 0, 0, 0.0665, 2.12, 0.0665, 0, 0, 5.07, 0, 0.1, 0, 0.05, 0, 0, 0.0665, 0.2, 0.0665, 0, 0, 5.07, 0, 0.1, 0, 0.05, 0, 0, 0.0665, 2.12)
+
+[sub_resource type="MultiMesh" id="BedsSoftMattressMany"]
+transform_format = 1
+instance_count = 3
+mesh = ExtResource("36")
+buffer = PackedFloat32Array(1.0444, 0, 0, 2.1, 0, 0.8125, 0, 0.56, 0, 0, 0.9744, 1.15, 1.0444, 0, 0, 4.6, 0, 0.8125, 0, 0.56, 0, 0, 0.5949, 1.5, 1.0444, 0, 0, 4.6, 0, 0.7175, -0.1806, 0.7361, 0, 0.3812, 0.3396, 0.5889)
+
+[sub_resource type="MultiMesh" id="BedsSoftPillowsMany"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("37")
+buffer = PackedFloat32Array(1.0641, 0, 0.0993, 2.13, 0, 0.9, 0, 0.69, -0.1118, 0, 0.9448, 0.5, 1.0685, -0.0471, 0, 4.6, 0.0494, 0.7936, -0.446, 0.9482, 0.0263, 0.4219, 0.8388, 0.4644)
+
+[sub_resource type="StandardMaterial3D" id="BlanketGreen"]
+albedo_color = Color(0.6281, 0.7108, 0.7289, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(2, 2, 2)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="MultiMesh" id="BedsBlanketsMany"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("37")
+buffer = PackedFloat32Array(1.7757, 0, 0.0767, 2.1, 0, 0.55, 0, 0.66, -0.1242, 0, 1.0973, 1.85, 0.9193, 0, 0.8999, 4.95, 0, 0.7, 0, 0.05, -0.7713, 0, 1.0725, 2.35)
+
+[sub_resource type="BoxMesh" id="BedsDrapeUnit"]
+material = SubResource("BlanketGreen")
+
+[sub_resource type="MultiMesh" id="BedsDrape"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BedsDrapeUnit")
+buffer = PackedFloat32Array(0.02, 0.0237, 0, 1.615, -0.0014, 0.3392, 0, 0.5, 0, 0, 0.5, 1.75)
+
+[sub_resource type="CylinderMesh" id="BedsCastersCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("TwoRubber")
+
+[sub_resource type="MultiMesh" id="BedsCastersCyl"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("BedsCastersCylUnit")
+buffer = PackedFloat32Array(0, 0.024, 0, 1.63, 0, 0, -0.07, 0.035, -0.07, 0, 0, 0.2, 0, 0.024, 0, 1.63, 0, 0, -0.07, 0.035, -0.07, 0, 0, 2.12, 0, 0.024, 0, 2.57, 0, 0, -0.07, 0.035, -0.07, 0, 0, 0.2, 0, 0.024, 0, 2.57, 0, 0, -0.07, 0.035, -0.07, 0, 0, 2.12, 0, 0.024, 0, 4.13, 0, 0, -0.07, 0.035, -0.07, 0, 0, 0.2, 0, 0.024, 0, 4.13, 0, 0, -0.07, 0.035, -0.07, 0, 0, 2.12, 0, 0.024, 0, 5.07, 0, 0, -0.07, 0.035, -0.07, 0, 0, 0.2, 0, 0.024, 0, 5.07, 0, 0, -0.07, 0.035, -0.07, 0, 0, 2.12)
+
+[sub_resource type="BoxMesh" id="BedsBedCardsUnit"]
+material = SubResource("TwoPaper")
+
+[sub_resource type="MultiMesh" id="BedsBedCards"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BedsBedCardsUnit")
+buffer = PackedFloat32Array(0.24, 0, 0, 2.1, 0, 0.17, 0, 0.72, 0, 0, 0.006, 2.148)
+
+[sub_resource type="CylinderMesh" id="BedsStrapsRoundCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 6
+rings = 1
+material = SubResource("TwoRubber")
+
+[sub_resource type="MultiMesh" id="BedsStrapsRoundCyl"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BedsStrapsRoundCylUnit")
+buffer = PackedFloat32Array(0, 0, -0.02, 1.62, 0, -0.18, -0, 0.51, -0.02, 0, -0, 0.7)
+
+[sub_resource type="BoxMesh" id="BedsLampArmAUnit"]
+material = SubResource("TwoIron")
+
+[sub_resource type="MultiMesh" id="BedsLampArmA"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BedsLampArmAUnit")
+buffer = PackedFloat32Array(0.06, 0, 0, 2.42, 0, 0.1, 0, 1.72, 0, 0, 0.08, 0.19)
+
+[sub_resource type="CylinderMesh" id="BedsReadingACylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("TwoIron")
+
+[sub_resource type="MultiMesh" id="BedsReadingACyl"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("BedsReadingACylUnit")
+buffer = PackedFloat32Array(0.0157, 0.02, 0.0028, 2.43, 0, 0.21, -0.007, 1.845, -0.0031, 0.1, 0.0141, 0.27, 0.0145, -0.06, -0.0014, 2.41, -0, 0.03, -0.0157, 1.965, 0.0067, 0.13, 0.003, 0.385, 0.1073, -0.03, 0.0446, 2.365, -0, -0.1, -0.0669, 1.95, 0.0537, 0.06, -0.0891, 0.47)
+
+[sub_resource type="CylinderMesh" id="BedsCallCordACylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 7
+rings = 1
+material = SubResource("TwoPaper")
+
+[sub_resource type="MultiMesh" id="BedsCallCordACyl"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("BedsCallCordACylUnit")
+buffer = PackedFloat32Array(0, -0.024, -0.0119, 1.728, -0.0022, -0.1587, 0.0017, 1.3606, -0.0118, 0.03, -0.0003, 0.195, 0, -0.0279, -0.0118, 1.7021, -0.0026, -0.1379, 0.0023, 1.2123, -0.0117, 0.03, -0.0005, 0.225, 0, -0.0256, -0.0117, 1.6753, -0.0029, -0.1196, 0.0024, 1.0835, -0.0116, 0.03, -0.0006, 0.255, 0, -0.0173, -0.0118, 1.6538, -0.0033, -0.1038, 0.0018, 0.9719, -0.0115, 0.03, -0.0005, 0.285, 0, -0.0029, -0.012, 1.6438, -0.0038, -0.0904, 0.0003, 0.8748, -0.0114, 0.03, -0.0001, 0.315, 0, 0.0177, -0.0117, 1.6512, -0.0042, -0.0796, -0.0023, 0.7898, -0.0112, 0.03, 0.0009, 0.345, 0, 0, -0.03, 1.66, 0, 0.08, 0, 0.74, 0.03, 0, 0, 0.36)
+
+[sub_resource type="CylinderMesh" id="BedsHosesACylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 6
+rings = 1
+material = SubResource("OldMonitorCase")
+
+[sub_resource type="MultiMesh" id="BedsHosesACyl"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("BedsHosesACylUnit")
+buffer = PackedFloat32Array(0, 0.0351, -0.013, 2.1376, -0.0016, -0.087, -0.0052, 1.1965, -0.0139, 0.0098, 0.0006, 0.2249, 0.0047, 0.0351, -0.0113, 2.1727, 0, -0.0627, -0.0072, 1.1217, -0.0132, 0.0124, -0.004, 0.236, 0.0059, 0.0327, -0.0103, 2.2065, 0, -0.0495, -0.0082, 1.0656, -0.0127, 0.0152, -0.0048, 0.2499, 0.0077, 0.0278, -0.0096, 2.2367, 0, -0.0476, -0.008, 1.017, -0.0117, 0.0182, -0.0063, 0.2666, 0.0101, 0.0204, -0.0086, 2.2608, 0, -0.0569, -0.0065, 0.9648, -0.0097, 0.0214, -0.009, 0.2864, 0, 0.0106, -0.0139, 2.2763, -0.0043, -0.0773, -0.0017, 0.8977, -0.0133, 0.0247, 0.0006, 0.3095, 0, -0.0016, -0.014, 2.2808, -0.0035, -0.109, 0.0002, 0.8045, -0.0136, 0.0282, -0.0001, 0.3359)
+
+[sub_resource type="CylinderMesh" id="BedsGaugeRimsACylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 1
+material = SubResource("TwoIron")
+
+[sub_resource type="MultiMesh" id="BedsGaugeRimsACyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("BedsGaugeRimsACylUnit")
+buffer = PackedFloat32Array(0.172, 0, 0, 1.9, 0, 0, -0.172, 1.58, 0, 0.046, 0, 0.193, 0.172, 0, 0, 2.3, 0, 0, -0.172, 1.58, 0, 0.046, 0, 0.193)
+
+[sub_resource type="CylinderMesh" id="BedsGaugeStemsACylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("OldChrome")
+
+[sub_resource type="MultiMesh" id="BedsGaugeStemsACyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("BedsGaugeStemsACylUnit")
+buffer = PackedFloat32Array(0, 0, -0.05, 1.9, 0, 0.08, 0, 1.46, 0.05, 0, 0, 0.2, 0, 0, -0.05, 2.3, 0, 0.08, 0, 1.46, 0.05, 0, 0, 0.2)
+
+[sub_resource type="BoxMesh" id="BedsLampArmBUnit"]
+material = SubResource("TwoIron")
+
+[sub_resource type="MultiMesh" id="BedsLampArmB"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BedsLampArmBUnit")
+buffer = PackedFloat32Array(0.06, 0, 0, 4.92, 0, 0.1, 0, 1.72, 0, 0, 0.08, 0.19)
+
+[sub_resource type="CylinderMesh" id="BedsReadingBCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("TwoIron")
+
+[sub_resource type="MultiMesh" id="BedsReadingBCyl"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("BedsReadingBCylUnit")
+buffer = PackedFloat32Array(0.0157, 0.02, 0.0028, 4.93, 0, 0.21, -0.007, 1.845, -0.0031, 0.1, 0.0141, 0.27, 0.0145, -0.06, -0.0014, 4.91, -0, 0.03, -0.0157, 1.965, 0.0067, 0.13, 0.003, 0.385, 0.1073, -0.03, 0.0446, 4.865, -0, -0.1, -0.0669, 1.95, 0.0537, 0.06, -0.0891, 0.47)
+
+[sub_resource type="CylinderMesh" id="BedsCallCordBCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 7
+rings = 1
+material = SubResource("TwoPaper")
+
+[sub_resource type="MultiMesh" id="BedsCallCordBCyl"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("BedsCallCordBCylUnit")
+buffer = PackedFloat32Array(0, -0.024, -0.0119, 4.228, -0.0022, -0.1587, 0.0017, 1.3606, -0.0118, 0.03, -0.0003, 0.195, 0, -0.0279, -0.0118, 4.2021, -0.0026, -0.1379, 0.0023, 1.2123, -0.0117, 0.03, -0.0005, 0.225, 0, -0.0256, -0.0117, 4.1753, -0.0029, -0.1196, 0.0024, 1.0835, -0.0116, 0.03, -0.0006, 0.255, 0, -0.0173, -0.0118, 4.1538, -0.0033, -0.1038, 0.0018, 0.9719, -0.0115, 0.03, -0.0005, 0.285, 0, -0.0029, -0.012, 4.1437, -0.0038, -0.0904, 0.0003, 0.8748, -0.0114, 0.03, -0.0001, 0.315, 0, 0.0177, -0.0117, 4.1512, -0.0042, -0.0796, -0.0023, 0.7898, -0.0112, 0.03, 0.0009, 0.345, 0, 0, -0.03, 4.16, 0, 0.08, 0, 0.74, 0.03, 0, 0, 0.36)
+
+[sub_resource type="CylinderMesh" id="BedsHosesBCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 6
+rings = 1
+material = SubResource("OldMonitorCase")
+
+[sub_resource type="MultiMesh" id="BedsHosesBCyl"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("BedsHosesBCylUnit")
+buffer = PackedFloat32Array(0, 0.0351, -0.013, 4.6376, -0.0016, -0.087, -0.0052, 1.1965, -0.0139, 0.0098, 0.0006, 0.2249, 0.0047, 0.0351, -0.0113, 4.6727, 0, -0.0627, -0.0072, 1.1217, -0.0132, 0.0124, -0.004, 0.236, 0.0059, 0.0327, -0.0103, 4.7065, 0, -0.0495, -0.0082, 1.0656, -0.0127, 0.0152, -0.0048, 0.2499, 0.0077, 0.0278, -0.0096, 4.7367, 0, -0.0476, -0.008, 1.017, -0.0117, 0.0182, -0.0063, 0.2666, 0.0101, 0.0204, -0.0086, 4.7608, 0, -0.0569, -0.0065, 0.9648, -0.0097, 0.0214, -0.009, 0.2864, 0, 0.0106, -0.0139, 4.7763, -0.0043, -0.0773, -0.0017, 0.8977, -0.0133, 0.0247, 0.0006, 0.3095, 0, -0.0016, -0.014, 4.7808, -0.0035, -0.109, 0.0002, 0.8045, -0.0136, 0.0282, -0.0001, 0.3359)
+
+[sub_resource type="CylinderMesh" id="BedsGaugeRimsBCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 1
+material = SubResource("TwoIron")
+
+[sub_resource type="MultiMesh" id="BedsGaugeRimsBCyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("BedsGaugeRimsBCylUnit")
+buffer = PackedFloat32Array(0.172, 0, 0, 4.4, 0, 0, -0.172, 1.58, 0, 0.046, 0, 0.193, 0.172, 0, 0, 4.8, 0, 0, -0.172, 1.58, 0, 0.046, 0, 0.193)
+
+[sub_resource type="CylinderMesh" id="BedsGaugeStemsBCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("OldChrome")
+
+[sub_resource type="MultiMesh" id="BedsGaugeStemsBCyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("BedsGaugeStemsBCylUnit")
+buffer = PackedFloat32Array(0, 0, -0.05, 4.4, 0, 0.08, 0, 1.46, 0.05, 0, 0, 0.2, 0, 0, -0.05, 4.8, 0, 0.08, 0, 1.46, 0.05, 0, 0, 0.2)
+
+[sub_resource type="CylinderMesh" id="CurtainFoldsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 7
+rings = 1
+material = SubResource("OldCurtain")
+
+[sub_resource type="MultiMesh" id="CurtainFoldsCyl"]
+transform_format = 1
+instance_count = 28
+mesh = SubResource("CurtainFoldsCylUnit")
+buffer = PackedFloat32Array(0, -0.0076, -0.0783, 3.3227, -0, 1.99, -0.0003, 1.275, 0.0783, 0, 0, 0.16, 0, 0.0024, -0.0739, 3.2928, 0, 1.99, 0.0001, 1.275, 0.0739, 0, 0, 0.207, 0, 0.0047, -0.0786, 3.2859, 0, 1.99, 0.0002, 1.275, 0.0786, 0, 0, 0.254, 0, -0.008, -0.0694, 3.324, -0, 1.99, -0.0003, 1.275, 0.0694, 0, 0, 0.301, 0, 0.0048, -0.0776, 3.2855, 0, 1.99, 0.0002, 1.275, 0.0776, 0, 0, 0.348, 0, 0.0022, -0.0779, 3.2933, 0, 1.99, 0.0001, 1.275, 0.0779, 0, 0, 0.395, 0, -0.0075, -0.0698, 3.3225, -0, 1.99, -0.0003, 1.275, 0.0698, 0, 0, 0.442, 0, 0.0067, -0.0751, 3.2799, 0, 1.99, 0.0003, 1.275, 0.0751, 0, 0, 0.489, 0, -0.0005, -0.0776, 3.3014, -0, 1.99, -0, 1.275, 0.0776, 0, 0, 0.536, 0, -0.0061, -0.0819, 3.3184, -0, 1.99, -0.0003, 1.275, 0.0819, 0, 0, 0.583, 0, 0.0078, -0.0804, 3.2767, 0, 1.99, 0.0003, 1.275, 0.0804, 0, 0, 0.63, 0, -0.0031, -0.0777, 3.3094, -0, 1.99, -0.0001, 1.275, 0.0777, 0, 0, 0.677, 0, -0.004, -0.0647, 3.3121, -0, 1.99, -0.0001, 1.275, 0.0647, 0, 0, 0.724, 0, 0.008, -0.0742, 3.2761, 0, 1.99, 0.0003, 1.275, 0.0742, 0, 0, 0.771, 0, -0.0054, -0.0757, 3.3163, -0, 1.99, -0.0002, 1.275, 0.0757, 0, 0, 0.818, 0, -0.0015, -0.0637, 3.3044, -0, 1.99, -0, 1.275, 0.0637, 0, 0, 0.865, 0, 0.0072, -0.0713, 3.2784, 0, 1.99, 0.0003, 1.275, 0.0713, 0, 0, 0.912, 0, -0.0071, -0.0794, 3.3213, -0, 1.99, -0.0003, 1.275, 0.0794, 0, 0, 0.959, 0, 0.0013, -0.0801, 3.2962, 0, 1.99, 0.0001, 1.275, 0.0801, 0, 0, 1.006, 0, 0.0056, -0.0805, 3.2832, 0, 1.99, 0.0002, 1.275, 0.0805, 0, 0, 1.053, 0, -0.0079, -0.0639, 3.3238, -0, 1.99, -0.0003, 1.275, 0.0639, 0, 0, 1.1, 0, 0.0038, -0.0741, 3.2885, 0, 1.99, 0.0001, 1.275, 0.0741, 0, 0, 1.147, 0, 0.0033, -0.0793, 3.29, 0, 1.99, 0.0001, 1.275, 0.0793, 0, 0, 1.194, 0, -0.0078, -0.0751, 3.3235, -0, 1.99, -0.0003, 1.275, 0.0751, 0, 0, 1.241, 0, 0.006, -0.0684, 3.282, 0, 1.99, 0.0002, 1.275, 0.0684, 0, 0, 1.288, 0, 0.0007, -0.0628, 3.2979, 0, 1.99, 0, 1.275, 0.0628, 0, 0, 1.335, 0, -0.0068, -0.0804, 3.3204, -0, 1.99, -0.0003, 1.275, 0.0804, 0, 0, 1.382, 0, 0.0074, -0.0792, 3.2777, 0, 1.99, 0.0003, 1.275, 0.0792, 0, 0, 1.429)
+
+[sub_resource type="CylinderMesh" id="CurtainHooksCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 6
+rings = 1
+material = SubResource("OldChrome")
+
+[sub_resource type="MultiMesh" id="CurtainHooksCyl"]
+transform_format = 1
+instance_count = 10
+mesh = SubResource("CurtainHooksCylUnit")
+buffer = PackedFloat32Array(0, 0, -0.02, 3.3, 0, 0.05, 0, 2.285, 0.02, 0, 0, 0.2, 0, 0, -0.02, 3.3, 0, 0.05, 0, 2.285, 0.02, 0, 0, 0.33, 0, 0, -0.02, 3.3, 0, 0.05, 0, 2.285, 0.02, 0, 0, 0.46, 0, 0, -0.02, 3.3, 0, 0.05, 0, 2.285, 0.02, 0, 0, 0.59, 0, 0, -0.02, 3.3, 0, 0.05, 0, 2.285, 0.02, 0, 0, 0.72, 0, 0, -0.02, 3.3, 0, 0.05, 0, 2.285, 0.02, 0, 0, 0.85, 0, 0, -0.02, 3.3, 0, 0.05, 0, 2.285, 0.02, 0, 0, 0.98, 0, 0, -0.02, 3.3, 0, 0.05, 0, 2.285, 0.02, 0, 0, 1.11, 0, 0, -0.02, 3.3, 0, 0.05, 0, 2.285, 0.02, 0, 0, 1.24, 0, 0, -0.02, 3.3, 0, 0.05, 0, 2.285, 0.02, 0, 0, 1.37)
+
+[sub_resource type="CylinderMesh" id="CurtainRoundTrackCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 7
+rings = 1
+material = SubResource("OldChrome")
+
+[sub_resource type="MultiMesh" id="CurtainRoundTrackCyl"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("CurtainRoundTrackCylUnit")
+buffer = PackedFloat32Array(0.03, 0, 0, 3.3, 0, 0, -0.03, 2.305, 0, 2.45, 0, 1.375, 0, -2.455, 0, 4.5125, 0.03, 0, 0, 2.305, 0, 0, 0.03, 2.6, 0.03, 0, 0, 5.725, 0, 0, -0.03, 2.305, 0, 2.45, 0, 1.375, 0.02, 0, 0, 3.3, 0, 0.88, 0, 2.76, 0, 0, 0.02, 2.6, 0.02, 0, 0, 5.72, 0, 0.88, 0, 2.76, 0, 0, 0.02, 2.6, 0.02, 0, 0, 4.5, 0, 0.88, 0, 2.76, 0, 0, 0.02, 2.6, 0.02, 0, 0, 3.3, 0, 0.88, 0, 2.76, 0, 0, 0.02, 1.3)
+
+[sub_resource type="BoxMesh" id="BedsideTopsUnit"]
+material = SubResource("OldMonitorCase")
+
+[sub_resource type="MultiMesh" id="BedsideTops"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("BedsideTopsUnit")
+buffer = PackedFloat32Array(0.48, 0, 0, 1.2, 0, 0.02, 0, 0.81, 0, 0, 0.47, 0.395, 0.48, 0, 0, 3.75, 0, 0.02, 0, 0.81, 0, 0, 0.47, 0.395)
+
+[sub_resource type="StandardMaterial3D" id="VaseGreen"]
+albedo_color = Color(0.4242, 0.537, 0.5333, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(2.5, 2.5, 2.5)
+texture_filter = 5
+roughness = 0.3
+
+[sub_resource type="CylinderMesh" id="BedsideVaseCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("VaseGreen")
+
+[sub_resource type="MultiMesh" id="BedsideVaseCyl"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BedsideVaseCylUnit")
+buffer = PackedFloat32Array(0, 0, -0.08, 3.65, 0, 0.18, 0, 0.91, 0.08, 0, 0, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="DeadStalk"]
+albedo_color = Color(0.2353, 0.1961, 0.1333, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="BedsideStalksCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 5
+rings = 1
+material = SubResource("DeadStalk")
+
+[sub_resource type="MultiMesh" id="BedsideStalksCyl"]
+transform_format = 1
+instance_count = 25
+mesh = SubResource("BedsideStalksCylUnit")
+buffer = PackedFloat32Array(0, 0.0225, -0.0076, 3.6612, -0, 0.0659, 0.0026, 1.033, 0.008, 0, 0, 0.35, -0, 0.0302, 0.0068, 3.6876, 0, 0.0486, -0.0042, 1.0902, -0.008, -0, -0, 0.35, 0, 0.0359, 0.0044, 3.7206, 0, 0.0237, -0.0067, 1.1264, -0.008, 0, 0, 0.35, 0, 0.0398, -0.0018, 3.7584, 0, -0.009, -0.0078, 1.1338, -0.008, 0, -0, 0.35, 0, 0.0417, -0.0061, 3.7992, 0, -0.0493, -0.0052, 1.1046, -0.008, 0, -0, 0.35, 0, 0.006, -0.008, 3.653, -0.0025, 0.0659, 0.0007, 1.033, 0.0076, 0.0217, 0.0002, 0.3608, 0.0077, 0.0081, 0.0018, 3.66, 0, 0.0486, -0.0042, 1.0902, -0.0021, 0.0291, 0.0066, 0.3862, 0.0077, 0.0096, 0.0012, 3.6689, 0, 0.0237, -0.0067, 1.1264, -0.0021, 0.0346, 0.0042, 0.418, 0.0077, 0.0106, -0.0005, 3.679, 0, -0.009, -0.0078, 1.1338, -0.0021, 0.0383, -0.0017, 0.4545, 0.0077, 0.0111, -0.0016, 3.6899, 0, -0.0493, -0.0052, 1.1046, -0.0021, 0.0402, -0.0059, 0.4937, 0, -0.0193, -0.0077, 3.6404, -0.0014, 0.0659, -0.0022, 1.033, 0.0079, 0.0116, -0.0004, 0.3558, 0.0041, -0.0258, -0.0058, 3.6178, -0, 0.0486, -0.0042, 1.0902, 0.0069, 0.0155, 0.0035, 0.3694, 0.0041, -0.0308, -0.0038, 3.5895, -0, 0.0237, -0.0067, 1.1264, 0.0069, 0.0185, 0.0023, 0.3864, 0.0041, -0.0341, 0.0015, 3.5571, -0, -0.009, -0.0078, 1.1338, 0.0069, 0.0205, -0.0009, 0.4059, 0.0041, -0.0357, 0.0052, 3.5222, -0, -0.0493, -0.0052, 1.1046, 0.0069, 0.0215, -0.0031, 0.4269, -0, -0.0163, -0.0078, 3.6418, 0.0018, 0.0659, -0.0018, 1.033, 0.0078, -0.0155, 0.0004, 0.3423, -0.0055, -0.0219, -0.0049, 3.6227, 0, 0.0486, -0.0042, 1.0902, 0.0058, -0.0207, -0.0047, 0.3242, -0.0055, -0.0261, -0.0032, 3.5987, 0, 0.0237, -0.0067, 1.1264, 0.0058, -0.0247, -0.003, 0.3014, -0.0055, -0.0289, 0.0013, 3.5713, 0, -0.009, -0.0078, 1.1338, 0.0058, -0.0273, 0.0012, 0.2754, -0.0055, -0.0303, 0.0044, 3.5417, 0, -0.0493, -0.0052, 1.1046, 0.0058, -0.0287, 0.0042, 0.2474, -0, 0.0105, -0.0079, 3.6553, 0.0023, 0.0659, 0.0012, 1.033, 0.0077, -0.0199, -0.0003, 0.3401, -0.0071, 0.0141, 0.0032, 3.6676, 0, 0.0486, -0.0042, 1.0902, -0.0037, -0.0266, -0.006, 0.3168, -0.0071, 0.0168, 0.0021, 3.6831, 0, 0.0237, -0.0067, 1.1264, -0.0037, -0.0317, -0.0039, 0.2876, -0.0071, 0.0186, -0.0008, 3.7008, 0, -0.009, -0.0078, 1.1338, -0.0037, -0.0351, 0.0016, 0.2542, -0.0071, 0.0195, -0.0029, 3.7199, 0, -0.0493, -0.0052, 1.1046, -0.0037, -0.0368, 0.0054, 0.2182)
+
+[sub_resource type="CylinderMesh" id="BedsideCupsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 1
+material = SubResource("TwoPaper")
+
+[sub_resource type="MultiMesh" id="BedsideCupsCyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("BedsideCupsCylUnit")
+buffer = PackedFloat32Array(0, 0, -0.065, 1.1, 0, 0.09, 0, 0.865, 0.065, 0, 0, 0.5, 0.0344, 0.08, 0.0029, 3.92, 0, 0.005, -0.0649, 0.8575, -0.0551, 0.05, 0.0018, 0.525)
+
+[sub_resource type="BoxMesh" id="BedsideTissueUnit"]
+material = SubResource("TwoPaper")
+
+[sub_resource type="MultiMesh" id="BedsideTissue"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("BedsideTissueUnit")
+buffer = PackedFloat32Array(0.2152, 0, 0.0249, 1.3, 0, 0.06, 0, 0.85, -0.0457, 0, 0.1174, 0.35)
+
+[sub_resource type="BoxMesh" id="BedsideMonitorARimUnit"]
+material = SubResource("TwoIron")
+
+[sub_resource type="MultiMesh" id="BedsideMonitorARim"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("BedsideMonitorARimUnit")
+buffer = PackedFloat32Array(0.3, 0, 0, -0.05, 0, 0.025, 0, -0.105, 0, 0, 0.014, 0.174, 0.3, 0, 0, -0.05, 0, 0.025, 0, 0.145, 0, 0, 0.014, 0.174, 0.025, 0, 0, -0.192, 0, 0.27, 0, 0.02, 0, 0, 0.014, 0.174, 0.025, 0, 0, 0.092, 0, 0.27, 0, 0.02, 0, 0, 0.014, 0.174)
+
+[sub_resource type="BoxMesh" id="BedsideMonitorAVentsUnit"]
+material = SubResource("OldBlack")
+
+[sub_resource type="MultiMesh" id="BedsideMonitorAVents"]
+transform_format = 1
+instance_count = 14
+mesh = SubResource("BedsideMonitorAVentsUnit")
+buffer = PackedFloat32Array(0.004, 0, 0, -0.2015, 0, 0.01, 0, -0.09, 0, 0, 0.2, -0.05, 0.004, 0, 0, -0.2015, 0, 0.01, 0, -0.06, 0, 0, 0.2, -0.05, 0.004, 0, 0, -0.2015, 0, 0.01, 0, -0.03, 0, 0, 0.2, -0.05, 0.004, 0, 0, -0.2015, 0, 0.01, 0, 0, 0, 0, 0.2, -0.05, 0.004, 0, 0, -0.2015, 0, 0.01, 0, 0.03, 0, 0, 0.2, -0.05, 0.004, 0, 0, -0.2015, 0, 0.01, 0, 0.06, 0, 0, 0.2, -0.05, 0.004, 0, 0, -0.2015, 0, 0.01, 0, 0.09, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, -0.09, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, -0.06, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, -0.03, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, 0, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, 0.03, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, 0.06, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, 0.09, 0, 0, 0.2, -0.05)
+
+[sub_resource type="CylinderMesh" id="BedsideMonitorALeadCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 5
+rings = 1
+material = SubResource("TwoRubber")
+
+[sub_resource type="MultiMesh" id="BedsideMonitorALeadCyl"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("BedsideMonitorALeadCylUnit")
+buffer = PackedFloat32Array(0, 0.0229, -0.0118, 0.0115, -0.0009, -0.1377, -0.002, -0.2288, -0.012, 0.0108, 0.0002, -0.0946, 0, 0.0269, -0.0117, 0.0364, -0.0014, -0.1239, -0.0025, -0.3596, -0.0119, 0.0147, 0.0003, -0.0818, 0, 0.0325, -0.0115, 0.0661, -0.0018, -0.1134, -0.0032, -0.4783, -0.0119, 0.0175, 0.0005, -0.0657, 0, 0.0397, -0.0113, 0.1022, -0.0021, -0.1062, -0.0041, -0.5881, -0.0118, 0.0192, 0.0007, -0.0473, 0.0046, 0.0485, -0.0099, 0.1463, 0, -0.1024, -0.0055, -0.6923, -0.0111, 0.0199, -0.0041, -0.0278, 0.0038, 0.0588, -0.0097, 0.1999, 0, -0.1018, -0.0062, -0.7944, -0.0114, 0.0196, -0.0032, -0.008, 0.003, 0.0707, -0.0095, 0.2647, 0, -0.1046, -0.0069, -0.8977, -0.0116, 0.0182, -0.0025, 0.0109)
+
+[sub_resource type="BoxMesh" id="BedsideMonitorBRimUnit"]
+material = SubResource("TwoIron")
+
+[sub_resource type="MultiMesh" id="BedsideMonitorBRim"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("BedsideMonitorBRimUnit")
+buffer = PackedFloat32Array(0.3, 0, 0, -0.05, 0, 0.025, 0, -0.105, 0, 0, 0.014, 0.174, 0.3, 0, 0, -0.05, 0, 0.025, 0, 0.145, 0, 0, 0.014, 0.174, 0.025, 0, 0, -0.192, 0, 0.27, 0, 0.02, 0, 0, 0.014, 0.174, 0.025, 0, 0, 0.092, 0, 0.27, 0, 0.02, 0, 0, 0.014, 0.174)
+
+[sub_resource type="BoxMesh" id="BedsideMonitorBVentsUnit"]
+material = SubResource("OldBlack")
+
+[sub_resource type="MultiMesh" id="BedsideMonitorBVents"]
+transform_format = 1
+instance_count = 14
+mesh = SubResource("BedsideMonitorBVentsUnit")
+buffer = PackedFloat32Array(0.004, 0, 0, -0.2015, 0, 0.01, 0, -0.09, 0, 0, 0.2, -0.05, 0.004, 0, 0, -0.2015, 0, 0.01, 0, -0.06, 0, 0, 0.2, -0.05, 0.004, 0, 0, -0.2015, 0, 0.01, 0, -0.03, 0, 0, 0.2, -0.05, 0.004, 0, 0, -0.2015, 0, 0.01, 0, 0, 0, 0, 0.2, -0.05, 0.004, 0, 0, -0.2015, 0, 0.01, 0, 0.03, 0, 0, 0.2, -0.05, 0.004, 0, 0, -0.2015, 0, 0.01, 0, 0.06, 0, 0, 0.2, -0.05, 0.004, 0, 0, -0.2015, 0, 0.01, 0, 0.09, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, -0.09, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, -0.06, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, -0.03, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, 0, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, 0.03, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, 0.06, 0, 0, 0.2, -0.05, 0.004, 0, 0, 0.2015, 0, 0.01, 0, 0.09, 0, 0, 0.2, -0.05)
+
+[sub_resource type="CylinderMesh" id="BedsideMonitorBLeadCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 5
+rings = 1
+material = SubResource("TwoRubber")
+
+[sub_resource type="MultiMesh" id="BedsideMonitorBLeadCyl"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("BedsideMonitorBLeadCylUnit")
+buffer = PackedFloat32Array(0, 0.0229, -0.0118, 0.0115, -0.0009, -0.1377, -0.002, -0.2288, -0.012, 0.0108, 0.0002, -0.0946, 0, 0.0269, -0.0117, 0.0364, -0.0014, -0.1239, -0.0025, -0.3596, -0.0119, 0.0147, 0.0003, -0.0818, 0, 0.0325, -0.0115, 0.0661, -0.0018, -0.1134, -0.0032, -0.4783, -0.0119, 0.0175, 0.0005, -0.0657, 0, 0.0397, -0.0113, 0.1022, -0.0021, -0.1062, -0.0041, -0.5881, -0.0118, 0.0192, 0.0007, -0.0473, 0.0046, 0.0485, -0.0099, 0.1463, 0, -0.1024, -0.0055, -0.6923, -0.0111, 0.0199, -0.0041, -0.0278, 0.0038, 0.0588, -0.0097, 0.1999, 0, -0.1018, -0.0062, -0.7944, -0.0114, 0.0196, -0.0032, -0.008, 0.003, 0.0707, -0.0095, 0.2647, 0, -0.1046, -0.0069, -0.8977, -0.0116, 0.0182, -0.0025, 0.0109)
+
+[sub_resource type="CylinderMesh" id="DripStandsStandRoundTubesCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 7
+rings = 1
+material = SubResource("OldChrome")
+
+[sub_resource type="MultiMesh" id="DripStandsStandRoundTubesCyl"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("DripStandsStandRoundTubesCylUnit")
+buffer = PackedFloat32Array(0.024, 0, 0, 0, 0, 1.89, 0, 1.005, 0, 0, 0.024, 0, 0, -0.26, 0, 0, 0.018, 0, 0, 1.94, 0, 0, 0.018, 0, 0, -0.26, 0, 0.13, 0.025, 0, 0, 0.05, 0, 0, 0.025, 0, 0, -0.0803, -0.0238, 0.0402, 0.025, 0, 0, 0.05, 0, -0.2473, 0.0077, 0.1236, -0, 0.2103, -0.0147, -0.1052, 0.025, 0, 0, 0.05, 0, -0.1528, -0.0202, 0.0764, -0, 0.2103, 0.0147, -0.1052, 0.025, 0, 0, 0.05, -0, 0.1528, -0.0202, -0.0764, 0, -0.0803, 0.0238, 0.0402, 0.025, 0, 0, 0.05, -0, 0.2473, 0.0077, -0.1236)
+
+[sub_resource type="CylinderMesh" id="DripStandsStandCastersCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("TwoRubber")
+
+[sub_resource type="MultiMesh" id="DripStandsStandCastersCyl"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("DripStandsStandCastersCylUnit")
+buffer = PackedFloat32Array(0, 0.02, 0, 0.26, 0, 0, -0.045, 0.022, -0.045, 0, 0, -0, 0, 0.02, 0, 0.0804, 0, 0, -0.045, 0.022, -0.045, 0, 0, -0.2473, 0, 0.02, 0, -0.2103, 0, 0, -0.045, 0.022, -0.045, 0, 0, -0.1528, 0, 0.02, 0, -0.2104, 0, 0, -0.045, 0.022, -0.045, 0, 0, 0.1528, 0, 0.02, 0, 0.0803, 0, 0, -0.045, 0.022, -0.045, 0, 0, 0.2473)
+
+[sub_resource type="BoxMesh" id="DripStandsStandBagLabelUnit"]
+material = SubResource("TwoPaper")
+
+[sub_resource type="MultiMesh" id="DripStandsStandBagLabel"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DripStandsStandBagLabelUnit")
+buffer = PackedFloat32Array(0.07, 0, 0, 0.12, 0, 0.1, 0, 1.76, 0, 0, 0.003, 0.017)
+
+[sub_resource type="CylinderMesh" id="DripStandsStandClampCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("TwoIron")
+
+[sub_resource type="MultiMesh" id="DripStandsStandClampCyl"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DripStandsStandClampCylUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, 0, 0, 0, -0.05, 1.2, 0, 0.06, 0, 0)
+
+[sub_resource type="CylinderMesh" id="DripStandsStand2RoundTubesCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 7
+rings = 1
+material = SubResource("OldChrome")
+
+[sub_resource type="MultiMesh" id="DripStandsStand2RoundTubesCyl"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("DripStandsStand2RoundTubesCylUnit")
+buffer = PackedFloat32Array(0.024, 0, 0, 0, 0, 1.89, 0, 1.005, 0, 0, 0.024, 0, 0, -0.26, 0, 0, 0.018, 0, 0, 1.94, 0, 0, 0.018, 0, 0, -0.26, 0, 0.13, 0.025, 0, 0, 0.05, 0, 0, 0.025, 0, 0, -0.0803, -0.0238, 0.0402, 0.025, 0, 0, 0.05, 0, -0.2473, 0.0077, 0.1236, -0, 0.2103, -0.0147, -0.1052, 0.025, 0, 0, 0.05, 0, -0.1528, -0.0202, 0.0764, -0, 0.2103, 0.0147, -0.1052, 0.025, 0, 0, 0.05, -0, 0.1528, -0.0202, -0.0764, 0, -0.0803, 0.0238, 0.0402, 0.025, 0, 0, 0.05, -0, 0.2473, 0.0077, -0.1236)
+
+[sub_resource type="CylinderMesh" id="DripStandsStand2CastersCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("TwoRubber")
+
+[sub_resource type="MultiMesh" id="DripStandsStand2CastersCyl"]
+transform_format = 1
+instance_count = 5
+mesh = SubResource("DripStandsStand2CastersCylUnit")
+buffer = PackedFloat32Array(0, 0.02, 0, 0.26, 0, 0, -0.045, 0.022, -0.045, 0, 0, -0, 0, 0.02, 0, 0.0804, 0, 0, -0.045, 0.022, -0.045, 0, 0, -0.2473, 0, 0.02, 0, -0.2103, 0, 0, -0.045, 0.022, -0.045, 0, 0, -0.1528, 0, 0.02, 0, -0.2104, 0, 0, -0.045, 0.022, -0.045, 0, 0, 0.1528, 0, 0.02, 0, 0.0803, 0, 0, -0.045, 0.022, -0.045, 0, 0, 0.2473)
+
+[sub_resource type="BoxMesh" id="DripStandsStand2BagLabelUnit"]
+material = SubResource("TwoPaper")
+
+[sub_resource type="MultiMesh" id="DripStandsStand2BagLabel"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DripStandsStand2BagLabelUnit")
+buffer = PackedFloat32Array(0.07, 0, 0, 0.12, 0, 0.1, 0, 1.76, 0, 0, 0.003, 0.017)
+
+[sub_resource type="CylinderMesh" id="DripStandsStand2ClampCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+material = SubResource("TwoIron")
+
+[sub_resource type="MultiMesh" id="DripStandsStand2ClampCyl"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DripStandsStand2ClampCylUnit")
+buffer = PackedFloat32Array(0.05, 0, 0, 0, 0, 0, -0.05, 1.2, 0, 0.06, 0, 0)
+
+[sub_resource type="BoxMesh" id="BedsSlippersUnit"]
+material = SubResource("BlanketGreen")
+
+[sub_resource type="MultiMesh" id="BedsSlippers"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("BedsSlippersUnit")
+buffer = PackedFloat32Array(0.097, 0, 0.0629, 2.8, 0, 0.05, 0, 0.03, -0.0242, 0, 0.2523, 1.5, 0.0819, 0, -0.1491, 2.95, 0, 0.05, 0, 0.03, 0.0574, 0, 0.213, 1.72)
+
 [node name="PatientRoom" type="Node3D"]
-script = ExtResource("6")
-neon = SubResource("NeonLight")
+script = ExtResource("19")
+neon = SubResource("OldNeonLight")
 
 [node name="Shell" type="Node3D" parent="."]
 
@@ -598,164 +1560,164 @@ neon = SubResource("NeonLight")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -0.1, 2.5)
 use_collision = true
 size = Vector3(6, 0.2, 5)
-material = SubResource("Lino")
+material = SubResource("OldLino")
 layers = 1024
 
 [node name="Ceiling" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.3, 2.5)
 use_collision = true
 size = Vector3(6, 0.2, 5)
-material = SubResource("CeilingTiles")
+material = SubResource("OldCeilingTiles")
 layers = 1024
 
 [node name="North" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.6, 0.075)
 use_collision = true
 size = Vector3(6, 3.2, 0.15)
-material = SubResource("WallGreen")
+material = SubResource("OldWallGreen")
 layers = 1024
 
 [node name="South" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.6, 4.925)
 use_collision = true
 size = Vector3(6, 3.2, 0.15)
-material = SubResource("WallGreen")
+material = SubResource("OldWallGreen")
 layers = 1024
 
 [node name="East" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.925, 1.6, 0.775)
 use_collision = true
 size = Vector3(0.15, 3.2, 1.25)
-material = SubResource("WallGreen")
+material = SubResource("OldWallGreen")
 layers = 1024
 
 [node name="East2" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.925, 0.45, 2)
 use_collision = true
 size = Vector3(0.15, 0.9, 1.2)
-material = SubResource("WallGreen")
+material = SubResource("OldWallGreen")
 layers = 1024
 
 [node name="East3" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.925, 2.95, 2)
 use_collision = true
 size = Vector3(0.15, 0.5, 1.2)
-material = SubResource("WallGreen")
+material = SubResource("OldWallGreen")
 layers = 1024
 
 [node name="East4" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.925, 1.6, 3)
 use_collision = true
 size = Vector3(0.15, 3.2, 0.8)
-material = SubResource("WallGreen")
+material = SubResource("OldWallGreen")
 layers = 1024
 
 [node name="East5" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.925, 0.45, 4)
 use_collision = true
 size = Vector3(0.15, 0.9, 1.2)
-material = SubResource("WallGreen")
+material = SubResource("OldWallGreen")
 layers = 1024
 
 [node name="East6" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.925, 2.95, 4)
 use_collision = true
 size = Vector3(0.15, 0.5, 1.2)
-material = SubResource("WallGreen")
+material = SubResource("OldWallGreen")
 layers = 1024
 
 [node name="East7" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.925, 1.6, 4.725)
 use_collision = true
 size = Vector3(0.15, 3.2, 0.25)
-material = SubResource("WallGreen")
+material = SubResource("OldWallGreen")
 layers = 1024
 
 [node name="West" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.075, 1.6, 0.775)
 use_collision = true
 size = Vector3(0.15, 3.2, 1.25)
-material = SubResource("WallGreen")
+material = SubResource("OldWallGreen")
 layers = 1024
 
 [node name="West2" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.075, 2.65, 2)
 use_collision = true
 size = Vector3(0.15, 1.1, 1.2)
-material = SubResource("WallGreen")
+material = SubResource("OldWallGreen")
 layers = 1024
 
 [node name="West3" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.075, 1.6, 3.725)
 use_collision = true
 size = Vector3(0.15, 3.2, 2.25)
-material = SubResource("WallGreen")
+material = SubResource("OldWallGreen")
 layers = 1024
 
 [node name="BuckledTiles" type="MultiMeshInstance3D" parent="Shell"]
 layers = 1024
-multimesh = SubResource("ShellBuckledTiles")
+multimesh = SubResource("OldShellBuckledTiles")
 
 [node name="TileHoles" type="MultiMeshInstance3D" parent="Shell"]
 layers = 1024
-multimesh = SubResource("ShellTileHoles")
+multimesh = SubResource("OldShellTileHoles")
 
 [node name="Peeled" type="MultiMeshInstance3D" parent="Shell"]
 layers = 1024
 cast_shadow = 0
-multimesh = SubResource("Peeled")
+multimesh = SubResource("OldPeeled")
 
 [node name="Mold" type="MultiMeshInstance3D" parent="Shell"]
 layers = 1024
 cast_shadow = 0
-multimesh = SubResource("MoldParts")
+multimesh = SubResource("OldMoldParts")
 
 [node name="Door" type="AnimatableBody3D" parent="."]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.075, 0, 1.4)
 sync_to_physics = false
-script = ExtResource("7")
+script = ExtResource("20")
 degrees = 88.0
 stand = Vector2(1.2, 1.24)
 
 [node name="Collision" type="CollisionShape3D" parent="Door"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
-shape = SubResource("DoorBox")
+shape = SubResource("OldDoorBox")
 
 [node name="Leaf" type="CSGBox3D" parent="Door"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.04, 0)
 size = Vector3(1.18, 2.07, 0.045)
-material = SubResource("WardDoor")
+material = SubResource("OldWardDoor")
 layers = 1536
 
 [node name="Pane" type="MultiMeshInstance3D" parent="Door"]
 layers = 1536
-multimesh = SubResource("DoorPane")
+multimesh = SubResource("OldDoorPane")
 
 [node name="Fittings" type="MultiMeshInstance3D" parent="Door"]
 layers = 1536
-multimesh = SubResource("DoorFittings")
+multimesh = SubResource("OldDoorFittings")
 
 [node name="Occluder" type="OccluderInstance3D" parent="Door"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.04, 0)
-occluder = SubResource("DoorLeaf")
+occluder = SubResource("OldDoorLeaf")
 
 [node name="Turn" type="AudioStreamPlayer3D" parent="Door"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0)
-stream = ExtResource("8")
+stream = ExtResource("21")
 bus = &"SFX"
 max_distance = 12.0
 unit_size = 3.0
 
 [node name="Seal" type="AudioStreamPlayer3D" parent="Door"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0)
-stream = ExtResource("9")
+stream = ExtResource("22")
 bus = &"SFX"
 max_distance = 16.0
 unit_size = 3.0
 
 [node name="DoorFrame" type="MultiMeshInstance3D" parent="."]
 layers = 1536
-multimesh = SubResource("DoorFrame")
+multimesh = SubResource("OldDoorFrame")
 
 [node name="Bathroom" type="Node3D" parent="."]
 
@@ -763,34 +1725,34 @@ multimesh = SubResource("DoorFrame")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.6, 3.06)
 use_collision = true
 size = Vector3(0.9, 3.2, 0.08)
-material = SubResource("BathTile")
+material = SubResource("OldBathTile")
 layers = 1024
 
 [node name="Front2" type="CSGBox3D" parent="Bathroom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.475, 2.625, 3.06)
 use_collision = true
 size = Vector3(0.85, 1.15, 0.08)
-material = SubResource("BathTile")
+material = SubResource("OldBathTile")
 layers = 1024
 
 [node name="Front3" type="CSGBox3D" parent="Bathroom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.975, 1.6, 3.06)
 use_collision = true
 size = Vector3(0.15, 3.2, 0.08)
-material = SubResource("BathTile")
+material = SubResource("OldBathTile")
 layers = 1024
 
 [node name="Side" type="CSGBox3D" parent="Bathroom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.6, 3.975)
 use_collision = true
 size = Vector3(0.1, 3.2, 1.75)
-material = SubResource("BathTile")
+material = SubResource("OldBathTile")
 layers = 1024
 
 [node name="Tiles" type="CSGBox3D" parent="Bathroom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.006, 3.975)
 size = Vector3(1.8, 0.012, 1.75)
-material = SubResource("BathTile")
+material = SubResource("OldBathTile")
 layers = 1024
 
 [node name="OpenDoor" type="Node3D" parent="Bathroom"]
@@ -800,25 +1762,25 @@ transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 1.03, 1,
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.4)
 
 [node name="Collision" type="CollisionShape3D" parent="Bathroom/OpenDoor/DoorLeaf"]
-shape = SubResource("BathroomOpenDoorDoorLeafBox")
+shape = SubResource("OldBathroomOpenDoorDoorLeafBox")
 
 [node name="Leaf" type="CSGBox3D" parent="Bathroom/OpenDoor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.4)
 size = Vector3(0.04, 2, 0.8)
-material = SubResource("WardDoor")
+material = SubResource("OldWardDoor")
 layers = 1024
 
 [node name="LeafHandle" type="CSGBox3D" parent="Bathroom/OpenDoor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.72)
 size = Vector3(0.12, 0.03, 0.1)
-material = SubResource("Chrome")
+material = SubResource("OldChrome")
 layers = 1024
 
 [node name="Cistern" type="CSGBox3D" parent="Bathroom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.72, 3.22)
 use_collision = true
 size = Vector3(0.46, 0.4, 0.2)
-material = SubResource("Porcelain")
+material = SubResource("OldPorcelain")
 layers = 1024
 
 [node name="Bowl" type="CSGSphere3D" parent="Bathroom"]
@@ -826,7 +1788,7 @@ transform = Transform3D(0.85, 0, 0, 0, 0.75, 0, 0, 0, 1.15, 0.55, 0.3, 3.62)
 radius = 0.24
 radial_segments = 12
 rings = 7
-material = SubResource("Porcelain")
+material = SubResource("OldPorcelain")
 layers = 1024
 
 [node name="Foot" type="CSGCylinder3D" parent="Bathroom"]
@@ -834,7 +1796,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.13, 3.58)
 radius = 0.13
 height = 0.26
 sides = 14
-material = SubResource("Porcelain")
+material = SubResource("OldPorcelain")
 layers = 1024
 
 [node name="Seat" type="CSGTorus3D" parent="Bathroom"]
@@ -843,101 +1805,67 @@ inner_radius = 0.13
 outer_radius = 0.22
 sides = 32
 ring_sides = 6
-material = SubResource("Porcelain")
+material = SubResource("OldPorcelain")
 layers = 1024
 
 [node name="ToiletBody" type="StaticBody3D" parent="Bathroom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.3, 3.55)
 
 [node name="Collision" type="CollisionShape3D" parent="Bathroom/ToiletBody"]
-shape = SubResource("BathroomToiletBodyBox")
-
-[node name="GrabBars" type="MultiMeshInstance3D" parent="Bathroom"]
-layers = 1024
-multimesh = SubResource("BathroomGrabBars")
+shape = SubResource("OldBathroomToiletBodyBox")
 
 [node name="Sink" type="CSGBox3D" parent="Bathroom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.77, 0.8, 4.55)
 use_collision = true
 size = Vector3(0.36, 0.16, 0.5)
-material = SubResource("Porcelain")
+material = SubResource("OldPorcelain")
 layers = 1024
 
 [node name="SinkHole" type="CSGBox3D" parent="Bathroom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.72, 0.882, 4.55)
 size = Vector3(0.26, 0.004, 0.34)
-material = SubResource("Black")
+material = SubResource("OldBlack")
 layers = 1024
-
-[node name="Tap" type="MultiMeshInstance3D" parent="Bathroom"]
-layers = 1024
-multimesh = SubResource("BathroomTap")
 
 [node name="Drain" type="CSGCylinder3D" parent="Bathroom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.86, 0.36, 4.55)
 radius = 0.03
 height = 0.72
 sides = 14
-material = SubResource("Rust")
+material = SubResource("OldRust")
 layers = 1024
 
 [node name="Mirror" type="CSGBox3D" parent="Bathroom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.943, 1.5, 4.55)
 size = Vector3(0.01, 0.76, 0.64)
-material = SubResource("MirrorGlass")
+material = SubResource("OldMirrorGlass")
 layers = 1024
 
 [node name="MirrorCracks" type="MultiMeshInstance3D" parent="Bathroom"]
 layers = 1024
 cast_shadow = 0
-multimesh = SubResource("MirrorCracks")
+multimesh = SubResource("OldMirrorCracks")
 
 [node name="Beds" type="Node3D" parent="."]
-
-[node name="Pillow" type="MeshInstance3D" parent="Beds"]
-transform = Transform3D(0.9945, 0, 0.1045, 0, 1, 0, -0.1045, 0, 0.9945, 2.13, 0.69, 0.5)
-mesh = SubResource("PillowA")
-layers = 1024
 
 [node name="BedA" type="StaticBody3D" parent="Beds"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0.36, 1.16)
 
 [node name="Collision" type="CollisionShape3D" parent="Beds/BedA"]
-shape = SubResource("BedsBedABox")
-
-[node name="Pillow2" type="MeshInstance3D" parent="Beds"]
-transform = Transform3D(1, 0, 0, 0, 0.8829, -0.4695, 0, 0.4695, 0.8829, 4.6, 0.9482, 0.4644)
-mesh = SubResource("PillowB")
-layers = 1024
+shape = SubResource("OldBedsBedABox")
 
 [node name="BedB" type="StaticBody3D" parent="Beds"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0.36, 1.16)
 
 [node name="Collision" type="CollisionShape3D" parent="Beds/BedB"]
-shape = SubResource("BedsBedBBox")
-
-[node name="Frames" type="MultiMeshInstance3D" parent="Beds"]
-layers = 1024
-multimesh = SubResource("BedsFrames")
-
-[node name="Mattresses" type="MultiMeshInstance3D" parent="Beds"]
-layers = 1024
-multimesh = SubResource("BedsMattresses")
+shape = SubResource("OldBedsBedBBox")
 
 [node name="TickingTop" type="MultiMeshInstance3D" parent="Beds"]
 layers = 1024
 cast_shadow = 0
-multimesh = SubResource("TickingTop")
+multimesh = SubResource("OldTickingTop")
 
 [node name="Curtain" type="Node3D" parent="."]
-
-[node name="Track" type="MultiMeshInstance3D" parent="Curtain"]
-layers = 1024
-multimesh = SubResource("CurtainTrack")
-
-[node name="Cloth" type="MultiMeshInstance3D" parent="Curtain"]
-layers = 1024
-multimesh = SubResource("CurtainCloth")
 
 [node name="Bedside" type="Node3D" parent="."]
 
@@ -945,77 +1873,77 @@ multimesh = SubResource("CurtainCloth")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.4, 0.395)
 use_collision = true
 size = Vector3(0.45, 0.8, 0.45)
-material = SubResource("Cabinet")
+material = SubResource("OldCabinet")
 layers = 1024
 
 [node name="Cabinet2" type="CSGBox3D" parent="Bedside"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0.4, 0.395)
 use_collision = true
 size = Vector3(0.45, 0.8, 0.45)
-material = SubResource("Cabinet")
+material = SubResource("OldCabinet")
 layers = 1024
 
 [node name="Drawers" type="MultiMeshInstance3D" parent="Bedside"]
 layers = 1024
-multimesh = SubResource("BedsideDrawers")
+multimesh = SubResource("OldBedsideDrawers")
 
 [node name="Knobs" type="MultiMeshInstance3D" parent="Bedside"]
 layers = 1024
-multimesh = SubResource("BedsideKnobs")
+multimesh = SubResource("OldBedsideKnobs")
 
 [node name="MonitorA" type="StaticBody3D" parent="Bedside"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.75, 0.33)
-script = ExtResource("f1")
+script = ExtResource("23")
 prompt = "Look at the heart monitor"
 message = "Dark. There is no power on this floor for it."
 
 [node name="Collision" type="CollisionShape3D" parent="Bedside/MonitorA"]
-shape = SubResource("MonitorABox")
+shape = SubResource("OldMonitorABox")
 
 [node name="Case" type="MultiMeshInstance3D" parent="Bedside/MonitorA"]
 layers = 1024
-multimesh = SubResource("BedsideMonitorACase")
+multimesh = SubResource("OldBedsideMonitorACase")
 
 [node name="Glass" type="MultiMeshInstance3D" parent="Bedside/MonitorA"]
 layers = 1024
-multimesh = SubResource("BedsideMonitorAGlass")
+multimesh = SubResource("OldBedsideMonitorAGlass")
 
 [node name="Knobs" type="MultiMeshInstance3D" parent="Bedside/MonitorA"]
 layers = 1024
-multimesh = SubResource("BedsideMonitorAKnobs")
+multimesh = SubResource("OldBedsideMonitorAKnobs")
 
 [node name="Screen" type="MeshInstance3D" parent="Bedside/MonitorA"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.02, 0.1765)
 visible = false
-mesh = SubResource("HeartQuad")
-material_override = SubResource("FlatTrace")
+mesh = SubResource("OldHeartQuad")
+material_override = SubResource("OldFlatTrace")
 layers = 1024
 cast_shadow = 0
 
 [node name="MonitorB" type="StaticBody3D" parent="Bedside"]
 transform = Transform3D(0.788, 0, -0.6157, 0, 1, 0, 0.6157, 0, 0.788, 5.4, 1.75, 0.42)
-script = ExtResource("12")
+script = ExtResource("24")
 
 [node name="Collision" type="CollisionShape3D" parent="Bedside/MonitorB"]
-shape = SubResource("MonitorBBox")
+shape = SubResource("OldMonitorBBox")
 
 [node name="Case" type="MultiMeshInstance3D" parent="Bedside/MonitorB"]
 layers = 1024
-multimesh = SubResource("BedsideMonitorBCase")
+multimesh = SubResource("OldBedsideMonitorBCase")
 
 [node name="Glass" type="MultiMeshInstance3D" parent="Bedside/MonitorB"]
 layers = 1024
-multimesh = SubResource("BedsideMonitorBGlass")
+multimesh = SubResource("OldBedsideMonitorBGlass")
 
 [node name="Knobs" type="MultiMeshInstance3D" parent="Bedside/MonitorB"]
 layers = 1024
-multimesh = SubResource("BedsideMonitorBKnobs")
+multimesh = SubResource("OldBedsideMonitorBKnobs")
 
 [node name="Screen" type="MeshInstance3D" parent="Bedside/MonitorB"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.02, 0.1765)
 visible = false
-mesh = SubResource("HeartQuad")
-material_override = SubResource("HeartTrace")
+mesh = SubResource("OldHeartQuad")
+material_override = SubResource("OldHeartTrace")
 layers = 1024
 cast_shadow = 0
 
@@ -1029,7 +1957,7 @@ omni_range = 2.2
 
 [node name="Beep" type="AudioStreamPlayer3D" parent="Bedside/MonitorB"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
-stream = ExtResource("14")
+stream = ExtResource("25")
 bus = &"SFX"
 max_distance = 9.0
 unit_size = 2.0
@@ -1037,42 +1965,42 @@ volume_db = -8.0
 
 [node name="Alarm" type="AudioStreamPlayer3D" parent="Bedside/MonitorB"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
-stream = ExtResource("15")
+stream = ExtResource("26")
 bus = &"SFX"
 max_distance = 30.0
 unit_size = 6.0
 
 [node name="Flat" type="AudioStreamPlayer3D" parent="Bedside/MonitorB"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
-stream = ExtResource("16")
+stream = ExtResource("27")
 bus = &"SFX"
 max_distance = 14.0
 unit_size = 4.0
 
 [node name="Order" type="StaticBody3D" parent="Bedside"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0.62, 2.16)
-script = ExtResource("17")
+script = ExtResource("28")
 prompt = "Read the night order"
 
 [node name="Collision" type="CollisionShape3D" parent="Bedside/Order"]
-shape = SubResource("OrderBox")
+shape = SubResource("OldOrderBox")
 
 [node name="Board" type="CSGBox3D" parent="Bedside/Order"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 size = Vector3(0.36, 0.42, 0.01)
-material = SubResource("Board")
+material = SubResource("OldBoard")
 layers = 1024
 
 [node name="Paper" type="CSGBox3D" parent="Bedside/Order"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0.007)
 size = Vector3(0.32, 0.37, 0.003)
-material = SubResource("TickingPlain")
+material = SubResource("OldTickingPlain")
 layers = 1024
 
 [node name="Clip" type="CSGBox3D" parent="Bedside/Order"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0.012)
 size = Vector3(0.12, 0.035, 0.02)
-material = SubResource("Chrome")
+material = SubResource("OldChrome")
 layers = 1024
 
 [node name="Text" type="Label3D" parent="Bedside/Order"]
@@ -1081,108 +2009,100 @@ pixel_size = 0.0008
 double_sided = false
 modulate = Color(0.1255, 0.1412, 0.1647, 1)
 text = "BED B"
-font = ExtResource("18")
+font = ExtResource("29")
 font_size = 32
 outline_size = 0
 layers = 1024
 
 [node name="GaugeRails" type="MultiMeshInstance3D" parent="Bedside"]
 layers = 1024
-multimesh = SubResource("BedsideGaugeRails")
+multimesh = SubResource("OldBedsideGaugeRails")
 
 [node name="Gauges" type="MultiMeshInstance3D" parent="Bedside"]
 layers = 1024
-multimesh = SubResource("Gauges")
+multimesh = SubResource("OldGauges")
 
 [node name="GaugeNeedles" type="MultiMeshInstance3D" parent="Bedside"]
 layers = 1024
-multimesh = SubResource("BedsideGaugeNeedles")
+multimesh = SubResource("OldBedsideGaugeNeedles")
 
 [node name="Bottles" type="MultiMeshInstance3D" parent="Bedside"]
 layers = 1024
-multimesh = SubResource("Bottles")
+multimesh = SubResource("OldBottles")
 
 [node name="DripStands" type="Node3D" parent="."]
 
 [node name="Stand" type="Node3D" parent="DripStands"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0, 0.5)
 
-[node name="Tubes" type="MultiMeshInstance3D" parent="DripStands/Stand"]
-layers = 1024
-multimesh = SubResource("DripStandsStandTubes")
-
 [node name="Bag" type="MultiMeshInstance3D" parent="DripStands/Stand"]
 layers = 1024
-multimesh = SubResource("DripStandsStandBag")
+multimesh = SubResource("OldDripStandsStandBag")
 
 [node name="Hose" type="CSGCylinder3D" parent="DripStands/Stand"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.3, 0)
 radius = 0.005
 height = 0.66
 sides = 5
-material = SubResource("Porcelain")
+material = SubResource("OldPorcelain")
 layers = 1024
 
 [node name="Body" type="StaticBody3D" parent="DripStands/Stand"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="DripStands/Stand/Body"]
-shape = SubResource("DripStandsStandBodyBox")
+shape = SubResource("OldDripStandsStandBodyBox")
 
 [node name="Stand2" type="Node3D" parent="DripStands"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 0.75)
 
-[node name="Tubes" type="MultiMeshInstance3D" parent="DripStands/Stand2"]
-layers = 1024
-multimesh = SubResource("DripStandsStand2Tubes")
-
 [node name="Bag" type="MultiMeshInstance3D" parent="DripStands/Stand2"]
 layers = 1024
-multimesh = SubResource("DripStandsStand2Bag")
+multimesh = SubResource("OldDripStandsStand2Bag")
 
 [node name="Hose" type="CSGCylinder3D" parent="DripStands/Stand2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.3, 0)
 radius = 0.005
 height = 0.66
 sides = 5
-material = SubResource("Porcelain")
+material = SubResource("OldPorcelain")
 layers = 1024
 
 [node name="Body" type="StaticBody3D" parent="DripStands/Stand2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="DripStands/Stand2/Body"]
-shape = SubResource("DripStandsStand2BodyBox")
+shape = SubResource("OldDripStandsStand2BodyBox")
 
 [node name="Windows" type="Node3D" parent="."]
 
 [node name="Night" type="MultiMeshInstance3D" parent="Windows"]
 layers = 1024
-multimesh = SubResource("WindowsNight")
+multimesh = SubResource("OldWindowsNight")
 
 [node name="Bars" type="MultiMeshInstance3D" parent="Windows"]
 layers = 1024
-multimesh = SubResource("WindowsBars")
+multimesh = SubResource("OldWindowsBars")
 
 [node name="Sills" type="MultiMeshInstance3D" parent="Windows"]
 layers = 1024
-multimesh = SubResource("WindowsSills")
+multimesh = SubResource("OldWindowsSills")
 
 [node name="Panes" type="StaticBody3D" parent="Windows"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 1.8, 3)
 
 [node name="Collision" type="CollisionShape3D" parent="Windows/Panes"]
-shape = SubResource("WindowsPanesBox")
+shape = SubResource("OldWindowsPanesBox")
 
 [node name="NeonFloor" type="MultiMeshInstance3D" parent="Windows"]
 layers = 1024
 cast_shadow = 0
-multimesh = SubResource("NeonFloor")
+multimesh = SubResource("OldNeonFloor")
 
 [node name="NeonWall" type="MultiMeshInstance3D" parent="Windows"]
 layers = 1024
 cast_shadow = 0
-multimesh = SubResource("NeonWall")
+multimesh = SubResource("OldNeonWall")
 
 [node name="Neon" type="SpotLight3D" parent="."]
 transform = Transform3D(0.4695, -0.2434, 0.8487, 0, 0.9613, 0.2756, -0.8829, -0.1294, 0.4513, 7.4, 2.7, 4)
@@ -1204,42 +2124,450 @@ omni_range = 4.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0.3, 3.75)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("22")
+script = ExtResource("30")
 
 [node name="Collision" type="CollisionShape3D" parent="Creaks"]
-shape = SubResource("CreakBox")
+shape = SubResource("OldCreakBox")
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="Creaks"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-stream = ExtResource("8")
+stream = ExtResource("21")
 bus = &"SFX"
 max_distance = 12.0
 unit_size = 3.0
 
 [node name="Occluder0" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.6, 0.08)
-occluder = SubResource("Occluder0")
+occluder = SubResource("OldOccluder0")
 
 [node name="Occluder1" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.6, 4.92)
-occluder = SubResource("Occluder1")
+occluder = SubResource("OldOccluder1")
 
 [node name="Occluder2" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.3, 2.5)
-occluder = SubResource("Occluder2")
+occluder = SubResource("OldOccluder2")
 
 [node name="Occluder3" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -0.1, 2.5)
-occluder = SubResource("Occluder3")
+occluder = SubResource("OldOccluder3")
 
 [node name="Occluder4" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 1.6, 3.7)
-occluder = SubResource("Occluder4")
+occluder = SubResource("OldOccluder4")
 
 [node name="Occluder5" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 1.6, 0.75)
-occluder = SubResource("Occluder5")
+occluder = SubResource("OldOccluder5")
 
 [node name="Occluder6" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 2.65, 2)
-occluder = SubResource("Occluder6")
+occluder = SubResource("OldOccluder6")
+
+[node name="Base" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+multimesh = SubResource("ShellBase")
+cast_shadow = 0
+
+[node name="Bumper" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+multimesh = SubResource("ShellBumper")
+cast_shadow = 0
+
+[node name="CeilingBars" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+multimesh = SubResource("ShellCeilingBars")
+cast_shadow = 0
+
+[node name="OpenTiles" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+multimesh = SubResource("ShellOpenTiles")
+cast_shadow = 0
+
+[node name="SagTile" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+multimesh = SubResource("ShellSagTile")
+
+[node name="FallenTile" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+multimesh = SubResource("ShellFallenTile")
+cast_shadow = 0
+
+[node name="Wires" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+multimesh = SubResource("ShellWiresCyl")
+cast_shadow = 0
+
+[node name="LightHouse" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+multimesh = SubResource("ShellLightHouse")
+cast_shadow = 0
+
+[node name="LightTubes" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+multimesh = SubResource("ShellLightTubesCyl")
+cast_shadow = 0
+
+[node name="MoldLow" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+cast_shadow = 0
+multimesh = SubResource("ShellMoldLowPic")
+
+[node name="Rust" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+cast_shadow = 0
+multimesh = SubResource("ShellRustPic")
+
+[node name="Water" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+cast_shadow = 0
+multimesh = SubResource("ShellWaterPic")
+
+[node name="Papers" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+multimesh = SubResource("ShellPapers")
+cast_shadow = 0
+
+[node name="Crumbs" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+multimesh = SubResource("ShellCrumbs")
+cast_shadow = 0
+
+[node name="WindowFrames" type="MultiMeshInstance3D" parent="Shell"]
+layers = 1024
+multimesh = SubResource("ShellWindowFrames")
+
+[node name="Panels" type="MultiMeshInstance3D" parent="Door"]
+layers = 1536
+multimesh = SubResource("DoorPanels")
+cast_shadow = 0
+
+[node name="Hinges" type="MultiMeshInstance3D" parent="Door"]
+layers = 1536
+multimesh = SubResource("DoorHingesCyl")
+cast_shadow = 0
+
+[node name="Number" type="MultiMeshInstance3D" parent="Door"]
+layers = 1536
+multimesh = SubResource("DoorNumber")
+cast_shadow = 0
+
+[node name="NumberTextIn" type="Label3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.93, 0.0275)
+pixel_size = 0.0014
+double_sided = false
+modulate = Color(0.1647, 0.149, 0.1333, 1)
+outline_size = 0
+text = "204"
+font_size = 52
+layers = 1536
+
+[node name="NumberTextOut" type="Label3D" parent="Door"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0.6, 1.93, -0.0275)
+pixel_size = 0.0014
+double_sided = false
+modulate = Color(0.1647, 0.149, 0.1333, 1)
+outline_size = 0
+text = "204"
+font_size = 52
+layers = 1536
+
+[node name="Panels" type="MultiMeshInstance3D" parent="Bathroom/OpenDoor"]
+layers = 1024
+multimesh = SubResource("BathroomOpenDoorPanels")
+cast_shadow = 0
+
+[node name="TileBase" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+multimesh = SubResource("BathroomTileBase")
+cast_shadow = 0
+
+[node name="LidHinge" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+multimesh = SubResource("BathroomLidHingeCyl")
+cast_shadow = 0
+
+[node name="Lid" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+multimesh = SubResource("BathroomLidMany")
+material_override = SubResource("OldPorcelain")
+
+[node name="CisternLid" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+multimesh = SubResource("BathroomCisternLid")
+
+[node name="Pipes" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+multimesh = SubResource("BathroomPipesCyl")
+cast_shadow = 0
+
+[node name="Stains" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+cast_shadow = 0
+multimesh = SubResource("BathroomStainsPic")
+
+[node name="BathMold" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+cast_shadow = 0
+multimesh = SubResource("BathroomBathMoldPic")
+
+[node name="RoundBars" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+multimesh = SubResource("BathroomRoundBarsCyl")
+cast_shadow = 0
+
+[node name="Taps" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+multimesh = SubResource("BathroomTapsCyl")
+cast_shadow = 0
+
+[node name="MirrorFrame" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+multimesh = SubResource("BathroomMirrorFrame")
+cast_shadow = 0
+
+[node name="SoapShelf" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+multimesh = SubResource("BathroomSoapShelf")
+cast_shadow = 0
+
+[node name="Cup" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+multimesh = SubResource("BathroomCupCyl")
+cast_shadow = 0
+
+[node name="Roll" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+multimesh = SubResource("BathroomRollCyl")
+cast_shadow = 0
+
+[node name="Medicine" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+multimesh = SubResource("BathroomMedicine")
+
+[node name="MedicineLine" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+multimesh = SubResource("BathroomMedicineLine")
+cast_shadow = 0
+
+[node name="BathWater" type="MultiMeshInstance3D" parent="Bathroom"]
+layers = 1024
+cast_shadow = 0
+multimesh = SubResource("BathroomBathWaterPic")
+
+[node name="RoundFrames" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsRoundFramesCyl")
+
+[node name="SoftMattress" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsSoftMattressMany")
+material_override = SubResource("OldTickingPlain")
+
+[node name="SoftPillows" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsSoftPillowsMany")
+material_override = SubResource("OldTickingPlain")
+
+[node name="Blankets" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsBlanketsMany")
+material_override = SubResource("BlanketGreen")
+
+[node name="Drape" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsDrape")
+
+[node name="Casters" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsCastersCyl")
+cast_shadow = 0
+
+[node name="BedCards" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsBedCards")
+cast_shadow = 0
+
+[node name="BedText" type="Label3D" parent="Beds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0.72, 2.153)
+pixel_size = 0.0012
+double_sided = false
+modulate = Color(0.1647, 0.149, 0.1333, 1)
+outline_size = 0
+text = "BED A"
+font_size = 40
+layers = 1024
+
+[node name="StrapsRound" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsStrapsRoundCyl")
+cast_shadow = 0
+
+[node name="LampArmA" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsLampArmA")
+cast_shadow = 0
+
+[node name="ReadingA" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsReadingACyl")
+cast_shadow = 0
+
+[node name="CallCordA" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsCallCordACyl")
+cast_shadow = 0
+
+[node name="HosesA" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsHosesACyl")
+cast_shadow = 0
+
+[node name="GaugeRimsA" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsGaugeRimsACyl")
+cast_shadow = 0
+
+[node name="GaugeStemsA" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsGaugeStemsACyl")
+cast_shadow = 0
+
+[node name="LampArmB" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsLampArmB")
+cast_shadow = 0
+
+[node name="ReadingB" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsReadingBCyl")
+cast_shadow = 0
+
+[node name="CallCordB" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsCallCordBCyl")
+cast_shadow = 0
+
+[node name="HosesB" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsHosesBCyl")
+cast_shadow = 0
+
+[node name="GaugeRimsB" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsGaugeRimsBCyl")
+cast_shadow = 0
+
+[node name="GaugeStemsB" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsGaugeStemsBCyl")
+cast_shadow = 0
+
+[node name="Folds" type="MultiMeshInstance3D" parent="Curtain"]
+layers = 1024
+multimesh = SubResource("CurtainFoldsCyl")
+
+[node name="Hooks" type="MultiMeshInstance3D" parent="Curtain"]
+layers = 1024
+multimesh = SubResource("CurtainHooksCyl")
+cast_shadow = 0
+
+[node name="RoundTrack" type="MultiMeshInstance3D" parent="Curtain"]
+layers = 1024
+multimesh = SubResource("CurtainRoundTrackCyl")
+cast_shadow = 0
+
+[node name="Tops" type="MultiMeshInstance3D" parent="Bedside"]
+layers = 1024
+multimesh = SubResource("BedsideTops")
+
+[node name="Vase" type="MultiMeshInstance3D" parent="Bedside"]
+layers = 1024
+multimesh = SubResource("BedsideVaseCyl")
+cast_shadow = 0
+
+[node name="Stalks" type="MultiMeshInstance3D" parent="Bedside"]
+layers = 1024
+multimesh = SubResource("BedsideStalksCyl")
+cast_shadow = 0
+
+[node name="Cups" type="MultiMeshInstance3D" parent="Bedside"]
+layers = 1024
+multimesh = SubResource("BedsideCupsCyl")
+cast_shadow = 0
+
+[node name="Tissue" type="MultiMeshInstance3D" parent="Bedside"]
+layers = 1024
+multimesh = SubResource("BedsideTissue")
+
+[node name="Rim" type="MultiMeshInstance3D" parent="Bedside/MonitorA"]
+layers = 1024
+multimesh = SubResource("BedsideMonitorARim")
+cast_shadow = 0
+
+[node name="Vents" type="MultiMeshInstance3D" parent="Bedside/MonitorA"]
+layers = 1024
+multimesh = SubResource("BedsideMonitorAVents")
+cast_shadow = 0
+
+[node name="Lead" type="MultiMeshInstance3D" parent="Bedside/MonitorA"]
+layers = 1024
+multimesh = SubResource("BedsideMonitorALeadCyl")
+cast_shadow = 0
+
+[node name="Rim" type="MultiMeshInstance3D" parent="Bedside/MonitorB"]
+layers = 1024
+multimesh = SubResource("BedsideMonitorBRim")
+cast_shadow = 0
+
+[node name="Vents" type="MultiMeshInstance3D" parent="Bedside/MonitorB"]
+layers = 1024
+multimesh = SubResource("BedsideMonitorBVents")
+cast_shadow = 0
+
+[node name="Lead" type="MultiMeshInstance3D" parent="Bedside/MonitorB"]
+layers = 1024
+multimesh = SubResource("BedsideMonitorBLeadCyl")
+cast_shadow = 0
+
+[node name="RoundTubes" type="MultiMeshInstance3D" parent="DripStands/Stand"]
+layers = 1024
+multimesh = SubResource("DripStandsStandRoundTubesCyl")
+
+[node name="Casters" type="MultiMeshInstance3D" parent="DripStands/Stand"]
+layers = 1024
+multimesh = SubResource("DripStandsStandCastersCyl")
+cast_shadow = 0
+
+[node name="BagLabel" type="MultiMeshInstance3D" parent="DripStands/Stand"]
+layers = 1024
+multimesh = SubResource("DripStandsStandBagLabel")
+cast_shadow = 0
+
+[node name="Clamp" type="MultiMeshInstance3D" parent="DripStands/Stand"]
+layers = 1024
+multimesh = SubResource("DripStandsStandClampCyl")
+cast_shadow = 0
+
+[node name="RoundTubes" type="MultiMeshInstance3D" parent="DripStands/Stand2"]
+layers = 1024
+multimesh = SubResource("DripStandsStand2RoundTubesCyl")
+
+[node name="Casters" type="MultiMeshInstance3D" parent="DripStands/Stand2"]
+layers = 1024
+multimesh = SubResource("DripStandsStand2CastersCyl")
+cast_shadow = 0
+
+[node name="BagLabel" type="MultiMeshInstance3D" parent="DripStands/Stand2"]
+layers = 1024
+multimesh = SubResource("DripStandsStand2BagLabel")
+cast_shadow = 0
+
+[node name="Clamp" type="MultiMeshInstance3D" parent="DripStands/Stand2"]
+layers = 1024
+multimesh = SubResource("DripStandsStand2ClampCyl")
+cast_shadow = 0
+
+[node name="Slippers" type="MultiMeshInstance3D" parent="Beds"]
+layers = 1024
+multimesh = SubResource("BedsSlippers")

@@ -579,8 +579,11 @@ RearCorridor/ServiceDoor/LeafLeft/ServiceDoorTrim0
 Room204/Bedside/MonitorA/Screen
 Room204/Bedside/MonitorB/Screen
 Room204/Door/Fittings
+Room204/Door/Hinges
 Room204/Door/Leaf
+Room204/Door/Number
 Room204/Door/Pane
+Room204/Door/Panels
 Room204/Windows/NeonFloor
 Room204/Windows/NeonWall
 SurgerySuite/AlcoveDoor/Beads
