@@ -103,5 +103,6 @@ func _enter() -> void:
 	var scene: PackedScene = ResourceLoader.load_threaded_get(map.entry_scene_path)
 	Input.emulate_mouse_from_touch = false
 	var level := scene.instantiate()
-	StartDiary.begin(level)
+	# Not by its name: scripts that start before the autoloads, like the tests, would not compile.
+	get_node("/root/StartDiary").begin(level)
 	get_tree().change_scene_to_node(level)
