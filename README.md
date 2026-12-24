@@ -242,7 +242,8 @@ Sheet `docs/sketches/09_pediatric_ward_room.svg`, `scenes/rooms/09_childrens_roo
 - The night lamp throws the shadow of the nursery mobile on the ceiling. Only the mobile and Lukas block that lamp. Nudge the crib and the shadow walks (`scripts/crib.gd`).
 - The tray fills the gap between crib and bed. Rolling it aside is loud and is saved (`scripts/rolling_tray.gd`). A spare battery stands on the floor behind it. Afterwards a pair of shoes stands outside the door, seen only through the low glass, once.
 - The chair rocks while you look elsewhere.
-- The mural, `assets/textures/forest_mural.png`, is the one drawn on the sheet.
+- The mural, `assets/textures/forest_mural.png`, is the one drawn on the sheet. The wall shows an aged copy, `mural_aged.png`. `tools/build_mural.py` makes it and the pinboard, `child_drawings.png`. The puzzle takes its animals from the clean one.
+- The low glass has its own darker tint, or the shoes behind it cannot be seen.
 
 ### Mission 07, the lullaby
 
