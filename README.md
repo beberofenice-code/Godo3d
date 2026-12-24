@@ -231,6 +231,9 @@ Surgery (12) is a purple wall for now.
 
 Nothing walks here yet.
 
+The third floor corridor and the stair have their finished look, from the tiles, plaster and floor of Emergency and the steps of the lobby. The green stripe leads to the stair only.
+The second floor corridor (`SecondFloor`) is still plain grey-box.
+
 ## The children's room
 
 Sheet `docs/sketches/09_pediatric_ward_room.svg`, `scenes/rooms/09_childrens_room.tscn`, at the west end of the second floor corridor.
