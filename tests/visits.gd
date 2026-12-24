@@ -62,7 +62,7 @@ func _test_fright() -> void:
 	await _until(func() -> bool: return not jose.away, 8.0)
 	check(jose.visits.part == VisitDirector.Part.FRIGHT and jose.still, "the first visit is a fright")
 	var far := jose.global_position.distance_to(player.global_position)
-	check(far > 2.5 and far < 5.5, "right behind him, %.1f m" % far)
+	check(far > 1.7 and far < 4.0, "right behind him, %.1f m" % far)
 	var to := jose.global_position - player.global_position
 	check((-player.global_basis.z).angle_to(Vector3(to.x, 0, to.z)) > deg_to_rad(100.0), "where he does not look")
 	check(not (jose.get_node("Lamp") as Node3D).visible, "its lamp is dark")
@@ -74,7 +74,11 @@ func _test_fright() -> void:
 	check((jose.visits.get_node("Sting") as AudioStreamPlayer).playing, "he turns round, and there it is")
 	check((jose.get_node("Lamp") as Node3D).visible, "its lamp shines in his eyes")
 	check(player.heart.fear > 0.8, "his heart jumps: %.2f" % player.heart.fear)
-	await _until(func() -> bool: return jose.away, 2.0)
+	var nearest := [INF]
+	await _until(func() -> bool:
+		nearest[0] = minf(nearest[0], jose._flat_distance(player.global_position))
+		return jose.away, 2.0)
+	check(nearest[0] < minf(1.1, far) and nearest[0] > 0.8, "it lunges at him, up to %.2f m" % nearest[0])
 	check(jose.away, "gone")
 	await process_frame
 	await process_frame

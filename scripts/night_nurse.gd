@@ -340,6 +340,7 @@ func look_round(_near: Array[Vector3]) -> void:
 
 
 func show_face() -> void:
+	super()
 	_gasp.play()
 
 

@@ -2,7 +2,7 @@ class_name VisitDirector
 extends Node
 ## Decides when Dr. Jose or the night nurse is there at all. Most of the time they are not:
 ##   AWAY: gone, and nothing is heard of them. Running and loud doors bring the next visit sooner, an alarm brings it at once.
-##   FRIGHT: it stands behind him in the dark. When he turns round it is right there, and then it is gone. It does no harm.
+##   FRIGHT: it stands behind him in the dark. When he turns round it lunges at him, and then it is gone. It does no harm.
 ##   SURVEY: it comes from where he does not look, looks about near him, and walks on for a little. This one can catch him.
 ##   LEAVE: it walks its round, and is gone as soon as nobody sees it.
 ## What the story needs still brings it, see Hunter.lure(): an alarm, the generator, the squeal of a gate.
@@ -21,13 +21,16 @@ const RUNS := 10.0
 const RUN_SPEEDS := 3.0
 
 ## Behind him, so far off in m and so far round from where he looks.
-const BEHIND := Vector2(3.2, 5.0)
+const BEHIND := Vector2(2.3, 3.6)
 const BEHIND_ANGLE := Vector2(deg_to_rad(115.0), deg_to_rad(180.0))
 ## It waits for him to turn round. Then it makes a small sound, and waits once more.
 const WAITS := 6.0
 const WAITS_ON := 6.0
 const LOSES_INTEREST := 9.0
 const SHOWS_FOR := 0.6
+## In m/s, and how near it comes. Only where nothing stands between them.
+const LUNGES := 7.0
+const LUNGES_TO := 0.95
 const LAMP_OUT := 0.4
 const TRIES := 6.0
 ## It is in his eyes: so near the middle of the picture, and no farther off, in m.
@@ -77,6 +80,7 @@ var _spot := Vector3.INF
 var _trying := 0.0
 var _plans_fright := false
 var _shows := 0.0
+var _lunges := false
 var _stung := false
 var _had_turn := false
 
@@ -232,6 +236,9 @@ func _try_fright() -> bool:
 	var at := _on_floor(player.global_position - player.global_basis.z.rotated(Vector3.UP, angle) * randf_range(BEHIND.x, BEHIND.y))
 	if at == Vector3.INF or at.distance_to(player.global_position) < BEHIND.x - 0.4 or is_seen(at) or not hunter._clear(eye, at + Vector3.UP * 1.6):
 		return false
+	# Rather where nothing stands between them.
+	if _trying < TRIES * 0.6 and not _straight(at, player.global_position):
+		return false
 	hunter.still = true
 	hunter.turn_up(at, _facing(at, player.global_position))
 	part = Part.FRIGHT
@@ -246,12 +253,17 @@ func _frighten(delta: float) -> void:
 	hunter.rotation.y = _facing(hunter.global_position, player.global_position)
 	if _shows > 0.0:
 		_shows -= delta
+		var gap := hunter._flat_distance(player.global_position)
+		if _lunges and gap > LUNGES_TO:
+			var at := hunter.global_position
+			hunter.global_position = at.move_toward(Vector3(player.global_position.x, at.y, player.global_position.z), minf(LUNGES * delta, gap - LUNGES_TO))
 		if _shows <= 0.0:
 			player.lamp.go_out(LAMP_OUT)
 			_send_off(aways)
 		return
 	if _in_his_eyes():
 		_shows = SHOWS_FOR
+		_lunges = _straight(hunter.global_position, player.global_position)
 		hunter.show_face()
 		_scare()
 		return
@@ -402,6 +414,10 @@ func _way(from: Vector3, to: Vector3) -> float:
 	for i in range(1, path.size()):
 		far += path[i].distance_to(path[i - 1])
 	return far
+
+
+func _straight(from: Vector3, to: Vector3) -> bool:
+	return _way(from, to) < from.distance_to(to) + 0.25
 
 
 func _facing(from: Vector3, to: Vector3) -> float:

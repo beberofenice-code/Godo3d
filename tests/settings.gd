@@ -73,6 +73,17 @@ func _test_screen() -> void:
 	await _tap(current_scene.get_node("%Settings"))
 	Settings.change("preset", "low")
 	check(Settings.value("scale") == 0.6 and not Settings.value("shadows") and not Settings.value("grain"), "LOW sets scale, shadows and grain")
+	for chip: String in ["Mali-G52", "Mali-G52 MC2", "Mali-G57 MC2", "Mali-T830", "PowerVR Rogue GE8320", "Adreno (TM) 506", "Adreno (TM) 610", "Adreno (TM) 619"]:
+		check(Settings.advice_for(chip, 6_000_000_000).get("fps") == 30, "%s starts with LOW and an even 30" % chip)
+	for chip: String in ["Mali-G77 MC9", "Mali-G68 MC4", "Mali-G610 MC6", "Mali-G715", "Adreno (TM) 642L", "Adreno (TM) 730", "Immortalis-G715", "Xclipse 920"]:
+		check(Settings.advice_for(chip, 6_000_000_000).is_empty(), "%s starts with MEDIUM" % chip)
+	check(not Settings.advice_for("Mali-G77 MC9", 2_900_000_000).is_empty() and Settings.advice_for("Mali-G77 MC9", 0).is_empty(), "with 3 GB of memory it is LOW, too")
+	Settings.advice = Settings.advice_for("Mali-G52", 3_900_000_000)
+	Settings.reset("graphics")
+	check(Settings.value("preset") == "low" and Settings.value("fps") == 30, "there RESET DEFAULTS leads back to LOW")
+	Settings.advice = {}
+	Settings.reset("graphics")
+	Settings.change("preset", "low")
 	Settings.change("shadows", true)
 	check(Settings.value("preset") == "custom", "changing one by hand makes it custom")
 	await _frames(2)

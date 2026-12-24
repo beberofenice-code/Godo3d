@@ -126,9 +126,11 @@ func comes_from() -> PackedVector3Array:
 
 ## His lamp goes on, right in his eyes.
 func show_face() -> void:
+	super()
 	_lamp.visible = true
 	_set_tilt(-_tilt)
 	_snap.play()
+	_swing.play()
 
 
 func make_him_turn() -> void:

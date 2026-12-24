@@ -4,8 +4,9 @@ extends Node3D
 
 func _ready() -> void:
 	add_to_group("settings")
+	add_to_group("sparing")
 	apply_settings()
 
 
 func apply_settings() -> void:
-	visible = Settings.value("grain")
+	visible = Settings.value("grain") and not Settings.sparing

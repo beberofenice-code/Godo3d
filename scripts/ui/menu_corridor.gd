@@ -54,6 +54,8 @@ func _process(delta: float) -> void:
 
 func apply_settings() -> void:
 	get_viewport().scaling_3d_scale = Settings.value("scale")
+	get_viewport().msaa_3d = Viewport.MSAA_2X if Settings.shadows() else Viewport.MSAA_DISABLED
+	_exit_light.shadow_enabled = Settings.shadows()
 
 
 ## The sign dips twice every seven seconds.

@@ -198,9 +198,11 @@ func walk_off() -> void:
 			_patrol_index = i
 
 
-## In a fright: he has turned round.
+## In a fright: he has turned round. It reaches for him, but it does not get him.
 func show_face() -> void:
-	pass
+	state = State.SWING
+	_animations.speed_scale = 1.0
+	_animations.play(strike, 0.06)
 
 
 ## In a fright: he has not.

@@ -97,7 +97,45 @@ func _frames() -> void:
 	for i in 40:
 		smooth._useless_for = 0.0
 		smooth.judge(10.0 + i, 1.5)
-	check(smooth.scale >= 0.499, "never below half")
+	check(smooth.scale >= 0.399, "never below 40 %%: %.2f" % smooth.scale)
+	var player: Player = level.get_node("Player")
+	Settings.change("preset", "medium")
+	Settings.change("fps", 60)
+	var lantern: Light3D = level.get_node("Landing/GuardDesk/Lantern/Light")
+	check(player.flashlight.shadow_enabled and lantern.shadow_enabled and not Settings.sparing, "the settings bring the shadows back")
+	var spared := 0.0
+	# A phone that gets no faster, whatever is left out.
+	for i in 90:
+		smooth.judge(36.0, 1.5)
+		if Settings.sparing and spared == 0.0:
+			spared = i * 1.5
+	check(spared > 0.0 and spared < 15.0, "if fewer dots do not help, it does without shadows after %.0f s" % spared)
+	check(not player.flashlight.shadow_enabled and not lantern.shadow_enabled, "no lamp throws any")
+	check((level.get_node("ChildrensRoom/NightLamp/Light") as Light3D).shadow_enabled, "but for the toy on the ceiling")
+	check(Engine.max_fps == 30, "and at last there are an even 30 pictures a second")
+	check(Settings.value("shadows") and Settings.value("fps") == 60, "the settings stay as they are")
+	for i in 40:
+		smooth.judge(30.0, 1.5)
+	check(is_equal_approx(smooth.scale, most), "with time left for the full picture")
+	Settings.change("preset", "medium")
+	check(Engine.max_fps == 60 and player.flashlight.shadow_enabled, "a new setting starts over")
+	# A jam of a few seconds, then all is well.
+	for i in 2:
+		smooth.judge(36.0, 1.5)
+	check(not Settings.sparing, "a short jam changes no shadows")
+	for i in 20:
+		smooth.judge(36.0, 1.5)
+		if Settings.sparing:
+			break
+	for i in 60:
+		smooth.judge(60.0, 1.5)
+	check(not Settings.sparing and player.flashlight.shadow_enabled, "without trouble for a while, the shadows come back")
+	Settings.change("preset", "medium")
+	# One that gets faster with fewer dots, but not enough.
+	for i in 90:
+		smooth.judge(18.0 / smooth.scale * (1.3 if Settings.sparing else 1.0), 1.5)
+	check(Settings.sparing and is_equal_approx(smooth.scale, 0.4) or Engine.max_fps == 30, "a weak one ends with little: %.2f, %d pictures" % [smooth.scale, Engine.max_fps])
+	Settings.change("preset", "medium")
 	Settings.reset("graphics")
 
 

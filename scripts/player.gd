@@ -82,6 +82,7 @@ func _ready() -> void:
 	_outside_arm.add_excluded_object(get_rid())
 	_show_view()
 	add_to_group("settings")
+	add_to_group("sparing")
 	apply_settings()
 	if not DisplayServer.is_touchscreen_available():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -344,7 +345,7 @@ func straighten(seconds: float) -> void:
 
 
 func apply_settings() -> void:
-	flashlight.shadow_enabled = Settings.value("shadows")
+	flashlight.shadow_enabled = Settings.shadows()
 
 
 ## How far away he can be heard, in m. Follows his real speed, so pushing a wall is silent.

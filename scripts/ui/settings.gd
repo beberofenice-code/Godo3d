@@ -24,6 +24,11 @@ const PRESETS := {
 	"medium": {"scale": 0.85, "shadows": true, "grain": true},
 	"high": {"scale": 1.0, "shadows": true, "grain": true},
 }
+## Phones that need a lighter picture from the first start on, by the name of their graphics chip. Such as the Mali-G52 in
+## a Realme C21Y.
+const WEAK_CHIPS := "Mali-(T|4)\\d+|Mali-G(31|51|52|57)\\b|PowerVR|Adreno[^0-9]*([1-5]\\d\\d|6[01]\\d)\\b"
+## Or by their memory, in bytes: sold as 3 GB.
+const LITTLE_MEMORY := 3.2e9
 const BUSES := {"master": &"Master", "sfx": &"SFX", "ambience": &"Ambience"}
 const SUBTITLE_SCALE := {"s": 0.82, "m": 1.0, "l": 1.3}
 ## Left and right in the 3D sounds: with headphones, and on a phone's speaker.
@@ -31,6 +36,11 @@ const PANNING := 1.6
 const PANNING_SPEAKER := 0.6
 
 static var path := "user://settings.cfg"
+
+## The phone is too slow for shadows and haze, see scripts/smooth_frames.gd. The settings stay as they are.
+static var sparing := false
+## What this phone starts with instead of DEFAULTS.
+static var advice := {}
 
 static var _values := _all_defaults()
 static var _manager: Settings
@@ -49,6 +59,8 @@ func _ready() -> void:
 		SaveGame.path = "user://save_test_%d.json" % OS.get_process_id()
 		Progress.path = "user://progress_test_%d.cfg" % OS.get_process_id()
 	else:
+		if OS.has_feature("mobile"):
+			advice = advice_for(RenderingServer.get_video_adapter_name(), OS.get_memory_info().get("physical", 0))
 		load_file()
 	get_tree().node_added.connect(_on_node_added)
 	_apply()
@@ -73,6 +85,19 @@ static func change(key: String, to: Variant) -> void:
 	_apply_all()
 
 
+## What a phone with this chip and so much memory should start with. Nothing: the defaults.
+static func advice_for(chip: String, memory: int) -> Dictionary:
+	if RegEx.create_from_string(WEAK_CHIPS).search(chip) == null and (memory <= 0 or memory > LITTLE_MEMORY):
+		return {}
+	# An even 30 looks smoother than anything between 30 and 60.
+	return PRESETS.low.merged({"fps": 30})
+
+
+## Are lamps to throw shadows now?
+static func shadows() -> bool:
+	return _values.shadows and not sparing
+
+
 ## The preset that the three values add up to, or "custom".
 static func preset() -> String:
 	for title: String in PRESETS:
@@ -84,6 +109,8 @@ static func preset() -> String:
 
 static func reset(section: String) -> void:
 	_values.merge(DEFAULTS[section], true)
+	if section == "graphics":
+		_values.merge(advice, true)
 	_apply_all()
 
 
@@ -137,7 +164,7 @@ static func _all_defaults() -> Dictionary:
 	var all := {}
 	for section: String in DEFAULTS:
 		all.merge(DEFAULTS[section])
-	return all
+	return all.merged(advice, true)
 
 
 static func _apply_all() -> void:

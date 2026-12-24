@@ -19,11 +19,18 @@ const SEEN_FROM: Dictionary[NodePath, Array] = {
 	^"Pharmacy/Spotlight/Beam": [AABB(Vector3(-33, -1, -17), Vector3(19, 4.4, 16))],
 }
 
+## Without shadows it shines through the floor. Then it burns from the first stairs on.
+const WITHOUT_SHADOWS: Dictionary[NodePath, Array] = {
+	^"Landing/GuardDesk/Lantern/Light": [AABB(Vector3(-12, 1.0, -15), Vector3(26, 10.5, 16)), AABB(Vector3(-24, 3, -17), Vector3(12, 4.5, 18))],
+}
+
 ## The ward, the corridor behind it and room 204. Not the shaft of the chute between them.
 const EAST_WING: Array[AABB] = [
 	AABB(Vector3(14, 3.5, -16.5), Vector3(18.5, 3.8, 9.4)), AABB(Vector3(14, 3.5, -5.95), Vector3(12, 3.8, 3.5)),
 	AABB(Vector3(26, 3.5, -7), Vector3(6.5, 3.8, 5)),
 ]
+## Here the shadow is what there is to see, and only a toy throws it.
+const KEEPS_SHADOW: Array[NodePath] = [^"ChildrensRoom/NightLamp/Light"]
 const EVERYTHING := 0xFFFFF
 ## Chapel, cell, surgery, laundry, basement stair and passage, elevator car, waiting room and X-ray booth, pharmacy
 ## and MRI.
@@ -35,11 +42,25 @@ const NOT_FROM_THERE := 128 | 256 | 4096 | 8192 | 16384 | 65536 | 131072 | 26214
 var watched := Vector3.INF
 
 var _lamps: Dictionary[Light3D, Array] = {}
+## All that throw shadows, but for his own.
+var _casting: Array[Light3D] = []
 
 
 func _ready() -> void:
+	for lamp: Light3D in get_parent().find_children("*", "Light3D", true, false):
+		if lamp.shadow_enabled and lamp != player.flashlight and not get_parent().get_path_to(lamp) in KEEPS_SHADOW:
+			_casting.append(lamp)
+	add_to_group("settings")
+	add_to_group("sparing")
+	apply_settings()
+
+
+## Shadows take a weak phone half of its time: everything around such a lamp is drawn three times.
+func apply_settings() -> void:
+	for lamp in _casting:
+		lamp.shadow_enabled = Settings.shadows()
 	for path in SEEN_FROM:
-		_lamps[get_parent().get_node(path) as Light3D] = SEEN_FROM[path]
+		_lamps[get_parent().get_node(path) as Light3D] = SEEN_FROM[path] if Settings.shadows() else WITHOUT_SHADOWS.get(path, SEEN_FROM[path])
 
 
 func _process(_delta: float) -> void:
