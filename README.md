@@ -581,3 +581,5 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `scripts/start_diary.gd` (autoload `StartDiary`, Android only) notes how far the start of the hospital gets. After a failed start the main menu shows a report, and each new try leaves something out: a way that worked is kept. `scripts/sound_guard.gd` works around an engine bug. Raise `config/test_build` together with `version/code`. Take both out before the release, like the FPS readout.
 
 Phones draw with OpenGL (`rendering_method.mobile="gl_compatibility"`): in Vulkan the start takes more than twice the memory. Take pictures for the look with `--rendering-method gl_compatibility --rendering-driver opengl3`.
+
+Check every built app with `tools/check_apk.sh game.apk` before it goes to a phone: it starts the hospital with nothing but the app in reach.

@@ -1,6 +1,7 @@
 extends SceneTree
 ## Every node written in a scene file is there once it is loaded. Godot leaves one out without a word when the number before
 ## it has a mistake in it. And no two resources in a file share an id: Godot keeps only one of them.
+## And nothing is loaded from outside the game: on this computer it would work, on a phone the game closes.
 ## And no cut-out material keeps its shine: in the Mobile renderer it would get no light from any lamp.
 ##   godot --headless --path . -s tests/scenes.gd
 
@@ -30,6 +31,13 @@ func _initialize() -> void:
 			ids[found.get_string(1)] = true
 		_check(twice.is_empty(), "%s %s" % [path, "has two of " + ", ".join(twice) if twice else "has each id once"])
 		_check(missing.is_empty(), "%s %s" % [path, "lacks " + ", ".join(missing) if missing else "is whole"])
+	var outside: PackedStringArray = []
+	var link := RegEx.create_from_string("(?:ext_resource[^\\n]* path=|preload\\(|load\\()\"([^\"]+)\"")
+	for path in files + _files("res://", ".tres") + _files("res://scripts", ".gd") + _files("res://", ".gdshader"):
+		for found in link.search_all(FileAccess.get_file_as_string(path)):
+			if not found.get_string(1).begins_with("res://") and not found.get_string(1).begins_with("uid://"):
+				outside.append("%s: %s" % [path, found.get_string(1)])
+	_check(outside.is_empty(), "nothing comes from outside the game" + (", but " + ", ".join(outside) if outside else ""))
 	var dark: PackedStringArray = []
 	var looks := _files("res://materials", ".tres")
 	looks.append_array(files)
