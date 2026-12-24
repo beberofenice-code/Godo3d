@@ -63,21 +63,26 @@ func resume() -> void:
 	if data.is_empty():
 		return
 	_is_ours = true
-	for path: String in data.open:
-		if _doors.has(path):
-			_doors[path].open(true)
 	for path: String in data.taken:
 		if _things.has(path):
 			_things[path].queue_free()
-	for path: String in data.states:
-		if _stateful.has(path):
-			_stateful[path].load_state(data.states[path])
+	put_back(data.open, data.states)
 	player.items.assign(data.items)
 	player.wake_at(Vector3(data.position[0], data.position[1], data.position[2]), data.facing, data.crouched)
 	# He wakes beside it. That is no new visit.
 	_near = _lantern_in_reach()
 	if caught:
 		player.hud.show_message("You wake up at %s. Everything you did after it is lost." % data.lantern)
+
+
+## These doors stand open, and every node here is as it says.
+func put_back(open: Array, states: Dictionary) -> void:
+	for path: String in open:
+		if _doors.has(path):
+			_doors[path].open(true)
+	for path: String in states:
+		if _stateful.has(path):
+			_stateful[path].load_state(states[path])
 
 
 ## After Dr. Jose has caught him: starts the level again from the save. False if there is none.

@@ -132,7 +132,10 @@ func _ready() -> void:
 		# The same for everybody.
 		boilers.valves.night = Network.it.night
 	# After _start is set, which stays the ambulance doors.
-	_saving.resume()
+	if ShiftDirector.is_on():
+		($Shift as ShiftDirector).prepare()
+	else:
+		_saving.resume()
 	($Morgue as Morgue).settle()
 	if boilers.crawl.state == VeinCrawl.State.SEALED:
 		front_doors.grow()
@@ -147,8 +150,8 @@ func _ready() -> void:
 		_jose.guard(_emergency_round, WAITS_FOR_HIM)
 	_cafeteria.settle()
 	_widen_round()
-	if Network.in_match():
-		landing.pedro_is_out = Team.plays("pedro")
+	if Network.in_match() or ShiftDirector.is_on():
+		landing.pedro_is_out = Team.plays("pedro") or ShiftDirector.is_on()
 	# First, because the other one catches up on what the others have told while this phone was loading.
 	($Hunters as SharedHunters).begin()
 	($Shared as SharedWorld).begin()
@@ -183,6 +186,11 @@ func ring_pager() -> void:
 func _wake_readers() -> void:
 	for gate in _card_gates:
 		gate.powered = true
+
+
+## In a quarantine shift: the bay gate brings him to the ambulance doors.
+func call_jose_to_emergency() -> void:
+	_jose.guard(_emergency_round, WAITS_FOR_HIM)
 
 
 ## Flat, even light and no fog, for checking sizes.
@@ -227,6 +235,7 @@ func _calm_down() -> void:
 	($Radiology as Radiology).tuner.stop()
 	if ($BoilerRoom as BoilerRoom).crawl.state != VeinCrawl.State.SEALED:
 		($BoilerRoom as BoilerRoom).settle_down()
+	($Shift as ShiftDirector).calm_down()
 
 
 ## Co-op, on all phones: nobody was left standing.

@@ -49,6 +49,8 @@ var state := State.ASLEEP
 ## How far they have come, in m along the way.
 var front := 0.0
 
+## In a quarantine shift the pump decides how far they get, and nothing is sealed.
+var _creeping := false
 var _time := 0.0
 var _held := 0.0
 var _buzz := 0.0
@@ -82,6 +84,20 @@ func sleep() -> void:
 	front = 0.0
 	_slither.stop()
 	_show()
+
+
+## So far along their way, in m. 0: back under the boiler.
+func creep_to(far: float) -> void:
+	_creeping = far > 0.0
+	if not _creeping:
+		sleep()
+		return
+	if state != State.CRAWLING:
+		state = State.CRAWLING
+		_held = 0.0
+		_roar.play()
+		_slither.play()
+	front = far
 
 
 ## They fill the room behind the door.
@@ -124,8 +140,9 @@ static func way_to(at: Vector3) -> float:
 func _physics_process(delta: float) -> void:
 	if state != State.CRAWLING:
 		return
-	_time += delta
-	front = front_at(_time)
+	if not _creeping:
+		_time += delta
+		front = front_at(_time)
 	_show()
 	_follow()
 	_buzz -= delta
@@ -134,14 +151,14 @@ func _physics_process(delta: float) -> void:
 		Settings.buzz(40)
 	var at := player.global_position
 	# In a squad the door waits for the last one who can still run.
-	if not _runs(player) and not Team.others().any(_runs) and (at.x > OUT or Team.others().any(func(mate: Teammate) -> bool: return not mate.is_down())):
+	if not _creeping and not _runs(player) and not Team.others().any(_runs) and (at.x > OUT or Team.others().any(func(mate: Teammate) -> bool: return not mate.is_down())):
 		seal()
 		escaped.emit()
 		return
 	_held = _held + delta if way_to(at) < front - TIPS and _runs(player) else 0.0
 	if _held > HOLDS_AFTER:
 		_held = 0.0
-		if not Team.others():
+		if not Team.others() and not _creeping:
 			_slither.stop()
 			state = State.ASLEEP
 		caught_player.emit()

@@ -28,6 +28,8 @@ var grown := false
 var cut := false
 ## Both levers are free of it, and it knows.
 var stirred := false
+## A quarantine shift: the two circuits do not wake the boiler, and 1F holds from the start.
+var calm := false
 
 var _growth := 0.0
 var _due := false
@@ -206,7 +208,7 @@ func _on_lever(_by: Player, lever: BreakerLever) -> void:
 		grid.turn_on(lever.circuit)
 		if _stirs_growth():
 			player.hud.show_message("B1 and 2F are on. Something in the corridor starts to move.")
-		elif grid.is_on("B1") and grid.is_on("1F"):
+		elif grid.is_on("B1") and grid.is_on("1F") and not calm:
 			SharedWorld.order(self, "start_run")
 		else:
 			player.hud.show_message("%s holds. Two circuits at most." % lever.circuit)
@@ -215,7 +217,7 @@ func _on_lever(_by: Player, lever: BreakerLever) -> void:
 ## B1 and 1F together wake the central boiler.
 func _would_run(circuit: String) -> bool:
 	var other: String = {"1F": "B1", "B1": "1F"}.get(circuit, "")
-	return grid.is_on(other) and not grid.is_on(circuit) and grid.trips_next() != other
+	return not calm and grid.is_on(other) and not grid.is_on(circuit) and grid.trips_next() != other
 
 
 ## The veins come. On all phones of a co-op match.
@@ -237,7 +239,7 @@ func switch_from_desk(circuit: String) -> String:
 		return "%s snaps back. The boilers are not at 200 PSI." % circuit
 	if elevator.moving:
 		return "%s is locked while the elevator car moves." % circuit
-	if circuit == "1F" and crawl.state != VeinCrawl.State.SEALED:
+	if circuit == "1F" and not calm and crawl.state != VeinCrawl.State.SEALED:
 		return "1F snaps back. The first time, it has to be thrown by hand in the boiler room."
 	if grid.is_on(circuit):
 		grid.turn_off(circuit)

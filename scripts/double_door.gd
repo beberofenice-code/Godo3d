@@ -18,6 +18,8 @@ signal opened
 ## Hidden when the doors open, such as a chain.
 @export var remove_on_open: Node3D
 @export_range(0.0, 170.0) var open_degrees := 95.0
+## The left leaf swings the other way, toward +Z, as doors in hospitals often do.
+@export var left_swings_back := false
 
 ## Bolted: only opens for somebody on its -Z side. After that it is open for all.
 @export var bolted := false
@@ -27,6 +29,9 @@ signal opened
 
 ## Nearer than this on its -Z side he is in its way.
 const SWEEP := 1.8
+## The hinge of the left leaf, and from hinge to edge plus his shoulders.
+const LEFT_HINGE := Vector2(-1.1, 0)
+const LEFT_SWEEP := 1.55
 
 ## Empty: steel.
 @export var leaf_material: Material
@@ -84,6 +89,10 @@ func interact(player: Player) -> void:
 		await player.step_back(to_global(step_to) + Vector3.UP * at.y, 0.5)
 		if is_open:
 			return
+	elif left_swings_back and at.z > 0.0 and Vector2(at.x, at.z).distance_to(LEFT_HINGE) < LEFT_SWEEP:
+		await player.step_back(to_global(Vector3(at.x, at.y, LEFT_SWEEP + 0.1)), 0.5)
+		if is_open:
+			return
 	open()
 	if opened_message:
 		player.hud.show_message(opened_message)
@@ -119,6 +128,10 @@ func take_open(now: bool) -> void:
 		shut(0.8)
 
 
+func _left_turned() -> float:
+	return deg_to_rad(-open_degrees if left_swings_back else open_degrees)
+
+
 ## A new swing stops the one before it.
 func _swing() -> Tween:
 	if _tween:
@@ -138,14 +151,14 @@ func open(at_once := false) -> void:
 		remove_on_open.queue_free()
 	if at_once:
 		if _left:
-			_left.rotation.y = deg_to_rad(open_degrees)
+			_left.rotation.y = _left_turned()
 		if _right:
 			_right.rotation.y = deg_to_rad(-open_degrees)
 		return
 	var tween := _swing()
 	tween.set_trans(Tween.TRANS_SINE)
 	if _left:
-		tween.tween_property(_left, "rotation:y", deg_to_rad(open_degrees), 1.2)
+		tween.tween_property(_left, "rotation:y", _left_turned(), 1.2)
 	if _right:
 		tween.tween_property(_right, "rotation:y", deg_to_rad(-open_degrees), 1.2)
 	opened.emit()

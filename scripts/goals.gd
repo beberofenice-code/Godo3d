@@ -97,6 +97,8 @@ func _physics_process(delta: float) -> void:
 
 ## What there is to do now, or null once it is over.
 func next_step() -> Step:
+	if ShiftDirector.is_on():
+		return ShiftDirector.it.next_step()
 	if _exterior.walking:
 		return Step.new("gate", 10, "Walk to the south gate", "Straight on, away from the front doors.")
 	if _front_doors.is_open:

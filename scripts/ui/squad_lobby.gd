@@ -29,6 +29,8 @@ func _ready() -> void:
 	%Solo.pressed.connect(_play_alone)
 	%Copy.pressed.connect(_copy_code)
 	%ChangeMap.pressed.connect(_change_map)
+	%Story.pressed.connect(_choose_shift.bind(false))
+	%Shift.pressed.connect(_choose_shift.bind(true))
 	%Start.pressed.connect(_on_start)
 	%CloseInvite.pressed.connect(func() -> void: %InvitePanel.hide())
 	join_panel.chosen.connect(_on_code)
@@ -135,6 +137,16 @@ func _change_map() -> void:
 	_show_team()
 
 
+## Sheet SYS 07: with a shift, every match has other locks, other hiding places and another way out.
+func _choose_shift(on: bool) -> void:
+	if _net.is_host():
+		_net.choose_shift(on)
+		say("Each shift has other locks, hiding places and exits." if on else "")
+	elif _net.phase == Network.Phase.LOBBY:
+		say("The host chooses the story or a shift.")
+	_show_team()
+
+
 func _copy_code() -> void:
 	DisplayServer.clipboard_set(RoomCode.shown(_net.code))
 	say("Code copied. Send it to your friends.")
@@ -205,6 +217,8 @@ func _show_map(hosting: bool) -> void:
 	%Banner.texture = map.banner
 	%MapName.text = "MAP: " + map.display_name.to_upper()
 	%MapFacts.text = "%d FLOORS · %s" % [map.levels.split("·").size(), map.sectors]
+	%Story.button_pressed = not _net.wants_shift
+	%Shift.button_pressed = _net.wants_shift
 	%ChangeMap.disabled = not hosting or not more
 	%ChangeNote.text = "HOST ONLY" if more else "ONLY ONE SO FAR"
 

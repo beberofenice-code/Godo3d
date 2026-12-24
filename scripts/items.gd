@@ -46,6 +46,22 @@ const INFO := {
 		"name": "Generator fuse", "does": "For the yard generator. The box is by the ambulance doors.",
 		"icon": preload("res://assets/menu/icons/fuse.svg"),
 	},
+	"fuse_30a_1": {
+		"name": "30A fuse 1", "does": "For the lock box beside the way out.",
+		"icon": preload("res://assets/menu/icons/fuse.svg"),
+	},
+	"fuse_30a_2": {
+		"name": "30A fuse 2", "does": "For the lock box beside the way out.",
+		"icon": preload("res://assets/menu/icons/fuse.svg"),
+	},
+	"quarantine_keycard": {
+		"name": "Quarantine keycard", "does": "For the lock box beside the way out.",
+		"icon": preload("res://assets/menu/icons/keycard.svg"),
+	},
+	"override_code": {
+		"name": "Override code", "does": "For the lock box beside the way out.",
+		"icon": preload("res://assets/menu/icons/padlock.svg"),
+	},
 	"key_3f": {
 		"name": "Third floor key", "does": "Unlocks the gate on the second floor landing.",
 		"icon": preload("res://assets/menu/icons/key.svg"),

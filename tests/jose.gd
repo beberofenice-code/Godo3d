@@ -195,11 +195,12 @@ func _test_sneak() -> void:
 	# Open the fire doors while he is far off in the lobby, then step back into Emergency.
 	await _until(func() -> bool: return jose.global_position.x < 3.0, 40)
 	level.get_node("Hallway/Doors/FireDoors").open()
-	await _follow([Vector2(24.8, -9), Vector2(25.2, -7)], 0.0)
+	# Round the left leaf, which stands in Emergency.
+	await _follow([Vector2(24.8, -9), Vector2(25.8, -8.5), Vector2(25.5, -7)], 0.0)
 	await _until(func() -> bool: return jose.global_position.x > 17.0, 60)
 	check(jose.state == Jose.State.PATROL, "he comes to the fire doors without noticing")
 	await _until(func() -> bool: return jose.global_position.x < 14.0, 30)
-	await _follow([Vector2(24.8, -9), Vector2(18.2, -8.6), Vector2(16.2, -7.95), Vector2(12.4, -7.95), Vector2(9.4, -9), Vector2(6.6, -9)], 6.0)
+	await _follow([Vector2(25.8, -8.5), Vector2(24.8, -9), Vector2(18.2, -8.6), Vector2(16.2, -7.95), Vector2(12.4, -7.95), Vector2(9.4, -9), Vector2(6.6, -9)], 6.0)
 	await _follow([Vector2(5.8, -7.6), Vector2(4.15, -8.0), Vector2(4.15, -10.5)], 5.3)
 	check(not caught[0] and jose.state == Jose.State.PATROL, "a careful player reaches the stairs unseen")
 	check(player.global_position.y > 0.8, "and is on the stairs: %.1f m up" % player.global_position.y)

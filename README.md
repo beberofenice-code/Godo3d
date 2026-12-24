@@ -61,6 +61,22 @@ Up to three phones on the same Wi-Fi or hotspot, sheet `docs/sketches/ui/05_mult
 
 The test starts more copies of the game by itself (`tests/coop_friend.gd`) and lets them join, load, walk and leave. To try it by hand, start the game on two computers; two on one computer cannot both open a room, so tap JOIN on the second.
 
+## The quarantine shift
+
+Sheet `docs/sketches/systems/07_acoustic_chute_shift_director.svg`, folder `scripts/shift/`. In the co-op lobby the host chooses between STORY and QUARANTINE SHIFT. A shift is a separate way to play: the locks of the story stand open, its things are gone, its puzzles are done, and nothing is saved. The story, alone or in co-op, does not change.
+
+- `shift_roll.gd` holds the rules, without a scene. The host rolls a number of six digits, and every phone makes the same shift from it. The number is shown at the start and in the report.
+- A: two of six fire doors are chained, one on each loop (`LOOPS`), so every room can still be reached. `chained_doors.gd` also takes the doorway out of the walk map, and Dr. Jose goes the other way round.
+- B: two 30A fuses, a keycard and a code lie in four places: a morgue drawer (circuit B1 has to be off, magnets), the wire cage of the pharmacy, a nightstand in the ward and a tear in the padded cell (`shift_spot.gd`). The squad shares them.
+- C: one of three ways out can be used. Beside each hangs a lock box for the four things (`shift_lock.gd`), and it needs its circuit.
+  - `exit_ambulance.gd`, circuit 1F: a car battery from the third floor and a fuel can from the second. The lever in Emergency opens the bay gate, and Dr. Jose comes to Emergency.
+  - `exit_drain.gd`, circuit B1: the pump drains the boiler room in 60 s and is heard at 24 m, and the veins creep over the platform. The corner by the tunnel stays free.
+  - `exit_radio.gd`, circuit 3F: a call of 90 s from the viewing gallery. Three times the signal is lost, and somebody has to push the aerial plug back in, in the hall of the third floor. The loudspeaker there brings the stalker.
+- D: `dice` rolls the places of the heavy things and the moments the signal is lost.
+- Battery and fuel can are `haul.gd`: carried, he walks a quarter slower and cannot run. The chute takes them: they fall 1.8 s, land in the laundry room and are heard at 18 m, through the floors (`noise_director.gd`).
+- Whoever is on his feet has to be there to leave. Who lies on the floor is left behind, see `scripts/ui/shift_report.gd`.
+- Different from the sheet: the number has 6 digits instead of 64 bits, so it can be read out. The radio stands in the gallery, but the loudspeaker is in the hall, since the stalker does not fit into the gallery. Crouching is still heard at 1.5 m, not 2.5 m.
+
 ## Android test app
 
 `tools/build_android.sh BetterToBeOut.apk` builds it with the `Android` preset in `export_presets.cfg`; what it needs is at its top. It runs on 64-bit phones with Android 7 or newer.
@@ -124,6 +140,7 @@ Sheet 03, `scenes/rooms/03_emergency.tscn`. The game begins here.
 - Gurneys, carts and drip stands are drawn together, one node for each paint (`Props/AllSteel` and so on). Their solid parts are `Props/Gurney` and so on, so moving one of those does not move its picture.
 - The broken vials before the second bay are loud (`scripts/noisy_floor.gd`): a step carries 15 m, crouched 6 m.
 - The occluders in the walls, floor and ceiling keep the rooms behind them from being drawn. Without them the view to the west drew four times as many things.
+- The left leaf of the quarantine doors swings into Emergency (`left_swings_back` in `scripts/double_door.gd`). In the hallway it would stand right before the door of the basement stair.
 
 ## Lobby
 
@@ -662,7 +679,10 @@ One line at the top of the screen says what to do next, through all ten missions
 `goals.gd` checks the goal line and the hints. Its parts are `mission_1`, `first_floor`, `second_floor`, `third_floor`, `morgue`, `ending`, `hints`, `puzzles`, `other_order` and `saved`.
 `walk_opening.gd` walks the opening from the ambulance doors to the red gate on the lobby stairs.
 `lukas.gd` checks his size, animations, feet and views.
-`coop.gd` checks co-op. Its parts are `codes`, `bodies`, `lobby`, `refused`, `gone`, `screen`, `join`, `sizes`, `host`, `guest` and `three`.
+`coop.gd` checks co-op. Its parts are `codes`, `bodies`, `lobby`, `refused`, `gone`, `screen`, `join`, `sizes`, `host`, `guest` and `three`, then what the phones share: `doors`, `puzzles`, `machines`, `exit`, `hunters`, `stalker`, `rescue`, `lantern`, `overlay`, `descent`, `morgue` and `trio`, and the quarantine shift on two phones: `shift`, `ambulance`, `drain` and `radio`.
+
+`shift.gd` checks the shift on one phone. `rolls` makes 30,000 of them, and `reach` walks the whole hospital on a grid and says what cannot be reached on foot.
+
 `jose.gd` checks Dr. Jose. Its parts are `body`, `round`, `hunt`, `hide` and `sneak`.
 `landing.gd` checks the way up and the landing. Its parts are `climb`, `pedro`, `dark` and `safe`.
 `third_floor.gd` checks the third floor arrival and the west wing. Its parts are `climb`, `lever`, `west` and `saved`.

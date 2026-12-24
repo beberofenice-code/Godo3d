@@ -1448,6 +1448,7 @@ item_prompt = "Cut the chain"
 locked_message = "Chained shut. Something has to cut it."
 item_breaks = true
 opened_message = "The chain drops. So do the cutters, snapped in two."
+left_swings_back = true
 remove_on_open = NodePath("../Chain")
 
 leaf_material = SubResource("MDoorSteel")

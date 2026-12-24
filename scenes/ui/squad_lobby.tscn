@@ -276,7 +276,37 @@ unique_name_in_owner = true
 theme_type_variation = &"Note"
 text = "4 FLOORS · 16 ROOMS"
 
-[node name="ChangeMap" type="Button" parent="SafeArea64/Rows/Middle/Left/Map/Lines"]
+[node name="Choices" type="VBoxContainer" parent="SafeArea64/Rows/Middle/Left/Map/Lines"]
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Kinds" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Left/Map/Lines/Choices"]
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Story" type="Button" parent="SafeArea64/Rows/Middle/Left/Map/Lines/Choices/Kinds"]
+unique_name_in_owner = true
+toggle_mode = true
+custom_minimum_size = Vector2(0, 72)
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.62
+theme_type_variation = &"ChoiceButton"
+text = "STORY"
+script = ExtResource("10")
+reach = 6.5
+
+[node name="Shift" type="Button" parent="SafeArea64/Rows/Middle/Left/Map/Lines/Choices/Kinds"]
+unique_name_in_owner = true
+toggle_mode = true
+custom_minimum_size = Vector2(0, 72)
+size_flags_horizontal = 3
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 21
+text = "QUARANTINE SHIFT"
+script = ExtResource("10")
+reach = 6.5
+
+[node name="ChangeMap" type="Button" parent="SafeArea64/Rows/Middle/Left/Map/Lines/Choices"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
 alignment = 0
@@ -285,7 +315,7 @@ theme_override_font_sizes/font_size = 23
 script = ExtResource("10")
 reach = 6.5
 
-[node name="ChangeNote" type="Label" parent="SafeArea64/Rows/Middle/Left/Map/Lines/ChangeMap"]
+[node name="ChangeNote" type="Label" parent="SafeArea64/Rows/Middle/Left/Map/Lines/Choices/ChangeMap"]
 unique_name_in_owner = true
 theme_type_variation = &"Note"
 text = "HOST ONLY"

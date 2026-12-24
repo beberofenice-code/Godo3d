@@ -73,7 +73,8 @@ func free_room() -> Rect2:
 
 
 func _show() -> void:
-	_mission.text = "M%02d" % mission
+	# A quarantine shift has no missions.
+	_mission.text = "M%02d" % mission if mission else "SHIFT"
 	_goal.text = goal
 	_tag.text = tag
 	_help.text = help

@@ -99,6 +99,8 @@ func _test_out() -> void:
 	check(absf(player.global_position.y) < 0.1, "the top at 0 m")
 	check(Hud.room_at(player.global_position) == "04 BASEMENT STAIR", "readout says 04 BASEMENT STAIR")
 	var door: OneWayDoor = room.get_node("HallwayDoor")
+	# He has opened them long ago. Their left leaf once stood right before this door.
+	(level.get_node("Emergency/Quarantine/Doors") as DoubleDoor).open(true)
 	await _look(Vector3(23.2, 1.1, -7.2))
 	check(player.interaction_target() == door, "the door to the hallway")
 	await _use()

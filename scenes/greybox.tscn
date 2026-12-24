@@ -55,6 +55,7 @@
 [ext_resource type="Script" path="res://scripts/net/pings.gd" id="50"]
 [ext_resource type="AudioStream" path="res://assets/sounds/ping.wav" id="51"]
 [ext_resource type="AudioStream" path="res://assets/sounds/ping_threat.wav" id="52"]
+[ext_resource type="Script" path="res://scripts/shift/shift_director.gd" id="53"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -282,6 +283,11 @@ volume_db = -8.0
 [node name="Threat" type="AudioStreamPlayer" parent="Pings"]
 stream = ExtResource("52")
 volume_db = -5.0
+
+[node name="Shift" type="Node" parent="." node_paths=PackedStringArray("player", "third_floor_link")]
+script = ExtResource("53")
+player = NodePath("../Player")
+third_floor_link = NodePath("../GateLink")
 
 [node name="Exterior" parent="." node_paths=PackedStringArray("environment", "ending", "rooms") instance=ExtResource("32")]
 environment = NodePath("../WorldEnvironment")

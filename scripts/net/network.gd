@@ -58,6 +58,10 @@ var loaded: Array[int] = []
 var finder := RoomFinder.new()
 ## The night's number of this match. The host rolls it, so that all have the same answers to the puzzles.
 var night := 0
+## The number of the quarantine shift, sheet SYS 07, or 0 for the story.
+var shift := 0
+## What the host has chosen in the lobby.
+var wants_shift := false
 ## Told before this phone had its hospital: [from, what]
 var mail: Array[Array] = []
 
@@ -146,6 +150,7 @@ func leave() -> void:
 	finder.stop()
 	phase = Phase.OFF
 	code = ""
+	wants_shift = false
 	GameSession.players = {}
 	loaded.clear()
 	mail.clear()
@@ -175,7 +180,14 @@ func all_ready() -> bool:
 ## The host only: into the hospital with everyone who is here.
 func start_match() -> void:
 	if is_host() and phase == Phase.LOBBY and all_ready():
-		_call_in.rpc(GameSession.selected_map.map_id, randi_range(1, 99999))
+		_call_in.rpc(GameSession.selected_map.map_id, randi_range(1, 99999), randi_range(100000, 999999) if wants_shift else 0)
+
+
+## The host only.
+func choose_shift(on: bool) -> void:
+	if is_host() and phase == Phase.LOBBY:
+		wants_shift = on
+		_share()
 
 
 ## This phone has the hospital ready and its player wants to enter.
@@ -271,7 +283,7 @@ func _is_taken(character_id: String) -> bool:
 
 ## The host tells everybody who is in, and the network that there is room.
 func _share() -> void:
-	_show_team.rpc(GameSession.players, GameSession.selected_map.map_id)
+	_show_team.rpc(GameSession.players, GameSession.selected_map.map_id, wants_shift)
 	if phase == Phase.LOBBY:
 		finder.call_out({
 			"game": RoomFinder.GAME, "version": version(), "code": code, "name": GameSession.players[1].name,
@@ -338,8 +350,9 @@ func _refuse(why: String) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _show_team(players: Dictionary, map_id: String) -> void:
+func _show_team(players: Dictionary, map_id: String, with_shift: bool) -> void:
 	GameSession.players = players
+	wants_shift = with_shift
 	if not multiplayer.is_server():
 		_take_map(map_id)
 	if phase == Phase.JOINING:
@@ -379,11 +392,12 @@ func _set_ready(on: bool) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _call_in(map_id: String, of_night: int) -> void:
+func _call_in(map_id: String, of_night: int, of_shift: int) -> void:
 	phase = Phase.LOADING
 	loaded.clear()
 	mail.clear()
 	night = of_night
+	shift = of_shift
 	finder.stop()
 	_take_map(map_id)
 	GameSession.selected_character = load(SaveGame.character_path(me().character_id))

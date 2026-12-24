@@ -1,7 +1,7 @@
 extends SceneTree
 ## Co-op between real copies of the game, each its own process, like phones on the same Wi-Fi:
 ##   godot --headless --path . --fixed-fps 60 -s tests/coop.gd [-- part]
-##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit, hunters, stalker, rescue, lantern, overlay, descent, morgue, trio)
+##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit, hunters, stalker, rescue, lantern, overlay, descent, morgue, trio, shift, ambulance, drain, radio)
 
 const FRIEND := "res://tests/coop_friend.gd"
 
@@ -32,7 +32,7 @@ func _run() -> void:
 	await process_frame
 	net = Network.it
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["codes", "bodies", "lobby", "refused", "gone", "screen", "join", "sizes", "host", "guest", "three", "doors", "puzzles", "machines", "exit", "hunters", "stalker", "rescue", "lantern", "overlay", "descent", "morgue", "trio"]):
+	for part: String in args if args else PackedStringArray(["codes", "bodies", "lobby", "refused", "gone", "screen", "join", "sizes", "host", "guest", "three", "doors", "puzzles", "machines", "exit", "hunters", "stalker", "rescue", "lantern", "overlay", "descent", "morgue", "trio", "shift", "ambulance", "drain", "radio"]):
 		await call("_test_" + part)
 		net.leave()
 		await _farewell()
@@ -174,6 +174,11 @@ func _test_screen() -> void:
 	await _tap("CloseInvite")
 	check(not current_scene.get_node("%InvitePanel").visible, "and CLOSE closes it")
 	check(current_scene.get_node("%ChangeMap").disabled, "with one map there is nothing to change")
+	check(current_scene.get_node("%Story").button_pressed and not net.wants_shift, "it is the story, unless he wants a shift")
+	await _tap("Shift")
+	check(net.wants_shift and current_scene.get_node("%Shift").button_pressed and not current_scene.get_node("%Story").button_pressed and "other locks" in _text("Say"), "QUARANTINE SHIFT: %s" % _text("Say"))
+	await _tap("Story")
+	check(not net.wants_shift and current_scene.get_node("%Story").button_pressed, "and back to the story")
 
 	_call_friend("join")
 	await until(func() -> bool: return net.all_ready() and GameSession.players.size() == 2)
@@ -389,12 +394,17 @@ func _test_guest() -> void:
 
 
 ## Two in the hospital, without the screens before it. Nothing hunts.
-func _go_in(friends := 1) -> void:
+## of_shift: a quarantine shift with this number, or -1 for one that is rolled.
+func _go_in(friends := 1, of_shift := 0) -> void:
 	_host()
+	net.choose_shift(of_shift != 0)
 	for i in friends:
 		_call_friend("world")
 		await until(func() -> bool: return GameSession.players.size() == i + 2 and net.all_ready(), 40.0)
-	net.start_match()
+	if of_shift > 0:
+		net._call_in.rpc(GameSession.selected_map.map_id, 5, of_shift)
+	else:
+		net.start_match()
 	net.report_loaded()
 	await until(func() -> bool: return net.phase == Network.Phase.MATCH)
 	change_scene_to_file("res://scenes/greybox.tscn")
@@ -1104,3 +1114,190 @@ func _test_trio() -> void:
 	_friends[1].dead = true
 	await until(func() -> bool: return GameSession.players.size() == 2 and not jose.puppet, 16.0)
 	check(GameSession.players.size() == 2 and not jose.puppet, "whoever leaves gives Dr. Jose back to the host")
+
+
+# ---------------------------------------------------------------- the quarantine shift
+
+const HAUL := "var h: Haul = level.get_node(\"Shift/WayOut/%s\")\n"
+
+
+func _number(way_out: String) -> int:
+	for number in range(100000, 101000):
+		if ShiftRoll.new(number).way_out == way_out:
+			return number
+	return 0
+
+
+func _shift() -> ShiftDirector:
+	return level.get_node("Shift")
+
+
+func _here(body: String) -> Variant:
+	return await ask("var s: ShiftDirector = level.get_node(\"Shift\")\n" + body)
+
+
+func _test_shift() -> void:
+	await _go_in(1, -1)
+	_no_hunters()
+	var shift := _shift()
+	check(net.shift >= 100000 and net.shift <= 999999 and await ask("return Network.it.shift") == net.shift, "both have shift %d" % net.shift)
+	check(await _here("return [s.roll.chained, s.roll.hidden, s.roll.way_out, s.way.title]") == [shift.roll.chained, shift.roll.hidden, shift.roll.way_out, shift.way.title], "with the same chains, things and way out: %s %s" % [shift.roll.chained, shift.way.title])
+	check(await _here("return s.spots.map(func(one: ShiftSpot) -> String: return one.item)") == shift.spots.map(func(one: ShiftSpot) -> String: return one.item), "and the same in every drawer")
+	(level.get_node("BoilerRoom/Grid") as PowerGrid).turn_off("B1")
+	var full: Array = range(shift.spots.size()).filter(func(i: int) -> bool: return shift.spots[i].item != "")
+	await _here("s.spots[%d].interact(player)" % full[0])
+	await until(func() -> bool: return player.items.has(shift.spots[full[0]].item), 4.0)
+	check(shift.spots[full[0]].searched and player.items.count(shift.spots[full[0]].item) == 1, "what the friend finds, this one has too")
+	# Both reach for the same thing.
+	await _here("s.spots[%d].interact.call_deferred(player)" % full[1])
+	shift.spots[full[1]].interact(player)
+	await _wait(0.8)
+	var item: String = shift.spots[full[1]].item
+	check(player.items.count(item) == 1 and await ask("return player.items.count(\"%s\")" % item) == 1, "two at one drawer: it is there once")
+	shift.spots[full[2]].interact(player)
+	shift.spots[full[3]].interact(player)
+	await _wait(0.6)
+	check(await _here("return s.found().size() == 4 and s.next_step().goal.contains(\"lock box\")"), "the friend's goal line knows that all are found")
+	for i in 2:
+		shift.way.lock.interact(player)
+		await _here("s.way.lock.interact(player)")
+		await _wait(0.5)
+	check(shift.way.lock.is_full() and player.items.is_empty() and await _here("return s.way.lock.is_full() and player.items.is_empty()"), "they fill the lock box together")
+
+
+func _test_ambulance() -> void:
+	await _go_in(1, _number("ambulance"))
+	_no_hunters()
+	var shift := _shift()
+	var way: ExitAmbulance = shift.way
+	var mate: Teammate = level.get_node("Team").mates.values()[0]
+	check(await ask(HAUL % "CarBattery" + "return h.global_position") == way.battery.global_position and await ask(HAUL % "FuelCan" + "return h.global_position") == way.fuel.global_position, "battery and fuel stand in the same places")
+	await ask("player.global_position = Vector3(1, 0.05, -7)\n" + HAUL % "CarBattery" + "h.interact(player)")
+	await _wait(0.8)
+	check(way.battery.state == Haul.State.CARRIED and player.hauling == null and way.battery.global_position.distance_to(mate.global_position) < 1.4 and await ask("return player.hauling != null"), "the friend carries the battery, for all to see")
+	way.battery.interact(player)
+	check(player.hauling == null, "nobody takes it from his arms")
+	await ask("Rescue.it.fall(\"Test\")")
+	await until(func() -> bool: return way.battery.state == Haul.State.LIES, 3.0)
+	check(way.battery.state == Haul.State.LIES and way.battery.global_position.distance_to(Vector3(1, 0, -7)) < 1.6 and await ask("return player.hauling == null"), "he goes down, and it lies beside him")
+	await ask(HAUL % "FuelCan" + "h.interact.call_deferred(player)")
+	Rescue.it.fall("Test")
+	await until(func() -> bool: return Rescue.it.state == Rescue.State.UP, 9.0)
+	await _wait(2.0)
+	# Both lift the can at once: the host says who has it.
+	await ask(HAUL % "FuelCan" + "h.interact.call_deferred(player)")
+	way.fuel.interact(player)
+	await _wait(0.8)
+	check(int(player.hauling == way.fuel) + int(await ask("return player.hauling != null")) == 1, "two lift one can: one of them has it")
+	if player.hauling:
+		SharedWorld.order(way.fuel, "send_down")
+	else:
+		await ask("SharedWorld.order(player.hauling, \"send_down\")")
+	await _wait(2.6)
+	check(way.fuel.global_position.y == -4.0 and await ask(HAUL % "FuelCan" + "return h.global_position") == way.fuel.global_position, "down the chute it lands in the same place")
+	var car: Node3D = level.get_node("Yard/Ambulance")
+	for one: Haul in [way.battery, way.fuel]:
+		one.interact(player)
+		await until(func() -> bool: return player.hauling == one, 2.0)
+		(car.get_node("ShiftHood" if one == way.battery else "ShiftFiller") as ShiftHandle).does.call(player)
+		await _wait(0.3)
+	check(way.battery.state == Haul.State.FITTED and player.hauling == null and await ask(HAUL % "FuelCan" + "return h.state == Haul.State.FITTED"), "battery and fuel are in, for both")
+	for item in ShiftRoll.ITEMS:
+		SharedWorld.order(way.lock, "feed", [item, 1])
+	await _wait(0.3)
+	(level.get_node("Emergency/ShiftGateLever") as ShiftHandle).does.call(player)
+	await _wait(0.4)
+	check(way.gate_open and await _here("return s.way.gate_open and not level.get_node(\"Yard/Shut/Leaves\").visible"), "the gate is open for both")
+	var door: ShiftHandle = car.get_node("ShiftDriver")
+	player.global_position = car.to_global(Vector3(-2.1, 0.05, -1.9))
+	check(door.refuses.call(player) == "Wait for the others.", "it does not leave without the friend")
+	await ask("player.global_position = level.get_node(\"Yard/Ambulance\").to_global(Vector3(-3.5, 0.05, 0))")
+	await _wait(0.5)
+	check(door.refuses.call(player) == "", "now it does")
+	door.does.call(player)
+	await _both_out("YOU ARE OUT")
+
+
+func _test_drain() -> void:
+	await _go_in(1, _number("drain"))
+	_no_hunters()
+	var way: ExitDrain = _shift().way
+	var grid: PowerGrid = level.get_node("BoilerRoom/Grid")
+	grid.turn_on("B1")
+	for item in ShiftRoll.ITEMS:
+		SharedWorld.order(way.lock, "feed", [item, 1])
+	player.global_position = Vector3(-26.9, -3.95, -11.95)
+	await ask("player.global_position = Vector3(-26.6, -3.95, -12.9)")
+	await _here("(level.get_node(\"BoilerRoom/ShiftPump\") as ShiftHandle).does.call(player)")
+	await _wait(1.0)
+	# The friend is far behind. The host tells the time every few seconds.
+	await _here("s.way.pumped = -30.0")
+	var there: Array = [false, -30.0]
+	for i in 60:
+		there = await _here("return [s.way.pumping, s.way.pumped]")
+		if absf(way.pumped - there[1]) < 1.5:
+			break
+		await _wait(0.1)
+	check(way.pumping and there[0] and absf(way.pumped - there[1]) < 1.5, "the pump runs for both, by the clock of the host: %.1f s and %.1f s" % [way.pumped, there[1]])
+	way.pumped = 54.0
+	await _here("s.way.pumped = 54.0")
+	await _wait(1.0)
+	check((level.get_node("BoilerRoom/Crawl") as VeinCrawl).front > 12.0 and Rescue.it.state == Rescue.State.UP and await ask("return Rescue.it.state == Rescue.State.UP and level.get_node(\"BoilerRoom/Crawl\").front > 12.0"), "the veins are there for both, and both stand safe by the tunnel")
+	await until(func() -> bool: return way.dry, 9.0)
+	await _wait(0.3)
+	check(way.dry and await _here("return s.way.dry and not s.way._water.visible"), "the pit is dry for both")
+	# One is left behind.
+	await ask("Rescue.it.fall(\"Test\")")
+	await until(func() -> bool: return level.get_node("Team").mates.values()[0].is_down(), 4.0)
+	var wheel: ShiftHandle = level.get_node("BoilerRoom/ShiftTunnel")
+	check(wheel.refuses.call(player) == "", "whoever lies there cannot be waited for")
+	wheel.does.call(player)
+	await _both_out("NOT ALL OF YOU ARE OUT")
+
+
+func _test_radio() -> void:
+	await _go_in(1, _number("radio"))
+	_no_hunters()
+	var way: ExitRadio = _shift().way
+	(level.get_node("BoilerRoom/Grid") as PowerGrid).turn_on("3F")
+	for item in ShiftRoll.ITEMS:
+		SharedWorld.order(way.lock, "feed", [item, 1])
+	await _wait(0.5)
+	var drops: Array = await _here("return Array(s.way.drops) if s.way.lock.is_free() else []")
+	check(drops.size() == 3 and range(3).all(func(i: int) -> bool: return absf(drops[i] - way.drops[i]) < 0.01), "both know when the signal goes: %s" % [way.drops])
+	await _here("(level.get_node(\"SurgerySuite/ShiftRadio\") as ShiftHandle).does.call(player)")
+	await until(func() -> bool: return way.calling, 2.0)
+	for i in 3:
+		way.called = way.drops[i] - 0.2
+		await _here("s.way.called = %f" % (way.drops[i] - 0.2))
+		await until(func() -> bool: return way.signal_lost, 3.0)
+		await _wait(0.4)
+		if not way.signal_lost or not await _here("return s.way.signal_lost"):
+			check(false, "signal lost %d" % (i + 1))
+		await _here("(level.get_node(\"ThirdFloor/ShiftAerial\") as ShiftHandle).does.call(player)")
+		await _wait(0.4)
+		if way.signal_lost or await _here("return s.way.signal_lost"):
+			check(false, "plugged in %d" % (i + 1))
+	check(way.calling and way._lost == 3, "three times the signal is lost for both, and the friend plugs it in")
+	way.called = 89.5
+	await _here("s.way.called = 89.5")
+	await _both_out("YOU ARE OUT")
+
+
+func _both_out(title: String) -> void:
+	await until(func() -> bool: return not level.find_children("*", "ShiftReport", true, false).is_empty(), 5.0)
+	var there: Variant = await ask("var r := level.find_children(\"*\", \"ShiftReport\", true, false)\nreturn r[0].lines.map(func(one: Label) -> String: return one.text) if r else []")
+	var reports := level.find_children("*", "ShiftReport", true, false)
+	if reports.is_empty() or not there is Array or there.size() < 5:
+		check(false, "both are out: %s" % [there])
+		return
+	var here: Array = (reports[0] as ShiftReport).lines.map(func(one: Label) -> String: return one.text)
+	var sorted: Array = here.slice(3, 5)
+	var other: Array = there.slice(3, 5)
+	sorted.sort()
+	other.sort()
+	check(here[1] == title and there[1] == title and sorted == other, "both read the same report: %s, %s" % [here[1], sorted])
+	await until(func() -> bool: return net.phase == Network.Phase.OFF, 12.0)
+	check(net.phase == Network.Phase.OFF, "then the match is over")
+	await until(func() -> bool: return _at("MainMenu"), 40.0)
+	check(_at("MainMenu") and Network.notice == "" and not "closed" in said(0), "and it leads to the menu, without a word about lost friends")

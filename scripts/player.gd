@@ -48,6 +48,8 @@ var is_helping := false
 var winded := false
 ## Something holds on to him for so many seconds more: half as fast.
 var snagged := 0.0
+## The heavy thing in his arms, in a quarantine shift.
+var hauling: Haul
 var view := View.EYES
 ## Set by the touch stick; keyboard input is added to it.
 var touch_move := Vector2.ZERO
@@ -129,11 +131,13 @@ func _physics_process(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") + touch_move
 	input = input.limit_length(1.0)
 	var speed := walk_speed
-	var running := Input.is_action_pressed("run") and not crouched and not winded
+	var running := Input.is_action_pressed("run") and not crouched and not winded and hauling == null
 	if crouched:
 		speed = crouch_speed
 	elif running:
 		speed = run_speed
+	if hauling:
+		speed *= Haul.SLOWER
 	if snagged > 0.0:
 		snagged -= delta
 		speed *= 0.5
@@ -151,6 +155,8 @@ func _physics_process(delta: float) -> void:
 	var target := interaction_target()
 	if Rescue.it and Rescue.it.somebody_down():
 		target = Rescue.it
+	elif target == null and hauling:
+		target = hauling
 	var item: String = target.needed_item(self) if target and target.has_method("needed_item") else ""
 	hud.show_target(target.get_prompt(self) if target else "", item, items.has(item))
 	if target and Input.is_action_just_pressed("interact"):
