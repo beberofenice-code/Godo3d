@@ -82,6 +82,7 @@ func _test_back() -> void:
 	var panel: Control = current_scene.get_node("%CreditsPanel")
 	check(panel.visible and not quit_on_go_back, "CREDITS opens, and back will not close the game")
 	check("Permission is hereby granted" in current_scene.get_node("%Licenses").text, "the Godot license is in the credits")
+	check("elevenlabs.io" in (panel.find_child("Made") as Label).text, "and where Pedro's voice comes from")
 	await _tap(_button("Play"))
 	check(_at("MainMenu") and panel.visible, "nothing behind the credits can be tapped")
 	_press_back()

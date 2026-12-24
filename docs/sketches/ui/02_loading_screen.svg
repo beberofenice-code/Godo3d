@@ -352,16 +352,16 @@
 <text x="1146" y="777" font-size="11.5" fill="#7a8896">(static)</text>
 <text x="1130" y="795" font-size="11" fill="#8fb2d1" text-anchor="end">1.0</text>
 <text x="1146" y="795" font-size="11.5" fill="#c5d0d8">This is Pedro, front lobby.</text>
-<text x="1130" y="813" font-size="11" fill="#8fb2d1" text-anchor="end">3.5</text>
+<text x="1130" y="813" font-size="11" fill="#8fb2d1" text-anchor="end">4.2</text>
 <text x="1146" y="813" font-size="11.5" fill="#c5d0d8">Is anyone still on this channel?</text>
-<text x="1130" y="831" font-size="11" fill="#8fb2d1" text-anchor="end">6.5</text>
+<text x="1130" y="831" font-size="11" fill="#8fb2d1" text-anchor="end">7.0</text>
 <text x="1146" y="831" font-size="11.5" fill="#c5d0d8">The front doors will not open.</text>
-<text x="1130" y="849" font-size="11" fill="#8fb2d1" text-anchor="end">9.0</text>
+<text x="1130" y="849" font-size="11" fill="#8fb2d1" text-anchor="end">9.4</text>
 <text x="1146" y="849" font-size="11.5" fill="#c5d0d8">The doctor is still making his rounds.</text>
 <text x="1130" y="867" font-size="11" fill="#8fb2d1" text-anchor="end">12.0</text>
 <text x="1146" y="867" font-size="11.5" fill="#7a8896">(keys jingle, steps, static)</text>
 <path d="M1100 878L1506 878" stroke="#39434a" stroke-width="1"/>
-<text x="1100" y="895" font-size="10.5" fill="#6fc7d6">The words are final. The voice is not recorded yet.</text>
+<text x="1100" y="895" font-size="10.5" fill="#6fc7d6">The words are final. The voice is recorded.</text>
 <text x="1100" y="910" font-size="10.5" fill="#6fc7d6">Subtitles off: hide the lines, keep the wave.</text>
 <text x="1100" y="925" font-size="10.5" fill="#6fc7d6">He takes the radio and keys with him when he leaves.</text>
 </svg>

@@ -16,7 +16,7 @@ script = ExtResource("2")
 layer = 30
 default_map = ExtResource("1")
 lines = PackedStringArray("This is Pedro, front lobby.", "Is anyone still on this channel?", "The front doors will not open.", "The doctor is still making his rounds.")
-line_times = PackedVector2Array(1, 2.7, 3.5, 5.6, 6.5, 8.2, 9, 11.3)
+line_times = PackedVector2Array(1, 3.5, 4.2, 5.9, 7, 8.6, 9.4, 11.4)
 back_scene = "res://scenes/ui/character_select.tscn"
 main_menu_scene = "res://scenes/ui/main_menu.tscn"
 

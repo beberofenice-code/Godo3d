@@ -15,9 +15,8 @@ They follow the sheets `docs/sketches/ui/00` to `04_pause_menu` and are in `scen
   Pedro and Jose are locked until the game is finished as Lukas, and until they have a story: give them a `model_scene` then.
   The last screen of the ending calls `Progress.finish()`. That is kept in `user://progress.cfg`, which NEW GAME does not touch.
   The meters and the faster repair are words only so far. The level always starts Lukas; who was picked is in `GameSession.selected_character`.
-- Loading: the bar is the loader's real progress. Pedro's call is a mumbled placeholder. To replace it, import the recording with
-  Compress Mode set to PCM, or the sound wave stays flat, and set `line_times` on `scenes/ui/loading_screen.tscn` to when he says each line.
-
+- Loading: the bar is the loader's real progress. `tools/build_sounds.py` mixes Pedro's call from his recording, see Pedro below.
+  When a line moves in it, change `line_times` on `scenes/ui/loading_screen.tscn` as well. Its import needs Compress Mode set to PCM, or the sound wave stays flat.
 - Pause: the button in the top left corner, Escape, the phone's back button, a call or leaving the app. `scenes/ui/pause_menu.tscn` is part of the player.
   What it says about carried things is in `scripts/items.gd`; add a line there for each new item.
 - Saving: coming within 2 m of a lit lantern saves by itself, nothing else does. A dark lantern saves nothing. To make another lantern save,
@@ -136,7 +135,7 @@ He walks a round through the lobby and the hallway, and pushes doors open unless
 - If the saw hits you, you go back to the last lantern that saved, and the level is again as it was then.
   Before the first save you wake up at the ambulance doors, and doors and items stay as they were.
 
-`python3 tools/build_jose.py` builds his model and `python3 tools/build_sounds.py` the placeholder sounds for him, Pedro and the radio call. Both overwrite their files.
+`python3 tools/build_jose.py` builds his model and `python3 tools/build_sounds.py` the sounds for him, Pedro and the radio call. Both overwrite their files.
 After moving walls or furniture, bake where he can walk again:
 
     godot --headless --path . -s tools/bake_navigation.gd
@@ -149,7 +148,9 @@ Dr. Jose never goes past the gates, and neither sees nor hears you on the second
 
 Pedro is the night guard, sheet `docs/sketches/characters/02_char_pedro.svg`: 1.74 m tall, `scenes/characters/pedro.tscn`.
 He stands at his desk with the lantern. Use him to talk. His lines are the `lines` list on his scene, with one recording each in `voices`.
-The recordings are mumbled placeholders. The jaw follows their volume, so import new ones with Compress Mode set to PCM.
+His voice is Callum from ElevenLabs (model `eleven_v4`). The recordings are in `tools/voices/pedro`, one per line and one for the radio call. After a change there run `python3 tools/build_sounds.py`.
+Line 4 is not recorded yet, so it is still mumbled. The jaw follows the volume, so the import needs Compress Mode set to PCM.
+**Before the game earns money:** these recordings were made on the free plan, which allows no commercial use and asks for credit (it is in CREDITS). Make them again on a paid plan first.
 His cap is its own part: turn `cap_on` off to hide it.
 
 Once you have the third floor key the landing is dark: the lantern is out, Pedro is gone, and only his radio blinks on the desk.

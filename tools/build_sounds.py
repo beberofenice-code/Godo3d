@@ -1,13 +1,16 @@
 """Makes placeholder sounds in assets/characters/{jose,nurse,pedro,stalker}/sounds, assets/menu/sounds and assets/sounds. Replace them with recordings later.
+Pedro's voice comes from the recordings in tools/voices/pedro. A line without a recording there is mumbled.
 
-    python3 tools/build_sounds.py        (needs numpy)
+    python3 tools/build_sounds.py        (needs numpy and ffmpeg)
 """
 import os
+import subprocess
 import wave
 
 import numpy as np
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets')
+VOICES = os.path.join(os.path.dirname(__file__), 'voices')
 RATE = 22050
 rng = np.random.default_rng(205)
 
@@ -89,9 +92,43 @@ def mumble(syllables):
     return voice
 
 
+def recording(name, start=0, end=None):
+    """A recorded line from tools/voices, evened out, from start to end in seconds. None if there is none."""
+    path = os.path.join(VOICES, name + '.mp3')
+    if not os.path.exists(path):
+        return None
+    even = 'highpass=f=70,acompressor=threshold=0.05:ratio=3:attack=5:release=120'
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-af', even, '-ac', '1', '-ar', str(RATE), '-f', 'f32le', '-'], check=True, capture_output=True).stdout
+    x = np.frombuffer(raw, '<f4').astype(float)[int(start * RATE):int(end * RATE) if end else None]
+    # Without the silence around it.
+    loud = np.flatnonzero(np.abs(x) > .01)
+    x = x[max(0, loud[0] - int(.04 * RATE)):loud[-1] + int(.12 * RATE)]
+    x = x * np.clip(np.arange(len(x)) / (.02 * RATE), 0, 1) * np.clip(np.arange(len(x))[::-1] / (.08 * RATE), 0, 1)
+    # All lines equally loud: the loudest quarter at -15 dB, with the peaks rounded off.
+    parts = x[:len(x) // 1100 * 1100].reshape(-1, 1100)
+    level = np.sort(np.sqrt((parts ** 2).mean(1)))
+    return .9 * np.tanh(x * 10 ** (-15 / 20) / level[-len(level) // 4:].mean() / .9)
+
+
+def with_clicks(x):
+    """His radio clicks when he presses the button, and when he lets go of it."""
+    x = np.concatenate([np.zeros(int(.14 * RATE)), x, np.zeros(int(.16 * RATE))])
+    s = np.arange(len(x)) / RATE
+    noise = np.random.default_rng(4).normal(size=len(x))
+    for at in (.02, s[-1] - .07):
+        x = x + (s >= at) * np.exp(-np.clip(s - at, 0, None) * 120) * noise * .12
+    return x
+
+
 # Pedro's lines, with the click of his radio at both ends.
 for n, syllables in enumerate((19, 23, 22, 12)):
-    save(f'line_{n + 1}', band(mumble(syllables), 220, 3000), .8, 'characters/pedro')
+    # Always mumble, so that the sounds after it stay as they are.
+    mumbled, recorded = band(mumble(syllables), 220, 3000), recording(f'pedro/line_{n + 1}')
+    if recorded is None:
+        save(f'line_{n + 1}', mumbled, .8, 'characters/pedro')
+    else:
+        x = with_clicks(recorded)
+        save(f'line_{n + 1}', x, np.abs(x).max(), 'characters/pedro')
 
 # His call on the loading screen, docs/sketches/ui/02: static, four lines, then keys, steps and static.
 s = t(14)
@@ -105,8 +142,14 @@ def put(at, x, peak):
     call[first:first + len(x)] += x / np.abs(x).max() * peak
 
 
-for at, syllables in ((1, 7), (3.5, 9), (6.5, 7), (9, 10)):
-    put(at, mumble(syllables), .75)
+# When he says each line, and where it is in the recording. `line_times` on scenes/ui/loading_screen.tscn follows these.
+for at, syllables, start, end in ((1, 7, 0, 2.75), (4.2, 9, 2.75, 4.85), (7, 7, 4.85, 6.85), (9.4, 10, 6.85, 9.2)):
+    mumbled, recorded = mumble(syllables), recording('pedro/call', start, end)
+    if recorded is None:
+        put(at, mumbled, .75)
+    else:
+        put(at, recorded, .75)
+        print(f'pedro_call, line at {at} to {at + len(recorded) / RATE:.2f}')
 put(12, keys, .3)
 for n in range(4):
     put(12.5 + n * .42, step, .4 - n * .08)
