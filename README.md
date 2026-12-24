@@ -460,6 +460,7 @@ Mission 04 of `docs/sketches/systems/08_ten_puzzle_missions_blueprint.svg`. The 
 
 - The table of the scanner is 0.35 m shorter than on the sheet. Otherwise he does not fit between it and the window.
 - `tools/build_films.gd` cuts the films and the cracks in the glass out of the sheet.
+- The look follows sheet 06: a dark green booth, metal-edged light boxes, a console with switch plates, round needles and vents, a riveted lead door in a copper frame, and a bolted beige magnet in a blue tiled chamber with copper strips. Added beyond the sheet: a shelf of film folders, a notice board, a DANGER plate, a microphone, the pipe that lets the cooling gas out, a back panel, and a few iron things that the magnet never let go of.
 
 ## The boiler room and the west elevator
 
