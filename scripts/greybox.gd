@@ -4,6 +4,7 @@ extends Node3D
 @export var dark_ambient := 0.12
 @export var work_ambient := 1.3
 
+const ORDERS := ["ring_pager"]
 ## How far the sound of a door carries, in m.
 const DOOR_NOISE := 16.0
 const BLACKOUT := 2.5
@@ -126,6 +127,9 @@ func _ready() -> void:
 		yard.power())
 	_fuse_box.clunked.connect(_jose.hear.bind(_fuse_box.global_position, DOOR_NOISE))
 	_fuse_box.note_read.connect(room_204.monitor.read_fuse_note)
+	if Network.in_match():
+		# The same for everybody.
+		boilers.valves.night = Network.it.night
 	# After _start is set, which stays the ambulance doors.
 	_saving.resume()
 	($Morgue as Morgue).settle()
@@ -144,6 +148,7 @@ func _ready() -> void:
 	_widen_round()
 	if Network.in_match():
 		_settle_match()
+	($Shared as SharedWorld).begin()
 
 
 ## Co-op. What hunts in here cannot be shared between phones yet, so it stays away.
@@ -171,6 +176,11 @@ func _widen_round() -> void:
 
 ## The bell in the cafeteria: he goes and looks there first, and stays out of the lobby for half a minute.
 func _on_pager() -> void:
+	SharedWorld.order(self, "ring_pager")
+
+
+## On all phones of a co-op match.
+func ring_pager() -> void:
 	_cafeteria.ring()
 	if _jose.global_position.distance_to(_cafeteria.speaker.global_position) < SecurityDesk.BELL_CARRIES:
 		var there: Array[Vector3] = [CAFETERIA]

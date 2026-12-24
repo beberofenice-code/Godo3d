@@ -117,12 +117,17 @@ func use_drawer() -> void:
 	solved = true
 	_learn(true, true)
 	Settings.buzz(80)
+	_opens()
+	_say("The drawer slides open. There is a key in it.")
+	_changed()
+
+
+func _opens() -> void:
 	_slide.play()
+	_drawer.position = _shut
 	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE) \
 			.tween_property(_drawer, "position", _shut + Vector3(0, 0, DRAWER_OUT), 0.7)
 	_show_pickup(key, true)
-	_say("The drawer slides open. There is a key in it.")
-	_changed()
 
 
 ## The weight as it stands in the ledger.

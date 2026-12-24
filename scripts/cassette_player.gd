@@ -167,11 +167,15 @@ func press(animal: int) -> void:
 	knows_marks = true
 	sounding = -1
 	_pin()
-	_tape.play()
 	Settings.buzz(80)
-	niche.open()
+	_opens()
 	_say("The lullaby plays to its end. In the painted forest, glass slides down.")
 	_changed()
+
+
+func _opens() -> void:
+	_tape.play()
+	niche.open()
 
 
 func save_state() -> Dictionary:

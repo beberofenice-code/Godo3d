@@ -8,6 +8,9 @@ extends Puzzle
 signal tone_started
 signal tone_ended
 
+const ORDERS := ["start_tone"]
+const GO := "The tone goes through the walls. Every step in the building stops. Go, while it holds."
+
 ## Tenths of a Hz, and hundredths.
 const LOWEST := 100
 const HIGHEST := 320
@@ -109,13 +112,21 @@ func send() -> void:
 		_howl.play()
 		_set_off("Wrong tone. The magnet howls, and the whole floor hears it.")
 		return
+	SharedWorld.order(self, "start_tone")
+
+
+## On all phones of a co-op match.
+func start_tone() -> void:
 	solved = true
 	sounding = HOLDS
 	_tone.pitch_scale = 1.0
 	_tone.play()
 	Settings.buzz(300)
 	_pin()
-	_say("The tone goes through the walls. Every step in the building stops. Go, while it holds.")
+	if SharedWorld.applying:
+		SharedWorld.say(GO)
+	else:
+		_say(GO)
 	_changed()
 	tone_started.emit()
 

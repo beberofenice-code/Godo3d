@@ -15,6 +15,8 @@ const LEAVES_AFTER := 9.0
 var name_shown := ""
 var over := false
 var _can_leave := false
+## It was a co-op match.
+var _together := false
 
 @onready var _tag: Control = %Tag
 @onready var _name: Label = %Name
@@ -30,6 +32,10 @@ func _ready() -> void:
 
 ## The wind stops with the picture.
 func play(player: Player, wind: AudioStreamPlayer) -> void:
+	_together = Network.in_match()
+	if _together and not Network.it.is_host():
+		# The host goes a little later, or the others would not hear of the end.
+		Network.it.leave.call_deferred()
 	player.frozen = true
 	player.velocity = Vector3.ZERO
 	player.hud.show_working(true)
@@ -44,6 +50,8 @@ func play(player: Player, wind: AudioStreamPlayer) -> void:
 	tween.tween_property(_tag, "position:y", rest, RISES)
 	tween.tween_interval(WAITS)
 	await tween.finished
+	if _together:
+		Network.it.leave()
 	for letter in _players_name():
 		name_shown += letter
 		_name.text = name_shown
@@ -58,7 +66,7 @@ func play(player: Player, wind: AudioStreamPlayer) -> void:
 	Settings.buzz(400)
 	over = true
 	# A try-out skipped half the game.
-	var result := OK if SaveGame.is_try_out() or Network.in_match() else Progress.finish(GameSession.character_id())
+	var result := OK if SaveGame.is_try_out() or _together else Progress.finish(GameSession.character_id())
 	if result != OK:
 		push_error("Keeping the ending failed: " + error_string(result))
 	await get_tree().create_timer(BLACK_FOR).timeout
@@ -81,8 +89,6 @@ func _leave() -> void:
 	if not _can_leave:
 		return
 	_can_leave = false
-	if Network.in_match():
-		Network.it.leave()
 	get_tree().change_scene_to_file(main_menu_scene)
 
 

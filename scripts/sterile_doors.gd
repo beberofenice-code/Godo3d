@@ -25,7 +25,10 @@ var _way := 0.0
 
 func _physics_process(delta: float) -> void:
 	var at := to_local(player.global_position)
-	var pushed := absf(at.x) < PUSHES and absf(at.z) < HALF_WIDTH and absf(at.y) < 1.0
+	for mate in Team.others():
+		if not _pushes(at):
+			at = to_local(mate.global_position)
+	var pushed := _pushes(at)
 	if pushed and _way == 0.0:
 		_way = -signf(at.x) if at.x else 1.0
 		_swish.play()
@@ -41,6 +44,10 @@ func _physics_process(delta: float) -> void:
 	_speed += ((_way * OPEN - angle) * (70.0 if pushed else PULL) - _speed * damp) * delta
 	angle = clampf(angle + _speed * delta, -OPEN * 1.1, OPEN * 1.1)
 	_show()
+
+
+func _pushes(at: Vector3) -> bool:
+	return absf(at.x) < PUSHES and absf(at.z) < HALF_WIDTH and absf(at.y) < 1.0
 
 
 func _show() -> void:

@@ -55,6 +55,36 @@ func _join() -> void:
 	say("is ready as %s" % net.me().character_id)
 
 
+## Straight into the hospital, and then does and tells what the test asks, see `ask()` in tests/coop.gd.
+func _world() -> void:
+	await _in_directly()
+	var asked := ""
+	while true:
+		await process_frame
+		var question := FileAccess.get_file_as_string(args(3) + ".ask") if FileAccess.file_exists(args(3) + ".ask") else ""
+		if question == asked or not question.ends_with("\n#"):
+			continue
+		asked = question
+		var script := GDScript.new()
+		script.source_code = question
+		script.reload()
+		print("ANSWER %s: %s" % [question.get_slice("\n", 0).trim_prefix("# "), var_to_str(await script.new().run(self, current_scene))])
+
+
+func _in_directly() -> void:
+	# The host may be quicker than this script.
+	net.called.connect(net.report_loaded, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+	await _join()
+	await until(func() -> bool: return net.phase == Network.Phase.MATCH, 60.0)
+	change_scene_to_file("res://scenes/greybox.tscn")
+	await until(func() -> bool: return at("Greybox"), 60.0)
+	say("is inside")
+
+
+func args(number: int) -> String:
+	return OS.get_cmdline_user_args()[number]
+
+
 func _late() -> void:
 	await _go_in()
 

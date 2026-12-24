@@ -107,6 +107,17 @@ func load_state(state: Dictionary) -> void:
 		cart.put_by_the_door()
 
 
+## In co-op somebody else has done it.
+func take_state(state: Dictionary) -> void:
+	if state.loose and not loose:
+		shake_loose()
+	if state.clear and not clear:
+		_take_sheets_away()
+	if state.cart != cart.blocks:
+		cart.roll()
+	west_door.sawing.cut = state.cut
+
+
 ## The clang in the MRI does it.
 func shake_loose() -> void:
 	loose = true
@@ -167,7 +178,8 @@ func _fall(delta: float) -> void:
 func _land() -> void:
 	fall = Fall.DOWN
 	var first := _from_top and not clear
-	var snaps := not _from_top and not clear
+	# The others of a squad have to come after him.
+	var snaps := not _from_top and not clear and not Network.in_match()
 	if _from_top:
 		_take_sheets_away()
 		suite.release()

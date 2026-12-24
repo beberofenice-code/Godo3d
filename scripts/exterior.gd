@@ -10,6 +10,9 @@ const CLEAR_OF_DOORS := 2.6
 const FIRST_WINDOW := 6.0
 const EACH := 2.4
 const GATE := 44.6
+## So near the others of a squad must be, in m, before the first one goes through.
+const NEAR_GATE := 6.0
+const ORDERS := ["end"]
 const DARK := Color(0.045, 0.06, 0.075)
 const LIT := Color(1.0, 0.72, 0.36)
 ## Indoors the fog is thick.
@@ -27,6 +30,7 @@ const SKY := Color(0.1, 0.125, 0.16)
 @export var window_places: PackedVector3Array = []
 
 var walking := false
+var ended := false
 var windows_lit := 0
 ## The one that is lit now.
 var lit_window := -1
@@ -34,6 +38,7 @@ var lit_window := -1
 var _player: Player
 var _doors: FrontDoors
 var _behind_him := false
+var _asked_to_wait := false
 var _fog_before := 0.0
 var _fog_color_before := Color()
 var _ambient_before := 0.0
@@ -81,15 +86,33 @@ func _process(_delta: float) -> void:
 	sky.fog_light_color = _fog_color_before.lerp(FOG_COLOR, out)
 	sky.ambient_light_energy = lerpf(_ambient_before, AMBIENT, out)
 	_wind.volume_db = lerpf(-24.0, -6.0, out)
-	if not _behind_him and z > CLEAR_OF_DOORS:
+	if not _behind_him and z > CLEAR_OF_DOORS and _all_past(CLEAR_OF_DOORS):
 		_behind_him = true
 		_shut_behind_him()
 	while windows_lit < _order.size() and z > FIRST_WINDOW + EACH * windows_lit:
 		_light_window()
 	if walking and z > GATE:
-		walking = false
-		left.emit()
-		ending.play(_player, _wind)
+		if _all_past(GATE - NEAR_GATE):
+			walking = false
+			SharedWorld.order(self, "end")
+		elif not _asked_to_wait:
+			_asked_to_wait = true
+			_player.hud.show_message("Wait for the others at the gate.")
+
+
+## Through the gate. In co-op it is the end for the whole squad.
+func end() -> void:
+	if ended:
+		return
+	ended = true
+	walking = false
+	left.emit()
+	ending.play(_player, _wind)
+
+
+## Everybody of the squad who is on his feet.
+func _all_past(z: float) -> bool:
+	return Team.others().all(func(mate: Teammate) -> bool: return mate.is_down() or mate.global_position.z > z)
 
 
 func _shut_behind_him() -> void:

@@ -59,14 +59,19 @@ func interact(player: Player) -> void:
 			_cough.play()
 			Settings.buzz(25)
 	if held >= HOLD:
-		run()
-		_start.play()
+		start()
 		Settings.buzz(400)
 	_speed = 0.0
 	await player.straighten(BEND)
 	if not running:
 		player.hud.show_message("It coughs and dies. Hold on for longer.")
 	_busy = false
+
+
+## With its noise.
+func start() -> void:
+	run()
+	_start.play()
 
 
 func run() -> void:

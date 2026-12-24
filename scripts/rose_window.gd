@@ -93,8 +93,7 @@ func shine() -> void:
 	solved = true
 	knows_marks = true
 	_pin()
-	_show_shadow(true)
-	_chord.play()
+	_opens()
 	Settings.buzz(80)
 	_say("The pieces join. On the wall behind you stands a number: 14.")
 	_changed()
@@ -110,6 +109,11 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	if was_busy and not is_busy() and not solved:
 		_show_shadow(false)
+
+
+func _opens() -> void:
+	_show_shadow(true)
+	_chord.play()
 
 
 func save_state() -> Dictionary:

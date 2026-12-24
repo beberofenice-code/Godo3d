@@ -4,6 +4,7 @@ extends Node3D
 ## The generator wakes the card readers in the lobby and lights the burners. The valves bring 200 PSI, and then the
 ## board holds its levers. With B1 and 2F on the elevator runs, and growth shuts the way back.
 
+const ORDERS := ["start_run"]
 const GROWS_IN := 12.0
 const WITHERS_IN := 4.0
 ## East of this, down here, the growth would shut him in with no way out. It waits until he has gone.
@@ -139,6 +140,41 @@ func load_state(state: Dictionary) -> void:
 	_loading = false
 
 
+## The charge is left out: the saw charges on every phone.
+func shared_state() -> Dictionary:
+	var cuts := {}
+	for lever: BreakerLever in levers:
+		if lever.sawing:
+			cuts[lever.circuit] = lever.cut_so_far()
+	return {"running": generator.running, "on": grid.active, "due": _due, "grown": grown, "cut": cut, "levers": cuts, "plugged": charger.plugged}
+
+
+## In co-op somebody else has done it.
+func take_state(state: Dictionary) -> void:
+	if state.running and not generator.running:
+		generator.start()
+	for lever: BreakerLever in levers:
+		if state.levers.has(lever.circuit) and state.levers[lever.circuit] > lever.cut_so_far():
+			lever.cut_to(state.levers[lever.circuit])
+	if _all_free() and not stirred:
+		stirred = true
+		_show_growth()
+		_growth_sound.play()
+	if state.plugged and not charger.plugged:
+		charger.put_in(0.0)
+	elif not state.plugged and charger.plugged:
+		charger.unplug()
+	if state.on != grid.active:
+		grid.active.assign(state.on)
+		grid.changed.emit()
+	_due = state.due
+	if state.cut and not cut:
+		laundry.west_door.grown = false
+		_wither()
+	elif state.grown and not grown:
+		_shut_the_way_back()
+
+
 func _on_started() -> void:
 	valves.light_up()
 	_show_board()
@@ -157,6 +193,10 @@ func _on_lever(_by: Player, lever: BreakerLever) -> void:
 		player.hud.show_message("It falls back. The plate says: 200 PSI, never 220.")
 	elif crawl.state != VeinCrawl.State.ASLEEP:
 		player.hud.show_message("It will not move. Run!")
+	elif _would_run(lever.circuit) and not Team.others().all(func(mate: Teammate) -> bool: return mate.is_down() or VeinCrawl.is_in_there(mate.global_position)):
+		# The door shuts behind the last one, for good.
+		lever.fall_back()
+		player.hud.show_message("It falls back. This is one run for all of you. Wait for the others down here.")
 	elif lever.circuit == "1F" and not _all_free():
 		lever.fall_back()
 		player.hud.show_message("It falls back. The veins on 3F still pull at the board.")
@@ -167,11 +207,22 @@ func _on_lever(_by: Player, lever: BreakerLever) -> void:
 		if _stirs_growth():
 			player.hud.show_message("B1 and 2F are on. Something in the corridor starts to move.")
 		elif grid.is_on("B1") and grid.is_on("1F"):
-			crawl.start()
-			_show_growth()
-			player.hud.show_message("B1 and 1F are on. The central boiler answers. RUN!")
+			SharedWorld.order(self, "start_run")
 		else:
 			player.hud.show_message("%s holds. Two circuits at most." % lever.circuit)
+
+
+## B1 and 1F together wake the central boiler.
+func _would_run(circuit: String) -> bool:
+	var other: String = {"1F": "B1", "B1": "1F"}.get(circuit, "")
+	return grid.is_on(other) and not grid.is_on(circuit) and grid.trips_next() != other
+
+
+## The veins come. On all phones of a co-op match.
+func start_run() -> void:
+	crawl.start()
+	_show_growth()
+	player.hud.show_message("B1 and 1F are on. The central boiler answers. RUN!")
 
 
 ## The security desk in the lobby switches the same four circuits, sheet UI 06B. Returns what comes of it. The run in
@@ -234,9 +285,10 @@ func _all_free() -> bool:
 	return levers.all(func(lever: BreakerLever) -> bool: return not lever.overgrown)
 
 
-## He is in the laundry or in the end of the corridor that will be shut.
+## He is in the laundry or in the end of the corridor that will be shut, or a teammate is.
 func _is_east() -> bool:
-	return player.global_position.y < -2.0 and player.global_position.x > GROWS_FROM
+	var there := func(who: Node3D) -> bool: return who.global_position.y < -2.0 and who.global_position.x > GROWS_FROM
+	return there.call(player) or Team.others().any(there)
 
 
 func _shut_the_way_back() -> void:

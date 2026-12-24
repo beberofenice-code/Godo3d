@@ -27,6 +27,8 @@ const FALLS := 0.95
 const OPENS := 100.0
 const OPENS_IN := 2.4
 const SHUTS_IN := 0.5
+## Where all of a squad have to be before the first board.
+const LOBBY := AABB(Vector3(-9, -1, -16.5), Vector3(18, 7, 17))
 
 @export var skin: ShaderMaterial
 @export var mesh: MeshInstance3D
@@ -46,6 +48,8 @@ var down := 0
 var cut := 0.0
 var is_open := false
 var by: Player
+## In co-op a teammate saws, with the saw of the squad.
+var other_saws := false
 
 var _there := 1.0
 var _spin := 0.0
@@ -88,7 +92,32 @@ func is_free() -> bool:
 
 
 func is_sawing() -> bool:
-	return by != null
+	return by != null or other_saws
+
+
+func shared_state() -> Dictionary:
+	return {"used": used, "down": down, "cut": cut, "sawing": by != null}
+
+
+## What a teammate saws.
+func take_state(state: Dictionary) -> void:
+	if other_saws != state.sawing:
+		other_saws = state.sawing
+		saw.run(other_saws)
+	var first: bool = used == 0.0 and state.used > 0.0
+	used = state.used
+	if first:
+		first_bite.emit()
+	while down < state.down:
+		_fall(boards[down])
+		down += 1
+		_snap.play()
+		board_down.emit(boards.size() - down)
+	cut = state.cut
+	if down == boards.size() and not is_open:
+		_open()
+	elif other_saws:
+		_place_saw()
 
 
 func get_prompt(player: Player) -> String:
@@ -119,6 +148,10 @@ func interact(player: Player) -> void:
 		player.hud.show_message("Five boards, long screws. The saw has no power." if player.items.has(BoneSaw.EMPTY) else "It has let go of the boards. Five of them, long screws. It takes a saw.")
 	elif player.global_position.z < TOO_FAR:
 		player.hud.show_message("Too far. Go through the turnstile.")
+	elif other_saws:
+		player.hud.show_message("One saw, one pair of hands. Watch the lobby.")
+	elif not Team.others().all(func(mate: Teammate) -> bool: return mate.is_down() or LOBBY.has_point(mate.global_position)):
+		player.hud.show_message("Wait for the others. Once the saw bites, nobody gets into the lobby any more.")
 	else:
 		by = player
 		_spin = SPINS_UP

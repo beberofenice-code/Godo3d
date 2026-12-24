@@ -37,14 +37,18 @@ Escape or the phone's back button goes one screen back.
 
 Up to three phones on the same Wi-Fi or hotspot, sheet `docs/sketches/ui/05_multiplayer_lobby_screen.svg`. CO-OP in the main menu opens the lobby and with it a room.
 
-**So far the players share the building, and see each other walk, crouch, look and use the flashlight. Doors, items, puzzles and scenes happen on each phone by itself.**
-Until the host decides about them for everybody, Dr. Jose, the night nurse and the stalker stay away (`_settle_match()` in `scripts/greybox.gd`). A match is never saved, and never touches the save of the solo game or what is unlocked.
+**The squad shares one hospital: doors, items, puzzles, machines and the ending are the same on every phone.**
+Dr. Jose, the night nurse and the stalker still stay away (`_settle_match()` in `scripts/greybox.gd`). A match is never saved, and never touches the save of the solo game or what is unlocked.
 
 - `scripts/net/network.gd` is the autoload `NetworkManager`: who is in, who plays whom, who is ready, and where everybody is. The host is peer 1 and decides. It uses UDP port 8841.
   All calls go through this one node, because it is there on every phone while the hospital still loads. So there is no MultiplayerSpawner or MultiplayerSynchronizer as on the sheet.
 - `scripts/net/room_code.gd`: the six characters are the host's local address, mixed up. No server is needed, and a code only works on the same network.
 - `scripts/net/room_finder.gd`: the host calls out his room once a second on UDP port 8840, and JOIN lists what it hears. Some routers keep devices apart ("AP isolation"); then neither works, and a hotspot does.
 - `scripts/net/team.gd` in the hospital sends the player's place 20 times a second and has a `Teammate` for each friend. He is shown 0.12 s late, so that he walks smoothly. Nobody bumps into a teammate.
+- `scripts/net/shared_world.gd` keeps the hospital the same everywhere. Ten times a second it looks at every door, gate, item and node with `shared_state()` or `save_state()`, and tells the others only what has changed. They take it over with `take_state()` or `take_open()`. Everything goes through the host, so all phones hear it in the same order, and two hands on one dial end up with the same answer.
+  Things that happen, such as an elevator that starts, go out with `SharedWorld.order(node, method, args)`; the node lists what may be called in `ORDERS`.
+- The bag belongs to the squad, except spare batteries. All have the same answers to the puzzles, because the host rolls the number of the night.
+- The last lever in the boiler room, the first bite of the saw, and the south gate wait until everybody who can walk is there.
 - `scripts/survivor_body.gd` is the body of a survivor, for the player himself and for teammates. In co-op all three can be picked: `body_scene` in `characters/*.tres`. `tools/build_surgeon.py` builds Jose as a survivor, `tools/human.py` is what the bodies share.
 - Phones need the same version of the game, test build number included.
 - The menu does not stop a match. When the host leaves, it ends for everybody; when a guest leaves, the others go on.

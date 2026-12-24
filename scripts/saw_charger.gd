@@ -71,12 +71,16 @@ func put_in(so_far: float) -> void:
 
 
 func _take(player: Player) -> void:
-	plugged = false
-	charge = 0.0
 	player.items.append(BoneSaw.FULL)
-	_plug.play()
+	unplug()
 	Settings.buzz(30)
 	player.hud.show_message("The saw is full.")
+
+
+func unplug() -> void:
+	plugged = false
+	charge = 0.0
+	_plug.play()
 	_show()
 
 

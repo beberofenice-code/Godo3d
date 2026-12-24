@@ -83,6 +83,28 @@ func _changed() -> void:
 	changed.emit()
 
 
+## In co-op somebody else has worked on it.
+func take_state(state: Dictionary) -> void:
+	var was := solved
+	call("load_state", state)
+	if solved and not was:
+		_opens()
+		if _player and _player.puzzle:
+			said = "A teammate has solved it."
+	_pin()
+	_changed()
+
+
+## What opens once it is solved, when a teammate has done it.
+func _opens() -> void:
+	pass
+
+
+## Writes what he knows into the notebook.
+func _pin() -> void:
+	pass
+
+
 ## In the frame while he works on it, else at the bottom of the screen.
 func _say(text: String, spoken := false) -> void:
 	said = "" if spoken and not Settings.value("subtitles") else text

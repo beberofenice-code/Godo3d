@@ -107,14 +107,19 @@ func try_time() -> void:
 	knows_minute = true
 	knows_tags[right_color] = true
 	_pin()
-	_latch.play()
 	Settings.buzz(80)
-	_door_shape.set_deferred("disabled", true)
-	_free_cutters()
-	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE) \
-			.tween_property(_door, "rotation:y", deg_to_rad(-105.0), 0.9)
+	_opens()
 	_say("The lock clicks. The cabinet with the bolt cutters is open.")
 	_changed()
+
+
+func _opens() -> void:
+	_latch.play()
+	_door_shape.set_deferred("disabled", true)
+	_free_cutters()
+	_door.rotation.y = 0.0
+	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE) \
+			.tween_property(_door, "rotation:y", deg_to_rad(-105.0), 0.9)
 
 
 func save_state() -> Dictionary:

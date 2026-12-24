@@ -111,6 +111,14 @@ func shut(seconds: float) -> void:
 	_occluder.visible = not is_open
 
 
+## In co-op somebody else has opened or shut them.
+func take_open(now: bool) -> void:
+	if now:
+		open()
+	else:
+		shut(0.8)
+
+
 ## A new swing stops the one before it.
 func _swing() -> Tween:
 	if _tween:

@@ -72,6 +72,12 @@ func load_state(state: Dictionary) -> void:
 		visitor = Visitor.GONE
 
 
+## In co-op somebody else has rolled the tray aside.
+func take_state(state: Dictionary) -> void:
+	if state.tray and not tray.is_aside:
+		tray.roll_away()
+
+
 func is_inside() -> bool:
 	var at := player.global_position
 	return at.y > 3.5 and at.y < 7.0 and at.x < -25.1 and at.x > -32.0 and at.z > -12.0 and at.z < -7.0

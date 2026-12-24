@@ -79,3 +79,9 @@ func load_state(state: Dictionary) -> void:
 	if state.get("on") == true:
 		switch_on(true)
 		was_enough = not state.has("by_hand")
+
+
+## In co-op somebody else has put the fuse in.
+func take_state(state: Dictionary) -> void:
+	if state.on:
+		switch_on()

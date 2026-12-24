@@ -292,6 +292,11 @@ func stop_working() -> void:
 	hud.show_working(false)
 
 
+## Only in co-op: caught, and waiting for a teammate.
+func is_down() -> bool:
+	return false
+
+
 ## Somebody else has him, or he is hidden: nobody can see or catch him now.
 func is_away() -> bool:
 	return frozen and puzzle == null

@@ -50,6 +50,18 @@ func load_state(state: Dictionary) -> void:
 	_show_wall()
 
 
+## The spirals turn behind each player's own back.
+func shared_state() -> Dictionary:
+	return {"torn": torn}
+
+
+func take_state(state: Dictionary) -> void:
+	if state.torn and not torn:
+		torn = true
+		_rip.play()
+		_show_wall()
+
+
 func _on_door_shut() -> void:
 	if door.is_inside(player):
 		_was_inside = true

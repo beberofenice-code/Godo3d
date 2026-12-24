@@ -29,15 +29,27 @@ func interact(player: Player) -> void:
 	if at.z > LANE_Z + 0.3:
 		await player.step_back(Vector3(clampf(at.x, 11.6, 14.3), at.y, LANE_Z), 0.5)
 	player.frozen = true
+	await _move()
+	player.frozen = false
+	blocks = not blocks
+	_busy = false
+
+
+## In co-op somebody else pushes it to its other place.
+func roll() -> void:
+	_busy = true
+	blocks = not blocks
+	await _move(not blocks)
+	_busy = false
+
+
+func _move(back := blocks) -> void:
 	_rattle.play()
-	var to := _rest if blocks else by_the_door.transform
+	var to := _rest if back else by_the_door.transform
 	var tween := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(self, "position", to.origin, ROLLS)
 	tween.tween_property(self, "quaternion", to.basis.get_rotation_quaternion(), ROLLS)
 	await tween.finished
-	player.frozen = false
-	blocks = not blocks
-	_busy = false
 
 
 func put_by_the_door() -> void:

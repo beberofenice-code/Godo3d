@@ -175,12 +175,16 @@ func end_alarm() -> void:
 	knows_order = true
 	knows_chart = true
 	_pin()
-	_flat.play()
-	_show_trace()
 	Settings.buzz(80)
-	key_case.open()
+	_opens()
 	_say("The line goes flat. Far off, in the nurses' station, a lock clicks.")
 	_changed()
+
+
+func _opens() -> void:
+	_flat.play()
+	_show_trace()
+	key_case.open()
 
 
 func save_state() -> Dictionary:

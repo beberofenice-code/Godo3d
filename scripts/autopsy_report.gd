@@ -108,12 +108,16 @@ func file() -> void:
 		return
 	solved = true
 	knows = [true, true, true]
-	_release.play()
-	drawer.open()
+	_opens()
 	Settings.buzz(80)
 	_pin()
 	_say("Accepted. Beside you a seal snaps: drawer 10 slides open.")
 	_changed()
+
+
+func _opens() -> void:
+	_release.play()
+	drawer.open()
 
 
 func save_state() -> Dictionary:

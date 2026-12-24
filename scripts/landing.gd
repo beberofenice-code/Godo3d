@@ -84,3 +84,10 @@ func _show_dark() -> void:
 	# Also takes his body out of the way.
 	_pedro.process_mode = Node.PROCESS_MODE_DISABLED if not _pedro.visible else Node.PROCESS_MODE_INHERIT
 	_radio.set_present(dark)
+
+
+## In co-op somebody else has the key, or has come back through the west wing.
+func take_state(state: Dictionary) -> void:
+	dark = state.dark
+	if state.west_open:
+		open_west()

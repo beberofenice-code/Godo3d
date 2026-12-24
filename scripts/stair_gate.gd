@@ -82,6 +82,18 @@ func _physics_process(delta: float) -> void:
 		_lock()
 
 
+func take_open(now: bool) -> void:
+	if now:
+		open()
+		return
+	_by = null
+	_new_tween().tween_property(self, "rotation:y", _shut, 0.3)
+	is_open = false
+	_show_doorway()
+	_lock_sound.play()
+	locked.emit()
+
+
 func _lock() -> void:
 	rotation.y = _shut
 	is_open = false

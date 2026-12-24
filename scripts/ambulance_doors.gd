@@ -22,9 +22,13 @@ func get_prompt(_player: Player) -> String:
 func interact(player: Player) -> void:
 	if is_open:
 		return
-	_sound.play()
 	Settings.buzz(60)
 	player.hud.show_message("It scrapes into the wall. Cold air comes in.")
+	_push()
+
+
+func _push() -> void:
+	_sound.play()
 	open()
 	slid.emit()
 
@@ -50,3 +54,9 @@ func save_state() -> Dictionary:
 func load_state(state: Dictionary) -> void:
 	if state.get("open") == true:
 		open(true)
+
+
+## In co-op somebody else has pushed it.
+func take_state(state: Dictionary) -> void:
+	if state.open and not is_open:
+		_push()

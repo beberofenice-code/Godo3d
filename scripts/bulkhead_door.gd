@@ -47,6 +47,13 @@ func slam() -> void:
 	Settings.buzz(400)
 
 
+func take_open(now: bool) -> void:
+	if now:
+		open()
+	elif not held:
+		slam()
+
+
 ## At once and in silence, for a loaded save.
 func hold_shut() -> void:
 	is_open = false

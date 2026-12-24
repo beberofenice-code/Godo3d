@@ -167,12 +167,16 @@ func call_number() -> void:
 		_set_off(why)
 		return
 	solved = true
-	_release.play()
 	Settings.buzz(80)
 	_pin()
-	_show_door()
+	_opens()
 	_say("A heavy lock lets go. The lead door is open.")
 	_changed()
+
+
+func _opens() -> void:
+	_release.play()
+	_show_door()
 
 
 func save_state() -> Dictionary:

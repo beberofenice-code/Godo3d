@@ -7,6 +7,8 @@ signal shut
 ## Halfway through drawing the bolt.
 signal back_turned
 
+const ORDERS := ["open_by_mate"]
+
 const OPEN := deg_to_rad(105.0)
 const SWING := 1.1
 const SLAM := 0.7
@@ -29,7 +31,8 @@ var is_open := false
 var _since := 0.0
 var _busy := false
 var _opened_inside := false
-var _player: Player
+## Whoever opened it last.
+var _player: Node3D
 var _tween: Tween
 
 @onready var _bolt: Node3D = $Bolt
@@ -59,17 +62,17 @@ func interact(player: Player) -> void:
 			_busy = true
 			await player.step_back(Vector3(global_position.x + clampf(at.x, 0.45, 0.9), player.global_position.y, global_position.z - CLEAR), 0.5)
 			_busy = false
-		open()
+		_open_for_all()
 	elif _aims_at_slot(player):
 		_player = player
-		_reach()
+		_reach(player)
 	else:
 		player.hud.show_message("No handle on this side. Only the tray slot, down low.")
 
 
 ## South of the door.
-func is_inside(player: Player) -> bool:
-	return player.global_position.z > global_position.z
+func is_inside(who: Node3D) -> bool:
+	return who.global_position.z > global_position.z
 
 
 func open() -> void:
@@ -80,15 +83,41 @@ func open() -> void:
 	_swing(OPEN, SWING)
 
 
+func _open_for_all() -> void:
+	open()
+	if Network.in_match():
+		SharedWorld.tell(self, "open_by_mate", [Network.it.my_id()])
+
+
+## In co-op a teammate opens it.
+func open_by_mate(id: int) -> void:
+	if is_open or _busy or SharedWorld.who(id) == null:
+		return
+	_player = SharedWorld.who(id)
+	_draw_bolt.play()
+	open()
+
+
+func _is_near(who: Node3D, z: float) -> bool:
+	var from := who.global_position - global_position
+	return Vector2(from.x, from.z).length() < SWEEP and from.z < z
+
+
+## In a squad it hits nobody.
+func _in_the_way(z: float) -> bool:
+	return _is_near(_player, z) or Network.in_match() and _is_near(SharedWorld.it.player, z) \
+			or Team.others().any(func(mate: Teammate) -> bool: return _is_near(mate, z))
+
+
 func _physics_process(delta: float) -> void:
 	if not is_open or _busy or (_tween and _tween.is_running()):
 		return
 	_since += delta
-	var from := _player.global_position - global_position
-	from.y = 0.0
+	if not is_instance_valid(_player):
+		# A teammate who has left the match.
+		_player = SharedWorld.it.player
 	# In the doorway or in the leaf's way.
-	var in_the_way := from.length() < SWEEP and from.z < 0.45
-	if in_the_way or (is_inside(_player) == _opened_inside and _since < WAIT):
+	if _in_the_way(0.45) or (is_inside(_player) == _opened_inside and _since < WAIT):
 		return
 	_close()
 
@@ -98,8 +127,7 @@ func _close() -> void:
 	_swing(0.0, SLAM)
 	while _tween.is_running():
 		await get_tree().physics_frame
-		var from := _player.global_position - global_position
-		if Vector2(from.x, from.z).length() < SWEEP and from.z < 0.4:
+		if not is_instance_valid(_player) or _in_the_way(0.4):
 			# He stepped back into its way.
 			_busy = false
 			open()
@@ -111,13 +139,13 @@ func _close() -> void:
 	shut.emit()
 
 
-func _reach() -> void:
+func _reach(player: Player) -> void:
 	_busy = true
-	await _player.bend(global_position + KNEEL, 0.0, 0.3, 0.95, BEND)
+	await player.bend(global_position + KNEEL, 0.0, 0.3, 0.95, BEND)
 	var held := 0.0
 	var turned := false
 	while held < HOLD and Input.is_action_pressed("interact"):
-		_player.hud.show_prompt("Keep holding" + " .".repeat(1 + int(held)))
+		player.hud.show_prompt("Keep holding" + " .".repeat(1 + int(held)))
 		await get_tree().physics_frame
 		held += get_physics_process_delta_time()
 		_bolt.position.x = _bolt_x - 0.12 * held / HOLD
@@ -127,10 +155,10 @@ func _reach() -> void:
 	var drawn := held >= HOLD
 	if drawn:
 		_draw_bolt.play()
-		open()
+		_open_for_all()
 	else:
 		_bolt.position.x = _bolt_x
-	await _player.straighten(BEND)
+	await player.straighten(BEND)
 	_busy = false
 
 

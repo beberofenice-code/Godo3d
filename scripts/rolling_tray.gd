@@ -42,6 +42,14 @@ func interact(player: Player) -> void:
 	rolled.emit()
 
 
+## In co-op somebody else has rolled it.
+func roll_away() -> void:
+	is_aside = true
+	_rattle.play()
+	create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE) \
+			.tween_property(self, "transform", aside.transform, ASIDE)
+
+
 ## At once and in silence, for a loaded save.
 func put_aside() -> void:
 	is_aside = true

@@ -92,8 +92,14 @@ func seal() -> void:
 	_show()
 
 
+## Not for a teammate who is far away, or out already.
 func threat() -> float:
-	return 1.0 if state == State.CRAWLING else 0.0
+	return 1.0 if state == State.CRAWLING and is_in_there(player.global_position) else 0.0
+
+
+## In the boiler room or in the corridor up to the door that slams.
+static func is_in_there(at: Vector3) -> bool:
+	return at.y < -2.0 and at.x <= OUT
 
 
 func front_at(time: float) -> float:
@@ -127,15 +133,22 @@ func _physics_process(delta: float) -> void:
 		_buzz = 0.5
 		Settings.buzz(40)
 	var at := player.global_position
-	if at.x > OUT:
+	# In a squad the door waits for the last one who can still run.
+	if not _runs(player) and not Team.others().any(_runs) and (at.x > OUT or Team.others().any(func(mate: Teammate) -> bool: return not mate.is_down())):
 		seal()
 		escaped.emit()
 		return
-	_held = _held + delta if way_to(at) < front - TIPS else 0.0
+	_held = _held + delta if way_to(at) < front - TIPS and _runs(player) else 0.0
 	if _held > HOLDS_AFTER:
-		_slither.stop()
-		state = State.ASLEEP
+		_held = 0.0
+		if not Team.others():
+			_slither.stop()
+			state = State.ASLEEP
 		caught_player.emit()
+
+
+func _runs(who: Node3D) -> bool:
+	return is_in_there(who.global_position) and not (who.is_down() if Network.in_match() else false)
 
 
 ## To the place nearest to him that they have reached.

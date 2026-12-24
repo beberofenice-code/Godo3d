@@ -19,6 +19,8 @@ signal loaded_changed
 ## Everybody has.
 signal entered
 signal teammate_moved(id: int, place: Vector3, turn: Vector2, flags: int, at_ms: int)
+## Something in the hospital is different now, or happens. See scripts/net/shared_world.gd.
+signal world_told(from: int, what: Array)
 
 enum Phase { OFF, JOINING, LOBBY, LOADING, MATCH }
 
@@ -52,6 +54,10 @@ var code := ""
 ## Peer ids of those who are ready to enter the hospital.
 var loaded: Array[int] = []
 var finder := RoomFinder.new()
+## The night's number of this match. The host rolls it, so that all have the same answers to the puzzles.
+var night := 0
+## Told before this phone had its hospital: [from, what]
+var mail: Array[Array] = []
 
 ## Times of the real clock, in ms. A phone that stutters must not give up early.
 var _asked_at := 0
@@ -140,6 +146,7 @@ func leave() -> void:
 	code = ""
 	GameSession.players = {}
 	loaded.clear()
+	mail.clear()
 	_strangers.clear()
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
 		multiplayer.multiplayer_peer.close()
@@ -166,7 +173,7 @@ func all_ready() -> bool:
 ## The host only: into the hospital with everyone who is here.
 func start_match() -> void:
 	if is_host() and phase == Phase.LOBBY and all_ready():
-		_call_in.rpc(GameSession.selected_map.map_id)
+		_call_in.rpc(GameSession.selected_map.map_id, randi_range(1, 99999))
 
 
 ## This phone has the hospital ready and its player wants to enter.
@@ -178,6 +185,12 @@ func report_loaded() -> void:
 func send_move(place: Vector3, turn: Vector2, flags: int) -> void:
 	if phase == Phase.MATCH and GameSession.players.size() > 1:
 		_moved.rpc(place, turn, flags, Time.get_ticks_msec())
+
+
+## To everybody, this phone too. The host puts it in line, so all phones hear everything in the same order.
+func tell_world(what: Array) -> void:
+	if phase == Phase.MATCH:
+		_to_host.rpc_id(1, what)
 
 
 ## The address of this phone on the local network. Empty without one.
@@ -359,9 +372,11 @@ func _set_ready(on: bool) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _call_in(map_id: String) -> void:
+func _call_in(map_id: String, of_night: int) -> void:
 	phase = Phase.LOADING
 	loaded.clear()
+	mail.clear()
+	night = of_night
 	finder.stop()
 	_take_map(map_id)
 	GameSession.selected_character = load(SaveGame.character_path(me().character_id))
@@ -402,3 +417,20 @@ func _moved(place: Vector3, turn: Vector2, flags: int, at_ms: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if phase == Phase.MATCH and GameSession.players.has(id) and place.is_finite() and turn.is_finite():
 		teammate_moved.emit(id, place, turn, flags, at_ms)
+
+
+@rpc("any_peer", "call_local", "reliable", 2)
+func _to_host(what: Array) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if is_host() and phase == Phase.MATCH and GameSession.players.has(id):
+		_from_host.rpc(id, what)
+
+
+@rpc("authority", "call_local", "reliable", 2)
+func _from_host(from: int, what: Array) -> void:
+	if phase != Phase.MATCH:
+		return
+	if world_told.get_connections():
+		world_told.emit(from, what)
+	else:
+		mail.append([from, what])

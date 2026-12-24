@@ -11,10 +11,21 @@ const TEAMMATE := preload("res://scenes/characters/teammate.tscn")
 @export var player: Player
 @export_file("*.tscn") var lobby_scene := ""
 
+static var it: Team
+
 ## peer id -> Teammate
 var mates: Dictionary[int, Teammate] = {}
 
 var _since := 0.0
+
+
+func _enter_tree() -> void:
+	it = self
+
+
+func _exit_tree() -> void:
+	if it == self:
+		it = null
 
 
 func _ready() -> void:
@@ -41,6 +52,16 @@ func _physics_process(delta: float) -> void:
 	if player.flashlight.visible:
 		flags |= Teammate.Flag.LAMP
 	Network.it.send_move(player.global_position, Vector2(player.rotation.y, player.head.rotation.x), flags)
+
+
+## The teammates in the hospital. None in a solo game.
+static func others() -> Array[Teammate]:
+	var all: Array[Teammate] = []
+	if it and Network.in_match():
+		for mate: Teammate in it.mates.values():
+			if mate.is_here:
+				all.append(mate)
+	return all
 
 
 ## Somebody plays him, the player himself or a friend.

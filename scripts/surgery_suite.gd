@@ -74,6 +74,20 @@ func wake() -> void:
 
 
 ## He is on the floor of the theatre, not up in the gallery.
+func shared_state() -> Dictionary:
+	return {"awake": awake, "holds": holds, "tape": recorder.played}
+
+
+## In co-op somebody else has woken it, or got away from it down the chute.
+func take_state(state: Dictionary) -> void:
+	if state.tape:
+		recorder.set_played()
+	if state.awake and not awake:
+		wake()
+	elif not state.holds:
+		release()
+
+
 func in_theatre() -> bool:
 	var at := player.global_position
 	return at.x > 18.0 and at.x < 26.0 and at.z > -14.0 and at.z < -4.0 and absf(at.y - FLOOR) < 1.0

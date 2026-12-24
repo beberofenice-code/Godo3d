@@ -1,13 +1,16 @@
 extends SceneTree
 ## Co-op between real copies of the game, each its own process, like phones on the same Wi-Fi:
 ##   godot --headless --path . --fixed-fps 60 -s tests/coop.gd [-- part]
-##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three)
+##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit)
 
 const FRIEND := "res://tests/coop_friend.gd"
 
 var failures := 0
 var net: Network
+var level: Node
+var player: Player
 var _friends: Array[Dictionary] = []
+var _asked := 0
 
 
 func _initialize() -> void:
@@ -29,7 +32,7 @@ func _run() -> void:
 	await process_frame
 	net = Network.it
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["codes", "bodies", "lobby", "refused", "gone", "screen", "join", "sizes", "host", "guest", "three"]):
+	for part: String in args if args else PackedStringArray(["codes", "bodies", "lobby", "refused", "gone", "screen", "join", "sizes", "host", "guest", "three", "doors", "puzzles", "machines", "exit"]):
 		await call("_test_" + part)
 		net.leave()
 		await _farewell()
@@ -384,6 +387,285 @@ func _test_guest() -> void:
 	check(_at("SquadLobby") and _text("Say") == Network.HOST_GONE and net.is_host(), "the host leaves, and he is back in the lobby and knows why")
 
 
+## Two in the hospital, without the screens before it. Nothing hunts.
+func _go_in(friends := 1) -> void:
+	_host()
+	for i in friends:
+		_call_friend("world")
+		await until(func() -> bool: return GameSession.players.size() == i + 2 and net.all_ready(), 40.0)
+	net.start_match()
+	net.report_loaded()
+	await until(func() -> bool: return net.phase == Network.Phase.MATCH)
+	change_scene_to_file("res://scenes/greybox.tscn")
+	await until(func() -> bool: return _at("Greybox"), 60.0)
+	for i in friends:
+		await until(func() -> bool: return "is inside" in said(i), 60.0)
+	level = current_scene
+	player = level.get_node("Player")
+
+
+## Runs this on the phone of the friend and brings back what it returns. `level` and `player` are his.
+func ask(body: String, number := 0) -> Variant:
+	_asked += 1
+	var file := FileAccess.open(_friends[number].out + ".ask", FileAccess.WRITE)
+	file.store_string("# %d\nfunc run(tree: SceneTree, level: Node) -> Variant:\n\tvar player: Player = level.get_node(\"Player\")\n\t%s\n\treturn null\n#" % [_asked, body.replace("\n", "\n\t")])
+	file.close()
+	var mark := "ANSWER %d: " % _asked
+	await until(func() -> bool: return mark in said(number), 15.0)
+	var answer := said(number).get_slice(mark, 1)
+	return str_to_var(answer) if mark in said(number) else "NO ANSWER"
+
+
+## The same there as here, after a moment.
+func _agree(path: String, what: String, want: Variant, text: String, number := 0) -> void:
+	var here: Variant = level.get_node(path).get(what)
+	var there: Variant
+	for i in 20:
+		await _wait(0.1)
+		there = await ask("return level.get_node(\"%s\").%s" % [path, what], number)
+		here = level.get_node(path).get(what)
+		if there == here and here == want:
+			break
+	check(here == want and there == want, text if here == want and there == want else "%s: here %s, there %s, not %s" % [text, here, there, want])
+
+
+func _test_doors() -> void:
+	await _go_in()
+	check(await ask("return SharedWorld.it.facts.size()") == SharedWorld.it.facts.size() and SharedWorld.it.facts.size() > 60, "both share the same %d things" % SharedWorld.it.facts.size())
+	check(await ask("return SharedWorld.it.facts") == SharedWorld.it.facts, "and start with the same in all of them")
+
+	var doors: DoubleDoor = level.get_node("Lobby/Doors/ToHallway")
+	doors.interact(player)
+	await _agree("Lobby/Doors/ToHallway", "is_open", true, "a door opened here is open there")
+	await _wait(1.3)
+	check(absf(await ask("return level.get_node(\"Lobby/Doors/ToHallway/LeafLeft\").rotation.y") - doors.get_node("LeafLeft").rotation.y) < 0.05, "it has swung all the way there too")
+	await ask("level.get_node(\"RearCorridor/FireDoors\").open()")
+	await _agree("RearCorridor/FireDoors", "is_open", true, "a door opened there is open here")
+	level.get_node("RearCorridor/FireDoors").shut(0.3)
+	await _agree("RearCorridor/FireDoors", "is_open", false, "and shut again for both")
+
+	(level.get_node("Pharmacy/Cage/Keycard") as Pickup).interact(player)
+	await _wait(0.4)
+	check(await ask("return player.items.has(\"keycard\") and not level.has_node(\"Pharmacy/Cage/Keycard\")"), "a key taken here is gone there, and the friend can use it")
+	check(await ask("return player.hud._message.text") == "Lukas has the upper floors keycard. The squad shares it.", "he is told who has it")
+	await ask("level.get_node(\"Batteries/Lobby\").interact(player)")
+	await _wait(0.4)
+	check(not player.items.has("battery") and not level.has_node("Batteries/Lobby"), "a battery belongs to whoever takes it, but it is gone for both")
+	player.items.erase("keycard")
+	await _wait(0.4)
+	check(not await ask("return player.items.has(\"keycard\")"), "what is used up is used up for both")
+
+	var room: SwingDoor = level.get_node("Radiology/AirlockDoor")
+	room.locked = false
+	player.global_position = room.to_global(Vector3(0.6, 0, 2.6))
+	room.interact(player)
+	await _agree("Radiology/AirlockDoor", "is_open", true, "a door that shuts by itself opens for both")
+
+	# Both at the same moment.
+	var lock: TimeLock = level.get_node("Emergency/TriageBooth/Cabinet")
+	check(await ask("return level.get_node(\"Emergency/TriageBooth/Cabinet\").hours") == lock.hours, "the night has the same answers on both")
+	for i in 6:
+		lock.set_hour(2 + i)
+		await ask("level.get_node(\"Emergency/TriageBooth/Cabinet\").set_hour(%d)" % (12 - i))
+	await _wait(0.8)
+	check(await ask("return level.get_node(\"Emergency/TriageBooth/Cabinet\").hour") == lock.hour, "two hands on one dial: it ends the same on both, at %d" % lock.hour)
+	lock.log_note.read.emit()
+	await ask("level.get_node(\"Emergency/TriageBooth/Cabinet\").ward_clock.read.emit()")
+	await _wait(0.5)
+	check(lock.knows_log and lock.knows_minute and await ask("var lock = level.get_node(\"Emergency/TriageBooth/Cabinet\")\nreturn lock.knows_log and lock.knows_minute"), "what one has read, both know")
+
+
+const WORLD_PUZZLES := {
+	"Emergency/TriageBooth/Cabinet": "p.set_hour(p.hours[p.right_color])\np.set_minute(p.right_minute)\np.try_time()",
+	"WaitingRoom/Television/Set": "p.insert(p.right_tape)\np.tune(p.right_channel)\np.play()",
+	"Pharmacy/Counter/Compound": "p.on_pan = 1\np.powder = 500\np.right_weight = 500\np.use_drawer()",
+	"Radiology/Lightboxes/Puzzle": "for d in str(p.right_number):\n\tp.type_digit(int(d))\np.call_number()",
+	"BoilerRoom/Valves": "for i in 3:\n\tfor n in p.answer[i]:\n\t\tp.turn(i)",
+	"Room204/Bedside/MonitorB": "p.pulse = p.right_pulse()\np.drip = p.right_drip()\np.end_alarm()",
+	"ChildrensRoom/Tray/Cassette": "p.speed = p.right_speed\nfor n in p.song:\n\tp.press(n)",
+	"Chapel/Window/Rose": "p.turns = p.right.duplicate()\np.shine()",
+	"Morgue/Report": "p.filled = p.right.duplicate()\np.file()",
+}
+
+
+func _test_puzzles() -> void:
+	await _go_in()
+	(level.get_node("Emergency/FuseBox") as FuseBox).switch_on()
+	await _agree("Emergency/FuseBox", "on", true, "the fuse is in for both")
+	await ask("level.get_node(\"Yard/Generator\").run()")
+	await _agree("Yard/Generator", "running", true, "the yard generator runs for both")
+	check(level.get_node("Room204/Bedside/MonitorB").powered, "and the ward here has its power")
+	await ask("level.get_node(\"BoilerRoom/Generator\").run()")
+	await _agree("BoilerRoom/Generator", "running", true, "so does the one in the boiler room")
+	var here := true
+	for path: String in WORLD_PUZZLES:
+		var work := "var p = level.get_node(\"%s\")\n%s" % [path, WORLD_PUZZLES[path]]
+		if here:
+			var script := GDScript.new()
+			script.source_code = "func run(level: Node) -> void:\n\t" + work.replace("\n", "\n\t")
+			script.reload()
+			script.new().run(level)
+		else:
+			await ask(work)
+		await _agree(path, "solved", true, "%s, solved %s" % [level.get_node(path).title(), "here" if here else "there"])
+		here = not here
+	await _wait(1.0)
+	const OPENED := "return [level.get_node(\"Emergency/TriageBooth/Cabinet/Door\").rotation.y < -1.7, level.get_node(\"WaitingRoom/CoinReturnKey\").visible, level.get_node(\"Pharmacy/Counter/Compound/Drawer/Key\").visible, level.get_node(\"Radiology/AirlockDoor\").locked, level.get_node(\"Ward/KeyCase\").is_open, level.get_node(\"Chapel/Window/Rose\").shadow.visible]"
+	check(await ask(OPENED) == [true, true, true, false, true, true], "all that the puzzles open is open there")
+	check(level.get_node("Emergency/TriageBooth/Cabinet/Door").rotation.y < -1.7 and level.get_node("WaitingRoom/CoinReturnKey").visible and level.get_node("Ward/KeyCase").is_open and not level.get_node("Radiology/AirlockDoor").locked, "and here")
+	await _wait(0.5)
+	var facts: Dictionary = await ask("return SharedWorld.it.facts")
+	for path: String in facts:
+		if facts[path] != SharedWorld.it.facts[path]:
+			check(false, "%s: here %s, there %s" % [path, SharedWorld.it.facts[path], facts[path]])
+	check(facts.size() == SharedWorld.it.facts.size(), "both still agree on everything")
+
+
+func _test_machines() -> void:
+	await _go_in()
+	var third: ThirdFloor = level.get_node("ThirdFloor")
+	await ask("level.get_node(\"ThirdFloor/Lever\").interact(player)")
+	await _agree("ThirdFloor/Gate", "is_open", true, "the lever on the third floor opens the gate for both")
+	check(third.released and third.is_holding(), "and something pushes at the doors here too")
+	level.get_node("ThirdFloor/Gate").close()
+	await _agree("ThirdFloor/Gate", "is_open", false, "shut again, for both")
+	await _agree("ThirdFloor/Lever", "is_down", false, "with the lever up")
+
+	(level.get_node("ChildrensRoom/Tray") as RollingTray).interact(player)
+	await _agree("ChildrensRoom/Tray", "is_aside", true, "the tray is aside for both")
+	await ask("level.get_node(\"SurgerySuite\").wake()")
+	await _agree("SurgerySuite", "holds", true, "the growth in surgery wakes for both")
+	await _wait(1.6)
+	check(not level.get_node("SurgerySuite/AlcoveDoor").is_open, "and slams the door here")
+	level.get_node("SurgerySuite").release()
+	await _agree("SurgerySuite", "holds", false, "one got away: it lets go for both")
+	check(await ask("return level.get_node(\"SurgerySuite/AlcoveDoor\").is_open"), "the door there is open again")
+	level.get_node("LaundryRoom")._take_sheets_away()
+	await _agree("LaundryRoom", "clear", true, "the chute is clear for both")
+	await ask("level.get_node(\"LaundryRoom/LooseCart\").interact(player)")
+	await _agree("LaundryRoom/LooseCart", "blocks", true, "the cart stands at the door for both")
+	player.global_position = Vector3(-14, -4, -8)
+	(level.get_node("Radiology/Key") as Pickup).interact(player)
+	await _agree("Radiology", "spent", true, "the clang is heard on both")
+	await _agree("LaundryRoom", "loose", true, "and shakes the hatch loose for both")
+	await _agree("Landing", "dark", false, "Pedro's lantern burns")
+	(level.get_node("Ward/ThirdFloorKey") as Pickup).interact(player)
+	await _agree("Landing", "dark", true, "with the third floor key taken it is out for both")
+
+	# The boiler room, up to the run. Both stand in it.
+	player.items.append(BoneSaw.EMPTY)
+	await ask("player.global_position = Vector3(-14, -4, -8.5)\nlevel.get_node(\"BoilerRoom/Generator\").start()")
+	await _agree("BoilerRoom/Generator", "running", true, "the generator runs for both")
+	var valves: BoilerValves = level.get_node("BoilerRoom/Valves")
+	valves.solved = true
+	await _agree("BoilerRoom/Valves", "solved", true, "with 200 PSI")
+	(level.get_node("BoilerRoom/Board/Charger") as SawCharger).interact(player)
+	await _agree("BoilerRoom/Board/Charger", "plugged", true, "the saw charges for both")
+	await _wait(0.4)
+	check(not await ask("return player.items.has(\"bone_saw_empty\")"), "and nobody carries it meanwhile")
+	for title: String in ["LeverB1", "Lever2F"]:
+		await ask("level.get_node(\"BoilerRoom/Board/Levers/%s\").interact(player)" % title)
+	await _wait(0.5)
+	check((level.get_node("BoilerRoom/Grid") as PowerGrid).active == ["B1", "2F"], "the levers there switch the board here")
+	check(level.get_node("BoilerRoom").grown, "and the growth shuts the way back")
+
+	# Up in the elevator, one inside and one below.
+	var elevator: Elevator = level.get_node("BoilerRoom/Elevator")
+	elevator.call_button.interact(player)
+	await _car_is(Elevator.At.BASEMENT, "the car comes down on both")
+	await ask("player.global_position = Vector3(-1.07, -3.95, -11.0)")
+	await _wait(0.3)
+	await ask("level.get_node(\"BoilerRoom/Elevator/Car/Button\").interact(player)")
+	await _car_is(Elevator.At.UPSTAIRS, "the friend rides up, and the car here goes with him")
+	check((await ask("return player.global_position.y")) > 3.8, "he is upstairs")
+	await _wait(1.0)
+	check(not elevator.moving, "it waits while he is in it")
+	await ask("player.global_position = Vector3(0, 4.05, -5)")
+	await until(func() -> bool: return elevator.spent, 5.0)
+	check(elevator.spent, "he walks off, and it sinks back here too")
+	await _car_is(Elevator.At.BASEMENT, "down for both")
+
+	# The run: only with everybody down there.
+	for lever: BreakerLever in level.get_node("BoilerRoom").levers:
+		if lever.sawing:
+			lever.cut_to(1.0)
+	await _wait(0.4)
+	var grid: PowerGrid = level.get_node("BoilerRoom/Grid")
+	var crawl: VeinCrawl = level.get_node("BoilerRoom/Crawl")
+	grid.turn_off("2F")
+	grid.turn_on("B1")
+	await _wait(0.3)
+	level.get_node("BoilerRoom/Board/Levers/Lever1F").interact(player)
+	await _wait(0.3)
+	check(crawl.state == VeinCrawl.State.ASLEEP and not grid.is_on("1F"), "the last lever waits until all are down there")
+	await ask("player.global_position = Vector3(-15, -3.95, -8.5)")
+	await _wait(0.4)
+	level.get_node("BoilerRoom/Board/Levers/Lever1F").interact(player)
+	await _agree("BoilerRoom/Crawl", "state", VeinCrawl.State.CRAWLING, "then the veins come for both")
+	player.global_position = Vector3(-7, -3.95, -8.5)
+	await _wait(0.6)
+	check(crawl.state == VeinCrawl.State.CRAWLING and not level.get_node("BoilerRoom/BulkheadDoor").held, "one is through: the door waits for the other")
+	await ask("player.global_position = Vector3(-6.5, -3.95, -8.5)")
+	await _agree("BoilerRoom/Crawl", "state", VeinCrawl.State.SEALED, "both are through")
+	await _agree("BoilerRoom/BulkheadDoor", "held", true, "and it slams for both")
+
+
+## The clocks of the two copies do not run alike.
+func _car_is(place: Elevator.At, text: String) -> void:
+	var car: Elevator = level.get_node("BoilerRoom/Elevator")
+	await until(func() -> bool: return car.place == place and not car.moving, 30.0)
+	for i in 30:
+		if await ask("var e = level.get_node(\"BoilerRoom/Elevator\")\nreturn e.place == %d and not e.moving" % place):
+			break
+		await _wait(0.4)
+	check(car.place == place and absf(await ask("return level.get_node(\"BoilerRoom/Elevator/Car\").position.y") - car.car.position.y) < 0.1, text)
+
+
+## Mission 10 up in the lobby, and the walk to the gate.
+func _test_exit() -> void:
+	await _go_in()
+	var doors: FrontDoors = level.get_node("Lobby/Doors/MainDoors")
+	level.get_node("BoilerRoom/Generator").run()
+	(level.get_node("BoilerRoom/Grid") as PowerGrid).turn_on("1F")
+	level.get_node("BoilerRoom").crawl.escaped.emit()
+	await ask("level.get_node(\"BoilerRoom\").crawl.escaped.emit()")
+	await _wait(0.4)
+	var tuner: MriTuner = level.get_node("Radiology/Console/Tuner")
+	check(await ask("return level.get_node(\"Radiology/Console/Tuner\").powered"), "the MRI has power there")
+	await ask("var t = level.get_node(\"Radiology/Console/Tuner\")\nt.frequency = t.right_frequency\nt.strength = t.right_strength\nt.send()")
+	await _wait(0.4)
+	check(tuner.sounding > 40.0 and doors.soothed, "the tone sent there holds here")
+	await _wait(3.4)
+	player.items.append(BoneSaw.FULL)
+	player.global_position = Vector3(0, 0.05, -1.0)
+	doors.interact(player)
+	check(not doors.is_sawing(), "no saw while the friend is not in the lobby")
+	await ask("player.global_position = Vector3(1.5, 0.05, -5)")
+	await _wait(0.4)
+	Input.action_press("interact")
+	doors.interact(player)
+	await _wait(1.2)
+	check(doors.is_sawing() and await ask("var d = level.get_node(\"Lobby/Doors/MainDoors\")\nreturn d.other_saws and d.used > 0.0 and d.saw.visible"), "the friend sees the saw at work")
+	check(await ask("return level.get_node(\"Lobby/Doors/ToHallway\").slammed"), "the side doors slam there too")
+	await until(func() -> bool: return doors.down >= 1, 15.0)
+	await _agree("Lobby/Doors/MainDoors", "down", 1, "one board is down for both")
+	doors.used = 0.5
+	doors.down = 4
+	doors.cut = 0.9
+	await until(func() -> bool: return doors.is_open, 10.0)
+	Input.action_release("interact")
+	await _agree("Lobby/Doors/MainDoors", "is_open", true, "and with the last one the way out is open for both")
+	player.global_position = Vector3(0, 0.05, 44.8)
+	await _wait(0.5)
+	check(not level.get_node("Ending").visible, "at the gate he waits for the other")
+	await ask("player.global_position = Vector3(1, 0.05, 43)")
+	await until(func() -> bool: return level.get_node("Ending").visible, 5.0)
+	check(level.get_node("Ending").visible and await ask("return level.get_node(\"Ending\").visible"), "then it ends for both")
+	await until(func() -> bool: return _at("MainMenu"), 40.0)
+	check(_at("MainMenu"), "and leads back to the menu")
+	check(Network.notice == "" and not "closed" in said(0), "nobody reads that the other has left")
+
+
 func _is_seen(enemy: String) -> bool:
 	return current_scene.get_node(enemy).find_children("*", "VisualInstance3D", true, false).any(func(part: VisualInstance3D) -> bool: return part.is_visible_in_tree())
 
@@ -440,8 +722,8 @@ func _host() -> void:
 
 func _call_friend(task: String) -> void:
 	var out := OS.get_user_data_dir().path_join("friend_%d_%d.txt" % [OS.get_process_id(), _friends.size()])
-	var line := "'%s' --headless --path '%s' -s %s -- %s %d %s > '%s' 2>&1" % [
-			OS.get_executable_path(), ProjectSettings.globalize_path("res://"), FRIEND, task, Network.port, net.code if net.code else "-", out]
+	var line := "'%s' --headless --path '%s' -s %s -- %s %d %s '%s' > '%s' 2>&1" % [
+			OS.get_executable_path(), ProjectSettings.globalize_path("res://"), FRIEND, task, Network.port, net.code if net.code else "-", out, out]
 	_friends.append({"pid": OS.create_process("/bin/sh", ["-c", "exec " + line]), "out": out, "dead": false})
 
 
@@ -459,6 +741,8 @@ func _farewell() -> void:
 		if not _friends[number].dead and OS.is_process_running(_friends[number].pid):
 			OS.kill(_friends[number].pid)
 		DirAccess.remove_absolute(_friends[number].out)
+		if FileAccess.file_exists(_friends[number].out + ".ask"):
+			DirAccess.remove_absolute(_friends[number].out + ".ask")
 	_friends.clear()
 
 

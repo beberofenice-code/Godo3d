@@ -8,6 +8,8 @@ extends Node3D
 ## Up in the lobby, before the doors open.
 signal at_lobby
 
+const ORDERS := ["ride", "sink_back", "open_basement"]
+
 enum At { STUCK, BASEMENT, UPSTAIRS, LOBBY }
 
 ## Where the car's floor is, by At.
@@ -35,6 +37,7 @@ var moving := false
 var spent := false
 
 var _speed := 0.0
+var _sinks := false
 
 @onready var grid: PowerGrid = $"../Grid"
 @onready var car: AnimatableBody3D = $Car
@@ -65,12 +68,17 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if place == At.UPSTAIRS and not moving and _has_left():
-		_sink_back()
+	# In co-op the host's phone looks after it.
+	if place == At.UPSTAIRS and not moving and not _sinks and _has_left() and (not Network.in_match() or Network.it.is_host()):
+		_sinks = true
+		SharedWorld.order(self, "sink_back")
 
 
 func is_inside() -> bool:
-	var at := player.global_position
+	return _is_in(player.global_position)
+
+
+func _is_in(at: Vector3) -> bool:
 	return absf(at.x - MIDDLE.x) < WIDTH and at.z < -9.9 and at.z > -12.0 and absf(at.y - car.position.y) < 1.0
 
 
@@ -79,6 +87,11 @@ func save_state() -> Dictionary:
 		"moved": place != At.STUCK or moving, "spent": spent, "lobby": place == At.LOBBY and not moving,
 		"open": place == At.BASEMENT and basement_doors.is_open(),
 	}
+
+
+## In co-op it goes by orders, not by what has changed.
+func shared_state() -> Dictionary:
+	return {}
 
 
 func load_state(state: Dictionary) -> void:
@@ -106,10 +119,14 @@ func _on_called(_by: Player) -> void:
 		player.hud.show_message("Dead. The boiler room feeds it, circuit B1.")
 	elif place == At.BASEMENT:
 		if not basement_doors.is_open():
-			basement_doors.slide(1.0)
-			car_doors.slide(1.0)
+			SharedWorld.order(self, "open_basement")
 	else:
 		_go(At.BASEMENT)
+
+
+func open_basement() -> void:
+	basement_doors.slide(1.0)
+	car_doors.slide(1.0)
 
 
 func _on_car_button(_by: Player) -> void:
@@ -130,9 +147,19 @@ func _on_car_button(_by: Player) -> void:
 		player.hud.show_message("2 stays dark. Circuit 2F is off.")
 
 
-## Shuts, rides and opens.
 func _go(to: At) -> void:
+	SharedWorld.order(self, "ride", [to])
+
+
+## Shuts, rides and opens. On all phones of a co-op match.
+func ride(to: At) -> void:
+	# On this phone it may still have a little way to go.
+	while moving:
+		await get_tree().physics_frame
+	if place == to:
+		return
 	moving = true
+	_sinks = false
 	if is_inside() and player.global_position.z > DEPTH:
 		await player.step_back(Vector3(MIDDLE.x, player.global_position.y, MIDDLE.z), 0.5)
 	match place:
@@ -173,7 +200,9 @@ func _ride(to: float) -> void:
 
 
 ## Circuit B1 trips. Nobody is in the car.
-func _sink_back() -> void:
+func sink_back() -> void:
+	while moving:
+		await get_tree().physics_frame
 	moving = true
 	spent = true
 	_trip.play()
@@ -206,7 +235,15 @@ func fall() -> void:
 
 
 func _has_left() -> bool:
-	var at := player.global_position
+	return _is_far(player.global_position) and Team.others().all(func(mate: Teammate) -> bool: return _is_far(mate.global_position) and not _rides(mate.global_position))
+
+
+## In the shaft at any height: on a slow phone the car may still be on its way.
+func _rides(at: Vector3) -> bool:
+	return absf(at.x - MIDDLE.x) < WIDTH and at.z < -9.9 and at.z > -12.0
+
+
+func _is_far(at: Vector3) -> bool:
 	return at.z > LEFT_AT or absf(at.x - MIDDLE.x) > 1.9 or absf(at.y - car.position.y) > 1.5
 
 

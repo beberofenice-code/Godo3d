@@ -61,3 +61,10 @@ func save_state() -> Dictionary:
 func load_state(state: Dictionary) -> void:
 	if state.get("running") == true:
 		run()
+
+
+## In co-op somebody else has cranked it.
+func take_state(state: Dictionary) -> void:
+	if state.running and not running:
+		_start.play()
+		run()

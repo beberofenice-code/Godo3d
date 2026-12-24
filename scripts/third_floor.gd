@@ -71,6 +71,15 @@ func load_state(state: Dictionary) -> void:
 		_gate_lamp.show_free(true)
 
 
+## In co-op somebody else has pulled the lever or shut the gate.
+func take_state(state: Dictionary) -> void:
+	if state.gate_open and not gate.is_open:
+		lever.set_down(true)
+		_on_released()
+	elif not state.gate_open and gate.is_open:
+		gate.close()
+
+
 func _on_released() -> void:
 	gate.open()
 	_gate_lamp.show_free(true)

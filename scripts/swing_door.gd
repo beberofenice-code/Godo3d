@@ -5,6 +5,8 @@ extends AnimatableBody3D
 
 signal shut
 
+const ORDERS := ["open_by_mate"]
+
 const SWING := 1.3
 ## Hinge to edge, plus his shoulders. Nearer than this, on the side it swings to, he is in its way.
 const SWEEP := 1.62
@@ -53,6 +55,15 @@ func interact(player: Player) -> void:
 		return
 	await _make_room(player)
 	open()
+	if Network.in_match():
+		SharedWorld.tell(self, "open_by_mate", [Network.it.my_id()])
+
+
+## In co-op a teammate opens it.
+func open_by_mate(id: int) -> void:
+	var mate := SharedWorld.who(id)
+	if mate and not is_open:
+		open_for(mate, SharedWorld.it.player)
 
 
 ## Somebody else opens it. A player who stands behind it steps back.
@@ -96,6 +107,10 @@ func _refusal() -> String:
 func _physics_process(delta: float) -> void:
 	if not is_open:
 		return
+	if not is_instance_valid(_opener):
+		# A teammate who has left the match.
+		_people.assign(_people.filter(func(who: Variant) -> bool: return is_instance_valid(who)))
+		_opener = _people.back() if _people else self
 	if _closing:
 		if _in_the_way():
 			open()
@@ -126,7 +141,7 @@ func _closed_in_world() -> Transform3D:
 
 
 func _in_the_way() -> bool:
-	return _people.any(_blocks)
+	return _people.any(func(who: Variant) -> bool: return is_instance_valid(who) and _blocks(who)) or Team.others().any(_blocks)
 
 
 func _blocks(who: Node3D) -> bool:

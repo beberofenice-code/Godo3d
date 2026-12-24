@@ -13,7 +13,7 @@ const LAMP_RANGE := 18.0
 ## His lamp throws no shadows, that costs too much on a phone. So it ends a little behind the first wall it hits.
 const LAMP_PAST_WALL := 2.5
 
-enum Flag { CROUCHED = 1, LAMP = 2 }
+enum Flag { CROUCHED = 1, LAMP = 2, DOWN = 4, AWAY = 8, OUT = 16 }
 
 var peer := 0
 var character: CharacterData
@@ -62,6 +62,16 @@ func has_lamp_on() -> bool:
 
 func is_crouched() -> bool:
 	return is_here and _told.back()[3] & Flag.CROUCHED != 0
+
+
+## Caught: he lies there and waits for help, or is out until the next lantern.
+func is_down() -> bool:
+	return is_here and _told.back()[3] & Flag.DOWN != 0
+
+
+## Out of time. He watches the others.
+func is_out() -> bool:
+	return is_here and _told.back()[3] & Flag.OUT != 0
 
 
 func _process(delta: float) -> void:

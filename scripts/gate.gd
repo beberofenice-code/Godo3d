@@ -89,6 +89,12 @@ func open(at_once := false) -> void:
 	opened.emit()
 
 
+## In co-op somebody else has opened it. This one never shuts again.
+func take_open(now: bool) -> void:
+	if now:
+		open()
+
+
 func _is_dead() -> bool:
 	return needs_power and not powered
 

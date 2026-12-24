@@ -33,6 +33,14 @@ func interact(player: Player) -> void:
 	_busy = false
 
 
+func take_open(now: bool) -> void:
+	if now:
+		open()
+		return
+	await shut(SECONDS)
+	closed.emit()
+
+
 func _shut_by(player: Player) -> void:
 	for threat: Node3D in get_tree().get_nodes_in_group("threats"):
 		if threat.global_position.distance_to(global_position) < TOO_NEAR:
