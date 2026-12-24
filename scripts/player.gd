@@ -52,6 +52,7 @@ var touch_move := Vector2.ZERO
 
 var _lamp_was_on := false
 var _turning: Tween
+var _jolt: Tween
 var _stride := 0.0
 var _sway := 0.0
 
@@ -170,6 +171,22 @@ func rest() -> void:
 	snagged = 0.0
 	_breath.stop()
 	heart.calm()
+
+
+## Something has him by the back: half as fast for so long, and his view jerks.
+func snag(seconds: float) -> void:
+	snagged = seconds
+	Settings.buzz(250)
+	jolt(Vector3(0.09, 0.0, 0.07))
+
+
+## His view jerks and comes back.
+func jolt(turn: Vector3) -> void:
+	if _jolt:
+		_jolt.kill()
+	_jolt = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_jolt.tween_property(_eyes, "rotation", turn * (1.0 - 0.7 * Settings.value("less_bob")), 0.06)
+	_jolt.tween_property(_eyes, "rotation", Vector3.ZERO, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _bob_head(delta: float) -> void:

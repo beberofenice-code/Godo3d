@@ -421,6 +421,24 @@ def crawling(speed, cycle, stance, hips, pitch, bend, look, front, back, wide, n
     return cycle, out, worst
 
 
+def lashing(chase, beats=4):
+    """It runs on as in the chase, on three limbs. The right arm goes back, throws the snares after 0.45 s and holds them."""
+    cycle, run, worst = chase
+    seconds = cycle * beats
+    keys = ((0, (-.52, .30, .50, -60)), (.26, (-.66, 1.02, .02, 30)), (.45, (-.34, .92, 1.02, -88)), (.60, (-.38, .82, .92, -84)), (1.50, (-.38, .82, .92, -84)), (seconds, (-.52, .30, .50, -80)))
+    out = []
+    for i in range(len(run) * beats - beats + 1):
+        r, offset = run[i % (len(run) - 1)]
+        r, s = dict(r), i / (len(run) - 1) * cycle
+        for (a, x), (b, y) in zip(keys, keys[1:]):
+            if a <= s <= b + 1e-9:
+                k = smooth((s - a) / (b - a))
+                hand = [u + (v - u) * k for u, v in zip(x, y)]
+        worst = max(worst, limb(r, offset, 'RightUpperArm', 'RightLowerArm', 'RightHand', hand[:3], (-.75, 1, -.1), euler(y=-10) @ euler(x=hand[3]), (-.3, 0, -1)))
+        out.append((r, offset))
+    return seconds, out, worst
+
+
 def clinging(seconds=4., frames=40):
     """Flat on the ground or on the ceiling, breathing, the head going from side to side."""
     out, worst = [], 0
@@ -501,6 +519,7 @@ takes = {
     'Chase': crawling(4.85, .46, .42, .47, 80, -10, 84, .78, -.16, .48, .44, .20, (0, .16, .52, .66), bob=.035, sway=4, jaw=22, flex=13),
     'Strike': striking(),
 }
+takes['Lash'] = lashing(takes['Chase'])
 animations = {}
 print(f'{m.count} triangles, {len(sk.names)} bones', {k: len(v) for k, v in m.tris.items()})
 rest = skin(m, sk, {}, (0, 0, 0))

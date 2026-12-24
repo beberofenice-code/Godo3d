@@ -19,6 +19,9 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/tar_patch.res" id="20"]
 [ext_resource type="Shader" path="res://assets/characters/stalker/patch.gdshader" id="21"]
 [ext_resource type="ArrayMesh" path="res://assets/models/tar_tendrils.res" id="22"]
+[ext_resource type="ArrayMesh" path="res://assets/models/tar_snares.res" id="23"]
+[ext_resource type="Shader" path="res://assets/characters/stalker/snares.gdshader" id="24"]
+[ext_resource type="AudioStream" path="res://assets/characters/stalker/sounds/lash.wav" id="25"]
 
 [sub_resource type="StandardMaterial3D" id="Tar"]
 albedo_color = Color(0.012, 0.015, 0.02, 1)
@@ -29,6 +32,11 @@ cull_mode = 2
 [sub_resource type="ShaderMaterial" id="Patch"]
 shader = ExtResource("21")
 shader_parameter/swell = 0.0
+
+[sub_resource type="ShaderMaterial" id="Snares"]
+shader = ExtResource("24")
+shader_parameter/reach = 1.0
+shader_parameter/slack = 0.2
 
 [sub_resource type="SphereMesh" id="Drop"]
 material = SubResource("Tar")
@@ -131,6 +139,23 @@ layers = 4
 cast_shadow = 0
 mesh = ExtResource("22")
 material_override = SubResource("Tar")
+
+[node name="Snares" type="MeshInstance3D" parent="."]
+top_level = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.8, 9.0, -14.2)
+layers = 4
+cast_shadow = 0
+mesh = ExtResource("23")
+material_override = SubResource("Snares")
+custom_aabb = AABB(-0.6, -0.6, -0.2, 1.2, 1.2, 9.6)
+
+[node name="Lash" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+stream = ExtResource("25")
+volume_db = 2.0
+unit_size = 6.0
+max_distance = 24.0
+bus = &"SFX"
 
 [node name="Director" type="Node" parent="."]
 script = ExtResource("18")

@@ -11,6 +11,10 @@ extends Hunter
 ## the floor before him for a while, and drops (State.AMBUSH). Or it lies flat on a dark wall and lets him pass, unless he
 ## wakes it (On.FLAT).
 ##
+## In a hunt it throws the three snares of its right arm at somebody who runs, up to 9 m far: whoever they hit is slowed.
+## They fly to where he will be if he runs on the same way. And if it has hunted him into the chapel, it hacks at the pews
+## behind the doors (State.SMASH, scripts/pew_barricade.gd). Once they are gone, the chapel is no refuge any more.
+##
 ## The body itself stays on the floor, where the walk map is. Up there only the model hangs from the ceiling above it, and
 ## nobody can bump into it.
 
@@ -105,11 +109,37 @@ const TOUCHES := 0.7
 const COMES_OUT := 0.4
 const PATCH_FADES := 0.7
 
+## The snares: how far they reach, and how far away he must be when it starts to throw. He runs on meanwhile, so from
+## farther away they would fall short. Then how long they wind up and how fast they fly.
+const SNARES_REACH := 9.0
+const SNARES_FROM := 3.5
+const SNARES_TO := 7.0
+const WINDS_UP := 0.45
+const SNARES_FLY := 26.0
+## They hit whoever is this near to where they come down, in m.
+const SNARES_WIDE := 0.9
+## The first come so long after the hunt began, the next so long after the last, in s.
+const FIRST_SNARES := 1.5
+const NEXT_SNARES := 6.0
+const PULLS_BACK := 0.22
+## While it winds up it is slower.
+const WINDING_PACE := 0.75
+
+## Where it stands to hack at the pews, how long from one blow to the next, and what the blow is in the animation Strike.
+const HACKS_FROM := Vector3(-26, 8, -13.05)
+const HACKS_EVERY := 1.5
+const HACK_AT := 0.5
+## It only does it if it last saw him this near to the doors.
+const SAW_HIM_FLEE := 4.0
+## The pews are gone. He has no way out past it, so this one time it only screams at him for so long, and goes.
+const LOOKS_IN := 1.8
+
 ## The west wing, and through the open gate the arrival, up to the doors of the surgery.
 const GROUND: Array[AABB] = [AABB(Vector3(-32.2, 7.0, -15.4), Vector3(26.2, 5.0, 14.6)), AABB(Vector3(-6.2, 7.0, -14.0), Vector3(15.8, 5.0, 14.0))]
-## It does not get in here, and waits at the door: the chapel and the padded cell.
+const CHAPEL := AABB(Vector3(-32.2, 7.0, -12.0), Vector3(12.0, 5.0, 12.0))
+## It does not get in here, and waits at the door: the chapel, as long as the pews hold, and the padded cell.
 const REFUGES: Dictionary[AABB, Vector3] = {
-	AABB(Vector3(-32.2, 7.0, -12.0), Vector3(12.0, 5.0, 12.0)): Vector3(-26, 8, -13.2),
+	CHAPEL: Vector3(-26, 8, -13.2),
 	AABB(Vector3(-16.2, 7.0, -7.35), Vector3(4.0, 5.0, 7.0)): Vector3(-14.25, 8, -8.6),
 }
 
@@ -123,7 +153,15 @@ const TENDRILS_LIVE := 14.0
 ## The holes in the ceiling, as points on the floor under their middle.
 @export var holes := PackedVector3Array()
 
+## The pews in the chapel, and what joins the walk maps on both sides of them.
+@export var pews: PewBarricade
+@export var chapel_link: NavigationLink3D
+
+## What the snares do.
+enum Snares { REST, WIND_UP, FLY, HOLD, RETURN }
+
 var on := On.GONE
+var snares := Snares.REST
 var stands := false
 ## On its way out, it takes no notice of anybody.
 var leaving := false
@@ -151,6 +189,15 @@ var _stared := 0.0
 var _out_of_wall := 1.0
 var _patch_left := 0.0
 var _grabbed := 0.0
+## The snares: since when they do what they do, how long until the next, where they fly to and where their claws are.
+var _snared := 0.0
+var _snares_wait := 0.0
+var _snares_aim := Vector3.ZERO
+var _snares_end := Vector3.ZERO
+## The blows still to come this time, and how long until the next.
+var _blows_left := 0
+var _blow_wait := 0.0
+var _has_hit := false
 var _anger := 0.0
 var _wall_check := 0.0
 ## The climb: the foot of the wall, the way out of it, how high, how far along it is, and whether it goes up.
@@ -173,6 +220,9 @@ var _climb_pace := 0.0
 @onready var _patch: MeshInstance3D = $Patch
 @onready var _patch_look: ShaderMaterial = _patch.material_override
 @onready var _grab: MeshInstance3D = $Grab
+@onready var _snare_look: MeshInstance3D = $Snares
+@onready var _lash: AudioStreamPlayer3D = $Lash
+@onready var _right_hand := _skeleton.find_bone("RightHand")
 
 
 func _init() -> void:
@@ -203,6 +253,9 @@ func _physics_process(delta: float) -> void:
 	# Until the first frame it stays in sight, for scripts/warm_up.gd.
 	_model.visible = on != On.GONE and on != On.FLAT
 	_show_patch(delta)
+	if chapel_link.enabled != pews.is_broken:
+		chapel_link.enabled = pews.is_broken
+	_work_snares(delta)
 	if (here and on != On.FLAT) != _breath.playing:
 		_breath.playing = here and on != On.FLAT
 	if not here:
@@ -244,6 +297,9 @@ func vanish() -> void:
 	_grabbed = 0.0
 	_patch.visible = false
 	_grab.visible = false
+	_snare_look.visible = false
+	snares = Snares.REST
+	_snares_wait = 0.0
 	_climb_pace = 0.0
 	velocity = Vector3.ZERO
 	_stand(false)
@@ -394,14 +450,14 @@ func can_see_player() -> bool:
 	return _clear(eye, player.head.global_position) or _clear(eye, at + Vector3.UP * 0.7)
 
 
-static func is_in_refuge(at: Vector3) -> bool:
-	return REFUGES.keys().any(func(place: AABB) -> bool: return place.has_point(at))
+func is_in_refuge(at: Vector3) -> bool:
+	return door_of(at) != at
 
 
-## To somebody in the chapel or the cell it can only go as far as the door.
-static func door_of(at: Vector3) -> Vector3:
+## To somebody in a refuge it can only go as far as the door.
+func door_of(at: Vector3) -> Vector3:
 	for refuge in REFUGES:
-		if refuge.has_point(at):
+		if refuge.has_point(at) and not (refuge == CHAPEL and pews.is_broken):
 			return REFUGES[refuge]
 	return at
 
@@ -421,8 +477,14 @@ func _enter(next: State) -> void:
 			_way_check = 0.0
 		State.HUNT:
 			_stand(false)
+			_snares_wait = maxf(_snares_wait, FIRST_SNARES)
 		State.SWING:
 			_slash.play()
+		State.SMASH:
+			_blows_left = PewBarricade.EACH_TIME
+			_blow_wait = 0.3
+			_has_hit = false
+			_hiss.play()
 
 
 # ---------------------------------------------------------------- the ambush from the ceiling
@@ -564,10 +626,9 @@ func wake_up() -> void:
 func _erupt() -> void:
 	var at := player.global_position
 	if not player.is_away() and not is_in_refuge(at) and Vector2(at.x - _foot.x, at.z - _foot.z).length() < GRABS and _clear(patch_place() + _normal * 0.15, at + Vector3.UP):
-		player.snagged = SNAGS
+		player.snag(SNAGS)
 		_grabbed = SNAGS
 		_grab.visible = true
-		Settings.buzz(250)
 		_slash.play()
 	_come_out_of_wall()
 	_enter(State.HUNT)
@@ -609,6 +670,158 @@ func _show_patch(delta: float) -> void:
 		# Out in no time, and slack again at the end.
 		var reached := minf(1.0, (SNAGS - _grabbed) / 0.09) * smoothstep(0.0, 0.18, _grabbed)
 		_grab.global_transform = Transform3D(Basis.looking_at(-to, Vector3.UP) * Basis.from_scale(Vector3(1, 1, maxf(0.05, to.length() * reached))), from)
+
+
+# ---------------------------------------------------------------- the snares
+
+## Only at somebody who runs, in sight, and neither too near nor too far.
+func _may_throw() -> bool:
+	if snares != Snares.REST or _snares_wait > 0.0 or on != On.FLOOR or _unseen > 0.0 or player.snagged > 0.0 or player.noise() < RUNS:
+		return false
+	var far := _flat_distance(player.global_position)
+	return far > SNARES_FROM and far < SNARES_TO and _angle_to(player.global_position) < 0.6
+
+
+## They fly to where he is by then, if he runs on as he does now. A wall on the way stops him in this guess.
+func _throw() -> void:
+	snares = Snares.WIND_UP
+	_snared = 0.0
+	var at := player.global_position + Vector3.UP
+	var way := player.get_real_velocity()
+	way.y = 0.0
+	_snares_aim = at + way * (WINDS_UP + _flat_distance(at) / SNARES_FLY)
+	var wall := _ray(at, _snares_aim)
+	if wall:
+		_snares_aim = wall.position - way.normalized() * 0.3
+	_lash.play()
+
+
+func _hand() -> Vector3:
+	return _bone(_right_hand).origin
+
+
+func _work_snares(delta: float) -> void:
+	_snares_wait = maxf(0.0, _snares_wait - delta)
+	if snares == Snares.REST:
+		if _snare_look.visible:
+			_snare_look.visible = false
+		return
+	_snared += delta
+	if on != On.FLOOR or (snares != Snares.RETURN and state != State.HUNT):
+		_pull_back()
+	match snares:
+		Snares.WIND_UP:
+			_snares_end = _hand()
+			if _snared >= WINDS_UP:
+				snares = Snares.FLY
+				_snared = 0.0
+				# No farther than they are long, and not through a wall.
+				var to := _snares_aim - _hand()
+				_snares_aim = _hand() + to.limit_length(SNARES_REACH)
+				var wall := _ray(_hand(), _snares_aim)
+				if wall:
+					_snares_aim = wall.position
+		Snares.FLY:
+			_snares_end = _snares_end.move_toward(_snares_aim, SNARES_FLY * delta)
+			if _snares_end.distance_to(_snares_aim) < 0.05:
+				if _snares_hit():
+					snares = Snares.HOLD
+					_snared = 0.0
+					player.snag(SNAGS)
+				else:
+					_pull_back()
+		Snares.HOLD:
+			_snares_end = _his_chest()
+			if _snared > SNAGS or player.is_away() or _ray(_hand(), _snares_end):
+				_pull_back()
+		Snares.RETURN:
+			_snares_end = _snares_end.lerp(_hand(), clampf(_snared / PULLS_BACK, 0.0, 1.0))
+			if _snared > PULLS_BACK:
+				snares = Snares.REST
+	_show_snares()
+
+
+func _pull_back() -> void:
+	snares = Snares.RETURN
+	_snared = 0.0
+	_snares_wait = NEXT_SNARES
+
+
+func _snares_hit() -> bool:
+	var at := player.global_position
+	return not player.is_away() and not is_in_refuge(at) and Vector2(at.x - _snares_aim.x, at.z - _snares_aim.z).length() < SNARES_WIDE \
+			and _ray(_hand(), at + Vector3.UP * (0.6 if player.crouched else 1.1)).is_empty()
+
+
+## They close round him, so their ends come into his view.
+func _his_chest() -> Vector3:
+	return player.head.global_position + Vector3.DOWN * 0.3 - player.global_basis.z * 0.42
+
+
+func _show_snares() -> void:
+	var from := _hand()
+	var to := _snares_end - from
+	var there := snares != Snares.WIND_UP and to.length() > 0.2
+	if _snare_look.visible != there:
+		_snare_look.visible = there
+	if there:
+		_snare_look.global_transform = Transform3D(Basis.looking_at(-to, Vector3.UP), from)
+		var look: ShaderMaterial = _snare_look.material_override
+		look.set_shader_parameter("reach", to.length())
+		look.set_shader_parameter("slack", 0.05 if snares == Snares.HOLD else 0.22)
+
+
+# ---------------------------------------------------------------- the pews in the chapel
+
+## It has seen him run to the chapel, and now he is in there behind the pews.
+func _he_is_behind_pews() -> bool:
+	return not pews.is_broken and CHAPEL.has_point(player.global_position) and _last_known.distance_to(REFUGES[CHAPEL]) < SAW_HIM_FLEE
+
+
+## A few blows, and then it looks for him elsewhere. When the pews burst it goes, too, but the next time it comes in.
+func _smash(delta: float) -> Vector3:
+	_turn_to(pews.global_position, delta)
+	if can_see_player() and not CHAPEL.has_point(player.global_position):
+		_enter(State.HUNT)
+		return Vector3.ZERO
+	_blow_wait -= delta
+	if _animations.current_animation == strike:
+		if _animations.current_animation_position >= HACK_AT and not _has_hit:
+			_has_hit = true
+			_blows_left -= 1
+			_blow_wait = HACKS_EVERY - (strike_length() - HACK_AT)
+			pews.hit()
+			if _flat_distance(player.global_position) < 14.0:
+				Settings.buzz(120 if pews.is_broken else 60)
+				player.jolt(Vector3(-0.02, 0.0, 0.02) * (2.5 if pews.is_broken else 1.0))
+			if CHAPEL.has_point(player.global_position):
+				_tell_him()
+			if pews.is_broken:
+				_blow_wait = LOOKS_IN
+				_hiss.play()
+	elif _blow_wait <= 0.0:
+		if pews.is_broken:
+			leave()
+		elif _blows_left <= 0:
+			_enter(State.SEARCH)
+		else:
+			_has_hit = false
+			_animations.speed_scale = 1.0
+			_animations.play(strike, 0.1)
+	return Vector3.ZERO
+
+
+func strike_length() -> float:
+	return _animations.get_animation(strike).length
+
+
+func _tell_him() -> void:
+	if pews.is_broken:
+		player.hud.show_message("The pews are gone. Nothing keeps it out of here any more.")
+	elif pews.blows == PewBarricade.BLOWS - PewBarricade.EACH_TIME:
+		player.hud.show_message("The pews are splintering. They will not hold another time.")
+	elif pews.blows == PewBarricade.EACH_TIME:
+		player.hud.show_message("It hacks at the pews. They hold, for now.")
 
 
 # ---------------------------------------------------------------- the round
@@ -674,7 +887,14 @@ func _hunt(delta: float) -> Vector3:
 	if on == On.CEILING:
 		_let_go(_landing_place() if _flat_distance(player.global_position) < LANDS * 0.7 else global_position)
 		return Vector3.ZERO
-	return super(delta)
+	if _he_is_behind_pews():
+		if _flat_distance(HACKS_FROM) < 0.45:
+			_enter(State.SMASH)
+			return Vector3.ZERO
+		return _toward(HACKS_FROM, hunt_speed)
+	if _may_throw():
+		_throw()
+	return super(delta) * (WINDING_PACE if snares == Snares.WIND_UP else 1.0)
 
 
 func _strike(delta: float) -> Vector3:
@@ -730,6 +950,9 @@ static func _along_axis(way: Vector3) -> Vector3:
 ## The nearest wall that is flat and solid from the floor to the ceiling. False when there is none here.
 func _find_wall() -> bool:
 	var feet := global_position
+	if CHAPEL.has_point(feet):
+		# The ceiling there is higher, and there is no way out along it.
+		return false
 	var ceiling := _ray(feet + Vector3.UP, feet + Vector3.UP * 5.0)
 	if ceiling.is_empty() or ceiling.position.y - feet.y < LOWEST_CEILING:
 		return false
@@ -917,7 +1140,7 @@ func _place_parts(_delta: float) -> void:
 		On.FLAT:
 			_model.global_transform = _facing(patch_place(), _normal, Vector3.DOWN)
 	var middle_of_it := _model.global_position + _model.global_basis.y.normalized() * MIDDLE
-	for sound: Node3D in [_steps, _breath, _hiss, _thud, _slither, _slash]:
+	for sound: Node3D in [_steps, _breath, _hiss, _thud, _slither, _slash, _lash]:
 		sound.global_position = middle_of_it
 
 
@@ -929,14 +1152,14 @@ func _speed() -> float:
 
 ## Its ribs beat faster in a hunt.
 func _show_anger(delta: float) -> void:
-	var to := 1.0 if state == State.HUNT or state == State.SWING else 0.0
+	var to := 1.0 if state == State.HUNT or state == State.SWING or state == State.SMASH else 0.0
 	if _anger != to:
 		_anger = move_toward(_anger, to, delta / 0.6)
 		(surface_materials[1] as ShaderMaterial).set_shader_parameter("hunts", _anger)
 
 
 func _animate() -> void:
-	if state == State.SWING:
+	if state == State.SWING or state == State.SMASH and _animations.current_animation == strike:
 		return
 	var speed := _speed()
 	var title := "Idle" if stands else "Cling"
@@ -951,6 +1174,9 @@ func _animate() -> void:
 		else:
 			title = "Crawl"
 			pace = speed / CRAWL_SPEED
+	if speed > 0.25 and snares != Snares.REST and snares != Snares.RETURN:
+		title = "Lash"
+		pace = speed / CHASE_SPEED
 	var now := _animations.current_animation
 	if now != title:
 		var rises := (now in ["Idle", "Walk"]) != stands

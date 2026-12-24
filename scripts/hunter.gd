@@ -5,7 +5,7 @@ extends CharacterBody3D
 
 signal caught_player
 
-enum State { PATROL, LISTEN, SEARCH, HUNT, SWING, WATCH, AMBUSH }
+enum State { PATROL, LISTEN, SEARCH, HUNT, SWING, WATCH, AMBUSH, SMASH }
 
 ## Walls, doors and furniture, and the cover over the cafeteria tables, which only stops eyes.
 const SIGHT_STOPS := 1 | 16
@@ -124,7 +124,7 @@ func sleep(on: bool) -> void:
 
 ## A crash the whole floor hears. It searches these places in turn, unless it is after the player already.
 func lure(places: Array[Vector3]) -> void:
-	if asleep or state == State.HUNT or state == State.SWING:
+	if asleep or state == State.HUNT or state == State.SWING or state == State.SMASH:
 		return
 	_ignoring = 0.0
 	_enter(State.LISTEN)
@@ -150,7 +150,7 @@ func threat() -> float:
 	if asleep or player == null or _other_floor(player.global_position):
 		return 0.0
 	match state:
-		State.HUNT, State.SWING:
+		State.HUNT, State.SWING, State.SMASH:
 			return 1.0
 		State.LISTEN, State.SEARCH, State.WATCH, State.AMBUSH:
 			return 0.65
@@ -201,6 +201,8 @@ func _physics_process(delta: float) -> void:
 			wanted = _watch(delta)
 		State.AMBUSH:
 			wanted = _ambush(delta)
+		State.SMASH:
+			wanted = _smash(delta)
 
 	_move(wanted, delta)
 	_animate()
@@ -227,6 +229,11 @@ func _watch(_delta: float) -> Vector3:
 
 ## Only for the stalker, on the ceiling.
 func _ambush(_delta: float) -> Vector3:
+	return Vector3.ZERO
+
+
+## Only for the stalker, at the pews in the chapel.
+func _smash(_delta: float) -> Vector3:
 	return Vector3.ZERO
 
 

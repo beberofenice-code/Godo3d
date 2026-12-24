@@ -505,3 +505,15 @@ wet = band(rng.normal(size=len(s)), 160, 1100) * (.3 + .7 * np.abs(np.sin(2 * np
 save('slither', wet * np.clip(s * 2.5, 0, 1) * np.clip((2.8 - s) * 1.6, 0, 1), .6, 'characters/stalker')
 s = t(.75)
 save('strike', band(rng.normal(size=len(s)), 500, 3800) * np.exp(-((s - .40) / .09) ** 2) + .8 * (s > .46) * np.exp(-np.clip(s - .46, 0, 9) * 20) * (np.sin(2 * np.pi * 105 * s) + .6 * band(rng.normal(size=len(s)), 250, 2500)) + .4 * band(rng.normal(size=len(s)), 120, 500) * np.exp(-((s - .15) / .12) ** 2), .85, 'characters/stalker')
+
+# The stalker throws its snares: a wet creak that winds up, and after 0.45 s the crack. Its blade in the pews of the chapel,
+# and the pews when they burst.
+s = t(1.1)
+wind = 2 * np.pi * np.cumsum(70 + 260 * np.clip(s / .45, 0, 1) ** 2) / RATE
+crack = np.clip(s - .45, 0, 9)
+save('lash', (s < .45) * np.clip(s * 6, 0, 1) * (.5 * np.sign(np.sin(wind)) * np.abs(np.sin(2 * np.pi * 19 * s)) + .5 * band(rng.normal(size=len(s)), 300, 1500)) * .5 + (s > .45) * (1.3 * band(rng.normal(size=len(s)), 1200, 8000) * np.exp(-crack * 42) + .5 * band(rng.normal(size=len(s)), 200, 1400) * np.exp(-crack * 9)), .8, 'characters/stalker')
+s = t(1.0)
+wood = lambda at, f, d=20: (s > at) * np.exp(-np.clip(s - at, 0, 9) * d) * (np.sin(2 * np.pi * f * s) + .8 * band(rng.normal(size=len(s)), 200, 3600))
+save('pews_hit', np.tanh(1.6 * (wood(0, 88, 11) + .8 * wood(.012, 214) + .5 * wood(.09, 390, 34) + .35 * wood(.21, 520, 40) + .25 * wood(.36, 460, 40))), .9, '')
+s = t(2.4)
+save('pews_break', np.tanh(1.9 * (1.3 * wood(0, 62, 6) + wood(.02, 148, 12) + sum(a * wood(k, f, 22) for k, f, a in ((.12, 310, .8), (.2, 190, .9), (.31, 420, .6), (.44, 130, 1), (.55, 260, .7), (.68, 150, .8), (.83, 340, .4), (1.02, 170, .45), (1.3, 230, .25))))), .95, '')

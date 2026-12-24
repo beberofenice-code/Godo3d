@@ -240,16 +240,31 @@ When it is out, part C of the sheet (`MenaceDirector`):
 - Retreat, 35 to 45 s: it is gone, and something moves in the pipes. The time runs out only while he is in the west wing, and he always has 12 s on the way in.
 - Warning, 8 s: black drops fall in front of him, then along the way to the hole it will come out of. After 4 s his radio hisses. The first time a message says what that means, later only `[146.52 MHz · STATIC]`. These 8 s come before the 15 to 25 s of the sheet, not out of them.
 - Stalk, 15 to 25 s: it comes out of a hole in the ceiling, 7 m or more from him and where he does not look. The nearer it is, the louder the radio. Half the times it stays on the ceiling. Or it does not come out at all, but lies on a wall, see below.
-- Hunt: it has seen him. It ends after 8 s without seeing him, or 25 s at the most. Then it goes to the nearest hole and is gone.
+- Hunt: it has seen him. It ends after 8 s without seeing him (not while it hacks at the pews), or 25 s at the most. Then it goes to the nearest hole and is gone.
 - A wrong answer at the rose in the chapel calls it. In the first 30 s of its retreat it only marks the spot, after that it comes at once.
 
 How it hunts (`Stalker`):
 
 - It sees a lamp at 15 m and somebody without one at 8 m, less if he crouches (4.8 m). It hears like Dr. Jose: running at 12 m, walking at 5 m.
 - It hisses first, for 0.8 s. From the ceiling it then drops, in 0.5 s. It runs at 4.85 m/s: faster than a walk, slower than a run.
-- Safe from it are the chapel, the padded cell (`REFUGES`, it waits at the door), the stairs down, and the far side of the sliding gate if it is shut. Through the open gate it follows, up to the surgery doors (`GateLink` in `scenes/greybox.tscn`).
+- Safe from it are the chapel as long as its pews hold, the padded cell (`REFUGES`, it waits at the door), the stairs down, and the far side of the sliding gate if it is shut. Through the open gate it follows, up to the surgery doors (`GateLink` in `scenes/greybox.tscn`).
 - Caught, he wakes at the last lantern.
-- Still to come from the sheet: the 9 m snares, and smashing barricades.
+- From the sheet it does not yank doors open: no shut door stands on its ground, except the cell and the gate, and those are to keep it out.
+
+The snares (`Snares` in `scripts/stalker.gd`):
+
+- In a hunt it throws the three snares of its right arm at somebody who runs 3.5 to 7 m ahead, in its sight. They are up to 9 m long.
+- The first come 1.5 s after the hunt began at the earliest, the next 6 s after the last.
+- Its arm goes up for 0.45 s, with a creak, and it slows down for that. The snares fly to where he will be if he runs on the same way. Who turns, dodges, stops or gets round a corner is missed.
+- Whoever they hit is held for 0.7 s at half his speed (`Player.snag()`), and his view jerks. That costs him about 1.3 m of his lead, so one hit alone never gets him caught.
+- `tools/build_tar_patch.gd` makes them, `assets/characters/stalker/snares.gdshader` gives them their length and lets them wave.
+
+The pews in the chapel (`State.SMASH`, `scripts/pew_barricade.gd`):
+
+- If it has seen him run to the chapel and he is behind the pews, it hacks at them with its blade: three blows each time, one every 1.6 s. A noise in there does not make it do that.
+- With each blow they shake, tilt and splinter, and he feels it. After the third and the sixth blow a message says how long they will hold.
+- The ninth blow bursts them. That once it only screams at him and goes, because he has no other way out.
+- From then on both can walk in and out, and the chapel is no refuge any more (`ChapelLink`, `AltarLinkWest` and `AltarLinkEast` in `scenes/greybox.tscn`). The blows are saved.
 
 The ambush from the ceiling (`State.AMBUSH`):
 
@@ -268,7 +283,7 @@ The camouflage (`On.FLAT`):
 
 Body and movement:
 
-- `python3 tools/build_stalker.py` builds the model: 9,000 triangles, 66 bones, and six takes, `Idle`, `Walk`, `Cling`, `Crawl`, `Chase` and `Strike`.
+- `python3 tools/build_stalker.py` builds the model: 9,000 triangles, 66 bones, and seven takes, `Idle`, `Walk`, `Cling`, `Crawl`, `Chase`, `Strike` and `Lash`.
 - Its head differs from the sheet, to stay clear of known comic characters: a torn bandage with a dim eye behind it, three slits on the other side, and staples.
 - Its round (`patrol` in `scenes/greybox.tscn`) goes through the west corridors. `over_ceiling` says which places it goes to along the ceiling, `upright` where it walks standing, and `stops` where it waits 4 s. It crawls at 3 m/s and walks at 1.3 m/s.
 - `holes` are the missing ceiling tiles, as points on the floor below. The first six are over the west wing (`west_holes`), and it comes out of those only.
@@ -570,6 +585,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 
 - The oak doors swing out, and pews are stacked behind them. Use the pews to crawl through the gap at the bottom: 2 s, in and out.
   Any other gap works the same way with `scripts/crawl_gap.gd` and a marker on each side.
+- The stalker can break the pews, see there.
 - The lantern on the altar saves the game.
 - The window glows violet, then amber, then nearly dark (`scripts/chapel.gd`), and leaks under the doors.
 
@@ -597,7 +613,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `childrens_room.gd` checks the children's room. Its parts are `door`, `tray`, `shoes`, `toys` and `saved`.
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
 `nurse.gd` checks the night nurse. Its parts are `body`, `round`, `senses`, `hunt`, `out`, `hide`, `alarm`, `puzzle`, `reset`, `gate`, `unlocked`, `again` and `landing`.
-`stalker.gd` checks the stalker of the third floor. Its parts are `body`, `feet`, `climb`, `round`, `tendrils`, `holes`, `senses`, `fall`, `strike`, `escape`, `refuge`, `gate`, `ends`, `windows`, `drops`, `alarm`, `away`, `caught`, `over_him`, `look_up`, `walls`, `passes`, `wakes` and `lies`.
+`stalker.gd` checks the stalker of the third floor. Its parts are `body`, `feet`, `climb`, `round`, `tendrils`, `holes`, `senses`, `fall`, `strike`, `escape`, `refuge`, `gate`, `ends`, `windows`, `drops`, `alarm`, `away`, `caught`, `over_him`, `look_up`, `walls`, `passes`, `wakes`, `lies`, `snares`, `snares_miss`, `snares_run`, `smash` and `breaks_in`.
 `vitals.gd` checks mission 6, the heart monitor. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `lullaby.gd` checks mission 7, the cassette player. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `rose.gd` checks mission 8, the chapel window. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.

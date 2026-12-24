@@ -60,12 +60,15 @@
 				true,
 				true
 			],
-			"night": 89520.0,
+			"night": 93895.0,
 			"turns": [
 				1.0,
 				2.0,
 				1.0
 			]
+		},
+		"Chapel/Barricade": {
+			"blows": 0.0
 		},
 		"Chapel/Window/Rose": {
 			"marks": false,
@@ -94,14 +97,14 @@
 		},
 		"Emergency/TriageBooth/Cabinet": {
 			"clock": true,
-			"hour": 1.0,
+			"hour": 3.0,
 			"log": true,
 			"minute": 10.0,
 			"solved": true,
 			"tags": [
+				false,
+				false,
 				true,
-				false,
-				false,
 				false
 			]
 		},
@@ -143,8 +146,8 @@
 		"Pharmacy/Counter/Compound": {
 			"knows_weight": true,
 			"knows_word": true,
-			"on_pan": 52.0,
-			"powder": 170.0,
+			"on_pan": 53.0,
+			"powder": 670.0,
 			"solved": true
 		},
 		"Player/Lamp": {
@@ -160,9 +163,9 @@
 		},
 		"Radiology/Lightboxes/Puzzle": {
 			"entered": [
-				7.0,
 				6.0,
-				1.0
+				1.0,
+				4.0
 			],
 			"has_film_4": true,
 			"places": [
@@ -189,7 +192,7 @@
 		"Room204/Bedside/MonitorB": {
 			"chart": true,
 			"dark": false,
-			"drip": 35.0,
+			"drip": 50.0,
 			"fuse": false,
 			"order": true,
 			"pulse": 60.0,
@@ -210,8 +213,8 @@
 			"knows_channel": true,
 			"knows_tape": true,
 			"solved": true,
-			"tape": 2.0,
-			"tuned": 1011.0
+			"tape": 3.0,
+			"tuned": 931.0
 		},
 		"Yard/Generator": {
 			"running": true

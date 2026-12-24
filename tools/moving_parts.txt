@@ -141,6 +141,13 @@ Cafeteria/ToWaitingRoom/LeafRight/Mold_
 Cafeteria/ToWaitingRoom/LeafRight/Rust
 Cafeteria/ToWaitingRoom/LeafRight/ToWaitingRoomPane1
 Cafeteria/ToWaitingRoom/LeafRight/ToWaitingRoomTrim1
+Chapel/Barricade/Chips
+Chapel/Barricade/Cords
+Chapel/Barricade/Oak
+Chapel/Barricade/OakEdges
+Chapel/Barricade/Rolls0
+Chapel/Barricade/Rolls1
+Chapel/Barricade/Rolls2
 Chapel/Doors/LeafLeft/Mesh
 Chapel/Doors/LeafLeft/Rings
 Chapel/Doors/LeafLeft/Seams

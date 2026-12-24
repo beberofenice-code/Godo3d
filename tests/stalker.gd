@@ -2,7 +2,8 @@ extends SceneTree
 ## The stalker of the third floor: model, its way over floor, walls and ceiling, its warnings and its hunt.
 ##   godot --headless --path . --fixed-fps 60 -s tests/stalker.gd -- round
 ##   (parts: body, feet, climb, round, tendrils, holes, senses, fall, strike, escape, refuge, gate, ends, windows, drops,
-##   alarm, away, caught, over_him, look_up, walls, passes, wakes, lies)
+##   alarm, away, caught, over_him, look_up, walls, passes, wakes, lies,
+##   snares, snares_miss, snares_run, smash, breaks_in)
 
 const FLOOR := 8.0
 const CEILING := 11.2
@@ -45,7 +46,7 @@ func _run() -> void:
 	_direct(false)
 	SaveGame.erase()
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["body", "feet", "climb", "round", "tendrils", "holes", "senses", "fall", "strike", "escape", "refuge", "gate", "ends", "windows", "drops", "alarm", "away", "caught", "over_him", "look_up", "walls", "passes", "wakes", "lies"]):
+	for part: String in args if args else PackedStringArray(["body", "feet", "climb", "round", "tendrils", "holes", "senses", "fall", "strike", "escape", "refuge", "gate", "ends", "windows", "drops", "alarm", "away", "caught", "over_him", "look_up", "walls", "passes", "wakes", "lies", "snares", "snares_miss", "snares_run", "smash", "breaks_in"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.erase()
@@ -342,13 +343,13 @@ func _test_refuge() -> void:
 		var inside := false
 		for i in 60 * 12:
 			await physics_frame
-			inside = inside or Stalker.is_in_refuge(stalker.global_position)
+			inside = inside or stalker.is_in_refuge(stalker.global_position)
 		check(not inside and caught == 0 and stalker.state != Hunter.State.HUNT, "it does not get into " + one[1])
 		_put(Vector3(-18.4, 8.02, -11), 2)
 		var places: Array[Vector3] = [one[0]]
 		stalker.lure(places)
-		await _until(func() -> bool: return stalker._flat_distance(Stalker.door_of(one[0])) < 1.0, 60 * 8)
-		check(stalker._flat_distance(Stalker.door_of(one[0])) < 1.0, "but as far as its door")
+		await _until(func() -> bool: return stalker._flat_distance(stalker.door_of(one[0])) < 1.0, 60 * 8)
+		check(stalker._flat_distance(stalker.door_of(one[0])) < 1.0, "but as far as its door")
 
 
 func _test_gate() -> void:
@@ -482,7 +483,7 @@ func _test_drops() -> void:
 		var first := seen[0].distance_to(one[0]) if seen else INF
 		check(falling > 0 and seen.size() >= 5, "%d black drops" % seen.size())
 		check(first < 3.0 and seen.all(func(at: Vector3) -> bool: return absf(at.y - FLOOR) < 0.03), "the first falls %.1f m from him, and all lie on the floor" % first)
-		check(menace.stalker.way_length(Stalker.door_of(one[0]), menace._hole) >= MenaceDirector.COMES_OUT and not menace._sees(menace._hole), "it will come out %.0f m away, where he does not look" % stalker.way_length(Stalker.door_of(one[0]), menace._hole))
+		check(menace.stalker.way_length(stalker.door_of(one[0]), menace._hole) >= MenaceDirector.COMES_OUT and not menace._sees(menace._hole), "it will come out %.0f m away, where he does not look" % stalker.way_length(stalker.door_of(one[0]), menace._hole))
 		if one[1] < 0.0:
 			check(hud_text.text == MenaceDirector.FIRST_TIME, "the first time he is told what that means")
 		else:
@@ -812,9 +813,14 @@ func _test_lies() -> void:
 	var far := stalker.way_length(player.global_position, menace._wall)
 	check(far > 4.0 and far < 18.0 and not menace._sees_wall(menace._wall), "%.0f m away, where he does not look" % far)
 	check(menace._left >= 40.0 and menace._left <= 60.0, "for %.0f s" % menace._left)
+	# Not on a wall so near that the radio crackles a little.
+	for wall in menace.walls:
+		if wall.distance_to(player.global_position) > menace._wall.distance_to(player.global_position):
+			menace._wall = wall
+	stalker.lie_in_wait(menace._wall)
 	menace.hiss = 0.0
 	await _wait(60)
-	check(menace.hiss < 0.05 and menace._falling.is_empty(), "his radio is silent, and nothing drips")
+	check(menace.hiss < 0.05 and menace._falling.is_empty(), "%.0f m away his radio is silent, and nothing drips" % menace._wall.distance_to(player.global_position))
 	# It does not go while he looks at it.
 	menace._wall = menace.walls[3]
 	stalker.lie_in_wait(menace._wall)
@@ -854,6 +860,319 @@ func _test_lies() -> void:
 	await _until(func() -> bool: return stalker._flat_distance(Vector3(-26, 8, -13.2)) < 1.2 and stalker.on != Stalker.On.CLIMBING, 60 * 14)
 	check(stalker._flat_distance(Vector3(-26, 8, -13.2)) < 1.2, "a wrong answer there draws it to the doors")
 	menace.lies = 0.0
+
+
+## He runs with real input, because only his real speed tells the snares where to fly.
+func _run_from(at: Vector3, yaw: float, run := true) -> void:
+	stalker.vanish()
+	caught = 0
+	player.rest()
+	player.velocity = Vector3.ZERO
+	player.global_position = at + Vector3.UP * 0.02
+	player.rotation.y = yaw
+	player.flashlight.visible = true
+	player.set_physics_process(true)
+	player.touch_move = Vector2(0, -1)
+	if run:
+		Input.action_press("run")
+	await _wait(20)
+
+
+func _stop() -> void:
+	Input.action_release("run")
+	player.touch_move = Vector2.ZERO
+	player.set_physics_process(false)
+	player.velocity = Vector3.ZERO
+
+
+## It hunts him from here, and has done so for longer than before its first throw.
+func _hunts(at: Vector3, next: int, waits := 0.0) -> void:
+	_put(at + Vector3.UP * 0.02, next)
+	stalker._last_known = player.global_position
+	stalker._unseen = 0.0
+	stalker._enter(Hunter.State.HUNT)
+	stalker._snares_wait = waits
+
+
+## In the long corridor, east along z -13.5.
+func _test_snares() -> void:
+	await _run_from(Vector3(-26, 8, -13.5), -PI / 2.0)
+	_hunts(Vector3(player.global_position.x - 5.5, 8, -13.5), 1)
+	await _wait(1)
+	check(stalker.snares == Stalker.Snares.WIND_UP and (stalker.get_node("Lash") as AudioStreamPlayer3D).playing, "at somebody who runs 5.5 m ahead it raises its right arm, and that can be heard")
+	var ticks := 0
+	var look: MeshInstance3D = stalker.get_node("Snares")
+	var lashes := false
+	var longest := 0.0
+	while player.snagged <= 0.0 and ticks < 120:
+		await physics_frame
+		ticks += 1
+		lashes = lashes or stalker._animations.current_animation == "Lash"
+		if stalker.snares == Stalker.Snares.FLY:
+			longest = maxf(longest, stalker._hand().distance_to(stalker._snares_end))
+	check(player.snagged > 0.6 and ticks / 60.0 > 0.5 and ticks / 60.0 < 0.9, "whoever runs straight on is hit %.2f s later" % (ticks / 60.0))
+	check(lashes and look.visible and longest > 3.0 and longest <= Stalker.SNARES_REACH + 0.01, "its arm throws them, %.1f m far" % longest)
+	await _wait(2)
+	var tip := look.global_transform * Vector3(0, 0, stalker._hand().distance_to(stalker._snares_end))
+	check(tip.distance_to(player.head.global_position) < 0.9, "they hold him: %.1f m from his eyes" % tip.distance_to(player.head.global_position))
+	await _wait(18)
+	var speed := Vector2(player.velocity.x, player.velocity.z).length()
+	check(absf(speed - 2.7) < 0.2, "he runs at %.1f m/s instead of 5.4" % speed)
+	await _until(func() -> bool: return player.snagged <= 0.0, 60)
+	await _wait(20)
+	check(stalker.snares == Stalker.Snares.REST and not look.visible, "after 0.7 s they let go and are gone")
+	_stop()
+	# The next comes no sooner than 6 s later. The first comes no sooner than 1.5 s after the hunt began.
+	check(stalker._snares_wait > 5.0, "it takes %.1f s until the next" % stalker._snares_wait)
+	stalker.vanish()
+	_put(Vector3(-28, 8.02, -13.5), 1)
+	stalker._enter(Hunter.State.HUNT)
+	check(stalker._snares_wait >= Stalker.FIRST_SNARES, "and %.1f s at the start of a hunt" % stalker._snares_wait)
+	# Not at somebody who walks, not at arm's length, not from too far.
+	for one: Array in [["who walks", false, 5.5], ["who runs right before it", true, 2.6], ["who runs 9 m away", true, 9.0]]:
+		await _run_from(Vector3(-20.6 if one[2] > 9.0 else -26.0, 8, -13.5), -PI / 2.0, one[1])
+		_hunts(Vector3(player.global_position.x - one[2], 8, -13.5), 1)
+		var thrown := false
+		for i in 20:
+			await physics_frame
+			thrown = thrown or stalker.snares != Stalker.Snares.REST
+		_stop()
+		check(not thrown, "not at somebody " + one[0])
+	# From the least and from the most they reach: both hit, and even the nearest one alone does not get him caught.
+	for far: float in [3.6, 6.4]:
+		await _run_from(Vector3(-29.2 if far < 5.0 else -26.4, 8, -13.5), -PI / 2.0)
+		_hunts(Vector3(player.global_position.x - far, 8, -13.5), 1)
+		var hit := false
+		var most := 0.0
+		var nearest := INF
+		var x := player.global_position.x
+		while player.global_position.x < -18.2:
+			await physics_frame
+			hit = hit or player.snagged > 0.0
+			if stalker.snares == Stalker.Snares.FLY:
+				most = maxf(most, stalker._hand().distance_to(stalker._snares_end))
+			nearest = minf(nearest, stalker._flat_distance(player.global_position))
+		_stop()
+		check(hit and caught == 0 and nearest > stalker.reach, "thrown at %.1f m they fly %.1f m and hit, he runs %.1f m and is never nearer than %.1f m" % [far, most, player.global_position.x - x, nearest])
+		stalker.vanish()
+	# The jolt is over, and his view is straight again.
+	await _wait(40)
+	check((player._eyes.rotation as Vector3).length() < 0.01, "his view is straight again")
+	stalker.vanish()
+
+
+## What saves him from them: another way than the one he was running.
+func _test_snares_miss() -> void:
+	for one: Array in [["who stops", 0.0, false], ["who turns round", PI, true], ["who dodges to the side", PI / 2.0, true]]:
+		await _run_from(Vector3(-25.5, 8, -13.4), -PI / 2.0)
+		_hunts(Vector3(player.global_position.x - 6.0, 8, -13.5), 1)
+		await _until(func() -> bool: return stalker.snares == Stalker.Snares.WIND_UP, 30)
+		player.rotation.y -= one[1]
+		if not one[2]:
+			player.touch_move = Vector2.ZERO
+		var thrown := false
+		var hit := false
+		var nearest := INF
+		for i in 60:
+			await physics_frame
+			thrown = thrown or stalker.snares == Stalker.Snares.FLY
+			hit = hit or player.snagged > 0.0
+			if stalker.snares == Stalker.Snares.FLY:
+				nearest = minf(nearest, stalker._snares_aim.distance_to(player.global_position + Vector3.UP))
+		_stop()
+		check(thrown and not hit, "%s while its arm goes up is missed by %.1f m" % [one[0], nearest])
+		stalker.vanish()
+	# Round the corner: from the long corridor north through the opening at x -18.4.
+	await _run_from(Vector3(-18.4, 8, -13.4), PI)
+	_hunts(Vector3(-23.5, 8, -13.5), 1)
+	await _until(func() -> bool: return stalker.snares == Stalker.Snares.WIND_UP, 30)
+	var threw := stalker.snares == Stalker.Snares.WIND_UP
+	var hit := false
+	for i in 70:
+		await physics_frame
+		hit = hit or player.snagged > 0.0
+	_stop()
+	check(threw and not hit and stalker.snares != Stalker.Snares.HOLD, "round the corner they do not reach him")
+	stalker.vanish()
+
+
+## With real input, his breath and the snares as they come: he still gets away over the ways of the escape test.
+func _test_snares_run() -> void:
+	for one: Array in [
+			[Vector3(-12, 8, -9), Vector3(-19.5, 8, -8.6), [Vector3(-11, 8, -9), Vector3(-8, 8, -7), Vector3(-6.1, 8, -6.95), Vector3(-3, 8, -7)], "out of the open gate, 7 m ahead"],
+			[Vector3(-19.5, 8, -13.5), Vector3(-18.2, 8, -8.0), [Vector3(-26, 8, -13.0)], "to the chapel, 6 m ahead"],
+			[Vector3(-12, 8, -9), Vector3(-9.9, 8, -8.8), [Vector3(-17.6, 8, -8.6), Vector3(-18.0, 8, -7.2)], "to the stairs, 2 m ahead"]]:
+		if one[3].contains("gate"):
+			floor_3.gate.open(true)
+			menace.gate_link.enabled = true
+			await _wait(5)
+		var first: Vector3 = one[2][0]
+		await _run_from(one[0], atan2(one[0].x - first.x, one[0].z - first.z))
+		_hunts(one[1], 0, Stalker.FIRST_SNARES)
+		var thrown := 0
+		var hits := 0
+		var was := Stalker.Snares.REST
+		var nearest := INF
+		var ticks := 0
+		for point: Vector3 in one[2]:
+			while Vector2(point.x - player.global_position.x, point.z - player.global_position.z).length() > 0.25 and ticks < 600:
+				var to := point - player.global_position
+				player.rotation.y = atan2(-to.x, -to.z)
+				await physics_frame
+				ticks += 1
+				if stalker.snares != was:
+					thrown += int(stalker.snares == Stalker.Snares.WIND_UP)
+					hits += int(stalker.snares == Stalker.Snares.HOLD)
+					was = stalker.snares
+				nearest = minf(nearest, stalker._flat_distance(player.global_position))
+		_stop()
+		check(caught == 0 and ticks < 600, "%s: %.1f s, thrown %d, hit %d, never nearer than %.1f m" % [one[3], ticks / 60.0, thrown, hits, nearest])
+		stalker.vanish()
+
+
+## It hunts him into the chapel. The pews hold twice.
+func _test_smash() -> void:
+	var pews := stalker.pews
+	var doors: DoubleDoor = level.get_node("Chapel/Doors")
+	doors.open(true)
+	_direct(true)
+	menace.told = true
+	for time in 2:
+		caught = 0
+		player.global_position = Vector3(-26, 8.02, -6.0)
+		player.flashlight.visible = true
+		player.hud.show_message("")
+		_put(Vector3(-20, 8.02, -13.5), 2)
+		menace._begin(MenaceDirector.Part.HUNT)
+		stalker._last_known = Vector3(-26, 8, -12.7)
+		# It has not seen him for a while when the last blow falls. That alone does not send it away.
+		stalker._unseen = 4.0
+		stalker._enter(Hunter.State.HUNT)
+		await _until(func() -> bool: return stalker.state == Hunter.State.SMASH, 300)
+		check(stalker.state == Hunter.State.SMASH and stalker._flat_distance(Stalker.HACKS_FROM) < 0.6, "time %d: it stops at the pews" % (time + 1))
+		var ticks := 0
+		var blows: Array[int] = []
+		var before := pews.blows
+		while stalker.state == Hunter.State.SMASH and ticks < 600:
+			await physics_frame
+			ticks += 1
+			if pews.blows != before:
+				before = pews.blows
+				blows.append(ticks)
+		check(pews.blows == 3 * (time + 1) and blows.size() == 3, "three blows, %d in all" % pews.blows)
+		check(absf(blows[1] - blows[0] - 90) < 8 and absf(blows[2] - blows[1] - 90) < 8, "one every %.1f s" % ((blows[2] - blows[0]) / 120.0))
+		var said := _message()
+		check(("hold, for now" if time == 0 else "not hold another") in said, "he is told: " + said)
+		await _until(func() -> bool: return menace.part == MenaceDirector.Part.RETREAT, 300)
+		check(menace.part == MenaceDirector.Part.RETREAT and caught == 0, "then it goes")
+		check(stalker.is_in_refuge(player.global_position) and not pews.is_broken and not pews._collision.disabled, "and the chapel is still safe")
+		check(pews.get_prompt(player) != "" and not stalker.chapel_link.enabled, "the gap is still the only way in")
+		menace.restart()
+	# A wrong answer only calls it to the doors.
+	menace.restart()
+	_direct(false)
+	_put(Vector3(-20, 8.02, -13.5), 2)
+	var places: Array[Vector3] = [stalker.door_of(Vector3(-26, 8, -4))]
+	stalker.lure(places)
+	for i in 60 * 8:
+		await physics_frame
+	check(pews.blows == 6 and stalker.state != Hunter.State.SMASH, "a noise in there does not make it hack at the pews")
+	# Nor does it if it lost him elsewhere.
+	_put(Vector3(-20, 8.02, -13.5), 2)
+	stalker._last_known = Vector3(-18.4, 8, -9)
+	stalker._unseen = 1.0
+	stalker._enter(Hunter.State.HUNT)
+	for i in 60 * 6:
+		await physics_frame
+	check(pews.blows == 6, "nor if it saw him last somewhere else")
+	# What is saved comes back, as it was.
+	var state := pews.save_state()
+	var beam := pews._tilt(0)
+	pews.load_state(state)
+	check(pews.blows == 6 and pews._tilt(0).is_equal_approx(beam) and pews._chips.size() == 6 * PewBarricade.CHIPS_EACH, "saved and loaded they look the same")
+	stalker.vanish()
+
+
+## The third time they burst. It goes once more, and from then on it comes in.
+func _test_breaks_in() -> void:
+	var pews := stalker.pews
+	(level.get_node("Chapel/Doors") as DoubleDoor).open(true)
+	pews.load_state({"blows": 6})
+	check(stalker.way_length(Vector3(-26, 8, -13), Vector3(-26, 8, -7)) == INF, "no way in for it yet")
+	caught = 0
+	_direct(true)
+	menace.told = true
+	player.global_position = Vector3(-26, 8.02, -8.0)
+	player.flashlight.visible = true
+	_put(Vector3(-20, 8.02, -13.5), 2)
+	menace._begin(MenaceDirector.Part.HUNT)
+	stalker._last_known = Vector3(-26, 8, -12.7)
+	stalker._unseen = 1.0
+	stalker._enter(Hunter.State.HUNT)
+	await _until(func() -> bool: return pews.is_broken, 60 * 15)
+	check(pews.is_broken and pews.blows == 9, "the ninth blow breaks them")
+	check("Nothing keeps it out" in _message(), "he is told: " + _message())
+	await _wait(3)
+	check(pews._collision.disabled and pews.get_prompt(player) == "", "the way is open, and there is no gap to crawl through")
+	var inside := false
+	for i in 60 * 6:
+		await physics_frame
+		inside = inside or Stalker.CHAPEL.has_point(stalker.global_position)
+	check(not inside and caught == 0 and menace.part == MenaceDirector.Part.RETREAT, "this time it only screams at him, and goes")
+	# Everything lies on the floor, and nothing high in the way. Without a screen the places of the pieces cannot be read.
+	if DisplayServer.get_name() != "headless":
+		var lowest := INF
+		var high := 0.0
+		for name: String in ["Oak", "OakEdges", "Chips"]:
+			var part: MultiMeshInstance3D = pews.get_node(name)
+			for i in part.multimesh.visible_instance_count if part.multimesh.visible_instance_count >= 0 else part.multimesh.instance_count:
+				var piece := part.multimesh.get_instance_transform(i)
+				for corner in 8:
+					var at := piece * (Vector3(corner & 1, (corner >> 1) & 1, corner >> 2) - Vector3.ONE * 0.5)
+					lowest = minf(lowest, at.y)
+					if absf(at.x) < 0.95:
+						high = maxf(high, at.y)
+		check(lowest > -0.06 and high < 0.3, "the pieces lie on the floor, in the way in no higher than %.0f cm" % (high * 100.0))
+	# He walks out on his feet.
+	menace.restart()
+	_direct(false)
+	await _run_from(Vector3(-26, 8, -9.0), 0.0, false)
+	await _wait(100)
+	_stop()
+	check(player.global_position.z < -12.8 and absf(player.global_position.y - 8.0) < 0.1, "he can walk out through the doors")
+	# From now on it follows him in, to the altar too.
+	check(not stalker.is_in_refuge(Vector3(-26, 8, -8)) and stalker.is_in_refuge(Vector3(-14.25, 8, -5)), "the chapel is no refuge any more, the cell still is")
+	await _until(func() -> bool: return stalker.way_length(Vector3(-26, 8, -13), Vector3(-26, 8, -7)) < INF, 60)
+	for one: Array in [["in the aisle", Vector3(-26, 8.02, -7)], ["at the altar", Vector3(-26.2, 8.32, -4.1)], ["beside the altar", Vector3(-28.4, 8.32, -2.7)]]:
+		caught = 0
+		player.global_position = one[1]
+		player.flashlight.visible = true
+		_put(Vector3(-22, 8.02, -13.5), 2)
+		stalker._last_known = Vector3(-26, 8, -12.7)
+		stalker._unseen = 0.5
+		stalker._enter(Hunter.State.HUNT)
+		stalker._last_known = player.global_position
+		await _until(func() -> bool:
+			# The lantern on the altar saves, and then the level would start again.
+			SaveGame.erase()
+			return caught > 0, 60 * 10)
+		check(caught == 1, "it catches him " + one[0])
+		await _wait(170)
+	# It finds out again, too.
+	player.global_position = Vector3(-8.6, 8.02, -6.4)
+	_put(Vector3(-26, 8.02, -7), 2)
+	stalker.leave()
+	await _until(func() -> bool: return not stalker.is_out(), 60 * 25)
+	check(not stalker.is_out(), "and it finds its way out again")
+	# Saved and loaded.
+	pews.load_state(pews.save_state())
+	await _wait(3)
+	check(pews.is_broken and pews._collision.disabled, "broken they stay, saved and loaded")
+	stalker.vanish()
+
+
+func _message() -> String:
+	return (player.hud.get_node("Message") as Label).text
 
 
 func _direct(on: bool) -> void:

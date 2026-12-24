@@ -7,10 +7,12 @@ extends SceneTree
 ##   COLOR.r  how much of the swelling this point takes part in, 1 in the middle and 0 at the rim
 ##   UV       where on the patch, from -1 to 1 packed into 0 to 1
 ##   UV2      which way the surface leans there, for each m of thickness
-## The tendrils run along +Z and are 1 m long.
+## The tendrils run along +Z and are 1 m long. So are the snares of its right arm, with a claw at the end of each. Their
+## second surface is the claws, and their shader (snares.gdshader) lets them wave.
 
 const PATCH := "res://assets/models/tar_patch.res"
 const TENDRILS := "res://assets/models/tar_tendrils.res"
+const SNARES := "res://assets/models/tar_snares.res"
 const HALF := Vector2(0.6, 0.66)
 const RINGS := 9
 const AROUND := 44
@@ -19,7 +21,7 @@ const DRIPS: Array[Vector3] = [Vector3(-0.27, 0.34, 0.035), Vector3(0.31, 0.42, 
 
 
 func _initialize() -> void:
-	print("patch ", ResourceSaver.save(_patch(), PATCH), ", tendrils ", ResourceSaver.save(_tendrils(), TENDRILS))
+	print("patch ", ResourceSaver.save(_patch(), PATCH), ", tendrils ", ResourceSaver.save(_tendrils(), TENDRILS), ", snares ", ResourceSaver.save(_snares(), SNARES))
 	quit()
 
 
@@ -118,3 +120,36 @@ func _tendrils() -> ArrayMesh:
 				_triangle(tool, a + side, a + SIDES + next, a + SIDES + side)
 		first += (LONG + 1) * SIDES
 	return tool.commit()
+
+
+## Three strands side by side. COLOR.r: which one. The shader sets how far apart they are: along +Z this mesh is stretched
+## up to nine times, across it is not.
+func _snares() -> ArrayMesh:
+	const LONG := 36
+	const SIDES := 6
+	var mesh := ArrayMesh.new()
+	for claws: bool in [false, true]:
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var first := 0
+		for one in 3:
+			var rings := 4 if claws else LONG
+			for i in rings + 1:
+				var t := float(i) / rings
+				# The claw is a hook of 14 cm. The shader puts it at the end.
+				var thick := 0.026 * (1.0 - t) if claws else lerpf(0.04, 0.019, t)
+				var middle := Vector3(0.0, -0.05 * t * t, t * 0.14) if claws else Vector3(0.0, 0.0, t)
+				for side in SIDES:
+					var out := Vector3(cos(TAU * side / SIDES), sin(TAU * side / SIDES), 0.0)
+					tool.set_color(Color(one / 2.0, 1.0 if claws else 0.0, 0.0))
+					tool.set_normal(out)
+					tool.add_vertex(middle + out * thick)
+			for i in rings:
+				for side in SIDES:
+					var next := (side + 1) % SIDES
+					var a := first + i * SIDES
+					_triangle(tool, a + side, a + next, a + SIDES + next)
+					_triangle(tool, a + side, a + SIDES + next, a + SIDES + side)
+			first += (rings + 1) * SIDES
+		tool.commit(mesh)
+	return mesh

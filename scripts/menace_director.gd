@@ -6,7 +6,7 @@ extends Node
 ##   STALK, 15 to 25 s: it is out, and goes its round. The nearer it is, the louder the radio.
 ##     From the ceiling it may creep over his head first, and drips before his feet: look up (stalker.gd, State.AMBUSH).
 ##     Or it lies flat on a dark wall for 40 to 60 s, and the radio is silent until he is near.
-##   HUNT: it has seen him. Over after 8 s without seeing him, or 25 s at the most.
+##   HUNT: it has seen him. Over after 8 s without seeing him, but not while it hacks at the pews, or 25 s at the most.
 ## Then it leaves, and the time starts again once it is gone.
 ##
 ## A wrong answer in the chapel calls it. In the first 30 s of its retreat it only marks the spot. After that, it comes.
@@ -144,7 +144,7 @@ func alarm(at: Vector3) -> void:
 			_spot = at
 		Part.STALK:
 			stalker.peel_off()
-			var places: Array[Vector3] = [Stalker.door_of(at)]
+			var places: Array[Vector3] = [stalker.door_of(at)]
 			stalker.lure(places)
 
 
@@ -172,7 +172,7 @@ func _physics_process(delta: float) -> void:
 					and not (stalker.on == Stalker.On.FLAT and _sees_wall(_wall)):
 				_send_away()
 		Part.HUNT:
-			if stalker.state != Hunter.State.SWING and (_since > HUNTS_MOST or stalker.unseen_for() > LOSES_HIM):
+			if stalker.leaving or stalker.state != Hunter.State.SWING and (_since > HUNTS_MOST or stalker.unseen_for() > LOSES_HIM and stalker.state != Hunter.State.SMASH):
 				_send_away()
 	if stalker.on == Stalker.On.CEILING:
 		_next_drop -= delta
@@ -259,12 +259,12 @@ func _warn(delta: float) -> void:
 
 ## What it is after: the spot of the wrong answer, or him. As far as it can get.
 func _prey() -> Vector3:
-	return Stalker.door_of(_spot if _spot != Vector3.INF else player.global_position)
+	return stalker.door_of(_spot if _spot != Vector3.INF else player.global_position)
 
 
 ## The nearest hole that is far enough from him and that he does not look at.
 func _choose_hole() -> void:
-	var from := Stalker.door_of(player.global_position)
+	var from := stalker.door_of(player.global_position)
 	var best := INF
 	for i in west_holes:
 		var hole := stalker.holes[i]
@@ -281,7 +281,7 @@ func _choose_hole() -> void:
 
 ## A wall near him that he does not look at now. False when there is none.
 func _choose_wall() -> bool:
-	var from := Stalker.door_of(player.global_position)
+	var from := stalker.door_of(player.global_position)
 	var good: Array[Vector3] = []
 	for wall in walls:
 		var far := stalker.way_length(from, wall)

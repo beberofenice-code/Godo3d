@@ -198,13 +198,31 @@ navigation_layers = 4
 start_position = Vector3(-6.75, 8.05, -6.95)
 end_position = Vector3(-5.3, 8.05, -6.95)
 
-[node name="Stalker" parent="." node_paths=PackedStringArray("player") instance=ExtResource("41")]
+[node name="ChapelLink" type="NavigationLink3D" parent="."]
+enabled = false
+navigation_layers = 4
+start_position = Vector3(-26, 8.05, -13)
+end_position = Vector3(-26, 8.05, -9.95)
+
+[node name="AltarLinkWest" type="NavigationLink3D" parent="."]
+navigation_layers = 4
+start_position = Vector3(-26.5, 8.05, -5.5)
+end_position = Vector3(-27.95, 8.35, -3.9)
+
+[node name="AltarLinkEast" type="NavigationLink3D" parent="."]
+navigation_layers = 4
+start_position = Vector3(-25.5, 8.05, -5.5)
+end_position = Vector3(-24.05, 8.35, -3.9)
+
+[node name="Stalker" parent="." node_paths=PackedStringArray("player", "pews", "chapel_link") instance=ExtResource("41")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30.4, 8.02, -13.5)
 over_ceiling = PackedInt32Array(3, 4, 5)
 upright = PackedInt32Array(7, 0)
 stops = PackedInt32Array(0, 4, 7)
 patrol = PackedVector3Array(-30.4, 8, -13.5, -23, 8, -13.5, -18.4, 8, -13.3, -18.4, 8, -9.2, -12, 8, -9, -18.4, 8, -9, -18.4, 8, -13.3, -24, 8, -13.5)
 player = NodePath("../Player")
+pews = NodePath("../Chapel/Barricade")
+chapel_link = NodePath("../ChapelLink")
 holes = PackedVector3Array(-12.5, 8, -8, -15.5, 8, -9.2, -18.5, 8, -12.8, -23.5, 8, -12.8, -29.5, 8, -14, -27.5, 8, -12.8, -0.5, 8, -3, 3.5, 8, -6.6, 8.5, 8, -5.4, 7.5, 8, -10.2)
 
 [node name="Director" parent="Stalker" node_paths=PackedStringArray("player", "gate", "gate_link", "grid")]
