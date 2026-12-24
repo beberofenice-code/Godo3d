@@ -480,6 +480,7 @@ Sheet `docs/sketches/12_operating_room_suite.svg`, `scenes/rooms/12_surgery_suit
 - The way out is the laundry chute, down to 15. When he has gone the growth lets go of the door.
 - The corridor turns north to a stair up to the viewing gallery. The ceiling there is 1.6 m high: crouch. The tape in the recorder tells what wakes the growth, once (`scripts/reel_recorder.gd`).
 - The stair is 3.6 m long instead of the 2 m on the sheet, which would be too steep to walk.
+- The look: glazed green tiles with missing and mismatched ones, a checkered floor, three lamp heads on jointed arms with one lit, the padded table over the burst drain, the anesthesia cart, pleated screens, real instruments (`or_*.png`, `assets/models/or_screen.res`). The solids are the same as in the grey-box.
 - `tools/build_growth.gd` makes `assets/models/growth.res`. `assets/shaders/growth.gdshader` shows it from the drain up to `grown`, 0 to 1.
 
 ## Isolation suite
