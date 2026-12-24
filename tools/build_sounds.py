@@ -1,4 +1,4 @@
-"""Makes placeholder sounds in assets/characters/{jose,nurse,pedro}/sounds, assets/menu/sounds and assets/sounds. Replace them with recordings later.
+"""Makes placeholder sounds in assets/characters/{jose,nurse,pedro,stalker}/sounds, assets/menu/sounds and assets/sounds. Replace them with recordings later.
 
     python3 tools/build_sounds.py        (needs numpy)
 """
@@ -478,3 +478,13 @@ s = t(.3)
 save('pen', band(rng.normal(size=len(s)), 1800, 7000) * np.abs(np.sin(2 * np.pi * 7 * s)) * np.exp(-s * 5), .4, '')
 s = t(1.6)
 save('cut_to_black', np.tanh(3 * np.sin(2 * np.pi * (52 - 10 * s) * s)) * np.exp(-s * 3.4) + .5 * band(rng.normal(size=len(s)), 60, 1200) * np.exp(-s * 20), .9, '')
+
+# The stalker of the third floor: a wet slap with a claw in it, a rattling breath (loops), and the hiss when it stands up.
+s = t(.2)
+save('step', band(rng.normal(size=len(s)), 150, 1500) * np.exp(-s * 38) + .9 * np.sin(2 * np.pi * (120 - 200 * s) * s) * np.exp(-s * 30) + .35 * (s > .035) * np.exp(-np.clip(s - .035, 0, 1) * 190) * np.sin(2 * np.pi * 2300 * s), .7, 'characters/stalker')
+s = t(4)
+air = np.sin(np.pi * np.clip(s / 1.7, 0, 1)) ** 2 + .8 * np.sin(np.pi * np.clip((s - 2.05) / 1.6, 0, 1)) ** 2
+gurgle = .35 + .65 * np.abs(np.sin(2 * np.pi * 13 * s + 5 * np.sin(2 * np.pi * .75 * s))) ** 3
+save('breath', air * gurgle * (band(rng.normal(size=len(s)), 180, 900) + .5 * band(rng.normal(size=len(s)), 900, 2600)), .55, 'characters/stalker')
+s = t(1.6)
+save('hiss', band(rng.normal(size=len(s)), 1500, 7000) * np.clip(s * 7, 0, 1) * np.exp(-s * 2.1) * (.7 + .3 * np.sin(2 * np.pi * 31 * s)) + .5 * band(rng.normal(size=len(s)), 90, 420) * np.exp(-((s - .3) / .25) ** 2), .75, 'characters/stalker')

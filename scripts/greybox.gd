@@ -19,6 +19,7 @@ var work_light := false
 @onready var _player: Player = $Player
 @onready var _jose: Jose = $Jose
 @onready var _nurse: NightNurse = $Nurse
+@onready var _stalker: Stalker = $Stalker
 @onready var _saving: LevelSave = $Saving
 ## Once the doors of the waiting room stand open, his round takes him in there too.
 const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
@@ -55,7 +56,7 @@ func _ready() -> void:
 			# It brings the visitor to the door, see scripts/childrens_room.gd.
 			continue
 		if puzzle is RoseWindow:
-			# Nobody hunts on the third floor yet. The chapel goes dark, see scripts/chapel.gd.
+			# The stalker does not hunt yet. The chapel goes dark, see scripts/chapel.gd.
 			puzzle.set_up(($PaddedCell as PaddedCell).marks)
 			continue
 		if puzzle is AutopsyReport:
@@ -180,6 +181,7 @@ func _on_player_caught(how: String) -> void:
 	_player.rest()
 	_jose.reset()
 	_nurse.reset()
+	_stalker.reset()
 	($Lobby/WayOut as WayOut).reset()
 	($Radiology as Radiology).tuner.stop()
 	if ($BoilerRoom as BoilerRoom).crawl.state != VeinCrawl.State.SEALED:

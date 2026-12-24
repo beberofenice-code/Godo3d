@@ -15,7 +15,7 @@ const VIEWS: Array[Vector3] = [
 	Vector3(31, 5.5, -3), Vector3(28, 5, -6), Vector3(-12, 5.5, -9), Vector3(-24, 5.2, -9), Vector3(-14, 5.5, -11), Vector3(-17, 5, -14),
 	Vector3(-26, 5.5, -11), Vector3(-31, 5, -8),
 	Vector3(6, 9.5, -8), Vector3(-6, 9.2, -4), Vector3(-12, 9.5, -8), Vector3(-26, 9.2, -8), Vector3(-26, 9.5, -4), Vector3(-26, 9.3, -11.9),
-	Vector3(-14.2, 9.5, -6.5), Vector3(-14.2, 9, -3), Vector3(16, 9.5, -8.5), Vector3(22, 9.2, -8.5), Vector3(24, 9.5, -5), Vector3(20, 9.5, -12),
+	Vector3(-23, 9.5, -13.4), Vector3(-30.4, 9, -13.5), Vector3(-14.2, 9.5, -6.5), Vector3(-14.2, 9, -3), Vector3(16, 9.5, -8.5), Vector3(22, 9.2, -8.5), Vector3(24, 9.5, -5), Vector3(20, 9.5, -12),
 	Vector3(12, -2.5, -8), Vector3(16, -2.8, -6), Vector3(21, -2.5, -3), Vector3(30, -2.8, -3), Vector3(34, -2.5, -4), Vector3(40, -2.8, -9),
 	Vector3(-11, -2.5, -8), Vector3(-22, -2.8, -8), Vector3(-20, -2.5, -10), Vector3(-23, -2.6, -16),
 ]

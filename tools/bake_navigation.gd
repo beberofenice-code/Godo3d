@@ -1,14 +1,15 @@
 extends SceneTree
-## Nobody walks in the yard. Bakes where Dr. Jose can walk on the first floor, and the night nurse in the second. Run it again after moving walls or furniture:
+## Nobody walks in the yard. Bakes where Dr. Jose can walk on the first floor, the night nurse on the second and the stalker on the third. Run it again after moving walls or furniture:
 ##   godot --headless --path . -s tools/bake_navigation.gd
 
 const FIRST_FLOOR := "res://scenes/greybox_navigation.res"
 const EAST_WING := "res://scenes/ward_navigation.res"
+const THIRD_FLOOR := "res://scenes/third_floor_navigation.res"
 
 
 func _initialize() -> void:
 	var level: Node3D = load("res://scenes/greybox.tscn").instantiate()
-	for name: String in ["Player", "Jose", "Nurse", "Yard"]:
+	for name: String in ["Player", "Jose", "Nurse", "Stalker", "Yard", "RoomKeeper"]:
 		var body := level.get_node_or_null(name)
 		if body:
 			level.remove_child(body)
@@ -35,6 +36,8 @@ func _initialize() -> void:
 	for i in 3:
 		await physics_frame
 	done = _bake(level, EAST_WING, AABB(Vector3(-10, 3.9, -16), Vector3(42, 2.6, 16)), 0.3, 1.8) and done
+	# The sliding gate to the arrival counts as shut.
+	done = _bake(level, THIRD_FLOOR, AABB(Vector3(-34, 7.9, -16), Vector3(60, 2.6, 17)), 0.45, 1.9) and done
 	quit(0 if done else 1)
 
 

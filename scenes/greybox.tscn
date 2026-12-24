@@ -43,6 +43,8 @@
 [ext_resource type="Script" path="res://scripts/room_keeper.gd" id="38"]
 [ext_resource type="Script" path="res://scripts/smooth_frames.gd" id="39"]
 [ext_resource type="PackedScene" path="res://scenes/ui/warm_up.tscn" id="40"]
+[ext_resource type="PackedScene" path="res://scenes/characters/stalker.tscn" id="41"]
+[ext_resource type="NavigationMesh" path="res://scenes/third_floor_navigation.res" id="42"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -184,6 +186,18 @@ navigation_layers = 2
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 4.02, -13.7)
 ward = NodePath("../Ward")
 patrol = PackedVector3Array(26.7, 4, -13, 17.7, 4, -13, 17.7, 4, -10, 20, 4, -10, 26.7, 4, -10)
+player = NodePath("../Player")
+
+[node name="ThirdFloorNavigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("42")
+navigation_layers = 4
+
+[node name="Stalker" parent="." node_paths=PackedStringArray("player") instance=ExtResource("41")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30.4, 8.02, -13.5)
+over_ceiling = PackedInt32Array(3, 4, 5)
+upright = PackedInt32Array(7, 0)
+stops = PackedInt32Array(0, 4, 7)
+patrol = PackedVector3Array(-30.4, 8, -13.5, -23, 8, -13.5, -18.4, 8, -13.3, -18.4, 8, -9.2, -12, 8, -9, -18.4, 8, -9, -18.4, 8, -13.3, -24, 8, -13.5)
 player = NodePath("../Player")
 
 [node name="Saving" type="Node" parent="." node_paths=PackedStringArray("player")]

@@ -1,7 +1,7 @@
 class_name Hunter
 extends CharacterBody3D
-## What Dr. Jose and the night nurse have in common: a round, ears and eyes, a search, a hunt, doors, and steps that
-## follow the animation. scripts/jose.gd and scripts/night_nurse.gd say how each of them does it.
+## What Dr. Jose, the night nurse and the stalker have in common: a round, ears and eyes, a search, a hunt, doors, and steps that
+## follow the animation. scripts/jose.gd, scripts/night_nurse.gd and scripts/stalker.gd say how each of them does it.
 
 signal caught_player
 
@@ -384,6 +384,10 @@ func _animate() -> void:
 	if _animations.current_animation != title:
 		_animations.play(title, BLEND)
 	_animations.speed_scale = pace
+	_sound_steps(speed)
+
+
+func _sound_steps(speed: float) -> void:
 	# The left foot lands at the start of each loop, the right one halfway.
 	var step := int(_animations.current_animation_position / _animations.current_animation_length * 2.0) % 2
 	if speed > 0.25 and step != _step:

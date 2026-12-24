@@ -207,6 +207,21 @@ class Mesh:
             k = (i + 1) % len(front)
             self.quad((front[i], front[k], back[k], back[i]), color, weights, out_from=mid, material=material)
 
+    def soften(self, material, sharp=70.):
+        """Wet skin: corners at the same place share the light, except over edges sharper than this, in degrees."""
+        faces, at = self.tris[material], {}
+        for p, n, _, _ in faces:
+            size = np.linalg.norm(np.cross(p[1] - p[0], p[2] - p[0]))
+            for q in p:
+                at.setdefault(tuple(np.round(q, 4)), []).append((n, size))
+        limit = math.cos(math.radians(sharp))
+        for i, (p, n, c, w) in enumerate(faces):
+            out = []
+            for q in p:
+                total = sum(m * size for m, size in at[tuple(np.round(q, 4))] if m @ n > limit)
+                out.append(total / np.linalg.norm(total))
+            faces[i] = (p, np.array(out), c, w)
+
     @property
     def count(self):
         return sum(len(t) for t in self.tris.values())
@@ -330,8 +345,9 @@ def write_glb(path, name, mesh, skeleton, animations, materials, free=()):
             tris = part.tris[mat]
             # Corners that match in every way are shared, so the file stays small.
             seen, index, pos, nor, col, joi, wei = {}, [], [], [], [], [], []
-            for p, n, c, w in tris:
-                for q, ws in zip(p, w):
+            for p, face, c, w in tris:
+                # One direction for the whole face, or one for each corner of a smooth skin.
+                for q, ws, n in zip(p, w, face if np.ndim(face) == 2 else [face] * 3):
                     top = sorted(((v, skeleton.index[b]) for b, v in ws.items() if v > .001), reverse=True)[:4]
                     total = sum(v for v, _ in top)
                     top += [(0, 0)] * (4 - len(top))

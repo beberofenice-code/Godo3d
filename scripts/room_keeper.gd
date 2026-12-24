@@ -31,6 +31,7 @@ static var seen_from: Dictionary[NodePath, Array] = {
 	^"WestWing": SECOND_WEST + THIRD,
 	# Its floor hangs over the grand stair.
 	^"ThirdFloor": [AABB(Vector3(-60, 0.3, -60), Vector3(80, 15, 120)), AABB(Vector3(20, 7.0, -60), Vector3(40, 9, 120))],
+	^"Stalker": THIRD,
 	^"Chapel": THIRD, ^"PaddedCell": THIRD, ^"SurgerySuite": THIRD + [CHUTE],
 	^"LaundryRoom": FIRST + BASEMENT + [CHUTE],
 	^"Morgue": BASEMENT,

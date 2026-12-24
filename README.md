@@ -213,7 +213,7 @@ From in here the camera skips the areas that cannot be seen (`NOT_FROM_THERE` in
 Sheet `docs/sketches/01c_third_floor_arrival.svg`, `scenes/rooms/01c_third_floor.tscn`, floor at 8.0 m. The key gate on the landing leads up to it.
 
 - The lever in the observation booth opens the sliding gate in the bars, and unlocks the surgery doors.
-- Something then pushes at the surgery doors. The chair under the handles holds for 20 s (`HOLDS` in `scripts/third_floor.gd`), then they stand open. Nothing comes through: this floor has no enemy yet.
+- Something then pushes at the surgery doors. The chair under the handles holds for 20 s (`HOLDS` in `scripts/third_floor.gd`), then they stand open. Nothing comes through.
 - Pulled shut from the west side, the gate locks and the lever comes back up.
 - The lantern past the bars saves the game.
 
@@ -231,7 +231,17 @@ Surgery (12) is a purple wall for now.
 - Second floor: the stair comes out facing the isolation suite and its turning beacon. The children's room is on the left, the red doors to Pedro's floor on the right.
 - The red doors can only be shoved open from the west side. That pushes the barricade away, and the lantern on Pedro's desk burns and saves again.
 
-Nothing walks here yet.
+### The stalker
+
+`scenes/characters/stalker.tscn`, `scripts/stalker.gd`, sheet `docs/sketches/characters/04_monster_symbiote_stalker.svg`. So far it has its body and its movement: **it neither sees nor hears, and does no harm**. The hunt, the drips and radio static that warn of it, the ceiling ambush and the camouflage are still to come.
+
+- `python3 tools/build_stalker.py` builds the model: 9,000 triangles, 66 bones, and five takes, `Idle`, `Walk`, `Cling`, `Crawl` and `Chase`. `Chase` is made and tested but not used yet.
+- Its head differs from the sheet, to stay clear of known comic characters: a torn bandage with a dim eye behind it, three slits on the other side, and staples.
+- Its round (`patrol` in `scenes/greybox.tscn`) goes through the west corridors. `over_ceiling` says which places it goes to along the ceiling, `upright` where it walks standing, and `stops` where it waits 4 s. It crawls at 3 m/s and walks at 1.3 m/s.
+- It climbs a flat, solid wall, no more than 2.6 m away and at least 1.1 m wide, under a ceiling of 2.7 m or more. Somebody within 6 m drives it up, and it goes over his head.
+- The body stays on the floor, where the walk map is (`scenes/third_floor_navigation.res`, layer 3, `tools/bake_navigation.gd`). Up there only the model hangs, and nobody bumps into it.
+- Tongue, snares and wisps swing (`SpringBoneSimulator3D`) while he is within 14 m. With nobody on the third floor it stands still and is not drawn.
+- `assets/characters/stalker/flesh.gdshader` is the wet skin, `glow.gdshader` the ribs and eyes. The sounds are placeholders from `tools/build_sounds.py`.
 
 Both corridors and the stair have their finished look, from the tiles, plaster and floor of Emergency and the steps of the lobby. The green stripes lead to the stair only.
 On the second floor the walls of the isolation suite and the children's room are covered with thin panels on the corridor side (in `SecondFloor`), so those rooms keep their own scenes unchanged.
@@ -535,7 +545,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 
 - The clue is in the padded cell, where the padding tears once he has been in and out again. Large marks beside the chalked rings say how many stops the outer, middle and inner ring turn (`scripts/cell_marks.gd`).
 - Tap a ring for one stop clockwise, or drag it round. Then SHINE LANTERN. Keys: 1 to 3 choose a ring, A and D turn it, E shines the lantern, and Escape steps back.
-- Wrong, and the shadow on the back wall is broken, the glass shrieks, the chapel goes dark for 2 s and the rings fall back. Nobody comes: no enemy is on the third floor yet.
+- Wrong, and the shadow on the back wall is broken, the glass shrieks, the chapel goes dark for 2 s and the rings fall back. Nobody comes: the stalker does not hunt yet.
 - Right, and the shadow reads 14. It stays, and is the first clue for mission 09 in the notebook.
 - The three numbers follow the rule on the sheet: night 2196 gives 4, 4, 3.
 - `assets/shaders/rose.gdshaderinc` draws glass and shadow, the same in the room and in the puzzle. `tools/build_drawing.py` makes the 14.
@@ -553,6 +563,7 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 `childrens_room.gd` checks the children's room. Its parts are `door`, `tray`, `shoes`, `toys` and `saved`.
 `surgery.gd` checks the surgery suite. Its parts are `table`, `tools`, `gallery`, `walls` and `saved`.
 `nurse.gd` checks the night nurse. Its parts are `body`, `round`, `senses`, `hunt`, `out`, `hide`, `alarm`, `puzzle`, `reset`, `gate`, `unlocked`, `again` and `landing`.
+`stalker.gd` checks the stalker of the third floor. Its parts are `body`, `feet`, `climb`, `round`, `shy`, `harmless`, `away` and `tendrils`.
 `vitals.gd` checks mission 6, the heart monitor. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `lullaby.gd` checks mission 7, the cassette player. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
 `rose.gd` checks mission 8, the chapel window. Its parts are `way`, `touch`, `wrong`, `answers` and `saved`.
