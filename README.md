@@ -268,6 +268,7 @@ Sheet `docs/sketches/15_laundry_chute_room.svg`, `scenes/rooms/15_laundry_room.t
 - The stair gate is at X 23.2 instead of 21, so that two flights fit and the stair ends at the hallway door of sheet 04.
 - The loose cart rolls in front of the east door and back. Nothing down here hunts him yet.
 - `assets/models/growth_west_door.res` on the west door comes from `tools/build_growth.gd`.
+- The look follows sheet 15: board-marked concrete, one caged bulb, low steam pipes with valves, three washers, a riveted aluminum chute with sheets hanging into a stained pile, and full canvas carts. The shelf of folded linen, mop and bucket, breaker box, chute notice and stair handrails are not on the sheet. None of these additions is solid. Textures and cloth are `la_*` in `assets/textures` and `assets/models`.
 
 ## The morgue
 
