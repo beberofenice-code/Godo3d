@@ -1,0 +1,231 @@
+{
+	"character": "lukas",
+	"crouched": false,
+	"facing": 0.785398185253143,
+	"floor": "third floor",
+	"items": [
+		"keycard",
+		"key_3f"
+	],
+	"lantern": "the psychiatry lantern",
+	"map": "waipu_hospital",
+	"open": [
+		"Emergency/Quarantine/Doors",
+		"Hallway/Doors/DiagnosticsDoors",
+		"Hallway/Doors/FireDoors",
+		"Lobby/Doors/ToHallway",
+		"Lobby/Doors/ToWaitingRoom",
+		"Lobby/GrandStair/FlightWest/CardGate",
+		"Landing/ThirdFloorGate",
+		"Ward/Doors",
+		"ThirdFloor/SurgeryDoors",
+		"Pharmacy/CorridorDoor",
+		"Pharmacy/StaffDoor",
+		"Pharmacy/Cage/Gate",
+		"Cafeteria/ToWaitingRoom",
+		"Cafeteria/Kitchen/SwingDoors",
+		"Cafeteria/Freezer/Door"
+	],
+	"position": [
+		-7.90000009536743,
+		8.00027370452881,
+		-7.0
+	],
+	"states": {
+		"BoilerRoom": {
+			"charge": -1.0,
+			"cut": false,
+			"grown": false,
+			"levers": {
+				"1F": 0.0,
+				"3F": 0.0
+			},
+			"on": [
+				"2F"
+			],
+			"running": true,
+			"sealed": false
+		},
+		"BoilerRoom/Elevator": {
+			"lobby": false,
+			"moved": true,
+			"open": false,
+			"spent": true
+		},
+		"BoilerRoom/Valves": {
+			"goal": true,
+			"holds": true,
+			"knows": [
+				true,
+				true,
+				true
+			],
+			"night": 89520.0,
+			"turns": [
+				1.0,
+				2.0,
+				1.0
+			]
+		},
+		"Chapel/Window/Rose": {
+			"marks": false,
+			"solved": false,
+			"turns": [
+				0.0,
+				0.0,
+				0.0
+			]
+		},
+		"ChildrensRoom": {
+			"tray": false
+		},
+		"ChildrensRoom/Tray/Cassette": {
+			"drawing": false,
+			"marks": false,
+			"solved": false,
+			"speed": 0.0
+		},
+		"Emergency/AmbulanceDoors/GlassWest": {
+			"open": true
+		},
+		"Emergency/FuseBox": {
+			"by_hand": true,
+			"on": true
+		},
+		"Emergency/TriageBooth/Cabinet": {
+			"clock": true,
+			"hour": 1.0,
+			"log": true,
+			"minute": 10.0,
+			"solved": true,
+			"tags": [
+				true,
+				false,
+				false,
+				false
+			]
+		},
+		"IsolationSuite": {
+			"scratches": 5.0
+		},
+		"Landing": {
+			"dark": true,
+			"west_open": false
+		},
+		"LaundryRoom": {
+			"cart": false,
+			"clear": false,
+			"cut": 0.0,
+			"loose": true,
+			"snapped": true
+		},
+		"Morgue": {
+			"over": false
+		},
+		"Morgue/Report": {
+			"filled": [
+				"",
+				"",
+				""
+			],
+			"knows": [
+				false,
+				false,
+				false
+			],
+			"note": false,
+			"solved": false
+		},
+		"PaddedCell": {
+			"torn": false,
+			"turned": 0.0
+		},
+		"Pharmacy/Counter/Compound": {
+			"knows_weight": true,
+			"knows_word": true,
+			"on_pan": 52.0,
+			"powder": 170.0,
+			"solved": true
+		},
+		"Player/Lamp": {
+			"charge": 0.999972222222222
+		},
+		"Radiology": {
+			"spent": true
+		},
+		"Radiology/Console/Tuner": {
+			"frequency": 150.0,
+			"solved": false,
+			"strength": 10.0
+		},
+		"Radiology/Lightboxes/Puzzle": {
+			"entered": [
+				7.0,
+				6.0,
+				1.0
+			],
+			"has_film_4": true,
+			"places": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					0.0,
+					0.0
+				]
+			],
+			"seen": true,
+			"solved": true
+		},
+		"Room204/Bedside/MonitorB": {
+			"chart": true,
+			"dark": false,
+			"drip": 35.0,
+			"fuse": false,
+			"order": true,
+			"pulse": 60.0,
+			"solved": true
+		},
+		"Stalker/Director": {
+			"told": false
+		},
+		"SurgerySuite": {
+			"awake": false,
+			"tape": false
+		},
+		"ThirdFloor": {
+			"gate_open": true,
+			"released": true
+		},
+		"WaitingRoom/Television/Set": {
+			"knows_channel": true,
+			"knows_tape": true,
+			"solved": true,
+			"tape": 2.0,
+			"tuned": 1011.0
+		},
+		"Yard/Generator": {
+			"running": true
+		}
+	},
+	"taken": [
+		"Emergency/TriageBooth/BoltCutters",
+		"Ward/ThirdFloorKey",
+		"Radiology/Film4",
+		"Radiology/Key",
+		"WaitingRoom/CoinReturnKey",
+		"Pharmacy/Counter/Compound/Drawer/Key",
+		"Pharmacy/Cage/Keycard",
+		"Cafeteria/Fuse"
+	],
+	"version": 1.0
+}

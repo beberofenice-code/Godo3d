@@ -34,6 +34,7 @@ fill_to = Vector2(0, 1)
 script = ExtResource("1")
 loading_scene = "res://scenes/ui/loading_screen.tscn"
 map_select_scene = "res://scenes/ui/map_select.tscn"
+third_floor_start = "res://maps/third_floor_start.json"
 
 [node name="Live3DCorridorCam" type="SubViewportContainer" parent="."]
 anchors_preset = 15
@@ -224,6 +225,14 @@ size_flags_horizontal = 3
 mouse_filter = 2
 size_flags_vertical = 8
 theme_override_constants/separation = 5
+
+[node name="ThirdFloorTest" type="Button" parent="SafeArea/Row/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 85)
+size_flags_horizontal = 8
+theme_type_variation = &"QuietButton"
+text = "TEST: THIRD FLOOR"
+alignment = 2
 
 [node name="Headphones" type="HBoxContainer" parent="SafeArea/Row/Footer"]
 mouse_filter = 2

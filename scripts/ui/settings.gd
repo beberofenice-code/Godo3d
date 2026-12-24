@@ -56,6 +56,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if _testing:
+		SaveGame.end_try_out()
 		SaveGame.erase()
 		Progress.erase()
 

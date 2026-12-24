@@ -3,6 +3,8 @@ extends MenuScreen
 
 @export_file("*.tscn") var map_select_scene := ""
 @export_file("*.tscn") var loading_scene := ""
+## Made by tools/build_third_floor_start.gd.
+@export_file("*.json") var third_floor_start := ""
 
 @onready var _play: Button = %Play
 @onready var _continue: Button = %Continue
@@ -18,8 +20,12 @@ extends MenuScreen
 
 func _ready() -> void:
 	super()
+	SaveGame.end_try_out()
+	var test_build: int = ProjectSettings.get_setting("application/config/test_build", 0)
+	%ThirdFloorTest.visible = test_build > 0
+	%ThirdFloorTest.pressed.connect(_on_third_floor_test)
 	%Version.text = "v%s · TEST %d · GODOT %d.%d" % [
-		ProjectSettings.get_setting("application/config/version"), ProjectSettings.get_setting("application/config/test_build", 0),
+		ProjectSettings.get_setting("application/config/version"), test_build,
 		Engine.get_version_info().major, Engine.get_version_info().minor]
 	_licenses.text = Engine.get_license_text()
 	_play.pressed.connect(func() -> void: go_to(map_select_scene))
@@ -62,6 +68,21 @@ func _on_continue() -> void:
 	if save.is_empty():
 		_show_save()
 		return
+	_resume(save)
+
+
+## Only in a test build: straight to the lantern on the third floor, after mission 6. His own save is left alone.
+func _on_third_floor_test() -> void:
+	var start: JSON = load(third_floor_start)
+	var result := SaveGame.try_out(start.data.duplicate(true))
+	if result != OK:
+		push_error("The third floor test cannot start: " + error_string(result))
+		SaveGame.end_try_out()
+		return
+	_resume(SaveGame.read())
+
+
+func _resume(save: Dictionary) -> void:
 	GameSession.selected_map = load(SaveGame.map_path(save.map))
 	GameSession.selected_character = load(SaveGame.character_path(save.character))
 	SaveGame.resuming = true

@@ -7,6 +7,9 @@ static var path := "user://save.json"
 ## CONTINUE sets this. The level then starts from the save instead of the beginning.
 static var resuming := false
 
+## Where his own save lies while a try-out has the other one, see try_out(). Empty when none is on.
+static var _own_path := ""
+
 
 ## Writes a second file first, so that a phone that dies halfway keeps the old save.
 static func write(data: Dictionary) -> Error:
@@ -47,6 +50,27 @@ static func erase() -> void:
 	resuming = false
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
+
+
+## For the test button of the main menu. Until end_try_out() all saving goes into a file of its own, so that his save stays
+## as it is.
+static func try_out(data: Dictionary) -> Error:
+	if not is_try_out():
+		_own_path = path
+		path = path.get_basename() + "_try_out.json"
+	return write(data)
+
+
+static func is_try_out() -> bool:
+	return not _own_path.is_empty()
+
+
+static func end_try_out() -> void:
+	if not is_try_out():
+		return
+	erase()
+	path = _own_path
+	_own_path = ""
 
 
 static func map_path(map_id: String) -> String:

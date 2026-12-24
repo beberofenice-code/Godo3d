@@ -1,10 +1,11 @@
 extends SceneTree
 ## Walks to Pedro's lantern, saves, leaves and continues, with real touches in the menus:
 ##   godot --headless --path . --fixed-fps 60 -s tests/saving.gd [-- part]
-##   (parts: lantern, caught, continue, new_game, broken, sizes)
+##   (parts: lantern, caught, continue, new_game, broken, try_out, try_out_hunt, sizes)
 
 const MENU := "res://scenes/ui/main_menu.tscn"
 const GAME := "res://scenes/greybox.tscn"
+const START := "res://maps/third_floor_start.json"
 const TOUCH := 78.0 * 720.0 / 665.0 - 0.6
 
 var failures := 0
@@ -21,7 +22,7 @@ func _run() -> void:
 	await process_frame
 	check("test" in SaveGame.path, "tests keep off the player's own save")
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["lantern", "caught", "continue", "new_game", "broken", "sizes"]):
+	for part: String in args if args else PackedStringArray(["lantern", "caught", "continue", "new_game", "broken", "try_out", "try_out_hunt", "sizes"]):
 		SaveGame.erase()
 		_finished = false
 		await call("_test_" + part)
@@ -267,6 +268,98 @@ func _test_broken() -> void:
 	_finished = true
 
 
+## The test button of the main menu: to the third floor and back, and his own save does not notice.
+func _test_try_out() -> void:
+	_make_save()
+	var own := FileAccess.get_file_as_string(SaveGame.path)
+	var own_path := SaveGame.path
+	await _start_try_out()
+	check(SaveGame.is_try_out() and SaveGame.path != own_path, "it saves in a file of its own")
+	check(player.is_on_floor() and current_scene.get_node("ThirdFloor/Lantern").global_position.distance_to(player.global_position) < 2.0, "he stands at the lantern on the third floor")
+	check(player.items == (["keycard", "key_3f"] as Array[String]), "with the keycard and the key: %s" % ", ".join(player.items))
+	var floor_3: ThirdFloor = current_scene.get_node("ThirdFloor")
+	check(floor_3.gate.is_open and floor_3.doors.is_open and not floor_3.is_holding(), "the gate and the surgery doors are open")
+	check((current_scene.get_node("Landing") as Landing).dark and (current_scene.get_node("Ward") as Ward).powered, "the landing below is dark, and the ward has power")
+	# What the level saves there now is what it started from, so nothing in the file is out of date.
+	var start: Dictionary = (load(START) as JSON).data
+	SaveGame.erase()
+	(current_scene.get_node("Saving") as LevelSave).save_here()
+	var now := SaveGame.read()
+	for key: String in ["open", "taken", "items", "lantern", "floor", "map", "character"]:
+		check(now[key] == start[key], "%s is as in the file" % key)
+	check(now.states.keys() == start.states.keys(), "the file knows all %d parts that save" % now.states.size())
+	for path: String in now.states:
+		if path != "Player/Lamp" and now.states[path] != start.states.get(path):
+			check(false, "%s: %s, in the file %s" % [path, now.states[path], start.states.get(path)])
+	# Caught.
+	current_scene.get_node("Stalker").caught_player.emit()
+	await _steps(200)
+	_find_player()
+	check(player.global_position.distance_to(Vector3(-7.9, 8, -7.0)) < 0.1 and SaveGame.is_try_out(), "caught, he wakes at the same lantern")
+	var pause: PauseMenu = player.get_node("PauseMenu")
+	pause.pause()
+	await _frames(2)
+	await _tap(pause.get_node("%MainMenu"))
+	await _tap(pause.get_node("%Leave"))
+	await _until(func() -> bool: return _at("MainMenu"))
+	await _frames(20)
+	check(not SaveGame.is_try_out() and SaveGame.path == own_path and FileAccess.get_file_as_string(own_path) == own, "back in the main menu his own save is untouched")
+	check(_button("Continue").visible and current_scene.get_node("%SaveNote").text == "Pedro's lantern, second floor", "and CONTINUE leads to it")
+	check(not FileAccess.file_exists(own_path.get_basename() + "_try_out.json"), "the other file is gone")
+	# Without a save, and from the loading screen back.
+	SaveGame.erase()
+	await _open(MENU)
+	await _tap(_button("ThirdFloorTest"))
+	await _until(func() -> bool: return _at("LoadingScreen"))
+	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _until(func() -> bool: return _at("MainMenu"))
+	await _frames(20)
+	check(_button("Play").visible and not _button("Continue").visible and not SaveGame.exists(), "without a save there is none afterward either")
+	var build: int = ProjectSettings.get_setting("application/config/test_build")
+	check(build > 0 and _button("ThirdFloorTest").visible, "test build %d has the button" % build)
+	ProjectSettings.set_setting("application/config/test_build", 0)
+	await _open(MENU)
+	check(not _button("ThirdFloorTest").visible, "the release does not")
+	ProjectSettings.set_setting("application/config/test_build", build)
+	_finished = true
+
+
+## Left alone beside the lantern, he sees the drops, and then what they are for.
+func _test_try_out_hunt() -> void:
+	await _start_try_out()
+	var menace: MenaceDirector = current_scene.get_node("Stalker/Director")
+	var came := {}
+	for i in 60 * 80:
+		await physics_frame
+		if not came.has(menace.part):
+			came[menace.part] = i / 60.0
+		if came.has(MenaceDirector.Part.STALK):
+			break
+	var warned: float = came.get(MenaceDirector.Part.WARNING, INF)
+	check(warned > 30.0 and warned < 46.0, "the first drops fall after %.0f s" % warned)
+	check(came.get(MenaceDirector.Part.STALK, INF) < 58.0, "it is out after %.0f s" % came.get(MenaceDirector.Part.STALK, INF))
+	# Finishing the game from here does not count.
+	var ending: EndingScreen = (current_scene.find_children("*", "Exterior", true, false)[0] as Exterior).ending
+	ending.play(player, AudioStreamPlayer.new())
+	for i in 60 * 20:
+		await physics_frame
+		if ending.over:
+			break
+	check(ending.over and SaveGame.is_try_out() and not Progress.has_finished("lukas"), "the ending plays, and unlocks nobody")
+	_finished = true
+
+
+func _start_try_out() -> void:
+	await _open(MENU)
+	await _tap(_button("ThirdFloorTest"))
+	await _until(func() -> bool: return _at("LoadingScreen"))
+	await _until(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 900)
+	await _tap_at(Vector2(640, 200))
+	await _until(func() -> bool: return _at("Greybox"))
+	_find_player()
+	await _steps(30)
+
+
 func _test_sizes() -> void:
 	_make_save()
 	for shape: Vector2i in [Vector2i(960, 720), Vector2i(1280, 720), Vector2i(1559, 720), Vector2i(1680, 720)]:
@@ -281,7 +374,7 @@ func _test_sizes() -> void:
 				if button.is_visible_in_tree():
 					var area := button.get_global_rect()
 					areas.append(area.grow_individual(0, 8, 0, 8) if button is TallTouchButton else area)
-			var good := areas.size() == (2 if asking else 4)
+			var good := areas.size() == (2 if asking else 5)
 			for i in areas.size():
 				good = good and areas[i].size.y >= TOUCH and root.get_visible_rect().encloses(areas[i])
 				for j in i:

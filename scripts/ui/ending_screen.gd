@@ -57,7 +57,8 @@ func play(player: Player, wind: AudioStreamPlayer) -> void:
 	wind.stop()
 	Settings.buzz(400)
 	over = true
-	var result := Progress.finish(GameSession.character_id())
+	# A try-out skipped half the game.
+	var result := OK if SaveGame.is_try_out() else Progress.finish(GameSession.character_id())
 	if result != OK:
 		push_error("Keeping the ending failed: " + error_string(result))
 	await get_tree().create_timer(BLACK_FOR).timeout

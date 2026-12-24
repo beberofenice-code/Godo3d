@@ -621,6 +621,14 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
     godot --headless --path . --fixed-fps 60 -s tests/chapel.gd -- crawl
     godot --headless --path . --fixed-fps 60 -s tests/cell.gd -- bolt
 
+## The third floor button in the test builds
+
+`TEST: THIRD FLOOR` in the corner of the main menu starts at the lantern on the third floor, as after mission 6, to try the stalker. It shows only while `config/test_build` in `project.godot` is above 0: set it to 0 for the release, and the button is gone.
+
+- It saves in a file of its own until he is back in the main menu (`SaveGame.try_out()`). His real save stays as it is, and finishing the game this way unlocks nobody.
+- It starts from `maps/third_floor_start.json`. After changing what the level saves, run the tool that plays missions 1 to 6 and writes it: `godot --headless --path . --fixed-fps 60 -s tools/build_third_floor_start.gd`
+- The parts `try_out` and `try_out_hunt` of `tests/saving.gd` check it.
+
 ## Start notes in the test builds
 
 `scripts/start_diary.gd` (autoload `StartDiary`, Android only) notes how far the start of the hospital gets. After a failed start the main menu shows a report, and each new try leaves something out: a way that worked is kept. `scripts/sound_guard.gd` works around an engine bug. Raise `config/test_build` together with `version/code`. Take both out before the release, like the FPS readout.
