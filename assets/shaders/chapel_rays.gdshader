@@ -23,4 +23,8 @@ void fragment() {
 	float beam = smoothstep(width, width + 0.3, abs(side));
 	vec3 color = side > 0.0 ? amber * amber_glow : violet * violet_glow;
 	ALBEDO = color * beam * 0.26 * exp(-far * 0.17) * smoothstep(1.55, 1.2, abs(turn));
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// OpenGL adds light after the colors are made for the screen, which makes it look weaker.
+	ALBEDO *= 2.4;
+#endif
 }

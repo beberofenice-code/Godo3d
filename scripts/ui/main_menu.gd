@@ -18,8 +18,8 @@ extends MenuScreen
 
 func _ready() -> void:
 	super()
-	%Version.text = "v%s · GODOT %d.%d" % [
-		ProjectSettings.get_setting("application/config/version"),
+	%Version.text = "v%s · TEST %d · GODOT %d.%d" % [
+		ProjectSettings.get_setting("application/config/version"), ProjectSettings.get_setting("application/config/test_build", 0),
 		Engine.get_version_info().major, Engine.get_version_info().minor]
 	_licenses.text = Engine.get_license_text()
 	_play.pressed.connect(func() -> void: go_to(map_select_scene))
