@@ -124,11 +124,12 @@ The music follows that line too (`scripts/music.gd`, the autoload MusicManager w
 | `menu` | all menus, but not while Pedro calls | Derelict Wards |
 | `calm` | nothing is near | Deserted Wards |
 | `near` | something is near or looks for him | Shrouded Breath |
-| `chase` | it hunts him | stand-in, Shrouded Breath faster over a heartbeat |
+| `chase` | it hunts him | Terrifying Pursuit |
 | `ending` | from the end card on, and on into the main menu | Dawn After |
 
 - How loud each one is, and how fast it comes and goes, stands at the top of `scripts/music.gd`. The AMBIENCE slider sets them all.
 - The music goes down while a voice speaks (group `voices`), and further down at a puzzle. Outside there is only the wind.
+- `calm` and `chase` do not go back to their beginning when they go round, see `loop_offset` in their `.import` files.
 - The songs are made with Google Gemini. The originals are in `tools/music`. After a change there run `python3 tools/build_music.py`.
 - **Before the game earns money:** check that songs from the Gemini app may be used in a game that is sold.
 
@@ -212,7 +213,7 @@ He stands at his desk with the lantern. Use him to talk. His lines are the `line
 His voice is Callum from ElevenLabs (model `eleven_v4`). The recordings are in `tools/voices/pedro`: lines 1 and 2, lines 4 and 3 in one take, and the radio call. After a change there run `python3 tools/build_sounds.py`.
 The jaw follows the volume, so the import needs Compress Mode set to PCM.
 **Before the game earns money:** these recordings were made on the free plan, which allows no commercial use and asks for credit (it is in CREDITS). Make them again on a paid plan first.
-The same goes for the two tapes (`tools/voices/tapes`, the voices Lily and George), for six sounds of the stalker (`tools/voices/stalker`), and for `hunted` in `tools/music`.
+The same goes for the two tapes (`tools/voices/tapes`, the voices Lily and George) and for six sounds of the stalker (`tools/voices/stalker`).
 His cap is its own part: turn `cap_on` off to hide it.
 
 Once you have the third floor key the landing is dark: the lantern is out, Pedro is gone, and only his radio blinks on the desk.

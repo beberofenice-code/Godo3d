@@ -45,7 +45,7 @@ func _test_menus() -> void:
 		var stream: AudioStreamOggVorbis = _player_of(one).stream
 		check(stream.loop == (one != Music.Mood.ENDING), "%s: %s, %.0f s" % [Music.Mood.keys()[one], "goes round" if stream.loop else "once", stream.get_length()])
 		check(_player_of(one).bus == &"Music" and Music.LOUD_DB.has(one) and Music.COMES.has(one) and Music.GOES.has(one), "and has a volume")
-	check(is_equal_approx(_player_of(Music.Mood.CALM).stream.loop_offset, 45.8), "the calm song goes round without its beginning")
+	check(is_equal_approx(_player_of(Music.Mood.CALM).stream.loop_offset, 45.8) and is_equal_approx(_player_of(Music.Mood.CHASE).stream.loop_offset, 8.0), "calm and chase go round without their beginning")
 	check(AudioServer.get_bus_send(AudioServer.get_bus_index("Music")) == &"Ambience", "the ambience slider sets the music")
 	await _open("res://scenes/ui/loading_screen.tscn")
 	await _frames(90)

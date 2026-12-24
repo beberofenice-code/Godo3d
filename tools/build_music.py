@@ -2,9 +2,8 @@
 
     python3 tools/build_music.py        (needs numpy and ffmpeg)
 
-Derelict Wards, Deserted Wards, Shrouded Breath and Dawn After are songs made with Google's Gemini. hunted is a sound from
-ElevenLabs, for the stand-in of the one song that is not there yet: chase. To put the real one in, save it in tools/music
-and use whole() or loop() for it below.
+All five are songs made with Google's Gemini. To change one, save the new one in tools/music and use whole() or loop() for it
+below.
 """
 import os
 import re
@@ -22,17 +21,6 @@ LOUD = -18.0
 def read(name):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(HERE, 'music', name + '.mp3'), '-ac', '2', '-ar', str(RATE), '-f', 'f32le', '-'], check=True, capture_output=True).stdout
     return np.frombuffer(raw, '<f4').astype(float).reshape(-1, 2)
-
-
-def at_speed(x, speed):
-    """Faster is also higher, like a tape."""
-    n = int(round(len(x) / speed))
-    k = np.arange(n) * speed
-    return np.stack([np.interp(k, np.arange(len(x) + 1), np.append(x[:, c], x[0, c])) for c in (0, 1)], 1)
-
-
-def as_long(x, n):
-    return at_speed(x, len(x) / n)
 
 
 def loop(x, start, end, blend=1.5):
@@ -80,17 +68,17 @@ def main():
     wards = read('deserted_wards')
     save('calm', np.concatenate([wards[:int(CALM[0] * RATE)], loop(wards, *CALM)]))
 
-    # Chase, until there is a real song: Shrouded Breath, faster, over the drone with the heartbeat.
-    chase = at_speed(loop(breath, *NEAR), 1.18)
-    beat = np.tile(as_long(read('hunted')[:10 * RATE], len(chase) // 8), (8, 1))
-    beat = np.tanh(beat / np.abs(beat).max() * 4)
-    chase = chase[:len(beat)] / np.sqrt((chase ** 2).mean()) + .55 * beat / np.sqrt((beat ** 2).mean())
-    save('chase', chase * .1)
+    # Without the quiet moment before the first hit: it has to be there when he is seen. After that it goes round from
+    # CHASE on, 64 bars of 1.6 s, and the blend is over right before the beat.
+    pursuit = read('terrifying_pursuit')
+    save('chase', np.concatenate([pursuit[int(FIRST_HIT * RATE):int(CHASE[0] * RATE)], loop(pursuit, *CHASE, .3)]))
 
 
-# Where the loops of Shrouded Breath and Deserted Wards begin and end, in seconds: two places that sound alike.
+# Where the loops begin and end, in seconds: two places that sound alike.
 NEAR = 14.42, 89.85
 CALM = 45.8, 125.8
+CHASE = 8.8, 111.2
+FIRST_HIT = .8
 
 if __name__ == '__main__':
     main()
