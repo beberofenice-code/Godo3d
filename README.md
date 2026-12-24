@@ -404,6 +404,7 @@ Sheet `docs/sketches/00_exterior_compound.svg`, scene `scenes/rooms/00b_yard.tsc
 `tests/fuse.gd` checks the fuse box. Its parts are `way`, `saved` and `old`.
 
 `tests/scenes.gd` checks that no scene file loses a node when it is loaded.
+- The look of the outside follows sheet 00: stained stucco with bricks showing through, broken panes behind rusted bars, boarded windows, dead vines on the round columns of the portico, bare trees with fine twigs, cracked asphalt, dead grass, a leaning fence and a rusted generator. The pictures come from `assets/textures/ex_*.png`. Added beyond the sheet: the name of the hospital over the front doors and on the gate, drain pipes, a water tank and an aerial on the roof, painted lines and the word AMBULANCE on the road, striped posts, a ladder, valves and a warning plate at the oxygen tank, fuel cans, and a bench, a drip bag and a blanket in the ambulance.
 
 ## The television puzzle and the puzzle frame
 
