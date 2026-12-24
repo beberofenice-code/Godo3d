@@ -201,6 +201,11 @@ var _has_hit := false
 var _anger := 0.0
 var _wall_check := 0.0
 ## The climb: the foot of the wall, the way out of it, how high, how far along it is, and whether it goes up.
+## Of a puppet, as its keeper sees it.
+var _told_model := Transform3D.IDENTITY
+## Is the player of its keeper on this floor?
+var _keeper_is_here := true
+
 var _foot := Vector3.ZERO
 var _normal := Vector3.ZERO
 var _height := 3.2
@@ -210,6 +215,7 @@ var _getting_there := 0.0
 var _climb_pace := 0.0
 
 @onready var _model: Node3D = $Model
+@onready var _menace: MenaceDirector = $Director
 @onready var _shape: CollisionShape3D = $Collision
 @onready var _breath: AudioStreamPlayer3D = $Breath
 @onready var _hiss: AudioStreamPlayer3D = $Hiss
@@ -255,7 +261,11 @@ func _physics_process(delta: float) -> void:
 	_show_patch(delta)
 	if chapel_link.enabled != pews.is_broken:
 		chapel_link.enabled = pews.is_broken
-	_work_snares(delta)
+	if puppet:
+		_show_snares()
+		_snare_look.visible = _snare_look.visible and snares != Snares.REST
+	else:
+		_work_snares(delta)
 	if (here and on != On.FLAT) != _breath.playing:
 		_breath.playing = here and on != On.FLAT
 	if not here:
@@ -264,6 +274,12 @@ func _physics_process(delta: float) -> void:
 	_tendrils.active = on != On.HOLE and on != On.FLAT and _flat_distance(player.global_position) < TENDRILS_LIVE
 	_wall_check = maxf(0.0, _wall_check - delta)
 	_show_anger(delta)
+	if puppet:
+		_notice()
+		_hack_along(delta)
+		_animate()
+		_place_parts(delta)
+		return
 	match on:
 		On.CLIMBING:
 			_climb(delta)
@@ -283,6 +299,8 @@ func _physics_process(delta: float) -> void:
 
 ## Back into the ceiling at once, and it remembers nothing.
 func reset() -> void:
+	if puppet:
+		return
 	super()
 	vanish()
 
@@ -1115,6 +1133,16 @@ func _facing(at: Vector3, up: Vector3, ahead: Vector3) -> Transform3D:
 
 func _place_parts(_delta: float) -> void:
 	var ahead := -global_basis.z
+	if puppet:
+		_model.global_transform = _told_model
+	else:
+		_place_model(ahead)
+	var middle_of_it := _model.global_position + _model.global_basis.y.normalized() * MIDDLE
+	for sound: Node3D in [_steps, _breath, _hiss, _thud, _slither, _slash, _lash]:
+		sound.global_position = middle_of_it
+
+
+func _place_model(ahead: Vector3) -> void:
 	match on:
 		On.FLOOR:
 			_model.global_transform = _facing(global_position, Vector3.UP, ahead)
@@ -1139,15 +1167,12 @@ func _place_parts(_delta: float) -> void:
 				_model.global_basis = _model.global_basis * Basis.from_scale(Vector3.ONE * lerpf(0.35, 1.0, smoothstep(0.0, 1.0, _out_of_wall)))
 		On.FLAT:
 			_model.global_transform = _facing(patch_place(), _normal, Vector3.DOWN)
-	var middle_of_it := _model.global_position + _model.global_basis.y.normalized() * MIDDLE
-	for sound: Node3D in [_steps, _breath, _hiss, _thud, _slither, _slash, _lash]:
-		sound.global_position = middle_of_it
 
 
 # ---------------------------------------------------------------- looks
 
 func _speed() -> float:
-	return _climb_pace if on == On.CLIMBING or on == On.HOLE else super()
+	return _climb_pace if not puppet and (on == On.CLIMBING or on == On.HOLE) else super()
 
 
 ## Its ribs beat faster in a hunt.
@@ -1212,3 +1237,128 @@ func _grow_tendrils() -> SpringBoneSimulator3D:
 	springs.add_child(SpringBoneCollisionPlane3D.new())
 	($Model/Skeleton3D as Skeleton3D).add_child(springs)
 	return springs
+
+
+# ---------------------------------------------------------------- co-op, see scripts/net/shared_hunters.gd
+
+func _notice() -> void:
+	if on != On.FLAT:
+		super()
+	elif not player.is_away():
+		var far := _from_foot(player.global_position)
+		if far < STARES_FROM + 1.0:
+			SharedHunters.it.ask_for(self, far)
+
+
+func _from_foot(at: Vector3) -> float:
+	return Vector2(at.x - _foot.x, at.z - _foot.z).length()
+
+
+func lets_go(far: float) -> bool:
+	if leaving or snares != Snares.REST or on in [On.CLIMBING, On.FALLING, On.HOLE] or state == State.SWING:
+		return false
+	if _menace.nobody_is_here():
+		return true
+	if on == On.FLAT:
+		return swollen == 0.0 and far < _from_foot(player.global_position)
+	return far < INF and on != On.GONE and super(far)
+
+
+## The keeper's player has left the floor, and this phone's is on it.
+func is_wanted() -> void:
+	if not _keeper_is_here:
+		SharedHunters.it.ask_for(self, INF)
+
+
+func tell() -> Array:
+	return super() + [on, _model.global_transform, snares, _snares_end, swollen, _foot, _normal, stands, _menace.part, not _menace.nobody_is_here()]
+
+
+func follow(from: Array, to: Array, part: float, delta: float) -> void:
+	super(from, to, part, delta)
+	var a: Transform3D = from[6]
+	var b: Transform3D = to[6]
+	var was := _told_model.origin
+	_told_model = a.interpolate_with(b, part) if a.origin.distance_to(b.origin) < JUMP else b
+	_snares_end = from[8].lerp(to[8], part)
+	if on == On.CLIMBING or on == On.HOLE:
+		# Up a wall it also moves.
+		_told_speed = lerpf(_told_speed, minf(was.distance_to(_told_model.origin) / delta, CHASE_SPEED), 1.0 - exp(-14.0 * delta))
+
+
+func _take(says: Array) -> void:
+	swollen = says[9]
+	_foot = says[10]
+	_normal = says[11]
+	_menace.show_part(says[13])
+	_keeper_is_here = says[14]
+	if says[7] != snares:
+		snares = says[7]
+		if snares == Snares.WIND_UP:
+			_lash.play()
+	if says[5] != on:
+		_show_turn(says[5])
+	_stand(says[12])
+	super(says)
+
+
+## It drops, climbs, or is in the wall now.
+func _show_turn(next: On) -> void:
+	match next:
+		On.HOLE:
+			_slither.play()
+		On.FLOOR:
+			if on == On.FALLING:
+				_thud.play()
+				if _flat_distance(player.global_position) < 6.0:
+					Settings.buzz(60)
+		On.FLAT:
+			_patch_look.set_shader_parameter("swell", 0.0)
+			_patch.global_transform = _facing(patch_place(), Vector3.UP, _normal)
+	if on == On.FLAT and next == On.CLIMBING:
+		_patch_left = PATCH_FADES
+		_slash.play()
+	elif next == On.GONE:
+		_patch_left = 0.0
+	on = next
+	_solid(on == On.FLOOR)
+
+
+## At the pews in the chapel. When they break is told by themselves.
+func _hack_along(delta: float) -> void:
+	if state != State.SMASH:
+		return
+	_blow_wait -= delta
+	if _blow_wait <= 0.0:
+		_blow_wait = HACKS_EVERY
+		_animations.speed_scale = 1.0
+		_animations.play(strike, 0.1)
+
+
+func hand_over() -> Dictionary:
+	return super().merged({
+		"on": on, "height": _height, "foot": _foot, "normal": _normal, "stays_up": stays_up, "stands": stands, "menace": _menace.hand_over()})
+
+
+func take_over(from: Dictionary) -> void:
+	super(from)
+	if from.is_empty():
+		vanish()
+		_menace.restart()
+		return
+	if on != from.on:
+		_show_turn(from.on)
+	_height = from.height
+	_foot = from.foot
+	_normal = from.normal
+	stays_up = from.stays_up
+	_stand(from.stands)
+	leaving = false
+	snares = Snares.REST
+	swollen = 0.0
+	_climb_pace = 0.0
+	_along = 0.0
+	_stood_near = 0.0
+	_stared = 0.0
+	_wall_check = LOOKS_FOR_WALL
+	_menace.take_over(from.menace)

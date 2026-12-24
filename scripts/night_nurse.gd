@@ -56,6 +56,8 @@ const WATCHES_MOST := 25.0
 const HEAD_TURNS := Vector2(1.1, 0.8)
 
 @export var ward: Ward
+## Which gate it is that squeals.
+@export var gate_upstairs: StairGate
 
 ## The player has been in the ward, or an alarm has rung.
 var awake := false
@@ -70,6 +72,7 @@ var walks := false
 var coming := false
 
 var _way: Curve3D
+var _points: Array[Vector3] = []
 var _come := 0.0
 var _lane := Vector3.ZERO
 var _lane_time := 0.0
@@ -106,19 +109,22 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if coming:
-		_come_on(delta)
+		if puppet:
+			_show_coming(delta)
+		else:
+			_come_on(delta)
 		return
 	if not awake:
 		if not _is_in(WARD, player.global_position):
 			return
 		wake()
-	if _gate:
+	if _gate and not puppet:
 		# Unlocked again, it swings into the nurse. That must not shove it out of the way.
 		if _gate.is_open:
 			add_collision_exception_with(_gate)
 		else:
 			remove_collision_exception_with(_gate)
-	if _gate and state != State.WATCH and state != State.SWING and _gate.keeps_from(player):
+	if _gate and not puppet and state != State.WATCH and state != State.SWING and _gate.keeps_from(player):
 		_enter(State.WATCH)
 	super(delta)
 
@@ -128,6 +134,7 @@ func come_down(way: Array[Vector3], lane: Vector3, in_turnstile: float) -> void:
 	asleep = false
 	coming = true
 	_hum.stop()
+	_points = way
 	_way = Curve3D.new()
 	for point in way:
 		_way.add_point(point)
@@ -152,6 +159,9 @@ func _come_on(delta: float) -> void:
 	if _took:
 		if not _animations.is_playing():
 			coming = false
+			if Network.in_match():
+				# The others may saw on. It comes again, from the top of the stairs.
+				come_down(_points, _lane, _lane_time)
 			caught_player.emit()
 		return
 	_animations.speed_scale = 1.0 if walks else 0.0
@@ -182,6 +192,19 @@ func _come_on(delta: float) -> void:
 	if Vector2(step.x, step.z).length() > 0.0001:
 		rotation.y = rotate_toward(rotation.y, atan2(-step.x, -step.z), 3.0 * delta)
 	_place_parts(delta)
+	_sound_walk()
+
+
+## A teammate saws, and his phone says where it is.
+func _show_coming(delta: float) -> void:
+	if not _took:
+		_animations.speed_scale = 1.0 if walks else 0.0
+		if walks:
+			_sound_walk()
+	_place_parts(delta)
+
+
+func _sound_walk() -> void:
 	var foot := int(_animations.current_animation_position / _animations.current_animation_length * 2.0) % 2
 	if foot != _step:
 		_step = foot
@@ -189,6 +212,9 @@ func _come_on(delta: float) -> void:
 
 
 func wake() -> void:
+	if puppet:
+		SharedHunters.it.pass_on(self, "wake", [])
+		return
 	awake = true
 	_waited = 0.0
 	_hum.play()
@@ -196,6 +222,9 @@ func wake() -> void:
 
 ## An alarm: it leaves the ward and comes to see, unless it is after the player already.
 func call_to(place: Vector3) -> void:
+	if puppet:
+		SharedHunters.it.pass_on(self, "call_to", [place])
+		return
 	if state == State.HUNT or state == State.SWING:
 		return
 	if not awake:
@@ -203,6 +232,56 @@ func call_to(place: Vector3) -> void:
 	called = true
 	var places: Array[Vector3] = [place]
 	lure(places)
+
+
+func _flags() -> int:
+	return super() | (Flag.AWAKE if awake else 0) | (Flag.CALLED if called else 0) | (Flag.AT_GATE if _gate else 0) | (Flag.TAKES if coming and _took else 0)
+
+
+func tell() -> Array:
+	return super() + [_come, _in_lane]
+
+
+func _take(says: Array) -> void:
+	var flags: int = says[3]
+	_come = says[5]
+	_in_lane = says[6]
+	if coming:
+		var takes := flags & Flag.TAKES != 0
+		if takes != _took:
+			_took = takes
+			_animations.speed_scale = 1.0
+			_animations.play(strike if takes else "Walk", 0.1)
+			if takes:
+				_grab.play()
+		return
+	if awake != (flags & Flag.AWAKE != 0):
+		if awake:
+			awake = false
+			_hum.stop()
+		else:
+			wake()
+	called = flags & Flag.CALLED != 0
+	_gate = gate_upstairs if flags & Flag.AT_GATE else null
+	super(says)
+
+
+func hand_over() -> Dictionary:
+	return super().merged({"awake": awake, "called": called, "gate": _gate != null, "come": _come, "in_lane": _in_lane})
+
+
+func take_over(from: Dictionary) -> void:
+	awake = from.get("awake", awake)
+	called = from.get("called", called)
+	_gate = gate_upstairs if from.get("gate", _gate != null) else null
+	if coming:
+		puppet = false
+		_took = false
+		_come = from.get("come", _come)
+		_in_lane = from.get("in_lane", _in_lane)
+		_animations.play("Walk", 0.1)
+		return
+	super(from)
 
 
 func _forget_gate() -> void:
@@ -213,6 +292,9 @@ func _forget_gate() -> void:
 
 ## The squeal of the third floor gate. It comes, whatever it was doing.
 func come_to_gate(gate: StairGate) -> void:
+	if puppet:
+		# Its keeper hears the gate, too.
+		return
 	if not awake:
 		wake()
 	if global_position.x > BESIDE_DOORS.x or global_position.z > WARD.end.z and global_position.x > WARD.position.x:
@@ -232,6 +314,8 @@ func reset() -> void:
 	walks = false
 	_agent.navigation_layers = 2
 	collision_layer = 4
+	if puppet:
+		return
 	super()
 	awake = false
 	called = false

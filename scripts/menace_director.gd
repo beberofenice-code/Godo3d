@@ -60,6 +60,8 @@ const PIPES_EVERY := Vector2(9.0, 16.0)
 const RADIO := "[146.52 MHz · STATIC]"
 const FIRST_TIME := "Black drops, and your radio hisses. Something is in the ceiling. Get behind a door."
 
+const ORDERS := ["alarm", "show_drop"]
+
 @export var player: Player
 @export var gate: SlidingGate
 ## Joins the walk maps on both sides of the gate.
@@ -125,6 +127,8 @@ func load_state(state: Dictionary) -> void:
 
 ## It is gone, and has just gone.
 func restart() -> void:
+	if stalker.puppet:
+		return
 	stalker.vanish()
 	_spot = Vector3.INF
 	_was_in = false
@@ -133,7 +137,11 @@ func restart() -> void:
 
 ## Somebody was loud where it matters: a wrong answer in the chapel.
 func alarm(at: Vector3) -> void:
-	if at.distance_to(stalker.global_position if stalker.is_out() else player.global_position) > Puzzle.ALARM_CARRIES:
+	if stalker.puppet:
+		if not SharedWorld.applying:
+			SharedWorld.tell(self, "alarm", [at])
+		return
+	if not SharedWorld.applying and at.distance_to(stalker.global_position if stalker.is_out() else player.global_position) > Puzzle.ALARM_CARRIES:
 		return
 	match part:
 		Part.RETREAT:
@@ -148,6 +156,36 @@ func alarm(at: Vector3) -> void:
 			stalker.lure(places)
 
 
+## Its keeper's player is on another floor.
+func nobody_is_here() -> bool:
+	return _away > 0.0
+
+
+## On the phones that only show it.
+func show_part(next: Part) -> void:
+	if next != part:
+		part = next
+		_since = 0.0
+
+
+func hand_over() -> Dictionary:
+	return {"part": part, "since": _since, "left": _left, "spot": _spot, "hole": _hole, "wall": _wall, "on_wall": _on_wall, "was_on_wall": _was_on_wall}
+
+
+func take_over(from: Dictionary) -> void:
+	part = from.part
+	_since = from.since
+	_left = from.left
+	_spot = from.spot
+	_hole = from.hole
+	_wall = from.wall
+	_on_wall = from.on_wall
+	_was_on_wall = from.was_on_wall
+	_was_in = false
+	_next_drop = 0.0
+	_way = PackedVector3Array()
+
+
 func _physics_process(delta: float) -> void:
 	if gate_link.enabled != gate.is_open:
 		gate_link.enabled = gate.is_open
@@ -155,10 +193,14 @@ func _physics_process(delta: float) -> void:
 	_away = _away + delta if absf(player.global_position.y - stalker.global_position.y) > Hunter.OTHER_FLOOR else 0.0
 	if _away > 0.0:
 		_set_hiss(0.0, delta)
-		if _away > FORGETS and (part != Part.RETREAT or stalker.is_out()):
+		if not stalker.puppet and _away > FORGETS and (part != Part.RETREAT or stalker.is_out()):
 			restart()
 		return
 	_since += delta
+	if stalker.puppet:
+		stalker.is_wanted()
+		_set_hiss(_wanted_hiss(), delta)
+		return
 	match part:
 		Part.RETREAT:
 			_retreat(delta)
@@ -352,7 +394,13 @@ func _drop_from(at: Vector3) -> void:
 			_falling.append({"node": drop, "y": from, "speed": 0.0, "to": ground.position})
 			drop.global_position = Vector3(at.x, from, at.z)
 			drop.visible = true
+			SharedWorld.tell(self, "show_drop", [at])
 			return
+
+
+## In co-op, for a teammate.
+func show_drop(at: Vector3) -> void:
+	_drop_from(at)
 
 
 func _let_fall(delta: float) -> void:

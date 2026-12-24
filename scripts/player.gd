@@ -43,6 +43,8 @@ var loud_floor := 0.0
 var hidden_in: HidingPlace
 ## The puzzle or the console he works at, or null. He is frozen too, but can be seen, heard and caught.
 var puzzle: WorkScreen
+## He helps a teammate up, see scripts/net/rescue.gd. He is frozen too, but can be seen, heard and caught.
+var is_helping := false
 var winded := false
 ## Something holds on to him for so many seconds more: half as fast.
 var snagged := 0.0
@@ -91,7 +93,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func look(amount: Vector2) -> void:
-	if frozen and not hidden_in:
+	if frozen and not hidden_in and not (is_down() and view == View.EYES):
 		return
 	amount *= Settings.value("sensitivity")
 	if Settings.value("invert_y"):
@@ -147,6 +149,8 @@ func _physics_process(delta: float) -> void:
 	_bob_head(delta)
 
 	var target := interaction_target()
+	if Rescue.it and Rescue.it.somebody_down():
+		target = Rescue.it
 	var item: String = target.needed_item(self) if target and target.has_method("needed_item") else ""
 	hud.show_target(target.get_prompt(self) if target else "", item, items.has(item))
 	if target and Input.is_action_just_pressed("interact"):
@@ -294,12 +298,12 @@ func stop_working() -> void:
 
 ## Only in co-op: caught, and waiting for a teammate.
 func is_down() -> bool:
-	return false
+	return Rescue.it != null and Rescue.it.state != Rescue.State.UP
 
 
 ## Somebody else has him, or he is hidden: nobody can see or catch him now.
 func is_away() -> bool:
-	return frozen and puzzle == null
+	return frozen and puzzle == null and not is_helping
 
 
 ## A step out of the way of a door that opens toward him.
@@ -366,6 +370,20 @@ func distance_ahead() -> float:
 	if not measure_ray.is_colliding():
 		return -1.0
 	return measure_ray.global_position.distance_to(measure_ray.get_collision_point())
+
+
+func eye_height() -> float:
+	return _capsule.height - EYE_BELOW_TOP
+
+
+## In co-op he looks over the shoulder of a teammate. Nothing of himself is there meanwhile.
+func watch_from_behind(on: bool) -> void:
+	view = View.BEHIND if on else View.EYES
+	_show_view()
+	body.visible = not on
+	if on:
+		flashlight.visible = false
+	_collision.disabled = on
 
 
 func _show_view() -> void:

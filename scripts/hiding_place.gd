@@ -26,6 +26,10 @@ func interact(player: Player) -> void:
 		if threat.threat() >= 1.0:
 			player.hud.show_message("Not while you are being chased. You would only be dragged out.")
 			return
+	for mate in Team.others():
+		if mate.is_hidden() and mate.global_position.distance_to(inside.global_position) < 0.8:
+			player.hud.show_message("%s is in there already." % mate.character.display_name)
+			return
 	player.hide_in(self)
 
 

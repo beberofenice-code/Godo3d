@@ -4,7 +4,7 @@ extends Node3D
 @export var dark_ambient := 0.12
 @export var work_ambient := 1.3
 
-const ORDERS := ["ring_pager"]
+const ORDERS := ["ring_pager", "wake_all"]
 ## How far the sound of a door carries, in m.
 const DOOR_NOISE := 16.0
 const BLACKOUT := 2.5
@@ -47,11 +47,11 @@ const WAITS_INSIDE := 25.0
 
 func _ready() -> void:
 	_environment.ambient_light_energy = dark_ambient
-	_jose.caught_player.connect(_on_player_caught.bind("He dragged you back."))
-	($Morgue as Morgue).visitor.caught_player.connect(_on_player_caught.bind("Cold hands carried you back."))
-	($BoilerRoom as BoilerRoom).crawl.caught_player.connect(_on_player_caught.bind("The veins let go of you there."))
-	_stalker.caught_player.connect(_on_player_caught.bind("Something wet dragged you there."))
-	_nurse.caught_player.connect(_on_player_caught.bind("The nurse carried you back."))
+	_jose.caught_player.connect(_on_player_caught.bind("He dragged you back.", "Dr. Jose has cut you down."))
+	($Morgue as Morgue).visitor.caught_player.connect(_on_player_caught.bind("Cold hands carried you back.", "Cold hands have pulled you down."))
+	($BoilerRoom as BoilerRoom).crawl.caught_player.connect(_on_player_caught.bind("The veins let go of you there.", "The veins have pulled you down."))
+	_stalker.caught_player.connect(_on_player_caught.bind("Something wet dragged you there.", "Something wet has struck you down."))
+	_nurse.caught_player.connect(_on_player_caught.bind("The nurse carried you back.", "The nurse has let you fall."))
 	_waiting_doors.opened.connect(_widen_round)
 	_cafeteria.fire_doors.opened.connect(_widen_round)
 	for puzzle in _puzzles:
@@ -91,6 +91,7 @@ func _ready() -> void:
 	basement.opened.connect(_jose.hear.bind(basement.global_position, DOOR_NOISE))
 	($BoilerRoom as BoilerRoom).generator.started.connect(_wake_readers)
 	($Landing/Pedro as Pedro).player = _player
+	_nurse.gate_upstairs = landing.third_floor_gate
 	var boilers: BoilerRoom = $BoilerRoom
 	var lobby_lights: CircuitLights = $Lobby/CeilingLights
 	var tuner := radiology.tuner
@@ -147,19 +148,10 @@ func _ready() -> void:
 	_cafeteria.settle()
 	_widen_round()
 	if Network.in_match():
-		_settle_match()
+		landing.pedro_is_out = Team.plays("pedro")
+	# First, because the other one catches up on what the others have told while this phone was loading.
+	($Hunters as SharedHunters).begin()
 	($Shared as SharedWorld).begin()
-
-
-## Co-op. What hunts in here cannot be shared between phones yet, so it stays away.
-func _settle_match() -> void:
-	for one: Node3D in [_jose, _nurse, _stalker]:
-		# Its parts, not the whole: the rooms and the yard switch that on and off themselves.
-		for part: VisualInstance3D in one.find_children("*", "VisualInstance3D", true, false):
-			part.hide()
-		one.process_mode = Node.PROCESS_MODE_DISABLED
-		one.remove_from_group("threats")
-	($Landing as Landing).pedro_is_out = Team.plays("pedro")
 
 
 func _process(_delta: float) -> void:
@@ -202,9 +194,13 @@ func toggle_work_light() -> void:
 
 ## Black screen, then back to the last lantern, as it was saved there.
 ## Before the first save: to the ambulance doors, and doors and items stay as they were.
-func _on_player_caught(how: String) -> void:
+## In a match he goes down where he is. down: what he reads then.
+func _on_player_caught(how: String, down: String) -> void:
 	if _player.puzzle:
 		_player.puzzle.step_back()
+	if Network.in_match():
+		Rescue.it.fall(down)
+		return
 	_player.frozen = true
 	_player.hud.show_black(true)
 	Settings.buzz(400)
@@ -215,6 +211,14 @@ func _on_player_caught(how: String) -> void:
 	_player.velocity = Vector3.ZERO
 	_player.head.rotation = Vector3.ZERO
 	_player.rest()
+	_calm_down()
+	_player.frozen = false
+	_player.hud.show_black(false)
+	_player.hud.show_message("You wake up at the ambulance doors. " + how)
+
+
+## Whatever hunts goes back to where it came from.
+func _calm_down() -> void:
 	_jose.reset()
 	_nurse.reset()
 	_stalker.reset()
@@ -223,8 +227,15 @@ func _on_player_caught(how: String) -> void:
 	($Radiology as Radiology).tuner.stop()
 	if ($BoilerRoom as BoilerRoom).crawl.state != VeinCrawl.State.SEALED:
 		($BoilerRoom as BoilerRoom).settle_down()
-	if Network.in_match():
-		_settle_match()
-	_player.frozen = false
+
+
+## Co-op, on all phones: nobody was left standing.
+func wake_all() -> void:
+	_player.frozen = true
+	_player.hud.show_black(true)
+	_calm_down()
+	await get_tree().create_timer(BLACKOUT, true, true).timeout
+	Rescue.it.come_back(_start)
 	_player.hud.show_black(false)
-	_player.hud.show_message("You wake up at the ambulance doors. " + how)
+	_player.hud.show_message("You all wake up at %s. What you have done stays done." % Rescue.it.lantern.get("name", "the ambulance doors"))
+

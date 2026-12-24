@@ -7,6 +7,8 @@ signal caught_player
 ## It has looked, and is gone.
 signal left
 
+const ORDERS := ["step_at", "show_gone"]
+
 enum State { AWAY, COMING, SEARCHING }
 
 const FLOOR := -4.0
@@ -57,10 +59,24 @@ func come() -> void:
 
 
 func go() -> void:
+	if state != State.AWAY:
+		SharedWorld.tell(self, "show_gone")
 	_enter(State.AWAY)
 	global_position = COMES_FROM
 	_breath.stop()
 	player.lamp.smothered = 0.0
+
+
+## In co-op it is after whoever took the key, on his phone. The others hear the feet and see the mist part.
+func step_at(at: Vector3) -> void:
+	if state == State.AWAY:
+		global_position = at
+		_steps.play()
+
+
+func show_gone() -> void:
+	if state == State.AWAY:
+		global_position = COMES_FROM
 
 
 ## How much he should fear it, for Heart and for hiding places.
@@ -133,6 +149,7 @@ func _step_to(to: Vector3, delta: float) -> bool:
 		_walked = 0.0
 		_steps.pitch_scale = randf_range(0.88, 1.08)
 		_steps.play()
+		SharedWorld.tell(self, "step_at", [global_position])
 	return global_position.is_equal_approx(to)
 
 

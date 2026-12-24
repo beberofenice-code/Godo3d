@@ -72,7 +72,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _guards_for > 0.0 and state != State.HUNT and state != State.SWING:
+	if not puppet and _guards_for > 0.0 and state != State.HUNT and state != State.SWING:
 		_guards_for -= delta
 		if _guards_for <= 0.0:
 			_leave_post()
@@ -80,12 +80,16 @@ func _physics_process(delta: float) -> void:
 
 
 func reset() -> void:
-	_leave_post()
+	if not puppet:
+		_leave_post()
 	super()
 
 
 ## He goes to the first of these places and then walks round them, instead of his own round.
 func guard(places: PackedVector3Array, seconds: float) -> void:
+	if puppet:
+		SharedHunters.it.pass_on(self, "guard", [places, seconds])
+		return
 	if asleep:
 		return
 	if _round.is_empty():
@@ -103,6 +107,9 @@ func is_guarding() -> bool:
 
 ## He gives it up after this many seconds at the latest.
 func guard_no_longer_than(seconds: float) -> void:
+	if puppet:
+		SharedHunters.it.pass_on(self, "guard_no_longer_than", [seconds])
+		return
 	_guards_for = minf(_guards_for, seconds)
 
 
@@ -113,6 +120,18 @@ func add_to_round(place: Vector3) -> void:
 			_round.append(place)
 	elif not patrol.has(place):
 		patrol.append(place)
+
+
+func hand_over() -> Dictionary:
+	return super().merged({"patrol": patrol, "round": _round, "guards": _guards_for})
+
+
+func take_over(from: Dictionary) -> void:
+	if from:
+		patrol = from.patrol
+		_round = from.round
+		_guards_for = from.guards
+	super(from)
 
 
 func _leave_post() -> void:

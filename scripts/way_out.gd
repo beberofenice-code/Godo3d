@@ -51,6 +51,9 @@ func _physics_process(_delta: float) -> void:
 		return
 	tuner.drown(doors.is_sawing())
 	nurse.walks = doors.is_sawing() or doors.used >= FrontDoors.BATTERY
+	if nurse.coming and nurse.puppet and doors.by != null:
+		# It is after whoever saws.
+		SharedHunters.it.take(nurse)
 	var now := doors.used
 	if _passed(MONITORS_AT):
 		_show_monitors(true)

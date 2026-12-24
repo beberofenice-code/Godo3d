@@ -50,6 +50,11 @@
 [ext_resource type="Script" path="res://scripts/goals.gd" id="45"]
 [ext_resource type="Script" path="res://scripts/net/team.gd" id="46"]
 [ext_resource type="Script" path="res://scripts/net/shared_world.gd" id="47"]
+[ext_resource type="Script" path="res://scripts/net/shared_hunters.gd" id="48"]
+[ext_resource type="Script" path="res://scripts/net/rescue.gd" id="49"]
+[ext_resource type="Script" path="res://scripts/net/pings.gd" id="50"]
+[ext_resource type="AudioStream" path="res://assets/sounds/ping.wav" id="51"]
+[ext_resource type="AudioStream" path="res://assets/sounds/ping_threat.wav" id="52"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -257,6 +262,26 @@ lobby_scene = "res://scenes/ui/squad_lobby.tscn"
 [node name="Shared" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("47")
 player = NodePath("../Player")
+
+[node name="Hunters" type="Node" parent="." node_paths=PackedStringArray("hunters")]
+script = ExtResource("48")
+hunters = [NodePath("../Jose"), NodePath("../Nurse"), NodePath("../Stalker")]
+
+[node name="Rescue" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("49")
+player = NodePath("../Player")
+
+[node name="Pings" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("50")
+player = NodePath("../Player")
+
+[node name="Here" type="AudioStreamPlayer" parent="Pings"]
+stream = ExtResource("51")
+volume_db = -8.0
+
+[node name="Threat" type="AudioStreamPlayer" parent="Pings"]
+stream = ExtResource("52")
+volume_db = -5.0
 
 [node name="Exterior" parent="." node_paths=PackedStringArray("environment", "ending", "rooms") instance=ExtResource("32")]
 environment = NodePath("../WorldEnvironment")

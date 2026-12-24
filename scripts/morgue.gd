@@ -18,6 +18,8 @@ const TUBES_AFTER := 1.1
 ## Slow enough for sensitive eyes.
 const DIP_FOR := Vector2(0.06, 0.16)
 const DIP_EVERY := Vector2(0.8, 4.0)
+## In co-op the tubes stay dark this long at most, in s, for those it is not after.
+const DARK_MOST := 45.0
 
 @export var player: Player
 @export var laundry: LaundryRoom
@@ -34,6 +36,7 @@ var _cold := 0.0
 var _dip := 0.0
 var _until_dip := 2.0
 var _tell := false
+var _dark_for := 0.0
 
 @onready var doors: DoubleDoor = $Doors
 @onready var drawer: MorgueDrawer = $Drawer04
@@ -57,7 +60,9 @@ func _ready() -> void:
 	doors.opened.connect(_ice.play)
 	_key.taken.connect(func() -> void:
 		report.key_taken = true
-		_call_visitor())
+		# In co-op it only comes for whoever took it.
+		if not SharedWorld.applying:
+			_call_visitor())
 	report.alarmed.connect(_call_visitor)
 	visitor.player = player
 	visitor.left.connect(_end)
@@ -88,6 +93,22 @@ func load_state(state: Dictionary) -> void:
 		report.knows[0] = true
 
 
+func shared_state() -> Dictionary:
+	return {"over": over, "dark": dark}
+
+
+func take_state(state: Dictionary) -> void:
+	if state.over and not over:
+		_empty_drawer()
+		_end()
+	elif state.dark != dark and visitor.state == MorgueVisitor.State.AWAY:
+		dark = state.dark
+		_dark_for = 0.0
+		_show_tubes()
+		if dark:
+			_die.play()
+
+
 func _process(delta: float) -> void:
 	var time := Time.get_ticks_msec() / 1000.0
 	_scale.rotation = Vector3(sin(time * 0.9) * 0.012, 0.0, sin(time * 1.1) * 0.02)
@@ -107,6 +128,12 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	doors.opens_by_hand = laundry.clear
+	if dark and visitor.state == MorgueVisitor.State.AWAY and Network.in_match():
+		# In case whoever it came for has left the match, or lies on the floor.
+		_dark_for += delta
+		if _dark_for > DARK_MOST:
+			_empty_drawer()
+			_end()
 	if drawer.holds():
 		_cold += delta
 		if player.hidden_in == drawer and _cold > TOO_COLD and drawer.way_out_is_clear():

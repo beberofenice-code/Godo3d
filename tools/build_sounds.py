@@ -570,3 +570,10 @@ speaker = band(rng.normal(size=len(s)), 700, 3200) * (.05 + .5 * np.exp(-np.abs(
 save('pager_bell', np.tanh(1.5 * band(ringing, 500, 3400)) + speaker, .9, '')
 s = t(.09)
 save('switch', (np.sin(2 * np.pi * 1900 * s) * np.exp(-s * 160) + .9 * band(rng.normal(size=len(s)), 700, 4200) * np.exp(-s * 95) + .6 * np.sin(2 * np.pi * 210 * s) * np.exp(-s * 60)) * np.minimum(1, s * 900), .7, '')
+
+# PING in co-op: two short radio blips, and three low ones for a threat.
+s = t(.26)
+blip = lambda at, f: (s > at) * np.clip((s - at) * 400, 0, 1) * np.clip((at + .08 - s) * 70, 0, 1) * (np.sin(2 * np.pi * f * s) + .3 * np.sin(4 * np.pi * f * s))
+save('ping', blip(0, 1180) + blip(.11, 1570), .5, '')
+s = t(.44)
+save('ping_threat', np.tanh(1.8 * (blip(0, 740) + blip(.13, 590) + blip(.26, 740))), .7, '')

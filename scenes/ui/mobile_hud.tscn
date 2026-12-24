@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/touch_controls.gd" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_400.ttf" id="7"]
 [ext_resource type="Script" path="res://scripts/ui/vitals.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/ui/goal_line.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/ui/squad_hud.gd" id="10"]
 
 [sub_resource type="StyleBoxFlat" id="Strip"]
 content_margin_left = 18.0
@@ -158,6 +159,12 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("6")
 theme_override_font_sizes/font_size = 22
 autowrap_mode = 2
+
+[node name="Squad" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("10")
 
 [node name="Message" type="Label" parent="."]
 visible = false

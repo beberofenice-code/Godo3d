@@ -56,6 +56,7 @@ var _had_touch := false
 @onready var touch: TouchControls = $Touch
 @onready var satchel: Satchel = $Satchel
 @onready var goal: GoalLine = $Goal
+@onready var squad: SquadHud = $Squad
 @onready var _vitals: Control = $Vitals
 @onready var _prompt: Control = $Prompt
 @onready var _prompt_text: Label = $Prompt/Row/Text
@@ -137,7 +138,7 @@ func show_working(on: bool) -> void:
 	else:
 		touch.switch_on(_had_touch)
 	_crosshair.visible = _had_crosshair and not on
-	for part: Control in [_readout, satchel, _vitals, goal]:
+	for part: Control in [_readout, satchel, _vitals, goal, squad]:
 		part.visible = not on
 
 

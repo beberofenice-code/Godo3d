@@ -31,7 +31,11 @@ const BUTTONS := {
 	"run": ["SPRINT", Vector2(-172, -211), 32.5],
 	LIGHT: ["LIGHT / GEAR", Vector2(-58, -254), 32.5],
 }
+## Only in co-op, sheet UI 06. Its name stands above it.
+const PING := "ping"
+const PING_BUTTON := ["PING", Vector2(-156, -302), 27.0]
 const ICONS := {
+	PING: preload("res://assets/menu/icons/hud_ping.svg"),
 	USE: preload("res://assets/menu/icons/hud_use.svg"),
 	"crouch": preload("res://assets/menu/icons/hud_crouch.svg"),
 	"run": preload("res://assets/menu/icons/hud_sprint.svg"),
@@ -46,6 +50,8 @@ const RED := Color("d93829")
 const INK := Color("eef3f8")
 const WARM := Color("fff1cf")
 
+## Those that are there now.
+var buttons := BUTTONS
 var sprint_locked := false
 
 var _stick_finger := -1
@@ -64,6 +70,8 @@ var _drawn := []
 
 func _ready() -> void:
 	add_to_group("settings")
+	if Network.in_match():
+		buttons = BUTTONS.merged({PING: PING_BUTTON})
 	switch_on(DisplayServer.is_touchscreen_available())
 
 
@@ -134,7 +142,7 @@ func pause_rect() -> Rect2:
 
 
 func button_position(button: String) -> Vector2:
-	return Vector2(size.x - SafeArea.insets(self).y, size.y) + BUTTONS[button][1]
+	return Vector2(size.x - SafeArea.insets(self).y, size.y) + buttons[button][1]
 
 
 func stick_home() -> Vector2:
@@ -156,8 +164,8 @@ func _press(finger: int, at: Vector2) -> void:
 	if pause_rect().has_point(at):
 		_player.get_node("%PauseMenu").pause()
 		return
-	for button: String in BUTTONS:
-		if at.distance_to(button_position(button)) <= maxf(BUTTONS[button][2], TOUCH / 2.0):
+	for button: String in buttons:
+		if at.distance_to(button_position(button)) <= maxf(buttons[button][2], TOUCH / 2.0):
 			_press_button(finger, button)
 			return
 	var tile := _hud.satchel.tile_at(at)
@@ -240,7 +248,7 @@ func _tap_action(action: String) -> void:
 
 func _draw() -> void:
 	_draw_stick()
-	for button: String in BUTTONS:
+	for button: String in buttons:
 		_draw_button(button)
 	var pause := _pause_square()
 	draw_rect(pause, GLASS)
@@ -273,7 +281,7 @@ func _draw_stick() -> void:
 
 func _draw_button(button: String) -> void:
 	var at := button_position(button)
-	var radius: float = BUTTONS[button][2]
+	var radius: float = buttons[button][2]
 	var held := _button_fingers.values().has(button) or (button == "run" and sprint_locked)
 	# Out of breath: SPRINT does nothing for a while.
 	var fade := 0.35 if button == "run" and _player.winded else 1.0
@@ -289,4 +297,4 @@ func _draw_button(button: String) -> void:
 	if button == "crouch" and _player.crouched:
 		draw_circle(at + Vector2(23, -23), 6.5, Color("090c10"), true, -1.0, true)
 		draw_circle(at + Vector2(23, -23), 4.6, RED, true, -1.0, true)
-	draw_string(FONT, at + Vector2(-60, radius + 20.0), BUTTONS[button][0], HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color.WHITE if hot else Color(INK, 0.85 * fade))
+	draw_string(FONT, at + Vector2(-60, -radius - 9.0 if button == PING else radius + 20.0), buttons[button][0], HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color.WHITE if hot else Color(INK, 0.85 * fade))

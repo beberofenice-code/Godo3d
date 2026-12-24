@@ -36,6 +36,13 @@ const OTHER_FLOOR := 2.5
 const FELT_FROM := 16.0
 const FELT_MOST := 4.0
 
+enum Flag { ASLEEP = 1, IGNORES = 2, AWAKE = 4, CALLED = 8, AT_GATE = 16, TAKES = 32 }
+
+## In co-op it leaves the one it sees for another only if that one is this much nearer.
+const NEARER := 0.5
+## Farther than this it did not walk, in m.
+const JUMP := 3.0
+
 ## Points it walks between, in world space.
 @export var patrol := PackedVector3Array()
 @export var player: Player
@@ -45,6 +52,8 @@ const FELT_MOST := 4.0
 var state := State.PATROL
 ## The tone of the MRI holds it, see scripts/mri_tuner.gd.
 var asleep := false
+## Co-op: another phone keeps it, see scripts/net/shared_hunters.gd. This one only shows what it does there.
+var puppet := false
 
 var walk_speed := 1.0
 var search_speed := 1.0
@@ -77,6 +86,8 @@ var _door_wait := 0.0
 var _door_blocked := false
 var _step := 0
 var _start: Transform3D
+## Of a puppet, in m/s.
+var _told_speed := 0.0
 
 @onready var _agent: NavigationAgent3D = $Agent
 @onready var _door_ray: RayCast3D = $DoorRay
@@ -101,6 +112,8 @@ func _ready() -> void:
 
 ## Back to where it started, with no memory of the player.
 func reset() -> void:
+	if puppet:
+		return
 	sleep(false)
 	global_transform = _start
 	velocity = Vector3.ZERO
@@ -114,6 +127,9 @@ func reset() -> void:
 func sleep(on: bool) -> void:
 	if on == asleep:
 		return
+	if puppet:
+		SharedHunters.it.pass_on(self, "sleep", [on])
+		return
 	asleep = on
 	set_collision_layer_value(3, not on)
 	set_collision_mask_value(2, not on)
@@ -124,6 +140,9 @@ func sleep(on: bool) -> void:
 
 ## A crash the whole floor hears. It searches these places in turn, unless it is after the player already.
 func lure(places: Array[Vector3]) -> void:
+	if puppet:
+		SharedHunters.it.pass_on(self, "lure", [places])
+		return
 	if asleep or state == State.HUNT or state == State.SWING or state == State.SMASH:
 		return
 	_ignoring = 0.0
@@ -136,6 +155,9 @@ func lure(places: Array[Vector3]) -> void:
 ## Something made a sound that carries this many metres.
 func hear(at: Vector3, carries: float) -> void:
 	if asleep or _ignoring > 0.0 or _door_wait > 0.0 or global_position.distance_to(at) > carries or _other_floor(at):
+		return
+	if puppet:
+		SharedHunters.it.pass_on(self, "hear", [at, carries])
 		return
 	if state == State.PATROL:
 		_last_known = at
@@ -151,13 +173,21 @@ func threat() -> float:
 		return 0.0
 	match state:
 		State.HUNT, State.SWING, State.SMASH:
-			return 1.0
+			# A puppet is after a teammate.
+			return 0.65 if puppet else 1.0
 		State.LISTEN, State.SEARCH, State.WATCH, State.AMBUSH:
 			return 0.65
 	return 0.5 * clampf(inverse_lerp(FELT_FROM, FELT_MOST, global_position.distance_to(player.global_position)), 0.0, 1.0)
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		_notice()
+		_animate()
+		if asleep:
+			_animations.speed_scale *= 0.3
+		_place_parts(delta)
+		return
 	if asleep:
 		_move(Vector3.ZERO, delta)
 		_animate()
@@ -367,6 +397,8 @@ func _check_door() -> void:
 		elif _door_wait == 0.0:
 			_door_wait = DOOR_WAIT
 			leaf.open_for(self, player)
+			if Network.in_match():
+				SharedWorld.tell(leaf, "open_by_hunter", [str(SharedWorld.it.owner.get_path_to(self))])
 		return
 	var door := leaf.get_parent() as DoubleDoor if leaf else null
 	if door == null or door.is_open:
@@ -454,4 +486,80 @@ func _flat_distance(at: Vector3) -> float:
 
 
 func _speed() -> float:
-	return Vector2(get_real_velocity().x, get_real_velocity().z).length()
+	return _told_speed if puppet else Vector2(get_real_velocity().x, get_real_velocity().z).length()
+
+
+# ---------------------------------------------------------------- co-op, see scripts/net/shared_hunters.gd
+
+## Does this phone's player stand before the eyes of the puppet, or make a sound?
+func _notice() -> void:
+	if can_see_player():
+		SharedHunters.it.ask_for(self, global_position.distance_to(player.global_position))
+	elif player.noise() > 0.0:
+		hear(player.global_position, player.noise())
+
+
+## Somebody else's player is before its eyes, far m away. May it go after him?
+func lets_go(far: float) -> bool:
+	if asleep or state == State.SWING or state == State.SMASH or state == State.AMBUSH:
+		return false
+	return _unseen > FOLLOW_TIME or far < NEARER * global_position.distance_to(player.global_position)
+
+
+## What the other phones need to show it.
+func tell() -> Array:
+	return [global_position, rotation.y, state, _flags(), _patrol_index]
+
+
+func _flags() -> int:
+	return (Flag.ASLEEP if asleep else 0) | (Flag.IGNORES if _ignoring > 0.0 else 0)
+
+
+## A puppet, between two of the things its keeper has told.
+func follow(from: Array, to: Array, part: float, delta: float) -> void:
+	var here: Vector3 = from[0].lerp(to[0], part) if from[0].distance_to(to[0]) < JUMP else to[0]
+	var went := here - global_position
+	went.y = 0.0
+	global_position = here
+	rotation.y = lerp_angle(from[1], to[1], part)
+	_told_speed = lerpf(_told_speed, went.length() / delta if went.length() < JUMP else 0.0, 1.0 - exp(-14.0 * delta))
+	# Now it does as told, and passes nothing on.
+	puppet = false
+	_take(to if part > 0.5 else from)
+	puppet = true
+
+
+func _take(says: Array) -> void:
+	var flags: int = says[3]
+	if (flags & Flag.ASLEEP != 0) != asleep:
+		sleep(not asleep)
+	_ignoring = 1.0 if flags & Flag.IGNORES else 0.0
+	_patrol_index = says[4]
+	if says[2] != state:
+		_enter(says[2])
+
+
+## Everything the next keeper has to know.
+func hand_over() -> Dictionary:
+	return {"state": state, "last": _last_known, "index": _patrol_index, "ignoring": _ignoring, "waited": _waited, "lured": _lured, "leads": _leads}
+
+
+## From now on it hunts here. It starts from where it was shown.
+func take_over(from: Dictionary) -> void:
+	puppet = false
+	velocity = Vector3.ZERO
+	_stuck = 0.0
+	_door_wait = 0.0
+	_unseen = INF
+	if from.is_empty():
+		_ignoring = 0.0
+		_resume_patrol()
+		return
+	if state != from.state:
+		_enter(from.state)
+	_last_known = from.last
+	_patrol_index = from.index
+	_ignoring = from.ignoring
+	_waited = from.waited
+	_lured = from.lured
+	_leads.assign(from.leads)

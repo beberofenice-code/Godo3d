@@ -5,7 +5,7 @@ extends AnimatableBody3D
 
 signal shut
 
-const ORDERS := ["open_by_mate"]
+const ORDERS := ["open_by_mate", "open_by_hunter"]
 
 const SWING := 1.3
 ## Hinge to edge, plus his shoulders. Nearer than this, on the side it swings to, he is in its way.
@@ -64,6 +64,13 @@ func open_by_mate(id: int) -> void:
 	var mate := SharedWorld.who(id)
 	if mate and not is_open:
 		open_for(mate, SharedWorld.it.player)
+
+
+## What hunts a teammate opens it.
+func open_by_hunter(path: String) -> void:
+	var hunter := SharedWorld.it.owner.get_node_or_null(path) as Hunter
+	if hunter and not is_open:
+		open_for(hunter, SharedWorld.it.player)
 
 
 ## Somebody else opens it. A player who stands behind it steps back.

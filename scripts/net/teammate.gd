@@ -12,8 +12,14 @@ const SEEN_TO := 45.0
 const LAMP_RANGE := 18.0
 ## His lamp throws no shadows, that costs too much on a phone. So it ends a little behind the first wall it hits.
 const LAMP_PAST_WALL := 2.5
+## Caught: how long he falls, in s, and how high the middle of his back lies.
+const FALLS := 0.45
+const LIES_AT := 0.13
 
-enum Flag { CROUCHED = 1, LAMP = 2, DOWN = 4, AWAY = 8, OUT = 16 }
+enum Flag { CROUCHED = 1, LAMP = 2, DOWN = 4, HIDDEN = 8, OUT = 16 }
+
+## The seconds he still has stand above the flags, from this bit on.
+const CLOCK := 8
 
 var peer := 0
 var character: CharacterData
@@ -26,6 +32,8 @@ var _told: Array[Array] = []
 ## Our clock minus his, by the quickest of his messages.
 var _lag := 0.0
 var _speed := Vector3.ZERO
+## 1 when he lies on the floor.
+var _lies := 0.0
 
 @onready var _light: SpotLight3D = $Light
 @onready var _wall: RayCast3D = $Light/Wall
@@ -69,6 +77,14 @@ func is_down() -> bool:
 	return is_here and _told.back()[3] & Flag.DOWN != 0
 
 
+func bleeds_for() -> int:
+	return _told.back()[3] >> CLOCK
+
+
+func is_hidden() -> bool:
+	return is_here and _told.back()[3] & Flag.HIDDEN != 0
+
+
 ## Out of time. He watches the others.
 func is_out() -> bool:
 	return is_here and _told.back()[3] & Flag.OUT != 0
@@ -97,6 +113,13 @@ func _process(delta: float) -> void:
 	body.move(global_basis.inverse() * _speed, flags & Flag.CROUCHED != 0, delta)
 	body.look(look)
 	_shine(flags & Flag.LAMP != 0, look, delta)
+	_lies = move_toward(_lies, 1.0 if flags & Flag.DOWN else 0.0, delta / FALLS)
+	# On his back, with the feet where he stood.
+	body.rotation.x = smoothstep(0.0, 1.0, _lies) * PI / 2.0
+	body.position.y = LIES_AT * _lies
+	if flags & Flag.OUT:
+		visible = false
+		return
 	var eyes := get_viewport().get_camera_3d()
 	visible = eyes == null or eyes.global_position.distance_to(global_position) < SEEN_TO
 

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Co-op between real copies of the game, each its own process, like phones on the same Wi-Fi:
 ##   godot --headless --path . --fixed-fps 60 -s tests/coop.gd [-- part]
-##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit)
+##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit, hunters, stalker, rescue, lantern, overlay, descent, morgue, trio)
 
 const FRIEND := "res://tests/coop_friend.gd"
 
@@ -32,7 +32,7 @@ func _run() -> void:
 	await process_frame
 	net = Network.it
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["codes", "bodies", "lobby", "refused", "gone", "screen", "join", "sizes", "host", "guest", "three", "doors", "puzzles", "machines", "exit"]):
+	for part: String in args if args else PackedStringArray(["codes", "bodies", "lobby", "refused", "gone", "screen", "join", "sizes", "host", "guest", "three", "doors", "puzzles", "machines", "exit", "hunters", "stalker", "rescue", "lantern", "overlay", "descent", "morgue", "trio"]):
 		await call("_test_" + part)
 		net.leave()
 		await _farewell()
@@ -307,16 +307,17 @@ func _test_host() -> void:
 	check(walked and crouched, "he is seen walking, and crouching")
 	check(mate.global_position.distance_to(_place("stops at")) < 0.05, "and ends up exactly where he is on his own phone, %.1f m away" % _place("starts at").distance_to(_place("stops at")))
 	check(mate.is_crouched() and mate.has_lamp_on() != lamp_was and (mate.get_node("Light") as Light3D).visible == mate.has_lamp_on(), "his flashlight follows as well")
-	check(not _is_seen("Jose") and not _is_seen("Stalker") and not _is_seen("Nurse") and get_nodes_in_group("threats").all(func(one: Node) -> bool: return one is not Hunter and one.threat() == 0.0), "nothing hunts them yet")
+	check(SharedHunters.it.hunters.all(func(one: Hunter) -> bool: return not one.puppet and one.can_process()), "Dr. Jose, the nurse and the stalker are there, on the host's phone")
 	check(not (current_scene.get_node("Landing/Pedro") as Node3D).visible, "and nobody sits at Pedro's desk")
 	var lantern: Lantern = current_scene.find_children("*", "Lantern", true, false).filter(func(one: Lantern) -> bool: return one.save_name != "" and one.lit)[0]
 	player.global_position = lantern.global_position + Vector3(0.6, 0.1, 0)
 	await _wait(0.6)
 	check(not SaveGame.exists(), "a lantern does not save a match")
-	current_scene._on_player_caught("")
-	await until(func() -> bool: return player.frozen)
-	await until(func() -> bool: return not player.frozen)
-	check(player.global_position.distance_to(start) < 1.6 and not _is_seen("Jose"), "caught in one of the rooms, he wakes up at the ambulance doors")
+	check(Rescue.it.lantern.get("name") == lantern.save_name, "but the squad has reached it")
+	current_scene._on_player_caught("", "Caught.")
+	check(player.is_down() and player.is_away() and not (player.hud.get_node("Black") as Control).visible, "caught, he goes down where he is")
+	Rescue.it.come_back()
+	check(not player.is_down() and not player.frozen and player.global_position.distance_to(lantern.global_position) < 2.5, "and can come back at that lantern")
 
 	var menu: Node = current_scene.find_child("PauseMenu", true, false)
 	menu.pause()
@@ -666,10 +667,6 @@ func _test_exit() -> void:
 	check(Network.notice == "" and not "closed" in said(0), "nobody reads that the other has left")
 
 
-func _is_seen(enemy: String) -> bool:
-	return current_scene.get_node(enemy).find_children("*", "VisualInstance3D", true, false).any(func(part: VisualInstance3D) -> bool: return part.is_visible_in_tree())
-
-
 ## Where the friend said he was.
 func _place(word: String, friend := 0) -> Vector3:
 	var numbers := said(friend).get_slice(word + " (", 1).get_slice(")", 0).split_floats(", ")
@@ -762,3 +759,348 @@ func check(passed: bool, what: String) -> void:
 	print("ok    " if passed else "FAIL  ", what)
 	if not passed:
 		failures += 1
+
+
+# ---------------------------------------------------------------- what hunts, and going down
+
+const KEEPS := "return SharedHunters.it.is_mine(level.get_node(\"%s\"))"
+
+
+## Is it kept over there now, and only there?
+func _kept_there(path: String, there: bool, text: String) -> void:
+	var hunter: Hunter = level.get_node(path)
+	var theirs: Variant = null
+	for i in 40:
+		theirs = await ask(KEEPS % path)
+		if theirs == there and SharedHunters.it.is_mine(hunter) != there:
+			break
+		await _wait(0.1)
+	check(theirs == there and SharedHunters.it.is_mine(hunter) != there and hunter.puppet == there, text)
+
+
+## In m, between what is here and what is there.
+func _apart(path: String) -> float:
+	return (await ask("return level.get_node(\"%s\").global_position" % path)).distance_to((level.get_node(path) as Node3D).global_position)
+
+
+func _test_hunters() -> void:
+	await _go_in()
+	var jose: Jose = level.get_node("Jose")
+	check(SharedHunters.it.is_mine(jose) and not jose.puppet and jose.visible, "Dr. Jose is in the hospital, and the host keeps him")
+	await _kept_there("Jose", false, "the friend only shows him")
+	await _wait(1.0)
+	check(await _apart("Jose") < 1.2, "in the same place")
+
+	# Heard there, he looks here.
+	jose.reset()
+	player.global_position = Vector3(-30, 0.05, -14)
+	var at := jose.global_position
+	await ask("player.global_position = Vector3(%.2f, 0.05, %.2f)\nlevel.get_node(\"Jose\").hear(player.global_position, 30.0)" % [at.x - 1.0, at.z])
+	await until(func() -> bool: return jose.state != Hunter.State.PATROL or jose.puppet, 4.0)
+	check(jose.state != Hunter.State.PATROL or jose.puppet, "a sound that only the friend's phone knows of reaches him")
+
+	# Seen there, he hunts there.
+	jose.reset()
+	jose.global_position = Vector3(20, 0.0, -9)
+	jose.rotation.y = PI / 2.0
+	await ask("player.global_position = Vector3(14.5, 0.05, -9)\nplayer.flashlight.visible = true")
+	await _kept_there("Jose", true, "he sees the friend, and moves over to his phone")
+	await until(func() -> bool: return jose.state in [Hunter.State.HUNT, Hunter.State.SWING], 6.0)
+	check(jose.state in [Hunter.State.HUNT, Hunter.State.SWING], "this phone shows him hunt")
+	check(jose.threat() < 1.0, "which is less to fear here")
+	var mate: Teammate = level.get_node("Team").mates.values()[0]
+	await until(func() -> bool: return mate.is_down(), 20.0)
+	check(mate.is_down() and await ask("return Rescue.it.state") == Rescue.State.DOWN, "he catches the friend, who goes down")
+	check(await ask("return Rescue.it.left") > 30.0, "and bleeds for 45 s")
+	check("Dr. Jose has cut you down" in await ask("return player.hud._message.text"), "and reads who did it")
+
+	# The nurse.
+	var nurse: NightNurse = level.get_node("Nurse")
+	player.global_position = Vector3(30, 4.05, -14.8)
+	player.flashlight.visible = false
+	await _wait(0.6)
+	check(nurse.awake and await ask("return level.get_node(\"Nurse\").awake"), "one of them in the ward wakes the nurse for both")
+	player.global_position = Vector3(0, 0.05, -20)
+	await _wait(2.0)
+	check(await _apart("Nurse") < 0.8, "the friend sees the nurse where she is")
+	nurse.sleep(true)
+	await _agree("Nurse", "asleep", true, "asleep for both")
+	nurse.sleep(false)
+	await _agree("Nurse", "asleep", false, "awake for both")
+
+
+func _test_stalker() -> void:
+	await _go_in()
+	var stalker: Stalker = level.get_node("Stalker")
+	var menace: MenaceDirector = level.get_node("Stalker/Director")
+	menace.lies = 0.0
+	await ask("level.get_node(\"Stalker/Director\").lies = 0.0\nplayer.global_position = Vector3(-14, 8.05, -9)")
+	await _kept_there("Stalker", true, "it goes to the phone of whoever is on the third floor")
+	await ask("level.get_node(\"Stalker\").put(level.get_node(\"Stalker\").patrol[0], 1)")
+	await _agree("Stalker", "on", Stalker.On.FLOOR, "it comes out for both")
+	await _wait(1.0)
+	check(await _apart("Stalker") < 1.5, "in the same place")
+	var there: Transform3D = await ask("return level.get_node(\"Stalker/Model\").global_transform")
+	var here: Transform3D = level.get_node("Stalker/Model").global_transform
+	check(here.origin.distance_to(there.origin) < 1.5 and here.basis.y.dot(there.basis.y) > 0.8, "the same way up")
+	# In the chapel, where it does not come.
+	player.global_position = Vector3(-26, 8.05, -7)
+	await ask("var s = level.get_node(\"Stalker\")\ns.put(s.patrol[0], 1, true)\ns.stays_up = true")
+	await _agree("Stalker", "on", Stalker.On.CEILING, "and hangs from the ceiling for both")
+	await _wait(0.4)
+	check((level.get_node("Stalker/Model") as Node3D).global_basis.y.y < -0.5, "head down here too")
+	await _agree("Stalker/Director", "part", MenaceDirector.Part.RETREAT, "both know what it is up to")
+	await ask("var s = level.get_node(\"Stalker\")\ns.lie_in_wait(level.get_node(\"Stalker/Director\").walls[0])")
+	await _agree("Stalker", "on", Stalker.On.FLAT, "it lies on a wall for both")
+	await _wait(0.4)
+	check((level.get_node("Stalker/Patch") as Node3D).visible and (level.get_node("Stalker/Patch") as Node3D).global_position.distance_to(await ask("return level.get_node(\"Stalker/Patch\").global_position")) < 0.05, "the same patch")
+	# This one walks up to it.
+	player.global_position = stalker._foot + stalker._normal * 2.5
+	await ask("player.global_position = Vector3(0, 8.05, -9)")
+	await _kept_there("Stalker", false, "it turns to whoever stands before it")
+	check(stalker.on != Stalker.On.GONE, "still there")
+	var pews: PewBarricade = level.get_node("Chapel").find_children("*", "PewBarricade", true, false)[0]
+	for i in 3:
+		pews.hit()
+	await _agree(str(level.get_path_to(pews)), "blows", 3, "the pews splinter for both")
+
+
+func _friend_falls() -> void:
+	await ask("player.global_position = Vector3(0, 0.05, -6)\nRescue.it.fall(\"Test\")")
+	await until(func() -> bool: return level.get_node("Team").mates.values()[0].is_down(), 4.0)
+
+
+func _test_rescue() -> void:
+	await _go_in()
+	_no_hunters()
+	var mate: Teammate = level.get_node("Team").mates.values()[0]
+	await _friend_falls()
+	check(mate.is_down() and not mate.is_out(), "the friend lies there")
+	await _wait(0.8)
+	check(await ask("return player.is_down() and player.is_away() and player.head.position.y < 1.0"), "he sees it from the floor, and nothing hunts him")
+	player.global_position = Vector3(0, 0.05, -2)
+	await _wait(0.2)
+	check(Rescue.it.somebody_down() == null, "too far off to help")
+	player.global_position = Vector3(0.6, 0.05, -5)
+	await _wait(0.3)
+	check(Rescue.it.somebody_down() == mate and level.get_node("Player/Hud")._prompt_text.text == "HOLD: HELP PEDRO UP", "beside him he can")
+
+	Input.action_press("interact")
+	await until(func() -> bool: return Rescue.it.patient != null, 2.0)
+	await _wait(0.5)
+	check(player.frozen and not player.is_away(), "he kneels, and can be caught meanwhile")
+	var left: float = await ask("return Rescue.it.left")
+	await _wait(0.6)
+	check(is_equal_approx(left, await ask("return Rescue.it.left")), "the clock stands still")
+	Input.action_release("interact")
+	await until(func() -> bool: return Rescue.it.patient == null, 2.0)
+	check(not player.frozen and Rescue.it.held == 0.0, "letting go starts over")
+	await _wait(0.6)
+	check(await ask("return Rescue.it.left") < left, "and it runs again")
+	Input.action_press("interact")
+	await until(func() -> bool: return not mate.is_down(), 9.0)
+	Input.action_release("interact")
+	check(not mate.is_down() and not player.frozen, "up again")
+	await _wait(0.8)
+	check(await ask("return not player.frozen and player.head.position.y > 1.5"), "he stands and can walk")
+	check(await ask("return player.hud._message.text") == "Lukas helped you up.", "and knows who it was")
+
+	# Both.
+	await _friend_falls()
+	Rescue.it.fall("Test")
+	await until(func() -> bool: return (player.hud.get_node("Black") as Control).visible, 4.0)
+	check((player.hud.get_node("Black") as Control).visible, "with nobody left standing it goes black")
+	await until(func() -> bool: return Rescue.it.state == Rescue.State.UP, 8.0)
+	await _wait(2.5)
+	var start: Vector3 = level.get("_start").origin
+	check(player.global_position.distance_to(start) < 2.0 and (await ask("return player.global_position")).distance_to(start) < 2.5, "and both wake at the ambulance doors")
+	check(not player.frozen and await ask("return not player.frozen and Rescue.it.state == 0"), "on their feet")
+
+
+func _test_lantern() -> void:
+	await _go_in()
+	_no_hunters()
+	var mate: Teammate = level.get_node("Team").mates.values()[0]
+	await _friend_falls()
+	await ask("Rescue.it.left = 0.2")
+	await until(func() -> bool: return mate.is_out(), 5.0)
+	check(mate.is_out(), "after 45 s the friend is out")
+	player.global_position = Vector3(3, 0.05, -6)
+	await _wait(0.6)
+	check((await ask("return player.global_position")).distance_to(player.global_position) < 0.5, "he watches over the shoulder")
+	check(not mate.visible, "and nobody sees him")
+	check(Rescue.it.somebody_down() == null, "nor can he be helped")
+	var lantern: Lantern
+	for one: Lantern in level.find_children("*", "Lantern", true, false):
+		if one.save_name and one.lit:
+			lantern = one
+	player.global_position = lantern.global_position + Vector3(0.0, 0.1, 0.9)
+	await until(func() -> bool: return Rescue.it.lantern.size() > 0, 3.0)
+	check(Rescue.it.lantern.get("name") == lantern.save_name, "this one comes to a lantern: %s" % lantern.save_name)
+	await until(func() -> bool: return not mate.is_down(), 4.0)
+	await _wait(0.5)
+	check(not mate.is_down() and mate.global_position.distance_to(player.global_position) < 2.5, "and the friend is back beside it")
+	check(await ask("return not player.frozen and player.body.visible and player.view == 0"), "with his own eyes")
+	await _friend_falls()
+	Rescue.it.fall("Test")
+	await until(func() -> bool: return (player.hud.get_node("Black") as Control).visible, 4.0)
+	player.global_position = Vector3(0, 0.05, -6)
+	await until(func() -> bool: return Rescue.it.state == Rescue.State.UP, 8.0)
+	check(player.global_position.distance_to(lantern.global_position) < 2.5, "all down, they wake at that lantern")
+
+
+func _no_hunters() -> void:
+	for one: Hunter in SharedHunters.it.hunters:
+		one.sleep(true)
+
+
+func _test_overlay() -> void:
+	await _go_in()
+	_no_hunters()
+	var mate: Teammate = level.get_node("Team").mates.values()[0]
+	var touch: TouchControls = player.hud.touch
+	var squad: SquadHud = player.hud.squad
+	touch.switch_on(true)
+	await ask("player.global_position = Vector3(14.5, 0.05, -9.2)")
+	player.global_position = Vector3(20.5, 0.05, -9)
+	player.rotation.y = PI / 2.0
+	await _wait(0.6)
+	check(SquadHud.says(mate) == "HALLWAY", "his row says where he is: %s" % SquadHud.says(mate))
+
+	# Every finger finds its button, on narrow and wide phones.
+	for shape: Vector2i in [Vector2i(960, 720), Vector2i(1280, 720), Vector2i(1600, 720)]:
+		root.content_scale_size = shape
+		root.size = shape
+		await process_frame
+		await process_frame
+		var taken := [touch.pause_rect(), Rect2(touch.stick_home() - Vector2.ONE * TouchControls.RING, Vector2.ONE * 2.0 * TouchControls.RING)]
+		for button: String in touch.buttons:
+			taken.append(Rect2(touch.button_position(button) - Vector2.ONE * TouchControls.TOUCH / 2.0, Vector2.ONE * TouchControls.TOUCH))
+		taken.append_array([squad.row_rect(0), squad.row_rect(1)])
+		var apart := true
+		for i in taken.size():
+			for k in range(i + 1, taken.size()):
+				if taken[i].get_center().distance_to(taken[k].get_center()) < TouchControls.TOUCH and taken[i].intersects(taken[k]) and i < 7 and k < 7:
+					apart = false
+		check(apart and not taken[-1].intersects(taken[1]) and taken[-1].end.y < shape.y - 144 - 138, "PING is there and nothing overlaps at %d x %d" % [shape.x, shape.y])
+
+	# One tap, and two.
+	var at := touch.button_position(TouchControls.PING)
+	_tap_at(at)
+	await until(func() -> bool: return Pings.it.marks.size() == 1, 3.0)
+	var mine: int = net.my_id()
+	check(Pings.it.marks.has(mine) and not Pings.it.marks[mine].threat, "PING marks what he looks at: %s" % Pings.it.marks.get(mine, {}))
+	var there: Dictionary = await ask("return Pings.it.marks")
+	check(there.has(mine) and there[mine].at.distance_to(Pings.it.marks[mine].at) < 0.01, "and the friend sees it")
+	await _wait(0.7)
+	_tap_at(at)
+	await _wait(0.08)
+	_tap_at(at)
+	await until(func() -> bool: return Pings.it.marks[mine].threat, 2.0)
+	check(Pings.it.marks[mine].threat, "a second tap at once makes it a threat")
+	await _wait(0.2)
+	check(await ask("return Pings.it.marks[%d].threat" % mine), "for him too")
+	await until(func() -> bool: return Pings.it.marks.is_empty(), 7.5)
+	check(Pings.it.marks.is_empty(), "after 6 s it is gone")
+
+	await ask("Rescue.it.fall(\"Test\")")
+	await until(func() -> bool: return mate.is_down(), 3.0)
+	check(SquadHud.says(mate).begins_with("BLEEDING OUT (4"), "down, his row counts: %s" % SquadHud.says(mate))
+	touch.switch_on(false)
+
+
+## The nurse on the stairs is after whoever saws, on his phone.
+func _test_descent() -> void:
+	await _go_in()
+	var nurse: NightNurse = level.get_node("Nurse")
+	var doors: FrontDoors = level.get_node("Lobby/Doors/MainDoors")
+	level.get_node("Jose").sleep(true)
+	level.get_node("Stalker").sleep(true)
+	player.global_position = Vector3(-5.5, 0.05, -6)
+	await ask("player.items.append(BoneSaw.FULL)\nplayer.global_position = Vector3(0, 0.05, -1.0)")
+	await _wait(0.5)
+	await ask("var d = level.get_node(\"Lobby/Doors/MainDoors\")\nd.grow()\nd.soothe(true)\nlevel.get_node(\"Radiology/Console/Tuner\").sounding = 60.0")
+	await _wait(4.0)
+	await ask("var d = level.get_node(\"Lobby/Doors/MainDoors\")\nInput.action_press(\"interact\")\nd.interact(player)\nd.used = 17.7")
+	await until(func() -> bool: return nurse.coming, 8.0)
+	check(nurse.coming and nurse.walks and doors.other_saws, "the friend saws, and here the nurse comes down the stairs")
+	await _kept_there("Nurse", true, "his phone has it")
+	await _wait(1.5)
+	check(await _apart("Nurse") < 0.6, "both see it at the same step")
+	await ask("Input.action_release(\"interact\")")
+	await _wait(0.8)
+	var stood := nurse.global_position
+	await _wait(0.6)
+	check(not nurse.walks and nurse.global_position.distance_to(stood) < 0.02, "with the saw quiet it stands still here too")
+	await ask("var n = level.get_node(\"Nurse\")\nn._come = n._way.get_baked_length()\nn._in_lane = 3.0\nn.global_position = n._lane\nn.walks = true\nInput.action_press(\"interact\")\nlevel.get_node(\"Lobby/Doors/MainDoors\").interact(player)")
+	var mate: Teammate = level.get_node("Team").mates.values()[0]
+	await until(func() -> bool: return mate.is_down(), 8.0)
+	check(mate.is_down(), "it takes the friend")
+	await _wait(0.6)
+	check(nurse.coming and nurse.global_position.y > 1.5, "and starts again from the top, for whoever saws next")
+
+
+func _test_morgue() -> void:
+	await _go_in()
+	_no_hunters()
+	var morgue: Morgue = level.get_node("Morgue")
+	player.global_position = Vector3(33, -3.95, -4)
+	await ask("player.global_position = Vector3(36, -3.95, -8)\nlevel.get_node(\"Morgue/StairKey\").interact(player)")
+	await _agree("Morgue", "dark", true, "the tubes die for both when the friend takes the key")
+	check(player.items.has("key_stair"), "the key is for both")
+	await _wait(2.6)
+	check(morgue.visitor.state == MorgueVisitor.State.AWAY and await ask("return level.get_node(\"Morgue/Visitor\").state") != MorgueVisitor.State.AWAY, "somebody comes, but only for whoever took it")
+	check(morgue.visitor.global_position.distance_to(MorgueVisitor.COMES_FROM) > 0.4 and morgue.visitor.threat() == 0.0, "this one only hears the feet")
+	var mate: Teammate = level.get_node("Team").mates.values()[0]
+	await until(func() -> bool: return mate.is_down(), 15.0)
+	check(mate.is_down(), "not hidden, the friend goes down")
+
+
+## Three phones: what one guest does reaches the other through the host.
+func _test_trio() -> void:
+	await _go_in(2)
+	level.get_node("Nurse").sleep(true)
+	level.get_node("Stalker").sleep(true)
+	var jose: Jose = level.get_node("Jose")
+	player.global_position = Vector3(-5.5, 0.05, -6)
+	await ask("player.global_position = Vector3(-5.0, 0.05, -4)", 1)
+	await ask("player.global_position = Vector3(-6.0, 0.05, -4)", 0)
+	# He may have found somebody already.
+	await _wait(0.5)
+	SharedHunters.it.take(jose)
+	await until(func() -> bool: return not jose.puppet, 4.0)
+	jose.reset()
+	jose.global_position = Vector3(20, 0.0, -9)
+	jose.rotation.y = PI / 2.0
+	await _wait(0.4)
+	await ask("player.global_position = Vector3(14.5, 0.05, -9)\nplayer.flashlight.visible = true", 0)
+	SharedHunters.it.wants(0, SharedHunters.it.turns[0], int(await ask("return Network.it.my_id()", 1)), 1.0)
+	check(not jose.puppet or await ask(KEEPS % "Jose", 0), "whoever saw him somewhere else a moment ago does not get him")
+	await _kept_there("Jose", true, "he is after the first friend")
+	check(not await ask(KEEPS % "Jose", 1), "and not on the second friend's phone")
+	await _wait(0.6)
+	var there: Vector3 = await ask("return level.get_node(\"Jose\").global_position", 1)
+	check(there.distance_to(jose.global_position) < 2.0, "which shows him in the same place as this one")
+	var mates := func() -> int: return level.get_node("Team").mates.values().filter(func(one: Teammate) -> bool: return one.is_down()).size()
+	await until(func() -> bool: return mates.call() == 1, 20.0)
+	check(mates.call() == 1, "he catches the first")
+	check(await ask("return Team.others().filter(func(one): return one.is_down()).size()", 1) == 1, "the second friend sees that too")
+
+	# A guest helps a guest.
+	jose.sleep(true)
+	await ask("var where = Team.others().filter(func(one): return one.is_down())[0].global_position\nplayer.global_position = where + Vector3(0.7, 0.1, 0)", 1)
+	await _wait(0.4)
+	await ask("Input.action_press(\"interact\")", 1)
+	await until(func() -> bool: return mates.call() == 0, 8.0)
+	await ask("Input.action_release(\"interact\")", 1)
+	check(mates.call() == 0, "and helps him up")
+
+	# One leaves, with something on his phone.
+	jose.sleep(false)
+	await _wait(3.2)
+	await ask("SharedHunters.it.take(level.get_node(\"Jose\"))", 1)
+	await until(func() -> bool: return jose.puppet, 4.0)
+	OS.kill(_friends[1].pid)
+	_friends[1].dead = true
+	await until(func() -> bool: return GameSession.players.size() == 2 and not jose.puppet, 16.0)
+	check(GameSession.players.size() == 2 and not jose.puppet, "whoever leaves gives Dr. Jose back to the host")

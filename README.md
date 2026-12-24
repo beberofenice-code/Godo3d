@@ -37,8 +37,7 @@ Escape or the phone's back button goes one screen back.
 
 Up to three phones on the same Wi-Fi or hotspot, sheet `docs/sketches/ui/05_multiplayer_lobby_screen.svg`. CO-OP in the main menu opens the lobby and with it a room.
 
-**The squad shares one hospital: doors, items, puzzles, machines and the ending are the same on every phone.**
-Dr. Jose, the night nurse and the stalker still stay away (`_settle_match()` in `scripts/greybox.gd`). A match is never saved, and never touches the save of the solo game or what is unlocked.
+**The squad shares one hospital: doors, items, puzzles, machines, everything that hunts, and the ending are the same on every phone.** A match is never saved, and never touches the save of the solo game or what is unlocked.
 
 - `scripts/net/network.gd` is the autoload `NetworkManager`: who is in, who plays whom, who is ready, and where everybody is. The host is peer 1 and decides. It uses UDP port 8841.
   All calls go through this one node, because it is there on every phone while the hospital still loads. So there is no MultiplayerSpawner or MultiplayerSynchronizer as on the sheet.
@@ -49,6 +48,11 @@ Dr. Jose, the night nurse and the stalker still stay away (`_settle_match()` in 
   Things that happen, such as an elevator that starts, go out with `SharedWorld.order(node, method, args)`; the node lists what may be called in `ORDERS`.
 - The bag belongs to the squad, except spare batteries. All have the same answers to the puzzles, because the host rolls the number of the night.
 - The last lever in the boiler room, the first bite of the saw, and the south gate wait until everybody who can walk is there.
+- `scripts/net/shared_hunters.gd`: Dr. Jose, the night nurse and the stalker each run on one phone at a time, that of the player they are after. There the code of the solo game sees, thinks and strikes, so nobody is caught by something his own screen shows elsewhere. The other phones show it as a `puppet`. When one of them finds its own player before its eyes, it asks for it, and gets it unless it is busy with somebody else.
+  The morgue visitor only comes for whoever took the key; the others hear the feet.
+- `scripts/net/rescue.gd`: whoever is caught goes down and bleeds for 45 s. A teammate within 1.8 m holds INTERACT for 3.5 s (Jose 2 s) and helps him up. The clock stands still meanwhile, and letting go starts over. Out of time he watches the others until one of them comes to a lit lantern. With everybody down, all wake at the last lantern the squad has reached, and what they have done stays done.
+- `scripts/net/pings.gd` and `scripts/ui/squad_hud.gd`, sheet `docs/sketches/ui/06_multiplayer_coop_hud_overlay.svg`: PING (Q) marks what is straight ahead for 6 s, twice at once means THREAT. The overlay has a row for each teammate, names over their heads, a cross over whoever is down, and the ring while somebody is helped up.
+- Not built: talking over the radio, which needs an add-on that packs voices and the permission to use the microphone, and rooms over the internet, which need a server.
 - `scripts/survivor_body.gd` is the body of a survivor, for the player himself and for teammates. In co-op all three can be picked: `body_scene` in `characters/*.tres`. `tools/build_surgeon.py` builds Jose as a survivor, `tools/human.py` is what the bodies share.
 - Phones need the same version of the game, test build number included.
 - The menu does not stop a match. When the host leaves, it ends for everybody; when a guest leaves, the others go on.
@@ -82,6 +86,7 @@ To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emerge
 |---|---|---|
 | Move, look | WASD or arrows, mouse | left side, right side |
 | Use | E | INTERACT, red when there is something |
+| Mark something for the squad, in co-op | Q | PING, twice for a threat |
 | Run (hold) | Shift | SPRINT, or push the stick up past its ring to keep running |
 | Crouch | C or Ctrl | CROUCH |
 | Flashlight | F | LIGHT / GEAR, tap |

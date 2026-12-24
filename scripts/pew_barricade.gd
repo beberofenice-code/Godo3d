@@ -75,6 +75,12 @@ func load_state(state: Dictionary) -> void:
 	_show()
 
 
+## In co-op the stalker hacks at them on another phone.
+func take_state(state: Dictionary) -> void:
+	while blows < int(state.blows):
+		hit()
+
+
 func get_prompt(player: Player) -> String:
 	return "" if is_broken else super(player)
 

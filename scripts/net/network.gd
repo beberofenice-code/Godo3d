@@ -19,6 +19,8 @@ signal loaded_changed
 ## Everybody has.
 signal entered
 signal teammate_moved(id: int, place: Vector3, turn: Vector2, flags: int, at_ms: int)
+## How something moves that hunts, see scripts/net/shared_hunters.gd.
+signal hunter_moved(from: int, hunter: int, turn: int, says: Array, at_ms: int)
 ## Something in the hospital is different now, or happens. See scripts/net/shared_world.gd.
 signal world_told(from: int, what: Array)
 
@@ -185,6 +187,11 @@ func report_loaded() -> void:
 func send_move(place: Vector3, turn: Vector2, flags: int) -> void:
 	if phase == Phase.MATCH and GameSession.players.size() > 1:
 		_moved.rpc(place, turn, flags, Time.get_ticks_msec())
+
+
+func send_hunter(hunter: int, turn: int, says: Array) -> void:
+	if phase == Phase.MATCH:
+		_hunter_moved.rpc(hunter, turn, says, Time.get_ticks_msec())
 
 
 ## To everybody, this phone too. The host puts it in line, so all phones hear everything in the same order.
@@ -417,6 +424,13 @@ func _moved(place: Vector3, turn: Vector2, flags: int, at_ms: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if phase == Phase.MATCH and GameSession.players.has(id) and place.is_finite() and turn.is_finite():
 		teammate_moved.emit(id, place, turn, flags, at_ms)
+
+
+@rpc("any_peer", "unreliable_ordered", "call_remote", 3)
+func _hunter_moved(hunter: int, turn: int, says: Array, at_ms: int) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if phase == Phase.MATCH and GameSession.players.has(id):
+		hunter_moved.emit(id, hunter, turn, says, at_ms)
 
 
 @rpc("any_peer", "call_local", "reliable", 2)

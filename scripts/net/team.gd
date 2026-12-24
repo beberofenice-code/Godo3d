@@ -51,6 +51,12 @@ func _physics_process(delta: float) -> void:
 		flags |= Teammate.Flag.CROUCHED
 	if player.flashlight.visible:
 		flags |= Teammate.Flag.LAMP
+	if player.is_down():
+		flags |= Teammate.Flag.DOWN | ceili(maxf(0.0, Rescue.it.left)) << Teammate.CLOCK
+	if Rescue.it and Rescue.it.state == Rescue.State.OUT:
+		flags |= Teammate.Flag.OUT
+	if player.hidden_in:
+		flags |= Teammate.Flag.HIDDEN
 	Network.it.send_move(player.global_position, Vector2(player.rotation.y, player.head.rotation.x), flags)
 
 
