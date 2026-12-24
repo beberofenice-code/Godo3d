@@ -215,6 +215,9 @@ Sheet `docs/sketches/01c_third_floor_arrival.svg`, `scenes/rooms/01c_third_floor
 - Pulled shut from the west side, the gate locks and the lever comes back up.
 - The lantern past the bars saves the game.
 
+The look uses the tiles, plaster and floor of Emergency, like the landing below it. The bars, the gate and the booth glass let light and sight through, so they hide nothing for the renderer; the walls and floors do (`Occluders`).
+The chairs of the circle and the wedged chair are one scene, `scenes/props/therapy_chair.tscn`.
+
 Surgery (12) is a purple wall for now.
 
 ## West wing and its stair
