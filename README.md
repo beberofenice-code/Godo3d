@@ -43,6 +43,14 @@ Escape or the phone's back button goes one screen back.
 - Leave `editor/export/convert_text_resources_to_binary` off in the project settings. Switched on, the exported scenes lost their lists of texts and places in Godot 4.8, such as the choices on the settings screen.
 - `python3 tools/build_icon.py` draws the icon.
 
+## Light on the phone
+
+The phone uses the Mobile renderer. Judge light only there: the Compatibility renderer makes lamps with shadows too bright.
+
+- The flashlight (`scenes/player.tscn`) has a strength of 2.6 and fades slowly with distance (`spot_attenuation` 0.5), so that it reaches the end of a corridor without burning out a sheet of paper nearby. `scripts/lamp.gd` sets the strength each frame from that number, so change it in the scene.
+- The mist (`scenes/props/mist.tscn`) has a strength of 0.04. More than that hides what is behind it.
+- A `StandardMaterial3D` with alpha scissor gets no light from lamps in the Mobile renderer unless its `specular_mode` is Disabled. `tests/scenes.gd` checks that.
+
 ## Grey-box
 
 To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emergency (03), the hallway (04), the X-ray booth and MRI (06), the lobby (01), the waiting room (02), the pharmacy (05) with its corridor, the second floor landing (01b), the patient ward (08b) with its corridor, room 204 (08), the third floor arrival (01c), the west wing corridors with their stair, the children's room (09), the isolation suite (10), the padded cell (11), the surgery suite (12), the chapel (13), the laundry room (15), the morgue (14) with the chute and the basement stair, and the boiler room (16) with the west elevator.

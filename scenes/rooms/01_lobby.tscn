@@ -68,6 +68,7 @@ albedo_texture = ExtResource("2")
 
 [sub_resource type="StandardMaterial3D" id="Peel"]
 transparency = 2
+specular_mode = 2
 alpha_scissor_threshold = 0.5
 roughness = 1.0
 albedo_texture = ExtResource("3")
@@ -277,6 +278,7 @@ roughness = 0.6
 
 [sub_resource type="StandardMaterial3D" id="Grille"]
 transparency = 2
+specular_mode = 2
 alpha_scissor_threshold = 0.5
 cull_mode = 2
 albedo_texture = ExtResource("14")

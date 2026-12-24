@@ -1,6 +1,7 @@
 extends SceneTree
 ## Every node written in a scene file is there once it is loaded. Godot leaves one out without a word when the number before
 ## it has a mistake in it. And no two resources in a file share an id: Godot keeps only one of them.
+## And no cut-out material keeps its shine: in the Mobile renderer it would get no light from any lamp.
 ##   godot --headless --path . -s tests/scenes.gd
 
 var failures := 0
@@ -29,18 +30,26 @@ func _initialize() -> void:
 			ids[found.get_string(1)] = true
 		_check(twice.is_empty(), "%s %s" % [path, "has two of " + ", ".join(twice) if twice else "has each id once"])
 		_check(missing.is_empty(), "%s %s" % [path, "lacks " + ", ".join(missing) if missing else "is whole"])
+	var dark: PackedStringArray = []
+	var looks := _files("res://materials", ".tres")
+	looks.append_array(files)
+	for path in looks:
+		for block in FileAccess.get_file_as_string(path).split("\n["):
+			if block.contains("\ntransparency = 2") and not block.contains("\nspecular_mode = 2") and not block.contains("\nshading_mode = 0"):
+				dark.append(path)
+	_check(dark.is_empty(), "cut-out materials have no shine" + (", but not in " + ", ".join(dark) if dark else ""))
 	_check(files.size() > 30, "%d scenes" % files.size())
 	print("%d failed" % failures)
 	quit(1 if failures else 0)
 
 
-func _files(folder: String) -> PackedStringArray:
+func _files(folder: String, ending := ".tscn") -> PackedStringArray:
 	var found: PackedStringArray = []
 	for name in DirAccess.get_files_at(folder):
-		if name.ends_with(".tscn"):
+		if name.ends_with(ending):
 			found.append(folder.path_join(name))
 	for name in DirAccess.get_directories_at(folder):
-		found.append_array(_files(folder.path_join(name)))
+		found.append_array(_files(folder.path_join(name), ending))
 	return found
 
 

@@ -191,6 +191,7 @@ roughness = 0.8
 [sub_resource type="StandardMaterial3D" id="Grating"]
 albedo_texture = ExtResource("2")
 transparency = 2
+specular_mode = 2
 alpha_scissor_threshold = 0.4
 cull_mode = 2
 uv1_scale = Vector3(2, 2, 2)
@@ -214,6 +215,7 @@ roughness = 0.9
 [sub_resource type="StandardMaterial3D" id="GaugeFace"]
 albedo_texture = ExtResource("4")
 transparency = 2
+specular_mode = 2
 alpha_scissor_threshold = 0.5
 albedo_color = Color(0.4157, 0.4157, 0.4157, 1)
 roughness = 1.0

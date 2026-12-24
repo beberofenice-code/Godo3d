@@ -40,6 +40,7 @@ albedo_texture = ExtResource("2")
 
 [sub_resource type="StandardMaterial3D" id="Peel"]
 transparency = 2
+specular_mode = 2
 alpha_scissor_threshold = 0.5
 roughness = 1.0
 albedo_texture = ExtResource("3")
@@ -171,6 +172,7 @@ roughness = 0.5
 
 [sub_resource type="StandardMaterial3D" id="Blister"]
 transparency = 2
+specular_mode = 2
 alpha_scissor_threshold = 0.5
 roughness = 1.0
 albedo_texture = ExtResource("9")
@@ -435,6 +437,7 @@ uv1_world_triplanar = true
 uv1_scale = Vector3(1, 1, 1)
 texture_filter = 5
 transparency = 2
+specular_mode = 2
 alpha_scissor_threshold = 0.5
 roughness = 0.7
 
@@ -455,6 +458,7 @@ uv1_world_triplanar = true
 uv1_scale = Vector3(1, 1, 1)
 texture_filter = 5
 transparency = 2
+specular_mode = 2
 alpha_scissor_threshold = 0.5
 roughness = 0.7
 
@@ -475,6 +479,7 @@ uv1_world_triplanar = true
 uv1_scale = Vector3(1, 1, 1)
 texture_filter = 5
 transparency = 2
+specular_mode = 2
 alpha_scissor_threshold = 0.5
 roughness = 0.7
 

@@ -16,6 +16,7 @@ noise = SubResource("Noise")
 [sub_resource type="ShaderMaterial" id="Mist"]
 shader = ExtResource("2")
 shader_parameter/noise = SubResource("NoiseTexture")
+shader_parameter/strength = 0.04
 
 [sub_resource type="QuadMesh" id="Card"]
 material = SubResource("Mist")

@@ -109,6 +109,7 @@ transparency = 1
 
 [sub_resource type="StandardMaterial3D" id="Wire"]
 transparency = 2
+specular_mode = 2
 alpha_scissor_threshold = 0.3
 albedo_color = Color(0.03, 0.045, 0.055, 1)
 albedo_texture = ExtResource("2")

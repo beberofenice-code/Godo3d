@@ -38,12 +38,13 @@ far = 80.0
 [node name="Flashlight" type="SpotLight3D" parent="Head/Camera"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.218, -0.17)
 light_color = Color(1, 0.9451, 0.8392, 1)
-light_energy = 1.6
+light_energy = 2.6
 shadow_caster_mask = 4294967293
 shadow_enabled = true
 shadow_bias = 0.4
 shadow_normal_bias = 2.0
 spot_range = 18.0
+spot_attenuation = 0.5
 spot_angle = 32.0
 spot_angle_attenuation = 0.6
 
