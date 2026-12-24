@@ -8,6 +8,7 @@ const LINES: Array[String] = [
 	"It wakes when something falls, too. Do not step on the instruments.",
 	"It took the door first. We got out through the laundry chute.",
 ]
+## Seconds for each line. tools/build_sounds.py puts the lines of the recording that far apart.
 const EACH := 5.2
 
 var played := false

@@ -27,7 +27,7 @@
 [ext_resource type="Script" path="res://scripts/chute_hatch.gd" id="31"]
 [ext_resource type="Script" path="res://scripts/reel_recorder.gd" id="32"]
 [ext_resource type="Material" path="res://materials/glow_red.tres" id="33"]
-[ext_resource type="AudioStream" path="res://assets/sounds/tape_voice.wav" id="34"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tape_surgeon.wav" id="34"]
 [ext_resource type="AudioStream" path="res://assets/sounds/battery.wav" id="35"]
 [ext_resource type="ArrayMesh" path="res://assets/models/or_screen.res" id="36"]
 [ext_resource type="ArrayMesh" path="res://assets/models/growth.res" id="37"]
@@ -3869,7 +3869,7 @@ layers = 4096
 multimesh = SubResource("RecorderCableCyl")
 cast_shadow = 0
 
-[node name="Voice" type="AudioStreamPlayer3D" parent="Recorder"]
+[node name="Voice" type="AudioStreamPlayer3D" parent="Recorder" groups=["voices"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.1)
 stream = ExtResource("34")
 bus = &"SFX"

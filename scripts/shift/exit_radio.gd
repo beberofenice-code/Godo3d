@@ -47,6 +47,7 @@ func set_up(_layer: int) -> void:
 	radio.refuses = func(_by: Player) -> String: return lock.refusal()
 	radio.does = func(_by: Player) -> void: SharedWorld.order(self, "start_call")
 	_voice = ShiftProp.sound(radio, "tape_voice", -4.0, 20.0)
+	_voice.add_to_group("voices")
 
 	var hall := room("ThirdFloor")
 	var plug := ShiftHandle.make(hall, "ShiftAerial", AERIAL, PI, Vector3(0.4, 0.5, 0.16))

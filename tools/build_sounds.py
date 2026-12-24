@@ -1,5 +1,6 @@
 """Makes placeholder sounds in assets/characters/{jose,nurse,pedro,stalker}/sounds, assets/menu/sounds and assets/sounds. Replace them with recordings later.
 Pedro's voice comes from the recordings in tools/voices/pedro. A line without a recording there is mumbled.
+The two tapes and most of the stalker come from tools/voices/tapes and tools/voices/stalker.
 
     python3 tools/build_sounds.py        (needs numpy and ffmpeg)
 """
@@ -294,6 +295,28 @@ mumble = band(throat, 380, 760) + .6 * band(throat, 1050, 1500)
 mumble *= syllable * pause
 save('tape_voice', np.tanh(mumble / np.abs(mumble).max() * 2) + .1 * band(rng.normal(size=len(s)), 900, 4500), .5, '')
 
+
+def tape(name, times, each):
+    """A recorded message as an old cassette plays it. Line n begins at n * each seconds, like the subtitles in the game."""
+    noise = np.random.default_rng(11)
+    x = np.zeros(int(RATE * each * len(times)))
+    for n, (start, end) in enumerate(times):
+        # A little room at both ends, but nothing of the lines next to it.
+        line = recording('tapes/' + name, max(0, start - .06), end + .06)
+        x[int(RATE * each * n):][:len(line)] += line
+    s = np.arange(len(x)) / RATE
+    # The motor is not steady, the tape has lost its lows and highs, and it hisses.
+    x = np.interp(s + .0011 * np.sin(2 * np.pi * .9 * s) + .00016 * np.sin(2 * np.pi * 7.3 * s), s, x)
+    x = np.tanh(1.5 * band(x, 260, 4200))
+    x += .035 * band(noise.normal(size=len(x)), 900, 5500) + .02 * np.sin(2 * np.pi * 120 * s)
+    return x * np.clip(np.minimum(s, s[-1] - s) * 20, 0, 1)
+
+
+# The message of the pharmacist on the television, and the surgeon's on the reel recorder: when each line is spoken.
+# `each` is EACH in scripts/television.gd and scripts/reel_recorder.gd.
+save('tape_pharmacist', tape('pharmacist', ((.16, 4.36), (4.64, 10.08), (10.16, 15.20), (15.28, 19.36)), 5.8), .8, '')
+save('tape_surgeon', tape('surgeon', ((.24, 5.04), (5.36, 10.24), (10.32, 15.04), (15.12, 18.64)), 5.2), .8, '')
+
 # The laundry chute: rushing down a metal tube, landing in sheets, a puddle.
 s = t(4)
 rush = band(rng.normal(size=len(s)), 180, 1500) * (.35 + .65 * np.clip(s / 1.5, 0, 1)) * (1 + .4 * np.sin(2 * np.pi * 7.3 * s))
@@ -577,3 +600,36 @@ blip = lambda at, f: (s > at) * np.clip((s - at) * 400, 0, 1) * np.clip((at + .0
 save('ping', blip(0, 1180) + blip(.11, 1570), .5, '')
 s = t(.44)
 save('ping_threat', np.tanh(1.8 * (blip(0, 740) + blip(.13, 590) + blip(.26, 740))), .7, '')
+
+
+def sound(name, start, end, low=150):
+    """A sound of the stalker from tools/voices, its peak at 1, without the rumble a phone cannot play."""
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(VOICES, 'stalker', name + '.mp3'), '-ac', '1', '-ar', str(RATE), '-f', 'f32le', '-'], check=True, capture_output=True).stdout
+    x = band(np.frombuffer(raw, '<f4').astype(float), low, 9000)[int(start * RATE):int(end * RATE)]
+    return x / np.abs(x).max()
+
+
+def drawn(name, seconds):
+    """What was made above under this name, its peak at 1."""
+    with wave.open(os.path.join(OUT, 'characters/stalker/sounds', name + '.wav'), 'rb') as f:
+        x = np.frombuffer(f.readframes(f.getnframes()), '<i2').astype(float)
+    x = np.pad(x, (0, max(0, int(seconds * RATE) - len(x))))[:int(seconds * RATE)]
+    return x / np.abs(x).max()
+
+
+def put(x, at, seconds):
+    y = np.zeros(int(seconds * RATE))
+    x = x[:len(y) - int(at * RATE)]
+    y[int(at * RATE):][:len(x)] = x
+    return y * np.clip((seconds - np.arange(len(y)) / RATE) * 25, 0, 1)
+
+
+# The recorded stalker takes the place of the drawn one. What hits must hit when the body in the game does: the blade after
+# 0.46 s, the snares after 0.45 s, the feet at once. A little of the drawn sound stays under it.
+save('hiss', put(sound('hiss', 0, 1.7), 0, 1.7) + .25 * drawn('hiss', 1.7), .8, 'characters/stalker')
+save('strike', put(sound('strike', .20, .75), .36, .95) + .45 * drawn('strike', .95), .9, 'characters/stalker')
+save('thud', put(sound('thud', .47, 1.0, 90), 0, .7) + .6 * drawn('thud', .7), .95, 'characters/stalker')
+save('lash', put(sound('lash', .49, 1.1), .44, 1.1) + .5 * drawn('lash', 1.1) * (t(1.1)[:int(1.1 * RATE)] < .46), .85, 'characters/stalker')
+save('slither', put(np.tanh(3 * sound('slither', .3, 2.45)), .05, 2.3) + .5 * drawn('slither', 2.3), .7, 'characters/stalker')
+# It goes round without a seam: band() wraps too, and the recording was made as a loop.
+save('breath', np.tanh(2 * sound('breath', 0, 4)) + .5 * drawn('breath', 4), .6, 'characters/stalker')

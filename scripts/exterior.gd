@@ -63,6 +63,7 @@ func begin(player: Player, doors: FrontDoors) -> void:
 	_doors = doors
 	walking = true
 	visible = true
+	Music.hush()
 	$OpenGate.visible = true
 	_wall(false)
 	var sky := environment.environment

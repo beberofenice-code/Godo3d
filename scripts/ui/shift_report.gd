@@ -42,6 +42,7 @@ func play(player: Player, number: int, way: String, seconds: int) -> void:
 	_line("EXIT %s  ·  %d:%02d" % [way, seconds / 60, seconds % 60], MONO, 24, Color("9fb0bf"))
 	for one: Array in team:
 		_line("%s  ·  %s" % [String(one[0]).to_upper(), "OUT" if one[1] else "LEFT BEHIND"], MONO, 28, Color("4ca67a") if one[1] else Color("d93829"))
+	Music.end()
 	var tween := create_tween()
 	tween.tween_property(black, "color:a", 1.0, FADES)
 	tween.tween_property(_rows, "modulate:a", 1.0, 0.6)

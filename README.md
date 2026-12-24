@@ -117,6 +117,21 @@ Walking or resting brings it all back in 10 s. A thin line at the top left shows
 The heart line shows danger, not health (`scripts/heart.gd`): 62 beats a minute when Lukas is alone, faster from 16 m to Dr. Jose on, faster still
 when he listens or searches, and 148 in red when he hunts. It can be heard too. Other enemies only need the group `threats` and a `threat()` from 0 to 1.
 
+The music follows that line too (`scripts/music.gd`, the autoload MusicManager with `scenes/music.tscn`):
+
+| Song | When | From |
+| --- | --- | --- |
+| `menu` | all menus, but not while Pedro calls | Derelict Wards |
+| `calm` | nothing is near | stand-in, made of ElevenLabs sounds |
+| `near` | something is near or looks for him | Shrouded Breath |
+| `chase` | it hunts him | stand-in, Shrouded Breath faster over a heartbeat |
+| `ending` | from the end card on, and on into the main menu | Dawn After |
+
+- How loud each one is, and how fast it comes and goes, stands at the top of `scripts/music.gd`. The AMBIENCE slider sets them all.
+- The music goes down while a voice speaks (group `voices`), and further down at a puzzle. Outside there is only the wind.
+- The songs are made with Google Gemini. The originals are in `tools/music`. After a change there run `python3 tools/build_music.py`.
+- **Before the game earns money:** check that songs from the Gemini app may be used in a game that is sold.
+
 The lamp's battery lasts 10 minutes of light and is saved (`scripts/lamp.gd`). Off, it uses nothing. In the last minute the light fades and flickers.
 Empty, it stays at a faint glow. Spares lie at six places, the `Batteries` in `scenes/greybox.tscn`: move or copy them in the editor.
 They share one tile. Tap it, or press R, to change the battery. While the lamp is still good he keeps the spare.
@@ -197,6 +212,7 @@ He stands at his desk with the lantern. Use him to talk. His lines are the `line
 His voice is Callum from ElevenLabs (model `eleven_v4`). The recordings are in `tools/voices/pedro`: lines 1 and 2, lines 4 and 3 in one take, and the radio call. After a change there run `python3 tools/build_sounds.py`.
 The jaw follows the volume, so the import needs Compress Mode set to PCM.
 **Before the game earns money:** these recordings were made on the free plan, which allows no commercial use and asks for credit (it is in CREDITS). Make them again on a paid plan first.
+The same goes for the two tapes (`tools/voices/tapes`, the voices Lily and George), for six sounds of the stalker (`tools/voices/stalker`), and for `calm`, `hunted` and `piano` in `tools/music`.
 His cap is its own part: turn `cap_on` off to hide it.
 
 Once you have the third floor key the landing is dark: the lantern is out, Pedro is gone, and only his radio blinks on the desk.
@@ -718,6 +734,7 @@ One line at the top of the screen says what to do next, through all ten missions
 `stamina.gd` checks running out of breath. Its parts are `run`, `heard` and `screen`.
 `lamp.gd` checks the lamp's battery. Its parts are `drain`, `change`, `places` and `saved`.
 `heart.gd` checks the heart line. Its parts are `near`, `hunt` and `screen`.
+`music.gd` checks which song plays when. Its parts are `menus`, `game`, `tapes` and `ending`.
 `chapel.gd` checks the chapel. Its parts are `crawl`, `room` and `saved`.
 
     godot --headless --path . --import

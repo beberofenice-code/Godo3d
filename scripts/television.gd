@@ -10,7 +10,8 @@ const TAPES := 3
 ## How far off, in tenths of a MHz, the picture starts to come through, and what still counts as right.
 const COMES_IN := 9
 const CLOSE_ENOUGH := 1
-const EACH := 5.2
+## Seconds for each line. tools/build_sounds.py puts the lines of the recording that far apart.
+const EACH := 5.8
 ## What is said, and the picture to it.
 const MESSAGE := [
 	["This is the night pharmacist. I have locked the corridor to the pharmacy.", 0],

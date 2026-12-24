@@ -389,7 +389,9 @@ theme_type_variation = &"Body"
 autowrap_mode = 3
 text = "Made with Godot Engine.\n\nLettering: Barlow Condensed, Copyright 2017 The Barlow Project Authors. JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors. Both under the SIL Open Font License 1.1, openfontlicense.org.
 
-Pedro's voice: made with ElevenLabs, elevenlabs.io."
+Music: Derelict Wards, Shrouded Breath and Dawn After, made with Google Gemini.
+
+Pedro's voice, the voices on the tapes, the stalker's sounds and some of the music: made with ElevenLabs, elevenlabs.io."
 
 [node name="EngineTitle" type="Label" parent="CreditsPanel/Center/Panel/Lines/Scroll/Text"]
 theme_type_variation = &"Hot"

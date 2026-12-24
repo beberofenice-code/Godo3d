@@ -71,6 +71,7 @@ func play(player: Player, wind: AudioStreamPlayer) -> void:
 		push_error("Keeping the ending failed: " + error_string(result))
 	await get_tree().create_timer(BLACK_FOR).timeout
 	_end.show()
+	Music.end()
 	_can_leave = true
 	await get_tree().create_timer(LEAVES_AFTER).timeout
 	_leave()

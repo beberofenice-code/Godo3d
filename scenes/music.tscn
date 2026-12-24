@@ -1,0 +1,31 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/music.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/music/menu.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/music/calm.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/music/near.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://assets/music/chase.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/music/ending.ogg" id="6"]
+
+[node name="MusicManager" type="Node"]
+script = ExtResource("1")
+
+[node name="Menu" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2")
+bus = &"Music"
+
+[node name="Calm" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3")
+bus = &"Music"
+
+[node name="Near" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+bus = &"Music"
+
+[node name="Chase" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5")
+bus = &"Music"
+
+[node name="Ending" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6")
+bus = &"Music"

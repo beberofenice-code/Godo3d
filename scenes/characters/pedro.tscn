@@ -48,7 +48,7 @@ light_color = Color(1, 0.2314, 0.1882, 1)
 light_energy = 0.5
 omni_range = 0.8
 
-[node name="Voice" type="AudioStreamPlayer3D" parent="."]
+[node name="Voice" type="AudioStreamPlayer3D" parent="." groups=["voices"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.2)
 unit_size = 4.0
 max_distance = 14.0

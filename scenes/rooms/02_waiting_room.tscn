@@ -14,7 +14,7 @@
 [ext_resource type="Script" path="res://scripts/television.gd" id="20"]
 [ext_resource type="AudioStream" path="res://assets/sounds/tape_in.wav" id="21"]
 [ext_resource type="AudioStream" path="res://assets/sounds/tv_howl.wav" id="22"]
-[ext_resource type="AudioStream" path="res://assets/sounds/tape_voice.wav" id="23"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tape_pharmacist.wav" id="23"]
 [ext_resource type="AudioStream" path="res://assets/sounds/tv_static.wav" id="24"]
 [ext_resource type="AudioStream" path="res://assets/sounds/vending_hum.wav" id="25"]
 [ext_resource type="Script" path="res://scripts/case_note.gd" id="26"]
@@ -2473,7 +2473,7 @@ bus = &"SFX"
 max_distance = 30.0
 unit_size = 6.0
 
-[node name="Voice" type="AudioStreamPlayer3D" parent="Television/Set"]
+[node name="Voice" type="AudioStreamPlayer3D" parent="Television/Set" groups=["voices"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3)
 stream = ExtResource("23")
 bus = &"SFX"
