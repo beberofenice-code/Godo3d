@@ -231,8 +231,8 @@ Surgery (12) is a purple wall for now.
 
 Nothing walks here yet.
 
-The third floor corridor and the stair have their finished look, from the tiles, plaster and floor of Emergency and the steps of the lobby. The green stripe leads to the stair only.
-The second floor corridor (`SecondFloor`) is still plain grey-box.
+Both corridors and the stair have their finished look, from the tiles, plaster and floor of Emergency and the steps of the lobby. The green stripes lead to the stair only.
+On the second floor the walls of the isolation suite and the children's room are covered with thin panels on the corridor side (in `SecondFloor`), so those rooms keep their own scenes unchanged.
 
 ## The children's room
 
