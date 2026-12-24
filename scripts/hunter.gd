@@ -36,7 +36,7 @@ const OTHER_FLOOR := 2.5
 const FELT_FROM := 16.0
 const FELT_MOST := 4.0
 
-enum Flag { ASLEEP = 1, IGNORES = 2, AWAKE = 4, CALLED = 8, AT_GATE = 16, TAKES = 32 }
+enum Flag { ASLEEP = 1, IGNORES = 2, AWAKE = 4, CALLED = 8, AT_GATE = 16, TAKES = 32, AWAY = 64, STILL = 128, FREE = 256 }
 
 ## In co-op it leaves the one it sees for another only if that one is this much nearer.
 const NEARER := 0.5
@@ -54,6 +54,12 @@ var state := State.PATROL
 var asleep := false
 ## Co-op: another phone keeps it, see scripts/net/shared_hunters.gd. This one only shows what it does there.
 var puppet := false
+## It is not there at all: nobody sees, hears or meets it. See scripts/visit_director.gd.
+var away := false
+## It only stands there, for a fright.
+var still := false
+## Decides when it comes and goes. The stalker has its own.
+var visits: VisitDirector
 
 var walk_speed := 1.0
 var search_speed := 1.0
@@ -99,6 +105,7 @@ var _told_speed := 0.0
 func _ready() -> void:
 	_start = global_transform
 	add_to_group("threats")
+	add_to_group("hunters")
 	var mesh: MeshInstance3D = _skeleton.find_children("*", "MeshInstance3D", false, false)[0]
 	mesh.layers = 4
 	for i in surface_materials.size():
@@ -108,6 +115,104 @@ func _ready() -> void:
 			_animations.get_animation(title).loop_mode = Animation.LOOP_LINEAR
 	_animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 	_animations.play("Idle")
+	if visits:
+		visits.restart()
+
+
+# ---------------------------------------------------------------- there and away, see scripts/visit_director.gd
+
+func go_away() -> void:
+	if away:
+		return
+	still = false
+	velocity = Vector3.ZERO
+	_unseen = INF
+	_ignoring = 0.0
+	_enter(State.PATROL)
+	_show_away(true)
+
+
+## There again, at this place.
+func turn_up(at: Vector3, facing: float) -> void:
+	global_position = at
+	rotation.y = facing
+	velocity = Vector3.ZERO
+	_stuck = 0.0
+	_waited = 0.0
+	_door_wait = 0.0
+	_unseen = INF
+	_show_away(false)
+
+
+func _show_away(on: bool) -> void:
+	away = on
+	_set_solid()
+	show_body(not on)
+	_animations.active = not on
+	if on:
+		# Doors, gates and hiding places ask what stands in the way.
+		remove_from_group("threats")
+		for sound in find_children("*", "AudioStreamPlayer3D", false, false):
+			sound.stop()
+	else:
+		add_to_group("threats")
+
+
+## Its looks only.
+func show_body(on: bool) -> void:
+	($Model as Node3D).visible = on
+
+
+func _set_solid() -> void:
+	var on := not (asleep or away or still)
+	set_collision_layer_value(3, on)
+	set_collision_mask_value(2, on)
+
+
+## May it come for a look round, and may it go again? What the story wants it for comes first.
+func may_visit() -> bool:
+	return true
+
+
+func may_go() -> bool:
+	return true
+
+
+## The places it turns up at.
+func comes_from() -> PackedVector3Array:
+	return patrol
+
+
+## It has just turned up near him, and these are places to look at.
+func look_round(near: Array[Vector3]) -> void:
+	lure(near)
+
+
+## It goes on its way, as far from him as that leads.
+func walk_off() -> void:
+	var farthest := 0.0
+	for i in patrol.size():
+		var far := patrol[i].distance_to(player.global_position)
+		if far > farthest:
+			farthest = far
+			_patrol_index = i
+
+
+## In a fright: he has turned round.
+func show_face() -> void:
+	pass
+
+
+## In a fright: he has not.
+func make_him_turn() -> void:
+	pass
+
+
+## Would it hear this? Away, it could be anywhere on its round.
+func could_hear(at: Vector3, carries: float) -> bool:
+	if away:
+		return Array(comes_from()).any(func(place: Vector3) -> bool: return place.distance_to(at) <= carries)
+	return global_position.distance_to(at) <= carries
 
 
 ## Back to where it started, with no memory of the player.
@@ -121,6 +226,8 @@ func reset() -> void:
 	_unseen = INF
 	_ignoring = 0.0
 	_enter(State.PATROL)
+	if visits:
+		visits.restart()
 
 
 ## It stops where it is and neither sees nor hears. He can squeeze past it: it may stand in the only way out.
@@ -131,8 +238,7 @@ func sleep(on: bool) -> void:
 		SharedHunters.it.pass_on(self, "sleep", [on])
 		return
 	asleep = on
-	set_collision_layer_value(3, not on)
-	set_collision_mask_value(2, not on)
+	_set_solid()
 	_unseen = INF
 	_enter(State.PATROL)
 	_ignoring = 0.0 if on else COMES_ROUND
@@ -145,6 +251,8 @@ func lure(places: Array[Vector3]) -> void:
 		return
 	if asleep or state == State.HUNT or state == State.SWING or state == State.SMASH:
 		return
+	if away or still:
+		visits.bring(places[0])
 	_ignoring = 0.0
 	_enter(State.LISTEN)
 	_lured = true
@@ -154,6 +262,14 @@ func lure(places: Array[Vector3]) -> void:
 
 ## Something made a sound that carries this many metres.
 func hear(at: Vector3, carries: float) -> void:
+	if away or still:
+		if asleep or _other_floor(at) or not could_hear(at, carries):
+			return
+		if puppet:
+			SharedHunters.it.pass_on(self, "hear", [at, carries])
+		else:
+			visits.noticed(at, carries)
+		return
 	if asleep or _ignoring > 0.0 or _door_wait > 0.0 or global_position.distance_to(at) > carries or _other_floor(at):
 		return
 	if puppet:
@@ -169,7 +285,7 @@ func hear(at: Vector3, carries: float) -> void:
 
 ## How much the player should fear it now, from 0 to 1. Up to a half on its round, 1 when it hunts.
 func threat() -> float:
-	if asleep or player == null or _other_floor(player.global_position):
+	if asleep or away or still or player == null or _other_floor(player.global_position):
 		return 0.0
 	match state:
 		State.HUNT, State.SWING, State.SMASH:
@@ -181,6 +297,14 @@ func threat() -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if away:
+		return
+	if still:
+		if not puppet:
+			_move(Vector3.ZERO, delta)
+		_animate()
+		_place_parts(delta)
+		return
 	if puppet:
 		_notice()
 		_animate()
@@ -501,6 +625,10 @@ func _notice() -> void:
 
 ## Somebody else's player is before its eyes, far m away. May it go after him?
 func lets_go(far: float) -> bool:
+	if is_inf(far):
+		return visits != null and visits.is_free()
+	if away or still:
+		return false
 	if asleep or state == State.SWING or state == State.SMASH or state == State.AMBUSH:
 		return false
 	return _unseen > FOLLOW_TIME or far < NEARER * global_position.distance_to(player.global_position)
@@ -512,7 +640,8 @@ func tell() -> Array:
 
 
 func _flags() -> int:
-	return (Flag.ASLEEP if asleep else 0) | (Flag.IGNORES if _ignoring > 0.0 else 0)
+	return (Flag.ASLEEP if asleep else 0) | (Flag.IGNORES if _ignoring > 0.0 else 0) | (Flag.AWAY if away else 0) | (Flag.STILL if still else 0) \
+			| (Flag.FREE if visits and visits.is_free() else 0)
 
 
 ## A puppet, between two of the things its keeper has told.
@@ -531,6 +660,12 @@ func follow(from: Array, to: Array, part: float, delta: float) -> void:
 
 func _take(says: Array) -> void:
 	var flags: int = says[3]
+	if visits:
+		visits.free_there = flags & Flag.FREE != 0
+		var stands := flags & Flag.STILL != 0
+		if (flags & Flag.AWAY != 0) != away or stands != still:
+			still = stands
+			_show_away(flags & Flag.AWAY != 0)
 	if (flags & Flag.ASLEEP != 0) != asleep:
 		sleep(not asleep)
 	_ignoring = 1.0 if flags & Flag.IGNORES else 0.0
@@ -541,7 +676,8 @@ func _take(says: Array) -> void:
 
 ## Everything the next keeper has to know.
 func hand_over() -> Dictionary:
-	return {"state": state, "last": _last_known, "index": _patrol_index, "ignoring": _ignoring, "waited": _waited, "lured": _lured, "leads": _leads}
+	return {"state": state, "last": _last_known, "index": _patrol_index, "ignoring": _ignoring, "waited": _waited, "lured": _lured, "leads": _leads,
+		"visits": visits.hand_over() if visits else {}}
 
 
 ## From now on it hunts here. It starts from where it was shown.
@@ -551,6 +687,8 @@ func take_over(from: Dictionary) -> void:
 	_stuck = 0.0
 	_door_wait = 0.0
 	_unseen = INF
+	if visits:
+		visits.take_over(from.get("visits", {}))
 	if from.is_empty():
 		_ignoring = 0.0
 		_resume_patrol()

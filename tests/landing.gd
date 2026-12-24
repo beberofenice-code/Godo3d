@@ -201,6 +201,7 @@ func _test_dark() -> void:
 ## Jose must not notice anything up here, even with the gates open.
 func _test_safe() -> void:
 	var jose: Jose = level.get_node("Jose")
+	jose.visits.stay()
 	level.get_node("Lobby/GrandStair/FlightEast/CardGate").open()
 	level.get_node("Lobby/GrandStair/FlightWest/CardGate").open()
 	jose._ignoring = 0.0

@@ -318,6 +318,8 @@ func _test_spots() -> void:
 
 func _test_haul() -> void:
 	await _start(_number("ambulance"))
+	for one: Hunter in [level.get_node("Jose"), level.get_node("Nurse")]:
+		one.visits.stay()
 	_no_hunters()
 	var way: ExitAmbulance = shift.way
 	var seen := 0

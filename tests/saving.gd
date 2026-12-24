@@ -151,6 +151,8 @@ func _message() -> String:
 
 func _test_continue() -> void:
 	await _enter_game()
+	# The key on the magnet calls him. From where he starts he does not get there in time to open doors.
+	(current_scene.get_node("Jose") as Jose).visits.stay()
 	# Cut the chain, take the card, open one gate, and leave the other shut.
 	var chained: DoubleDoor = current_scene.get_node("Emergency/Quarantine/Doors")
 	for thing: Pickup in current_scene.find_children("*", "Pickup", true, false):

@@ -164,6 +164,7 @@ func _test_touch() -> void:
 
 ## A wrong time rings, Dr. Jose comes to look, and the chain keeps him out.
 func _test_wrong() -> void:
+	jose.visits.stay()
 	(level.get_node("Hallway/Doors/FireDoors") as DoubleDoor).open(true)
 	player.global_position = AT_LOCK
 	jose.global_position = Vector3(18, 0.02, -8)

@@ -42,6 +42,8 @@ func run() -> void:
 	var tree := get_tree()
 	visible = true
 	tree.paused = true
+	for one: Hunter in tree.get_nodes_in_group("hunters").filter(func(all: Hunter) -> bool: return all.visits != null):
+		one.show_body(true)
 	var eyes := get_viewport().get_camera_3d()
 	var camera := Camera3D.new()
 	add_child(camera)
@@ -65,6 +67,8 @@ func run() -> void:
 	lamps.apply(player.global_position)
 	rooms.apply(player.global_position)
 	await tree.process_frame
+	for one: Hunter in tree.get_nodes_in_group("hunters").filter(func(all: Hunter) -> bool: return all.visits != null):
+		one.show_body(not one.away)
 	tree.paused = false
 	finished.emit()
 	queue_free()

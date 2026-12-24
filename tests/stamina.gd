@@ -70,6 +70,7 @@ func _test_heard() -> void:
 	for far: float in [6.0, 8.0]:
 		for tired: bool in [true, false]:
 			await _enter_game()
+			jose.visits.stay()
 			jose.process_mode = Node.PROCESS_MODE_INHERIT
 			# His back to Lukas, who crouches in the dark and does not move.
 			jose.global_position = Vector3(12, 0.02, -9)

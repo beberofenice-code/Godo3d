@@ -177,7 +177,7 @@ func _on_pager() -> void:
 ## On all phones of a co-op match.
 func ring_pager() -> void:
 	_cafeteria.ring()
-	if _jose.global_position.distance_to(_cafeteria.speaker.global_position) < SecurityDesk.BELL_CARRIES:
+	if _jose.could_hear(_cafeteria.speaker.global_position, SecurityDesk.BELL_CARRIES):
 		var there: Array[Vector3] = [CAFETERIA]
 		_jose.lure(there)
 

@@ -68,7 +68,8 @@ func _ready() -> void:
 	var chain_sound: AudioStreamWAV = _scrape.stream
 	chain_sound.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	chain_sound.loop_end = int(chain_sound.get_length() * chain_sound.mix_rate)
-	_scrape.play()
+	if not away:
+		_scrape.play()
 
 
 func _physics_process(delta: float) -> void:
@@ -99,6 +100,39 @@ func guard(places: PackedVector3Array, seconds: float) -> void:
 	_guards_for = seconds
 	var first: Array[Vector3] = [places[0]]
 	lure(first)
+
+
+func _show_away(on: bool) -> void:
+	super(on)
+	if not on and not still:
+		_scrape.play()
+
+
+## Waiting for him to turn round he keeps his lamp dark.
+func show_body(on: bool) -> void:
+	super(on)
+	_lamp.visible = on and not still
+	_chain.visible = on
+
+
+func may_go() -> bool:
+	return not is_guarding()
+
+
+## His own round, wherever he is on guard.
+func comes_from() -> PackedVector3Array:
+	return _round if is_guarding() else patrol
+
+
+## His lamp goes on, right in his eyes.
+func show_face() -> void:
+	_lamp.visible = true
+	_set_tilt(-_tilt)
+	_snap.play()
+
+
+func make_him_turn() -> void:
+	_snap.play()
 
 
 func is_guarding() -> bool:

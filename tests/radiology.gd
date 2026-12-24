@@ -108,6 +108,7 @@ func _test_way() -> void:
 
 ## From the far end of his round, with the doors on his way shut. The player waits behind the lead door.
 func _test_clang() -> void:
+	jose.visits.stay()
 	(level.get_node("Hallway/Doors/DiagnosticsDoors") as DoubleDoor).open(true)
 	player.global_position = Vector3(16.5, 0.02, -16.2)
 	player.rotation.y = PI
@@ -136,6 +137,7 @@ func _test_clang() -> void:
 
 
 func _test_hide() -> void:
+	jose.visits.stay()
 	(level.get_node("Hallway/Doors/DiagnosticsDoors") as DoubleDoor).open(true)
 	(level.get_node("Hallway/Doors/FireDoors") as DoubleDoor).open(true)
 	var place: HidingPlace = room.get_node("Console/Hiding")

@@ -33,6 +33,7 @@ func _run() -> void:
 ## Dr. Jose on his round, who has not noticed him.
 func _test_near() -> void:
 	await _enter_game()
+	jose.visits.stay()
 	var heart := player.heart
 	player.global_position = Vector3(18.5, 0.02, -8)
 	jose.global_position = Vector3(0, 0.02, -8)
@@ -58,6 +59,7 @@ func _test_near() -> void:
 ## A real hunt, from being seen to getting away.
 func _test_hunt() -> void:
 	await _enter_game()
+	jose.visits.stay()
 	var heart := player.heart
 	player.global_position = Vector3(18.5, 0.02, -8)
 	jose.global_position = Vector3(10, 0.02, -8)

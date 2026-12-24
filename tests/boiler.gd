@@ -267,6 +267,7 @@ func _test_whistle() -> void:
 	room.generator.run()
 	room.valves.night = 2196
 	var jose: Jose = level.get_node("Jose")
+	jose.visits.stay()
 	jose.process_mode = Node.PROCESS_MODE_INHERIT
 	jose.global_position = Vector3(0, 0.02, -8)
 	await _wait(5)

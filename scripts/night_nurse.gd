@@ -1,7 +1,7 @@
 class_name NightNurse
 extends Hunter
-## The night nurse of the ward on the second floor, sheet 08b. It stands in the nurses' station until the player comes in.
-## Then it walks round the linen lockers, stops at bed 7 with its back turned, and walks on.
+## The night nurse of the ward on the second floor, sheet 08b. It is not there all the time, see scripts/visit_director.gd.
+## When it comes, it walks round the linen lockers, stops at bed 7 with its back turned, and walks on.
 ##
 ## It sees the player in the moonlight, or by their own lamp. In the dark it only sees somebody very near. It hears running
 ## and loud floors, not walking. It hunts no farther than the ward doors, unless an alarm has called it out of
@@ -131,6 +131,9 @@ func _physics_process(delta: float) -> void:
 
 ## Along these points at walking speed, then so long in the turnstile, and then it has him.
 func come_down(way: Array[Vector3], lane: Vector3, in_turnstile: float) -> void:
+	if away or still:
+		still = false
+		turn_up(way[0], PI)
 	asleep = false
 	coming = true
 	_hum.stop()
@@ -217,7 +220,8 @@ func wake() -> void:
 		return
 	awake = true
 	_waited = 0.0
-	_hum.play()
+	if not away:
+		_hum.play()
 
 
 ## An alarm: it leaves the ward and comes to see, unless it is after the player already.
@@ -297,6 +301,9 @@ func come_to_gate(gate: StairGate) -> void:
 		return
 	if not awake:
 		wake()
+	if away or still:
+		still = false
+		turn_up(BESIDE_DOORS, rotation.y)
 	if global_position.x > BESIDE_DOORS.x or global_position.z > WARD.end.z and global_position.x > WARD.position.x:
 		global_position = BESIDE_DOORS
 		velocity = Vector3.ZERO
@@ -306,6 +313,38 @@ func come_to_gate(gate: StairGate) -> void:
 		return
 	var places: Array[Vector3] = [AT_GATE]
 	lure(places)
+
+
+func _show_away(on: bool) -> void:
+	super(on)
+	if not on and not still and awake:
+		_hum.play()
+
+
+func may_visit() -> bool:
+	return awake
+
+
+## Not on its way to an alarm or the gate, nor back from there, nor with its back turned at bed 7.
+func may_go() -> bool:
+	return not called and _gate == null and not coming
+
+
+func comes_from() -> PackedVector3Array:
+	return patrol + PackedVector3Array([_start.origin])
+
+
+## It goes to bed 7 and lets him come.
+func look_round(_near: Array[Vector3]) -> void:
+	_patrol_index = BED_7
+
+
+func show_face() -> void:
+	_gasp.play()
+
+
+func make_him_turn() -> void:
+	_steps.play()
 
 
 ## Back in the station, waiting.
@@ -389,7 +428,7 @@ func _enter(next: State) -> void:
 	super(next)
 	match next:
 		State.PATROL:
-			if awake and not _hum.playing:
+			if awake and not away and not _hum.playing:
 				_hum.play()
 		State.LISTEN:
 			_hum.stop()

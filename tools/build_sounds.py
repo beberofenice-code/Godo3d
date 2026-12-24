@@ -633,3 +633,11 @@ save('lash', put(sound('lash', .49, 1.1), .44, 1.1) + .5 * drawn('lash', 1.1) * 
 save('slither', put(np.tanh(3 * sound('slither', .3, 2.45)), .05, 2.3) + .5 * drawn('slither', 2.3), .7, 'characters/stalker')
 # It goes round without a seam: band() wraps too, and the recording was made as a loop.
 save('breath', np.tanh(2 * sound('breath', 0, 4)) + .5 * drawn('breath', 4), .6, 'characters/stalker')
+
+# Something stands right behind him: a blow, and strings that all slide apart at once.
+s = t(2.0)
+strings = sum(a * np.sin(2 * np.pi * np.cumsum(f * (1 + bend * (1 - np.exp(-s * 5)))) / RATE * h + k) / h
+              for k, (f, a, bend) in enumerate(((587, 1, .10), (622, 1, .16), (831, .9, -.06), (880, .9, .13), (1175, .7, -.09), (1245, .7, .08))) for h in (1, 2, 3, 5))
+rasp = strings * (.7 + .3 * np.sin(2 * np.pi * 31 * s)) * np.clip(s * 160, 0, 1) * np.exp(-s * 2.3)
+blow = np.sin(2 * np.pi * (46 * s + 5 * (1 - np.exp(-s * 14)))) * np.exp(-s * 4.5) * 5 + band(rng.normal(size=len(s)), 60, 900) * np.exp(-s * 16) * 1.2
+save('fright', np.tanh(.5 * rasp + .8 * blow * np.clip(s * 400, 0, 1)) * np.clip((2 - s) * 3, 0, 1), .92, '')

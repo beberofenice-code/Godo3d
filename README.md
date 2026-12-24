@@ -187,6 +187,17 @@ Idle, Walk, Run, CrouchIdle and CrouchWalk. It is built from the sheet's sizes b
 
 That overwrites the `.glb`, so stop running it once you edit the model by hand, for example in Blender.
 
+## When they are there
+
+Dr. Jose and the night nurse are away most of the time (`scripts/visit_director.gd`, the node `Visits` in both). The clock runs only while the player is on the first floor, or in the ward.
+
+- AWAY: gone, unheard, nothing to bump into, and no work for the phone. 55 to 95 s for Dr. Jose, 40 to 70 s for the nurse. Running makes the time pass three times as fast, a loud door saves 10 s, but never under 20 s. A wrong answer in a puzzle brings Dr. Jose within 3 s.
+- FRIGHT: the first visit, and 4 of 10 after that, never two in a row. It stands in the dark 3 to 5 m behind the player. When they turn round, there is a sting (`assets/sounds/fright.wav`), the heart jumps, the lamp fails for a blink, and it is gone. It does no harm.
+- SURVEY: it comes in where nobody looks, 9 m off or more, searches two places near the player and walks on. After 22 to 34 s it goes as soon as nobody sees it. This one hunts and catches. The nurse goes to bed 7 instead of searching.
+- The story still calls them at once: the generator, the lever in Emergency, the clang, the pager, the alarm in room 204, the third floor gate and the ending. They stay until that is over.
+- In co-op whoever is on its floor gets it, and after a visit it is the next one's turn.
+- In a test, `jose.visits.stay()` keeps him there. `tests/visits.gd` checks the visits, its parts are `away`, `fright`, `walks_off`, `survey`, `ward`, `noise`, `alarm`, `called`, `caught` and `often`, and `tests/coop.gd -- visits` checks them in co-op.
+
 ## Dr. Jose
 
 The first floor stalker, sheet `docs/sketches/characters/03_char_jose.svg`: 2.05 m tall, `scenes/characters/jose.tscn`.
@@ -249,7 +260,7 @@ Room 204 is sheet `docs/sketches/08_standard_patient_room.svg`, `scenes/rooms/08
 
 `scenes/characters/nurse.tscn` and `scripts/night_nurse.gd`, from sheets 08b, 01b and 01d. What it shares with Dr. Jose is in `scripts/hunter.gd`.
 
-- It stands in the nurses' station until the player comes into the ward. Then it hums and walks round the lockers at 0.8 m/s. At bed 7 it stops for 6 s with its back turned.
+- When it comes, it hums and walks round the lockers at 0.8 m/s. At bed 7 it stops for 6 s with its back turned. Before the player has been in the ward it never comes.
 - It sees 13 m in moonlight or by the player's own lamp, 2 m in the dark, and through the station's glass. The lockers cover a crouched player.
 - It hears running and loud floors, not walking. When the humming stops, it has noticed something.
 - It hunts at 3.8 m/s: faster than walking, slower than running. It stops at the ward doors.

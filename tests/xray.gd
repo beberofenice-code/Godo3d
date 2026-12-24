@@ -187,6 +187,7 @@ func _drag(view: Control, by: Vector2) -> void:
 
 ## A wrong number brings Dr. Jose into the booth.
 func _test_wrong() -> void:
+	jose.visits.stay()
 	(level.get_node("Hallway/Doors/DiagnosticsDoors") as DoubleDoor).open(true)
 	(level.get_node("Hallway/Doors/FireDoors") as DoubleDoor).open(true)
 	player.global_position = AT_FILMS

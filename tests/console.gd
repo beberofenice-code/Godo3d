@@ -230,6 +230,7 @@ func _test_figure() -> void:
 
 ## The bell calls Dr. Jose away from the hallway, but only from within 24 m, and not again for 15 s.
 func _test_pager() -> void:
+	jose.visits.stay()
 	var bell: Vector3 = level.get_node("Cafeteria/Speaker").global_position
 	await _until(func() -> bool: return NavigationServer3D.map_get_iteration_id(jose.get_world_3d().navigation_map) > 0, 300)
 	await _wait(60)
@@ -318,6 +319,7 @@ func _test_sizes() -> void:
 
 ## The way out turns red, and he can be caught here.
 func _test_danger() -> void:
+	jose.visits.stay()
 	await _until(func() -> bool: return NavigationServer3D.map_get_iteration_id(jose.get_world_3d().navigation_map) > 0, 300)
 	await _wait(60)
 	jose.global_position = Vector3(18.2, 0.02, -9.0)

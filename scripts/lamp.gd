@@ -26,6 +26,7 @@ var charge := 1.0
 var smothered := 0.0
 
 var _warned := false
+var _out_for := 0.0
 var _dip := 0.0
 var _until_dip := 1.0
 
@@ -58,11 +59,19 @@ func _process(delta: float) -> void:
 			_until_dip = randf_range(DIP_EVERY.x, DIP_EVERY.y)
 		if _dip > 0.0:
 			strength *= DIP
+	if _out_for > 0.0:
+		_out_for -= delta
+		strength = 0.0
 	_light.light_energy = _full_energy * strength * lerpf(1.0, SMOTHERED, smothered)
 
 
 func is_weak() -> bool:
 	return charge < WEAK
+
+
+## For a blink, however full it is.
+func go_out(seconds: float) -> void:
+	_out_for = seconds
 
 
 ## Puts in a spare, if he has one and it is worth it.

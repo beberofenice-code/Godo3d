@@ -57,6 +57,7 @@ func _test_game() -> void:
 	await _enter_game()
 	await _frames(60 * 7)
 	check(_only(Music.Mood.CALM), "alone: the calm song")
+	jose.visits.stay()
 	jose.global_position = Vector3(14.5, 0.02, -8)
 	await _steps(120)
 	check(music.mood == Music.Mood.NEAR and _player_of(Music.Mood.NEAR).playing, "Dr. Jose is 4 m away: uneasy")

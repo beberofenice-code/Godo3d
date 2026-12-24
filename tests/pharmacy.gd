@@ -130,6 +130,7 @@ func _test_noise() -> void:
 
 ## With the doors open Dr. Jose looks in on his round, and finds his way out.
 func _test_round() -> void:
+	jose.visits.stay()
 	player.global_position = Vector3(30, 0.02, -2)
 	check(not jose.patrol.has(level.WAITING_ROOM), "shut doors: not on his round")
 	(level.get_node("Lobby/Doors/ToWaitingRoom") as DoubleDoor).open(true)

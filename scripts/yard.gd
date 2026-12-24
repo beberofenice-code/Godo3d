@@ -27,7 +27,7 @@ signal came_in
 ## Behind the boarded front doors.
 @export var lobby: Node3D
 @export var emergency: Node3D
-@export var jose: Node3D
+@export var jose: Jose
 
 var outside := false
 
@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 		_hide_rooms(out == 1.0)
 		if out == 1.0:
 			var from := Vector2(at.x, at.z).distance_to(AMBULANCE_DOORS)
-			var comes := Vector2(jose.global_position.x, jose.global_position.z).distance_to(AMBULANCE_DOORS) < JOSE_COMES
+			var comes := not jose.away and Vector2(jose.global_position.x, jose.global_position.z).distance_to(AMBULANCE_DOORS) < JOSE_COMES
 			_look_in(comes or from < LOOK_IN + (1.0 if emergency.visible else 0.0))
 			jose.visible = emergency.visible
 

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Co-op between real copies of the game, each its own process, like phones on the same Wi-Fi:
 ##   godot --headless --path . --fixed-fps 60 -s tests/coop.gd [-- part]
-##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit, hunters, stalker, rescue, lantern, overlay, descent, morgue, trio, shift, ambulance, drain, radio)
+##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit, hunters, visits, stalker, rescue, lantern, overlay, descent, morgue, trio, shift, ambulance, drain, radio)
 
 const FRIEND := "res://tests/coop_friend.gd"
 
@@ -32,7 +32,7 @@ func _run() -> void:
 	await process_frame
 	net = Network.it
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["codes", "bodies", "lobby", "refused", "gone", "screen", "join", "sizes", "host", "guest", "three", "doors", "puzzles", "machines", "exit", "hunters", "stalker", "rescue", "lantern", "overlay", "descent", "morgue", "trio", "shift", "ambulance", "drain", "radio"]):
+	for part: String in args if args else PackedStringArray(["codes", "bodies", "lobby", "refused", "gone", "screen", "join", "sizes", "host", "guest", "three", "doors", "puzzles", "machines", "exit", "hunters", "visits", "stalker", "rescue", "lantern", "overlay", "descent", "morgue", "trio", "shift", "ambulance", "drain", "radio"]):
 		await call("_test_" + part)
 		net.leave()
 		await _farewell()
@@ -796,6 +796,7 @@ func _apart(path: String) -> float:
 func _test_hunters() -> void:
 	await _go_in()
 	var jose: Jose = level.get_node("Jose")
+	await _all_day(1)
 	check(SharedHunters.it.is_mine(jose) and not jose.puppet and jose.visible, "Dr. Jose is in the hospital, and the host keeps him")
 	await _kept_there("Jose", false, "the friend only shows him")
 	await _wait(1.0)
@@ -1072,6 +1073,7 @@ func _test_trio() -> void:
 	level.get_node("Nurse").sleep(true)
 	level.get_node("Stalker").sleep(true)
 	var jose: Jose = level.get_node("Jose")
+	await _all_day(2)
 	player.global_position = Vector3(-5.5, 0.05, -6)
 	await ask("player.global_position = Vector3(-5.0, 0.05, -4)", 1)
 	await ask("player.global_position = Vector3(-6.0, 0.05, -4)", 0)
@@ -1301,3 +1303,35 @@ func _both_out(title: String) -> void:
 	check(net.phase == Network.Phase.OFF, "then the match is over")
 	await until(func() -> bool: return _at("MainMenu"), 40.0)
 	check(_at("MainMenu") and Network.notice == "" and not "closed" in said(0), "and it leads to the menu, without a word about lost friends")
+
+
+## Dr. Jose is there all the time, on every phone. When he comes and goes: _test_visits().
+func _all_day(friends: int) -> void:
+	for i in friends:
+		await ask("level.get_node(\"Jose\").visits.stay()", i)
+	(level.get_node("Jose") as Jose).visits.stay()
+
+
+## Gone here is gone there, and whoever is on his floor gets him.
+func _test_visits() -> void:
+	await _go_in()
+	var jose: Jose = level.get_node("Jose")
+	const AWAY := "return level.get_node(\"Jose\").away"
+	check(jose.away and await ask(AWAY), "he is away on both phones")
+	player.global_position = Vector3(0, 4.05, -5)
+	await ask("player.global_position = Vector3(12, 0.05, -8.5)\nplayer.rotation.y = -PI / 2\nplayer.flashlight.visible = false")
+	await _kept_there("Jose", true, "nobody is on his floor here, so the friend's phone gets him")
+	check(jose.away and await ask(AWAY), "and he is still away")
+	await ask("var v: VisitDirector = level.get_node(\"Jose\").visits\nv._count = 1\nv._was_fright = true\nv._left = 0.05")
+	await until(func() -> bool: return not jose.away, 15.0)
+	check(not jose.away and (jose.get_node("Model") as Node3D).visible, "he visits the friend, and this phone shows it")
+	check(await _apart("Jose") < 1.5, "in the same place")
+	await ask("player.global_position = Vector3(12, 4.05, -8.5)\nlevel.get_node(\"Jose\").go_away()")
+	await until(func() -> bool: return jose.away, 5.0)
+	check(jose.away and not (jose.get_node("Model") as Node3D).visible and not jose.is_in_group("threats"), "gone there, gone here")
+	player.global_position = Vector3(12, 0.05, -8.5)
+	await _kept_there("Jose", false, "now it is his turn here")
+	jose.visits._left = 30.0
+	await ask("level.get_node(\"Jose\").hear(Vector3(9, 0, -9), 24.0)")
+	await until(func() -> bool: return not jose.puppet and not jose.away, 8.0)
+	check(not jose.away, "a wrong answer on the friend's phone brings him, too")

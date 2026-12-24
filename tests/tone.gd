@@ -142,6 +142,7 @@ func _test_touch() -> void:
 
 
 func _test_wrong() -> void:
+	jose.visits.stay()
 	await _at_console()
 	jose.global_position = Vector3(17, 0.02, -9)
 	jose.rotation.y = PI / 2.0
@@ -171,6 +172,8 @@ func _test_wrong() -> void:
 
 
 func _test_sleep() -> void:
+	nurse.visits.stay()
+	jose.visits.stay()
 	await _at_console()
 	nurse.wake()
 	_set_right()
@@ -206,6 +209,7 @@ func _test_sleep() -> void:
 
 ## The tone in the middle of a hunt.
 func _test_hunted() -> void:
+	jose.visits.stay()
 	await _at_console()
 	jose.global_position = Vector3(21.5, 0.02, -12.6)
 	jose.rotation.y = PI / 2.0

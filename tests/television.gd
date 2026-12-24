@@ -147,6 +147,7 @@ func _test_touch() -> void:
 
 ## Wrong tape, wrong channel, no tape.
 func _test_wrong() -> void:
+	jose.visits.stay()
 	player.global_position = RIGHT
 	jose.global_position = Vector3(5.4, 0.02, -2.9)
 	await _look(set_.global_position)
@@ -176,6 +177,7 @@ func _test_wrong() -> void:
 
 ## At the television he can be seen and caught.
 func _test_caught() -> void:
+	jose.visits.stay()
 	(level.get_node("Lobby/Doors/ToWaitingRoom") as DoubleDoor).open(true)
 	player.global_position = RIGHT
 	await _look(set_.global_position)

@@ -8,6 +8,7 @@
 [ext_resource type="AudioStream" path="res://assets/characters/nurse/sounds/hum.wav" id="11"]
 [ext_resource type="AudioStream" path="res://assets/characters/nurse/sounds/gasp.wav" id="12"]
 [ext_resource type="AudioStream" path="res://assets/characters/nurse/sounds/grab.wav" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/characters/visits.tscn" id="30"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 radius = 0.28
@@ -69,3 +70,11 @@ volume_db = 0.0
 unit_size = 5.0
 max_distance = 15.0
 bus = &"SFX"
+
+[node name="Visits" parent="." instance=ExtResource("30")]
+home = AABB(14.15, 3, -15.85, 17.7, 3, 8.7)
+first = Vector2(18, 28)
+aways = Vector2(40, 70)
+surveys = Vector2(26, 38)
+turns_up = 6.0
+goes = 5.0

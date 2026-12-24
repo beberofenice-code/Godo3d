@@ -182,6 +182,7 @@ func _test_cover() -> void:
 
 
 func _test_round() -> void:
+	jose.visits.stay()
 	player.global_position = Vector3(30, 0.02, -2)
 	check(not jose.patrol.has(level.CAFETERIA), "shut doors: not on his round")
 	room.fire_doors.open()

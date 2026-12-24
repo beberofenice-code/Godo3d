@@ -155,6 +155,7 @@ func _test_touch() -> void:
 
 ## A level scale with the wrong weight rings the bell.
 func _test_wrong() -> void:
+	jose.visits.stay()
 	player.global_position = AT_SCALE
 	jose.global_position = Vector3(-11.4, 0.02, -10.2)
 	await _look(scale.global_position)

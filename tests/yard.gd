@@ -115,6 +115,7 @@ func _test_east() -> void:
 
 
 func _test_light() -> void:
+	jose.visits.stay()
 	var sky: Environment = (level.get_node("WorldEnvironment") as WorldEnvironment).environment
 	var ambient := sky.ambient_light_energy
 	var fog := sky.fog_density
@@ -154,6 +155,7 @@ func _test_light() -> void:
 
 ## He comes as far as the doors.
 func _test_jose() -> void:
+	jose.visits.stay()
 	yard.doors.open(true)
 	(level.get_node("Emergency/Quarantine/Doors") as DoubleDoor).open(true)
 	jose.process_mode = Node.PROCESS_MODE_INHERIT

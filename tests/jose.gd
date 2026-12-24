@@ -19,6 +19,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _wait(10)
+	# It is there all the time. When it comes and goes: tests/visits.gd.
+	jose.visits.stay()
 	var args := OS.get_cmdline_user_args()
 	for part: String in args if args else PackedStringArray(["body", "round", "hunt", "hide", "sneak", "escape"]):
 		await call("_test_" + part)

@@ -43,6 +43,8 @@ func _load() -> void:
 
 func _run() -> void:
 	await _wait(10)
+	# It is there all the time. When it comes and goes: tests/visits.gd.
+	nurse.visits.stay()
 	var args := OS.get_cmdline_user_args()
 	for part: String in args if args else PackedStringArray(["body", "round", "senses", "hunt", "out", "hide", "alarm", "puzzle", "reset", "gate", "unlocked", "again", "landing"]):
 		await call("_test_" + part)
