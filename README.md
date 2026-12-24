@@ -148,8 +148,8 @@ Dr. Jose never goes past the gates, and neither sees nor hears you on the second
 
 Pedro is the night guard, sheet `docs/sketches/characters/02_char_pedro.svg`: 1.74 m tall, `scenes/characters/pedro.tscn`.
 He stands at his desk with the lantern. Use him to talk. His lines are the `lines` list on his scene, with one recording each in `voices`.
-His voice is Callum from ElevenLabs (model `eleven_v4`). The recordings are in `tools/voices/pedro`, one per line and one for the radio call. After a change there run `python3 tools/build_sounds.py`.
-Line 4 is not recorded yet, so it is still mumbled. The jaw follows the volume, so the import needs Compress Mode set to PCM.
+His voice is Callum from ElevenLabs (model `eleven_v4`). The recordings are in `tools/voices/pedro`: lines 1 and 2, lines 4 and 3 in one take, and the radio call. After a change there run `python3 tools/build_sounds.py`.
+The jaw follows the volume, so the import needs Compress Mode set to PCM.
 **Before the game earns money:** these recordings were made on the free plan, which allows no commercial use and asks for credit (it is in CREDITS). Make them again on a paid plan first.
 His cap is its own part: turn `cap_on` off to hide it.
 

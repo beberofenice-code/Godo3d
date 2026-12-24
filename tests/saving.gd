@@ -29,6 +29,10 @@ func _run() -> void:
 		check(_finished, "%s ran to the end" % part)
 	SaveGame.erase()
 	print("%d failed" % failures)
+	# Closing in the middle of loading prints errors that mean nothing.
+	while ResourceLoader.load_threaded_get_status("res://scenes/greybox.tscn") == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await process_frame
+		OS.delay_msec(2)
 	quit(1 if failures else 0)
 
 

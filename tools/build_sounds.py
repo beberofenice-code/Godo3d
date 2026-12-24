@@ -121,9 +121,10 @@ def with_clicks(x):
 
 
 # Pedro's lines, with the click of his radio at both ends.
-for n, syllables in enumerate((19, 23, 22, 12)):
+takes = (19, 'pedro/line_1'), (23, 'pedro/line_2'), (22, 'pedro/lines_4_and_3', 2.5), (12, 'pedro/lines_4_and_3', 0, 2.5)
+for n, (syllables, *take) in enumerate(takes):
     # Always mumble, so that the sounds after it stay as they are.
-    mumbled, recorded = band(mumble(syllables), 220, 3000), recording(f'pedro/line_{n + 1}')
+    mumbled, recorded = band(mumble(syllables), 220, 3000), recording(*take)
     if recorded is None:
         save(f'line_{n + 1}', mumbled, .8, 'characters/pedro')
     else:
