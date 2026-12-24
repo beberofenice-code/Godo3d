@@ -1,6 +1,7 @@
 class_name Hud
 extends CanvasLayer
 ## Sheet docs/sketches/ui/04_hud_touch_controls.svg: reticle, prompt, subtitle bar, item slots and touch buttons.
+## Added beyond the sheet: the goal line at the top, see goal_line.gd.
 ## Also a readout for checking sizes against the sheets.
 
 ## Sheet, name, corner and size in m. The second floor is at Y 4, the third at Y 8.
@@ -54,6 +55,7 @@ var _had_touch := false
 @onready var _player: Player = owner
 @onready var touch: TouchControls = $Touch
 @onready var satchel: Satchel = $Satchel
+@onready var goal: GoalLine = $Goal
 @onready var _vitals: Control = $Vitals
 @onready var _prompt: Control = $Prompt
 @onready var _prompt_text: Label = $Prompt/Row/Text
@@ -135,12 +137,13 @@ func show_working(on: bool) -> void:
 	else:
 		touch.switch_on(_had_touch)
 	_crosshair.visible = _had_crosshair and not on
-	for part: Control in [_readout, satchel, _vitals]:
+	for part: Control in [_readout, satchel, _vitals, goal]:
 		part.visible = not on
 
 
 func show_saved(worked: bool) -> void:
 	_saved.text = "GAME SAVED" if worked else "COULD NOT SAVE"
+	_saved.position.y = goal.get_rect().end.y + 6.0
 	_saved.modulate.a = 1.0
 	if _saved_fade:
 		_saved_fade.kill()

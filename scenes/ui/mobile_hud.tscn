@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/touch_controls.gd" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="FontFile" path="res://assets/menu/fonts/barlow_condensed_500.woff2" id="6"]
 [ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_400.ttf" id="7"]
 [ext_resource type="Script" path="res://scripts/ui/vitals.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/ui/goal_line.gd" id="9"]
 
 [sub_resource type="StyleBoxFlat" id="Strip"]
 content_margin_left = 18.0
@@ -94,6 +95,69 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4")
+
+[node name="Goal" type="VBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 5
+script = ExtResource("9")
+
+[node name="Goal" type="PanelContainer" parent="Goal"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Strip")
+
+[node name="Row" type="HBoxContainer" parent="Goal/Goal"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Mission" type="Label" parent="Goal/Goal/Row"]
+custom_minimum_size = Vector2(0, 31)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.5412, 0.4784, 1)
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 17
+vertical_alignment = 1
+
+[node name="Text" type="Label" parent="Goal/Goal/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 25
+autowrap_mode = 2
+
+[node name="Help" type="PanelContainer" parent="Goal"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Strip")
+
+[node name="Row" type="HBoxContainer" parent="Goal/Help"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Tag" type="Label" parent="Goal/Help/Row"]
+custom_minimum_size = Vector2(0, 27)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.8235, 0.4784, 1)
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 17
+vertical_alignment = 1
+
+[node name="Text" type="Label" parent="Goal/Help/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 2
 
 [node name="Message" type="Label" parent="."]
 visible = false

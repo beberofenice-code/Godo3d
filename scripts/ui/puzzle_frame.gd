@@ -17,6 +17,7 @@ var _work: Control
 
 @onready var _place: Control = %Work
 @onready var _step: Label = %Step
+@onready var _goal: Label = %Goal
 @onready var _title: Label = %Title
 @onready var _live: Label = %Live
 @onready var _notebook: Notebook = %Notebook
@@ -41,6 +42,8 @@ func open(puzzle: Puzzle, player: Player) -> void:
 	_notebook.current = puzzle.mission()
 	puzzle.changed.connect(_show_step)
 	_show_step()
+	player.hud.goal.changed.connect(_show_goal.bind(player.hud.goal))
+	_show_goal(player.hud.goal)
 	_begin(player, puzzle.place())
 
 
@@ -48,6 +51,7 @@ func step_back() -> void:
 	if not is_open():
 		return
 	_puzzle.changed.disconnect(_show_step)
+	_player.hud.goal.changed.disconnect(_show_goal)
 	_puzzle = null
 	_work.process_mode = Node.PROCESS_MODE_DISABLED
 	super()
@@ -55,6 +59,12 @@ func step_back() -> void:
 
 func _show_step() -> void:
 	_step.text = "M%02d · %s" % [_puzzle.mission(), _puzzle.step_text()]
+
+
+## The goal line of the HUD, or the hint in its place once there is one.
+func _show_goal(line: GoalLine) -> void:
+	_goal.text = "%s: %s" % [line.tag, line.help] if line.help else line.goal
+	_goal.add_theme_color_override("font_color", GoalLine.FRESH if line.help else GoalLine.PLAIN)
 
 
 func _fade_to(alpha: float) -> void:

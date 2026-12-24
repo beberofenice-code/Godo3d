@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/rooms/00b_yard.tscn" id="36"]
 [ext_resource type="Script" path="res://scripts/greybox.gd" id="1"]
@@ -47,6 +47,7 @@
 [ext_resource type="NavigationMesh" path="res://scenes/third_floor_navigation.res" id="42"]
 [ext_resource type="PackedScene" path="res://scenes/props/security_desk.tscn" id="43"]
 [ext_resource type="PackedScene" path="res://scenes/ui/console_screen.tscn" id="44"]
+[ext_resource type="Script" path="res://scripts/goals.gd" id="45"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -242,6 +243,9 @@ walls = PackedVector3Array(-13.9, 8, -9.7, -19.1, 8, -10.6, -17.7, 8, -12.9, -20
 script = ExtResource("10")
 map_id = "waipu_hospital"
 player = NodePath("../Player")
+
+[node name="Goals" type="Node" parent="."]
+script = ExtResource("45")
 
 [node name="Exterior" parent="." node_paths=PackedStringArray("environment", "ending", "rooms") instance=ExtResource("32")]
 environment = NodePath("../WorldEnvironment")

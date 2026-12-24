@@ -28,7 +28,7 @@ var chosen := 1
 
 ## For each film the strokes it has, as [digit, stroke].
 var _strokes: Array[Array] = [[], [], [], []]
-var _seen := false
+var seen := false
 var _loaded := false
 
 @onready var _shown: Array[Node] = $Shown.get_children()
@@ -66,7 +66,7 @@ func get_prompt(player: Player) -> String:
 
 
 func interact(player: Player) -> void:
-	_seen = true
+	seen = true
 	var brought := player.items.has(ITEM)
 	if brought:
 		player.items.erase(ITEM)
@@ -179,7 +179,7 @@ func save_state() -> Dictionary:
 	var at := []
 	for place in places:
 		at.append([place.x, place.y])
-	return {"places": at, "has_film_4": has_film_4, "entered": entered, "solved": solved, "seen": _seen}
+	return {"places": at, "has_film_4": has_film_4, "entered": entered, "solved": solved, "seen": seen}
 
 
 func load_state(state: Dictionary) -> void:
@@ -195,7 +195,7 @@ func load_state(state: Dictionary) -> void:
 			entered[i] = clampi(int(digits[i]), 0, 9)
 	has_film_4 = state.get("has_film_4") == true
 	solved = state.get("solved") == true
-	_seen = state.get("seen") == true
+	seen = state.get("seen") == true
 	_show_films()
 	_show_door()
 
@@ -205,7 +205,7 @@ func _pin() -> void:
 		_case_file.pin(mission(), "patient #88-%03d" % right_number)
 	elif has_film_4:
 		_case_file.pin(mission(), "#88-___  line up the films")
-	elif _seen:
+	elif seen:
 		_case_file.pin(mission(), "#88-___  film 4: in an apron")
 	if solved:
 		_case_file.finish(mission())

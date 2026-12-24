@@ -618,8 +618,19 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
   Off the aisle they bend, and the pews' shadows lean toward you. No real shadows are used for them, so they cost little on a phone.
 - The oak doors are `scenes/props/chapel_doors.tscn`. All pews are drawn as one mesh in the room's own scene, and only their solids are separate nodes.
 
+## Goals and hints
+
+One line at the top of the screen says what to do next, through all ten missions. `scripts/goals.gd` has every step with its goal, its hint and, at puzzles with a number to find, the answer. `scripts/ui/goal_line.gd` shows it on the HUD, `scripts/ui/puzzle_frame.gd` at the top right of the puzzle screens.
+
+- After 2 minutes on one step the hint comes, after 5 minutes the answer (`HINT_AFTER`, `ANSWER_AFTER`). The time stands still while he is hunted or the game is paused, and goes on after he was caught.
+- Where there is no time to lose, such as the run in mission 10, the hint is there at once.
+- It saves nothing. Four times a second it works out the step from the state of the level, the last mission first. So it is right after loading any save, and when somebody does things in another order.
+- Neither line is on the sheets.
+- After changing a mission, a door or an item, look at the step for it, and run `tests/goals.gd`. It plays the whole story in steps and checks that every text fits on a phone and on a 16:9 screen.
+
 ## Tests
 
+`goals.gd` checks the goal line and the hints. Its parts are `mission_1`, `first_floor`, `second_floor`, `third_floor`, `morgue`, `ending`, `hints`, `puzzles`, `other_order` and `saved`.
 `walk_opening.gd` walks the opening from the ambulance doors to the red gate on the lobby stairs.
 `lukas.gd` checks his size, animations, feet and views.
 `jose.gd` checks Dr. Jose. Its parts are `body`, `round`, `hunt`, `hide` and `sneak`.

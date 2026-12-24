@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/puzzle_frame.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/menu/icons/back.svg" id="6"]
 [ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_400.ttf" id="7"]
 [ext_resource type="FontFile" path="res://assets/menu/fonts/barlow_condensed_700.woff2" id="8"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/barlow_condensed_500.woff2" id="9"]
 
 [sub_resource type="StyleBoxFlat" id="Glass"]
 bg_color = Color(0.0784, 0.102, 0.1333, 0.9)
@@ -120,16 +121,36 @@ theme_override_styles/normal = SubResource("Live")
 text = "NOT PAUSED · LISTEN FOR THE CHAIN"
 vertical_alignment = 1
 
-[node name="Step" type="Label" parent="Screen/Safe/Rows/Top"]
-unique_name_in_owner = true
+[node name="Where" type="VBoxContainer" parent="Screen/Safe/Rows/Top"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.9333, 0.9529, 0.9725, 1)
+mouse_filter = 2
+theme_override_constants/separation = -1
+alignment = 1
+
+[node name="Step" type="Label" parent="Screen/Safe/Rows/Top/Where"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7843, 0.8235, 0.8627, 1)
+theme_override_colors/font_outline_color = Color(0.0353, 0.0471, 0.0627, 1)
+theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("7")
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 text = "M02 · 1 OF 2"
 horizontal_alignment = 2
+
+[node name="Goal" type="Label" parent="Screen/Safe/Rows/Top/Where"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9")
+theme_override_colors/font_outline_color = Color(0.0353, 0.0471, 0.0627, 1)
+theme_override_constants/outline_size = 9
+theme_override_constants/line_spacing = -4
+theme_override_font_sizes/font_size = 23
+text = "Find two notes about the waiting room TV"
+horizontal_alignment = 2
+autowrap_mode = 2
 
 [node name="Body" type="HBoxContainer" parent="Screen/Safe/Rows"]
 layout_mode = 2

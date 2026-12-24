@@ -32,8 +32,8 @@ var tuned := 900
 ## Which line of the message is on, or -1.
 var line := -1
 
-var _knows_tape := false
-var _knows_channel := false
+var knows_tape := false
+var knows_channel := false
 var _others: Array[int] = [2, 3]
 var _left := 0.0
 
@@ -129,7 +129,7 @@ func play() -> void:
 
 
 func save_state() -> Dictionary:
-	return {"tape": tape, "tuned": tuned, "solved": solved, "knows_tape": _knows_tape, "knows_channel": _knows_channel}
+	return {"tape": tape, "tuned": tuned, "solved": solved, "knows_tape": knows_tape, "knows_channel": knows_channel}
 
 
 func load_state(state: Dictionary) -> void:
@@ -138,8 +138,8 @@ func load_state(state: Dictionary) -> void:
 	if state.get("tuned") is float:
 		tuned = clampi(int(state.tuned), LOWEST, HIGHEST)
 	solved = state.get("solved") == true
-	_knows_tape = state.get("knows_tape") == true
-	_knows_channel = state.get("knows_channel") == true
+	knows_tape = state.get("knows_tape") == true
+	knows_channel = state.get("knows_channel") == true
 	_show_boxes()
 	_show_pickup(key, solved)
 
@@ -181,18 +181,18 @@ func _stop_message() -> void:
 
 
 func _learn(which_tape: bool, which_channel: bool) -> void:
-	_knows_tape = _knows_tape or which_tape
-	_knows_channel = _knows_channel or which_channel
+	knows_tape = knows_tape or which_tape
+	knows_channel = knows_channel or which_channel
 	_pin()
 
 
 func _pin() -> void:
 	var channel := "%.1f MHz" % (right_channel / 10.0)
-	if _knows_tape and _knows_channel:
+	if knows_tape and knows_channel:
 		_case_file.pin(mission(), "tape %d, tune to %s" % [right_tape, channel])
-	elif _knows_tape:
+	elif knows_tape:
 		_case_file.pin(mission(), "tape %d, but what MHz?" % right_tape)
-	elif _knows_channel:
+	elif knows_channel:
 		_case_file.pin(mission(), "tune to %s, which tape?" % channel)
 	if solved:
 		_case_file.finish(mission())
