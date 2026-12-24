@@ -1,4 +1,4 @@
-[gd_scene load_steps=303 format=3]
+[gd_scene load_steps=307 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/textures/peeled_paint.png" id="3"]
@@ -30,6 +30,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/rl_seat.res" id="35"]
 [ext_resource type="ArrayMesh" path="res://assets/models/rl_mattress.res" id="36"]
 [ext_resource type="ArrayMesh" path="res://assets/models/rl_pillow.res" id="37"]
+[ext_resource type="Texture2D" path="res://assets/textures/pressure_gauge.png" id="38"]
 
 [sub_resource type="StandardMaterial3D" id="Mold"]
 transparency = 1
@@ -1551,6 +1552,23 @@ instance_count = 2
 mesh = SubResource("BedsSlippersUnit")
 buffer = PackedFloat32Array(0.097, 0, 0.0629, 2.8, 0, 0.05, 0, 0.03, -0.0242, 0, 0.2523, 1.5, 0.0819, 0, -0.1491, 2.95, 0, 0.05, 0, 0.03, 0.0574, 0, 0.213, 1.72)
 
+[sub_resource type="StandardMaterial3D" id="GaugeDial"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+specular_mode = 2
+albedo_texture = ExtResource("38")
+roughness = 0.6
+
+[sub_resource type="QuadMesh" id="BedsideGaugeFacesPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("GaugeDial")
+
+[sub_resource type="MultiMesh" id="BedsideGaugeFacesPic"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("BedsideGaugeFacesPicUnit")
+buffer = PackedFloat32Array(0.148, 0, 0, 1.9, 0, 0.148, 0, 1.58, 0, 0, 1, 0.2257, 0.148, 0, 0, 2.3, 0, 0.148, 0, 1.58, 0, 0, 1, 0.2257, 0.148, 0, 0, 4.4, 0, 0.148, 0, 1.58, 0, 0, 1, 0.2257, 0.148, 0, 0, 4.8, 0, 0.148, 0, 1.58, 0, 0, 1, 0.2257)
+
 [node name="PatientRoom" type="Node3D"]
 script = ExtResource("19")
 neon = SubResource("OldNeonLight")
@@ -2572,3 +2590,8 @@ cast_shadow = 0
 [node name="Slippers" type="MultiMeshInstance3D" parent="Beds"]
 layers = 1024
 multimesh = SubResource("BedsSlippers")
+
+[node name="GaugeFaces" type="MultiMeshInstance3D" parent="Bedside"]
+layers = 1024
+cast_shadow = 0
+multimesh = SubResource("BedsideGaugeFacesPic")
