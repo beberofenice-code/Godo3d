@@ -18,3 +18,5 @@ light = 5
 repair = 5
 stealth = 3
 model_scene = ExtResource("3")
+body_scene = ExtResource("3")
+good_at = "REPAIR / LIGHT"

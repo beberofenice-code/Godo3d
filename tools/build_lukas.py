@@ -9,57 +9,24 @@ import os
 
 import numpy as np
 
-from charkit import Legs, Mesh, Skeleton, blend, euler, shade, skin, smooth, write_glb
+import human
+from charkit import Mesh, Skeleton, blend, euler, shade, skin, smooth, write_glb
+from human import arm, foot, limb, trunk
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'characters', 'lukas', 'lukas.glb')
 OLIVE, CHARCOAL, LEATHER, SKIN = '#4d5947', '#2b3036', '#8c6239', '#c99e7a'
 SHIRT, HAIR, BOOT, SOLE, GLOVE = '#535960', '#2a211c', '#3a322c', '#1a1816', '#34383b'
 WRAP, TAPE, METAL, DARK, BRASS = '#d9d2bd', '#a9aba4', '#8b979c', '#1d2124', '#c9a94a'
 
-bones = [('Hips', None, (0, .95, 0)), ('Spine', 'Hips', (0, 1.05, -.005)), ('Chest', 'Spine', (0, 1.17, -.01)),
-         ('UpperChest', 'Chest', (0, 1.30, -.01)), ('Neck', 'UpperChest', (0, 1.48, -.012)), ('Head', 'Neck', (0, 1.56, -.005))]
-for side, s in (('Left', 1), ('Right', -1)):
-    bones += [(side + 'Shoulder', 'UpperChest', (s * .05, 1.44, -.005)), (side + 'UpperArm', side + 'Shoulder', (s * .2, 1.42, -.005)),
-              (side + 'LowerArm', side + 'UpperArm', (s * .262, 1.115, -.004)), (side + 'Hand', side + 'LowerArm', (s * .312, .885, .046)),
-              (side + 'MiddleProximal', side + 'Hand', (s * .318, .785, .05)),
-              (side + 'UpperLeg', 'Hips', (s * .095, .92, 0)), (side + 'LowerLeg', side + 'UpperLeg', (s * .118, .485, 0)),
-              (side + 'Foot', side + 'LowerLeg', (s * .128, .10, -.015)), (side + 'Toes', side + 'Foot', (s * .131, .035, .10))]
-bones.append(('Satchel', 'Hips', (.15, .95, .09)))
+bones = human.bones() + [('Satchel', 'Hips', (.15, .95, .09))]
 sk = Skeleton(bones)
 m = Mesh(seed=178)
 
 
 # ---------------------------------------------------------------- weights
-def trunk(p):
-    w = {'Hips': 1.}
-    for name, y in (('Spine', 1.05), ('Chest', 1.17), ('UpperChest', 1.30)):
-        w = blend(w, {name: 1.}, smooth((p[1] - y) / .10 + .5))
-    return w
-
-
 def jacket(p):
     """The hem follows the thighs a little."""
     return blend(trunk(p), {('Left' if p[0] > 0 else 'Right') + 'UpperLeg': 1.}, .45 * smooth((.95 - p[1]) / .11) * min(1, abs(p[0]) / .08))
-
-
-def arm(side):
-    def f(p):
-        w = blend({'UpperChest': .5, side + 'Shoulder': .5}, {side + 'UpperArm': 1.}, smooth((abs(p[0]) - .165) / .06))
-        w = blend(w, {side + 'LowerArm': 1.}, smooth((1.115 - p[1]) / .07 + .5))
-        return blend(w, {side + 'Hand': 1.}, smooth((.892 - p[1]) / .03 + .5))
-    return f
-
-
-def limb(side):
-    def f(p):
-        w = blend({'Hips': 1.}, {side + 'UpperLeg': 1.}, smooth((.90 - p[1]) / .12 + .5))
-        w = blend(w, {side + 'LowerLeg': 1.}, smooth((.485 - p[1]) / .10 + .5))
-        return blend(w, {side + 'Foot': 1.}, smooth((.13 - p[1]) / .06 + .5))
-    return f
-
-
-def foot(side):
-    return lambda p: blend({side + 'Foot': 1.}, {side + 'Toes': 1.}, smooth((p[2] - .10) / .04 + .5))
 
 
 only = lambda b: {b: 1.}
@@ -217,68 +184,10 @@ m.loft([((x, 1.442, z + .0585), .033, .033, .033), ((x, 1.442, z + .0605), .031,
 m.box((x, 1.40, z - .022), (.036, .055, .012), '#5b666b', UC)
 
 # ---------------------------------------------------------------- movement
-# The ankle sits 15 mm behind the knee.
-legs = Legs((.92, 0), .435, math.hypot(.385, .015), (.065, -.115), (.10, .07), math.degrees(math.atan2(.015, .385)))
-
-
-def upper(r, lean, twist, swing, elbow, head_up, spread=0., curl=18.):
-    """swing: how far the left arm is forward, in degrees."""
-    r['Spine'] = euler(x=lean * .4, y=twist * .3)
-    r['Chest'] = euler(x=lean * .35, y=twist * .4)
-    r['UpperChest'] = euler(x=lean * .25, y=twist * .6)
-    r['Neck'] = euler(x=-head_up * .4, y=-twist * .5)
-    r['Head'] = euler(x=-head_up * .6, y=-twist * .5)
-    for side, s in (('Left', 1), ('Right', -1)):
-        r[side + 'UpperArm'] = euler(x=-s * swing - lean * .3, z=s * spread)
-        r[side + 'LowerArm'] = euler(x=-elbow - max(0, s * swing) * .5)
-        r[side + 'MiddleProximal'] = euler(z=-s * curl)
-
-
-def moving(speed, cycle, stance, reach, hip, bob, lift, strike, push, lean, arms, elbow, twist, hip_pitch=0., frames=24, spread=0., head=0., phase=.0, curl=18.):
-    at, out, worst = legs.gait(speed, cycle, stance, reach, lift, strike, push), [], 0
-    for i in range(frames + 1):
-        p = i / frames
-        offset = np.array([.012 * math.sin(math.tau * p), hip - .92 + bob * math.cos(2 * math.tau * (p - phase)), 0.])
-        r = {'Hips': euler(x=hip_pitch, z=1.5 * math.sin(math.tau * p))}
-        worst = max(worst, legs.solve(r, offset, {'Left': at(p), 'Right': at(p + .5)}, hip_pitch))
-        c = math.cos(math.tau * p)
-        upper(r, lean, twist * c, -arms * c, elbow, lean * .8 + hip_pitch * .8 + head, spread, curl)
-        flex = max(0., -math.degrees(math.asin(r['LeftUpperLeg'][2, 1])) + 0.)
-        r['Satchel'] = euler(x=-min(40, flex * .55) + 3 * math.sin(2 * math.tau * p), z=3 * math.sin(math.tau * p))
-        out.append((r, offset))
-    return cycle, out, worst
-
-
-def still(seconds, hip, lean, elbow, hip_pitch, ankles, head, frames=36, spread=0., look=0.):
-    out, worst = [], 0
-    for i in range(frames + 1):
-        p = i / frames
-        b = math.sin(math.tau * p)
-        offset = np.array([.006 * math.sin(math.tau * p + 1), hip - .92 + .003 * b, 0.])
-        r = {'Hips': euler(x=hip_pitch)}
-        worst = max(worst, legs.solve(r, offset, ankles, hip_pitch))
-        upper(r, lean + 1.2 * b, 0, 0, elbow, lean * .8 + hip_pitch * .8 + head, spread)
-        r['Head'] = r['Head'] @ euler(y=look * math.sin(math.tau * p) ** 3)
-        r['Satchel'] = euler(x=-max(0., -math.degrees(math.asin(r['LeftUpperLeg'][2, 1]))) * .55)
-        out.append((r, offset))
-    return seconds, out, worst
-
-
-takes = {
-    'Idle': still(4., .908, 4, 14, 0, {'Left': legs.flat(.035), 'Right': legs.flat(-.045)}, 0, look=9),
-    'Walk': moving(3.4, .50, .48, .33, .862, .012, .06, -14, 38, 6, 24, 24, 9, phase=.13),
-    'Run': moving(5.4, .50, .31, .34, .845, -.022, .20, -4, 46, 14, 40, 82, 14, phase=.10),
-    'CrouchIdle': still(4., .365, 34, 48, 16, {'Left': legs.flat(.17), 'Right': legs.flat(-.13, 42)}, 4, spread=6),
-    'CrouchWalk': moving(1.8, .48, .50, .31, .455, .008, .05, -4, 26, 50, 10, 58, 5, hip_pitch=18, spread=6, head=4),
-}
-animations = {}
 print(f'{m.count} triangles, {len(sk.names)} bones')
 rest = skin(m, sk, {}, (0, 0, 0))
 print(f'rest: height {rest[:, 1].max():.3f}  width {np.ptp(rest[:, 0]):.3f}  lowest {rest[:, 1].min():.3f}')
-for title, (seconds, frames, worst) in takes.items():
-    animations[title] = (seconds, frames)
-    v = [skin(m, sk, r, o) for r, o in frames[::3]]
-    print(f'{title:11} top {max(q[:, 1].max() for q in v):.2f}  lowest {min(q[:, 1].min() for q in v):+.3f}  leg stretch {worst * 1000:.0f} mm')
+animations = human.report(human.Moves(human.legs(), .92).takes(), m, sk)
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 write_glb(OUT, 'Lukas', m, sk, animations, {

@@ -63,7 +63,7 @@ func _draw() -> void:
 		else:
 			draw_rect(pip, Color("0b0f13"))
 			draw_rect(pip, RED if weak and i == 0 else Color("4a5663"), false, 1.0)
-	draw_string(FONT, panel.position + Vector2(130, 77), "LAMP // LUKAS", HORIZONTAL_ALIGNMENT_RIGHT, 116, 13, Color("a9b6c2"))
+	draw_string(FONT, panel.position + Vector2(130, 77), "LAMP // " + GameSession.character_id().to_upper(), HORIZONTAL_ALIGNMENT_RIGHT, 116, 13, Color("a9b6c2"))
 
 
 ## Runs from right to left, like a monitor. The newest beat is on the right.

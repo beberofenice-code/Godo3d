@@ -1,0 +1,159 @@
+extends SceneTree
+## A friend on another phone, for tests/coop.gd, which starts it:
+##   godot --headless --path . -s tests/coop_friend.gd -- task port code
+## It prints what it sees, and stays until the host is gone.
+
+var task := ""
+var code := ""
+var net: Network
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	task = args[0]
+	Network.port = args[1].to_int()
+	RoomFinder.port = args[1].to_int() + 1
+	RoomFinder.call_to = "127.0.0.1"
+	code = args[2]
+	await process_frame
+	await process_frame
+	net = Network.it
+	net.closed.connect(_on_closed)
+	await call("_" + task)
+
+
+func _process(_delta: float) -> bool:
+	OS.delay_msec(8)
+	return false
+
+
+func say(what: String) -> void:
+	print("FRIEND ", what)
+
+
+func _on_closed(why: String) -> void:
+	say("closed: " + why)
+	# From the hospital the lobby takes over.
+	if at("Greybox"):
+		await until(func() -> bool: return at("SquadLobby"))
+		say("is back in the lobby: " + current_scene.get_node("%Say").text)
+	quit()
+
+
+## Finds the room in the list, joins by its code, takes Pedro and gets ready.
+func _join() -> void:
+	net.look_for_rooms()
+	await until(func() -> bool: return net.finder.rooms.has(code) and net.finder.rooms[code].ms > 0)
+	say("sees the room %s" % str(net.finder.rooms.get(code, {})))
+	net.join(code)
+	await net.joined
+	say("is in as %s, %s" % [net.me().name, net.me().character_id])
+	net.pick("lukas")
+	net.pick("pedro")
+	net.set_ready(true)
+	await until(func() -> bool: return net.me().get("ready") == true)
+	say("is ready as %s" % net.me().character_id)
+
+
+func _late() -> void:
+	await _go_in()
+
+
+## Through the screens, like a player: joins from the lobby, gets ready, loads, enters and walks a little.
+func _play() -> void:
+	await _open_lobby()
+	current_scene._look_for_rooms()
+	await until(func() -> bool: return net.finder.rooms.has(code))
+	current_scene.join_panel.chosen.emit(code)
+	await net.joined
+	await until(func() -> bool: return at("SquadLobby") and not current_scene.get_node("%Start").disabled)
+	current_scene.get_node("%Start").pressed.emit()
+	await _enter()
+	await _walk()
+
+
+## The host: opens a room, waits for one friend, goes in with him, and leaves again after a while.
+func _host() -> void:
+	await _open_lobby()
+	say("code " + net.code)
+	await until(func() -> bool: return GameSession.players.size() == 2 and net.all_ready(), 60.0)
+	current_scene.get_node("%Start").pressed.emit()
+	await _enter()
+	await _walk()
+	await _wait(2.0)
+	(current_scene.find_child("PauseMenu", true, false) as Node)._on_leave()
+	await until(func() -> bool: return at("MainMenu"))
+	say("left")
+	quit()
+
+
+func _open_lobby() -> void:
+	change_scene_to_file("res://scenes/ui/squad_lobby.tscn")
+	await until(func() -> bool: return at("SquadLobby"))
+
+
+func _enter() -> void:
+	await until(func() -> bool: return at("LoadingScreen"))
+	await until(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 60.0)
+	say("has loaded")
+	await _wait(1.0)
+	net.report_loaded()
+	await until(func() -> bool: return at("Greybox"), 60.0)
+	say("is inside as %s, wearing %s" % [GameSession.character_id(), player().body.scene_file_path.get_file()])
+
+
+func _walk() -> void:
+	await _wait(1.0)
+	say("starts at %.2v" % player().global_position)
+	player().head.rotation.x = 0.4
+	Input.action_press("move_forward")
+	await _wait(1.2)
+	Input.action_release("move_forward")
+	Input.action_press("crouch")
+	await _wait(0.2)
+	Input.action_release("crouch")
+	player().flashlight.visible = not player().flashlight.visible
+	await _wait(0.6)
+	say("stops at %.2v" % player().global_position)
+	await _wait(2.5)
+	if at("Greybox"):
+		for mate: Teammate in current_scene.get_node("Team").mates.values():
+			say("sees %s at %.2v" % [mate.character.character_id, mate.global_position])
+
+
+func player() -> Player:
+	return current_scene.get_node("Player")
+
+
+func at(screen: String) -> bool:
+	return current_scene != null and current_scene.name == screen
+
+
+## Comes with another version of the game.
+func _other_version() -> void:
+	ProjectSettings.set_setting("application/config/test_build", 9999)
+	await _go_in()
+
+
+func _wrong_code() -> void:
+	await _go_in("222222")
+
+
+## Knows the address, whatever code he types.
+func _go_in(typed := code) -> void:
+	net.look_for_rooms()
+	await until(func() -> bool: return net.finder.rooms.has(code))
+	net.finder.rooms[typed] = net.finder.rooms.get(code, {"address": "127.0.0.1"})
+	net.join(typed)
+	await net.joined
+	say("is in as %s, %s" % [net.me().name, net.me().character_id])
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+
+func until(done: Callable, seconds := 20.0) -> void:
+	var end := Time.get_ticks_msec() + seconds * 1000.0
+	while not done.call() and Time.get_ticks_msec() < end:
+		await process_frame

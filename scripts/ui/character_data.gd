@@ -26,6 +26,12 @@ const LATER_NOTE := "Coming in a future update"
 ## Stands on the pedestal. Leave it empty until there is a story to play: the card stays locked.
 @export var model_scene: PackedScene
 
+@export_group("Co-op")
+## His body in a match, where nobody is locked.
+@export var body_scene: PackedScene
+## In two words, for the lobby.
+@export var good_at := ""
+
 
 func can_play() -> bool:
 	return model_scene != null and _is_unlocked()

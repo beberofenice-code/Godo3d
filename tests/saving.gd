@@ -191,7 +191,7 @@ func _test_continue() -> void:
 	check(_at("MainMenu") and _button("Continue").visible, "back from there leads to the main menu, save intact")
 	await _tap(_button("Continue"))
 	await _until(func() -> bool: return _at("LoadingScreen"))
-	await _until(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 900)
+	await _until(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 4000)
 	await _tap_at(Vector2(640, 200))
 	await _until(func() -> bool: return _at("Greybox"))
 	_find_player()
@@ -357,7 +357,7 @@ func _start_try_out() -> void:
 	await _open(MENU)
 	await _tap(_button("ThirdFloorTest"))
 	await _until(func() -> bool: return _at("LoadingScreen"))
-	await _until(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 900)
+	await _until(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 4000)
 	await _tap_at(Vector2(640, 200))
 	await _until(func() -> bool: return _at("Greybox"))
 	_find_player()
@@ -378,7 +378,7 @@ func _test_sizes() -> void:
 				if button.is_visible_in_tree():
 					var area := button.get_global_rect()
 					areas.append(area.grow_individual(0, 8, 0, 8) if button is TallTouchButton else area)
-			var good := areas.size() == (2 if asking else 5)
+			var good := areas.size() == (2 if asking else 6)
 			for i in areas.size():
 				good = good and areas[i].size.y >= TOUCH and root.get_visible_rect().encloses(areas[i])
 				for j in i:

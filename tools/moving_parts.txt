@@ -541,7 +541,7 @@ Pharmacy/StaffDoor/LeafLeft/StaffDoorPane
 Pharmacy/StaffDoor/LeafLeft/StaffDoorTrim
 Pharmacy/StaffDoor/LeafLeft/StaffDoorWire
 Pharmacy/StaffDoor/LeafLeft/Studs
-Player/Lukas/Model/Skeleton3D/Lukas
+Player/Body/Model/Skeleton3D/Lukas
 Radiology/AirlockDoor/Axle
 Radiology/AirlockDoor/Hinges
 Radiology/AirlockDoor/HubCaps

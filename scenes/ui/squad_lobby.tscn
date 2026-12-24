@@ -1,0 +1,491 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Resource" path="res://characters/lukas.tres" id="1"]
+[ext_resource type="Resource" path="res://characters/pedro.tres" id="2"]
+[ext_resource type="Resource" path="res://characters/jose.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/character_data.gd" id="4"]
+[ext_resource type="Resource" path="res://maps/waipu_hospital.tres" id="5"]
+[ext_resource type="Script" path="res://scripts/ui/map_data.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/ui/squad_lobby.gd" id="7"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="8"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/ui/tall_touch_button.gd" id="10"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/back.svg" id="11"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/arrow.svg" id="12"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/chevron.svg" id="13"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/wifi.svg" id="14"]
+[ext_resource type="Script" path="res://scripts/ui/signal_bars.gd" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/ui/squad_stage.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/ui/squad_bay.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/ui/join_panel.tscn" id="18"]
+
+[node name="SquadLobby" type="CanvasLayer"]
+script = ExtResource("7")
+characters = Array[ExtResource("4")]([ExtResource("1"), ExtResource("2"), ExtResource("3")])
+maps = Array[ExtResource("6")]([ExtResource("5")])
+loading_scene = "res://scenes/ui/loading_screen.tscn"
+map_select_scene = "res://scenes/ui/map_select.tscn"
+back_scene = "res://scenes/ui/main_menu.tscn"
+
+[node name="Abyss" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0353, 0.0471, 0.0627, 1)
+mouse_filter = 2
+z_index = -2
+
+[node name="SafeArea64" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("8")
+script = ExtResource("9")
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_bottom = 16
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea64"]
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="SafeArea64/Rows"]
+custom_minimum_size = Vector2(0, 85)
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Back" type="Button" parent="SafeArea64/Rows/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(196, 61)
+size_flags_vertical = 4
+text = "     LEAVE"
+script = ExtResource("10")
+reach = 12.0
+
+[node name="Arrow" type="TextureRect" parent="SafeArea64/Rows/Header/Back"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -11.0
+offset_bottom = 11.0
+offset_left = 20
+offset_right = 48
+modulate = Color(1, 1, 1, 1)
+texture = ExtResource("11")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Titles" type="VBoxContainer" parent="SafeArea64/Rows/Header"]
+mouse_filter = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = -6
+
+[node name="Eyebrow" type="Label" parent="SafeArea64/Rows/Header/Titles"]
+theme_type_variation = &"Eyebrow"
+text = "CO-OP, 1 TO 3 PLAYERS"
+
+[node name="Title" type="Label" parent="SafeArea64/Rows/Header/Titles"]
+theme_type_variation = &"Title"
+text = "SQUAD STAGING LOBBY"
+theme_override_font_sizes/font_size = 40
+
+[node name="Status" type="PanelContainer" parent="SafeArea64/Rows/Header"]
+mouse_filter = 2
+size_flags_vertical = 4
+theme_type_variation = &"CountPanel"
+
+[node name="Line" type="HBoxContainer" parent="SafeArea64/Rows/Header/Status"]
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Mode0" type="VBoxContainer" parent="SafeArea64/Rows/Header/Status/Line"]
+mouse_filter = 2
+size_flags_vertical = 4
+custom_minimum_size = Vector2(100, 0)
+theme_override_constants/separation = -2
+
+[node name="Head" type="Label" parent="SafeArea64/Rows/Header/Status/Line/Mode0"]
+theme_type_variation = &"Note"
+text = "MODE"
+theme_override_font_sizes/font_size = 12
+
+[node name="Mode" type="Label" parent="SafeArea64/Rows/Header/Status/Line/Mode0"]
+unique_name_in_owner = true
+theme_type_variation = &"Bold"
+text = "LAN HOST"
+theme_override_font_sizes/font_size = 15
+
+[node name="Code0" type="VBoxContainer" parent="SafeArea64/Rows/Header/Status/Line"]
+mouse_filter = 2
+size_flags_vertical = 4
+custom_minimum_size = Vector2(112, 0)
+theme_override_constants/separation = -2
+
+[node name="Head" type="Label" parent="SafeArea64/Rows/Header/Status/Line/Code0"]
+theme_type_variation = &"Note"
+text = "ROOM CODE"
+theme_override_font_sizes/font_size = 12
+
+[node name="Code" type="Label" parent="SafeArea64/Rows/Header/Status/Line/Code0"]
+unique_name_in_owner = true
+theme_type_variation = &"Bold"
+text = "WP-884K"
+theme_override_font_sizes/font_size = 20
+
+[node name="Copy" type="Button" parent="SafeArea64/Rows/Header/Status/Line"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 52)
+text = "COPY"
+theme_override_font_sizes/font_size = 21
+script = ExtResource("10")
+reach = 16.0
+
+[node name="Ping0" type="VBoxContainer" parent="SafeArea64/Rows/Header/Status/Line"]
+mouse_filter = 2
+size_flags_vertical = 4
+custom_minimum_size = Vector2(62, 0)
+theme_override_constants/separation = -2
+
+[node name="Head" type="Label" parent="SafeArea64/Rows/Header/Status/Line/Ping0"]
+theme_type_variation = &"Note"
+text = "PING"
+theme_override_font_sizes/font_size = 12
+
+[node name="Ping" type="Label" parent="SafeArea64/Rows/Header/Status/Line/Ping0"]
+unique_name_in_owner = true
+theme_type_variation = &"Bold"
+text = "--"
+theme_override_font_sizes/font_size = 15
+
+[node name="PingBars" type="Control" parent="SafeArea64/Rows/Header/Status/Line"]
+unique_name_in_owner = true
+mouse_filter = 2
+size_flags_vertical = 4
+custom_minimum_size = Vector2(34, 22)
+script = ExtResource("15")
+
+[node name="Middle" type="HBoxContainer" parent="SafeArea64/Rows"]
+mouse_filter = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="Left" type="VBoxContainer" parent="SafeArea64/Rows/Middle"]
+mouse_filter = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.385
+theme_override_constants/separation = 10
+
+[node name="Session" type="PanelContainer" parent="SafeArea64/Rows/Middle/Left"]
+mouse_filter = 2
+theme_type_variation = &"InsetPanel"
+
+[node name="Lines" type="VBoxContainer" parent="SafeArea64/Rows/Middle/Left/Session"]
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Modes" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Left/Session/Lines"]
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Host" type="Button" parent="SafeArea64/Rows/Middle/Left/Session/Lines/Modes"]
+unique_name_in_owner = true
+toggle_mode = true
+custom_minimum_size = Vector2(0, 72)
+size_flags_horizontal = 3
+theme_type_variation = &"ChoiceButton"
+text = "HOST"
+script = ExtResource("10")
+reach = 6.0
+
+[node name="Join" type="Button" parent="SafeArea64/Rows/Middle/Left/Session/Lines/Modes"]
+unique_name_in_owner = true
+toggle_mode = true
+custom_minimum_size = Vector2(0, 72)
+size_flags_horizontal = 3
+theme_type_variation = &"ChoiceButton"
+text = "JOIN"
+script = ExtResource("10")
+reach = 6.0
+
+[node name="Solo" type="Button" parent="SafeArea64/Rows/Middle/Left/Session/Lines/Modes"]
+unique_name_in_owner = true
+toggle_mode = true
+custom_minimum_size = Vector2(0, 72)
+size_flags_horizontal = 3
+theme_type_variation = &"ChoiceButton"
+text = "SOLO"
+script = ExtResource("10")
+reach = 6.0
+
+[node name="EnterCode" type="Button" parent="SafeArea64/Rows/Middle/Left/Session/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+alignment = 0
+text = "[ ENTER 6-CHARACTER CODE ]"
+theme_type_variation = &"CodeButton"
+script = ExtResource("10")
+reach = 12.0
+
+[node name="Wifi" type="TextureRect" parent="SafeArea64/Rows/Middle/Left/Session/Lines/EnterCode"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -10.0
+offset_bottom = 10.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40
+offset_right = -14
+modulate = Color(0.7725, 0.8157, 0.8471, 1)
+texture = ExtResource("14")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Map" type="PanelContainer" parent="SafeArea64/Rows/Middle/Left"]
+mouse_filter = 2
+size_flags_vertical = 3
+theme_type_variation = &"InsetPanel"
+
+[node name="Lines" type="VBoxContainer" parent="SafeArea64/Rows/Middle/Left/Map"]
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Banner" type="TextureRect" parent="SafeArea64/Rows/Middle/Left/Map/Lines"]
+unique_name_in_owner = true
+mouse_filter = 2
+size_flags_vertical = 3
+clip_contents = true
+expand_mode = 1
+stretch_mode = 6
+
+[node name="MapName" type="Label" parent="SafeArea64/Rows/Middle/Left/Map/Lines"]
+unique_name_in_owner = true
+theme_type_variation = &"RowName"
+text = "MAP: WAIPU HOSPITAL"
+clip_text = true
+
+[node name="MapFacts" type="Label" parent="SafeArea64/Rows/Middle/Left/Map/Lines"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+text = "4 FLOORS · 16 ROOMS"
+
+[node name="ChangeMap" type="Button" parent="SafeArea64/Rows/Middle/Left/Map/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+alignment = 0
+text = "  CHANGE MAP"
+theme_override_font_sizes/font_size = 23
+script = ExtResource("10")
+reach = 6.5
+
+[node name="ChangeNote" type="Label" parent="SafeArea64/Rows/Middle/Left/Map/Lines/ChangeMap"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+text = "HOST ONLY"
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -140.0
+offset_right = -16.0
+horizontal_alignment = 2
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 12
+
+[node name="Stage" type="Control" parent="SafeArea64/Rows/Middle"]
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="Picture" type="SubViewportContainer" parent="SafeArea64/Rows/Middle/Stage"]
+unique_name_in_owner = true
+mouse_filter = 2
+stretch = true
+
+[node name="View" type="SubViewport" parent="SafeArea64/Rows/Middle/Stage/Picture"]
+own_world_3d = true
+handle_input_locally = false
+msaa_3d = 1
+size = Vector2i(820, 420)
+
+[node name="SquadStage" parent="SafeArea64/Rows/Middle/Stage/Picture/View" instance=ExtResource("16")]
+unique_name_in_owner = true
+
+[node name="Bays" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Stage"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Bay1" parent="SafeArea64/Rows/Middle/Stage/Bays" instance=ExtResource("17")]
+slot = 0
+
+[node name="Bay2" parent="SafeArea64/Rows/Middle/Stage/Bays" instance=ExtResource("17")]
+slot = 1
+
+[node name="Bay3" parent="SafeArea64/Rows/Middle/Stage/Bays" instance=ExtResource("17")]
+slot = 2
+
+[node name="Footer" type="HBoxContainer" parent="SafeArea64/Rows"]
+custom_minimum_size = Vector2(0, 85)
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Your" type="Label" parent="SafeArea64/Rows/Footer"]
+theme_type_variation = &"Note"
+text = "YOUR
+SURVIVOR:"
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 13
+
+[node name="Picks" type="HBoxContainer" parent="SafeArea64/Rows/Footer"]
+unique_name_in_owner = true
+mouse_filter = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+
+[node name="Pick1" type="Button" parent="SafeArea64/Rows/Footer/Picks"]
+toggle_mode = true
+custom_minimum_size = Vector2(148, 72)
+theme_type_variation = &"ChoiceButton"
+script = ExtResource("10")
+reach = 6.0
+
+[node name="Pick2" type="Button" parent="SafeArea64/Rows/Footer/Picks"]
+toggle_mode = true
+custom_minimum_size = Vector2(148, 72)
+theme_type_variation = &"ChoiceButton"
+script = ExtResource("10")
+reach = 6.0
+
+[node name="Pick3" type="Button" parent="SafeArea64/Rows/Footer/Picks"]
+toggle_mode = true
+custom_minimum_size = Vector2(148, 72)
+theme_type_variation = &"ChoiceButton"
+script = ExtResource("10")
+reach = 6.0
+
+[node name="Say" type="Label" parent="SafeArea64/Rows/Footer"]
+unique_name_in_owner = true
+theme_type_variation = &"Body"
+text = ""
+size_flags_horizontal = 3
+size_flags_vertical = 4
+autowrap_mode = 2
+max_lines_visible = 3
+theme_override_font_sizes/font_size = 14
+
+[node name="Start" type="Button" parent="SafeArea64/Rows/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(352, 76)
+size_flags_vertical = 4
+theme_type_variation = &"MainButton"
+script = ExtResource("10")
+reach = 6.0
+
+[node name="Edge" type="ColorRect" parent="SafeArea64/Rows/Footer/Start"]
+anchor_bottom = 1.0
+offset_right = 4.0
+mouse_filter = 2
+color = Color(0.851, 0.2196, 0.1608, 1)
+
+[node name="Lines" type="VBoxContainer" parent="SafeArea64/Rows/Footer/Start"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 20.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = -4
+
+[node name="StartText" type="Label" parent="SafeArea64/Rows/Footer/Start/Lines"]
+unique_name_in_owner = true
+theme_type_variation = &"ItemName"
+text = "START CO-OP MATCH"
+theme_override_font_sizes/font_size = 27
+
+[node name="Count" type="Label" parent="SafeArea64/Rows/Footer/Start/Lines"]
+unique_name_in_owner = true
+theme_type_variation = &"Note"
+text = "(1/1 READY)"
+theme_override_colors/font_color = Color(0.298, 0.651, 0.4784, 1)
+
+[node name="Arrow" type="TextureRect" parent="SafeArea64/Rows/Footer/Start"]
+mouse_filter = 2
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -11.0
+offset_bottom = 11.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -48
+offset_right = -18
+modulate = Color(1, 1, 1, 1)
+texture = ExtResource("12")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="JoinPanel" parent="." instance=ExtResource("18")]
+unique_name_in_owner = true
+visible = false
+
+[node name="InvitePanel" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196, 0.0275, 0.0392, 0.86)
+theme = ExtResource("8")
+
+[node name="Center" type="CenterContainer" parent="InvitePanel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="InvitePanel/Center"]
+custom_minimum_size = Vector2(720, 0)
+
+[node name="Lines" type="VBoxContainer" parent="InvitePanel/Center/Panel"]
+theme_override_constants/separation = 12
+
+[node name="Head" type="Label" parent="InvitePanel/Center/Panel/Lines"]
+theme_type_variation = &"Eyebrow"
+text = "YOUR ROOM CODE"
+
+[node name="BigCode" type="Label" parent="InvitePanel/Center/Panel/Lines"]
+unique_name_in_owner = true
+theme_type_variation = &"Bold"
+text = "WP-884K"
+theme_override_font_sizes/font_size = 84
+
+[node name="Steps" type="Label" parent="InvitePanel/Center/Panel/Lines"]
+theme_type_variation = &"Body"
+text = "1  Both phones on the same Wi-Fi, or on your hotspot.
+2  Your friend opens CO-OP and taps JOIN.
+3  They type this code, or tap your room in the list."
+theme_override_font_sizes/font_size = 18
+
+[node name="CloseInvite" type="Button" parent="InvitePanel/Center/Panel/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(175, 85)
+size_flags_horizontal = 8
+text = "CLOSE"

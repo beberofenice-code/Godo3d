@@ -12,9 +12,9 @@ They follow the sheets `docs/sketches/ui/00` to `04_pause_menu` and are in `scen
 - Map select: one card for each `.tres` in `maps/` that is listed in `maps` on `scenes/ui/map_select.tscn`. A locked map shows nothing of itself.
   Waipu Hospital opens the grey-box, until its own first scene is built. Change `entry_scene_path` in `maps/waipu_hospital.tres` then.
 - Character select: one card for each `.tres` in `characters/` that is listed in `characters` on `scenes/ui/character_select.tscn`.
-  Pedro and Jose are locked until the game is finished as Lukas, and until they have a story: give them a `model_scene` then.
+  In the solo game Pedro and Jose are locked until it is finished as Lukas, and until they have a story: give them a `model_scene` then.
   The last screen of the ending calls `Progress.finish()`. That is kept in `user://progress.cfg`, which NEW GAME does not touch.
-  The meters and the faster repair are words only so far. The level always starts Lukas; who was picked is in `GameSession.selected_character`.
+  The meters and the faster repair are words only so far. Who was picked is in `GameSession.selected_character`.
 - Loading: the bar is the loader's real progress. `tools/build_sounds.py` mixes Pedro's call from his recording, see Pedro below.
   When a line moves in it, change `line_times` on `scenes/ui/loading_screen.tscn` as well. Its import needs Compress Mode set to PCM, or the sound wave stays flat.
 - Pause: the button in the top left corner, Escape, the phone's back button, a call or leaving the app. `scenes/ui/pause_menu.tscn` is part of the player.
@@ -32,6 +32,26 @@ Escape or the phone's back button goes one screen back.
     godot --headless --path . --fixed-fps 60 -s tests/menus.gd
     godot --headless --path . --fixed-fps 60 -s tests/settings.gd
     godot --headless --path . --fixed-fps 60 -s tests/saving.gd
+
+## Co-op
+
+Up to three phones on the same Wi-Fi or hotspot, sheet `docs/sketches/ui/05_multiplayer_lobby_screen.svg`. CO-OP in the main menu opens the lobby and with it a room.
+
+**So far the players share the building, and see each other walk, crouch, look and use the flashlight. Doors, items, puzzles and scenes happen on each phone by itself.**
+Until the host decides about them for everybody, Dr. Jose, the night nurse and the stalker stay away (`_settle_match()` in `scripts/greybox.gd`). A match is never saved, and never touches the save of the solo game or what is unlocked.
+
+- `scripts/net/network.gd` is the autoload `NetworkManager`: who is in, who plays whom, who is ready, and where everybody is. The host is peer 1 and decides. It uses UDP port 8841.
+  All calls go through this one node, because it is there on every phone while the hospital still loads. So there is no MultiplayerSpawner or MultiplayerSynchronizer as on the sheet.
+- `scripts/net/room_code.gd`: the six characters are the host's local address, mixed up. No server is needed, and a code only works on the same network.
+- `scripts/net/room_finder.gd`: the host calls out his room once a second on UDP port 8840, and JOIN lists what it hears. Some routers keep devices apart ("AP isolation"); then neither works, and a hotspot does.
+- `scripts/net/team.gd` in the hospital sends the player's place 20 times a second and has a `Teammate` for each friend. He is shown 0.12 s late, so that he walks smoothly. Nobody bumps into a teammate.
+- `scripts/survivor_body.gd` is the body of a survivor, for the player himself and for teammates. In co-op all three can be picked: `body_scene` in `characters/*.tres`. `tools/build_surgeon.py` builds Jose as a survivor, `tools/human.py` is what the bodies share.
+- Phones need the same version of the game, test build number included.
+- The menu does not stop a match. When the host leaves, it ends for everybody; when a guest leaves, the others go on.
+
+    godot --headless --path . --fixed-fps 60 -s tests/coop.gd
+
+The test starts more copies of the game by itself (`tests/coop_friend.gd`) and lets them join, load, walk and leave. To try it by hand, start the game on two computers; two on one computer cannot both open a room, so tap JOIN on the second.
 
 ## Android test app
 
@@ -633,6 +653,7 @@ One line at the top of the screen says what to do next, through all ten missions
 `goals.gd` checks the goal line and the hints. Its parts are `mission_1`, `first_floor`, `second_floor`, `third_floor`, `morgue`, `ending`, `hints`, `puzzles`, `other_order` and `saved`.
 `walk_opening.gd` walks the opening from the ambulance doors to the red gate on the lobby stairs.
 `lukas.gd` checks his size, animations, feet and views.
+`coop.gd` checks co-op. Its parts are `codes`, `bodies`, `lobby`, `refused`, `gone`, `screen`, `join`, `sizes`, `host`, `guest` and `three`.
 `jose.gd` checks Dr. Jose. Its parts are `body`, `round`, `hunt`, `hide` and `sneak`.
 `landing.gd` checks the way up and the landing. Its parts are `climb`, `pedro`, `dark` and `safe`.
 `third_floor.gd` checks the third floor arrival and the west wing. Its parts are `climb`, `lever`, `west` and `saved`.

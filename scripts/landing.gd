@@ -10,6 +10,12 @@ extends Node3D
 		if is_node_ready():
 			_show_dark()
 
+## A friend plays Pedro in co-op, so nobody waits at the desk.
+var pedro_is_out := false:
+	set(value):
+		pedro_is_out = value
+		_show_dark()
+
 const SHOVE_TIME := 0.8
 ## Where the barricade ends up: which thing, its place, its turn in degrees.
 const PUSHED := [
@@ -74,7 +80,7 @@ func load_state(state: Dictionary) -> void:
 func _show_dark() -> void:
 	_lantern.lit = not dark or west_open
 	_smoke.emitting = not _lantern.lit
-	_pedro.visible = not dark
+	_pedro.visible = not dark and not pedro_is_out
 	# Also takes his body out of the way.
-	_pedro.process_mode = Node.PROCESS_MODE_DISABLED if dark else Node.PROCESS_MODE_INHERIT
+	_pedro.process_mode = Node.PROCESS_MODE_DISABLED if not _pedro.visible else Node.PROCESS_MODE_INHERIT
 	_radio.set_present(dark)

@@ -27,6 +27,7 @@ buses/default_bus_layout="res://default_bus_layout.tres"
 SettingsManager="*res://scenes/ui/settings_manager.tscn"
 SoundGuard="*res://scripts/sound_guard.gd"
 StartDiary="*res://scripts/start_diary.gd"
+NetworkManager="*res://scripts/net/network.gd"
 
 [debug]
 

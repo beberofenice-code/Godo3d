@@ -6,6 +6,8 @@ const DEFAULT_CHARACTER := "lukas"
 static var selected_map: MapData
 ## Null when a level is run on its own.
 static var selected_character: CharacterData
+## Co-op: everybody in the room, see scripts/net/network.gd. Empty in a solo game.
+static var players := {}
 
 
 static func character_id() -> String:

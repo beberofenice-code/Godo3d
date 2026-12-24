@@ -34,6 +34,7 @@ fill_to = Vector2(0, 1)
 script = ExtResource("1")
 loading_scene = "res://scenes/ui/loading_screen.tscn"
 map_select_scene = "res://scenes/ui/map_select.tscn"
+lobby_scene = "res://scenes/ui/squad_lobby.tscn"
 third_floor_start = "res://maps/third_floor_start.json"
 
 [node name="Live3DCorridorCam" type="SubViewportContainer" parent="."]
@@ -188,6 +189,13 @@ custom_minimum_size = Vector2(185, 85)
 theme_type_variation = &"QuietButton"
 text = "NEW GAME"
 alignment = 0
+
+[node name="CoOp" type="Button" parent="SafeArea/Row/Left/First"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 69)
+size_flags_vertical = 4
+text = "CO-OP"
+script = ExtResource("6")
 
 [node name="SaveNote" type="Label" parent="SafeArea/Row/Left"]
 unique_name_in_owner = true

@@ -1,0 +1,69 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/pedro/pedro.glb" id="1"]
+[ext_resource type="Script" path="res://scripts/survivor_body.gd" id="2"]
+[ext_resource type="Material" path="res://assets/characters/pedro/body.tres" id="3"]
+[ext_resource type="Material" path="res://assets/characters/pedro/metal.tres" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="Black"]
+albedo_color = Color(0.09, 0.1, 0.11, 1)
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="Tube"]
+material = SubResource("Black")
+top_radius = 0.017
+bottom_radius = 0.017
+height = 0.17
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Head"]
+material = SubResource("Black")
+top_radius = 0.018
+bottom_radius = 0.029
+height = 0.05
+radial_segments = 12
+rings = 0
+
+[sub_resource type="StandardMaterial3D" id="Lit"]
+shading_mode = 0
+albedo_color = Color(1, 0.9451, 0.8392, 1)
+
+[sub_resource type="CylinderMesh" id="Glass"]
+material = SubResource("Lit")
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.004
+radial_segments = 12
+rings = 0
+
+[node name="PedroBody" type="Node3D" node_paths=PackedStringArray("lamp_glass")]
+script = ExtResource("2")
+body_material = ExtResource("3")
+metal_material = ExtResource("4")
+stand = "Stand"
+lamp_bone = "LeftHand"
+lamp_at = Vector3(-0.038, -0.27, 0.012)
+lamp_glass = NodePath("Hand/Torch/Glass")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Hand" type="BoneAttachment3D" parent="."]
+bone_name = "LeftHand"
+bone_idx = 10
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Skeleton3D")
+
+[node name="Torch" type="MeshInstance3D" parent="Hand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.038, -0.12, 0.012)
+mesh = SubResource("Tube")
+
+[node name="Head" type="MeshInstance3D" parent="Hand/Torch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.108, 0)
+mesh = SubResource("Head")
+
+[node name="Glass" type="MeshInstance3D" parent="Hand/Torch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.134, 0)
+cast_shadow = 0
+mesh = SubResource("Glass")

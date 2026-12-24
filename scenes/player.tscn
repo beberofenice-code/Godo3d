@@ -65,7 +65,7 @@ fov = 60.0
 near = 0.05
 far = 80.0
 
-[node name="Lukas" parent="." instance=ExtResource("4")]
+[node name="Body" parent="." instance=ExtResource("4")]
 
 [node name="Lamp" type="Node" parent="."]
 script = ExtResource("8")

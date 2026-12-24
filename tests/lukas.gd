@@ -22,10 +22,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _wait(30)
-	skeleton = player.lukas.find_children("*", "Skeleton3D", true, false)[0]
+	skeleton = player.body.find_children("*", "Skeleton3D", true, false)[0]
 	var mesh: MeshInstance3D = skeleton.get_child(0)
 	check(absf(mesh.get_aabb().size.y - 1.78) < 0.02, "1.78 m tall: %.3f" % mesh.get_aabb().size.y)
-	check(player.lukas.current_animation() == "Idle", "stands with Idle")
+	check(player.body.current_animation() == "Idle", "stands with Idle")
 	var toe := _at("LeftToes") - _at(LEFT_FOOT)
 	check(toe.z < -0.05, "faces the same way as the player")
 	var hand := _at("LeftHand")
@@ -37,7 +37,7 @@ func _run() -> void:
 	await _wait(2)
 	Input.action_release("crouch")
 	await _wait(40)
-	check(player.lukas.current_animation() == "CrouchIdle", "crouches with CrouchIdle")
+	check(player.body.current_animation() == "CrouchIdle", "crouches with CrouchIdle")
 	check(_at("Head").y < 1.0, "head is low when crouched: %.2f" % _at("Head").y)
 	await _gait([], "CrouchWalk", 1.8)
 
@@ -60,7 +60,7 @@ func _gait(held: Array, title: String, speed: float) -> void:
 	for action: String in held + ["move_forward"]:
 		Input.action_press(action)
 	await _wait(60)
-	check(player.lukas.current_animation() == title, "moves with %s" % title)
+	check(player.body.current_animation() == title, "moves with %s" % title)
 	check(absf(player.get_real_velocity().length() - speed) < 0.05, "%s goes %.1f m/s" % [title, speed])
 	var worst := 0.0
 	var planted := Vector3.INF

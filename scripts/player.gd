@@ -57,7 +57,7 @@ var _stride := 0.0
 var _sway := 0.0
 
 @onready var head: Node3D = $Head
-@onready var lukas: Lukas = $Lukas
+@onready var body: SurvivorBody = $Body
 @onready var flashlight: SpotLight3D = $Head/Camera/Flashlight
 @onready var ray: RayCast3D = $Head/Camera/InteractRay
 @onready var measure_ray: RayCast3D = $Head/Camera/MeasureRay
@@ -73,6 +73,8 @@ var _sway := 0.0
 
 
 func _ready() -> void:
+	if GameSession.selected_character and GameSession.selected_character.body_scene.resource_path != body.scene_file_path:
+		_put_on(GameSession.selected_character.body_scene)
 	_outside_arm.add_excluded_object(get_rid())
 	_show_view()
 	add_to_group("settings")
@@ -117,7 +119,7 @@ func _physics_process(delta: float) -> void:
 		_set_crouched(not crouched)
 	if Input.is_action_just_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
-		lukas.set_lamp(flashlight.visible)
+		body.set_lamp(flashlight.visible)
 	if Input.is_action_just_pressed("change_view"):
 		view = ((view + 1) % View.size()) as View
 		_show_view()
@@ -141,7 +143,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	# Pushing a wall costs nothing.
 	_use_breath(running and Vector2(get_real_velocity().x, get_real_velocity().z).length() > walk_speed + 0.1, delta)
-	lukas.move(global_basis.inverse() * get_real_velocity(), crouched, delta)
+	body.move(global_basis.inverse() * get_real_velocity(), crouched, delta)
 	_bob_head(delta)
 
 	var target := interaction_target()
@@ -236,10 +238,21 @@ func hide_in(place: HidingPlace) -> void:
 		_set_crouched(true, true)
 	_lamp_was_on = flashlight.visible
 	flashlight.visible = false
-	lukas.set_lamp(false)
+	body.set_lamp(false)
 	hud.show_prompt("")
 	await bend(place.inside.global_position, place.inside.global_rotation.y, 0.0, place.eye, HidingPlace.SECONDS)
 	hidden_in = place
+
+
+## Another body than Lukas's. Only its shadow is seen, and himself from outside.
+func _put_on(scene: PackedScene) -> void:
+	var at := body.get_index()
+	remove_child(body)
+	body.queue_free()
+	body = scene.instantiate()
+	body.name = "Body"
+	add_child(body)
+	move_child(body, at)
 
 
 func see_layers(layers: int) -> void:
@@ -256,7 +269,7 @@ func _come_out() -> void:
 	hud.show_prompt("")
 	await bend(place.outside.global_position, rotation.y, 0.0, CROUCH_HEIGHT - EYE_BELOW_TOP, HidingPlace.SECONDS)
 	flashlight.visible = _lamp_was_on and lamp.charge > 0.0
-	lukas.set_lamp(flashlight.visible)
+	body.set_lamp(flashlight.visible)
 	frozen = false
 
 
@@ -354,7 +367,7 @@ func _show_view() -> void:
 	var outside := view != View.EYES
 	_outside_arm.rotation.y = PI if view == View.FRONT else 0.0
 	(_outside if outside else _eyes).make_current()
-	lukas.set_seen(outside)
+	body.set_seen(outside)
 	hud.show_crosshair(not outside)
 
 

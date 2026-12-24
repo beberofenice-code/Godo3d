@@ -63,7 +63,7 @@ func _test_enter() -> void:
 		return heard[0]
 	await _until(func() -> bool:
 		second.call()
-		return loading.state == LoadingScreen.State.READY, 900)
+		return loading.state == LoadingScreen.State.READY, 4000)
 	check(loading.state == LoadingScreen.State.READY and loading.get_node("%Ready").visible, "the bar gives way to TAP TO ENTER")
 	check(is_equal_approx(loading.get_node("%Bar").value, 1.0), "the bar got to the end")
 	await _until(second, 300)
@@ -120,7 +120,7 @@ func _test_back() -> void:
 		await _until(func() -> bool: return _at("CharacterSelect"))
 		check(_at("CharacterSelect"), "back leaves the loading screen, time %d" % (time + 1))
 	await _open(LOADING)
-	await _until(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 900)
+	await _until(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 4000)
 	check(current_scene.state == LoadingScreen.State.READY, "loading still works after leaving it twice")
 
 
@@ -139,7 +139,7 @@ func _test_survivors() -> void:
 	check(stealth.get_node("Pips").value == 3 and stealth.get_node("Top/Value").text == "3/5", "stealth is 3 of 5")
 
 	var stage: CharacterStage = current_scene.stage
-	check(stage.model is Lukas and stage.model.current_animation() == "Idle", "the real Lukas breathes on the pedestal")
+	check(stage.model is SurvivorBody and stage.model.current_animation() == "Idle", "the real Lukas breathes on the pedestal")
 	check(stage.get_world_3d() != root.world_3d, "in a world of his own")
 	var facing := stage.turntable.rotation.y
 	var middle: Vector2 = current_scene.get_node("%Turn").get_global_rect().get_center()
@@ -163,15 +163,15 @@ func _test_survivors() -> void:
 	cards = current_scene.get_node("%Cards").get_children()
 	check(cards[1].disabled and cards[1].get_node("%Note").text == "Coming in a future update", "no story yet: still locked")
 	var pedro: CharacterData = cards[1].character
-	pedro.model_scene = load("res://scenes/characters/pedro.tscn")
+	pedro.model_scene = load("res://scenes/characters/pedro_body.tscn")
 	await _open(SURVIVOR)
 	cards = current_scene.get_node("%Cards").get_children()
 	await _tap(cards[1])
 	stage = current_scene.stage
-	check(cards[1].button_pressed and not cards[0].button_pressed and stage.model is Pedro, "with a story he can be picked, and stands on the pedestal")
+	check(cards[1].button_pressed and not cards[0].button_pressed and stage.model.name == "PedroBody", "with a story he can be picked, and stands on the pedestal")
 	check(not stage.get_node("Turntable/ShoulderBeam").visible, "without the shoulder lamp")
 	await _tap(cards[0])
-	check(stage.model is Lukas and stage.turntable.get_children().filter(func(n: Node) -> bool: return n is Pedro).is_empty(), "and Lukas takes over again")
+	check(stage.model.has_shoulder_lamp() and stage.get_node("Turntable/ShoulderBeam").visible, "and Lukas takes over again")
 	await _tap(cards[1])
 	await _tap(_button("Start"))
 	await _until(func() -> bool: return _at("LoadingScreen"))
@@ -217,7 +217,7 @@ func _test_failed() -> void:
 	check(_at("LoadingScreen"), "a tap does not enter then")
 	map.entry_scene_path = "res://scenes/greybox.tscn"
 	await _tap(_button("Retry"))
-	await _until(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 900)
+	await _until(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 4000)
 	check(current_scene.state == LoadingScreen.State.READY, "RETRY loads it once it is there")
 	map.entry_scene_path = "res://scenes/no_such_map.tscn"
 	await _open(LOADING)

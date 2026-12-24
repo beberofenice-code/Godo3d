@@ -28,6 +28,10 @@ func _ready() -> void:
 	%MainMenu.pressed.connect(_show_ask.bind(true))
 	%Stay.pressed.connect(_show_ask.bind(false))
 	%Leave.pressed.connect(_on_leave)
+	if Network.in_match():
+		%Eyebrow.text = "BETTER TO BE OUT // CO-OP"
+		%Title.text = "MENU"
+		%Still.text = "The others play on. You stand still."
 	_settings.closed.connect(_on_settings_closed)
 
 
@@ -79,7 +83,11 @@ func pause() -> void:
 		return
 	_player.hud.touch.let_go()
 	_fill()
-	get_tree().paused = true
+	if Network.in_match():
+		# The others play on, so only he stands still.
+		_player.process_mode = PROCESS_MODE_DISABLED
+	else:
+		get_tree().paused = true
 	Input.emulate_mouse_from_touch = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_ask.hide()
@@ -92,6 +100,7 @@ func resume() -> void:
 	Input.emulate_mouse_from_touch = false
 	if not DisplayServer.is_touchscreen_available():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_player.process_mode = PROCESS_MODE_INHERIT
 	get_tree().paused = false
 
 
@@ -126,6 +135,9 @@ func _fill() -> void:
 	var save := SaveGame.read()
 	%Where.text = "%s, %s" % [save.lantern.to_upper(), save.floor.to_upper()] if save else "NONE YET"
 	%AskText.text = "CONTINUE brings you back to %s." % save.lantern if save else "You will start again at the ambulance doors."
+	if Network.in_match():
+		%Where.text = "NOT IN CO-OP"
+		%AskText.text = "You are the host: the match ends for everybody." if Network.it.is_host() else "The others play on without you."
 	%ItemName.text = "NOTHING"
 	%ItemDoes.text = "Your pockets are empty."
 	if _player.items:
@@ -164,6 +176,8 @@ func _on_leave() -> void:
 	var fade := create_tween()
 	fade.tween_property(black, "color:a", 1.0, MenuScreen.FADE)
 	await fade.finished
+	if Network.in_match():
+		Network.it.leave()
 	get_tree().paused = false
 	get_tree().change_scene_to_file(main_menu_scene)
 

@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=30 format=3]
+[gd_resource type="Theme" load_steps=32 format=3]
 
 [ext_resource type="FontFile" path="res://assets/menu/fonts/barlow_condensed_500.woff2" id="1"]
 [ext_resource type="FontFile" path="res://assets/menu/fonts/barlow_condensed_600.woff2" id="2"]
@@ -586,6 +586,31 @@ corner_radius_bottom_left = 3
 shadow_color = Color(0.851, 0.2196, 0.1608, 0.25)
 shadow_size = 5
 
+[sub_resource type="StyleBoxFlat" id="CodeField"]
+bg_color = Color(0.0353, 0.0471, 0.0627, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4784, 0.5333, 0.5882, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+content_margin_left = 14.0
+
+[sub_resource type="StyleBoxFlat" id="CodeNext"]
+bg_color = Color(0.0353, 0.0471, 0.0627, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.851, 0.2196, 0.1608, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [resource]
 default_font = ExtResource("4")
 default_font_size = 14
@@ -822,3 +847,43 @@ TestPanel/base_type = &"PanelContainer"
 TestPanel/styles/panel = SubResource("Test")
 ProgressBar/styles/background = SubResource("BarBack")
 ProgressBar/styles/fill = SubResource("BarFill")
+KeyButton/base_type = &"Button"
+KeyButton/colors/font_color = Color(0.9333, 0.9529, 0.9725, 1)
+KeyButton/colors/font_hover_color = Color(1, 1, 1, 1)
+KeyButton/colors/font_pressed_color = Color(1, 1, 1, 1)
+KeyButton/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+KeyButton/colors/font_focus_color = Color(1, 1, 1, 1)
+KeyButton/colors/font_disabled_color = Color(0.349, 0.3961, 0.451, 1)
+KeyButton/font_sizes/font_size = 24
+KeyButton/fonts/font = ExtResource("5")
+KeyButton/styles/normal = SubResource("Plain")
+KeyButton/styles/hover = SubResource("Plain")
+KeyButton/styles/pressed = SubResource("ChoiceOn")
+KeyButton/styles/hover_pressed = SubResource("ChoiceOn")
+KeyButton/styles/disabled = SubResource("Off")
+KeyButton/styles/focus = SubResource("Focus")
+CodeButton/base_type = &"Button"
+CodeButton/colors/font_color = Color(0.9333, 0.9529, 0.9725, 1)
+CodeButton/colors/font_hover_color = Color(1, 1, 1, 1)
+CodeButton/colors/font_pressed_color = Color(1, 1, 1, 1)
+CodeButton/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+CodeButton/colors/font_focus_color = Color(1, 1, 1, 1)
+CodeButton/colors/font_disabled_color = Color(0.349, 0.3961, 0.451, 1)
+CodeButton/font_sizes/font_size = 15
+CodeButton/fonts/font = ExtResource("4")
+CodeButton/styles/normal = SubResource("CodeField")
+CodeButton/styles/hover = SubResource("CodeField")
+CodeButton/styles/pressed = SubResource("ChoiceOn")
+CodeButton/styles/hover_pressed = SubResource("ChoiceOn")
+CodeButton/styles/disabled = SubResource("Off")
+CodeButton/styles/focus = SubResource("Focus")
+CodeBox/base_type = &"Label"
+CodeBox/colors/font_color = Color(1, 1, 1, 1)
+CodeBox/font_sizes/font_size = 32
+CodeBox/fonts/font = ExtResource("5")
+CodeBox/styles/normal = SubResource("Plain")
+CodeBoxNext/base_type = &"Label"
+CodeBoxNext/colors/font_color = Color(1, 1, 1, 1)
+CodeBoxNext/font_sizes/font_size = 32
+CodeBoxNext/fonts/font = ExtResource("5")
+CodeBoxNext/styles/normal = SubResource("CodeNext")

@@ -1,0 +1,404 @@
+class_name Network
+extends Node
+## Autoload NetworkManager: the phones of a co-op match, over local Wi-Fi or a hotspot. Sheet docs/sketches/ui/05.
+##
+## The host is peer 1 and decides who is in and who plays whom. All calls between the phones go through this node,
+## because it is there from the start on every phone, however long the hospital takes to load.
+## `GameSession.players` holds the team: peer id -> {name, character_id, slot, ready, ping}.
+
+## Somebody came, left, picked someone else, got ready, or has another ping.
+signal team_changed
+## We are in the room of a host.
+signal joined
+## Not in a room any more, or never got into one. why: one of the texts below.
+signal closed(why: String)
+## The host has started: time for the loading screen.
+signal called
+## Somebody has loaded the hospital, see `loaded`.
+signal loaded_changed
+## Everybody has.
+signal entered
+signal teammate_moved(id: int, place: Vector3, turn: Vector2, flags: int, at_ms: int)
+
+enum Phase { OFF, JOINING, LOBBY, LOADING, MATCH }
+
+const MOST := 3
+const NUMBERS: Array[String] = ["One", "Two", "Three"]
+const CHARACTERS: Array[String] = ["lukas", "pedro", "jose"]
+## Until a host must have answered, and until a guest must have said who he is, in ms.
+const PATIENCE := 6000
+## Without a sign of life for so long, in ms, a phone counts as gone.
+const GONE := 10000
+const PING_EVERY := 1000
+
+const NO_WIFI := "No Wi-Fi. Turn on Wi-Fi or your hotspot and try again."
+const PORT_TAKEN := "Another game on this phone is using the connection."
+const NO_ANSWER := "No room answers to this code. Both phones must be on the same Wi-Fi."
+const WRONG_CODE := "There is no room with this code any more."
+const OTHER_VERSION := "The host has another version of the game."
+const FULL := "This room is full."
+const PLAYING := "This squad is already inside."
+const HOST_GONE := "The host has left. The match is over."
+
+static var it: Network
+## Tests change it, so that several can run at once.
+static var port := 8841
+## Why the last match ended, for the lobby to show once.
+static var notice := ""
+
+var phase := Phase.OFF
+## Of the room we are in.
+var code := ""
+## Peer ids of those who are ready to enter the hospital.
+var loaded: Array[int] = []
+var finder := RoomFinder.new()
+
+## Times of the real clock, in ms. A phone that stutters must not give up early.
+var _asked_at := 0
+var _pinged_at := 0
+## Guests who have not said who they are: peer id -> since when.
+var _strangers := {}
+
+
+func _init() -> void:
+	process_mode = PROCESS_MODE_ALWAYS
+
+
+func _enter_tree() -> void:
+	it = self
+
+
+func _ready() -> void:
+	add_child(finder)
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected)
+	multiplayer.connection_failed.connect(_close.bind(NO_ANSWER))
+	multiplayer.server_disconnected.connect(_close.bind(HOST_GONE))
+
+
+## In the hospital together. False in every solo game.
+static func in_match() -> bool:
+	return it != null and it.phase == Phase.MATCH
+
+
+static func version() -> String:
+	return "%s/%d" % [ProjectSettings.get_setting("application/config/version"),
+			ProjectSettings.get_setting("application/config/test_build", 0)]
+
+
+func is_host() -> bool:
+	return phase != Phase.OFF and phase != Phase.JOINING and multiplayer.is_server()
+
+
+func my_id() -> int:
+	return multiplayer.get_unique_id()
+
+
+func me() -> Dictionary:
+	return GameSession.players.get(my_id(), {})
+
+
+## Opens a room. Empty, or why it did not work.
+func host(map: MapData) -> String:
+	leave()
+	var address := own_address()
+	if not address:
+		return NO_WIFI
+	var peer := ENetMultiplayerPeer.new()
+	# More than fit in, so that whoever is too many can be told so.
+	if peer.create_server(port, MOST + 3) != OK:
+		return PORT_TAKEN
+	multiplayer.multiplayer_peer = peer
+	GameSession.selected_map = map
+	code = RoomCode.make(address, randi())
+	phase = Phase.LOBBY
+	_add(1, "lukas")
+	return ""
+
+
+func join(room_code: String) -> void:
+	var address: String = finder.rooms[room_code].address if finder.rooms.has(room_code) else RoomCode.address(room_code)
+	leave()
+	if not address:
+		closed.emit(WRONG_CODE)
+		return
+	var peer := ENetMultiplayerPeer.new()
+	if peer.create_client(address, port) != OK:
+		closed.emit(NO_ANSWER)
+		return
+	code = room_code
+	multiplayer.multiplayer_peer = peer
+	phase = Phase.JOINING
+	_asked_at = Time.get_ticks_msec()
+
+
+## Out of the room. If it is the host's, it closes for everybody.
+func leave() -> void:
+	finder.stop()
+	phase = Phase.OFF
+	code = ""
+	GameSession.players = {}
+	loaded.clear()
+	_strangers.clear()
+	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+		multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+
+
+## Looks for rooms on this network. Only while not in one.
+func look_for_rooms() -> bool:
+	return finder.listen()
+
+
+func pick(character_id: String) -> void:
+	_pick.rpc_id(1, character_id)
+
+
+func set_ready(on: bool) -> void:
+	_set_ready.rpc_id(1, on)
+
+
+func all_ready() -> bool:
+	return not GameSession.players.is_empty() and GameSession.players.values().all(func(one: Dictionary) -> bool: return one.ready)
+
+
+## The host only: into the hospital with everyone who is here.
+func start_match() -> void:
+	if is_host() and phase == Phase.LOBBY and all_ready():
+		_call_in.rpc(GameSession.selected_map.map_id)
+
+
+## This phone has the hospital ready and its player wants to enter.
+func report_loaded() -> void:
+	_on_loaded.rpc_id(1)
+
+
+## Where we are, for the others. Lost packets do not matter, the next one comes at once.
+func send_move(place: Vector3, turn: Vector2, flags: int) -> void:
+	if phase == Phase.MATCH and GameSession.players.size() > 1:
+		_moved.rpc(place, turn, flags, Time.get_ticks_msec())
+
+
+## The address of this phone on the local network. Empty without one.
+static func own_address() -> String:
+	return pick_address(IP.get_local_interfaces())
+
+
+static func pick_address(interfaces: Array) -> String:
+	var best := ""
+	var best_rank := 9
+	for one: Dictionary in interfaces:
+		var title: String = one.name
+		# The phone network, tunnels and the like. Nobody next to him is on those.
+		if title.begins_with("lo") or ["rmnet", "ccmni", "pdp", "tun", "ppp", "clat", "v4-", "dummy", "p2p", "docker", "veth", "br-"].any(func(other: String) -> bool: return title.begins_with(other)):
+			continue
+		# His own hotspot first: the friends are on that one.
+		var rank := 1 if title.begins_with("wlan") else 2 if title.begins_with("e") else 3
+		if ["ap", "swlan", "softap"].any(func(spot: String) -> bool: return title.begins_with(spot)):
+			rank = 0
+		for address: String in one.addresses:
+			if address.count(".") == 3 and not address.begins_with("127.") and not address.begins_with("169.254.") and rank < best_rank:
+				best = address
+				best_rank = rank
+	return best
+
+
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_msec()
+	if phase == Phase.JOINING:
+		if now - _asked_at > PATIENCE:
+			_close(NO_ANSWER)
+		return
+	if not is_host():
+		return
+	for id: int in _strangers.keys():
+		if now - _strangers[id] > PATIENCE:
+			_strangers.erase(id)
+			multiplayer.multiplayer_peer.disconnect_peer(id)
+	if now - _pinged_at > PING_EVERY:
+		_pinged_at = now
+		_measure()
+
+
+func _measure() -> void:
+	var pings := {}
+	for id: int in multiplayer.get_peers():
+		var link := (multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id)
+		pings[id] = roundi(link.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
+	if pings:
+		_show_pings.rpc(pings)
+
+
+func _add(id: int, wish: String) -> void:
+	var slots := GameSession.players.values().map(func(one: Dictionary) -> int: return one.slot)
+	var slot := range(MOST).filter(func(i: int) -> bool: return i not in slots)[0] as int
+	var free := CHARACTERS.filter(func(one: String) -> bool: return not _is_taken(one))
+	GameSession.players[id] = {
+		"name": "Player_" + NUMBERS[slot],
+		"character_id": wish if wish in free else free[0],
+		"slot": slot,
+		# There is nobody the host would have to wait for with it.
+		"ready": id == 1,
+		"ping": 0,
+	}
+	_share()
+
+
+func _is_taken(character_id: String) -> bool:
+	return GameSession.players.values().any(func(one: Dictionary) -> bool: return one.character_id == character_id)
+
+
+## The host tells everybody who is in, and the network that there is room.
+func _share() -> void:
+	_show_team.rpc(GameSession.players, GameSession.selected_map.map_id)
+	if phase == Phase.LOBBY:
+		finder.call_out({
+			"game": RoomFinder.GAME, "version": version(), "code": code, "name": GameSession.players[1].name,
+			"map": GameSession.selected_map.display_name.get_slice(" ", 0).to_upper(),
+			"in": GameSession.players.size(), "most": MOST}, own_address())
+	else:
+		finder.stop()
+
+
+func _close(why: String) -> void:
+	if phase == Phase.OFF:
+		return
+	leave()
+	closed.emit(why)
+
+
+func _on_peer_connected(id: int) -> void:
+	# Guests are only tied to the host. He passes on what they say to each other.
+	if multiplayer.is_server() or id == 1:
+		(multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id).set_timeout(0, GONE / 2, GONE)
+	if multiplayer.is_server():
+		_strangers[id] = Time.get_ticks_msec()
+
+
+func _on_peer_disconnected(id: int) -> void:
+	_strangers.erase(id)
+	loaded.erase(id)
+	if is_host() and GameSession.players.erase(id):
+		_share()
+		_see_who_is_loaded()
+
+
+func _on_connected() -> void:
+	_hello.rpc_id(1, version(), code, GameSession.character_id())
+
+
+## A guest says who he is.
+@rpc("any_peer", "reliable")
+func _hello(his_version: String, his_code: String, wish: String) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if not is_host() or not _strangers.erase(id):
+		return
+	var why := ""
+	if his_version != version():
+		why = OTHER_VERSION
+	elif his_code != code:
+		why = WRONG_CODE
+	elif phase != Phase.LOBBY:
+		why = PLAYING
+	elif GameSession.players.size() >= MOST:
+		why = FULL
+	if not why:
+		_add(id, wish)
+		return
+	_refuse.rpc_id(id, why)
+	await get_tree().create_timer(1.0).timeout
+	if is_host() and id in multiplayer.get_peers():
+		multiplayer.multiplayer_peer.disconnect_peer(id)
+
+
+@rpc("authority", "reliable")
+func _refuse(why: String) -> void:
+	_close(why)
+
+
+@rpc("authority", "call_local", "reliable")
+func _show_team(players: Dictionary, map_id: String) -> void:
+	GameSession.players = players
+	if not multiplayer.is_server():
+		_take_map(map_id)
+	if phase == Phase.JOINING:
+		phase = Phase.LOBBY
+		joined.emit()
+	team_changed.emit()
+
+
+## Never more than a name, whatever the host sends.
+func _take_map(map_id: String) -> void:
+	if map_id.is_valid_ascii_identifier() and ResourceLoader.exists(SaveGame.map_path(map_id)):
+		GameSession.selected_map = load(SaveGame.map_path(map_id))
+
+
+@rpc("authority", "call_local", "unreliable")
+func _show_pings(pings: Dictionary) -> void:
+	for id: int in pings:
+		if GameSession.players.has(id):
+			GameSession.players[id].ping = pings[id]
+	team_changed.emit()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _pick(character_id: String) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if phase == Phase.LOBBY and GameSession.players.has(id) and character_id in CHARACTERS and not _is_taken(character_id):
+		GameSession.players[id].character_id = character_id
+		_share()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _set_ready(on: bool) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if phase == Phase.LOBBY and GameSession.players.has(id) and id != 1:
+		GameSession.players[id].ready = on
+		_share()
+
+
+@rpc("authority", "call_local", "reliable")
+func _call_in(map_id: String) -> void:
+	phase = Phase.LOADING
+	loaded.clear()
+	finder.stop()
+	_take_map(map_id)
+	GameSession.selected_character = load(SaveGame.character_path(me().character_id))
+	SaveGame.resuming = false
+	called.emit()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _on_loaded() -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if phase == Phase.LOADING and GameSession.players.has(id) and id not in loaded:
+		loaded.append(id)
+		_see_who_is_loaded()
+
+
+func _see_who_is_loaded() -> void:
+	if phase != Phase.LOADING:
+		return
+	_show_loaded.rpc(loaded)
+	if loaded.size() == GameSession.players.size():
+		_enter.rpc()
+
+
+@rpc("authority", "call_local", "reliable")
+func _show_loaded(ids: Array[int]) -> void:
+	loaded = ids
+	loaded_changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _enter() -> void:
+	phase = Phase.MATCH
+	entered.emit()
+
+
+@rpc("any_peer", "unreliable_ordered", "call_remote", 1)
+func _moved(place: Vector3, turn: Vector2, flags: int, at_ms: int) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if phase == Phase.MATCH and GameSession.players.has(id) and place.is_finite() and turn.is_finite():
+		teammate_moved.emit(id, place, turn, flags, at_ms)

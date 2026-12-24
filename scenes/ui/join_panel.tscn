@@ -1,0 +1,330 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/join_panel.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/tall_touch_button.gd" id="3"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="Round"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="JoinPanel" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196, 0.0275, 0.0392, 0.86)
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(1140, 0)
+
+[node name="Rows" type="VBoxContainer" parent="Center/Panel"]
+theme_override_constants/separation = 12
+
+[node name="Columns" type="HBoxContainer" parent="Center/Panel/Rows"]
+theme_override_constants/separation = 30
+
+[node name="Left" type="VBoxContainer" parent="Center/Panel/Rows/Columns"]
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.35
+theme_override_constants/separation = 10
+
+[node name="Head" type="Label" parent="Center/Panel/Rows/Columns/Left"]
+theme_type_variation = &"Eyebrow"
+text = "TYPE THE ROOM CODE OF THE HOST"
+
+[node name="Boxes" type="HBoxContainer" parent="Center/Panel/Rows/Columns/Left"]
+unique_name_in_owner = true
+theme_override_constants/separation = 7
+
+[node name="Box1" type="Label" parent="Center/Panel/Rows/Columns/Left/Boxes"]
+theme_type_variation = &"CodeBox"
+text = ""
+custom_minimum_size = Vector2(66, 66)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Box2" type="Label" parent="Center/Panel/Rows/Columns/Left/Boxes"]
+theme_type_variation = &"CodeBox"
+text = ""
+custom_minimum_size = Vector2(66, 66)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Dash" type="Label" parent="Center/Panel/Rows/Columns/Left/Boxes"]
+theme_type_variation = &"Bold"
+text = "-"
+theme_override_font_sizes/font_size = 26
+
+[node name="Box3" type="Label" parent="Center/Panel/Rows/Columns/Left/Boxes"]
+theme_type_variation = &"CodeBox"
+text = ""
+custom_minimum_size = Vector2(66, 66)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Box4" type="Label" parent="Center/Panel/Rows/Columns/Left/Boxes"]
+theme_type_variation = &"CodeBox"
+text = ""
+custom_minimum_size = Vector2(66, 66)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Box5" type="Label" parent="Center/Panel/Rows/Columns/Left/Boxes"]
+theme_type_variation = &"CodeBox"
+text = ""
+custom_minimum_size = Vector2(66, 66)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Box6" type="Label" parent="Center/Panel/Rows/Columns/Left/Boxes"]
+theme_type_variation = &"CodeBox"
+text = ""
+custom_minimum_size = Vector2(66, 66)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Space" type="Control" parent="Center/Panel/Rows/Columns/Left/Boxes"]
+size_flags_horizontal = 3
+
+[node name="Delete" type="Button" parent="Center/Panel/Rows/Columns/Left/Boxes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 66)
+text = "DELETE"
+theme_override_font_sizes/font_size = 22
+script = ExtResource("3")
+reach = 10.0
+
+[node name="Keys" type="GridContainer" parent="Center/Panel/Rows/Columns/Left"]
+unique_name_in_owner = true
+columns = 8
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="Right" type="VBoxContainer" parent="Center/Panel/Rows/Columns"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Head" type="Label" parent="Center/Panel/Rows/Columns/Right"]
+theme_type_variation = &"Eyebrow"
+text = "OR TAP A ROOM ON THIS WI-FI"
+
+[node name="Empty" type="Label" parent="Center/Panel/Rows/Columns/Right"]
+unique_name_in_owner = true
+theme_type_variation = &"Body"
+text = "Looking for rooms on this Wi-Fi..."
+autowrap_mode = 2
+custom_minimum_size = Vector2(300, 0)
+
+[node name="Rooms" type="VBoxContainer" parent="Center/Panel/Rows/Columns/Right"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="Room1" type="Button" parent="Center/Panel/Rows/Columns/Right/Rooms"]
+visible = false
+toggle_mode = true
+custom_minimum_size = Vector2(0, 85)
+theme_type_variation = &"ChoiceButton"
+
+[node name="Line" type="HBoxContainer" parent="Center/Panel/Rows/Columns/Right/Rooms/Room1"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 14.0
+offset_right = -14.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Dot" type="Panel" parent="Center/Panel/Rows/Columns/Right/Rooms/Room1/Line"]
+mouse_filter = 2
+custom_minimum_size = Vector2(10, 10)
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Round")
+
+[node name="Code" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room1/Line"]
+theme_type_variation = &"Bold"
+text = "WP-884K"
+
+[node name="Map" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room1/Line"]
+theme_type_variation = &"Note"
+text = "Waipu Hospital"
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="In" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room1/Line"]
+theme_type_variation = &"Bold"
+text = "1/3"
+
+[node name="Ms" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room1/Line"]
+theme_type_variation = &"Note"
+text = ""
+custom_minimum_size = Vector2(56, 0)
+horizontal_alignment = 2
+
+[node name="Room2" type="Button" parent="Center/Panel/Rows/Columns/Right/Rooms"]
+visible = false
+toggle_mode = true
+custom_minimum_size = Vector2(0, 85)
+theme_type_variation = &"ChoiceButton"
+
+[node name="Line" type="HBoxContainer" parent="Center/Panel/Rows/Columns/Right/Rooms/Room2"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 14.0
+offset_right = -14.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Dot" type="Panel" parent="Center/Panel/Rows/Columns/Right/Rooms/Room2/Line"]
+mouse_filter = 2
+custom_minimum_size = Vector2(10, 10)
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Round")
+
+[node name="Code" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room2/Line"]
+theme_type_variation = &"Bold"
+text = "WP-884K"
+
+[node name="Map" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room2/Line"]
+theme_type_variation = &"Note"
+text = "Waipu Hospital"
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="In" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room2/Line"]
+theme_type_variation = &"Bold"
+text = "1/3"
+
+[node name="Ms" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room2/Line"]
+theme_type_variation = &"Note"
+text = ""
+custom_minimum_size = Vector2(56, 0)
+horizontal_alignment = 2
+
+[node name="Room3" type="Button" parent="Center/Panel/Rows/Columns/Right/Rooms"]
+visible = false
+toggle_mode = true
+custom_minimum_size = Vector2(0, 85)
+theme_type_variation = &"ChoiceButton"
+
+[node name="Line" type="HBoxContainer" parent="Center/Panel/Rows/Columns/Right/Rooms/Room3"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 14.0
+offset_right = -14.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Dot" type="Panel" parent="Center/Panel/Rows/Columns/Right/Rooms/Room3/Line"]
+mouse_filter = 2
+custom_minimum_size = Vector2(10, 10)
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Round")
+
+[node name="Code" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room3/Line"]
+theme_type_variation = &"Bold"
+text = "WP-884K"
+
+[node name="Map" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room3/Line"]
+theme_type_variation = &"Note"
+text = "Waipu Hospital"
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="In" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room3/Line"]
+theme_type_variation = &"Bold"
+text = "1/3"
+
+[node name="Ms" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room3/Line"]
+theme_type_variation = &"Note"
+text = ""
+custom_minimum_size = Vector2(56, 0)
+horizontal_alignment = 2
+
+[node name="Room4" type="Button" parent="Center/Panel/Rows/Columns/Right/Rooms"]
+visible = false
+toggle_mode = true
+custom_minimum_size = Vector2(0, 85)
+theme_type_variation = &"ChoiceButton"
+
+[node name="Line" type="HBoxContainer" parent="Center/Panel/Rows/Columns/Right/Rooms/Room4"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 14.0
+offset_right = -14.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Dot" type="Panel" parent="Center/Panel/Rows/Columns/Right/Rooms/Room4/Line"]
+mouse_filter = 2
+custom_minimum_size = Vector2(10, 10)
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Round")
+
+[node name="Code" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room4/Line"]
+theme_type_variation = &"Bold"
+text = "WP-884K"
+
+[node name="Map" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room4/Line"]
+theme_type_variation = &"Note"
+text = "Waipu Hospital"
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="In" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room4/Line"]
+theme_type_variation = &"Bold"
+text = "1/3"
+
+[node name="Ms" type="Label" parent="Center/Panel/Rows/Columns/Right/Rooms/Room4/Line"]
+theme_type_variation = &"Note"
+text = ""
+custom_minimum_size = Vector2(56, 0)
+horizontal_alignment = 2
+
+[node name="Bottom" type="HBoxContainer" parent="Center/Panel/Rows"]
+theme_override_constants/separation = 13
+
+[node name="Cancel" type="Button" parent="Center/Panel/Rows/Bottom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(175, 85)
+text = "BACK"
+
+[node name="Say" type="Label" parent="Center/Panel/Rows/Bottom"]
+unique_name_in_owner = true
+theme_type_variation = &"Hot"
+text = ""
+size_flags_horizontal = 3
+autowrap_mode = 2
+vertical_alignment = 1
+size_flags_vertical = 4
+
+[node name="Join" type="Button" parent="Center/Panel/Rows/Bottom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 85)
+theme_type_variation = &"MainButton"
+text = "JOIN"

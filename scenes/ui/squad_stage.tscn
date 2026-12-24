@@ -1,0 +1,140 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/squad_stage.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/menu/stage_wall.gdshader" id="2"]
+[ext_resource type="Shader" path="res://assets/menu/stage_floor.gdshader" id="3"]
+[ext_resource type="Shader" path="res://assets/characters/jose/beam.gdshader" id="4"]
+[ext_resource type="Shader" path="res://assets/menu/ghost.gdshader" id="5"]
+
+[sub_resource type="ShaderMaterial" id="Ghost"]
+shader = ExtResource("5")
+
+[sub_resource type="Environment" id="Air"]
+background_mode = 1
+background_color = Color(0.0353, 0.0471, 0.0627, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5608, 0.6627, 0.7333, 1)
+ambient_light_energy = 0.32
+
+[sub_resource type="ShaderMaterial" id="WallTiles"]
+shader = ExtResource("2")
+shader_parameter/line = Color(0.1216, 0.1725, 0.2118, 1)
+
+[sub_resource type="QuadMesh" id="WallQuad"]
+material = SubResource("WallTiles")
+size = Vector2(12, 4)
+
+[sub_resource type="ShaderMaterial" id="Terrazzo"]
+shader = ExtResource("3")
+
+[sub_resource type="CylinderMesh" id="Disc"]
+material = SubResource("Terrazzo")
+top_radius = 0.8
+bottom_radius = 0.82
+height = 0.06
+radial_segments = 72
+rings = 0
+
+[sub_resource type="StandardMaterial3D" id="LampGlow"]
+shading_mode = 0
+albedo_color = Color(0.8627, 0.9333, 1, 1)
+
+[sub_resource type="CylinderMesh" id="LampTube"]
+material = SubResource("LampGlow")
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.03
+radial_segments = 24
+rings = 0
+
+[sub_resource type="ShaderMaterial" id="ColdAir"]
+shader = ExtResource("4")
+shader_parameter/beam_color = Color(0.7255, 0.8314, 0.9098, 1)
+shader_parameter/strength = 0.3
+
+[sub_resource type="CylinderMesh" id="Cold"]
+material = SubResource("ColdAir")
+top_radius = 0.13
+bottom_radius = 0.95
+height = 2.3
+cap_top = false
+cap_bottom = false
+radial_segments = 40
+rings = 6
+
+[sub_resource type="ShaderMaterial" id="WarmAir"]
+shader = ExtResource("4")
+shader_parameter/beam_color = Color(1, 0.9451, 0.8118, 1)
+shader_parameter/strength = 0.42
+
+[sub_resource type="CylinderMesh" id="Warm"]
+material = SubResource("WarmAir")
+top_radius = 0.03
+bottom_radius = 0.42
+height = 1.62
+cap_top = false
+cap_bottom = false
+radial_segments = 32
+rings = 6
+
+[node name="SquadStage" type="Node3D"]
+script = ExtResource("1")
+ghost = SubResource("Ghost")
+
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("Air")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 6)
+fov = 21.2
+near = 0.5
+far = 14.0
+
+[node name="Wall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -1.6)
+mesh = SubResource("WallQuad")
+
+[node name="Spot" type="Node3D" parent="."]
+
+[node name="Floor" type="MeshInstance3D" parent="Spot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
+mesh = SubResource("Disc")
+
+[node name="Lamp" type="MeshInstance3D" parent="Spot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+mesh = SubResource("LampTube")
+
+[node name="ColdCone" type="MeshInstance3D" parent="Spot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+cast_shadow = 0
+mesh = SubResource("Cold")
+
+[node name="TopLight" type="SpotLight3D" parent="Spot"]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 0.16440, 0.98639, 0.00000, -0.98639, 0.16440, 0.00000, 3.30000, 0.55000)
+light_color = Color(0.8627, 0.9333, 1, 1)
+light_energy = 3.2
+shadow_enabled = true
+shadow_bias = 0.05
+spot_range = 5.0
+spot_angle = 21.0
+spot_attenuation = 0.8
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.92848, -0.07864, 0.36297, 0.00000, 0.97733, 0.21173, -0.37139, -0.19659, 0.90743, 1.20000, 1.60000, 3.00000)
+light_color = Color(0.7686, 0.8314, 0.8745, 1)
+light_energy = 0.4
+
+[node name="Beam" type="Node3D" parent="Spot"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.15, 1.44, 0.15)
+
+[node name="Light" type="SpotLight3D" parent="Spot/Beam"]
+transform = Transform3D(0.76822, 0.56274, -0.30522, -0.00000, 0.47677, 0.87903, 0.64018, -0.67529, 0.36626, 0.00000, 0.00000, 0.00000)
+light_color = Color(1, 0.9451, 0.8118, 1)
+light_energy = 5.0
+spot_range = 3.0
+spot_angle = 16.0
+
+[node name="Cone" type="MeshInstance3D" parent="Spot/Beam"]
+transform = Transform3D(0.94467, -0.30522, 0.12014, 0.32801, 0.87903, -0.34600, -0.00000, 0.36626, 0.93051, 0.24723, -0.71201, -0.29667)
+cast_shadow = 0
+mesh = SubResource("Warm")

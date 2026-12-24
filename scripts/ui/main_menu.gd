@@ -3,6 +3,7 @@ extends MenuScreen
 
 @export_file("*.tscn") var map_select_scene := ""
 @export_file("*.tscn") var loading_scene := ""
+@export_file("*.tscn") var lobby_scene := ""
 ## Made by tools/build_third_floor_start.gd.
 @export_file("*.json") var third_floor_start := ""
 
@@ -31,6 +32,7 @@ func _ready() -> void:
 	_play.pressed.connect(func() -> void: go_to(map_select_scene))
 	_continue.pressed.connect(_on_continue)
 	_new_game.pressed.connect(_show_ask.bind(true))
+	%CoOp.pressed.connect(func() -> void: go_to(lobby_scene))
 	%KeepSave.pressed.connect(_show_ask.bind(false))
 	%EraseSave.pressed.connect(_on_erase)
 	_show_save()

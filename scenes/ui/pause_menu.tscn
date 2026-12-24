@@ -83,10 +83,12 @@ mouse_filter = 2
 theme_override_constants/separation = -4
 
 [node name="Eyebrow" type="Label" parent="Screen/SafeArea64/Row/Menu/Head"]
+unique_name_in_owner = true
 theme_type_variation = &"Eyebrow"
 text = "BETTER TO BE OUT // GAME STOPPED"
 
 [node name="Title" type="Label" parent="Screen/SafeArea64/Row/Menu/Head"]
+unique_name_in_owner = true
 theme_type_variation = &"Paused"
 text = "PAUSED"
 
@@ -152,6 +154,7 @@ custom_minimum_size = Vector2(0, 4)
 mouse_filter = 2
 
 [node name="Still" type="Label" parent="Screen/SafeArea64/Row/Menu"]
+unique_name_in_owner = true
 theme_type_variation = &"Note"
 text = "Everything in the hospital stands still, Dr. Jose too."
 

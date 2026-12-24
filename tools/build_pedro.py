@@ -9,6 +9,7 @@ import os
 
 import numpy as np
 
+import human
 from charkit import Legs, Mesh, Skeleton, blend, euler, shade, skin, smooth, write_glb
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'characters', 'pedro', 'pedro.glb')
@@ -267,7 +268,29 @@ def standing(seconds, talk, frames):
     return seconds, out, worst
 
 
-takes = {'Idle': standing(6., 0, 48), 'Talk': standing(5., 1, 60)}
+def wear(r, p, lean):
+    """He holds the hurt arm to his body and a flashlight in the other hand, and his keys swing."""
+    r['RightShoulder'] = euler(z=-2)
+    r['RightUpperArm'] = euler(x=-24 - lean * .15 + wave(p, (3., 2, .1)), y=8, z=-4)
+    r['RightLowerArm'] = euler(x=-66 + wave(p, (3., 2, .3)), y=42)
+    r['RightHand'] = euler(x=-8)
+    r['RightMiddleProximal'] = euler(z=38)
+    r['LeftUpperArm'] = euler(x=-8 - lean * .6 + wave(p, (4., 1, .25)), z=5)
+    hips = math.degrees(math.asin(r['Hips'][2, 1]))
+    r['LeftLowerArm'] = euler(x=-80 - lean * .4 - hips + wave(p, (3., 2, .1)), y=-10)                      # keeps it level
+    r['LeftMiddleProximal'] = euler(z=-62)
+    r['Keys'] = euler(x=-r_leg(r) * .5 + wave(p, (9, 2, .2)), z=wave(p, (7, 1, .4)))
+
+
+def r_leg(r):
+    """How far his right thigh is up, in degrees. The keys hang on that side."""
+    return max(0., -math.degrees(math.asin(r['RightUpperLeg'][2, 1])))
+
+
+# Idle and Talk belong to the guard at his desk. The rest is for whoever plays him, who stands with Stand.
+walks = human.Moves(legs, .89, 9., wear).takes()
+walks['Stand'] = walks.pop('Idle')
+takes = {'Idle': standing(6., 0, 48), 'Talk': standing(5., 1, 60), **walks}
 animations = {}
 print(f'{m.count} triangles + {cap.count} in the cap, {len(sk.names)} bones')
 rest = np.vstack([skin(q, sk, {}, (0, 0, 0)) for q in (m, cap)])

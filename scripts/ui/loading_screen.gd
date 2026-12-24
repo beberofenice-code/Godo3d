@@ -6,6 +6,8 @@ enum State { LOADING, READY, FAILED }
 
 ## Where back leads after CONTINUE, which skips the two select screens.
 @export_file("*.tscn") var main_menu_scene := ""
+## Where it goes when the host of a co-op match leaves.
+@export_file("*.tscn") var lobby_scene := ""
 ## Shown when this scene is run on its own.
 @export var default_map: MapData
 ## What he says, and from when to when, in seconds. Change these with the recording.
@@ -15,6 +17,8 @@ enum State { LOADING, READY, FAILED }
 var state := State.LOADING
 var map: MapData
 
+## A co-op match: everybody enters at the same moment, once all have loaded and tapped.
+var _together := false
 var _progress := []
 var _call_time := 0.0
 
@@ -27,9 +31,15 @@ var _call_time := 0.0
 
 
 func _ready() -> void:
-	if SaveGame.resuming:
+	_together = Network.it != null and Network.it.phase == Network.Phase.LOADING
+	if SaveGame.resuming or _together:
 		back_scene = main_menu_scene
 	super()
+	if _together:
+		Network.it.loaded_changed.connect(_show_waiting)
+		Network.it.team_changed.connect(_show_waiting)
+		Network.it.entered.connect(_enter)
+		Network.it.closed.connect(_on_closed)
 	if not GameSession.selected_map:
 		GameSession.selected_map = default_map
 	map = GameSession.selected_map
@@ -93,7 +103,32 @@ func _unhandled_input(event: InputEvent) -> void:
 	var tapped: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 	if state == State.READY and (tapped or event.is_action_pressed("ui_accept")):
 		get_viewport().set_input_as_handled()
-		_enter()
+		if _together:
+			Network.it.report_loaded()
+		else:
+			_enter()
+
+
+func go_back() -> void:
+	if _together:
+		Network.it.leave()
+	super()
+
+
+## Who is still loading, or has not tapped yet. Until he has himself, he is asked to.
+func _show_waiting() -> void:
+	if Network.it.my_id() not in Network.it.loaded:
+		return
+	var missing := PackedStringArray()
+	for id: int in GameSession.players:
+		if id not in Network.it.loaded:
+			missing.append(GameSession.players[id].name.to_upper())
+	%Tap.text = "WAITING FOR " + " AND ".join(missing) if missing else "ENTERING"
+
+
+func _on_closed(why: String) -> void:
+	Network.notice = why
+	go_to(lobby_scene)
 
 
 func _enter() -> void:

@@ -6,14 +6,8 @@ extends Node3D
 const START_TURN := deg_to_rad(180.0)
 ## How far one design pixel of dragging turns him.
 const DRAG_TURN := deg_to_rad(0.45)
-## The shoulder lamp, from the upper chest bone. His model faces +Z.
-const LAMP_BONE := "UpperChest"
-const LAMP_AT := Vector3(-0.151, 0.142, 0.2)
 
-var model: Node3D
-
-var _skeleton: Skeleton3D
-var _bone := -1
+var model: SurvivorBody
 
 @onready var turntable: Node3D = $Turntable
 @onready var _beam: Node3D = $Turntable/ShoulderBeam
@@ -25,8 +19,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _skeleton:
-		_beam.global_position = _skeleton.global_transform * (_skeleton.get_bone_global_pose(_bone) * LAMP_AT)
+	if model:
+		_beam.global_position = model.lamp_place()
 
 
 func show_character(character: CharacterData) -> void:
@@ -35,10 +29,8 @@ func show_character(character: CharacterData) -> void:
 	model = character.model_scene.instantiate()
 	turntable.add_child(model)
 	turntable.rotation.y = START_TURN
-	# Only Lukas wears the lamp.
-	_skeleton = model.get_node("Model/Skeleton3D") if model is Lukas else null
-	_bone = _skeleton.find_bone(LAMP_BONE) if _skeleton else -1
-	_beam.visible = _skeleton != null
+	model.set_layer(1)
+	_beam.visible = model.has_shoulder_lamp()
 
 
 func turn(dragged: float) -> void:

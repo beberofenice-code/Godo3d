@@ -19,6 +19,7 @@ lines = PackedStringArray("This is Pedro, front lobby.", "Is anyone still on thi
 line_times = PackedVector2Array(1, 3.5, 4.2, 5.9, 7, 8.6, 9.4, 11.4)
 back_scene = "res://scenes/ui/character_select.tscn"
 main_menu_scene = "res://scenes/ui/main_menu.tscn"
+lobby_scene = "res://scenes/ui/squad_lobby.tscn"
 
 [node name="Abyss" type="ColorRect" parent="."]
 anchors_preset = 15
@@ -199,6 +200,7 @@ offset_top = 18.0
 theme_override_constants/separation = 6
 
 [node name="Tap" type="Label" parent="SafeArea64/Rows/Footer/Ready"]
+unique_name_in_owner = true
 theme_type_variation = &"Bold"
 text = "TAP TO ENTER"
 horizontal_alignment = 1

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/rooms/00b_yard.tscn" id="36"]
 [ext_resource type="Script" path="res://scripts/greybox.gd" id="1"]
@@ -48,6 +48,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/security_desk.tscn" id="43"]
 [ext_resource type="PackedScene" path="res://scenes/ui/console_screen.tscn" id="44"]
 [ext_resource type="Script" path="res://scripts/goals.gd" id="45"]
+[ext_resource type="Script" path="res://scripts/net/team.gd" id="46"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -246,6 +247,11 @@ player = NodePath("../Player")
 
 [node name="Goals" type="Node" parent="."]
 script = ExtResource("45")
+
+[node name="Team" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("46")
+player = NodePath("../Player")
+lobby_scene = "res://scenes/ui/squad_lobby.tscn"
 
 [node name="Exterior" parent="." node_paths=PackedStringArray("environment", "ending", "rooms") instance=ExtResource("32")]
 environment = NodePath("../WorldEnvironment")

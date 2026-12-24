@@ -142,6 +142,19 @@ func _ready() -> void:
 		_jose.guard(_emergency_round, WAITS_FOR_HIM)
 	_cafeteria.settle()
 	_widen_round()
+	if Network.in_match():
+		_settle_match()
+
+
+## Co-op. What hunts in here cannot be shared between phones yet, so it stays away.
+func _settle_match() -> void:
+	for one: Node3D in [_jose, _nurse, _stalker]:
+		# Its parts, not the whole: the rooms and the yard switch that on and off themselves.
+		for part: VisualInstance3D in one.find_children("*", "VisualInstance3D", true, false):
+			part.hide()
+		one.process_mode = Node.PROCESS_MODE_DISABLED
+		one.remove_from_group("threats")
+	($Landing as Landing).pedro_is_out = Team.plays("pedro")
 
 
 func _process(_delta: float) -> void:
@@ -200,6 +213,8 @@ func _on_player_caught(how: String) -> void:
 	($Radiology as Radiology).tuner.stop()
 	if ($BoilerRoom as BoilerRoom).crawl.state != VeinCrawl.State.SEALED:
 		($BoilerRoom as BoilerRoom).settle_down()
+	if Network.in_match():
+		_settle_match()
 	_player.frozen = false
 	_player.hud.show_black(false)
 	_player.hud.show_message("You wake up at the ambulance doors. " + how)

@@ -27,6 +27,9 @@ var _stateful := {}
 
 func _ready() -> void:
 	_find(owner)
+	# A match is not saved, and must not touch the save of his own story.
+	if Network.in_match():
+		set_physics_process(false)
 
 
 func _physics_process(_delta: float) -> void:
@@ -40,6 +43,8 @@ func _physics_process(_delta: float) -> void:
 
 ## Now, and not only when he comes near.
 func save_here() -> void:
+	if Network.in_match():
+		return
 	var near := _lantern_in_reach()
 	if near:
 		_save(near)
