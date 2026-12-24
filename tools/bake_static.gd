@@ -8,6 +8,9 @@ const MOVING := "res://tools/moving_parts.txt"
 const PLACE := "res://scenes/greybox.tscn"
 ## Larger rooms are cut into pieces of this size, in m, so that the part behind the player is not drawn.
 const CELL := 14.0
+## Hidden until he is out there. Seen from far, so the pieces are larger.
+const OUTSIDE: PackedStringArray = ["Yard", "Exterior"]
+const CELL_OUTSIDE := 32.0
 ## Groups that scripts hold only to find something in them.
 const SAFE: PackedStringArray = ["Lobby/Reception", "IsolationSuite/Airlock"]
 ## Anything loose that is smaller than this, in m, throws no shadow, except where the shadow itself is part of a puzzle.
@@ -39,6 +42,10 @@ func _initialize() -> void:
 	current_scene = level
 	for i in 3:
 		await process_frame
+	# Their scripts have hidden them by now.
+	for name in OUTSIDE:
+		level.get_node(name).set_process(false)
+		level.get_node(name).visible = true
 	var moving := {}
 	for line in FileAccess.get_file_as_string(MOVING).split("\n", false):
 		moving[line] = true
@@ -197,8 +204,8 @@ func _add(room: String, piece: GeometryInstance3D, place: Transform3D, arrays: A
 	var turn := place.basis.inverse().transposed()
 	var kind := _kind(material)
 	var middle := place * AABB(points[0], Vector3.ZERO).merge(_bounds(points)).get_center()
-	var cell := Vector3i((middle / CELL).floor())
-	cell.y = roundi(middle.y / 4.0 - 0.4)
+	var cell := Vector3i((middle / (CELL_OUTSIDE if room in OUTSIDE else CELL)).floor())
+	cell.y = 0 if room in OUTSIDE else roundi(middle.y / 4.0 - 0.4)
 	var key := "%s|%d|%s|%s" % [room, piece.layers, kind, cell]
 	if not groups.has(key):
 		groups[key] = {"room": room, "layers": piece.layers, "kind": kind, "material": material, "tool": _tool()}

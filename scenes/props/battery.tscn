@@ -33,18 +33,22 @@ shape = SubResource("Reach")
 [node name="Block" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 mesh = SubResource("Block")
+visibility_range_end = 15.0
 
 [node name="Band" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, 0)
 mesh = SubResource("Band")
+visibility_range_end = 15.0
 
 [node name="Spring" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.017, 0.11, 0)
 mesh = SubResource("Spring")
+visibility_range_end = 15.0
 
 [node name="Spring2" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.017, 0.11, 0)
 mesh = SubResource("Spring")
+visibility_range_end = 15.0
 
 [node name="Hint" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)

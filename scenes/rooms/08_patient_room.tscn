@@ -443,7 +443,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 16
-rings = 1
+rings = 0
 material = SubResource("OldPorcelain")
 
 [sub_resource type="MultiMesh" id="OldGauges"]
@@ -469,7 +469,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 12
-rings = 1
+rings = 0
 material = ExtResource("8")
 
 [sub_resource type="MultiMesh" id="OldBottles"]
@@ -712,9 +712,11 @@ buffer = PackedFloat32Array(0.5196, 0, 0.25, 5, 0, 0.02, 0, 0.02, -0.3, 0, 0.433
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 5
-rings = 1
+radial_segments = 3
+rings = 0
 material = SubResource("TwoRubber")
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="MultiMesh" id="ShellWiresCyl"]
 transform_format = 1
@@ -736,7 +738,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 7
-rings = 1
+rings = 0
 material = SubResource("DeadTube")
 
 [sub_resource type="MultiMesh" id="ShellLightTubesCyl"]
@@ -816,7 +818,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 8
-rings = 1
+rings = 0
 material = SubResource("TwoIron")
 
 [sub_resource type="MultiMesh" id="DoorHingesCyl"]
@@ -857,7 +859,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 8
-rings = 1
+rings = 0
 material = SubResource("OldChrome")
 
 [sub_resource type="MultiMesh" id="BathroomLidHingeCyl"]
@@ -886,7 +888,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 8
-rings = 1
+rings = 0
 material = SubResource("OldRust")
 
 [sub_resource type="MultiMesh" id="BathroomPipesCyl"]
@@ -920,7 +922,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 8
-rings = 1
+rings = 0
 material = SubResource("OldRust")
 
 [sub_resource type="MultiMesh" id="BathroomRoundBarsCyl"]
@@ -934,7 +936,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 9
-rings = 1
+rings = 0
 material = SubResource("OldChrome")
 
 [sub_resource type="MultiMesh" id="BathroomTapsCyl"]
@@ -966,7 +968,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 10
-rings = 1
+rings = 0
 material = SubResource("TwoPaper")
 
 [sub_resource type="MultiMesh" id="BathroomCupCyl"]
@@ -980,7 +982,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 12
-rings = 1
+rings = 0
 material = SubResource("TwoPaper")
 
 [sub_resource type="MultiMesh" id="BathroomRollCyl"]
@@ -1021,9 +1023,11 @@ buffer = PackedFloat32Array(1.0337, -0.2736, 0, 1.2, 0, 0, 1, 0.02, -0.3762, -0.
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 1
+radial_segments = 5
+rings = 0
 material = SubResource("OldBedSteel")
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="MultiMesh" id="BedsRoundFramesCyl"]
 transform_format = 1
@@ -1072,7 +1076,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 10
-rings = 1
+rings = 0
 material = SubResource("TwoRubber")
 
 [sub_resource type="MultiMesh" id="BedsCastersCyl"]
@@ -1095,7 +1099,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 6
-rings = 1
+rings = 0
 material = SubResource("TwoRubber")
 
 [sub_resource type="MultiMesh" id="BedsStrapsRoundCyl"]
@@ -1118,7 +1122,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 10
-rings = 1
+rings = 0
 material = SubResource("TwoIron")
 
 [sub_resource type="MultiMesh" id="BedsReadingACyl"]
@@ -1131,9 +1135,11 @@ buffer = PackedFloat32Array(0.0157, 0.02, 0.0028, 2.43, 0, 0.21, -0.007, 1.845, 
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 7
-rings = 1
+radial_segments = 3
+rings = 0
 material = SubResource("TwoPaper")
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="MultiMesh" id="BedsCallCordACyl"]
 transform_format = 1
@@ -1145,9 +1151,11 @@ buffer = PackedFloat32Array(0, -0.024, -0.0119, 1.728, -0.0022, -0.1587, 0.0017,
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 6
-rings = 1
+radial_segments = 3
+rings = 0
 material = SubResource("OldMonitorCase")
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="MultiMesh" id="BedsHosesACyl"]
 transform_format = 1
@@ -1160,7 +1168,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 14
-rings = 1
+rings = 0
 material = SubResource("TwoIron")
 
 [sub_resource type="MultiMesh" id="BedsGaugeRimsACyl"]
@@ -1174,7 +1182,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 8
-rings = 1
+rings = 0
 material = SubResource("OldChrome")
 
 [sub_resource type="MultiMesh" id="BedsGaugeStemsACyl"]
@@ -1197,7 +1205,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 10
-rings = 1
+rings = 0
 material = SubResource("TwoIron")
 
 [sub_resource type="MultiMesh" id="BedsReadingBCyl"]
@@ -1210,9 +1218,11 @@ buffer = PackedFloat32Array(0.0157, 0.02, 0.0028, 4.93, 0, 0.21, -0.007, 1.845, 
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 7
-rings = 1
+radial_segments = 3
+rings = 0
 material = SubResource("TwoPaper")
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="MultiMesh" id="BedsCallCordBCyl"]
 transform_format = 1
@@ -1224,9 +1234,11 @@ buffer = PackedFloat32Array(0, -0.024, -0.0119, 4.228, -0.0022, -0.1587, 0.0017,
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 6
-rings = 1
+radial_segments = 3
+rings = 0
 material = SubResource("OldMonitorCase")
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="MultiMesh" id="BedsHosesBCyl"]
 transform_format = 1
@@ -1239,7 +1251,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 14
-rings = 1
+rings = 0
 material = SubResource("TwoIron")
 
 [sub_resource type="MultiMesh" id="BedsGaugeRimsBCyl"]
@@ -1253,7 +1265,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 8
-rings = 1
+rings = 0
 material = SubResource("OldChrome")
 
 [sub_resource type="MultiMesh" id="BedsGaugeStemsBCyl"]
@@ -1266,9 +1278,11 @@ buffer = PackedFloat32Array(0, 0, -0.05, 4.4, 0, 0.08, 0, 1.46, 0.05, 0, 0, 0.2,
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 7
-rings = 1
+radial_segments = 4
+rings = 0
 material = SubResource("OldCurtain")
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="MultiMesh" id="CurtainFoldsCyl"]
 transform_format = 1
@@ -1281,7 +1295,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 6
-rings = 1
+rings = 0
 material = SubResource("OldChrome")
 
 [sub_resource type="MultiMesh" id="CurtainHooksCyl"]
@@ -1295,7 +1309,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 7
-rings = 1
+rings = 0
 material = SubResource("OldChrome")
 
 [sub_resource type="MultiMesh" id="CurtainRoundTrackCyl"]
@@ -1327,7 +1341,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 10
-rings = 1
+rings = 0
 material = SubResource("VaseGreen")
 
 [sub_resource type="MultiMesh" id="BedsideVaseCyl"]
@@ -1345,7 +1359,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 5
-rings = 1
+rings = 0
 material = SubResource("DeadStalk")
 
 [sub_resource type="MultiMesh" id="BedsideStalksCyl"]
@@ -1359,7 +1373,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 10
-rings = 1
+rings = 0
 material = SubResource("TwoPaper")
 
 [sub_resource type="MultiMesh" id="BedsideCupsCyl"]
@@ -1399,9 +1413,11 @@ buffer = PackedFloat32Array(0.004, 0, 0, -0.2015, 0, 0.01, 0, -0.09, 0, 0, 0.2, 
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 5
-rings = 1
+radial_segments = 3
+rings = 0
 material = SubResource("TwoRubber")
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="MultiMesh" id="BedsideMonitorALeadCyl"]
 transform_format = 1
@@ -1431,9 +1447,11 @@ buffer = PackedFloat32Array(0.004, 0, 0, -0.2015, 0, 0.01, 0, -0.09, 0, 0, 0.2, 
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 5
-rings = 1
+radial_segments = 3
+rings = 0
 material = SubResource("TwoRubber")
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="MultiMesh" id="BedsideMonitorBLeadCyl"]
 transform_format = 1
@@ -1445,8 +1463,8 @@ buffer = PackedFloat32Array(0, 0.0229, -0.0118, 0.0115, -0.0009, -0.1377, -0.002
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 7
-rings = 1
+radial_segments = 5
+rings = 0
 material = SubResource("OldChrome")
 
 [sub_resource type="MultiMesh" id="DripStandsStandRoundTubesCyl"]
@@ -1460,7 +1478,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 8
-rings = 1
+rings = 0
 material = SubResource("TwoRubber")
 
 [sub_resource type="MultiMesh" id="DripStandsStandCastersCyl"]
@@ -1483,7 +1501,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 8
-rings = 1
+rings = 0
 material = SubResource("TwoIron")
 
 [sub_resource type="MultiMesh" id="DripStandsStandClampCyl"]
@@ -1496,8 +1514,8 @@ buffer = PackedFloat32Array(0.05, 0, 0, 0, 0, 0, -0.05, 1.2, 0, 0.06, 0, 0)
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 7
-rings = 1
+radial_segments = 5
+rings = 0
 material = SubResource("OldChrome")
 
 [sub_resource type="MultiMesh" id="DripStandsStand2RoundTubesCyl"]
@@ -1511,7 +1529,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 8
-rings = 1
+rings = 0
 material = SubResource("TwoRubber")
 
 [sub_resource type="MultiMesh" id="DripStandsStand2CastersCyl"]
@@ -1534,7 +1552,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 8
-rings = 1
+rings = 0
 material = SubResource("TwoIron")
 
 [sub_resource type="MultiMesh" id="DripStandsStand2ClampCyl"]

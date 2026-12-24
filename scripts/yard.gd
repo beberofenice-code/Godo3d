@@ -12,6 +12,11 @@ const IN_THE_OPEN := -3.4
 const FRONT := -2.0
 const EAST_END := 32.0
 const EMERGENCY := AABB(Vector3(24, -1, -22), Vector3(22, 4, 16.2))
+## Further from the ambulance doors than this, in m, he sees a picture of what is behind them, and Emergency is not drawn.
+const LOOK_IN := 16.0
+## Dr. Jose with their lamp this near the doors is seen from everywhere.
+const JOSE_COMES := 9.0
+const AMBULANCE_DOORS := Vector2(39.0, -5.8)
 const WIND := Vector2(-30.0, -10.0)
 
 signal came_in
@@ -19,6 +24,10 @@ signal came_in
 @export var player: Player
 @export var exterior: Exterior
 @export var doors: AmbulanceDoors
+## Behind the boarded front doors.
+@export var lobby: Node3D
+@export var emergency: Node3D
+@export var jose: Node3D
 
 var outside := false
 
@@ -57,6 +66,11 @@ func _process(delta: float) -> void:
 		_sky.ambient_light_energy = lerpf(_ambient_before, Exterior.AMBIENT, out)
 		_wind.volume_db = lerpf(WIND.x, WIND.y, out)
 		_hide_rooms(out == 1.0)
+		if out == 1.0:
+			var from := Vector2(at.x, at.z).distance_to(AMBULANCE_DOORS)
+			var comes := Vector2(jose.global_position.x, jose.global_position.z).distance_to(AMBULANCE_DOORS) < JOSE_COMES
+			_look_in(comes or from < LOOK_IN + (1.0 if emergency.visible else 0.0))
+			jose.visible = emergency.visible
 
 
 ## 0 indoors, and 1 in the open. In between he stands in the ambulance bay.
@@ -120,7 +134,7 @@ func _hide_rooms(on: bool) -> void:
 	if on == not _hidden.is_empty():
 		return
 	if on:
-		for room in exterior.rooms:
+		for room: Node3D in exterior.rooms + [lobby]:
 			if room.visible:
 				room.visible = false
 				_hidden.append(room)
@@ -128,6 +142,13 @@ func _hide_rooms(on: bool) -> void:
 		for room in _hidden:
 			room.visible = true
 		_hidden.clear()
+		_look_in(true)
+		jose.visible = true
+
+
+func _look_in(on: bool) -> void:
+	emergency.visible = on
+	$DoorwayFar.visible = not on
 
 
 func _flicker(delta: float) -> void:
@@ -142,4 +163,6 @@ func _unlock() -> void:
 	visible = true
 	_moonlight.light_cull_mask = 2052
 	$Shut.queue_free()
+	if doors.is_open:
+		_look_in(false)
 	set_process(false)

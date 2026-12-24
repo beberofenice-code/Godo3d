@@ -196,10 +196,13 @@ environment = NodePath("../WorldEnvironment")
 ending = NodePath("../Ending")
 rooms = [NodePath("../Hallway"), NodePath("../Landing"), NodePath("../Ward"), NodePath("../Room204"), NodePath("../ThirdFloor"), NodePath("../WestWing"), NodePath("../Chapel"), NodePath("../PaddedCell"), NodePath("../IsolationSuite"), NodePath("../ChildrensRoom"), NodePath("../SurgerySuite"), NodePath("../LaundryRoom"), NodePath("../Morgue"), NodePath("../BoilerRoom"), NodePath("../Radiology"), NodePath("../WaitingRoom"), NodePath("../Pharmacy"), NodePath("../RearCorridor"), NodePath("../Cafeteria"), NodePath("../Mist")]
 
-[node name="Yard" parent="." node_paths=PackedStringArray("player", "exterior", "doors") instance=ExtResource("36")]
+[node name="Yard" parent="." node_paths=PackedStringArray("player", "exterior", "doors", "lobby", "emergency", "jose") instance=ExtResource("36")]
 player = NodePath("../Player")
 exterior = NodePath("../Exterior")
 doors = NodePath("../Emergency/AmbulanceDoors/GlassWest")
+lobby = NodePath("../Lobby")
+emergency = NodePath("../Emergency")
+jose = NodePath("../Jose")
 
 [node name="Ending" parent="." instance=ExtResource("33")]
 

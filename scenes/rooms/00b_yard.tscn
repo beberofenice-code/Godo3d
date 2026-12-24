@@ -1,4 +1,4 @@
-[gd_scene load_steps=330 format=3]
+[gd_scene load_steps=334 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/textures/ed_plaster.png" id="5"]
@@ -28,6 +28,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/ex_grass.png" id="36"]
 [ext_resource type="ArrayMesh" path="res://assets/models/rl_pillow.res" id="37"]
 [ext_resource type="Texture2D" path="res://assets/textures/or_stain.png" id="38"]
+[ext_resource type="Texture2D" path="res://assets/textures/ex_doorway.png" id="39"]
 
 [sub_resource type="StandardMaterial3D" id="Mold"]
 transparency = 1
@@ -275,7 +276,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 12
-rings = 1
+rings = 0
 material = SubResource("OldSoil")
 
 [sub_resource type="MultiMesh" id="OldTreeBeds"]
@@ -379,7 +380,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 14
-rings = 1
+rings = 0
 material = SubResource("OldTyre")
 
 [sub_resource type="MultiMesh" id="OldWheels"]
@@ -411,7 +412,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 18
-rings = 1
+rings = 0
 material = SubResource("OldTank")
 
 [sub_resource type="MultiMesh" id="OldVessel"]
@@ -494,7 +495,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 10
-rings = 1
+rings = 0
 material = SubResource("OldLouver")
 
 [sub_resource type="MultiMesh" id="OldPipe"]
@@ -508,7 +509,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 12
-rings = 1
+rings = 0
 material = SubResource("OldTank")
 
 [sub_resource type="MultiMesh" id="OldHub"]
@@ -554,7 +555,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 8
-rings = 1
+rings = 0
 material = SubResource("OldCable")
 
 [sub_resource type="MultiMesh" id="OldCableRun"]
@@ -810,8 +811,8 @@ buffer = PackedFloat32Array(0.2, 0, 0, -32.21, 0, 0.1, 0, 0.85, 0, 0, 1.42, -14,
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 9
-rings = 1
+radial_segments = 7
+rings = 0
 material = SubResource("YarIron")
 
 [sub_resource type="MultiMesh" id="DrainsCyl"]
@@ -843,7 +844,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 7
-rings = 1
+rings = 0
 material = SubResource("DeadTube")
 
 [sub_resource type="MultiMesh" id="CanopyLampsTubesCyl"]
@@ -861,7 +862,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 14
-rings = 1
+rings = 0
 material = SubResource("GuardYellow")
 
 [sub_resource type="MultiMesh" id="PostGuardsCyl"]
@@ -884,7 +885,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 14
-rings = 1
+rings = 0
 material = SubResource("YarRubber")
 
 [sub_resource type="MultiMesh" id="GuardBandsCyl"]
@@ -906,8 +907,8 @@ buffer = PackedFloat32Array(1.8, 0, 0, 35.3, 0, 0.08, 0, 1.04, 0, 0, 0.06, -5.67
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 6
-rings = 1
+radial_segments = 5
+rings = 0
 material = SubResource("YarIron")
 
 [sub_resource type="MultiMesh" id="NailsCyl"]
@@ -947,8 +948,8 @@ buffer = PackedFloat32Array(8.1, 0, 0, 0, 0, 0.05, 0, -0.75, 0, 0, 0.26, 0.02, 8
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 7
-rings = 1
+radial_segments = 5
+rings = 0
 material = SubResource("YardChrome")
 
 [sub_resource type="MultiMesh" id="SignSignBoltsCyl"]
@@ -972,8 +973,10 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 6
-rings = 1
+rings = 0
 material = SubResource("YarRubber")
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="MultiMesh" id="SignSignCableCyl"]
 transform_format = 1
@@ -1052,7 +1055,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 20
-rings = 1
+rings = 0
 material = SubResource("YarRubber")
 
 [sub_resource type="MultiMesh" id="AmbulanceWheelArchesCyl"]
@@ -1066,7 +1069,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 18
-rings = 1
+rings = 0
 material = SubResource("OldTyre")
 
 [sub_resource type="MultiMesh" id="AmbulanceTireFacesCyl"]
@@ -1080,7 +1083,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 14
-rings = 1
+rings = 0
 material = SubResource("YardChrome")
 
 [sub_resource type="MultiMesh" id="AmbulanceHubsCyl"]
@@ -1103,7 +1106,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 14
-rings = 1
+rings = 0
 material = SubResource("Lens")
 
 [sub_resource type="MultiMesh" id="AmbulanceHeadLampsCyl"]
@@ -1117,7 +1120,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 14
-rings = 1
+rings = 0
 material = SubResource("YardChrome")
 
 [sub_resource type="MultiMesh" id="AmbulanceLampRingsCyl"]
@@ -1176,7 +1179,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 6
-rings = 1
+rings = 0
 material = SubResource("YarRubber")
 
 [sub_resource type="MultiMesh" id="AmbulanceMirrorArmsCyl"]
@@ -1264,7 +1267,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 6
-rings = 1
+rings = 0
 material = SubResource("YardChrome")
 
 [sub_resource type="MultiMesh" id="AmbulanceCabinetPullsCyl"]
@@ -1278,7 +1281,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 9
-rings = 1
+rings = 0
 material = SubResource("YardChrome")
 
 [sub_resource type="MultiMesh" id="AmbulanceCeilRailCyl"]
@@ -1292,7 +1295,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 8
-rings = 1
+rings = 0
 material = SubResource("DeadTube")
 
 [sub_resource type="MultiMesh" id="AmbulanceDripBagCyl"]
@@ -1306,8 +1309,10 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 5
-rings = 1
+rings = 0
 material = SubResource("YarRubber")
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="MultiMesh" id="AmbulanceDripLineCyl"]
 transform_format = 1
@@ -1368,7 +1373,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 22
-rings = 1
+rings = 0
 material = SubResource("OldTank")
 
 [sub_resource type="MultiMesh" id="OxygenTankCapsCyl"]
@@ -1382,7 +1387,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 24
-rings = 1
+rings = 0
 material = SubResource("OldRust")
 
 [sub_resource type="MultiMesh" id="OxygenTankHoopsCyl"]
@@ -1396,7 +1401,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 9
-rings = 1
+rings = 0
 material = SubResource("YarIron")
 
 [sub_resource type="MultiMesh" id="OxygenTankValvesCyl"]
@@ -1410,7 +1415,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 14
-rings = 1
+rings = 0
 material = SubResource("YarRed")
 
 [sub_resource type="MultiMesh" id="OxygenTankValveWheelsCyl"]
@@ -1424,7 +1429,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 14
-rings = 1
+rings = 0
 material = SubResource("YarPaper")
 
 [sub_resource type="MultiMesh" id="OxygenTankGaugeFaceCyl"]
@@ -1438,7 +1443,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 7
-rings = 1
+rings = 0
 material = SubResource("YarIron")
 
 [sub_resource type="MultiMesh" id="OxygenTankLadderCyl"]
@@ -1478,8 +1483,8 @@ buffer = PackedFloat32Array(0.06, 0, 0, -2.35, 0, 1.83, 0, 1.275, 0, 0, 0.025, 1
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 6
-rings = 1
+radial_segments = 5
+rings = 0
 material = SubResource("YardChrome")
 
 [sub_resource type="MultiMesh" id="GeneratorHousingBoltsCyl"]
@@ -1512,7 +1517,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 12
-rings = 1
+rings = 0
 material = SubResource("OldLouver")
 
 [sub_resource type="MultiMesh" id="GeneratorHousingExhaustCyl"]
@@ -1526,8 +1531,10 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 7
-rings = 1
+rings = 0
 material = SubResource("YarIron")
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="MultiMesh" id="GeneratorHousingFuelPipeCyl"]
 transform_format = 1
@@ -1571,7 +1578,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 7
-rings = 1
+rings = 0
 material = SubResource("YarIron")
 
 [sub_resource type="MultiMesh" id="CanGripsCyl"]
@@ -1584,8 +1591,8 @@ buffer = PackedFloat32Array(-0.0045, 0.2, 0, -38.2, 0, 0, -0.03, 0.46, -0.0297, 
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 1
+radial_segments = 5
+rings = 0
 material = SubResource("YarIron")
 
 [sub_resource type="MultiMesh" id="CableClipsCyl"]
@@ -1608,7 +1615,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 1.0
 radial_segments = 10
-rings = 1
+rings = 0
 material = SubResource("YardChrome")
 
 [sub_resource type="MultiMesh" id="ShutPadlockCyl"]
@@ -1616,6 +1623,21 @@ transform_format = 1
 instance_count = 1
 mesh = SubResource("ShutPadlockCylUnit")
 buffer = PackedFloat32Array(0, 0.1, 0, 0, 0, 0, -0.13, 0.98, -0.13, 0, 0, 45.9)
+
+[sub_resource type="StandardMaterial3D" id="DoorwayPicture"]
+shading_mode = 0
+albedo_texture = ExtResource("39")
+albedo_color = Color(1, 1, 1, 1)
+
+[sub_resource type="QuadMesh" id="DoorwayFarPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("DoorwayPicture")
+
+[sub_resource type="MultiMesh" id="DoorwayFarPic"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("DoorwayFarPicUnit")
+buffer = PackedFloat32Array(2.8, 0, 0, 39, 0, 2.58, 0, 1.31, 0, 0, 1, -5.8)
 
 [node name="Yard" type="Node3D"]
 script = ExtResource("14")
@@ -2564,3 +2586,9 @@ cast_shadow = 0
 layers = 2048
 multimesh = SubResource("ShutPadlockCyl")
 cast_shadow = 0
+
+[node name="DoorwayFar" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+cast_shadow = 0
+multimesh = SubResource("DoorwayFarPic")
+visible = false

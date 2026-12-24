@@ -56,7 +56,10 @@ func _rooms() -> void:
 	for place: Array in [
 		["the lobby", Vector3(0, 0, -3), ["Lobby", "Landing", "Hallway", "Look/Lobby"], ["Ward", "Chapel", "Morgue", "SurgerySuite", "Look/BoilerRoom", "Look/Chapel"]],
 		["halfway up the grand stair", Vector3(2, 2, -12.8), ["Lobby", "Landing", "ThirdFloor"], ["Morgue", "PaddedCell"]],
-		["the ward", Vector3(16, 4, -9), ["Ward", "Room204", "Landing", "Look/Ward"], ["Emergency", "Morgue", "Cafeteria"]],
+		["the ward", Vector3(16, 4, -9), ["Ward", "Landing", "Lobby", "Look/Ward"], ["Emergency", "Morgue", "Cafeteria", "Room204", "WestWing", "IsolationSuite"]],
+		["the station of the ward", Vector3(30, 4, -14), ["Ward", "Landing", "Look/Ward"], ["Lobby", "ThirdFloor", "ChildrensRoom", "Look/WestWing", "BoilerRoom/Shell", "Jose"]],
+		["the corridor behind the ward", Vector3(20, 4, -4.4), ["Ward", "Room204", "Look/Room204"], ["WestWing", "IsolationSuite"]],
+		["the landing", Vector3(6, 4, -5), ["Ward", "Room204", "Lobby", "WestWing", "ThirdFloor", "IsolationSuite", "Jose"], ["Emergency"]],
 		["the chapel", Vector3(-26, 8, -4), ["Chapel", "WestWing", "ThirdFloor"], ["WaitingRoom", "Ward", "Look/Pharmacy"]],
 		["the boiler room", Vector3(-11, -4, -8), ["BoilerRoom/Valves", "Look/BoilerRoom", "Hallway"], ["Lobby", "Chapel"]],
 		["the chute", Vector3(17, 5, -6.6), ["SurgerySuite", "Ward", "Hallway", "LaundryRoom"], ["Chapel"]],
