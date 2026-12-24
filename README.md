@@ -13,6 +13,7 @@ They follow the sheets `docs/sketches/ui/00` to `04_pause_menu` and are in `scen
   Waipu Hospital opens the grey-box, until its own first scene is built. Change `entry_scene_path` in `maps/waipu_hospital.tres` then.
 - Character select: one card for each `.tres` in `characters/` that is listed in `characters` on `scenes/ui/character_select.tscn`.
   In the solo game Pedro and Jose are locked until it is finished as Lukas, and until they have a story: give them a `model_scene` then.
+  Their stories are planned for an update after the release. Until then their cards say "Coming in a future update" once the game is finished.
   The last screen of the ending calls `Progress.finish()`. That is kept in `user://progress.cfg`, which NEW GAME does not touch.
   The meters and the faster repair are words only so far. Who was picked is in `GameSession.selected_character`.
 - Loading: the bar is the loader's real progress. `tools/build_sounds.py` mixes Pedro's call from his recording, see Pedro below.
@@ -25,7 +26,7 @@ They follow the sheets `docs/sketches/ui/00` to `04_pause_menu` and are in `scen
   With a save, CONTINUE takes the place of PLAY, and NEW GAME asks before it erases the save.
 - Settings: opens from the main menu and the pause menu. Read a value with `Settings.value("haptics")`; the list is in `scripts/ui/settings.gd`.
   A node in the group `settings` gets `apply_settings()` after each change. Only APPLY & SAVE writes `user://settings.cfg`.
-- Put every sound on the `SFX` or `Ambience` bus, so its volume slider reaches it.
+- Put every sound on the `SFX`, `Ambience` or `Music` bus, so a volume slider reaches it.
 
 Escape or the phone's back button goes one screen back.
 
