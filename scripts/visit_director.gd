@@ -3,7 +3,9 @@ extends Node
 ## Decides when Dr. Jose or the night nurse is there at all. Most of the time they are not:
 ##   AWAY: gone, and nothing is heard of them. Running and loud doors bring the next visit sooner, an alarm brings it at once.
 ##   FRIGHT: it stands behind him in the dark. When he turns round it lunges at him, and then it is gone. It does no harm.
+##     Or his lamp flickers, and it stands far ahead of him. The lamp flickers again, and nobody is there.
 ##   SURVEY: it comes from where he does not look, looks about near him, and walks on for a little. This one can catch him.
+##     While he hides it may stop in front of his hiding place, and listen.
 ##   LEAVE: it walks its round, and is gone as soon as nobody sees it.
 ## What the story needs still brings it, see Hunter.lure(): an alarm, the generator, the squeal of a gate.
 
@@ -39,6 +41,19 @@ const SEEN_FROM := 9.0
 const IN_VIEW := deg_to_rad(62.0)
 const FEAR := 0.85
 
+## Ahead of him, in m, and how far to one side. Every second time, but not the first.
+const FAR := Vector2(7.5, 13.0)
+const FAR_ASIDE := deg_to_rad(9.0)
+const FAR_OFTEN := 0.5
+const FAR_STANDS := 1.5
+const FLICKERS := 0.2
+const FAR_FEAR := 0.6
+const FAR_DB := -13.0
+
+## How often it stops in front of his hiding place, if that is not too far to walk, in m.
+const LISTENS_OFTEN := 0.65
+const LISTENS_WITHIN := 26.0
+
 ## Where it turns up: a point of its round every so many m, that nobody looks at.
 const POINTS_APART := 2.5
 ## In m to walk: to him, and to a place it is called to. He needs the time to hide.
@@ -53,6 +68,11 @@ const ANY_OF := 7.0
 const TRIES_AGAIN := 6.0
 ## After a hunt it soon goes.
 const AFTER_HUNT := 6.0
+
+## The first missions are calm, the last are not: the times away and there are multiplied by these, from mission 1 to 10.
+const AWAY_GROWS := Vector2(1.3, 0.65)
+const STAYS_GROWS := Vector2(0.75, 1.3)
+const MISSIONS := 10
 
 ## Of these, the time runs only while he is in there.
 @export var home := AABB()
@@ -83,9 +103,12 @@ var _shows := 0.0
 var _lunges := false
 var _stung := false
 var _had_turn := false
+var _far := false
+var _listened := false
 
 @onready var hunter: Hunter = get_parent()
 @onready var _sting: AudioStreamPlayer = $Sting
+@onready var _sting_db := _sting.volume_db
 
 
 func _enter_tree() -> void:
@@ -181,9 +204,15 @@ func _physics_process(delta: float) -> void:
 
 func _begin_away(seconds: Vector2) -> void:
 	part = Part.AWAY
-	_left = randf_range(seconds.x, seconds.y)
+	_left = randf_range(seconds.x, seconds.y) * Difficulty.of("away") * lerpf(AWAY_GROWS.x, AWAY_GROWS.y, growth())
 	_since = 0.0
 	_trying = 0.0
+
+
+## How far the story is, from 0 to 1. A quarantine shift has no missions.
+func growth() -> float:
+	var mission := hunter.player.hud.goal.mission if hunter.player and hunter.player.is_node_ready() else 1
+	return clampf(float(mission - 1) / (MISSIONS - 1), 0.0, 1.0) if mission else 0.5
 
 
 func _send_off(seconds: Vector2) -> void:
@@ -204,7 +233,7 @@ func _is_home() -> bool:
 
 func _wait(delta: float) -> void:
 	var player := hunter.player
-	if not _is_home() or not hunter.may_visit() or player.is_away() and player.hidden_in == null:
+	if FirstSteps.is_on or not _is_home() or not hunter.may_visit() or player.is_away() and player.hidden_in == null:
 		return
 	_left -= delta
 	if player.noise() >= RUNS:
@@ -218,9 +247,11 @@ func _wait(delta: float) -> void:
 		return
 	if _trying == 0.0:
 		_plans_fright = not _was_fright and (_count == 0 or randf() < frights)
+		_far = _count > 0 and randf() < FAR_OFTEN
 	_trying += delta
 	if _plans_fright and _trying < TRIES and player.puzzle == null and player.hidden_in == null:
-		if _try_fright():
+		# No room for the one: then the other.
+		if _try_far() if _far and _trying < TRIES * 0.5 else _try_fright():
 			_count += 1
 			_was_fright = true
 		return
@@ -239,6 +270,7 @@ func _try_fright() -> bool:
 	# Rather where nothing stands between them.
 	if _trying < TRIES * 0.6 and not _straight(at, player.global_position):
 		return false
+	_far = false
 	hunter.still = true
 	hunter.turn_up(at, _facing(at, player.global_position))
 	part = Part.FRIGHT
@@ -248,7 +280,48 @@ func _try_fright() -> bool:
 	return true
 
 
+## As far down the hall as he can see it.
+func _try_far() -> bool:
+	var player := hunter.player
+	var eye := player.head.global_position
+	if absf(player.head.rotation.x) > 0.35:
+		return false
+	var way := -player.global_basis.z.rotated(Vector3.UP, randf_range(-FAR_ASIDE, FAR_ASIDE))
+	var far := FAR.y
+	while far >= FAR.x:
+		var at := _on_floor(player.global_position + way * far)
+		if at != Vector3.INF and hunter._clear(eye, at + Vector3.UP * 1.7) and hunter._clear(eye, at + Vector3.UP * 0.6):
+			player.lamp.go_out(FLICKERS)
+			hunter.still = true
+			hunter.turn_up(at, _facing(at, player.global_position))
+			part = Part.FRIGHT
+			_since = 0.0
+			_left = FAR_STANDS
+			_shows = 0.0
+			_sting.volume_db = FAR_DB
+			_sting.play()
+			player.heart.fear = maxf(player.heart.fear, FAR_FEAR)
+			return true
+		far -= 0.5
+	return false
+
+
+## It only stands there. In the dark of the second flicker it goes.
+func _stand_far(delta: float) -> void:
+	var player := hunter.player
+	hunter.rotation.y = _facing(hunter.global_position, player.global_position)
+	var before := _left
+	_left -= delta
+	if before > FLICKERS * 0.6 and _left <= FLICKERS * 0.6 or player.is_away():
+		player.lamp.go_out(FLICKERS)
+	if _left <= 0.0 or player.is_away() or hunter._flat_distance(player.global_position) < FAR.x * 0.5:
+		_send_off(aways)
+
+
 func _frighten(delta: float) -> void:
+	if _far:
+		_stand_far(delta)
+		return
 	var player := hunter.player
 	hunter.rotation.y = _facing(hunter.global_position, player.global_position)
 	if _shows > 0.0:
@@ -263,7 +336,7 @@ func _frighten(delta: float) -> void:
 		return
 	if _in_his_eyes():
 		_shows = SHOWS_FOR
-		_lunges = _straight(hunter.global_position, player.global_position)
+		_lunges = _straight(hunter.global_position, player.global_position, 0.5)
 		hunter.show_face()
 		_scare()
 		return
@@ -290,10 +363,9 @@ func _in_his_eyes() -> bool:
 func _scare() -> void:
 	var player := hunter.player
 	_stung = true
+	_sting.volume_db = _sting_db
 	_sting.play()
-	Settings.buzz(180)
-	player.jolt(Vector3(0.05, 0.0, 0.06 if randf() < 0.5 else -0.06))
-	player.heart.fear = maxf(player.heart.fear, FEAR)
+	player.startle(FEAR)
 
 
 # ---------------------------------------------------------------- a look round
@@ -323,14 +395,22 @@ func _come_to_see() -> void:
 func _arrive() -> void:
 	part = Part.SURVEY
 	_since = 0.0
-	_left = randf_range(surveys.x, surveys.y)
+	_left = randf_range(surveys.x, surveys.y) * Difficulty.of("stays") * lerpf(STAYS_GROWS.x, STAYS_GROWS.y, growth())
 	_stung = false
+	_listened = false
 
 
 func _survey(delta: float) -> void:
 	_left -= delta
 	if not _stung and hunter.state != Hunter.State.HUNT and _in_his_eyes():
 		_scare()
+	var place := hunter.player.hidden_in
+	if place and not _listened and (hunter.state == Hunter.State.PATROL or hunter.state == Hunter.State.SEARCH and hunter._leads.is_empty()):
+		_listened = true
+		if randf() < LISTENS_OFTEN and _way(hunter.global_position, place.outside.global_position) < LISTENS_WITHIN:
+			part = Part.SURVEY
+			_left = maxf(_left, LISTENS_WITHIN)
+			hunter.listen_at(place)
 	if hunter.state == Hunter.State.HUNT or hunter.state == Hunter.State.SWING:
 		part = Part.SURVEY
 		_left = AFTER_HUNT
@@ -416,8 +496,9 @@ func _way(from: Vector3, to: Vector3) -> float:
 	return far
 
 
-func _straight(from: Vector3, to: Vector3) -> bool:
-	return _way(from, to) < from.distance_to(to) + 0.25
+## detour: so many m longer is still straight.
+func _straight(from: Vector3, to: Vector3, detour := 0.25) -> bool:
+	return _way(from, to) < from.distance_to(to) + detour
 
 
 func _facing(from: Vector3, to: Vector3) -> float:

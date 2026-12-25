@@ -6,9 +6,8 @@ extends Node
 ## is also right after loading any save, in the third floor start, and when somebody does things in another order.
 ## A step that takes long gets a hint, and later the answer, if there is one.
 
-## Seconds on one step until the hint comes, and until the answer. They stand still while he is hunted.
-const HINT_AFTER := 120.0
-const ANSWER_AFTER := 300.0
+## The seconds on one step until the hint comes, and until the answer, are in scripts/difficulty.gd. They stand still while
+## he is hunted. On HARD there is neither.
 const LOOK_EVERY := 0.25
 const BASEMENT := -2.0
 const SECOND_FLOOR := 3.0
@@ -355,9 +354,11 @@ func _show_help() -> void:
 	var so_far: float = waited.get(step.id, 0.0)
 	if _player.heart.hunted and not step.urgent:
 		line.show_help("", "")
-	elif step.answer and so_far >= ANSWER_AFTER:
+	elif Difficulty.now() == "hard":
+		line.show_help("", "")
+	elif step.answer and so_far >= Difficulty.of("answer"):
 		line.show_help("ANSWER", step.answer)
-	elif step.urgent or so_far >= HINT_AFTER:
+	elif step.urgent or so_far >= Difficulty.of("hint"):
 		line.show_help("HINT", step.hint)
 	else:
 		line.show_help("", "")

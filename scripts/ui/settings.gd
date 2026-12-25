@@ -9,7 +9,7 @@ const DEFAULTS := {
 	"graphics": {"brightness": 1.0, "fps": 60, "scale": 0.85, "shadows": true, "grain": true},
 	"controls": {"sensitivity": 1.0, "stick": "float", "crouch": "toggle", "invert_y": false, "haptics": true},
 	"audio": {"master": 0.9, "sfx": 0.9, "ambience": 0.7, "headphones": true, "subtitles": true, "subtitle_size": "m"},
-	"accessibility": {"less_bob": 0.0, "outlines": false},
+	"accessibility": {"less_bob": 0.0, "outlines": false, "difficulty": "normal"},
 }
 ## What a saved file may hold. Anything else falls back to the default.
 const RANGES := {
@@ -18,6 +18,7 @@ const RANGES := {
 }
 const CHOICES := {
 	"fps": [30, 60], "stick": ["fixed", "float"], "crouch": ["toggle", "hold"], "subtitle_size": ["s", "m", "l"],
+	"difficulty": ["easy", "normal", "hard"],
 }
 const PRESETS := {
 	"low": {"scale": 0.6, "shadows": false, "grain": false},
@@ -75,6 +76,11 @@ func _exit_tree() -> void:
 
 static func value(key: String) -> Variant:
 	return preset() if key == "preset" else _values[key]
+
+
+## Runs under a test, not as the game.
+static func is_testing() -> bool:
+	return is_instance_valid(_manager) and _manager._testing
 
 
 static func change(key: String, to: Variant) -> void:

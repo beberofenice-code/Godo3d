@@ -261,13 +261,17 @@ func _test_strike() -> void:
 	player.flashlight.visible = true
 	player.global_position = Vector3(-22, 8.02, -13.5)
 	_put(Vector3(-27, 8.02, -13.5), 1)
-	await _until(func() -> bool: return caught > 0, 300)
-	var off := stalker._flat_distance(player.global_position)
-	check(caught == 1 and off > 1.4 and off < Stalker.GRASP, "who stands still is caught, from %.1f m" % off)
+	# The distance in the frame before, because then it takes hold of him.
+	var off := [0.0]
+	await _until(func() -> bool:
+		if caught == 0:
+			off[0] = stalker._flat_distance(player.global_position)
+		return caught > 0, 300)
+	check(caught == 1 and off[0] > 1.4 and off[0] < Stalker.GRASP, "who stands still is caught, from %.1f m" % off[0])
 	# Who walks away is caught too. Who runs is not.
 	for one: Array in [[player.walk_speed, true, "who walks away is caught"], [player.run_speed, false, "who runs gets out of its reach"]]:
 		# Until the level has put him back.
-		await _wait(170)
+		await _wait(200)
 		player.flashlight.visible = true
 		caught = 0
 		player.global_position = Vector3(-28.0, 8.02, -13.5)
@@ -279,7 +283,7 @@ func _test_strike() -> void:
 			player.global_position.x += one[0] / 60.0
 			await physics_frame
 		check((caught > 0) == one[1], one[2])
-	await _wait(170)
+	await _wait(200)
 	caught = 0
 	_put(Vector3(-28, 8.02, -13.5), 1)
 	player.global_position = Vector3(-26, 8.02, -11.6)
@@ -545,7 +549,7 @@ func _test_caught() -> void:
 	menace._begin(MenaceDirector.Part.STALK)
 	await _until(func() -> bool: return caught > 0, 400)
 	check(caught == 1 and player.frozen, "caught")
-	await _wait(170)
+	await _wait(200)
 	check(player.global_position.y < 1.0 and not player.frozen, "he wakes at the ambulance doors: %s" % player.global_position)
 	check((player.hud.get_node("Message") as Label).text.contains("Something wet"), "and is told what had him")
 	check(not stalker.is_out() and menace.part == MenaceDirector.Part.RETREAT and menace._left > 30.0, "it is gone again")
@@ -610,7 +614,7 @@ func _test_over_him() -> void:
 		caught = 0
 		await _until(func() -> bool: return caught > 0, 120)
 		check(caught == 1, "and who still stands there is caught")
-		await _wait(170)
+		await _wait(200)
 
 
 ## Whoever looks up, runs, or walks on gets away.
@@ -1157,7 +1161,7 @@ func _test_breaks_in() -> void:
 			SaveGame.erase()
 			return caught > 0, 60 * 10)
 		check(caught == 1, "it catches him " + one[0])
-		await _wait(170)
+		await _wait(200)
 	# It finds out again, too.
 	player.global_position = Vector3(-8.6, 8.02, -6.4)
 	_put(Vector3(-26, 8.02, -7), 2)

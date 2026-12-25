@@ -82,7 +82,7 @@ func _test_mission_1() -> void:
 	await _wait(20)
 	check(frame.is_open() and not line.visible, "at the lock the line of the HUD is gone")
 	check((frame.get_node("%Goal") as Label).text == line.goal, "the frame has it: " + (frame.get_node("%Goal") as Label).text)
-	Goals.waited["lock"] = Goals.HINT_AFTER
+	Goals.waited["lock"] = Difficulty.of("hint")
 	await _wait(5)
 	check((frame.get_node("%Goal") as Label).text.begins_with("HINT: Hour hand"), (frame.get_node("%Goal") as Label).text)
 	lock.set_hour(lock.hours[lock.right_color])
@@ -393,7 +393,7 @@ func _test_ending() -> void:
 func _test_hints() -> void:
 	await _expect("log")
 	check(line.help == "", "no hint at first")
-	Goals.waited["log"] = Goals.HINT_AFTER - 1.0
+	Goals.waited["log"] = Difficulty.of("hint") - 1.0
 	await _wait(30)
 	check(line.help == "", "none after 119 s")
 	await _wait(40)
@@ -431,10 +431,10 @@ func _test_hints() -> void:
 	await _wait(3)
 	scale.interact(player)
 	await _wait(20)
-	Goals.waited["scale"] = Goals.HINT_AFTER - 0.5
+	Goals.waited["scale"] = Difficulty.of("hint") - 0.5
 	await _wait(40)
 	check(frame.is_open() and (frame.get_node("%Goal") as Label).text.begins_with("HINT: In " + scale.word), "the time runs at a puzzle: " + (frame.get_node("%Goal") as Label).text)
-	Goals.waited["scale"] = Goals.ANSWER_AFTER - 0.5
+	Goals.waited["scale"] = Difficulty.of("answer") - 0.5
 	await _wait(40)
 	check((frame.get_node("%Goal") as Label).text.begins_with("ANSWER: " + scale.code()), (frame.get_node("%Goal") as Label).text)
 	await _leave_puzzle()

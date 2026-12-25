@@ -26,6 +26,10 @@ const IGNORE_TIME := 8.0
 ## Stuck for this long, it looks for the way again.
 const ASKS_AGAIN := 0.4
 const DOOR_WAIT := 1.3
+## In front of the place he hides in, in s, and when it makes a sound there. Farther off than this, in m, it did not get there.
+const LISTENS_THERE := 5.0
+const BREATHES_IN: Array[float] = [0.9, 3.2]
+const LISTENS_FROM := 1.6
 ## Woken by the end of the tone, it needs this long to see and hear again.
 const COMES_ROUND := 3.0
 
@@ -58,6 +62,8 @@ var puppet := false
 var away := false
 ## It only stands there, for a fright.
 var still := false
+## It has him, see scripts/catch_scene.gd. That places it.
+var holds := false
 ## Decides when it comes and goes. The stalker has its own.
 var visits: VisitDirector
 
@@ -86,6 +92,8 @@ var _stuck := 0.0
 var _asks_at := ASKS_AGAIN
 var _ignoring := 0.0
 var _lured := false
+## He hides in there, and it stops in front of it, see listen_at().
+var _listens_to: HidingPlace
 ## Where it still has to look, after the place it is going to.
 var _leads: Array[Vector3] = []
 var _door_wait := 0.0
@@ -164,9 +172,34 @@ func show_body(on: bool) -> void:
 
 
 func _set_solid() -> void:
-	var on := not (asleep or away or still)
+	var on := not (asleep or away or still or holds)
 	set_collision_layer_value(3, on)
 	set_collision_mask_value(2, on)
+
+
+## It has caught him: it stands here before him now, and does no more by itself.
+func hold(at: Vector3, facing: float) -> void:
+	holds = true
+	still = false
+	velocity = Vector3.ZERO
+	if away:
+		_show_away(false)
+	_set_solid()
+	global_position = at
+	rotation.y = facing
+	state = State.PATROL
+	_animations.speed_scale = 1.0
+	_play_catch()
+
+
+## What it does meanwhile.
+func _play_catch() -> void:
+	_animations.play(strike, 0.05)
+
+
+## Where its face is.
+func face() -> Vector3:
+	return _bone(_skeleton.find_bone("Head")).origin + Vector3.UP * 0.08
 
 
 ## May it come for a look round, and may it go again? What the story wants it for comes first.
@@ -186,6 +219,21 @@ func comes_from() -> PackedVector3Array:
 ## It has just turned up near him, and these are places to look at.
 func look_round(near: Array[Vector3]) -> void:
 	lure(near)
+
+
+## He hides in there. It walks up to it, stands still and listens, and goes on. It does not find him.
+func listen_at(place: HidingPlace) -> void:
+	if asleep or away or still or puppet or state != State.PATROL and state != State.SEARCH:
+		return
+	_enter(State.SEARCH)
+	_listens_to = place
+	_lured = true
+	_last_known = place.outside.global_position
+
+
+## The sound it makes there.
+func _breathe_in() -> void:
+	pass
 
 
 ## It goes on its way, as far from him as that leads.
@@ -221,7 +269,9 @@ func could_hear(at: Vector3, carries: float) -> bool:
 func reset() -> void:
 	if puppet:
 		return
+	holds = false
 	sleep(false)
+	_set_solid()
 	global_transform = _start
 	velocity = Vector3.ZERO
 	_patrol_index = 0
@@ -287,7 +337,7 @@ func hear(at: Vector3, carries: float) -> void:
 
 ## How much the player should fear it now, from 0 to 1. Up to a half on its round, 1 when it hunts.
 func threat() -> float:
-	if asleep or away or still or player == null or _other_floor(player.global_position):
+	if asleep or away or still or holds or player == null or _other_floor(player.global_position):
 		return 0.0
 	match state:
 		State.HUNT, State.SWING, State.SMASH:
@@ -300,6 +350,9 @@ func threat() -> float:
 
 func _physics_process(delta: float) -> void:
 	if away:
+		return
+	if holds:
+		_place_parts(delta)
 		return
 	if still:
 		if not puppet:
@@ -372,7 +425,7 @@ func _strike(_delta: float) -> Vector3:
 
 ## While it raises its arm it keeps up with somebody who walks away. Who runs still gets away.
 func _follow_through() -> Vector3:
-	var wanted := _toward(player.global_position, hunt_speed)
+	var wanted := _toward(player.global_position, hunt_speed * Difficulty.of("speed"))
 	if _agent.is_navigation_finished() or _flat_distance(player.global_position) < comes_close:
 		return Vector3.ZERO
 	return wanted
@@ -415,6 +468,7 @@ func _enter(next: State) -> void:
 	state = next
 	_waited = 0.0
 	_stuck = 0.0
+	_listens_to = null
 	if next != State.LISTEN and next != State.SEARCH:
 		_lured = false
 		_leads.clear()
@@ -443,6 +497,8 @@ func _search(delta: float) -> Vector3:
 	if _flat_distance(_last_known) > 0.6 and _stuck < 1.5 and _waited < (LURED_WALK if _lured else SEARCH_WALK):
 		if not _agent.is_navigation_finished() or _agent.target_position.distance_to(_way_to(_last_known)) > 0.5:
 			return _toward(_last_known, search_speed)
+	if _listens_to:
+		return _listen_there(delta)
 	_stuck += delta
 	rotation.y += sin(_stuck * 2.2) * 0.9 * delta
 	if _stuck > SEARCH_TIME:
@@ -452,6 +508,22 @@ func _search(delta: float) -> Vector3:
 			_waited = 0.0
 		else:
 			_resume_patrol()
+	return Vector3.ZERO
+
+
+func _listen_there(delta: float) -> Vector3:
+	var before := _stuck
+	_stuck += delta
+	if _flat_distance(_last_known) > LISTENS_FROM:
+		# Something is in the way.
+		_resume_patrol()
+		return Vector3.ZERO
+	_turn_to(_listens_to.inside.global_position, delta)
+	for at in BREATHES_IN:
+		if before < at and _stuck >= at:
+			_breathe_in()
+	if _stuck > LISTENS_THERE:
+		_resume_patrol()
 	return Vector3.ZERO
 
 
@@ -467,7 +539,7 @@ func _hunt(delta: float) -> Vector3:
 			if _angle_to(player.global_position) < 0.5:
 				_enter(State.SWING)
 			return Vector3.ZERO
-	var wanted := _toward(_last_known, hunt_speed)
+	var wanted := _toward(_last_known, hunt_speed * Difficulty.of("speed"))
 	if _agent.is_navigation_finished():
 		# As close as it can get, for example at the turnstiles. It stands and stares.
 		_turn_to(_last_known, delta)

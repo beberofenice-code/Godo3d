@@ -25,6 +25,7 @@ const FRAMES_EACH := 2
 @export var player: Player
 @export var lamps: LampKeeper
 @export var rooms: RoomKeeper
+@export var haunts: Haunts
 ## The tests start without it.
 @export var on_phones_only := true
 
@@ -54,6 +55,13 @@ func run() -> void:
 	var lamp: Light3D = player.flashlight.duplicate(0)
 	camera.add_child(lamp)
 	lamp.visible = true
+	# What shows up only for a moment later on.
+	if haunts:
+		for piece in haunts.pieces():
+			var copy: GeometryInstance3D = piece.duplicate(0)
+			camera.add_child(copy)
+			copy.position = Vector3(0, -0.2, -1.5)
+			copy.visible = true
 	for i in range(0, VIEWS.size(), 2):
 		var at := VIEWS[i]
 		var feet := at - Vector3(0, 1.48, 0)

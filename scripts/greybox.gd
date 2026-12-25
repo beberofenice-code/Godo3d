@@ -8,6 +8,8 @@ const ORDERS := ["ring_pager", "wake_all"]
 ## How far the sound of a door carries, in m.
 const DOOR_NOISE := 16.0
 const BLACKOUT := 2.5
+## Alone he sees first who has him, see scripts/catch_scene.gd.
+const BLACKOUT_AFTER_SCENE := 1.7
 ## Where the clang in the MRI draws Dr. Jose: the doors in the hallway, then both ends of the booth.
 const CLANG_LEADS: Array[Vector3] = [Vector3(22, 0, -9.3), Vector3(21.6, 0, -12.4), Vector3(16.2, 0, -12.8)]
 
@@ -15,6 +17,8 @@ const CLANG_LEADS: Array[Vector3] = [Vector3(22, 0, -9.3), Vector3(21.6, 0, -12.
 const BESIDE_BED_B := Vector3(29.65, 4, -5.5)
 
 var work_light := false
+
+var _caught := false
 
 @onready var _environment: Environment = $WorldEnvironment.environment
 @onready var _player: Player = $Player
@@ -47,11 +51,11 @@ const WAITS_INSIDE := 25.0
 
 func _ready() -> void:
 	_environment.ambient_light_energy = dark_ambient
-	_jose.caught_player.connect(_on_player_caught.bind("He dragged you back.", "Dr. Jose has cut you down."))
-	($Morgue as Morgue).visitor.caught_player.connect(_on_player_caught.bind("Cold hands carried you back.", "Cold hands have pulled you down."))
-	($BoilerRoom as BoilerRoom).crawl.caught_player.connect(_on_player_caught.bind("The veins let go of you there.", "The veins have pulled you down."))
-	_stalker.caught_player.connect(_on_player_caught.bind("Something wet dragged you there.", "Something wet has struck you down."))
-	_nurse.caught_player.connect(_on_player_caught.bind("The nurse carried you back.", "The nurse has let you fall."))
+	_jose.caught_player.connect(_on_player_caught.bind("He dragged you back.", "Dr. Jose has cut you down.", CatchScene.Kind.LAMP, _jose))
+	($Morgue as Morgue).visitor.caught_player.connect(_on_player_caught.bind("Cold hands carried you back.", "Cold hands have pulled you down.", CatchScene.Kind.COLD_HANDS))
+	($BoilerRoom as BoilerRoom).crawl.caught_player.connect(_on_player_caught.bind("The veins let go of you there.", "The veins have pulled you down.", CatchScene.Kind.VEINS))
+	_stalker.caught_player.connect(_on_player_caught.bind("Something wet dragged you there.", "Something wet has struck you down.", CatchScene.Kind.HOLE, _stalker))
+	_nurse.caught_player.connect(_on_player_caught.bind("The nurse carried you back.", "The nurse has let you fall.", CatchScene.Kind.HANDS, _nurse))
 	_waiting_doors.opened.connect(_widen_round)
 	_cafeteria.fire_doors.opened.connect(_widen_round)
 	for puzzle in _puzzles:
@@ -200,24 +204,31 @@ func toggle_work_light() -> void:
 	_environment.fog_enabled = not work_light
 
 
-## Black screen, then back to the last lantern, as it was saved there.
+## He sees who has him, then a black screen, then back to the last lantern, as it was saved there.
 ## Before the first save: to the ambulance doors, and doors and items stay as they were.
 ## In a match he goes down where he is. down: what he reads then.
-func _on_player_caught(how: String, down: String) -> void:
+func _on_player_caught(how: String, down: String, kind := CatchScene.Kind.COLD_HANDS, by: Hunter = null) -> void:
 	if _player.puzzle:
 		_player.puzzle.step_back()
 	if Network.in_match():
 		Rescue.it.fall(down)
 		return
-	_player.frozen = true
+	if _caught:
+		return
+	_caught = true
+	var scene := CatchScene.new()
+	add_child(scene)
+	await scene.play(kind, _player, by)
 	_player.hud.show_black(true)
-	Settings.buzz(400)
-	await get_tree().create_timer(BLACKOUT, true, true).timeout
+	scene.queue_free()
+	await get_tree().create_timer(BLACKOUT_AFTER_SCENE, true, true).timeout
+	_caught = false
 	if _saving.go_back():
 		return
 	_player.global_transform = _start
 	_player.velocity = Vector3.ZERO
 	_player.head.rotation = Vector3.ZERO
+	_player.head.position.y = _player.eye_height()
 	_player.rest()
 	_calm_down()
 	_player.frozen = false

@@ -1,6 +1,6 @@
 class_name HidingPlace
 extends StaticBody3D
-## Somewhere to crawl into and wait. Inside he cannot be seen or heard, and can only look about. Using it again crawls out.
+## Somewhere to crawl or step into and wait. Inside he cannot be seen or heard, and can only look about. Using it again crawls out.
 
 ## How far he can look aside and up or down, in there.
 const LOOK := Vector2(1.0, 0.4)
@@ -9,10 +9,19 @@ const SECONDS := 0.7
 const TOO_NEAR := 1.2
 
 @export var prompt := "Hide"
+@export var way_out := "Crawl out"
 ## Where his feet are, inside and after crawling out. The inside one faces the way he looks.
 @export var inside: Node3D
 @export var outside: Node3D
 @export var eye := 0.52
+## Room to stand. Otherwise he lies or crouches.
+@export var stands := false
+## The leaves of a locker. They swing open for him and shut behind him.
+@export var left_leaf: Node3D
+@export var right_leaf: Node3D
+
+const LEAF_OPENS := deg_to_rad(105.0)
+const LEAF_SECONDS := 0.28
 
 
 func get_prompt(player: Player) -> String:
@@ -31,6 +40,24 @@ func interact(player: Player) -> void:
 			player.hud.show_message("%s is in there already." % mate.character.display_name)
 			return
 	player.hide_in(self)
+
+
+func open_up() -> void:
+	await _swing(LEAF_OPENS)
+
+
+func shut_behind() -> void:
+	await _swing(0.0)
+
+
+func _swing(to: float) -> void:
+	if left_leaf == null:
+		return
+	($Latch as AudioStreamPlayer3D).play()
+	var tween := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(left_leaf, "rotation:y", -to, LEAF_SECONDS)
+	tween.tween_property(right_leaf, "rotation:y", to, LEAF_SECONDS)
+	await tween.finished
 
 
 func way_out_is_clear() -> bool:

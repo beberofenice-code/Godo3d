@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hiding_place.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/locker_body.res" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/locker_leaf_left.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/locker_leaf_right.res" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/mo_steel.png" id="5"]
+[ext_resource type="AudioStream" path="res://assets/sounds/latch.wav" id="6"]
+
+[sub_resource type="StandardMaterial3D" id="Paint"]
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("5")
+metallic = 0.25
+roughness = 0.62
+
+[sub_resource type="BoxShape3D" id="Box"]
+size = Vector3(0.94, 1.94, 0.54)
+
+[node name="Locker" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+material_override = SubResource("Paint")
+mesh = ExtResource("2")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.455, 0, 0.262)
+material_override = SubResource("Paint")
+mesh = ExtResource("3")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.455, 0, 0.262)
+material_override = SubResource("Paint")
+mesh = ExtResource("4")
+
+[node name="Hiding" type="StaticBody3D" parent="." node_paths=PackedStringArray("inside", "outside", "left_leaf", "right_leaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.97, 0)
+script = ExtResource("1")
+prompt = "Hide in the locker"
+way_out = "Step out"
+inside = NodePath("../Inside")
+outside = NodePath("../Outside")
+eye = 1.52
+stands = true
+left_leaf = NodePath("../Left")
+right_leaf = NodePath("../Right")
+
+[node name="Collision" type="CollisionShape3D" parent="Hiding"]
+shape = SubResource("Box")
+
+[node name="Latch" type="AudioStreamPlayer3D" parent="Hiding"]
+stream = ExtResource("6")
+unit_size = 4.0
+max_distance = 14.0
+bus = &"SFX"
+
+[node name="Inside" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.21, 0.02, -0.06)
+
+[node name="Outside" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.02, 0.95)

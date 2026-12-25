@@ -194,9 +194,34 @@ Dr. Jose and the night nurse are away most of the time (`scripts/visit_director.
 - AWAY: gone, unheard, nothing to bump into, and no work for the phone. 55 to 95 s for Dr. Jose, 40 to 70 s for the nurse. Running makes the time pass three times as fast, a loud door saves 10 s, but never under 20 s. A wrong answer in a puzzle brings Dr. Jose within 3 s.
 - FRIGHT: the first visit, and 4 of 10 after that, never two in a row. It stands in the dark 2 to 4 m behind the player. When they turn round, there is a sting (`assets/sounds/fright.wav`), it lunges, the heart jumps, the lamp fails for a blink, and it is gone. It does no harm.
 - SURVEY: it comes in where nobody looks, 9 m off or more, searches two places near the player and walks on. After 22 to 34 s it goes as soon as nobody sees it. This one hunts and catches. The nurse goes to bed 7 instead of searching.
+- One fright in two, but never the first, is the other kind: the lamp flickers, somebody stands 7 to 13 m ahead, the lamp flickers again, and nobody is there.
+- The story makes them worse: the times away go from 1.3 times as long in mission 1 to 0.65 in mission 10, the surveys from 0.75 to 1.3 times (`AWAY_GROWS`, `STAYS_GROWS`). The difficulty comes on top, see Goals and hints.
+- When the player is in a hiding place, two surveys out of three lead right up to it. There they stop for 5 s, turn to it, breathe and listen, and go on. They do not find anybody (`Hunter.listen_at()`).
+- Nobody comes during the tips of the first minute.
 - The story still calls them at once: the generator, the lever in Emergency, the clang, the pager, the alarm in room 204, the third floor gate and the ending. They stay until that is over.
 - In co-op whoever is on its floor gets it, and after a visit it is the next one's turn.
 - In a test, `jose.visits.stay()` keeps him there. `tests/visits.gd` checks the visits, its parts are `away`, `fright`, `walks_off`, `survey`, `ward`, `noise`, `alarm`, `called`, `caught` and `often`, and `tests/coop.gd -- visits` checks them in co-op.
+
+### Signs and small frights
+
+While they are away, something small happens every 40 to 70 s (`scripts/haunts.gd`, the node `Haunts`), on the first floor and in the ward. In co-op it is each phone's own.
+
+- Signs: a shadow walks past behind the glass of a door, wet footprints lead up to the player's back, a door that was shut creaks open. The door of room 204 opens before his eyes.
+- Frights: a face at a door window, or a hand from under a bed. Never two in a row.
+- Nothing happens while a monster is there, while his heart races, at a puzzle, in a hiding place or in the first minute.
+- `godot --headless --path . -s tools/build_ghosts.gd` draws the pictures and the hand. All of it is flat pictures and one hand of 342 triangles, without a lamp or shadow, and the warm-up draws each once so that none of it stutters.
+- `WINDOWS`, `BEDS` and `DOORS` in the script are the places. After moving one of them, change its line there.
+
+### Caught
+
+Who catches him is seen before it goes black (`scripts/catch_scene.gd`): Dr. Jose lifts him to his head lamp, the nurse lays her hands over his eyes, the stalker pulls him up to the ceiling. Something in the morgue has cold hands, and the veins grow over the picture. 1 to 1.5 s each. LESS HEAD BOB takes the shaking out. In co-op he falls down as before.
+
+`tests/dread.gd` checks the scenes, the frights, the signs, the listening and the lockers. Its parts are `catch`, `cornered`, `black`, `far`, `listen`, `lockers`, `face`, `shadow`, `hand`, `prints`, `doors`, `quiet` and `turns`. The other tests run without signs and tips.
+
+### Hiding places
+
+`scripts/hiding_place.gd`: beds 3 and 9 in the ward, the console of the MRI, the gurney in bay 4 of Emergency, and three steel lockers (`scenes/props/locker.tscn`) in Emergency, the lobby and the hallway. He stands in a locker and looks out through the slits.
+`godot --headless --path . -s tools/build_locker.gd` builds its meshes. After placing another one, bake where Dr. Jose can walk, and merge the rooms again.
 
 ## Dr. Jose
 
@@ -698,10 +723,14 @@ Sheet `docs/sketches/13_hospital_chapel.svg`, `scenes/rooms/13_chapel.tscn`, off
 
 One line at the top of the screen says what to do next, through all ten missions. `scripts/goals.gd` has every step with its goal, its hint and, at puzzles with a number to find, the answer. `scripts/ui/goal_line.gd` shows it on the HUD, `scripts/ui/puzzle_frame.gd` at the top right of the puzzle screens.
 
-- After 2 minutes on one step the hint comes, after 5 minutes the answer (`HINT_AFTER`, `ANSWER_AFTER`). The time stands still while he is hunted or the game is paused, and goes on after he was caught.
+- After 2 minutes on one step the hint comes, after 5 minutes the answer. On EASY it is 45 s and 2 minutes, on HARD there is no help at all. The time stands still while he is hunted or the game is paused, and goes on after he was caught.
 - Where there is no time to lose, such as the run in mission 10, the hint is there at once.
 - It saves nothing. Four times a second it works out the step from the state of the level, the last mission first. So it is right after loading any save, and when somebody does things in another order.
 - Neither line is on the sheets.
+- In the first minute of a new game the lower line shows five tips instead: look, walk, lamp, crouch, hide (`scripts/first_steps.gd`). Each stays until the player did it, or for 18 s at most, and the button it is about lights up. None on HARD, in co-op or after loading a save.
+
+EASY, NORMAL and HARD are chosen on the map select, and can be changed at any time under SETTINGS, ACCESSIBILITY. `scripts/difficulty.gd` has all the numbers: how fast they hunt, how far they see, how long they are away and stay, how long Lukas can run, and when help comes. In co-op the host's choice counts.
+`tests/difficulty.gd` checks it. Its parts are `levels`, `monsters`, `hints`, `growth`, `tips`, `tips_off` and `menu`.
 - After changing a mission, a door or an item, look at the step for it, and run `tests/goals.gd`. It plays the whole story in steps and checks that every text fits on a phone and on a 16:9 screen.
 
 ## Tests

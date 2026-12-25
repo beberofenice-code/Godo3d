@@ -58,6 +58,8 @@ var loaded: Array[int] = []
 var finder := RoomFinder.new()
 ## The night's number of this match. The host rolls it, so that all have the same answers to the puzzles.
 var night := 0
+## The one the host has set, for all.
+var difficulty := "normal"
 ## The number of the quarantine shift, sheet SYS 07, or 0 for the story.
 var shift := 0
 ## What the host has chosen in the lobby.
@@ -180,7 +182,7 @@ func all_ready() -> bool:
 ## The host only: into the hospital with everyone who is here.
 func start_match() -> void:
 	if is_host() and phase == Phase.LOBBY and all_ready():
-		_call_in.rpc(GameSession.selected_map.map_id, randi_range(1, 99999), randi_range(100000, 999999) if wants_shift else 0)
+		_call_in.rpc(GameSession.selected_map.map_id, randi_range(1, 99999), randi_range(100000, 999999) if wants_shift else 0, Settings.value("difficulty"))
 
 
 ## The host only.
@@ -392,12 +394,13 @@ func _set_ready(on: bool) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _call_in(map_id: String, of_night: int, of_shift: int) -> void:
+func _call_in(map_id: String, of_night: int, of_shift: int, as_hard_as: String) -> void:
 	phase = Phase.LOADING
 	loaded.clear()
 	mail.clear()
 	night = of_night
 	shift = of_shift
+	difficulty = as_hard_as if as_hard_as in Settings.CHOICES.difficulty else "normal"
 	finder.stop()
 	_take_map(map_id)
 	GameSession.selected_character = load(SaveGame.character_path(me().character_id))

@@ -113,7 +113,7 @@ func _physics_process(delta: float) -> void:
 	if frozen:
 		_use_breath(false, delta)
 		if hidden_in:
-			hud.show_target("Crawl out", "", false)
+			hud.show_target(hidden_in.way_out, "", false)
 			if Input.is_action_just_pressed("interact"):
 				_come_out()
 		return
@@ -166,7 +166,7 @@ func _physics_process(delta: float) -> void:
 
 func _use_breath(running: bool, delta: float) -> void:
 	if running:
-		stamina = maxf(0.0, stamina - delta / RUN_FOR)
+		stamina = maxf(0.0, stamina - delta / (RUN_FOR * Difficulty.of("breath")))
 		if stamina == 0.0:
 			winded = true
 			_breath.play()
@@ -191,6 +191,13 @@ func snag(seconds: float) -> void:
 	snagged = seconds
 	Settings.buzz(250)
 	jolt(Vector3(0.09, 0.0, 0.07))
+
+
+## A fright: he feels it in his hands, his view and his heart. fear: from 0 to 1.
+func startle(fear: float) -> void:
+	Settings.buzz(180)
+	jolt(Vector3(0.05, 0.0, 0.06 if randf() < 0.5 else -0.06))
+	heart.fear = maxf(heart.fear, fear)
 
 
 ## His view jerks and comes back.
@@ -245,13 +252,17 @@ func crawl(from: Vector3, to: Vector3, seconds: float) -> void:
 
 ## Into a hiding place, with the lamp off.
 func hide_in(place: HidingPlace) -> void:
-	if not crouched:
-		_set_crouched(true, true)
+	if crouched == place.stands:
+		_set_crouched(not place.stands, true)
+	frozen = true
+	velocity = Vector3.ZERO
 	_lamp_was_on = flashlight.visible
 	flashlight.visible = false
 	body.set_lamp(false)
 	hud.show_prompt("")
+	await place.open_up()
 	await bend(place.inside.global_position, place.inside.global_rotation.y, 0.0, place.eye, HidingPlace.SECONDS)
+	place.shut_behind()
 	hidden_in = place
 
 
@@ -278,7 +289,9 @@ func _come_out() -> void:
 	var place := hidden_in
 	hidden_in = null
 	hud.show_prompt("")
-	await bend(place.outside.global_position, rotation.y, 0.0, CROUCH_HEIGHT - EYE_BELOW_TOP, HidingPlace.SECONDS)
+	await place.open_up()
+	await bend(place.outside.global_position, rotation.y, 0.0, eye_height(), HidingPlace.SECONDS)
+	place.shut_behind()
 	flashlight.visible = _lamp_was_on and lamp.charge > 0.0
 	body.set_lamp(flashlight.visible)
 	frozen = false

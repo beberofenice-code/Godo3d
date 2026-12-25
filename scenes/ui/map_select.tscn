@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Resource" path="res://maps/waipu_hospital.tres" id="1"]
 [ext_resource type="Resource" path="res://maps/sector_02.tres" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/menu/icons/back.svg" id="8"]
 [ext_resource type="Script" path="res://scripts/ui/pulse_dot.gd" id="9"]
 [ext_resource type="Texture2D" path="res://assets/menu/icons/arrow.svg" id="10"]
+[ext_resource type="Script" path="res://scripts/ui/setting_row.gd" id="11"]
 
 [node name="MapSelect" type="CanvasLayer"]
 script = ExtResource("4")
@@ -133,6 +134,17 @@ color = Color(0.851, 0.2196, 0.1608, 1)
 unique_name_in_owner = true
 theme_type_variation = &"Note"
 size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="Difficulty" type="HBoxContainer" parent="SafeArea64/Rows/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(486, 0)
+script = ExtResource("11")
+key = "difficulty"
+title = "DIFFICULTY"
+kind = 1
+options = PackedStringArray("EASY", "NORMAL", "HARD")
+values = ["easy", "normal", "hard"]
 
 [node name="Enter" type="Button" parent="SafeArea64/Rows/Footer"]
 unique_name_in_owner = true

@@ -123,6 +123,7 @@ func _test_fire_doors() -> void:
 	# Shut in the face of Dr. Jose. He pushes them open and comes through.
 	jose.process_mode = Node.PROCESS_MODE_INHERIT
 	await doors.shut(0.2)
+	jose.visits.stay()
 	await _wait(20)
 	jose.global_position = Vector3(6.5, 0.02, -17)
 	player.global_position = Vector3(-1.5, 0.02, -16)

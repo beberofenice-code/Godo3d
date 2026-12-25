@@ -42,6 +42,7 @@
 [ext_resource type="Script" path="res://scripts/way_out.gd" id="40"]
 [ext_resource type="AudioStream" path="res://assets/sounds/monitors_on.wav" id="41"]
 [ext_resource type="AudioStream" path="res://assets/sounds/shutter_falls.wav" id="42"]
+[ext_resource type="PackedScene" path="res://scenes/props/locker.tscn" id="90"]
 
 [sub_resource type="StandardMaterial3D" id="Board"]
 albedo_color = Color(0.4196, 0.3294, 0.2392, 1)
@@ -3230,3 +3231,6 @@ occluder = SubResource("Hide23")
 [node name="Occluder25" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, -0.1, -10.9)
 occluder = SubResource("Hide24")
+
+[node name="Locker" parent="." instance=ExtResource("90")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5.6, 0, -0.29)

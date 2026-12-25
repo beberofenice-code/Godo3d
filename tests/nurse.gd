@@ -196,7 +196,7 @@ func _test_hunt() -> void:
 	check(fastest > player.walk_speed and fastest < player.run_speed, "faster than he walks, slower than he runs: %.2f m/s" % fastest)
 	await _wait(10)
 	check(player.frozen, "the screen goes black")
-	await create_timer(3.0).timeout
+	await create_timer(4.6).timeout
 	await _wait(10)
 	check(not player.frozen and player.global_position.distance_to(Vector3(39, 0, -7.2)) < 0.5, "he wakes up at the ambulance doors")
 	check("nurse" in _message(), "and reads who it was")
@@ -429,7 +429,7 @@ func _test_unlocked() -> void:
 		highest = maxf(highest, nurse.global_position.y)
 	check(caught == 1 and gate.is_open, "he waits on the stairs with the gate open, and it takes him after %.1f s" % (ticks / 60.0))
 	check(highest > 4.3, "on the stairs, at %.1f m" % highest)
-	await create_timer(3.0).timeout
+	await create_timer(4.6).timeout
 	await _wait(10)
 	# On the third floor he is rid of it.
 	caught = 0
@@ -473,7 +473,7 @@ func _test_again() -> void:
 	await _use()
 	check(gate.is_open, "he does")
 	check(await _until(func() -> bool: return caught == 1, 6), "and it has him")
-	await create_timer(3.0).timeout
+	await create_timer(4.6).timeout
 	await _wait(10)
 	check(not nurse.awake and nurse._gate == null and nurse.state == Hunter.State.PATROL, "then it is back in the station")
 	# Not for ever.
@@ -504,7 +504,7 @@ func _test_landing() -> void:
 	check(nurse.called, "it squeals again")
 	check(await _until(func() -> bool: return nurse.state == Hunter.State.HUNT, 12), "his lamp gives him away on the landing")
 	check(await _until(func() -> bool: return caught == 1, 12), "and it has him")
-	await create_timer(3.0).timeout
+	await create_timer(4.6).timeout
 	await _wait(10)
 	gate.rotation.y = gate._shut
 	gate.is_open = false

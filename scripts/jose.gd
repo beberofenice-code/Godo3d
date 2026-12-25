@@ -24,6 +24,8 @@ const GATE := Vector3(4.15, 1.5, -11.2)
 ## Seconds into the Swing animation when the saw cuts.
 const CUT_START := 0.45
 const CUT_END := 0.75
+## Once he has him, the saw goes up this slowly, in s.
+const CATCH_LASTS := 1.35
 
 const HEAD_TILT := deg_to_rad(15.0)
 ## How far it hangs while he sleeps.
@@ -133,6 +135,11 @@ func show_face() -> void:
 	_swing.play()
 
 
+func _breathe_in() -> void:
+	_set_tilt(-_tilt)
+	_snap.play()
+
+
 func make_him_turn() -> void:
 	_snap.play()
 
@@ -191,7 +198,7 @@ func can_see_player() -> bool:
 		return false
 	var eye := global_position + Vector3.UP * 1.93
 	var to := player.global_position - global_position
-	var sight := SEE_LIT if player.flashlight.visible else SEE_DARK
+	var sight := (SEE_LIT if player.flashlight.visible else SEE_DARK) * Difficulty.of("sight")
 	if player.crouched:
 		sight *= SEE_CROUCHED
 	if to.length() > sight:
@@ -231,6 +238,23 @@ func _strike(delta: float) -> Vector3:
 	elif at == INF:
 		_enter(State.HUNT)
 	return Vector3.ZERO
+
+
+## He lifts him with one hand, and the saw goes up. The lamp is brighter than ever.
+func _play_catch() -> void:
+	super()
+	_animations.speed_scale = CUT_START / CATCH_LASTS
+	_snap.play()
+	_scrape.stop()
+
+
+func lamp_at() -> Vector3:
+	return _lamp.global_position
+
+
+## In a catch: his head shakes a little. In rad.
+func sway(by: float) -> void:
+	_skeleton.set_bone_pose_rotation(_bone_tilt, Quaternion(Vector3.BACK, _tilt * 0.4 + by))
 
 
 ## Things that ride on his bones.

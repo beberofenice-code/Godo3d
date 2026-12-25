@@ -31,6 +31,8 @@ const DEAF_TO := 6.0
 const REACH := 1.25
 const GRASP := 1.4
 ## Seconds into the Grab animation when the hands close.
+## Of the same animation once she has him.
+const CATCH_PACE := 0.55
 const GRAB_START := 0.4
 const GRAB_END := 0.65
 
@@ -344,6 +346,10 @@ func show_face() -> void:
 	_gasp.play()
 
 
+func _breathe_in() -> void:
+	_gasp.play()
+
+
 func make_him_turn() -> void:
 	_steps.play()
 
@@ -391,7 +397,7 @@ func can_see_player() -> bool:
 		sight = SEE_LIT
 	elif state == State.HUNT:
 		sight = SEE_HUNTED
-	if to.length() > sight:
+	if to.length() > sight * Difficulty.of("sight"):
 		return false
 	to.y = 0.0
 	if to.length() > FEELS and (-global_basis.z).angle_to(to) > SEE_ANGLE:
@@ -513,6 +519,13 @@ func _place_parts(delta: float) -> void:
 	_look = _look.lerp(to, 1.0 - exp(-4.0 * delta))
 	# The model faces the other way round.
 	_skeleton.set_bone_pose_rotation(_bone_turn, Quaternion(Vector3.UP, _look.x) * Quaternion(Vector3.RIGHT, -_look.y))
+
+
+## Her arms come up on both sides of his face, slowly.
+func _play_catch() -> void:
+	super()
+	_animations.speed_scale = CATCH_PACE
+	_gasp.play()
 
 
 func _strike(delta: float) -> Vector3:

@@ -457,7 +457,7 @@ func can_see_player() -> bool:
 		return false
 	var eye := place() + _model.global_basis.y.normalized() * EYES
 	var to := at - global_position
-	var sight := SEE_LIT if player.flashlight.visible else SEE_DARK
+	var sight := (SEE_LIT if player.flashlight.visible else SEE_DARK) * Difficulty.of("sight")
 	if player.crouched:
 		sight *= SEE_CROUCHED
 	if to.length() > sight:
@@ -955,6 +955,27 @@ func _ray(from: Vector3, to: Vector3) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
 
 
+## In a catch: it hangs with its feet up, and its face is here. toward: whom it looks at.
+func hang_before(place: Vector3, toward: Vector3) -> void:
+	var ahead := (toward - place) * Vector3(1, 0, 1)
+	var stands_so := _facing(Vector3.ZERO, Vector3.DOWN, ahead.normalized())
+	var head := _model.global_transform.affine_inverse() * face()
+	_model.global_transform = Transform3D(stands_so.basis, place - stands_so.basis * head)
+
+
+func ceiling_over(at: Vector3) -> float:
+	return _ceiling_over(at)
+
+
+func _play_catch() -> void:
+	on = On.FLOOR
+	_patch.visible = false
+	_model.visible = true
+	_animations.play("Idle", 0.0)
+	_hiss.play()
+	_lash.play()
+
+
 func _ceiling_over(at: Vector3) -> float:
 	var hit := _ray(at + Vector3.UP, at + Vector3.UP * 5.0)
 	return hit.position.y - _start.origin.y if hit else _height
@@ -1135,7 +1156,7 @@ func _place_parts(_delta: float) -> void:
 	var ahead := -global_basis.z
 	if puppet:
 		_model.global_transform = _told_model
-	else:
+	elif not holds:
 		_place_model(ahead)
 	var middle_of_it := _model.global_position + _model.global_basis.y.normalized() * MIDDLE
 	for sound: Node3D in [_steps, _breath, _hiss, _thud, _slither, _slash, _lash]:

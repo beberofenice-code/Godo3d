@@ -83,6 +83,16 @@ func open_for(who: Node3D, player: Player) -> void:
 		open()
 
 
+## Nobody is there. It opens, waits and shuts again. Not when he stands close to it.
+func open_by_itself(player: Player) -> bool:
+	if is_open or locked or _blocks(player):
+		return false
+	_comes(player)
+	_opener = self
+	open()
+	return true
+
+
 func _comes(who: Node3D) -> void:
 	_opener = who
 	if not _people.has(who):

@@ -56,6 +56,8 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/ping.wav" id="51"]
 [ext_resource type="AudioStream" path="res://assets/sounds/ping_threat.wav" id="52"]
 [ext_resource type="Script" path="res://scripts/shift/shift_director.gd" id="53"]
+[ext_resource type="PackedScene" path="res://scenes/props/haunts.tscn" id="54"]
+[ext_resource type="Script" path="res://scripts/first_steps.gd" id="55"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -322,7 +324,17 @@ front_doors = NodePath("../../Doors/MainDoors")
 
 [editable path="Lobby"]
 
-[node name="WarmUp" parent="." node_paths=PackedStringArray("player", "lamps", "rooms") instance=ExtResource("40")]
+[node name="Haunts" parent="." node_paths=PackedStringArray("player", "jose", "nurse", "goals") instance=ExtResource("54")]
+player = NodePath("../Player")
+jose = NodePath("../Jose")
+nurse = NodePath("../Nurse")
+goals = NodePath("../Goals")
+
+[node name="FirstSteps" type="Node" parent="."]
+script = ExtResource("55")
+
+[node name="WarmUp" parent="." node_paths=PackedStringArray("player", "lamps", "rooms", "haunts") instance=ExtResource("40")]
+haunts = NodePath("../Haunts")
 player = NodePath("../Player")
 lamps = NodePath("../LampKeeper")
 rooms = NodePath("../RoomKeeper")

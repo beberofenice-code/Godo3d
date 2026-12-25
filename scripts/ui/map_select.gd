@@ -45,5 +45,9 @@ func _select(map: MapData) -> void:
 
 
 func _on_enter() -> void:
+	# The difficulty counts from now on, also after the game has been closed.
+	var result := Settings.save_file()
+	if result != OK:
+		push_error("Saving %s failed: %s" % [Settings.path, error_string(result)])
 	GameSession.selected_map = selected
 	go_to(character_scene)

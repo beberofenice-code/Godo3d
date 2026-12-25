@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/double_door.tscn" id="12"]
 [ext_resource type="Material" path="res://materials/glow_tube.tres" id="13"]
 [ext_resource type="Script" path="res://scripts/failing_tube.gd" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/props/locker.tscn" id="90"]
 
 [sub_resource type="StandardMaterial3D" id="Board"]
 albedo_color = Color(0.4196, 0.3294, 0.2392, 1)
@@ -1548,3 +1549,6 @@ occluder = SubResource("Slab0")
 [node name="Occluder13" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.075, 3.7, -9)
 occluder = SubResource("Slab1")
+
+[node name="Locker" parent="." instance=ExtResource("90")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 0, -10.31)

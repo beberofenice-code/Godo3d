@@ -41,6 +41,11 @@ const ICONS := {
 	"run": preload("res://assets/menu/icons/hud_sprint.svg"),
 	LIGHT: preload("res://assets/menu/icons/hud_light.svg"),
 }
+const STICK := "stick"
+const LOOK := "look"
+## Seconds from bright to bright.
+const BLINKS := 1.1
+
 const FONT := preload("res://assets/menu/fonts/barlow_condensed_600.woff2")
 
 const GLASS := Color("141a22a8")
@@ -49,10 +54,16 @@ const EDGE := Color("5b6a78")
 const RED := Color("d93829")
 const INK := Color("eef3f8")
 const WARM := Color("fff1cf")
+const TIP := Color("ffd27a")
 
 ## Those that are there now.
 var buttons := BUTTONS
 var sprint_locked := false
+## What a tip is about just now: a button, STICK or LOOK. See scripts/first_steps.gd.
+var pointed_at := "":
+	set(to):
+		pointed_at = to
+		queue_redraw()
 
 var _stick_finger := -1
 var _stick_origin := Vector2.ZERO
@@ -113,6 +124,8 @@ func _process(delta: float) -> void:
 			_light_done = true
 			_tap_action("work_light")
 			Settings.buzz(20)
+	if pointed_at:
+		queue_redraw()
 	var state := [_hud.can_use, _player.crouched, _player.flashlight.visible, _player.winded]
 	if state != _drawn:
 		_drawn = state
@@ -250,11 +263,28 @@ func _draw() -> void:
 	_draw_stick()
 	for button: String in buttons:
 		_draw_button(button)
+	if pointed_at:
+		_point()
 	var pause := _pause_square()
 	draw_rect(pause, GLASS)
 	draw_rect(pause, Color("3a4653"), false, 1.0)
 	for x: float in [-6.5, 6.5]:
 		draw_rect(Rect2(pause.get_center() + Vector2(x - 2.7, -11.0), Vector2(5.4, 22.0)), Color.WHITE)
+
+
+## A bright ring round what the tip is about, or an arrow both ways where the thumb slides.
+func _point() -> void:
+	var bright := 0.55 + 0.45 * sin(Time.get_ticks_msec() / 1000.0 * TAU / BLINKS)
+	if pointed_at == LOOK:
+		var middle := Vector2(size.x * 0.7, size.y * 0.52)
+		draw_line(middle + Vector2(-70, 0), middle + Vector2(70, 0), Color(TIP, bright), 4.0, true)
+		for side: float in [-1.0, 1.0]:
+			draw_polyline([middle + Vector2(52 * side, -18), middle + Vector2(72 * side, 0), middle + Vector2(52 * side, 18)], Color(TIP, bright), 4.0, true)
+		return
+	var at := stick_home() if pointed_at == STICK else button_position(pointed_at)
+	var radius: float = RING if pointed_at == STICK else buttons[pointed_at][2]
+	draw_arc(at, radius + 9.0, 0.0, TAU, 64, Color(TIP, bright), 4.0, true)
+	draw_arc(at, radius + 15.0, 0.0, TAU, 64, Color(TIP, bright * 0.35), 5.0, true)
 
 
 func _draw_stick() -> void:

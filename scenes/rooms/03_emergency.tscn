@@ -30,6 +30,8 @@
 [ext_resource type="Texture2D" path="res://assets/textures/ed_curtain.png" id="28"]
 [ext_resource type="Script" path="res://scripts/noisy_floor.gd" id="29"]
 [ext_resource type="AudioStream" path="res://assets/sounds/bottles.wav" id="30"]
+[ext_resource type="PackedScene" path="res://scenes/props/locker.tscn" id="90"]
+[ext_resource type="Script" path="res://scripts/hiding_place.gd" id="91"]
 
 [sub_resource type="StandardMaterial3D" id="Board"]
 albedo_color = Color(0.4196, 0.3294, 0.2392, 1)
@@ -2143,8 +2145,13 @@ transform = Transform3D(0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, 0.9903, 36, 0.57
 [node name="Collision" type="CollisionShape3D" parent="Props/Gurney3"]
 shape = SubResource("PropsGurney3Box")
 
-[node name="Gurney4" type="StaticBody3D" parent="Props"]
+[node name="Gurney4" type="StaticBody3D" parent="Props" node_paths=PackedStringArray("inside", "outside")]
 transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 40.3, 0.575, -18.5)
+script = ExtResource("91")
+prompt = "Hide under the gurney"
+eye = 0.27
+inside = NodePath("../UnderGurney4")
+outside = NodePath("../BesideGurney4")
 
 [node name="Collision" type="CollisionShape3D" parent="Props/Gurney4"]
 shape = SubResource("PropsGurney4Box")
@@ -2629,3 +2636,12 @@ occluder = SubResource("Hide8")
 [node name="Occluder10" type="OccluderInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, -0.1, -14)
 occluder = SubResource("Hide9")
+
+[node name="Locker" parent="Props" instance=ExtResource("90")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 30, 0, -6.44)
+
+[node name="UnderGurney4" type="Node3D" parent="Props"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40.35, 0.02, -18.35)
+
+[node name="BesideGurney4" type="Node3D" parent="Props"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40.35, 0.02, -16.7)

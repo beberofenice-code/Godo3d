@@ -231,7 +231,7 @@ func _begin(next: Part) -> void:
 	_since = 0.0
 	match part:
 		Part.RETREAT:
-			_left = randf_range(RETREATS.x, RETREATS.y)
+			_left = randf_range(RETREATS.x, RETREATS.y) * Difficulty.of("away")
 			_next_pipes = randf_range(PIPES_EVERY.x, PIPES_EVERY.y)
 		Part.WARNING:
 			_on_wall = told and not _was_on_wall and _spot == Vector3.INF and not grid.is_on("3F") and randf() < lies and _choose_wall()
@@ -241,7 +241,7 @@ func _begin(next: Part) -> void:
 			_dropped = 0
 		Part.STALK:
 			_was_on_wall = _on_wall
-			_left = randf_range(LIES_FOR.x, LIES_FOR.y) if _on_wall else randf_range(STALKS.x, STALKS.y)
+			_left = randf_range(LIES_FOR.x, LIES_FOR.y) if _on_wall else randf_range(STALKS.x, STALKS.y) * Difficulty.of("stays")
 			_spot = Vector3.INF
 
 

@@ -638,6 +638,29 @@ autowrap_mode = 3
 text = "A bold edge on everything you can use."
 theme_override_colors/font_color = Color(0.4784, 0.5333, 0.5882, 1)
 
+[node name="Gap" type="Control" parent="SafeArea64/Rows/Middle/Pages/Accessibility/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 16)
+mouse_filter = 2
+
+[node name="Rule2" type="ColorRect" parent="SafeArea64/Rows/Middle/Pages/Accessibility/Rows/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.1412, 0.1804, 0.2196, 1)
+
+[node name="Difficulty" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Pages/Accessibility/Rows/Pad/Rows"]
+script = ExtResource("8")
+key = "difficulty"
+title = "DIFFICULTY"
+kind = 1
+options = PackedStringArray("EASY", "NORMAL", "HARD")
+values = ["easy", "normal", "hard"]
+
+[node name="DifficultyNote" type="Label" parent="SafeArea64/Rows/Middle/Pages/Accessibility/Rows/Pad/Rows"]
+theme_type_variation = &"Body"
+autowrap_mode = 3
+text = "EASY: the monsters come less often and are slower, and hints come sooner. HARD: they come more often, and there are no hints."
+theme_override_colors/font_color = Color(0.4784, 0.5333, 0.5882, 1)
+
 [node name="Footer" type="HBoxContainer" parent="SafeArea64/Rows"]
 custom_minimum_size = Vector2(0, 85)
 mouse_filter = 2

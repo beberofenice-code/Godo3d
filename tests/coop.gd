@@ -402,7 +402,7 @@ func _go_in(friends := 1, of_shift := 0) -> void:
 		_call_friend("world")
 		await until(func() -> bool: return GameSession.players.size() == i + 2 and net.all_ready(), 40.0)
 	if of_shift > 0:
-		net._call_in.rpc(GameSession.selected_map.map_id, 5, of_shift)
+		net._call_in.rpc(GameSession.selected_map.map_id, 5, of_shift, "normal")
 	else:
 		net.start_match()
 	net.report_loaded()
@@ -478,8 +478,14 @@ func _test_doors() -> void:
 	for i in 6:
 		lock.set_hour(2 + i)
 		await ask("level.get_node(\"Emergency/TriageBooth/Cabinet\").set_hour(%d)" % (12 - i))
-	await _wait(0.8)
-	check(await ask("return level.get_node(\"Emergency/TriageBooth/Cabinet\").hour") == lock.hour, "two hands on one dial: it ends the same on both, at %d" % lock.hour)
+	# On a busy computer the last turn may still be on its way.
+	var his := -1
+	for i in 10:
+		await _wait(0.8)
+		his = await ask("return level.get_node(\"Emergency/TriageBooth/Cabinet\").hour")
+		if his == lock.hour:
+			break
+	check(his == lock.hour, "two hands on one dial: it ends the same on both, at %d" % lock.hour)
 	lock.log_note.read.emit()
 	await ask("level.get_node(\"Emergency/TriageBooth/Cabinet\").ward_clock.read.emit()")
 	await _wait(0.5)
@@ -794,7 +800,14 @@ func _apart(path: String) -> float:
 
 
 func _test_hunters() -> void:
+	Settings.change("difficulty", "hard")
 	await _go_in()
+	check(await ask("return Difficulty.now()") == "hard" and Difficulty.now() == "hard", "the host's difficulty counts for everybody")
+	Settings.change("difficulty", "easy")
+	check(Difficulty.now() == "hard", "and it stays until the match is over")
+	Settings.change("difficulty", "normal")
+	net.difficulty = "normal"
+	await ask("Network.it.difficulty = \"normal\"")
 	var jose: Jose = level.get_node("Jose")
 	await _all_day(1)
 	check(SharedHunters.it.is_mine(jose) and not jose.puppet and jose.visible, "Dr. Jose is in the hospital, and the host keeps him")

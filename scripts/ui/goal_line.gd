@@ -19,6 +19,8 @@ var goal := ""
 ## HINT or ANSWER.
 var tag := ""
 var help := ""
+## In the first minute, instead of the hint. See scripts/first_steps.gd.
+var tip := ""
 
 var _fresh: Tween
 
@@ -60,6 +62,12 @@ func show_help(a_tag: String, text: String) -> void:
 	_show()
 
 
+## Empty: none.
+func show_tip(text: String) -> void:
+	tip = text
+	_show()
+
+
 func clear() -> void:
 	goal = ""
 	show_help("", "")
@@ -76,10 +84,10 @@ func _show() -> void:
 	# A quarantine shift has no missions.
 	_mission.text = "M%02d" % mission if mission else "SHIFT"
 	_goal.text = goal
-	_tag.text = tag
-	_help.text = help
+	_tag.text = "TIP" if tip else tag
+	_help.text = tip if tip else help
 	_goal_box.visible = goal != ""
-	_help_box.visible = help != ""
+	_help_box.visible = _help.text != ""
 	_fit()
 	changed.emit()
 
