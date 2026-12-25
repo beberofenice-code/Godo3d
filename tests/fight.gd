@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless --path . --fixed-fps 60 -s tests/fight.gd -- stab
 ##   (parts: see PARTS)
 
-const PARTS := ["stab", "swing", "misses", "enough", "cornered", "guard", "thrown", "bottle", "belt", "places", "jump", "perch", "tired", "shut", "keeps_out", "late", "swing_door", "hands", "saved", "nurse", "stalker"]
+const PARTS := ["stab", "swing", "misses", "enough", "cornered", "guard", "thrown", "bottle", "belt", "places", "jump", "perch", "tired", "touch", "shut", "keeps_out", "late", "swing_door", "hands", "saved", "nurse", "stalker"]
 const HALL := Vector3(12, 0.02, -9)
 
 var level: Node
@@ -305,6 +305,60 @@ func _test_perch() -> void:
 	Input.action_release("move_forward")
 	check(top > 0.35 and top < 0.45, "he gets onto the first box, not onto the second: %.2f m" % top)
 	steps.queue_free()
+
+
+## The buttons, with real fingers.
+func _test_touch() -> void:
+	jose.visits._left = 500.0
+	_stand(HALL, -PI / 2)
+	var touch: TouchControls = player.hud.touch
+	touch.switch_on(true)
+	await _wait(40)
+	check(not touch.has(TouchControls.ATTACK) and touch.has(TouchControls.JUMP), "without anything in his hand there is no ATTACK")
+	fight.take("knife", 5)
+	fight.take("bottle", 1)
+	await _wait(2)
+	check(touch.has(TouchControls.ATTACK), "with a knife there is")
+	_touch(0, Vector2(230, 500), true)
+	await _wait(40)
+	check(not Input.is_action_pressed("attack") and not fight.aiming, "a thumb on the stick is no attack")
+	var at: Vector2 = touch.button_position(TouchControls.ATTACK)
+	_touch(1, at, true)
+	await _wait(4)
+	_touch(1, at, false)
+	await _wait(4)
+	check(fight._lands > 0.0 and fight.belt.size() == 2, "a tap stabs, while the other thumb walks")
+	await _wait(60)
+	_touch(1, at, true)
+	await _wait(30)
+	check(fight.aiming, "held, he aims")
+	var facing := player.rotation.y
+	var drag := InputEventScreenDrag.new()
+	drag.index = 1
+	drag.position = root.get_final_transform() * (at + Vector2(-40, 0))
+	drag.relative = root.get_final_transform().basis_xform(Vector2(-40, 0))
+	Input.parse_input_event(drag)
+	await _wait(3)
+	check(player.rotation.y > facing + 0.05, "and turns with the same thumb")
+	_touch(1, at, false)
+	await _wait(4)
+	check(fight.count("bottle") == 0 and fight.count("knife") == 1, "and lets go: the bottle flies")
+	_touch(0, Vector2(230, 500), false)
+	await _wait(60)
+	var from := player.global_position.y
+	at = touch.button_position(TouchControls.JUMP)
+	_touch(2, at, true)
+	await _wait(14)
+	check(player.global_position.y > from + 0.3, "JUMP jumps")
+	_touch(2, at, false)
+
+
+func _touch(finger: int, at: Vector2, down: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = finger
+	event.position = root.get_final_transform() * at
+	event.pressed = down
+	Input.parse_input_event(event)
 
 
 func _test_tired() -> void:

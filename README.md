@@ -109,7 +109,7 @@ To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emerge
 | Crouch | C or Ctrl | CROUCH |
 | Jump | Space | JUMP |
 | Stab, swing or throw what is in his hand | left mouse button | ATTACK, only there while he has something |
-| Aim, and throw when let go | hold the left mouse button | hold ATTACK |
+| Aim, and throw when let go | hold the left mouse button | hold ATTACK, drag to turn |
 | Throw at once | G | none |
 | Flashlight | F | LIGHT / GEAR, tap |
 | Change the lamp's battery | R | tap the battery's tile |
@@ -228,7 +228,7 @@ From furniture he gets only 0.14 m higher, so nothing in the hospital can be cli
 
 Every pair of doors he opens by hand can be shut again (`scripts/double_door.gd`), and so can the swing doors in the ward. Nobody sees through them, and what hunts him has to push them open first. With one of them nearer than 2 m it is too late. A door that was unlocked stays unlocked. What only a script opens, only a script shuts.
 
-`fight.gd` checks all of it. Its parts are `stab`, `swing`, `misses`, `enough`, `cornered`, `guard`, `thrown`, `bottle`, `belt`, `places`, `jump`, `perch`, `tired`, `shut`, `keeps_out`, `late`, `swing_door`, `hands`, `saved`, `nurse` and `stalker`. In co-op it is `tests/coop.gd -- fight`.
+`fight.gd` checks all of it. Its parts are `stab`, `swing`, `misses`, `enough`, `cornered`, `guard`, `thrown`, `bottle`, `belt`, `places`, `jump`, `perch`, `tired`, `touch`, `shut`, `keeps_out`, `late`, `swing_door`, `hands`, `saved`, `nurse` and `stalker`. In co-op it is `tests/coop.gd -- fight`.
 
 ## When they are there
 

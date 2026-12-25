@@ -116,7 +116,8 @@ func _input(event: InputEvent) -> void:
 		if event.index == _stick_finger:
 			_stick_at = event.position
 			_push_stick()
-		elif event.index == _look_finger:
+		# The thumb that holds ATTACK aims with it, too.
+		elif event.index == _look_finger or _button_fingers.get(event.index) == ATTACK:
 			_look_by += event.relative
 
 
