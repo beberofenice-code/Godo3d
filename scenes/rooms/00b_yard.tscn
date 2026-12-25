@@ -1744,6 +1744,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 46)
 script = ExtResource("15")
 prompt = "South gate"
 message = "A chain as thick as an arm, and a padlock. On the outside."
+sound = "chain_pull"
 
 [node name="Collision" type="CollisionShape3D" parent="Shut/GateBody"]
 shape = SubResource("OldGateBodyBox")
@@ -1753,6 +1754,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.45)
 script = ExtResource("15")
 prompt = "Front doors"
 message = "Boarded from the inside. The way in is over at Emergency."
+sound = "door_locked"
 
 [node name="Collision" type="CollisionShape3D" parent="Shut/FrontDoorsBody"]
 shape = SubResource("OldFrontDoorsBodyBox")

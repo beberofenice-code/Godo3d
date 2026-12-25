@@ -21,6 +21,7 @@ var _leaving := false
 
 func _ready() -> void:
 	hide()
+	Sounds.wire(self)
 	# Back pauses. It never closes the game from here.
 	get_tree().quit_on_go_back = false
 	%Resume.pressed.connect(resume)

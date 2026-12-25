@@ -688,3 +688,73 @@ save('hurt', cry(1.05, (520, 980, 1240, 1010, 640), ((950, .8), (1900, 1), (3600
 s = t(1.35)
 twin = cry(1.35, (210, 690, 520, 760, 330), ((700, .8), (1500, 1), (3100, .8)), .9, .9, 1.6)
 save('hurt', twin + .6 * cry(1.35, (150, 480, 610, 390, 190), ((520, 1), (1250, .7)), 1.1, .6, 1.6), .85, 'characters/stalker')
+
+
+# Doors, locks, steps and what he takes in his hands: free recordings by Kenney, see tools/recordings/kenney/LICENSE.txt,
+# slowed down to the weight of a hospital door, in an empty tiled building.
+halls = np.random.default_rng(1988)
+
+
+def heard(name, speed=1.0, low=60):
+    """A recording, its peak at 1. A speed below 1 makes it longer and deeper."""
+    path = os.path.join(os.path.dirname(__file__), 'recordings', 'kenney', name + '.mp3')
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '1', '-ar', str(RATE), '-f', 'f32le', '-'], check=True, capture_output=True).stdout
+    x = np.frombuffer(raw, '<f4').astype(float)
+    x = np.interp(np.arange(0, len(x) - 1, speed), np.arange(len(x)), x)
+    x = band(np.pad(x, (0, 400)), low, 10000)
+    return x / np.abs(x).max()
+
+
+def near(x, more):
+    """What a phone's small speaker can play of it, lifted."""
+    return x + more * band(x, 420, 5000)
+
+
+def mix(seconds, *parts):
+    """parts: (sound, when in s, how loud)."""
+    return sum(size * put(x, at, seconds) for x, at, size in parts)
+
+
+def hall(x, wet, dies=5.0):
+    """The same in an empty hall. dies: how fast the echo goes."""
+    s = np.arange(int(RATE * .9)) / RATE
+    echo = band(halls.normal(size=len(s)), 250, 2600) * np.exp(-s * dies) * np.clip((s - .012) * 60, 0, 1)
+    size = 2 ** int(np.ceil(np.log2(len(x) + len(s))))
+    far = np.fft.irfft(np.fft.rfft(x, size) * np.fft.rfft(echo, size), size)[:len(x)]
+    far = far / np.abs(far).max() * np.abs(x).max()
+    return (x + far * wet) * np.clip((len(x) - np.arange(len(x))) / RATE * 8, 0, 1)
+
+
+def boom(seconds, deep, dies):
+    s = t(seconds)
+    return np.sin(2 * np.pi * deep * s) * np.exp(-s * dies) * np.clip(s * 400, 0, 1)
+
+
+# DoubleDoor swings open in 1.2 s, and shuts in 0.8 s: the leaves meet when it bangs. See scripts/double_door.gd.
+save('door_open', hall(mix(2.1, (heard('metalLatch', .7), 0, .55), (heard('doorOpen_1', .72), .03, 1), (heard('creak2', .62), .22, .42), (heard('creak1', .5), .5, .22), (boom(.4, 88, 14), 1.16, .3)), .35), .8, '')
+save('door_shut', hall(near(mix(2.0, (heard('creak1', .8), .02, .24), (heard('doorClose_4', .7), .68, 1), (heard('doorClose_2', .8), .77, .5), (boom(.5, 74, 11), .79, .55), (heard('metalLatch', .75), .93, .4)), 1.6), .45), .9, '')
+save('door_locked', hall(mix(.95, (heard('metalLatch', .8), 0, .8), (heard('doorClose_2', .95), .1, .55), (boom(.2, 96, 30), .13, .5), (heard('metalLatch', .72), .3, .6), (heard('doorClose_2', .88), .38, .5), (boom(.2, 90, 30), .41, .5)), .25), .75, '')
+save('key_turn', mix(.75, (heard('beltHandle1', .9), 0, .4), (heard('metalClick', .85), .12, .9), (heard('metalLatch', .8), .42, 1)), .6, '')
+links = [(heard('impactMetal_light_00%d' % halls.integers(4), halls.uniform(.8, 1.3), 500), .1 + .75 * halls.random() ** 1.6, halls.uniform(.12, .45)) for _ in range(26)]
+save('chain_cut', hall(mix(1.5, (heard('impactMetal_heavy_000', .9), 0, 1), (heard('metalLatch', .55), .005, .8), *links, (heard('impactMetal_heavy_002', .8), .62, .5)), .3), .85, '')
+save('gate_locked', hall(mix(.85, *[(heard('impactMetal_light_00%d' % (k % 4), .62 + .05 * k, 200), at, size) for k, (at, size) in enumerate(((0, .8), (.07, .5), (.13, .7), (.2, .4), (.28, .25)))], (heard('metalLatch', .7), .02, .6)), .35), .65, '')
+
+# The card readers: a clear tone and the lock lets go, or a growl twice.
+s = t(.5)
+save('reader_yes', mix(.5, (np.sin(2 * np.pi * 1870 * s) * np.clip(s * 300, 0, 1) * np.clip((.16 - s) * 90, 0, 1), 0, .55), (heard('metalLatch', .8), .2, 1)), .5, '')
+growl = (np.sign(np.sin(2 * np.pi * 208 * s)) + .7 * np.sign(np.sin(2 * np.pi * 621 * s))) * np.clip(s * 200, 0, 1) * np.clip((.13 - s) * 90, 0, 1)
+save('reader_no', mix(.5, (growl, 0, 1), (growl, .2, 1)), .45, '')
+
+# In his hands and round his body.
+save('take', near(mix(.5, (heard('cloth2', .95), 0, .8), (heard('handleSmallLeather', .9), .1, .7)), 1.5), .75, '')
+save('take_key', mix(.6, (heard('beltHandle2'), 0, .9), (heard('beltHandle1', .92), .2, .5), (heard('cloth2', .9), .16, .5)), .8, '')
+save('take_metal', mix(.65, (heard('impactMetal_light_001', .55, 200), 0, .7), (heard('metalClick', .8), .04, .4), (heard('cloth1', .95), .1, .7)), .75, '')
+save('paper', mix(.75, (heard('bookFlip1', .95), 0, 1), (heard('bookFlip3', .9), .42, .35)), .8, '')
+save('cloth', near(heard('cloth3', .92, 90), 2), .7, '')
+save('lamp_click', mix(.16, (heard('metalLatch', 1.05, 400), 0, 1)), .85, '')
+save('menu_click', mix(.2, (heard('metalLatch', .62, 300), 0, 1)), .95, '')
+
+# His boots on tile, five of them.
+for n, take in enumerate(('footstep00', 'footstep01', 'footstep05', 'footstep07', 'footstep08')):
+    grit = band(halls.normal(size=int(.12 * RATE)), 2200, 7000) * np.exp(-t(.12) * 45)
+    save('boot_%d' % (n + 1), hall(near(mix(.42, (heard(take, .95, 90), 0, 1), (grit / np.abs(grit).max(), .012, .1)), 2.2), .16, 9), .7, '')

@@ -45,6 +45,7 @@ func get_prompt(_player: Player) -> String:
 
 func interact(player: Player) -> void:
 	player.hud.show_message("Chained for this shift. There is another way round.")
+	Sounds.on(player, "chain_pull", -5.0)
 
 
 ## Takes the doorway out of a walk map, so whatever hunts goes the other way round, too. Every polygon that crosses the

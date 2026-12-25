@@ -17,6 +17,7 @@ var _before := {}
 func _ready() -> void:
 	add_to_group("settings")
 	hide()
+	Sounds.wire(self)
 	var group := ButtonGroup.new()
 	for i in _tabs.size():
 		var tab: Button = _tabs[i]

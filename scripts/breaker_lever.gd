@@ -57,11 +57,13 @@ func show_on(on: bool, powered: bool, at_once := false) -> void:
 	if at_once:
 		_handle.rotation.x = turn
 	elif _handle.rotation.x != turn:
+		Sounds.at(self, "lever")
 		create_tween().set_trans(Tween.TRANS_BACK).tween_property(_handle, "rotation:x", turn, 0.25)
 
 
 ## It goes up and falls back.
 func fall_back() -> void:
+	Sounds.at(self, "lever")
 	var tween := create_tween().set_trans(Tween.TRANS_SINE)
 	tween.tween_property(_handle, "rotation:x", 0.0, 0.18)
 	tween.tween_property(_handle, "rotation:x", OFF, 0.12)

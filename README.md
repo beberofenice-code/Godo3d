@@ -28,6 +28,7 @@ They follow the sheets `docs/sketches/ui/00` to `04_pause_menu` and are in `scen
 - Settings: opens from the main menu and the pause menu. Read a value with `Settings.value("haptics")`; the list is in `scripts/ui/settings.gd`.
   A node in the group `settings` gets `apply_settings()` after each change. Only APPLY & SAVE writes `user://settings.cfg`.
 - Put every sound on the `SFX`, `Ambience` or `Music` bus, so a volume slider reaches it.
+- Every button of a menu clicks (`Sounds.wire()` in `scripts/ui/menu_screen.gd`, the pause menu and the settings).
 
 Escape or the phone's back button goes one screen back.
 
@@ -105,7 +106,7 @@ To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emerge
 | Move, look | WASD or arrows, mouse | left side, right side |
 | Use | E | INTERACT, red when there is something |
 | Mark something for the squad, in co-op | Q | PING, twice for a threat |
-| Run (hold) | Shift | SPRINT, or push the stick up past its ring to keep running |
+| Run (hold) | Shift | SPRINT |
 | Crouch | C or Ctrl | CROUCH |
 | Jump | Space | JUMP |
 | Stab, swing or throw what is in his hand | left mouse button | ATTACK, only there while he has something |
@@ -229,6 +230,16 @@ From furniture he gets only 0.14 m higher, so nothing in the hospital can be cli
 Every pair of doors he opens by hand can be shut again (`scripts/double_door.gd`), and so can the swing doors in the ward. Nobody sees through them, and what hunts him has to push them open first. With one of them nearer than 2 m it is too late. A door that was unlocked stays unlocked. What only a script opens, only a script shuts.
 
 `fight.gd` checks all of it. Its parts are `stab`, `swing`, `misses`, `enough`, `cornered`, `guard`, `thrown`, `bottle`, `belt`, `places`, `jump`, `perch`, `tired`, `touch`, `shut`, `keeps_out`, `late`, `swing_door`, `hands`, `saved`, `nurse` and `stalker`. In co-op it is `tests/coop.gd -- fight`.
+
+### What is heard of it all
+
+`scripts/sounds.gd` plays the short sounds of doors, locks, gates, card readers, levers, his boots, his jacket, the lamp and what he takes. `Sounds.at()` plays one at a place in the building, `Sounds.on()` one on himself. No scene needs a node for them. A door or gate that a save opens stays silent.
+
+- His boots: about 1 step a second crouched, 2 walking, 3 running, in time with his head. They stay quieter than what hunts him. Teammates' boots are heard, too.
+- A thing that only says something (`scripts/notice.gd`) and a note (`scripts/case_note.gd`) have a `sound` of their own.
+- Most of them are mixed from free recordings by Kenney (CC0, also for a game that is sold): `tools/recordings/kenney`, mixed by `tools/build_sounds.py`.
+
+`sounds.gd` checks them. Its parts are `steps`, `doors`, `locks`, `gates`, `hands`, `silent`, `mate` and `menus`.
 
 ## When they are there
 

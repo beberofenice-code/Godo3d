@@ -1,0 +1,108 @@
+class_name Sounds
+extends RefCounted
+## The short sounds of doors, locks, steps, things and menus. Who makes one needs no node for it in the scene: its player
+## is made the first time. tools/build_sounds.py mixes them, most from free recordings (tools/recordings/kenney).
+
+const ALL: Dictionary[String, AudioStream] = {
+	"door_open": preload("res://assets/sounds/door_open.wav"),
+	"door_shut": preload("res://assets/sounds/door_shut.wav"),
+	"door_slam": preload("res://assets/sounds/door_slam.wav"),
+	"door_locked": preload("res://assets/sounds/door_locked.wav"),
+	"bolt": preload("res://assets/sounds/bolt.wav"),
+	"key_turn": preload("res://assets/sounds/key_turn.wav"),
+	"chain_cut": preload("res://assets/sounds/chain_cut.wav"),
+	"chain_pull": preload("res://assets/sounds/chain_pull.wav"),
+	"gate_squeal": preload("res://assets/sounds/gate_squeal.wav"),
+	"gate_lock": preload("res://assets/sounds/gate_lock.wav"),
+	"gate_locked": preload("res://assets/sounds/gate_locked.wav"),
+	"reader_yes": preload("res://assets/sounds/reader_yes.wav"),
+	"reader_no": preload("res://assets/sounds/reader_no.wav"),
+	"lever": preload("res://assets/sounds/lever.wav"),
+	"take": preload("res://assets/sounds/take.wav"),
+	"take_key": preload("res://assets/sounds/take_key.wav"),
+	"take_metal": preload("res://assets/sounds/take_metal.wav"),
+	"paper": preload("res://assets/sounds/paper.wav"),
+	"cloth": preload("res://assets/sounds/cloth.wav"),
+	"lamp_click": preload("res://assets/sounds/lamp_click.wav"),
+	"menu_click": preload("res://assets/sounds/menu_click.wav"),
+	"boot_1": preload("res://assets/sounds/boot_1.wav"),
+	"boot_2": preload("res://assets/sounds/boot_2.wav"),
+	"boot_3": preload("res://assets/sounds/boot_3.wav"),
+	"boot_4": preload("res://assets/sounds/boot_4.wav"),
+	"boot_5": preload("res://assets/sounds/boot_5.wav"),
+}
+const BOOTS := 5
+## How loud a step is, in dB: crouched, walking, running. Under those of what hunts him, which he has to hear.
+const STEP_DB := Vector3(-16.0, -8.0, -4.0)
+## Steps and doors never sound twice quite the same.
+const VARIES := 0.06
+const BUS := &"SFX"
+
+static var _last_boot := 0
+static var _menu: AudioStreamPlayer
+
+
+## Somewhere in the building, at a place seen from `who`. far: how far off it can be heard, in m.
+static func at(who: Node3D, sound: String, place := Vector3.ZERO, loud := 0.0, far := 24.0) -> void:
+	var one: AudioStreamPlayer3D = who.get_node_or_null(_name(sound))
+	if one == null:
+		one = AudioStreamPlayer3D.new()
+		one.name = _name(sound)
+		one.stream = ALL[sound]
+		one.bus = BUS
+		one.unit_size = 4.0
+		one.max_polyphony = 2
+		who.add_child(one)
+	one.position = place
+	one.volume_db = loud
+	one.max_distance = far
+	one.pitch_scale = randf_range(1.0 - VARIES, 1.0 + VARIES)
+	one.play()
+
+
+## In his own hands or on his own body: the same on both sides.
+static func on(who: Node, sound: String, loud := 0.0) -> void:
+	var one: AudioStreamPlayer = who.get_node_or_null(_name(sound))
+	if one == null:
+		one = AudioStreamPlayer.new()
+		one.name = _name(sound)
+		one.stream = ALL[sound]
+		one.bus = BUS
+		one.max_polyphony = 2
+		who.add_child(one)
+	one.volume_db = loud
+	one.pitch_scale = randf_range(1.0 - VARIES, 1.0 + VARIES)
+	one.play()
+
+
+## One of the boots, never the same twice in a row.
+static func boot() -> String:
+	_last_boot = (_last_boot + randi_range(1, BOOTS - 1)) % BOOTS
+	return "boot_%d" % (_last_boot + 1)
+
+
+static func step_db(crouched: bool, running: bool) -> float:
+	return STEP_DB.x if crouched else STEP_DB.z if running else STEP_DB.y
+
+
+## Every button of a menu clicks. It goes on while the next screen comes.
+static func wire(screen: Node) -> void:
+	for button: BaseButton in screen.find_children("*", "BaseButton", true, false):
+		if not button.has_meta("clicks"):
+			button.set_meta("clicks", true)
+			button.pressed.connect(_click.bind(button))
+
+
+static func _click(button: BaseButton) -> void:
+	if not is_instance_valid(_menu):
+		_menu = AudioStreamPlayer.new()
+		_menu.name = _name("menu_click")
+		_menu.stream = ALL["menu_click"]
+		_menu.bus = BUS
+		_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+		button.get_tree().root.add_child(_menu)
+	_menu.play()
+
+
+static func _name(sound: String) -> String:
+	return "Sound_" + sound

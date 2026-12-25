@@ -90,6 +90,7 @@ func take(kind: String, left: int) -> void:
 	var new := not _known.has(kind)
 	_known[kind] = true
 	belt.append({"kind": kind, "left": left})
+	Sounds.on(_player, "take" if kind == "bottle" else "take_metal")
 	_show()
 	var info: Dictionary = Arms.KINDS[kind]
 	var says: String = info.does if DisplayServer.is_touchscreen_available() else info.does.replace("ATTACK", "the left mouse button")

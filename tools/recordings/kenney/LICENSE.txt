@@ -1,0 +1,5 @@
+Recordings by Kenney (www.kenney.nl), from his packs "RPG Audio" and "Impact Sounds".
+License: Creative Commons Zero, CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+Free to use, also in a game that is sold. No credit is needed.
+Taken from the npm package game-sound-effects 0.2.5, which had trimmed them and evened out their loudness.
+tools/build_sounds.py mixes the doors, steps and handling sounds in assets/sounds from them.

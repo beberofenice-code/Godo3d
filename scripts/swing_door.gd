@@ -56,6 +56,7 @@ func interact(player: Player) -> void:
 	var why_not := _refusal()
 	if why_not:
 		player.hud.show_message(why_not)
+		Sounds.at(self, "door_locked", Vector3(1, 1.1, 0), -3.0)
 		return
 	await _make_room(player)
 	open()

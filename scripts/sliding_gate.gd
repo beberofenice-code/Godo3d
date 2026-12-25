@@ -28,6 +28,7 @@ func interact(player: Player) -> void:
 			close()
 	else:
 		player.hud.show_message("Locked." if _is_beyond(player) else "Locked. Its lamp is red. There must be a release.")
+		Sounds.on(player, "gate_locked", -5.0)
 
 
 func open(at_once := false) -> void:

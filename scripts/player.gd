@@ -39,6 +39,8 @@ const CRAWL_DOWN := 0.35
 ## Head bob at full walking speed: how far the eyes sway sideways and dip, in m, and steps per meter.
 const BOB := Vector2(0.014, 0.028)
 const STEPS_PER_METER := 1.18
+## Where in the stride a boot comes down.
+const STEP_AT := 0.5
 
 ## Seconds he can run for, and seconds from out of breath to fresh again.
 const RUN_FOR := 8.0
@@ -149,13 +151,17 @@ func _physics_process(delta: float) -> void:
 			if Input.is_action_just_pressed("interact"):
 				_come_out()
 		return
+	var was_low := crouched
 	if Settings.value("crouch") == "hold":
 		if Input.is_action_pressed("crouch") != crouched:
 			_set_crouched(not crouched, true)
 	elif Input.is_action_just_pressed("crouch"):
 		_set_crouched(not crouched)
+	if crouched != was_low:
+		Sounds.on(self, "cloth", -4.0)
 	if Input.is_action_just_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
+		Sounds.on(self, "lamp_click")
 		body.set_lamp(flashlight.visible)
 	if Input.is_action_just_pressed("change_view"):
 		view = ((view + 1) % View.size()) as View
@@ -213,6 +219,7 @@ func _jump() -> void:
 		return
 	var high := JUMPS if _perch < FLOOR_AGAIN else JUMPS_FROM_THERE
 	velocity.y = sqrt(2.0 * -get_gravity().y * PULLED * high)
+	Sounds.on(self, "cloth")
 	_leave_floor()
 	stamina = maxf(0.02, stamina - JUMP_BREATH)
 
@@ -317,7 +324,11 @@ func jolt(turn: Vector3) -> void:
 
 func _bob_head(delta: float) -> void:
 	var speed := Vector2(get_real_velocity().x, get_real_velocity().z).length() if is_on_floor() else 0.0
-	_stride = fmod(_stride + speed * STEPS_PER_METER * delta, 2.0)
+	var on := _stride + speed * STEPS_PER_METER * delta
+	# One boot is heard for both dips of his head, or it would patter: it comes down at the lowest point of the first.
+	if on >= STEP_AT and _stride < STEP_AT or on >= 2.0 + STEP_AT:
+		Sounds.on(self, Sounds.boot(), Sounds.step_db(crouched, speed > walk_speed + 0.5))
+	_stride = fmod(on, 2.0)
 	_sway = lerpf(_sway, clampf(speed / walk_speed, 0.0, 1.5), 1.0 - exp(-8.0 * delta))
 	var size: float = _sway * (1.0 - Settings.value("less_bob"))
 	_dip = lerpf(_dip, 0.0, 1.0 - exp(-9.0 * delta))

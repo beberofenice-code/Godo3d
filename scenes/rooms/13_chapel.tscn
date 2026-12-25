@@ -1886,6 +1886,7 @@ transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, -0.3, 1,
 script = ExtResource("24")
 prompt = "Staff logbook"
 message = "Five names, one after the other. All five are crossed out."
+sound = "paper"
 
 [node name="Collision" type="CollisionShape3D" parent="Altar/Logbook"]
 shape = SubResource("LogbookBox")
@@ -2298,6 +2299,7 @@ transform = Transform3D(0.9801, 0, -0.1987, 0, 1, 0, 0.1987, 0, 0.9801, -30.6, 8
 script = ExtResource("24")
 prompt = "Bedroll"
 message = "Cold. Nobody has slept here for a long time."
+sound = "cloth"
 
 [node name="Collision" type="CollisionShape3D" parent="Bedrolls/Bedroll"]
 shape = SubResource("BedrollBox")
@@ -2311,6 +2313,7 @@ transform = Transform3D(0.9553, 0, 0.2955, 0, 1, 0, -0.2955, 0, 0.9553, -29.4, 8
 script = ExtResource("24")
 prompt = "Bedroll"
 message = "Cold. Nobody has slept here for a long time."
+sound = "cloth"
 
 [node name="Collision" type="CollisionShape3D" parent="Bedrolls/Bedroll2"]
 shape = SubResource("BedrollBox")
@@ -2324,6 +2327,7 @@ transform = Transform3D(0.9553, 0, -0.2955, 0, 1, 0, 0.2955, 0, 0.9553, -22.6, 8
 script = ExtResource("24")
 prompt = "Bedroll"
 message = "Cold. Nobody has slept here for a long time."
+sound = "cloth"
 
 [node name="Collision" type="CollisionShape3D" parent="Bedrolls/Bedroll3"]
 shape = SubResource("BedrollBox")
@@ -2337,6 +2341,7 @@ transform = Transform3D(0.3624, 0, -0.932, 0, 1, 0, 0.932, 0, 0.3624, -21.3, 8.0
 script = ExtResource("24")
 prompt = "Bedroll"
 message = "Cold. Nobody has slept here for a long time."
+sound = "cloth"
 
 [node name="Collision" type="CollisionShape3D" parent="Bedrolls/Bedroll4"]
 shape = SubResource("BedrollBox")
@@ -2350,6 +2355,7 @@ transform = Transform3D(0.995, 0, -0.0998, 0, 1, 0, 0.0998, 0, 0.995, -21.6, 8.0
 script = ExtResource("24")
 prompt = "Bedroll"
 message = "Cold. Nobody has slept here for a long time."
+sound = "cloth"
 
 [node name="Collision" type="CollisionShape3D" parent="Bedrolls/Bedroll5"]
 shape = SubResource("BedrollBox")
@@ -2384,6 +2390,7 @@ transform = Transform3D(0.8253, 0, -0.5646, 0, 1, 0, 0.5646, 0, 0.8253, -30, 8.0
 script = ExtResource("24")
 prompt = "Flashlight"
 message = "Dead. The bulb is burnt out, not the battery."
+sound = "lamp_click"
 
 [node name="Collision" type="CollisionShape3D" parent="Bedrolls/Flashlight"]
 shape = SubResource("TorchBox")
@@ -2397,6 +2404,7 @@ transform = Transform3D(-0.5885, 0, -0.8085, 0, 1, 0, 0.8085, 0, -0.5885, -28.5,
 script = ExtResource("24")
 prompt = "Flashlight"
 message = "Dead. The bulb is burnt out, not the battery."
+sound = "lamp_click"
 
 [node name="Collision" type="CollisionShape3D" parent="Bedrolls/Flashlight2"]
 shape = SubResource("TorchBox")
@@ -2410,6 +2418,7 @@ transform = Transform3D(0.9553, 0, -0.2955, 0, 1, 0, 0.2955, 0, 0.9553, -23.6, 8
 script = ExtResource("24")
 prompt = "Flashlight"
 message = "Dead. The bulb is burnt out, not the battery."
+sound = "lamp_click"
 
 [node name="Collision" type="CollisionShape3D" parent="Bedrolls/Flashlight3"]
 shape = SubResource("TorchBox")
@@ -2423,6 +2432,7 @@ transform = Transform3D(-0.2272, 0, -0.9738, 0, 1, 0, 0.9738, 0, -0.2272, -22.3,
 script = ExtResource("24")
 prompt = "Flashlight"
 message = "Dead. The bulb is burnt out, not the battery."
+sound = "lamp_click"
 
 [node name="Collision" type="CollisionShape3D" parent="Bedrolls/Flashlight4"]
 shape = SubResource("TorchBox")
@@ -2436,6 +2446,7 @@ transform = Transform3D(-0.9422, 0, -0.335, 0, 1, 0, 0.335, 0, -0.9422, -24.7, 8
 script = ExtResource("24")
 prompt = "Flashlight"
 message = "Dead. The bulb is burnt out, not the battery."
+sound = "lamp_click"
 
 [node name="Collision" type="CollisionShape3D" parent="Bedrolls/Flashlight5"]
 shape = SubResource("TorchBox")

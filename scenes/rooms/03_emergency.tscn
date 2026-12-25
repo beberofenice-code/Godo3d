@@ -2346,6 +2346,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0, -7.2)
 transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, 24.18, 2.15, -12.6)
 script = ExtResource("26")
 prompt = "Look at the ward clock"
+sound = ""
 
 [node name="Collision" type="CollisionShape3D" parent="WardClock"]
 shape = SubResource("OldWardClockBox")

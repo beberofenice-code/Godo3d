@@ -14,6 +14,9 @@ const LAMP_RANGE := 18.0
 const LAMP_PAST_WALL := 2.5
 ## Caught: how long he falls, in s, and how high the middle of his back lies.
 const FALLS := 0.45
+## Meters from one boot that is heard to the next, and from what speed on he runs.
+const BOOT_EVERY := 2.0 / Player.STEPS_PER_METER
+const RUNS_FROM := 4.2
 const LIES_AT := 0.13
 
 enum Flag { CROUCHED = 1, LAMP = 2, DOWN = 4, HIDDEN = 8, OUT = 16 }
@@ -32,6 +35,7 @@ var _told: Array[Array] = []
 ## Our clock minus his, by the quickest of his messages.
 var _lag := 0.0
 var _speed := Vector3.ZERO
+var _walked := 0.0
 ## 1 when he lies on the floor.
 var _lies := 0.0
 
@@ -110,6 +114,7 @@ func _process(delta: float) -> void:
 	if was.distance_to(global_position) > JUMP:
 		speed = Vector3.ZERO
 	_speed = _speed.lerp(speed, 1.0 - exp(-14.0 * delta))
+	_walk(flags, delta)
 	body.move(global_basis.inverse() * _speed, flags & Flag.CROUCHED != 0, delta)
 	body.look(look)
 	_shine(flags & Flag.LAMP != 0, look, delta)
@@ -122,6 +127,17 @@ func _process(delta: float) -> void:
 		return
 	var eyes := get_viewport().get_camera_3d()
 	visible = eyes == null or eyes.global_position.distance_to(global_position) < SEEN_TO
+
+
+## His boots, as he hears his own.
+func _walk(flags: int, delta: float) -> void:
+	if flags & (Flag.DOWN | Flag.OUT | Flag.HIDDEN) or absf(_speed.y) > 2.0:
+		return
+	var fast := Vector2(_speed.x, _speed.z).length()
+	_walked += fast * delta
+	if _walked >= BOOT_EVERY:
+		_walked = fmod(_walked, BOOT_EVERY)
+		Sounds.at(self, Sounds.boot(), Vector3.ZERO, Sounds.step_db(flags & Flag.CROUCHED != 0, fast > RUNS_FROM) + 5.0, 16.0)
 
 
 func _shine(on: bool, look: float, delta: float) -> void:

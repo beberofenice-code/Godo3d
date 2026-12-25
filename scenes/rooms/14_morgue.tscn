@@ -3330,6 +3330,7 @@ collision_layer = 8
 collision_mask = 0
 script = ExtResource("33")
 prompt = "Read the organ scale"
+sound = ""
 
 [node name="Collision" type="CollisionShape3D" parent="Scale"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 0)
@@ -3562,6 +3563,7 @@ collision_layer = 8
 collision_mask = 0
 script = ExtResource("33")
 prompt = "Read the case log"
+sound = ""
 
 [node name="Collision" type="CollisionShape3D" parent="Board"]
 shape = SubResource("OldBoardBox")

@@ -5,6 +5,8 @@ extends StaticBody3D
 signal read
 
 @export var prompt := "Read the note"
+## Paper, unless it is a screen, a clock or a scale.
+@export var sound := "paper"
 var text := "":
 	set(value):
 		text = value
@@ -19,4 +21,6 @@ func get_prompt(_player: Player) -> String:
 
 func interact(player: Player) -> void:
 	player.hud.show_message(says if says else "\"%s\"" % text.replace("\n", " "))
+	if sound:
+		Sounds.on(player, sound)
 	read.emit()

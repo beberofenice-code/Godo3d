@@ -15,7 +15,7 @@ func interact(player: Player) -> void:
 		($Shove as AudioStreamPlayer3D).play()
 		player.hud.show_message(opened_message)
 	else:
-		player.hud.show_message(locked_message)
+		_stay_shut(player, locked_message)
 
 
 ## The bookcase stands beside them now, and the boards hang from them.

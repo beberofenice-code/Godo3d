@@ -45,6 +45,8 @@ const CLEAR_BEHIND := 0.6
 const BEHIND_LEAF := 1.15
 ## Nearer than this somebody holds them open.
 const TOO_NEAR := 2.0
+## Where they sound from.
+const MIDDLE := Vector3(0, 1.1, 0)
 
 ## Empty: steel.
 @export var leaf_material: Material
@@ -111,15 +113,16 @@ func interact(player: Player) -> void:
 
 func _open_by(player: Player) -> void:
 	if not opens_by_hand:
-		player.hud.show_message(locked_message)
+		_stay_shut(player, locked_message)
 		return
 	if bars(player):
-		player.hud.show_message(bolted_message)
+		_stay_shut(player, bolted_message)
 		return
 	if is_locked():
 		if not player.items.has(required_item):
-			player.hud.show_message(locked_message)
+			_stay_shut(player, locked_message)
 			return
+		Sounds.on(player, "chain_cut" if remove_on_open else "key_turn")
 		if item_breaks:
 			player.items.erase(required_item)
 	var at := to_local(player.global_position)
@@ -132,9 +135,17 @@ func _open_by(player: Player) -> void:
 		if is_open:
 			return
 	var first := not was_opened
+	if first and bolted and not remove_on_open:
+		Sounds.at(self, "bolt", MIDDLE)
 	open()
 	if opened_message and first:
 		player.hud.show_message(opened_message)
+
+
+## He tries the handle, for nothing.
+func _stay_shut(player: Player, why: String) -> void:
+	player.hud.show_message(why)
+	Sounds.at(self, "door_locked", MIDDLE, -3.0)
 
 
 func _shut_by(player: Player) -> void:
@@ -177,6 +188,8 @@ func slam_shut(why: String) -> void:
 
 func shut(seconds: float) -> void:
 	is_open = false
+	if seconds >= SECONDS:
+		Sounds.at(self, "door_shut", MIDDLE)
 	var tween := _swing()
 	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	for leaf: Node3D in [_left, _right]:
@@ -185,6 +198,8 @@ func shut(seconds: float) -> void:
 	# Not tween.finished: whoever opens them meanwhile stops this one.
 	await get_tree().create_timer(seconds, false, true).timeout
 	_occluder.visible = not is_open
+	if seconds < SECONDS and not is_open:
+		Sounds.at(self, "door_slam", MIDDLE, 0.0, 40.0)
 
 
 ## In co-op somebody else has opened or shut them.
@@ -231,6 +246,7 @@ func open(at_once := false) -> void:
 		if _right:
 			_right.rotation.y = deg_to_rad(-open_degrees)
 		return
+	Sounds.at(self, "door_open", MIDDLE)
 	var tween := _swing()
 	tween.set_trans(Tween.TRANS_SINE)
 	if _left:

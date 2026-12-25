@@ -2505,6 +2505,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 4.42, -8.3)
 script = ExtResource("21")
 prompt = "Look at bed 7"
 message = "Clean sheets, the corners folded. Somebody made this bed today."
+sound = "cloth"
 
 [node name="Collision" type="CollisionShape3D" parent="Beds/Bed7"]
 shape = SubResource("OldBed7Box")

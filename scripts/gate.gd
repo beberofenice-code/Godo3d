@@ -6,6 +6,8 @@ signal opened
 
 const RED := Color(1, 0.3529, 0.2824)
 const GREEN := Color(0.435, 0.89, 0.604)
+## Where it sounds from, seen from the hinge.
+const LOCK := Vector3(0.6, 1.1, 0)
 
 @export var prompt := "Gate"
 ## Item the player must carry. He keeps it.
@@ -71,8 +73,13 @@ func interact(player: Player) -> void:
 		return
 	if required_item and not player.items.has(required_item):
 		player.hud.show_message(locked_message)
+		if reader:
+			Sounds.at(self, "reader_no", LOCK, -4.0)
 		_rattle()
 		return
+	# The padlock of the pharmacy cage has a click of its own.
+	if not has_node("Click"):
+		Sounds.at(self, "reader_yes" if reader else "gate_lock", LOCK, -4.0)
 	open()
 	if opened_message:
 		player.hud.show_message(opened_message)
@@ -85,6 +92,7 @@ func open(at_once := false) -> void:
 	if at_once:
 		rotation.y = _shut + deg_to_rad(open_degrees)
 		return
+	Sounds.at(self, "gate_squeal", LOCK, -4.0)
 	_new_tween().tween_property(self, "rotation:y", _shut + deg_to_rad(open_degrees), 1.4)
 	opened.emit()
 
@@ -115,6 +123,7 @@ func _show_reader() -> void:
 
 
 func _rattle() -> void:
+	Sounds.at(self, "gate_locked", LOCK, -3.0)
 	var tween := _new_tween()
 	for angle: float in [1.2, -0.8, 0.8, 0.0]:
 		tween.tween_property(self, "rotation:y", _shut + deg_to_rad(angle), 0.06)

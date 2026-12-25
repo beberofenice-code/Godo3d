@@ -10,8 +10,6 @@ const RING := 73.6
 const PUCK := 29.0
 ## Middle of the resting stick, from the safe left edge and the bottom.
 const HOME := Vector2(143, -144)
-## How far the thumb goes above the middle of the ring to lock the sprint. Back inside the ring unlocks it.
-const LOCK_AT := 106.0
 
 const PAUSE_SIZE := 56.0
 ## Where the pause square starts, from the safe right edge and the top.
@@ -66,7 +64,6 @@ const TIP := Color("ffd27a")
 
 ## Those that are there now.
 var buttons := BUTTONS
-var sprint_locked := false
 ## What a tip is about just now: a button, STICK or LOOK. See scripts/first_steps.gd.
 var pointed_at := "":
 	set(to):
@@ -125,8 +122,6 @@ func _process(delta: float) -> void:
 	if _look_by:
 		_player.look(_look_by * LOOK_SENSITIVITY)
 		_look_by = Vector2.ZERO
-	if sprint_locked and (_player.frozen or _player.winded):
-		_lock_sprint(false)
 	if _button_fingers.values().has(LIGHT) and not _light_done:
 		_light_since += delta
 		if _light_since >= HOLD:
@@ -165,7 +160,6 @@ func let_go() -> void:
 	_stick_finger = -1
 	_look_finger = -1
 	_look_by = Vector2.ZERO
-	_lock_sprint(false)
 	_player.touch_move = Vector2.ZERO
 	queue_redraw()
 
@@ -215,7 +209,6 @@ func _press(finger: int, at: Vector2) -> void:
 		var fixed: bool = Settings.value("stick") == "fixed"
 		if fixed and at.distance_to(stick_home()) > RING * 1.5:
 			return
-		_lock_sprint(false)
 		_stick_finger = finger
 		_stick_origin = stick_home() if fixed else at
 		_stick_at = at
@@ -228,8 +221,6 @@ func _press_button(finger: int, button: String) -> void:
 		_light_since = 0.0
 		_light_done = false
 		return
-	if button == "crouch":
-		_lock_sprint(false)
 	Input.action_press(button)
 
 
@@ -240,12 +231,11 @@ func _release(finger: int) -> void:
 		if button == LIGHT:
 			if not _light_done:
 				_tap_action("flashlight")
-		elif not _button_fingers.values().has(button) and not (button == "run" and sprint_locked):
+		elif not _button_fingers.values().has(button):
 			Input.action_release(button)
 	elif finger == _stick_finger:
 		_stick_finger = -1
-		# Locked, he runs on, straight ahead.
-		_player.touch_move = Vector2.UP if sprint_locked else Vector2.ZERO
+		_player.touch_move = Vector2.ZERO
 	elif finger == _look_finger:
 		_look_finger = -1
 
@@ -253,25 +243,6 @@ func _release(finger: int) -> void:
 func _push_stick() -> void:
 	var push := _stick_at - _stick_origin
 	_player.touch_move = (push / RING).limit_length(1.0)
-	if -push.y >= LOCK_AT and absf(push.x) < RING and not _player.crouched and not _player.winded:
-		_lock_sprint(true)
-	elif push.length() < RING:
-		_lock_sprint(false)
-	queue_redraw()
-
-
-func _lock_sprint(on: bool) -> void:
-	if on == sprint_locked:
-		return
-	sprint_locked = on
-	if on:
-		Input.action_press("run")
-		Settings.buzz(20)
-	else:
-		if not _button_fingers.values().has("run"):
-			Input.action_release("run")
-		if _stick_finger == -1:
-			_player.touch_move = Vector2.ZERO
 	queue_redraw()
 
 
@@ -315,7 +286,7 @@ func _point() -> void:
 func _draw_stick() -> void:
 	var held := _stick_finger != -1
 	var middle := _stick_origin if held else stick_home()
-	var shade := 1.0 if held or sprint_locked else 0.55
+	var shade := 1.0 if held else 0.55
 	draw_circle(middle, RING, Color(GLASS, 0.4 * shade), true, -1.0, true)
 	draw_arc(middle, RING, 0.0, TAU, 64, Color(INK, 0.4 * shade), 2.0, true)
 	for i in 4:
@@ -327,17 +298,11 @@ func _draw_stick() -> void:
 	draw_arc(puck, PUCK, 0.0, TAU, 48, Color(INK, 0.9 * shade), 1.7, true)
 	draw_arc(puck, PUCK * 0.63, 0.0, TAU, 32, Color(EDGE, shade), 1.0, true)
 
-	var lock := RED if sprint_locked else Color(INK, 0.85 * shade)
-	draw_dashed_line(middle + Vector2(0, -RING - 3.0), middle + Vector2(0, -95), Color(lock, lock.a * 0.8), 1.5, 4.0)
-	for y: float in [0.0, -10.0]:
-		draw_polyline([middle + Vector2(-16, y - 101), middle + Vector2(0, y - 113), middle + Vector2(16, y - 101)], lock, 2.6, true)
-	draw_string(FONT, middle + Vector2(-80, -138), "SPRINT LOCK", HORIZONTAL_ALIGNMENT_CENTER, 160, 15, lock)
-
 
 func _draw_button(button: String) -> void:
 	var at := button_position(button)
 	var radius: float = buttons[button][2]
-	var held := _button_fingers.values().has(button) or (button == "run" and sprint_locked)
+	var held := _button_fingers.values().has(button)
 	# Out of breath: SPRINT does nothing for a while.
 	var fade := 0.35 if (button == "run" or button == JUMP) and _player.winded else 1.0
 	if button == ATTACK:

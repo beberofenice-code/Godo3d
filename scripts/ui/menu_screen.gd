@@ -20,7 +20,13 @@ func _ready() -> void:
 	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_black)
+	_make_buttons_click.call_deferred()
 	create_tween().tween_property(_black, "modulate:a", 0.0, FADE)
+
+
+## Later than _ready(): some menus only make their cards then.
+func _make_buttons_click() -> void:
+	Sounds.wire(self)
 
 
 func _notification(what: int) -> void:
