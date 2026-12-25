@@ -27,7 +27,7 @@ func _ready() -> void:
 
 ## After a save is loaded: doors that open that way say nothing.
 func settle() -> void:
-	_way.enabled = chained_doors.is_open
+	_way.enabled = chained_doors.was_opened
 
 
 func ring() -> void:

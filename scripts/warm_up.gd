@@ -56,12 +56,17 @@ func run() -> void:
 	camera.add_child(lamp)
 	lamp.visible = true
 	# What shows up only for a moment later on.
+	var pieces := []
+	pieces.append_array(player.hands.pieces())
 	if haunts:
-		for piece in haunts.pieces():
-			var copy: GeometryInstance3D = piece.duplicate(0)
-			camera.add_child(copy)
-			copy.position = Vector3(0, -0.2, -1.5)
-			copy.visible = true
+		pieces.append_array(haunts.pieces())
+	if LooseThings.it:
+		pieces.append_array(LooseThings.it.pieces())
+	for piece: GeometryInstance3D in pieces:
+		var copy: GeometryInstance3D = piece.duplicate(0)
+		camera.add_child(copy)
+		copy.position = Vector3(0, -0.2, -1.5)
+		copy.visible = true
 	for i in range(0, VIEWS.size(), 2):
 		var at := VIEWS[i]
 		var feet := at - Vector3(0, 1.48, 0)

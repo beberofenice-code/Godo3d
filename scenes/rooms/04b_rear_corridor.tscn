@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/ed_floor.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/textures/lb_laminate.png" id="11"]
 [ext_resource type="Script" path="res://scripts/rear_corridor.gd" id="15"]
-[ext_resource type="Script" path="res://scripts/fire_doors.gd" id="16"]
+[ext_resource type="Script" path="res://scripts/double_door.gd" id="16"]
 [ext_resource type="Script" path="res://scripts/double_door.gd" id="17"]
 [ext_resource type="Script" path="res://scripts/noisy_floor.gd" id="18"]
 [ext_resource type="AudioStream" path="res://assets/sounds/splash.wav" id="19"]
@@ -1246,6 +1246,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2, 0, -16)
 script = ExtResource("16")
 leaf_material = SubResource("OldFireDoor")
 prompt = "Push the fire doors"
+shut_prompt = "Shut the fire doors"
 open_degrees = 87.0
 step_to = Vector3(0, 0, -1.7)
 

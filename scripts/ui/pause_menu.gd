@@ -125,11 +125,12 @@ func _fill() -> void:
 		_slots.remove_child(slot)
 		slot.queue_free()
 	var group := ButtonGroup.new()
-	var kinds := Items.kinds(_player.items)
+	var all := _player.items + _player.fight.kinds()
+	var kinds := Items.kinds(all)
 	for i in maxi(SLOTS, kinds.size()):
 		var slot: ItemSlot = SLOT.instantiate()
 		_slots.add_child(slot)
-		slot.setup(kinds[i] if i < kinds.size() else "", _player.items.count(kinds[i]) if i < kinds.size() else 0)
+		slot.setup(kinds[i] if i < kinds.size() else "", all.count(kinds[i]) if i < kinds.size() else 0)
 		slot.button_group = group
 		slot.pressed.connect(_describe.bind(slot))
 	var save := SaveGame.read()
@@ -140,7 +141,7 @@ func _fill() -> void:
 		%AskText.text = "You are the host: the match ends for everybody." if Network.it.is_host() else "The others play on without you."
 	%ItemName.text = "NOTHING"
 	%ItemDoes.text = "Your pockets are empty."
-	if _player.items:
+	if all:
 		var first: ItemSlot = _slots.get_child(0)
 		first.button_pressed = true
 		_describe(first)

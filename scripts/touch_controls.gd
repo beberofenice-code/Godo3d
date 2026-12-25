@@ -24,12 +24,17 @@ const HOLD := 0.4
 
 const USE := "interact"
 const LIGHT := "light"
+## Only there while he has something to fight with, see scripts/fight.gd. Its name says what a tap does.
+const ATTACK := "attack"
+const JUMP := "jump"
 ## Name -> label, middle from the safe right edge and the bottom, radius. All but LIGHT are input actions.
 const BUTTONS := {
 	USE: ["INTERACT", Vector2(-69, -114), 45.5],
 	"crouch": ["CROUCH", Vector2(-212, -101), 32.5],
 	"run": ["SPRINT", Vector2(-172, -211), 32.5],
 	LIGHT: ["LIGHT / GEAR", Vector2(-58, -254), 32.5],
+	ATTACK: ["ATTACK", Vector2(-264, -190), 37.0],
+	JUMP: ["JUMP", Vector2(-242, -291), 30.0],
 }
 ## Only in co-op, sheet UI 06. Its name stands above it.
 const PING := "ping"
@@ -40,7 +45,10 @@ const ICONS := {
 	"crouch": preload("res://assets/menu/icons/hud_crouch.svg"),
 	"run": preload("res://assets/menu/icons/hud_sprint.svg"),
 	LIGHT: preload("res://assets/menu/icons/hud_light.svg"),
+	JUMP: preload("res://assets/menu/icons/hud_jump.svg"),
 }
+## Of the ring round ATTACK: how long what he holds still lasts.
+const LASTS := Color("d99b38")
 const STICK := "stick"
 const LOOK := "look"
 ## Seconds from bright to bright.
@@ -126,10 +134,25 @@ func _process(delta: float) -> void:
 			Settings.buzz(20)
 	if pointed_at:
 		queue_redraw()
-	var state := [_hud.can_use, _player.crouched, _player.flashlight.visible, _player.winded]
+	if not has(ATTACK):
+		_drop(ATTACK)
+	var state := [_hud.can_use, _player.crouched, _player.flashlight.visible, _player.winded, _player.fight.belt.hash(), _player.fight.aiming, _player.hauling]
 	if state != _drawn:
 		_drawn = state
 		queue_redraw()
+
+
+## Is this button there now?
+func has(button: String) -> bool:
+	return button != ATTACK or _player.fight.can_act()
+
+
+## Its finger has nothing to hold on to any more.
+func _drop(button: String) -> void:
+	for finger: int in _button_fingers.keys():
+		if _button_fingers[finger] == button:
+			_button_fingers.erase(finger)
+			Input.action_release(button)
 
 
 ## Drops every finger, or Lukas would keep walking through a pause.
@@ -165,7 +188,7 @@ func stick_home() -> Vector2:
 ## Width in the middle of the screen, down there, that neither the resting stick nor a button takes.
 func room_between_thumbs() -> float:
 	var middle := size.x / 2.0
-	return 2.0 * minf(middle - stick_home().x - RING, button_position("crouch").x - TOUCH / 2.0 - middle)
+	return 2.0 * minf(middle - stick_home().x - RING, button_position(ATTACK).x - TOUCH / 2.0 - middle)
 
 
 func _pause_square() -> Rect2:
@@ -178,7 +201,7 @@ func _press(finger: int, at: Vector2) -> void:
 		_player.get_node("%PauseMenu").pause()
 		return
 	for button: String in buttons:
-		if at.distance_to(button_position(button)) <= maxf(buttons[button][2], TOUCH / 2.0):
+		if has(button) and at.distance_to(button_position(button)) <= maxf(buttons[button][2], TOUCH / 2.0):
 			_press_button(finger, button)
 			return
 	var tile := _hud.satchel.tile_at(at)
@@ -262,7 +285,8 @@ func _tap_action(action: String) -> void:
 func _draw() -> void:
 	_draw_stick()
 	for button: String in buttons:
-		_draw_button(button)
+		if has(button):
+			_draw_button(button)
 	if pointed_at:
 		_point()
 	var pause := _pause_square()
@@ -314,7 +338,10 @@ func _draw_button(button: String) -> void:
 	var radius: float = buttons[button][2]
 	var held := _button_fingers.values().has(button) or (button == "run" and sprint_locked)
 	# Out of breath: SPRINT does nothing for a while.
-	var fade := 0.35 if button == "run" and _player.winded else 1.0
+	var fade := 0.35 if (button == "run" or button == JUMP) and _player.winded else 1.0
+	if button == ATTACK:
+		_draw_attack(at, radius, held)
+		return
 	var hot: bool = button == USE and _hud.can_use
 	draw_circle(at, radius, HELD if held else GLASS, true, -1.0, true)
 	if hot:
@@ -328,3 +355,22 @@ func _draw_button(button: String) -> void:
 		draw_circle(at + Vector2(23, -23), 6.5, Color("090c10"), true, -1.0, true)
 		draw_circle(at + Vector2(23, -23), 4.6, RED, true, -1.0, true)
 	draw_string(FONT, at + Vector2(-60, -radius - 9.0 if button == PING else radius + 20.0), buttons[button][0], HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color.WHITE if hot else Color(INK, 0.85 * fade))
+
+
+## What he has in his hand, how long it still lasts, and how many things he has to throw.
+func _draw_attack(at: Vector2, radius: float, held: bool) -> void:
+	var fight := _player.fight
+	var one := fight.to_throw() if fight.aiming else fight.in_hand()
+	var info: Dictionary = Arms.KINDS[one.kind]
+	draw_circle(at, radius, HELD if held else GLASS, true, -1.0, true)
+	draw_arc(at, radius, 0.0, TAU, 64, RED if fight.aiming else Color.WHITE if held else EDGE, 3.2 if fight.aiming else 1.7, true)
+	if info.left > 1:
+		draw_arc(at, radius - 4.0, -PI / 2.0, -PI / 2.0 + TAU * one.left / info.left, 48, LASTS, 2.6, true)
+	var icon := Vector2.ONE * radius * 1.25
+	draw_texture_rect(info.icon, Rect2(at - icon / 2.0, icon), false)
+	if fight.belt.size() > 1:
+		var spot := at + Vector2(radius * 0.72, -radius * 0.72)
+		draw_circle(spot, 11.0, Color("090c10"), true, -1.0, true)
+		draw_arc(spot, 11.0, 0.0, TAU, 32, EDGE, 1.2, true)
+		draw_string(FONT, spot + Vector2(-11, 5.5), str(fight.belt.size()), HORIZONTAL_ALIGNMENT_CENTER, 22, 16, INK)
+	draw_string(FONT, at + Vector2(-60, radius + 18.0), "LET GO: THROW" if fight.aiming else info.tap, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, INK)

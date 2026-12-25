@@ -202,6 +202,16 @@ func _physics_process(delta: float) -> void:
 
 # ---------------------------------------------------------------- away
 
+## It runs from him, see Hunter.hurt(). at_once: also before his eyes, in the dark of a flicker. True when it is gone.
+func is_rid_of(at_once: bool) -> bool:
+	if is_seen(hunter.global_position):
+		if not at_once:
+			return false
+		hunter.player.lamp.go_out(LAMP_OUT)
+	_send_off(aways * Hunter.AWAY_LONGER)
+	return true
+
+
 func _begin_away(seconds: Vector2) -> void:
 	part = Part.AWAY
 	_left = randf_range(seconds.x, seconds.y) * Difficulty.of("away") * lerpf(AWAY_GROWS.x, AWAY_GROWS.y, growth())
@@ -411,7 +421,7 @@ func _survey(delta: float) -> void:
 			part = Part.SURVEY
 			_left = maxf(_left, LISTENS_WITHIN)
 			hunter.listen_at(place)
-	if hunter.state == Hunter.State.HUNT or hunter.state == Hunter.State.SWING:
+	if hunter.state in [Hunter.State.HUNT, Hunter.State.SWING, Hunter.State.HURT, Hunter.State.FLEE]:
 		part = Part.SURVEY
 		_left = AFTER_HUNT
 	elif _left <= 0.0 and hunter.state == Hunter.State.PATROL and hunter.may_go():

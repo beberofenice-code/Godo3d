@@ -79,4 +79,6 @@ static func kinds(items: Array[String]) -> Array[String]:
 
 
 static func info(item: String) -> Dictionary:
+	if Arms.KINDS.has(item):
+		return Arms.KINDS[item]
 	return INFO.get(item, {"name": item.capitalize(), "does": "", "icon": null})

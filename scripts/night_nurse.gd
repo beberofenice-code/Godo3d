@@ -99,6 +99,7 @@ func _init() -> void:
 	hunts_above = (WALK_SPEED + HURRY_SPEED) / 2.0
 	reach = REACH
 	strike = "Grab"
+	cry = preload("res://assets/characters/nurse/sounds/hurt.wav")
 
 
 func _ready() -> void:
@@ -126,7 +127,7 @@ func _physics_process(delta: float) -> void:
 			add_collision_exception_with(_gate)
 		else:
 			remove_collision_exception_with(_gate)
-	if _gate and not puppet and state != State.WATCH and state != State.SWING and _gate.keeps_from(player):
+	if _gate and not puppet and state not in [State.WATCH, State.SWING, State.HURT, State.FLEE] and _gate.keeps_from(player):
 		_enter(State.WATCH)
 	super(delta)
 
@@ -327,6 +328,16 @@ func may_visit() -> bool:
 	return awake
 
 
+func can_be_hurt() -> bool:
+	return super() and not coming
+
+
+func hurt(much: float, from: Vector3) -> bool:
+	if not awake and not puppet and can_be_hurt():
+		wake()
+	return super(much, from)
+
+
 ## Not on its way to an alarm or the gate, nor back from there, nor with its back turned at bed 7.
 func may_go() -> bool:
 	return not called and _gate == null and not coming
@@ -440,6 +451,8 @@ func _enter(next: State) -> void:
 		State.LISTEN:
 			_hum.stop()
 			_gasp.play()
+		State.HURT, State.FLEE:
+			_hum.stop()
 		State.WATCH:
 			_hum.stop()
 			_alone = 0.0

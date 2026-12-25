@@ -48,7 +48,7 @@ func open_west(at_once := false) -> void:
 	if west_open:
 		return
 	west_open = true
-	if not west_doors.is_open:
+	if not west_doors.was_opened:
 		west_doors.open(true)
 	var tween := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE)
 	for thing: Array in PUSHED:

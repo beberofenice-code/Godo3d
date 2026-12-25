@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/mobile_hud.tscn" id="2"]
@@ -11,6 +11,10 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/battery.wav" id="9"]
 [ext_resource type="Script" path="res://scripts/heart.gd" id="10"]
 [ext_resource type="AudioStream" path="res://assets/sounds/heartbeat.wav" id="11"]
+[ext_resource type="Script" path="res://scripts/hands.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/fight.gd" id="13"]
+[ext_resource type="AudioStream" path="res://assets/sounds/swish.wav" id="14"]
+[ext_resource type="AudioStream" path="res://assets/sounds/jump_land.wav" id="15"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
 radius = 0.38
@@ -48,6 +52,9 @@ spot_attenuation = 0.5
 spot_angle = 32.0
 spot_angle_attenuation = 0.6
 
+[node name="Hands" type="Node3D" parent="Head/Camera"]
+script = ExtResource("12")
+
 [node name="InteractRay" type="RayCast3D" parent="Head/Camera"]
 collision_mask = 9
 target_position = Vector3(0, 0, -2)
@@ -84,6 +91,19 @@ bus = &"SFX"
 [node name="Breath" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("7")
 volume_db = -4.0
+bus = &"SFX"
+
+[node name="Land" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("15")
+volume_db = -7.0
+bus = &"SFX"
+
+[node name="Fight" type="Node" parent="."]
+script = ExtResource("13")
+
+[node name="Whoosh" type="AudioStreamPlayer" parent="Fight"]
+stream = ExtResource("14")
+volume_db = -9.0
 bus = &"SFX"
 
 [node name="Hud" parent="." instance=ExtResource("2")]

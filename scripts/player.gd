@@ -11,6 +11,22 @@ extends CharacterBody3D
 ## Where the player looks from. The outside views are for checking the character.
 enum View { EYES, BEHIND, FRONT }
 
+## A jump: how high, in m, and what it costs of his breath. He falls a little faster than a stone, or it feels like the moon.
+const JUMPS := 0.52
+const JUMP_BREATH := 0.09
+const PULLED := 1.35
+## From something he has jumped on he only gets this much higher, so nothing in the hospital can be climbed.
+const JUMPS_FROM_THERE := 0.14
+const FLOOR_AGAIN := 0.12
+## Walked this far up there, in m, it is no table. And what slopes is a stair.
+const NO_TABLE := 4.0
+const SLOPES := 0.985
+## How far his landing is heard, in m, and for how long. Lower falls than this, in m/s, are quiet.
+const LANDS_LOUD := 9.0
+const LANDS_FOR := 0.25
+const LANDS_AT := 2.2
+const SETTLES := 0.5
+
 ## How fast he starts, stops and turns, in m/s per second.
 const GRIP := 32.0
 
@@ -59,6 +75,17 @@ var _turning: Tween
 var _jolt: Tween
 var _stride := 0.0
 var _sway := 0.0
+## How high he stands on something he jumped on, in m.
+var _perch := 0.0
+var _left_floor_at := 0.0
+var _left_slope := false
+var _walked := 0.0
+var _was_on_floor := true
+var _landed := 0.0
+var _falls := 0.0
+var _dip := 0.0
+## The floor comes a few ticks after him, when the level begins or he wakes up. That is no fall.
+var _settles := SETTLES
 
 @onready var head: Node3D = $Head
 @onready var body: SurvivorBody = $Body
@@ -68,6 +95,9 @@ var _sway := 0.0
 @onready var hud: Hud = $Hud
 @onready var lamp: Lamp = $Lamp
 @onready var heart: Heart = $Heart
+@onready var fight: Fight = $Fight
+@onready var hands: Hands = $Head/Camera/Hands
+@onready var _land_sound: AudioStreamPlayer = $Land
 @onready var _breath: AudioStreamPlayer = $Breath
 @onready var _eyes: Camera3D = $Head/Camera
 @onready var _outside_arm: SpringArm3D = $Head/OutsideArm
@@ -110,8 +140,10 @@ func look(amount: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_landed = maxf(0.0, _landed - delta)
 	if frozen:
 		_use_breath(false, delta)
+		fight.drop_aim()
 		if hidden_in:
 			hud.show_target(hidden_in.way_out, "", false)
 			if Input.is_action_just_pressed("interact"):
@@ -145,9 +177,13 @@ func _physics_process(delta: float) -> void:
 	var direction := global_basis * Vector3(input.x, 0.0, input.y)
 	velocity.x = move_toward(velocity.x, direction.x * speed, GRIP * delta)
 	velocity.z = move_toward(velocity.z, direction.z * speed, GRIP * delta)
+	if Input.is_action_just_pressed("jump"):
+		_jump()
 	if not is_on_floor():
-		velocity += get_gravity() * delta
+		velocity += get_gravity() * PULLED * delta
+	_falls = -velocity.y
 	move_and_slide()
+	_feel_floor()
 	# Pushing a wall costs nothing.
 	_use_breath(running and Vector2(get_real_velocity().x, get_real_velocity().z).length() > walk_speed + 0.1, delta)
 	body.move(global_basis.inverse() * get_real_velocity(), crouched, delta)
@@ -161,7 +197,77 @@ func _physics_process(delta: float) -> void:
 	var item: String = target.needed_item(self) if target and target.has_method("needed_item") else ""
 	hud.show_target(target.get_prompt(self) if target else "", item, items.has(item))
 	if target and Input.is_action_just_pressed("interact"):
+		hands.play("reach")
 		target.interact(self)
+	if not frozen:
+		fight.act(delta)
+
+
+## Crouched he only stands up. With his arms full, held, or out of breath he stays on the floor.
+func _jump() -> void:
+	if crouched:
+		if Settings.value("crouch") != "hold":
+			_set_crouched(false)
+		return
+	if not is_on_floor() or hauling or snagged > 0.0 or winded:
+		return
+	var high := JUMPS if _perch < FLOOR_AGAIN else JUMPS_FROM_THERE
+	velocity.y = sqrt(2.0 * -get_gravity().y * PULLED * high)
+	_leave_floor()
+	stamina = maxf(0.02, stamina - JUMP_BREATH)
+
+
+## In the air, and down again.
+func _feel_floor() -> void:
+	if _settles > 0.0:
+		_settles -= get_physics_process_delta_time()
+		return
+	if not is_on_floor():
+		if _was_on_floor:
+			_leave_floor()
+		return
+	if _was_on_floor:
+		if _perch > 0.0:
+			_walked += Vector2(get_real_velocity().x, get_real_velocity().z).length() * get_physics_process_delta_time()
+			if _walked > NO_TABLE:
+				_perch = 0.0
+		return
+	_was_on_floor = true
+	_walked = 0.0
+	_perch += global_position.y - _left_floor_at
+	if _perch < FLOOR_AGAIN or _left_slope or _is_on_slope():
+		_perch = 0.0
+	if _falls > LANDS_AT:
+		_landed = LANDS_FOR
+		_dip = clampf(_falls * 0.03, 0.05, 0.13)
+		_land_sound.pitch_scale = randf_range(0.92, 1.06)
+		_land_sound.play()
+		if _falls > 5.0:
+			Settings.buzz(40)
+
+
+func _leave_floor() -> void:
+	_was_on_floor = false
+	_left_floor_at = global_position.y
+	_left_slope = _is_on_slope()
+
+
+func _is_on_slope() -> bool:
+	var at := global_position
+	var under := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.3, at + Vector3.DOWN * 0.5, collision_mask, [get_rid()]))
+	return not under.is_empty() and under.normal.y < SLOPES
+
+
+func is_in_air() -> bool:
+	return not _was_on_floor
+
+
+func stride() -> float:
+	return _stride
+
+
+func sway() -> float:
+	return _sway
 
 
 func _use_breath(running: bool, delta: float) -> void:
@@ -214,7 +320,8 @@ func _bob_head(delta: float) -> void:
 	_stride = fmod(_stride + speed * STEPS_PER_METER * delta, 2.0)
 	_sway = lerpf(_sway, clampf(speed / walk_speed, 0.0, 1.5), 1.0 - exp(-8.0 * delta))
 	var size: float = _sway * (1.0 - Settings.value("less_bob"))
-	_eyes.position = Vector3(sin(_stride * PI) * BOB.x, -absf(sin(_stride * PI)) * BOB.y, 0.0) * size
+	_dip = lerpf(_dip, 0.0, 1.0 - exp(-9.0 * delta))
+	_eyes.position = Vector3(sin(_stride * PI) * BOB.x, -absf(sin(_stride * PI)) * BOB.y, 0.0) * size + Vector3.DOWN * _dip
 
 
 func wake_at(at: Vector3, facing: float, low: bool) -> void:
@@ -222,6 +329,9 @@ func wake_at(at: Vector3, facing: float, low: bool) -> void:
 	rotation = Vector3(0.0, facing, 0.0)
 	head.rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
+	_perch = 0.0
+	_was_on_floor = true
+	_settles = SETTLES
 	if low != crouched:
 		_set_crouched(low, true)
 
@@ -367,7 +477,9 @@ func noise() -> float:
 	if frozen:
 		return 0.0
 	var least := BREATH_NOISE if winded else 0.0
-	if speed < 0.3:
+	if _landed > 0.0:
+		least = maxf(LANDS_LOUD, loud_floor)
+	if speed < 0.3 or is_in_air():
 		return least
 	least = maxf(least, loud_floor * (0.4 if crouched else 1.0))
 	if crouched:

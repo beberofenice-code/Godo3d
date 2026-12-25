@@ -66,6 +66,9 @@ func resume() -> void:
 	for path: String in data.taken:
 		if _things.has(path):
 			_things[path].queue_free()
+	for path: String in data.get("unlocked", []):
+		if _doors.has(path):
+			_doors[path].unlock()
 	put_back(data.open, data.states)
 	player.items.assign(data.items)
 	player.wake_at(Vector3(data.position[0], data.position[1], data.position[2]), data.facing, data.crouched)
@@ -130,6 +133,8 @@ func _save(lantern: Lantern) -> void:
 		"crouched": player.crouched,
 		"items": player.items,
 		"open": _doors.keys().filter(func(path: String) -> bool: return _doors[path].is_open),
+		# Shut again, but no lock holds them any more.
+		"unlocked": _doors.keys().filter(func(path: String) -> bool: return _doors[path] is DoubleDoor and _doors[path].was_opened and not _doors[path].is_open),
 		"taken": _things.keys().filter(func(path: String) -> bool: return not is_instance_valid(_things[path]) or _things[path].is_queued_for_deletion()),
 		"states": states,
 	})

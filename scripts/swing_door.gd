@@ -1,13 +1,15 @@
 class_name SwingDoor
 extends AnimatableBody3D
-## A door that opens from both sides and shuts by itself. It never shuts on him, and he steps back when it opens
+## A door that opens from both sides and shuts by itself, or sooner by hand. It never shuts on him, and he steps back when it opens
 ## toward him. The night nurse opens it too. The hinge is the origin and the leaf runs along +X, 1.2 m.
 
 signal shut
 
-const ORDERS := ["open_by_mate", "open_by_hunter"]
+const ORDERS := ["open_by_mate", "open_by_hunter", "shut_by_hand"]
 
 const SWING := 1.3
+## Shut by hand it goes faster.
+const PUSHED := 0.6
 ## Hinge to edge, plus his shoulders. Nearer than this, on the side it swings to, he is in its way.
 const SWEEP := 1.62
 const DOORWAY := 0.5
@@ -42,11 +44,13 @@ var _tween: Tween
 
 
 func get_prompt(_by: Player) -> String:
-	return "" if is_open else prompt
+	return prompt if not is_open else "Shut the door" if _may_shut() else ""
 
 
 func interact(player: Player) -> void:
 	if is_open:
+		if _may_shut():
+			SharedWorld.order(self, "shut_by_hand")
 		return
 	_comes(player)
 	var why_not := _refusal()
@@ -57,6 +61,17 @@ func interact(player: Player) -> void:
 	open()
 	if Network.in_match():
 		SharedWorld.tell(self, "open_by_mate", [Network.it.my_id()])
+
+
+func _may_shut() -> bool:
+	return not _closing and not _tween.is_running() and not _in_the_way()
+
+
+func shut_by_hand() -> void:
+	if not is_open:
+		return
+	_closing = true
+	_swing(0.0, PUSHED)
 
 
 ## In co-op a teammate opens it.

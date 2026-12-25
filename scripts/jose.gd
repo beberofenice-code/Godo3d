@@ -58,6 +58,7 @@ func _init() -> void:
 	hunts_above = (WALK_SPEED + HUNT_SPEED) / 2.0
 	reach = REACH
 	strike = "Swing"
+	cry = preload("res://assets/characters/jose/sounds/hurt.wav")
 
 
 func _ready() -> void:
@@ -221,6 +222,8 @@ func _enter(next: State) -> void:
 		State.LISTEN:
 			_set_tilt(-_tilt)
 			_snap.play()
+		State.HURT:
+			_set_tilt(-_tilt)
 		State.SWING:
 			_swing.play(0.0)
 

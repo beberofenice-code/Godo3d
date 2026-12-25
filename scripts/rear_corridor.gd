@@ -8,7 +8,7 @@ var _time := 0.0
 var _next_drip := 1.0
 
 @onready var service_door: DoubleDoor = $ServiceDoor
-@onready var fire_doors: FireDoors = $FireDoors
+@onready var fire_doors: DoubleDoor = $FireDoors
 @onready var _tube: OmniLight3D = $Lights/TubeLight
 @onready var _full := _tube.light_energy
 @onready var _drip: AudioStreamPlayer3D = $Leak/Drip

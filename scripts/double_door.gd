@@ -1,11 +1,14 @@
 class_name DoubleDoor
 extends Node3D
-## A 2.2 x 2.2 m door pair, or one leaf of it, left or right. Swings toward its own -Z. Opens once and stays open, but
-## see fire_doors.gd.
+## A 2.2 x 2.2 m door pair, or one leaf of it, left or right. Swings toward its own -Z. He can shut it again behind him:
+## nobody sees through it then, and what hunts him has to push it open. Once unlocked it stays unlocked.
 
 signal opened
+signal closed
 
 @export var prompt := "Open the doors"
+## Empty: "Shut the doors".
+@export var shut_prompt := ""
 ## Item the player must carry. Empty means the doors are not locked.
 @export var required_item := ""
 @export var item_prompt := ""
@@ -33,14 +36,27 @@ const SWEEP := 1.8
 const LEFT_HINGE := Vector2(-1.1, 0)
 const LEFT_SWEEP := 1.55
 
+## How long he takes to shut them, in s.
+const SECONDS := 0.8
+## How far from the doors he has to stand while they shut, on the side they swing to and on the other.
+const CLEAR := 1.7
+const CLEAR_BEHIND := 0.6
+## Farther to the side than this he stands behind an open leaf.
+const BEHIND_LEAF := 1.15
+## Nearer than this somebody holds them open.
+const TOO_NEAR := 2.0
+
 ## Empty: steel.
 @export var leaf_material: Material
 
 var is_open := false
+## Open now, or shut again since. No lock and no bolt holds it any more.
+var was_opened := false
 ## Shut for good by slam_shut().
 var slammed := false
 
 var _tween: Tween
+var _busy := false
 
 @onready var _left: Node3D = get_node_or_null("LeafLeft")
 @onready var _right: Node3D = get_node_or_null("LeafRight")
@@ -54,31 +70,53 @@ func _ready() -> void:
 
 
 func get_prompt(player: Player) -> String:
-	if is_open:
+	if _busy:
 		return ""
-	return item_prompt if required_item and player.items.has(required_item) else prompt
+	if is_open:
+		if not shuts_by_hand():
+			return ""
+		return shut_prompt if shut_prompt else "Shut the doors" if _left and _right else "Shut the door"
+	return item_prompt if is_locked() and player.items.has(required_item) else prompt
+
+
+func is_locked() -> bool:
+	return required_item != "" and not was_opened
+
+
+## What only a script opens, only a script shuts.
+func shuts_by_hand() -> bool:
+	return opens_by_hand
 
 
 ## The bolt keeps this one out.
 func bars(who: Node3D) -> bool:
-	return bolted and not is_open and to_local(who.global_position).z > 0.0
+	return bolted and not was_opened and to_local(who.global_position).z > 0.0
 
 
 ## For the HUD: what it takes to open this.
 func needed_item(_player: Player) -> String:
-	return "" if is_open else required_item
+	return required_item if is_locked() else ""
 
 
 func interact(player: Player) -> void:
-	if is_open:
+	if _busy:
 		return
+	_busy = true
+	if not is_open:
+		await _open_by(player)
+	elif shuts_by_hand():
+		await _shut_by(player)
+	_busy = false
+
+
+func _open_by(player: Player) -> void:
 	if not opens_by_hand:
 		player.hud.show_message(locked_message)
 		return
 	if bars(player):
 		player.hud.show_message(bolted_message)
 		return
-	if required_item:
+	if is_locked():
 		if not player.items.has(required_item):
 			player.hud.show_message(locked_message)
 			return
@@ -93,9 +131,38 @@ func interact(player: Player) -> void:
 		await player.step_back(to_global(Vector3(at.x, at.y, LEFT_SWEEP + 0.1)), 0.5)
 		if is_open:
 			return
+	var first := not was_opened
 	open()
-	if opened_message:
+	if opened_message and first:
 		player.hud.show_message(opened_message)
+
+
+func _shut_by(player: Player) -> void:
+	for threat: Node3D in get_tree().get_nodes_in_group("threats"):
+		if threat.global_position.distance_to(global_position) < TOO_NEAR:
+			player.hud.show_message("Too late to shut them.")
+			return
+	if Team.others().any(func(mate: Node3D) -> bool: return _stands_in_it(to_local(mate.global_position))):
+		player.hud.show_message("Somebody is in the way.")
+		return
+	await _step_aside(player)
+	await shut(SECONDS)
+	closed.emit()
+
+
+func _stands_in_it(at: Vector3) -> bool:
+	return absf(at.y) < 1.0 and absf(at.x) < BEHIND_LEAF and absf(at.z) < _needs(at)
+
+
+## How far off is out of the way, on the side he stands on.
+func _needs(at: Vector3) -> float:
+	return CLEAR if at.z < 0.0 or left_swings_back else CLEAR_BEHIND
+
+
+func _step_aside(player: Player) -> void:
+	var at := to_local(player.global_position)
+	if _stands_in_it(at) and not player.frozen:
+		await player.step_back(to_global(Vector3(clampf(at.x, -0.5, 0.5), at.y, signf(at.z) * _needs(at))), 0.4)
 
 
 ## In the ending. Nobody opens it any more.
@@ -124,8 +191,11 @@ func shut(seconds: float) -> void:
 func take_open(now: bool) -> void:
 	if now:
 		open()
-	else:
-		shut(0.8)
+		return
+	if SharedWorld.it:
+		_step_aside(SharedWorld.it.player)
+	await shut(SECONDS)
+	closed.emit()
 
 
 func _left_turned() -> float:
@@ -140,15 +210,21 @@ func _swing() -> Tween:
 	return _tween
 
 
+## No lock and no bolt any more, but shut: for a loaded save.
+func unlock() -> void:
+	was_opened = true
+	if is_instance_valid(remove_on_open):
+		remove_on_open.queue_free()
+
+
 ## At once: no swing and no noise, for a loaded save.
 func open(at_once := false) -> void:
 	is_open = true
+	unlock()
 	if slammed:
 		slammed = false
 		opens_by_hand = true
 	_occluder.visible = false
-	if remove_on_open:
-		remove_on_open.queue_free()
 	if at_once:
 		if _left:
 			_left.rotation.y = _left_turned()

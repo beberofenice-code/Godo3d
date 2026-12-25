@@ -167,9 +167,9 @@ func _process(_delta: float) -> void:
 
 
 func _widen_round() -> void:
-	if _waiting_doors.is_open:
+	if _waiting_doors.was_opened:
 		_jose.add_to_round(WAITING_ROOM)
-	if _cafeteria.fire_doors.is_open:
+	if _cafeteria.fire_doors.was_opened:
 		_jose.add_to_round(CAFETERIA)
 
 

@@ -487,7 +487,7 @@ func _find_door() -> bool:
 	for path: String in all:
 		var door: DoubleDoor = _level.get_node(path)
 		far = door.global_position.distance_to(player.global_position)
-		if door.is_open or door.slammed or not door.opens_by_hand or door.bolted or door.required_item or far < DOOR_FROM.x or far > DOOR_FROM.y or jose.visits.is_seen(door.global_position):
+		if door.is_open or door.slammed or not door.opens_by_hand or door.bolted and not door.was_opened or door.is_locked() or far < DOOR_FROM.x or far > DOOR_FROM.y or jose.visits.is_seen(door.global_position):
 			continue
 		door.open()
 		_creak.global_position = door.global_position + Vector3.UP * 1.2

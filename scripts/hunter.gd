@@ -5,7 +5,7 @@ extends CharacterBody3D
 
 signal caught_player
 
-enum State { PATROL, LISTEN, SEARCH, HUNT, SWING, WATCH, AMBUSH, SMASH }
+enum State { PATROL, LISTEN, SEARCH, HUNT, SWING, WATCH, AMBUSH, SMASH, HURT, FLEE }
 
 ## Walls, doors and furniture, and the cover over the cafeteria tables, which only stops eyes.
 const SIGHT_STOPS := 1 | 16
@@ -32,6 +32,22 @@ const BREATHES_IN: Array[float] = [0.9, 3.2]
 const LISTENS_FROM := 1.6
 ## Woken by the end of the tone, it needs this long to see and hear again.
 const COMES_ROUND := 3.0
+
+## He fights back, see scripts/fight.gd. Nothing kills it: it staggers for so long, in s, and longer for a worse hit.
+const STAGGERS := 0.8
+const STAGGERS_MORE := 0.35
+## So badly hurt it has had enough, and runs off. What the story needs here only stands dazed for so long, in s.
+const ENOUGH := 5.0
+const DAZED := 4.0
+## A second heals this much.
+const HEALS := 0.1
+## How a hit throws it back, in m/s, and how far it leans, in rad.
+const KNOCKED := 2.8
+const LEANS := 0.42
+## It runs this long at most, in s, and stays away so many times as long.
+const RUNS_OFF := 9.0
+const CORNERED := 1.4
+const AWAY_LONGER := 1.6
 
 ## It neither sees nor hears anything this far above it, so the other floors are safe.
 const OTHER_FLOOR := 2.5
@@ -83,7 +99,15 @@ var reach := 1.5
 var comes_close := 1.1
 ## The animation of State.SWING.
 var strike := ""
+## What it gives of itself when it is hurt.
+var cry: AudioStream
+## How badly it is hurt, see hurt().
+var wounds := 0.0
 
+var _staggers := 0.0
+var _lean := 0.0
+var _cornered := false
+var _cry_player: AudioStreamPlayer3D
 var _patrol_index := 0
 var _last_known := Vector3.ZERO
 var _unseen := INF
@@ -108,6 +132,7 @@ var _told_speed := 0.0
 @onready var _skeleton: Skeleton3D = $Model/Skeleton3D
 @onready var _animations: AnimationPlayer = $Model/AnimationPlayer
 @onready var _steps: AudioStreamPlayer3D = $Steps
+@onready var _stands := ($Model as Node3D).basis
 
 
 func _ready() -> void:
@@ -123,6 +148,13 @@ func _ready() -> void:
 			_animations.get_animation(title).loop_mode = Animation.LOOP_LINEAR
 	_animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 	_animations.play("Idle")
+	_cry_player = AudioStreamPlayer3D.new()
+	_cry_player.stream = cry
+	_cry_player.bus = &"SFX"
+	_cry_player.unit_size = 9.0
+	_cry_player.max_distance = 45.0
+	_cry_player.position.y = 1.4
+	add_child(_cry_player)
 	if visits:
 		visits.restart()
 
@@ -136,6 +168,8 @@ func go_away() -> void:
 	velocity = Vector3.ZERO
 	_unseen = INF
 	_ignoring = 0.0
+	wounds = 0.0
+	_straighten()
 	_enter(State.PATROL)
 	_show_away(true)
 
@@ -182,6 +216,7 @@ func hold(at: Vector3, facing: float) -> void:
 	holds = true
 	still = false
 	velocity = Vector3.ZERO
+	_straighten()
 	if away:
 		_show_away(false)
 	_set_solid()
@@ -270,6 +305,7 @@ func reset() -> void:
 	if puppet:
 		return
 	holds = false
+	wounds = 0.0
 	sleep(false)
 	_set_solid()
 	global_transform = _start
@@ -312,6 +348,116 @@ func lure(places: Array[Vector3]) -> void:
 	_last_known = _leads.pop_front()
 
 
+# ---------------------------------------------------------------- hurt
+
+func can_be_hurt() -> bool:
+	return not (asleep or away or still or holds)
+
+
+## The height of its chest, where he aims.
+func middle() -> Vector3:
+	return global_position + Vector3.UP * 1.25
+
+
+## How near something passes it on its way, in m.
+func passes_by(from: Vector3, to: Vector3) -> float:
+	var ends := Geometry3D.get_closest_points_between_segments(from, to, global_position + Vector3.UP * 0.4, global_position + Vector3.UP * 1.85)
+	return ends[0].distance_to(ends[1])
+
+
+## He has hit it, from this place. False: it did not feel it.
+func hurt(much: float, from: Vector3) -> bool:
+	if not can_be_hurt():
+		return false
+	if puppet:
+		SharedHunters.it.pass_on(self, "hurt", [much, from])
+		return true
+	if state == State.FLEE:
+		_cry_player.play()
+		return true
+	wounds += much
+	_staggers = STAGGERS + STAGGERS_MORE * much
+	_last_known = player.global_position
+	_unseen = 0.0
+	var way := (global_position - from) * Vector3(1, 0, 1)
+	velocity = way.normalized() * KNOCKED
+	if wounds < ENOUGH * Difficulty.of("tough"):
+		_enter(State.HURT)
+	elif may_go():
+		wounds = 0.0
+		_run_off()
+	else:
+		wounds = 0.0
+		_staggers = DAZED
+		_enter(State.HURT)
+	return true
+
+
+## It has had enough.
+func _run_off() -> void:
+	player.hud.show_message("It has had enough. For now.")
+	_cornered = not _find_way_off()
+	_enter(State.FLEE)
+
+
+## The place of its round that is farthest from him, but not past him.
+func _find_way_off() -> bool:
+	var map := get_world_3d().navigation_map
+	var him := player.global_position
+	var to_him := (him - global_position) * Vector3(1, 0, 1)
+	var farthest := 0.0
+	for i in patrol.size():
+		var path := NavigationServer3D.map_get_path(map, global_position, patrol[i], true, _agent.navigation_layers)
+		var past_him := path.size() < 2
+		for k in range(1, path.size()):
+			if Geometry3D.get_closest_point_to_segment(him, path[k - 1], path[k]).distance_to(him) < minf(1.4, to_him.length() * 0.8):
+				past_him = true
+				break
+		var far := patrol[i].distance_to(him)
+		if not past_him and far > farthest and far > to_him.length() + 2.0:
+			farthest = far
+			_patrol_index = i
+	return farthest > 0.0
+
+
+## Staggers, and then it is after him, wherever it was before.
+func _reel(_delta: float) -> Vector3:
+	if _waited > _staggers:
+		_enter(State.HUNT)
+	return Vector3.ZERO
+
+
+## Until nobody sees it, see scripts/visit_director.gd. Without a director it is only gone for a while.
+func _flee(_delta: float) -> Vector3:
+	if _waited < STAGGERS:
+		return Vector3.ZERO
+	var done := _cornered and _waited > CORNERED or _waited > RUNS_OFF or _flat_distance(patrol[_patrol_index]) < 0.6
+	if visits and not visits.stays:
+		if visits.is_rid_of(done):
+			return Vector3.ZERO
+	elif done:
+		_ignoring = IGNORE_TIME
+		_enter(State.PATROL)
+		return Vector3.ZERO
+	return Vector3.ZERO if _cornered else _toward(patrol[_patrol_index], hunt_speed)
+
+
+## Bent back by the blow.
+func _show_lean(delta: float) -> void:
+	var to := LEANS if state in [State.HURT, State.FLEE] and _waited < 0.45 else LEANS * 0.35 if state == State.HURT else 0.0
+	_lean = lerpf(_lean, to, 1.0 - exp(-(16.0 if to > _lean else 5.0) * delta))
+	_bend_back()
+
+
+func _straighten() -> void:
+	_lean = 0.0
+	_bend_back()
+
+
+func _bend_back() -> void:
+	($Model as Node3D).basis = Basis(Vector3.RIGHT, _lean) * _stands
+
+
 ## Something made a sound that carries this many metres.
 func hear(at: Vector3, carries: float) -> void:
 	if away or still:
@@ -343,8 +489,10 @@ func threat() -> float:
 		State.HUNT, State.SWING, State.SMASH:
 			# A puppet is after a teammate.
 			return 0.65 if puppet else 1.0
-		State.LISTEN, State.SEARCH, State.WATCH, State.AMBUSH:
+		State.LISTEN, State.SEARCH, State.WATCH, State.AMBUSH, State.HURT:
 			return 0.65
+		State.FLEE:
+			return 0.3
 	return 0.5 * clampf(inverse_lerp(FELT_FROM, FELT_MOST, global_position.distance_to(player.global_position)), 0.0, 1.0)
 
 
@@ -365,6 +513,8 @@ func _physics_process(delta: float) -> void:
 		_animate()
 		if asleep:
 			_animations.speed_scale *= 0.3
+		_waited += delta
+		_show_lean(delta)
 		_place_parts(delta)
 		return
 	if asleep:
@@ -374,6 +524,7 @@ func _physics_process(delta: float) -> void:
 		_place_parts(delta)
 		return
 	_ignoring = maxf(0.0, _ignoring - delta)
+	wounds = maxf(0.0, wounds - HEALS * delta)
 	_door_wait = maxf(0.0, _door_wait - delta)
 	var sees := can_see_player()
 	if sees:
@@ -412,9 +563,16 @@ func _physics_process(delta: float) -> void:
 			wanted = _ambush(delta)
 		State.SMASH:
 			wanted = _smash(delta)
+		State.HURT:
+			wanted = _reel(delta)
+		State.FLEE:
+			wanted = _flee(delta)
+	if away:
+		return
 
 	_move(wanted, delta)
 	_animate()
+	_show_lean(delta)
 	_place_parts(delta)
 
 
@@ -472,6 +630,9 @@ func _enter(next: State) -> void:
 	if next != State.LISTEN and next != State.SEARCH:
 		_lured = false
 		_leads.clear()
+	if next == State.HURT or next == State.FLEE:
+		_cry_player.pitch_scale = randf_range(0.92, 1.06) * (1.12 if next == State.FLEE else 1.0)
+		_cry_player.play()
 	if next == State.SWING:
 		# Not at the pace of its last steps.
 		_animations.speed_scale = 1.0
@@ -601,7 +762,7 @@ func _check_door() -> void:
 	var door := leaf.get_parent() as DoubleDoor if leaf else null
 	if door == null or door.is_open:
 		return
-	if door.required_item or door.bars(self):
+	if door.is_locked() or door.bars(self):
 		_door_blocked = true
 	else:
 		# Set first, so it ignores the sound of its own door.
@@ -620,7 +781,7 @@ func _move(wanted: Vector3, delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	move_and_slide()
-	if state == State.PATROL or state == State.HUNT or (state == State.SEARCH and wanted != Vector3.ZERO):
+	if state == State.PATROL or state == State.HUNT or state == State.FLEE or (state == State.SEARCH and wanted != Vector3.ZERO):
 		if _speed() > 0.3 or _door_wait > 0.0:
 			_stuck = 0.0
 		else:
@@ -639,6 +800,9 @@ func _animate() -> void:
 	elif speed > 0.25:
 		title = "Walk"
 		pace = speed / walk_pace
+	if state == State.HURT:
+		title = _still()
+		pace = 0.35
 	if _animations.current_animation != title:
 		_animations.play(title, BLEND)
 	_animations.speed_scale = pace
@@ -703,7 +867,7 @@ func lets_go(far: float) -> bool:
 		return visits != null and visits.is_free()
 	if away or still:
 		return false
-	if asleep or state == State.SWING or state == State.SMASH or state == State.AMBUSH:
+	if asleep or state in [State.SWING, State.SMASH, State.AMBUSH, State.HURT, State.FLEE]:
 		return false
 	return _unseen > FOLLOW_TIME or far < NEARER * global_position.distance_to(player.global_position)
 
@@ -750,7 +914,7 @@ func _take(says: Array) -> void:
 
 ## Everything the next keeper has to know.
 func hand_over() -> Dictionary:
-	return {"state": state, "last": _last_known, "index": _patrol_index, "ignoring": _ignoring, "waited": _waited, "lured": _lured, "leads": _leads,
+	return {"state": state, "wounds": wounds, "last": _last_known, "index": _patrol_index, "ignoring": _ignoring, "waited": _waited, "lured": _lured, "leads": _leads,
 		"visits": visits.hand_over() if visits else {}}
 
 
@@ -769,6 +933,7 @@ func take_over(from: Dictionary) -> void:
 		return
 	if state != from.state:
 		_enter(from.state)
+	wounds = from.get("wounds", 0.0)
 	_last_known = from.last
 	_patrol_index = from.index
 	_ignoring = from.ignoring

@@ -38,10 +38,15 @@ func _process(delta: float) -> void:
 	_wait = PAUSE
 	if _usable.is_empty():
 		_find(_player.get_parent())
-	for node in _usable:
-		# Taken items are gone, open doors have nothing left to do.
+	# What he threw lies somewhere new.
+	if LooseThings.it:
+		for thing: Node in LooseThings.it.lying.values():
+			if not _usable.has(thing):
+				_usable.append(thing)
+	for node: Variant in _usable:
+		# Taken items are gone. Open doors can be shut again, but need no edge for that.
 		if is_instance_valid(node):
-			_show_edge(node, node.get_prompt(_player) != "")
+			_show_edge(node, node.get_prompt(_player) != "" and not (node is DoubleDoor and node.is_open) and not (node is SwingDoor and node.is_open))
 
 
 func _find(node: Node) -> void:

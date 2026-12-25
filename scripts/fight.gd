@@ -1,0 +1,288 @@
+class_name Fight
+extends Node
+## He can defend himself. A tap on ATTACK stabs or swings what he has in his hand. Held, he raises his arm, and throws when
+## he lets go. What he looks at roughly he hits: thumbs are not that exact. See scripts/arms.gd for the things.
+
+## So many things hang from his belt at most.
+const BELT := 4
+## ATTACK held this long means throwing, in s.
+const HOLDS := 0.28
+## How far to the side a stab or a blow still lands.
+const WIDE := deg_to_rad(42.0)
+## Right before him nearly anywhere, in m.
+const WIDE_NEAR := deg_to_rad(80.0)
+const NEAR := 1.2
+## In m/s, and a little upward.
+const THROWS := 14.0
+const UPWARD := deg_to_rad(3.0)
+## Thrown nearly at one of them, it goes where that one is.
+const HELPS := deg_to_rad(9.0)
+const HELPS_TO := 16.0
+## Out of his hand, seen from his eyes.
+const LEAVES := Vector3(0.16, -0.06, -0.35)
+## A blow against a wall is heard this far, in m.
+const WALL := 1.7
+const WALL_LOUD := 9.0
+
+## Each: {"kind", "left"}
+var belt: Array[Dictionary] = []
+var aiming := false
+
+var _pressed := false
+var _held := 0.0
+var _rest := 0.0
+var _lands := -1.0
+var _with: Dictionary = {}
+var _known := {}
+var _hit_once := false
+
+@onready var _player: Player = get_parent()
+@onready var _hands: Hands = $"../Head/Camera/Hands"
+@onready var _whoosh: AudioStreamPlayer = $Whoosh
+
+
+func _ready() -> void:
+	_show()
+
+
+func has_room() -> bool:
+	return belt.size() < BELT
+
+
+func count(kind: String) -> int:
+	return belt.filter(func(one: Dictionary) -> bool: return one.kind == kind).size()
+
+
+func kinds() -> Array[String]:
+	var all: Array[String] = []
+	for one in belt:
+		all.append(one.kind)
+	return all
+
+
+## What a tap uses. Empty: he has nothing.
+func in_hand() -> Dictionary:
+	for kind in Arms.IN_HAND:
+		var worn := {}
+		for one in belt:
+			# The most worn first.
+			if one.kind == kind and (worn.is_empty() or one.left < worn.left):
+				worn = one
+		if worn:
+			return worn
+	return {}
+
+
+## What he throws: bottles and dishes first, his last blade at the end.
+func to_throw() -> Dictionary:
+	for i in range(Arms.IN_HAND.size() - 1, -1, -1):
+		for one in belt:
+			if one.kind == Arms.IN_HAND[i]:
+				return one
+	return {}
+
+
+func can_act() -> bool:
+	return not belt.is_empty() and _player.hauling == null
+
+
+func take(kind: String, left: int) -> void:
+	var new := not _known.has(kind)
+	_known[kind] = true
+	belt.append({"kind": kind, "left": left})
+	_show()
+	var info: Dictionary = Arms.KINDS[kind]
+	var says: String = info.does if DisplayServer.is_touchscreen_available() else info.does.replace("ATTACK", "the left mouse button")
+	_player.hud.show_message("%s. %s" % [info.name, says] if new else info.name + ".")
+
+
+## All of it at once: from a save, or nothing.
+func carry(all: Array) -> void:
+	belt.clear()
+	for one: Dictionary in all:
+		if Arms.KINDS.has(one.kind) and has_room():
+			belt.append({"kind": one.kind, "left": int(one.left)})
+	_stop()
+	_show()
+
+
+## The player calls it while he is free to move.
+func act(delta: float) -> void:
+	_rest = maxf(0.0, _rest - delta)
+	if _lands > 0.0:
+		_lands -= delta
+		if _lands <= 0.0:
+			_land()
+	if not can_act():
+		_stop()
+		return
+	if Input.is_action_just_pressed("throw") and _rest == 0.0:
+		_throw()
+		return
+	if Input.is_action_just_pressed("attack"):
+		_pressed = true
+		_held = 0.0
+	if not _pressed:
+		return
+	if Input.is_action_pressed("attack"):
+		_held += delta
+		if _held >= HOLDS and not aiming and _rest == 0.0:
+			aiming = true
+			_hands.hold(to_throw().kind)
+			_hands.aim(true)
+			Settings.buzz(15)
+	else:
+		var aimed := aiming
+		_stop()
+		if _rest > 0.0:
+			return
+		var info: Dictionary = Arms.KINDS[in_hand().kind]
+		if aimed or info.near == 0.0:
+			_throw()
+		else:
+			_strike(info)
+
+
+## Caught, or at a puzzle: his arm goes down.
+func drop_aim() -> void:
+	_lands = -1.0
+	_stop()
+
+
+func _stop() -> void:
+	_pressed = false
+	if aiming:
+		aiming = false
+		_hands.aim(false)
+		_show()
+
+
+func _show() -> void:
+	var one := in_hand()
+	_hands.hold(one.kind if one else "")
+
+
+# ---------------------------------------------------------------- near
+
+func _strike(info: Dictionary) -> void:
+	_rest = info.rest
+	_lands = info.at
+	_with = in_hand()
+	_player.stamina = maxf(0.02, _player.stamina - info.breath)
+	_hands.play(info.move)
+	_whoosh.pitch_scale = randf_range(0.8, 0.95) if info.move == "swing" else randf_range(1.15, 1.35)
+	_whoosh.play()
+
+
+## The moment it hits something, or nothing.
+func _land() -> void:
+	if not belt.has(_with):
+		return
+	var info: Dictionary = Arms.KINDS[_with.kind]
+	var eye := _player.head.global_position
+	var hit := _in_reach(info.near)
+	if hit:
+		var at := hit.middle()
+		if hit.hurt(info.hurts, _player.global_position):
+			LooseThings.it.burst(at + (eye - at).normalized() * 0.25, false)
+			LooseThings.it.sound("hit", at)
+			_player.jolt(Vector3(0.03, 0.0, -0.03))
+			Settings.buzz(90)
+			LooseThings.it.heard(at, info.loud, hit)
+			has_hit(hit)
+			_wear(_with)
+		return
+	var ahead := -_player.head.global_basis.z
+	var wall := _ray(eye, eye + ahead * WALL)
+	if wall:
+		LooseThings.it.sound("clink", wall.position)
+		LooseThings.it.heard(wall.position, WALL_LOUD)
+		Settings.buzz(40)
+
+
+## The nearest of them before him that nothing stands in front of.
+func _in_reach(near: float) -> Hunter:
+	var eye := _player.head.global_position
+	var best: Hunter = null
+	var least := near
+	for one: Hunter in _player.get_tree().get_nodes_in_group("hunters"):
+		if not one.can_be_hurt():
+			continue
+		var to := one.middle() - eye
+		var flat := Vector2(to.x, to.z)
+		if flat.length() < least and absf(to.y) < near and absf(flat.angle_to(_flat_look())) < (WIDE_NEAR if flat.length() < NEAR else WIDE) and _ray(eye, one.middle()).is_empty():
+			least = flat.length()
+			best = one
+	return best
+
+
+func _flat_look() -> Vector2:
+	return Vector2(-_player.global_basis.z.x, -_player.global_basis.z.z)
+
+
+func _ray(from: Vector3, to: Vector3) -> Dictionary:
+	return _player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+
+
+## The first time he reads what it is good for.
+func has_hit(one: Hunter) -> void:
+	if not _hit_once and one.state == Hunter.State.HURT:
+		_player.hud.show_message("It staggers! Hit it again, or run.")
+	_hit_once = true
+
+
+## One hit less. It breaks after the last.
+func _wear(one: Dictionary) -> void:
+	var info: Dictionary = Arms.KINDS[one.kind]
+	if info.left == 0:
+		return
+	one.left -= 1
+	if one.left > 0:
+		return
+	belt.erase(one)
+	_player.hud.show_message(info.breaks)
+	LooseThings.it.sound("clink", _player.head.global_position)
+	_show()
+
+
+# ---------------------------------------------------------------- far
+
+func _throw() -> void:
+	var one := to_throw()
+	belt.erase(one)
+	_rest = Arms.KINDS[one.kind].rest
+	_hands.hold(one.kind)
+	_hands.play("throw", _show)
+	_whoosh.pitch_scale = randf_range(0.95, 1.1)
+	_whoosh.play()
+	Settings.buzz(25)
+	var eye: Transform3D = _player.head.global_transform
+	var from := eye * LEAVES
+	# Not out of the other side of a wall.
+	if _ray(eye.origin, from):
+		from = eye.origin
+	LooseThings.it.throw(one.kind, one.left, from, _aim(eye, from))
+
+
+func _aim(eye: Transform3D, from: Vector3) -> Vector3:
+	var ahead := -eye.basis.z
+	var way := ahead.rotated(eye.basis.x.normalized(), UPWARD) * THROWS
+	var least := HELPS
+	for one: Hunter in _player.get_tree().get_nodes_in_group("hunters"):
+		if not one.can_be_hurt():
+			continue
+		var to := one.middle() - eye.origin
+		var off := ahead.angle_to(to)
+		if to.length() > HELPS_TO or off > least and to.length() > 1.5 or not _ray(eye.origin, one.middle()).is_empty():
+			continue
+		least = minf(off, least)
+		var time := from.distance_to(one.middle()) / THROWS
+		# Where it will be then, and as much higher as it falls on the way.
+		way = (one.middle() + one.velocity * time - from) / time + Vector3.UP * LooseThings.FALLS * time / 2.0
+	return way
+
+
+# ---------------------------------------------------------------- kept with the level, see scripts/loose_things.gd
+
+func to_save() -> Array:
+	return belt.duplicate(true)

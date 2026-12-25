@@ -1,5 +1,6 @@
 [gd_scene load_steps=13 format=3]
 
+[ext_resource type="Script" path="res://scripts/loose_things.gd" id="56"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/00b_yard.tscn" id="36"]
 [ext_resource type="Script" path="res://scripts/greybox.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/03_emergency.tscn" id="2"]
@@ -173,6 +174,10 @@ chained_doors = NodePath("../WaitingRoom/CafeteriaDoors")
 
 [node name="Player" parent="." instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0.02, -7.2)
+
+[node name="Things" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("56")
+player = NodePath("../Player")
 
 [node name="LampKeeper" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("24")

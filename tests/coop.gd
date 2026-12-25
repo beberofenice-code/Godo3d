@@ -1,7 +1,7 @@
 extends SceneTree
 ## Co-op between real copies of the game, each its own process, like phones on the same Wi-Fi:
 ##   godot --headless --path . --fixed-fps 60 -s tests/coop.gd [-- part]
-##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit, hunters, visits, stalker, rescue, lantern, overlay, descent, morgue, trio, shift, ambulance, drain, radio)
+##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit, hunters, visits, stalker, rescue, lantern, overlay, descent, morgue, trio, shift, ambulance, drain, radio, fight)
 
 const FRIEND := "res://tests/coop_friend.gd"
 
@@ -851,6 +851,61 @@ func _test_hunters() -> void:
 	await _agree("Nurse", "asleep", true, "asleep for both")
 	nurse.sleep(false)
 	await _agree("Nurse", "asleep", false, "awake for both")
+
+
+## What lies there is there once, what one throws the others see, and a stab of the friend's lands on whichever phone has it.
+func _test_fight() -> void:
+	await _go_in()
+	var things: LooseThings = level.get_node("Things")
+	var jose: Jose = level.get_node("Jose")
+	await _all_day(1)
+	jose.set_physics_process(false)
+	var all := things.lying.size()
+	check(await ask("return LooseThings.it.lying.size()") == all, "the same %d things lie there for both" % all)
+	await ask("var things = LooseThings.it\nthings.lying[\"p4\"].interact(player)")
+	await until(func() -> bool: return not things.lying.has("p4"), 4.0)
+	check(not things.lying.has("p4") and player.fight.belt.is_empty(), "what the friend takes is gone here")
+	check(await ask("return player.fight.count(\"bottle\")") == 1, "and hangs on his belt")
+
+	things.lying["p2"].interact(player)
+	await _wait(0.5)
+	check(player.fight.count("pipe") == 1 and await ask("return LooseThings.it.lying.has(\"p2\")") == false, "and the other way round")
+	player.global_position = Vector3(12, 0.05, -9)
+	player.rotation.y = PI / 2.0
+	things.throw("pipe", 7, Vector3(12, 1.6, -9), Vector3(-5, 1, 0))
+	await until(func() -> bool: return things.lying.has("1_1"), 6.0)
+	check(things.lying.has("1_1"), "a thrown pipe lies here")
+	await until(func() -> bool: return true, 1.0)
+	await _wait(1.0)
+	var here: Vector3 = things.lying["1_1"].global_position
+	check(here.distance_to(await ask("return LooseThings.it.lying[\"1_1\"].global_position")) < 0.01, "and at the same place there")
+
+	# It is on this phone, and the friend stabs it.
+	jose.set_physics_process(true)
+	player.global_position = Vector3(-30, 0.05, -14)
+	jose.reset()
+	jose.global_position = Vector3(12, 0.0, -9)
+	jose._enter(Hunter.State.LISTEN)
+	await _wait(0.6)
+	await ask("var jose = level.get_node(\"Jose\")\njose.hurt(2.0, player.global_position)")
+	await until(func() -> bool: return jose.state == Hunter.State.HURT or jose.puppet, 4.0)
+	check(jose.state == Hunter.State.HURT and jose.wounds > 1.0 or jose.puppet, "the friend's stab staggers it on this phone")
+	await _agree("Jose", "state", Hunter.State.HURT, "and he sees it stagger")
+	await ask("var jose = level.get_node(\"Jose\")\njose.hurt(9.0, player.global_position)")
+	await until(func() -> bool: return jose.state == Hunter.State.FLEE, 4.0)
+	check(jose.state == Hunter.State.FLEE, "and enough of them drive it off")
+
+	# A pair of doors.
+	var doors: DoubleDoor = level.get_node("Hallway/Doors/FireDoors")
+	jose.sleep(true) if jose.has_method("sleep") else null
+	doors.interact(player)
+	await _agree("Hallway/Doors/FireDoors", "is_open", true, "open for both")
+	await _wait(1.6)
+	await ask("var doors = level.get_node(\"Hallway/Doors/FireDoors\")\nplayer.global_position = doors.to_global(Vector3(0, 0.05, 2.2))\ndoors.interact(player)")
+	await until(func() -> bool: return not doors.is_open, 4.0)
+	check(not doors.is_open, "the friend shuts them")
+	await _wait(1.2)
+	check((doors.get_node("Occluder") as Node3D).visible and doors.was_opened, "for both, and not locked")
 
 
 func _test_stalker() -> void:

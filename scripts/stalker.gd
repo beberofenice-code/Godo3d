@@ -199,6 +199,8 @@ var _blows_left := 0
 var _blow_wait := 0.0
 var _has_hit := false
 var _anger := 0.0
+## Driven off, see Hunter.hurt().
+var _flees := false
 var _wall_check := 0.0
 ## The climb: the foot of the wall, the way out of it, how high, how far along it is, and whether it goes up.
 ## Of a puppet, as its keeper sees it.
@@ -242,6 +244,7 @@ func _init() -> void:
 	comes_close = STAYS_OFF
 	grip = GRIP
 	strike = "Strike"
+	cry = preload("res://assets/characters/stalker/sounds/hurt.wav")
 
 
 func _ready() -> void:
@@ -308,6 +311,9 @@ func reset() -> void:
 func vanish() -> void:
 	on = On.GONE
 	leaving = false
+	_flees = false
+	wounds = 0.0
+	_lean = 0.0
 	stays_up = false
 	swollen = 0.0
 	_out_of_wall = 1.0
@@ -438,6 +444,51 @@ func is_off_floor() -> bool:
 
 func is_out() -> bool:
 	return on != On.GONE
+
+
+# ---------------------------------------------------------------- hurt
+
+func can_be_hurt() -> bool:
+	return super() and is_out() and not leaving and _model != null
+
+
+func middle() -> Vector3:
+	return patch_place() if on == On.FLAT else place() + _model.global_basis.y.normalized() * MIDDLE
+
+
+## It is long and low.
+func passes_by(from: Vector3, to: Vector3) -> float:
+	return Geometry3D.get_closest_point_to_segment(middle(), from, to).distance_to(middle()) - 0.2
+
+
+## Off the wall or the ceiling it falls down to him first. On its way in or out it only cries.
+func hurt(much: float, from: Vector3) -> bool:
+	if not can_be_hurt() or puppet:
+		return super(much, from)
+	if on in [On.CLIMBING, On.HOLE, On.FALLING]:
+		wounds += much
+		_cry_player.play()
+		return true
+	if on == On.FLAT:
+		_come_out_of_wall()
+	elif on == On.CEILING and wounds + much < ENOUGH * Difficulty.of("tough"):
+		_let_go(_landing_place() if _flat_distance(player.global_position) < LANDS * 0.7 else global_position)
+	super(much, from)
+	_last_known = door_of(_last_known)
+	return true
+
+
+## To the nearest hole, and this time it does not creep.
+func _run_off() -> void:
+	player.hud.show_message("It has had enough. For now.")
+	_menace.drive_off()
+	_flees = true
+	_cry_player.pitch_scale = 1.12
+	_cry_player.play()
+
+
+func _bend_back() -> void:
+	pass
 
 
 ## Where its back is, in the room.
@@ -897,7 +948,7 @@ func _go_home() -> Vector3:
 		on = On.HOLE
 		_slither.play()
 		return Vector3.ZERO
-	return _toward(_home, CRAWL_SPEED)
+	return _toward(_home, CHASE_SPEED if _flees else CRAWL_SPEED)
 
 
 ## Down to him first.
@@ -1167,6 +1218,7 @@ func _place_model(ahead: Vector3) -> void:
 	match on:
 		On.FLOOR:
 			_model.global_transform = _facing(global_position, Vector3.UP, ahead)
+			_model.global_basis = _model.global_basis * Basis(Vector3.RIGHT, _lean)
 		On.CEILING:
 			_model.global_transform = _facing(global_position + Vector3.UP * _height, Vector3.DOWN, ahead)
 		On.FALLING:

@@ -117,11 +117,11 @@ func next_step() -> Step:
 		return _mission_6()
 	if _laundry.snapped or height < BASEMENT:
 		return _mission_5()
-	if not _red_doors.is_open:
+	if not _red_doors.was_opened:
 		return _mission_1()
-	if not _to_pharmacy.is_open:
+	if not _to_pharmacy.was_opened:
 		return _mission_2()
-	if not _diagnostics.is_open:
+	if not _diagnostics.was_opened:
 		return _mission_3()
 	return _mission_4()
 
@@ -148,9 +148,9 @@ func _mission_1() -> Step:
 func _mission_2() -> Step:
 	if _has("key_pharmacy"):
 		return Step.new("corridor", 2, "Unlock the pharmacy corridor", "The doors are at the far end of the waiting room, left of the soda machine.")
-	if not _fire_doors.is_open or not _to_hallway.is_open:
+	if not _fire_doors.was_opened or not _to_hallway.was_opened:
 		return Step.new("lobby", 2, "Follow the hallway to the lobby", "Straight on through every pair of doors. Do not run: Dr. Jose hears it.")
-	if not _to_waiting.is_open:
+	if not _to_waiting.was_opened:
 		return Step.new("waiting_room", 2, "Cross the lobby to the waiting room", "The waiting room doors are straight across from the hallway doors.")
 	if _television.solved:
 		return Step.new("coin_return", 2, "Take the key from the smashed soda machine", "It is at the far end of the waiting room. Crouch and look low, at the coin return.")
@@ -167,7 +167,7 @@ func _mission_2() -> Step:
 
 func _mission_3() -> Step:
 	if _has("key_diagnostics"):
-		if not _staff_door.is_open and _is_in_pharmacy():
+		if not _staff_door.was_opened and _is_in_pharmacy():
 			return Step.new("staff_door", 3, "Unbolt the staff door to get out", "The staff door is left of the counter, seen from inside. It opens only from in here.")
 		return Step.new("diagnostics", 3, "Unlock Diagnostics in the hallway", "Back through the waiting room and the lobby. It is on the left, past the fire doors, just before the red EXIT doors.")
 	if _scale.solved:

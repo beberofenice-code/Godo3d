@@ -250,6 +250,12 @@ func _send_away() -> void:
 	_begin(Part.RETREAT)
 
 
+## He has hurt it badly. It stays away longer than otherwise.
+func drive_off() -> void:
+	_send_away()
+	_left *= Hunter.AWAY_LONGER
+
+
 func _retreat(delta: float) -> void:
 	if stalker.is_out():
 		# Not gone yet.

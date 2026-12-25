@@ -107,6 +107,10 @@ To skip the menus, open `scenes/greybox.tscn` and press F6. Built so far: Emerge
 | Mark something for the squad, in co-op | Q | PING, twice for a threat |
 | Run (hold) | Shift | SPRINT, or push the stick up past its ring to keep running |
 | Crouch | C or Ctrl | CROUCH |
+| Jump | Space | JUMP |
+| Stab, swing or throw what is in his hand | left mouse button | ATTACK, only there while he has something |
+| Aim, and throw when let go | hold the left mouse button | hold ATTACK |
+| Throw at once | G | none |
 | Flashlight | F | LIGHT / GEAR, tap |
 | Change the lamp's battery | R | tap the battery's tile |
 | Flat light for checking sizes | L | LIGHT / GEAR, hold |
@@ -186,6 +190,45 @@ Idle, Walk, Run, CrouchIdle and CrouchWalk. It is built from the sheet's sizes b
     python3 tools/build_lukas.py
 
 That overwrites the `.glb`, so stop running it once you edit the model by hand, for example in Blender.
+
+### His hands
+
+He sees his own two hands (`scripts/hands.gd`, the node `Player/Head/Camera/Hands`): they swing with his steps, reach for what he uses, and hold what he fights with. Teammates see his whole body instead. The sleeves have the color of the survivor he plays.
+
+- `godot --headless --path . -s tools/build_hands.gd` builds the hands, the watch, the knife, the pipe, the bottle and the dish. `POSES` and `MOVES` in the script are where the hands are and what they do.
+- `assets/hands.gdshader` draws them without lamps of their own, so they cost a phone little: they are as bright as his flashlight. They are pressed flat toward the eye, so they never stick into a wall.
+- They are gone while he is caught, hides or works at a puzzle.
+
+### Jumping
+
+A jump is 0.52 m high and costs a tenth of his breath. His landing is heard at 9 m. Out of breath, with his arms full, or held by a snare he stays down, and crouched he only stands up.
+
+From furniture he gets only 0.14 m higher, so nothing in the hospital can be climbed and no gate can be passed. After 4 m on top of something, or on a stair, he jumps as from the floor.
+
+## Fighting back
+
+`scripts/arms.gd` has what he can fight with, and `scripts/fight.gd` how. Nothing kills them.
+
+| | Near | Thrown | Breaks after |
+| --- | --- | --- | --- |
+| Iron pipe | 2.5 | 2.0 | 8 hits |
+| Kitchen knife | 2.0 | 3.0 | 5 hits |
+| Glass bottle | no | 2.0 | the first throw |
+| Steel dish | no | 1.0 | never |
+
+- Every hit staggers it for 1 to 2 s and knocks it back. Together they have to reach 5: then it runs off, and stays away 1.6 times as long as after a visit. On EASY it takes 3.5, on HARD 7.5. It gets over a tenth of a point each second.
+- Where the story needs it, it does not run off. It is dazed for 4 s instead.
+- What is thrown nearly at one of them hits it (9 degrees). A stab or a blow reaches everything before him.
+- It makes noise. A bottle that breaks or a dish that falls carries 17 m, and whatever hears it goes there: that also leads them away.
+- What does not break lies where it fell and can be taken again. He carries four things at most.
+- `scripts/loose_things.gd` has the 28 places in `PLACES`. `godot --headless --path . --fixed-fps 60 -s tools/place_arms.gd` lists good places in every room, and with `-- check` it says whether the ones there are can be reached.
+- In co-op a thing is gone for everybody once somebody has it, and every hit counts on the phone that keeps the monster.
+
+### Doors that shut again
+
+Every pair of doors he opens by hand can be shut again (`scripts/double_door.gd`), and so can the swing doors in the ward. Nobody sees through them, and what hunts him has to push them open first. With one of them nearer than 2 m it is too late. A door that was unlocked stays unlocked. What only a script opens, only a script shuts.
+
+`fight.gd` checks all of it. Its parts are `stab`, `swing`, `misses`, `enough`, `cornered`, `guard`, `thrown`, `bottle`, `belt`, `places`, `jump`, `perch`, `tired`, `shut`, `keeps_out`, `late`, `swing_door`, `hands`, `saved`, `nurse` and `stalker`. In co-op it is `tests/coop.gd -- fight`.
 
 ## When they are there
 
@@ -527,7 +570,7 @@ Sheets `docs/sketches/04b_rear_corridor_loop.svg` and `docs/sketches/07_hospital
 
 - The way: the service door in the hallway, the rear corridor, the fire doors, the cafeteria. The chain on the waiting room doors comes off from the cafeteria side. Then the ground floor is a loop.
 - The service door is 1.2 m wide instead of the 1.0 m on the sheet, so that Dr. Jose fits through.
-- The fire doors in the corridor (`scripts/fire_doors.gd`) can be shut again, and nobody sees through them. Dr. Jose pushes them open.
+- The fire doors in the corridor can be shut again like all the others, see Doors that shut again. Dr. Jose pushes them open.
 - The puddle carries 15 m, crouched 6 m. There is room to walk round it.
 - Crouched behind a table or a linen cart nobody sees him. The tables have an extra shape on collision layer 5 that only stops eyes.
 - The freezer door stands ajar, too narrow to get in. Pull it wider. The generator fuse lies on the shelf. It belongs in the fuse box in Emergency, see below.
@@ -738,7 +781,7 @@ EASY, NORMAL and HARD are chosen on the map select, and can be changed at any ti
 `goals.gd` checks the goal line and the hints. Its parts are `mission_1`, `first_floor`, `second_floor`, `third_floor`, `morgue`, `ending`, `hints`, `puzzles`, `other_order` and `saved`.
 `walk_opening.gd` walks the opening from the ambulance doors to the red gate on the lobby stairs.
 `lukas.gd` checks his size, animations, feet and views.
-`coop.gd` checks co-op. Its parts are `codes`, `bodies`, `lobby`, `refused`, `gone`, `screen`, `join`, `sizes`, `host`, `guest` and `three`, then what the phones share: `doors`, `puzzles`, `machines`, `exit`, `hunters`, `stalker`, `rescue`, `lantern`, `overlay`, `descent`, `morgue` and `trio`, and the quarantine shift on two phones: `shift`, `ambulance`, `drain` and `radio`.
+`coop.gd` checks co-op. Its parts are `codes`, `bodies`, `lobby`, `refused`, `gone`, `screen`, `join`, `sizes`, `host`, `guest` and `three`, then what the phones share: `doors`, `puzzles`, `machines`, `exit`, `hunters`, `stalker`, `rescue`, `lantern`, `overlay`, `descent`, `morgue` and `trio`, and the quarantine shift on two phones: `shift`, `ambulance`, `drain` and `radio`. `fight` checks fighting and shutting doors.
 
 `shift.gd` checks the shift on one phone. `rolls` makes 30,000 of them, and `reach` walks the whole hospital on a grid and says what cannot be reached on foot.
 

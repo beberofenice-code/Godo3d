@@ -641,3 +641,50 @@ strings = sum(a * np.sin(2 * np.pi * np.cumsum(f * (1 + bend * (1 - np.exp(-s * 
 rasp = strings * (.7 + .3 * np.sin(2 * np.pi * 31 * s)) * np.clip(s * 160, 0, 1) * np.exp(-s * 2.3)
 blow = np.sin(2 * np.pi * (46 * s + 5 * (1 - np.exp(-s * 14)))) * np.exp(-s * 4.5) * 5 + band(rng.normal(size=len(s)), 60, 900) * np.exp(-s * 16) * 1.2
 save('fright', np.tanh(.5 * rasp + .8 * blow * np.clip(s * 400, 0, 1)) * np.clip((2 - s) * 3, 0, 1), .92, '')
+
+# Fighting back: a blow that lands, a bottle, a blade on tile, a steel dish, an iron pipe, his feet after a jump.
+s = t(.42)
+k = np.clip(s - .006, 0, None)
+thump = np.sin(2 * np.pi * (74 * s + 46 * (1 - np.exp(-s * 34)) / 34 * 3)) * np.exp(-s * 15)
+wet = band(rng.normal(size=len(s)), 300, 2400) * (np.exp(-k * 42) + .35 * np.exp(-((s - .09) / .022) ** 2))
+save('hit', thump + wet * .8, .9, '')
+
+s = t(1.15)
+glass = band(rng.normal(size=len(s)), 1800, 9000) * np.exp(-s * 26) * 1.2
+for _ in range(46):
+    at, f = rng.exponential(.16), rng.uniform(2300, 8200)
+    k = np.clip(s - at, 0, None)
+    glass += (s >= at) * rng.uniform(.08, .5) * np.exp(-k * rng.uniform(24, 90)) * np.sin(2 * np.pi * f * k)
+save('glass_break', glass * np.clip((1.15 - s) * 6, 0, 1), .9, '')
+
+save('blade_clink', clank(.75, .0, (1840, 3170, 4930, 6420), 15, .35) + .4 * clank(.75, .13, (2210, 3560, 5300), 24, .3) + .2 * clank(.75, .21, (2360, 3720), 34, .3), .7, '')
+
+s = t(1.7)
+ring = clank(1.7, 0, (612, 1033, 1790, 2688, 3920), 4.2, 1.1)
+for at, size in ((.17, .5), (.29, .34), (.375, .24), (.43, .17), (.47, .12)):
+    ring += size * clank(1.7, at, (640, 1090, 1850, 2740), 9, .8)
+save('dish_clang', ring * (1 + .25 * np.sin(2 * np.pi * 11 * s)), .9, '')
+
+save('pipe_drop', clank(1.5, 0, (402, 1108, 2170, 3587), 6, .9) + .5 * clank(1.5, .2, (418, 1130, 2230), 9, .7) + .25 * clank(1.5, .34, (431, 1163), 14, .6), .9, '')
+
+s = t(.3)
+save('jump_land', (np.sin(2 * np.pi * 61 * s) * np.exp(-s * 24) + band(rng.normal(size=len(s)), 180, 1500) * np.exp(-s * 48) * .8 + .4 * band(rng.normal(size=len(s)), 500, 2500) * np.exp(-((s - .1) / .03) ** 2)) * np.minimum(1, s * 400), .75, '')
+
+
+# What they give of themselves when it hurts: a throat, driven too hard.
+def cry(length, pitch, formants, rough, breath, fall):
+    s = t(length)
+    way = np.interp(s / length, np.linspace(0, 1, len(pitch)), pitch) * (1 + .02 * np.sin(2 * np.pi * 27 * s) + band(rng.normal(size=len(s)), 3, 45) * rough)
+    phase = 2 * np.pi * np.cumsum(way) / RATE
+    throat = sum(np.sin(phase * n) / n ** .8 for n in range(1, 14)) + .55 * np.sin(phase * .5)
+    voice = np.tanh(throat * 1.4)
+    air = rng.normal(size=len(s))
+    out = sum(size * band(voice + air * breath, f * .8, f * 1.25) for f, size in formants)
+    return out * np.minimum(1, s * 28) * np.exp(-np.clip(s - length * .35, 0, None) * fall) * np.clip((length - s) * 10, 0, 1)
+
+
+save('hurt', cry(1.15, (128, 176, 150, 104, 82), ((430, 1), (980, .8), (2300, .35)), .5, .5, 2.6), .9)
+save('hurt', cry(1.05, (520, 980, 1240, 1010, 640), ((950, .8), (1900, 1), (3600, .7)), .35, .7, 2.2), .8, 'characters/nurse')
+s = t(1.35)
+twin = cry(1.35, (210, 690, 520, 760, 330), ((700, .8), (1500, 1), (3100, .8)), .9, .9, 1.6)
+save('hurt', twin + .6 * cry(1.35, (150, 480, 610, 390, 190), ((520, 1), (1250, .7)), 1.1, .6, 1.6), .85, 'characters/stalker')
