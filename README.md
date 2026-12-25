@@ -86,7 +86,7 @@ Sheet `docs/sketches/systems/07_acoustic_chute_shift_director.svg`, folder `scri
 - A phone only installs an update signed with the same key, so keep the keystore the script makes. It is not in the project. For a store, make another key.
 - Raise `version/code` in the preset for each app you hand out.
 - Leave `editor/export/convert_text_resources_to_binary` off in the project settings. Switched on, the exported scenes lost their lists of texts and places in Godot 4.8, such as the choices on the settings screen.
-- `python3 tools/build_icon.py` draws the icon.
+- Icon and logo: sheet `docs/sketches/branding/app_icon_bettertobeout.svg`, drawn in `tools/brand_art.py`. After a change run `python3 tools/build_branding.py`: it makes the sheet, the wide logo beside it, `icon.svg` and all pictures in `assets/branding/`. The preset uses the adaptive layers, `splash.png` is shown while the game starts.
 
 ## Light on the phone
 

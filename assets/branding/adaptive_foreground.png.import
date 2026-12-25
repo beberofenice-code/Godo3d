@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0aj62ohrseyo"
-path="res://.godot/imported/foreground.png-0b00fd64b1a7561c298a44f37efa3338.ctex"
+uid="uid://dcmnb2fkcpg6h"
+path="res://.godot/imported/adaptive_foreground.png-78cb4296b449d275614c802d10b3ab48.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icon/foreground.png"
-dest_files=["res://.godot/imported/foreground.png-0b00fd64b1a7561c298a44f37efa3338.ctex"]
+source_file="res://assets/branding/adaptive_foreground.png"
+dest_files=["res://.godot/imported/adaptive_foreground.png-78cb4296b449d275614c802d10b3ab48.ctex"]
 
 [params]
 
