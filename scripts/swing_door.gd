@@ -179,7 +179,13 @@ func _in_the_way() -> bool:
 
 func _blocks(who: Node3D) -> bool:
 	var at := _from_hinge(who)
-	return at.length() < SWEEP and -at.z * signf(degrees) > -DOORWAY
+	return at.length() < SWEEP and -at.z * signf(degrees) > -DOORWAY and not (is_open and _is_behind_leaf(at))
+
+
+## Between the open leaf and the wall. It swings away from him then, and only shutting it lets him out.
+func _is_behind_leaf(at: Vector3) -> bool:
+	var turned := absf((_closed.basis.inverse() * basis).get_euler().y)
+	return atan2(-at.z * signf(degrees), at.x) > turned
 
 
 func _swing(to: float, seconds: float) -> void:

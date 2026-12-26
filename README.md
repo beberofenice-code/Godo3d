@@ -231,7 +231,7 @@ Every pair of doors he opens by hand can be shut again (`scripts/double_door.gd`
 
 The same goes for the card gates on the lobby stairs, the pharmacy cage, the stair gate in the basement and the steel door of the boiler room (`scripts/gate.gd`), and for the glass door to the yard (`scripts/ambulance_doors.gd`). They never shut on him: in their swing he is told to step out of it. The gate to the third floor locks, as before. What stays open is what a scene needs open: the barricade of the west wing, the surgery and the morgue, and the bars on the third floor. When the veins come in mission 10, the steel door stands open.
 
-`fight.gd` checks all of it. Its parts are `stab`, `swing`, `misses`, `enough`, `cornered`, `guard`, `thrown`, `bottle`, `belt`, `places`, `jump`, `perch`, `tired`, `touch`, `shut`, `keeps_out`, `late`, `gates`, `gates_kept`, `glass`, `swing_door`, `hands`, `saved`, `nurse` and `stalker`. In co-op it is `tests/coop.gd -- fight`.
+`fight.gd` checks all of it. Its parts are `stab`, `swing`, `misses`, `enough`, `cornered`, `guard`, `thrown`, `bottle`, `belt`, `places`, `jump`, `perch`, `tired`, `touch`, `shut`, `keeps_out`, `late`, `gates`, `gates_kept`, `glass`, `trapped`, `swing_door`, `hands`, `saved`, `nurse` and `stalker`. In co-op it is `tests/coop.gd -- fight`.
 
 ### What is heard of it all
 

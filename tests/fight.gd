@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless --path . --fixed-fps 60 -s tests/fight.gd -- stab
 ##   (parts: see PARTS)
 
-const PARTS := ["stab", "swing", "misses", "enough", "cornered", "guard", "thrown", "bottle", "belt", "places", "jump", "perch", "tired", "touch", "shut", "keeps_out", "late", "gates", "gates_kept", "glass", "swing_door", "hands", "saved", "nurse", "stalker"]
+const PARTS := ["stab", "swing", "misses", "enough", "cornered", "guard", "thrown", "bottle", "belt", "places", "jump", "perch", "tired", "touch", "shut", "keeps_out", "late", "gates", "gates_kept", "glass", "trapped", "swing_door", "hands", "saved", "nurse", "stalker"]
 const HALL := Vector3(12, 0.02, -9)
 
 var level: Node
@@ -476,6 +476,44 @@ func _test_hands() -> void:
 	# At every pace they stay in view, below the middle.
 	for pace: String in ["walk", "run", "low", "armed", "haul", "aim"]:
 		check(Hands.POSES[pace][0].z < -0.2, pace + ": before his eyes")
+
+
+## Behind the open door of room 204, between it, the wall and the bed: it shuts by hand, and by itself, and lets him out.
+func _test_trapped() -> void:
+	jose.visits._left = 500.0
+	var door: SwingDoor = level.get_node("Room204/Door")
+	for by_hand: bool in [true, false]:
+		_stand(Vector3(27.3, 4.02, -4.6))
+		await _wait(5)
+		door.interact(player)
+		await _wait(130)
+		check(door.is_open, "the door stands open")
+		_stand(Vector3(26.85, 4.02, -6.15))
+		await _wait(5)
+		check(door.get_prompt(player) == "Shut the door", "behind it he can shut it")
+		_face(door.to_global(Vector3(0.7, 1.1, 0)))
+		await _wait(4)
+		check(player.interaction_target() == door, "and reaches it")
+		if by_hand:
+			door.interact(player)
+			await _wait(60)
+		else:
+			await _until(func() -> bool: return not door.is_open, 7.0)
+		check(not door.is_open, "it shuts" if by_hand else "it shuts by itself")
+		_face(Vector3(27.0, 5.5, -4.6))
+		Input.action_press("move_forward")
+		await _wait(60)
+		Input.action_release("move_forward")
+		check(player.global_position.z > -5.2, "and he walks out, to %s" % player.global_position)
+	# He runs in there while it is about to shut: it no longer swings back and holds him.
+	_stand(Vector3(27.3, 4.02, -4.6))
+	door.interact(player)
+	await _wait(130)
+	door.interact(player)
+	await _wait(12)
+	player.global_position = Vector3(26.85, 4.02, -6.3)
+	await _until(func() -> bool: return not door.is_open, 8.0)
+	check(not door.is_open, "nor does it open again on him")
 
 
 ## Card gates, the cage, the stair gate and the steel door: he can shut each from both sides, and open it again.

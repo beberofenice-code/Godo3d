@@ -100,7 +100,8 @@ func open_by_mate(id: int) -> void:
 
 func _is_near(who: Node3D, z: float) -> bool:
 	var from := who.global_position - global_position
-	return Vector2(from.x, from.z).length() < SWEEP and from.z < z
+	# Behind the open leaf it swings away from him, and only shutting it lets him out.
+	return Vector2(from.x, from.z).length() < SWEEP and from.z < z and atan2(-from.z, from.x) <= rotation.y
 
 
 ## In a squad it hits nobody.

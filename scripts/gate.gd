@@ -217,7 +217,8 @@ func stands_in_it(who: Node3D) -> bool:
 	var along := leaf.normalized()
 	var opens_to := along.rotated(Vector3.UP, signf(open_degrees) * PI / 2)
 	return absf(at.y) < 1.5 and Vector2(at.x, at.z).length() < leaf.length() * 2.0 + SHOULDERS \
-			and at.dot(opens_to) > -SHOULDERS and at.dot(along) > -SHOULDERS
+			and at.dot(opens_to) > -SHOULDERS and at.dot(along) > -SHOULDERS \
+			and atan2(at.dot(opens_to), at.dot(along)) <= absf(angle_difference(_shut, rotation.y))
 
 
 ## In co-op somebody else has opened it, or shut it.
