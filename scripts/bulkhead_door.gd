@@ -1,6 +1,6 @@
 class_name BulkheadDoor
 extends Gate
-## A steel door on a hand wheel. The wheel turns first, then it swings, and stays open. In mission 10 the veins slam it
+## A steel door on a hand wheel. The wheel turns first, then it swings. He can shut it again. In mission 10 the veins slam it
 ## behind him and hold it.
 
 const WHEEL_TIME := 1.4
@@ -8,6 +8,8 @@ const SLAM := 0.3
 
 ## The veins fill the room behind it.
 var held := false
+
+var _wheeling := false
 
 @onready var _wheels: Array[Node] = $Wheels.get_children()
 @onready var _turn: AudioStreamPlayer3D = $Turn
@@ -28,11 +30,17 @@ func open(at_once := false) -> void:
 		super(true)
 		return
 	is_open = true
+	unlock()
+	_wheeling = true
 	_turn.play()
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	for wheel: Node3D in _wheels:
 		tween.tween_property(wheel, "rotation:x", TAU * 0.9, WHEEL_TIME)
 	await tween.finished
+	_wheeling = false
+	# Slammed meanwhile.
+	if not is_open:
+		return
 	_creak.play()
 	super()
 
@@ -47,11 +55,31 @@ func slam() -> void:
 	Settings.buzz(400)
 
 
-func take_open(now: bool) -> void:
-	if now:
-		open()
-	elif not held:
-		slam()
+func open_prompt() -> String:
+	return prompt
+
+
+func shut_prompt() -> String:
+	return "Shut the steel door"
+
+
+func _is_free() -> bool:
+	return super() and not held
+
+
+func _is_moving() -> bool:
+	return _wheeling or super()
+
+
+func _falls_shut() -> void:
+	_bang.play()
+
+
+## He runs for his life: it stands open, and he cannot shut himself in.
+func clear_the_way() -> void:
+	may_shut = false
+	if not is_open:
+		open(true)
 
 
 ## At once and in silence, for a loaded save.

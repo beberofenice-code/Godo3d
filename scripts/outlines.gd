@@ -46,7 +46,11 @@ func _process(delta: float) -> void:
 	for node: Variant in _usable:
 		# Taken items are gone. Open doors can be shut again, but need no edge for that.
 		if is_instance_valid(node):
-			_show_edge(node, node.get_prompt(_player) != "" and not (node is DoubleDoor and node.is_open) and not (node is SwingDoor and node.is_open))
+			_show_edge(node, node.get_prompt(_player) != "" and not _stands_open(node))
+
+
+func _stands_open(node: Node) -> bool:
+	return (node is DoubleDoor or node is SwingDoor or node is AmbulanceDoors or node is Gate and not node is StairGate) and node.is_open
 
 
 func _find(node: Node) -> void:

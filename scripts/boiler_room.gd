@@ -222,6 +222,7 @@ func _would_run(circuit: String) -> bool:
 
 ## The veins come. On all phones of a co-op match.
 func start_run() -> void:
+	door.clear_the_way()
 	crawl.start()
 	_show_growth()
 	player.hud.show_message("B1 and 1F are on. The central boiler answers. RUN!")

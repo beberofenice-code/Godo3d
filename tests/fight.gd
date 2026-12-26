@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless --path . --fixed-fps 60 -s tests/fight.gd -- stab
 ##   (parts: see PARTS)
 
-const PARTS := ["stab", "swing", "misses", "enough", "cornered", "guard", "thrown", "bottle", "belt", "places", "jump", "perch", "tired", "touch", "shut", "keeps_out", "late", "swing_door", "hands", "saved", "nurse", "stalker"]
+const PARTS := ["stab", "swing", "misses", "enough", "cornered", "guard", "thrown", "bottle", "belt", "places", "jump", "perch", "tired", "touch", "shut", "keeps_out", "late", "gates", "gates_kept", "glass", "swing_door", "hands", "saved", "nurse", "stalker"]
 const HALL := Vector3(12, 0.02, -9)
 
 var level: Node
@@ -476,6 +476,173 @@ func _test_hands() -> void:
 	# At every pace they stay in view, below the middle.
 	for pace: String in ["walk", "run", "low", "armed", "haul", "aim"]:
 		check(Hands.POSES[pace][0].z < -0.2, pace + ": before his eyes")
+
+
+## Card gates, the cage, the stair gate and the steel door: he can shut each from both sides, and open it again.
+func _test_gates() -> void:
+	jose.visits._left = 500.0
+	for path: String in GATES:
+		var gate: Gate = level.get_node(path)
+		gate.open(true)
+		await _wait(3)
+		for side: float in [1.0, -1.0]:
+			var from := _place_to_shut(gate, side)
+			check(from != Vector3.INF, "%s, side %+d: there is a place to shut it from" % [path, side])
+			if from == Vector3.INF:
+				continue
+			await _look_at_leaf(gate, from)
+			check(player.interaction_target() == gate and "Shut" in gate.get_prompt(player), "he can reach it: " + gate.get_prompt(player))
+			var stood := player.global_position
+			gate.interact(player)
+			check(gate.get_prompt(player) == "", "not twice at once")
+			await _wait(70)
+			check(not gate.is_open and absf(angle_difference(gate.rotation.y, gate._shut)) < 0.01, "it is shut")
+			check(player.global_position.distance_to(stood) < 0.05, "and has not pushed him, %s from %s" % [player.global_position, stood])
+			check("pen" in gate.get_prompt(player) or "wheel" in gate.get_prompt(player), "and opens again: " + gate.get_prompt(player))
+			check(gate.needed_item(player) == "" and player.items.is_empty(), "without a key")
+			gate.interact(player)
+			await _wait(200)
+			check(gate.is_open and absf(angle_difference(gate.rotation.y, gate._shut + deg_to_rad(gate.open_degrees))) < 0.01, "open")
+	# In the way.
+	var cage: Gate = level.get_node(GATES[2])
+	_stand(cage.to_global(Vector3.ZERO) + Vector3(0, 0.02, 0))
+	player.global_position = _in_the_way_of(cage)
+	cage.interact(player)
+	await _wait(5)
+	check(cage.is_open and "in the way" in _message(), "never on him: " + _message())
+	check(level.get_node("Landing/ThirdFloorGate").has_method("keeps_from") and not (level.get_node("Landing/ThirdFloorGate") as Gate)._is_free(), "the third floor gate still locks")
+	# The run in mission 10.
+	var boilers: BoilerRoom = level.get_node("BoilerRoom")
+	boilers.door.shut_by_hand()
+	await _wait(70)
+	boilers.start_run()
+	check(boilers.door.is_open and boilers.door.get_prompt(player) == "", "it stands open when he has to run")
+	boilers.door.slam()
+	await _wait(40)
+	check(boilers.door.held and not boilers.door.opens_for_all(), "and holds once it has slammed")
+
+
+const GATES: Array[String] = ["Lobby/GrandStair/FlightWest/CardGate", "Lobby/GrandStair/FlightEast/CardGate", "Pharmacy/Cage/Gate", "LaundryRoom/Stair/Gate", "BoilerRoom/BulkheadDoor"]
+
+
+func _in_the_way_of(gate: Gate) -> Vector3:
+	var leaf := (gate.get_node("Collision") as Node3D).position * Vector3(1, 0, 1)
+	return gate.get_parent_node_3d().to_global(gate.position + Basis(Vector3.UP, gate._shut + deg_to_rad(gate.open_degrees) * 0.5) * leaf) + Vector3.UP * 0.02
+
+
+## Somewhere on the floor, out of its way, from where his hand reaches the open leaf.
+func _place_to_shut(gate: Gate, side: float) -> Vector3:
+	var space := player.get_world_3d().direct_space_state
+	var closed := gate.get_parent_node_3d().global_transform * Transform3D(Basis(Vector3.UP, gate._shut), gate.position)
+	var body := CapsuleShape3D.new()
+	body.radius = 0.3
+	body.height = 1.6
+	var u := ((gate.get_node("Collision") as Node3D).position * Vector3(1, 0, 1)).normalized()
+	_aim_at = closed * (u * 0.6 + Vector3.UP * 1.1)
+	for out: float in [1.0, 1.4, 1.8, 2.2, 2.6, 0.65]:
+		for along: float in [0.6, 0.3, 1.0, 1.4, 1.8, 2.2]:
+			var at := closed * (u * along + u.rotated(Vector3.UP, PI / 2) * out * side + Vector3.UP)
+			var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 2.5, 1))
+			if down.is_empty():
+				continue
+			var floor_at: Vector3 = down.position + Vector3.UP * 0.02
+			var query := PhysicsShapeQueryParameters3D.new()
+			query.shape = body
+			query.transform.origin = floor_at + Vector3.UP * 0.95
+			query.collision_mask = 1
+			var head := floor_at + Vector3.UP * 1.6
+			if space.intersect_shape(query, 1):
+				continue
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(head, head + (_aim_at - head).normalized() * 1.9, 9))
+			var clear := true
+			for step: Vector3 in [Vector3(0.12, 0, 0), Vector3(-0.12, 0, 0), Vector3(0, 0, 0.12), Vector3(0, 0, -0.12)]:
+				player.global_position = floor_at + step
+				clear = clear and not gate.stands_in_it(player)
+			if hit and gate in [hit.collider, hit.collider.get_parent()] and clear:
+				return floor_at
+	return Vector3.INF
+
+
+var _aim_at := Vector3.ZERO
+
+
+func _look_at_leaf(_gate: Node3D, from: Vector3) -> void:
+	_stand(from)
+	await _wait(10)
+	_face(_aim_at)
+	await _wait(4)
+
+
+func _face(at: Vector3) -> void:
+	var to := at - player.head.global_position
+	player.rotation.y = atan2(-to.x, -to.z)
+	player.head.rotation.x = atan2(to.y, Vector2(to.x, to.z).length())
+
+
+## Saved shut but unlocked, and what hunts him opens it.
+func _test_gates_kept() -> void:
+	jose.visits._left = 500.0
+	var cage: Gate = level.get_node("Pharmacy/Cage/Gate")
+	var glass: AmbulanceDoors = level.get_node("Emergency/AmbulanceDoors/GlassWest")
+	var gate: Gate = level.get_node(GATES[0])
+	check(gate.get_prompt(player) != "Open the gate" and gate.needed_item(player) == "", "never opened, the reader is dead")
+	cage.open(true)
+	glass.open(true)
+	cage.shut_by_hand()
+	glass.shut_by_hand()
+	await _wait(100)
+	check(not (level.get_node("Pharmacy") as Pharmacy)._padlock.visible, "the padlock stays off")
+	var lantern: Lantern = level.find_children("*", "Lantern", true, false).filter(func(one: Lantern) -> bool: return one.lit).front()
+	player.global_position = lantern.global_position + Vector3(0.9, 0, 0.9)
+	(level.get_node("Saving") as LevelSave).save_here()
+	level.queue_free()
+	await _wait(2)
+	SaveGame.resuming = true
+	await _load()
+	cage = level.get_node("Pharmacy/Cage/Gate")
+	glass = level.get_node("Emergency/AmbulanceDoors/GlassWest")
+	check(not cage.is_open and cage.was_opened and cage.get_prompt(player) == "Open the gate", "after CONTINUE the cage is shut, but not locked")
+	check(not glass.is_open and glass.was_opened and not glass._seal.visible, "and so is the glass door")
+	check(not (level.get_node(GATES[1]) as Gate).was_opened, "what was never opened is still locked")
+	check(cage.opens_for_all(), "whatever hunts him can push it open")
+
+
+## The ambulance door slides shut again, from the inside and from the yard.
+func _test_glass() -> void:
+	jose.visits._left = 500.0
+	var glass: AmbulanceDoors = level.get_node("Emergency/AmbulanceDoors/GlassWest")
+	var yard: Yard = level.get_node("Yard")
+	var middle := Vector3(38.29, 1.4, -6.01)
+	for from: Vector3 in [Vector3(38.3, 0.02, -7.2), Vector3(38.3, 0.02, -4.8)]:
+		if not glass.is_open:
+			_stand(from)
+			await _wait(10)
+			_face(middle)
+			await _wait(4)
+			check(player.interaction_target() == glass and "Push" in glass.get_prompt(player), "from z %.1f: %s" % [from.z, glass.get_prompt(player)])
+			glass.interact(player)
+			await _wait(100)
+		check(glass.is_open and player.interaction_target() == glass, "open, and in reach")
+		glass.interact(player)
+		await _wait(100)
+		check(not glass.is_open and absf(glass.global_position.x - 38.29) < 0.01, "shut")
+		check(yard.visible, "he sees the yard through it")
+		var ray := PhysicsRayQueryParameters3D.create(Vector3(38.3, 1.2, -7.5), Vector3(38.3, 1.2, -4.5), 1)
+		check(not player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(), "nothing gets through")
+		check(player.interaction_target() == glass, "and it can be opened again: " + glass.get_prompt(player))
+	glass.interact(player)
+	await _wait(100)
+	_stand(Vector3(38.3, 0.02, -6.0))
+	await _wait(3)
+	glass.interact(player)
+	await _wait(5)
+	check(glass.is_open and "in the way" in _message(), "never on him: " + _message())
+	# He walks through.
+	_stand(Vector3(38.3, 0.02, -7.4), PI)
+	Input.action_press("move_forward")
+	await _wait(110)
+	Input.action_release("move_forward")
+	check(player.global_position.z > -5.0, "nothing holds him back in the open doorway")
 
 
 # ---------------------------------------------------------------- kept

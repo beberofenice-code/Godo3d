@@ -455,6 +455,17 @@ func _test_doors() -> void:
 	level.get_node("RearCorridor/FireDoors").shut(0.3)
 	await _agree("RearCorridor/FireDoors", "is_open", false, "and shut again for both")
 
+	for path: String in ["Pharmacy/Cage/Gate", "BoilerRoom/BulkheadDoor", "Emergency/AmbulanceDoors/GlassWest"]:
+		level.get_node(path).open()
+		await _agree(path, "is_open", true, path + " opens for both")
+		await _wait(3.2)
+		SharedWorld.order(level.get_node(path), "shut_by_hand")
+		await _agree(path, "is_open", false, "and shuts for both")
+		await _wait(1.8)
+		await ask("level.get_node(\"%s\").interact(player)" % path)
+		await _agree(path, "is_open", true, "and the friend can open it")
+	check(not await ask("return level.get_node(\"BoilerRoom/BulkheadDoor\").held"), "nothing holds the steel door")
+
 	(level.get_node("Pharmacy/Cage/Keycard") as Pickup).interact(player)
 	await _wait(0.4)
 	check(await ask("return player.items.has(\"keycard\") and not level.has_node(\"Pharmacy/Cage/Keycard\")"), "a key taken here is gone there, and the friend can use it")

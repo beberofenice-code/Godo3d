@@ -229,7 +229,9 @@ From furniture he gets only 0.14 m higher, so nothing in the hospital can be cli
 
 Every pair of doors he opens by hand can be shut again (`scripts/double_door.gd`), and so can the swing doors in the ward. Nobody sees through them, and what hunts him has to push them open first. With one of them nearer than 2 m it is too late. A door that was unlocked stays unlocked. What only a script opens, only a script shuts.
 
-`fight.gd` checks all of it. Its parts are `stab`, `swing`, `misses`, `enough`, `cornered`, `guard`, `thrown`, `bottle`, `belt`, `places`, `jump`, `perch`, `tired`, `touch`, `shut`, `keeps_out`, `late`, `swing_door`, `hands`, `saved`, `nurse` and `stalker`. In co-op it is `tests/coop.gd -- fight`.
+The same goes for the card gates on the lobby stairs, the pharmacy cage, the stair gate in the basement and the steel door of the boiler room (`scripts/gate.gd`), and for the glass door to the yard (`scripts/ambulance_doors.gd`). They never shut on him: in their swing he is told to step out of it. The gate to the third floor locks, as before. What stays open is what a scene needs open: the barricade of the west wing, the surgery and the morgue, and the bars on the third floor. When the veins come in mission 10, the steel door stands open.
+
+`fight.gd` checks all of it. Its parts are `stab`, `swing`, `misses`, `enough`, `cornered`, `guard`, `thrown`, `bottle`, `belt`, `places`, `jump`, `perch`, `tired`, `touch`, `shut`, `keeps_out`, `late`, `gates`, `gates_kept`, `glass`, `swing_door`, `hands`, `saved`, `nurse` and `stalker`. In co-op it is `tests/coop.gd -- fight`.
 
 ### What is heard of it all
 
@@ -604,7 +606,7 @@ Sheets `docs/sketches/04b_rear_corridor_loop.svg` and `docs/sketches/07_hospital
 
 Sheet `docs/sketches/00_exterior_compound.svg`, scene `scenes/rooms/00b_yard.tscn`, script `scripts/yard.gd`. The front of the building, the fence and the south gate are those of the ending, `00_exterior.tscn`.
 
-- The way: push the west leaf of the ambulance doors into the wall (`scripts/ambulance_doors.gd`). It is loud, Dr. Jose hears it, and the door stays open. Then about 90 m along the front to the generator at the west end (`scripts/yard_generator.gd`).
+- The way: push the west leaf of the ambulance doors into the wall (`scripts/ambulance_doors.gd`). It is loud, Dr. Jose hears it. He can pull it shut again. Then about 90 m along the front to the generator at the west end (`scripts/yard_generator.gd`).
 - The generator is dead until the fuse is in the box. Then hold USE for 5 s to crank it, as in the boiler room (`scripts/generator.gd`). Letting go loses it all. Once it has caught it runs, smokes and roars, and the windows of room 204 glow green.
 - The engine is heard everywhere. Dr. Jose comes to Emergency and walks round it until you have been back inside for 25 s, or for 150 s at most. He does not fit behind the triage booth.
 - The lantern beside the generator lights when the engine catches, and saves. Before that it is dark. In a game continued from there Dr. Jose comes to Emergency again, until mission 06 is solved. From other saves nobody comes.

@@ -3655,7 +3655,7 @@ prompt = "Stair gate"
 required_item = "key_stair"
 item_prompt = "Unlock the gate"
 locked_message = "Locked. The key must be somewhere down here."
-opened_message = "The key turns. It stays open."
+opened_message = "The key turns, and the gate squeals open."
 open_degrees = -88.0
 
 [node name="Collision" type="CollisionShape3D" parent="Stair/Gate"]

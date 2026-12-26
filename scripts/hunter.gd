@@ -759,6 +759,11 @@ func _check_door() -> void:
 			if Network.in_match():
 				SharedWorld.tell(leaf, "open_by_hunter", [str(SharedWorld.it.owner.get_path_to(self))])
 		return
+	if leaf is Gate:
+		if leaf.opens_for_all():
+			_door_wait = DOOR_WAIT
+			leaf.open()
+		return
 	var door := leaf.get_parent() as DoubleDoor if leaf else null
 	if door == null or door.is_open:
 		return

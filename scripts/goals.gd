@@ -190,7 +190,7 @@ func _mission_3() -> Step:
 func _mission_4() -> Step:
 	if _has("keycard"):
 		return Step.new("hatch", 5, "Drop down the laundry hatch in the hallway", "The card gates on the lobby stairs have no power. It comes from the boiler room. The hatch is on the right, between the lobby and the fire doors.")
-	if _cage.is_open:
+	if _cage.was_opened:
 		return Step.new("keycard", 4, "Take the keycard in the pharmacy cage", "It lies on the cabinet at the back of the cage.")
 	if _has("key_cage"):
 		return Step.new("cage", 4, "Unlock the cage in the pharmacy", "The wire cage is in the back right corner, seen from the staff door in the corridor.")

@@ -60,9 +60,9 @@
 				true,
 				true
 			],
-			"night": 16982.0,
+			"night": 96847.0,
 			"turns": [
-				2.0,
+				3.0,
 				1.0,
 				2.0
 			]
@@ -89,7 +89,8 @@
 			"speed": 0.0
 		},
 		"Emergency/AmbulanceDoors/GlassWest": {
-			"open": true
+			"open": true,
+			"was_opened": true
 		},
 		"Emergency/FuseBox": {
 			"by_hand": true,
@@ -99,7 +100,7 @@
 			"clock": true,
 			"hour": 5.0,
 			"log": true,
-			"minute": 50.0,
+			"minute": 25.0,
 			"solved": true,
 			"tags": [
 				false,
@@ -146,8 +147,8 @@
 		"Pharmacy/Counter/Compound": {
 			"knows_weight": true,
 			"knows_word": true,
-			"on_pan": 166.0,
-			"powder": 330.0,
+			"on_pan": 183.0,
+			"powder": 880.0,
 			"solved": true
 		},
 		"Player/Lamp": {
@@ -163,9 +164,9 @@
 		},
 		"Radiology/Lightboxes/Puzzle": {
 			"entered": [
-				1.0,
-				5.0,
-				1.0
+				2.0,
+				9.0,
+				8.0
 			],
 			"has_film_4": true,
 			"places": [
@@ -192,10 +193,10 @@
 		"Room204/Bedside/MonitorB": {
 			"chart": true,
 			"dark": false,
-			"drip": 20.0,
+			"drip": 50.0,
 			"fuse": false,
 			"order": true,
-			"pulse": 150.0,
+			"pulse": 50.0,
 			"solved": true
 		},
 		"Stalker/Director": {
@@ -470,8 +471,8 @@
 			"knows_channel": true,
 			"knows_tape": true,
 			"solved": true,
-			"tape": 1.0,
-			"tuned": 1035.0
+			"tape": 3.0,
+			"tuned": 947.0
 		},
 		"Yard/Generator": {
 			"running": true

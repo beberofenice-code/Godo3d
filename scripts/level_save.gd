@@ -134,7 +134,7 @@ func _save(lantern: Lantern) -> void:
 		"items": player.items,
 		"open": _doors.keys().filter(func(path: String) -> bool: return _doors[path].is_open),
 		# Shut again, but no lock holds them any more.
-		"unlocked": _doors.keys().filter(func(path: String) -> bool: return _doors[path] is DoubleDoor and _doors[path].was_opened and not _doors[path].is_open),
+		"unlocked": _doors.keys().filter(func(path: String) -> bool: return _doors[path].was_opened and not _doors[path].is_open),
 		"taken": _things.keys().filter(func(path: String) -> bool: return not is_instance_valid(_things[path]) or _things[path].is_queued_for_deletion()),
 		"states": states,
 	})

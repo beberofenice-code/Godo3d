@@ -2820,7 +2820,7 @@ reader_dead_material = ExtResource("27")
 needs_power = true
 dead_message = "The reader is dead. Its power comes from the basement."
 push_from_behind = true
-pushed_message = "From this side it needs no card. The gate stays open."
+pushed_message = "From this side it needs no card."
 
 [node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightWest/CardGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.1, 0)
@@ -2905,7 +2905,7 @@ reader_dead_material = ExtResource("27")
 needs_power = true
 dead_message = "The reader is dead. Its power comes from the basement."
 push_from_behind = true
-pushed_message = "From this side it needs no card. The gate stays open."
+pushed_message = "From this side it needs no card."
 
 [node name="Collision" type="CollisionShape3D" parent="GrandStair/FlightEast/CardGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 1.1, 0)

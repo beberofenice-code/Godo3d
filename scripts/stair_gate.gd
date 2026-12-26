@@ -59,6 +59,11 @@ func open(at_once := false) -> void:
 		_squeal.play()
 
 
+## This one locks.
+func _is_free() -> bool:
+	return false
+
+
 ## On the stairs, with the gate locked behind him.
 func keeps_from(player: Player) -> bool:
 	return not is_open and is_on_stairs(player)

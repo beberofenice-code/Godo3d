@@ -56,7 +56,7 @@ func _process(delta: float) -> void:
 	var out := how_far_out(at)
 	if (out > 0.0) != outside:
 		_step(out > 0.0)
-	_show(outside or doors.is_open and EMERGENCY.has_point(at))
+	_show(outside or doors.was_opened and EMERGENCY.has_point(at))
 	if not visible:
 		return
 	_flicker(delta)
@@ -163,6 +163,6 @@ func _unlock() -> void:
 	visible = true
 	_moonlight.light_cull_mask = 2052
 	$Shut.queue_free()
-	if doors.is_open:
+	if doors.was_opened:
 		_look_in(false)
 	set_process(false)

@@ -25,7 +25,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
-	_padlock.visible = not cage.is_open
+	_padlock.visible = not cage.was_opened
 	_terminal.light_energy = _terminal_full * (0.9 + 0.1 * sin(_time * 9.0))
 	var beat := fmod(_time, 7.0)
 	_tube.light_energy = _tube_full * (0.25 if beat > 5.2 and fmod(beat, 0.22) < 0.1 else 1.0)
@@ -33,5 +33,7 @@ func _physics_process(delta: float) -> void:
 
 ## The padlock keeps the key.
 func _on_cage_opened() -> void:
+	if not _padlock.visible:
+		return
 	_click.play()
 	player.items.erase(KEY)
