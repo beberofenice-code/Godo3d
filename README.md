@@ -75,7 +75,7 @@ Phones cannot reach each other over the internet, so each of them calls a small 
 - A match sends 20 to 30 small messages a second from each phone, about 26 MB an hour.
 - What it costs: on Cloudflare's free plan 100,000 requests a day, and 20 messages count as one. That is some 14 hours of play a day for two. Beyond that nobody gets in until the next day, and nothing is charged. Before the release: a paid plan if many play, and a privacy policy that names the server.
 
-To put the server online: `cd relay && npx wrangler deploy`, then write the address it prints into `project.godot`, with `wss://` in front. To run it on this computer for the tests: `cd relay && npx wrangler dev --port 8787`.
+The server is online since December 2026 as the Worker `bettertobeout-rooms`. To bring a change online: `cd relay && npx wrangler deploy`. If the address it prints is another one, write that into `project.godot`, with `wss://` in front. To run it on this computer for the tests: `cd relay && npx wrangler dev --port 8787`.
 
 `tests/online.sh` runs `tests/online.gd` against it, each part over a bad line of its own (`relay/bad_line.py`: slow, uneven, lost pieces, held up, cut). Its parts are the line alone: `line`, `refused`, `order`, `cut`, `asleep` and `jam`; then the game: `room`, `touch`, `typed`, `away`, `takes_over`, `too_long`, `host_dies` and `traffic`. The parts of `tests/coop.gd` from `host` on also run this way with `ROOMS=ws://127.0.0.1:8787`, and `SLOW=0.7` gives them more time on a very bad line. With `ROOMS=wss://` and the address they try the real server.
 

@@ -25,9 +25,9 @@ func _initialize() -> void:
 	Network.port = 20000 + OS.get_process_id() % 20000 * 2
 	RoomFinder.port = Network.port + 1
 	RoomFinder.call_to = "127.0.0.1"
-	if online:
-		Network.server = OS.get_environment("ROOMS")
-		load(FRIEND).trust_the_way_out()
+	# Never the real one by accident.
+	Network.server = OS.get_environment("ROOMS")
+	load(FRIEND).trust_the_way_out()
 	_run()
 
 
@@ -324,8 +324,8 @@ func _test_host() -> void:
 	var team: Team = current_scene.get_node("Team")
 	check(team.mates.size() == 1, "there is one teammate")
 	var mate: Teammate = team.mates.values()[0]
-	await until(func() -> bool: return "starts at" in said(0))
-	await _wait(0.5)
+	# He walks off a moment later.
+	await until(func() -> bool: return "starts at" in said(0) and mate.is_here)
 	check(mate.is_here and mate.character.character_id == "pedro" and mate.body.scene_file_path.ends_with("pedro_body.tscn"), "it is Pedro")
 	check(mate.global_position.distance_to(_place("starts at")) < 2.5 and mate.global_position.distance_to(start) < 1.6, "who starts right beside him")
 	var walked := false
