@@ -718,12 +718,24 @@ func _test_exit() -> void:
 	check(mine.distance_to(his) > 0.2 and mine.distance_to(his) < 1.5, "side by side in the back: %.1f m" % mine.distance_to(his))
 	await until(func() -> bool: return level.get_node("Ending").visible, 14.0)
 	check(level.get_node("Ending").visible, "and it ends")
-	await until(func() -> bool: return _at("MainMenu"), 40.0)
+	var ending: EndingScreen = level.get_node("Ending")
+	await until(func() -> bool: return ending.clip != null and ending.clip.running, 20.0)
+	check(ending.clip.teller == "cruz", "the clip plays, and Cruz tells it")
+	for i in 100:
+		if await ask("var c = level.get_node(\"Ending\").clip\nreturn c != null and c.running and c.time > 1.0"):
+			break
+		await _wait(0.1)
+	check(await ask("var c = level.get_node(\"Ending\").clip\nreturn c.running and c.teller == \"cruz\" and not Network.in_match()"), "on the other phone too, and that one is out of the match")
+	await until(func() -> bool: return not Network.in_match(), 6.0)
+	check(not Network.in_match() and not _at("CoopLobby") and ending.clip.running, "so is this one, and nothing stops the clip")
+	ending.clip.skip()
+	await _wait(0.4)
+	check(ending.clip.time >= OctoberClip.MORNING and await ask("return level.get_node(\"Ending\").clip.time < 40.0"), "whoever skips it skips it for himself")
+	await ask("level.get_node(\"Ending\").clip.skip()")
+	await until(func() -> bool: return _at("MainMenu"), 55.0)
 	check(_at("MainMenu"), "and leads back to the menu")
-	if "closed" in said(0):
-		# The friend's phone was slower, and the host has gone first.
-		await until(func() -> bool: return "is in the menu" in said(0), 40.0)
-		check("has seen the end" in said(0), "the slower phone sees the end all the same")
+	await until(func() -> bool: return "the menu" in said(0), 40.0)
+	check("has seen the end" in said(0), "and so does the other phone")
 	check(Network.notice == "" and not "back in the lobby" in said(0), "nobody reads that the other has left")
 
 

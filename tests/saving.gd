@@ -347,8 +347,10 @@ func _test_try_out_hunt() -> void:
 	# Finishing the game from here does not count.
 	var ending: EndingScreen = (current_scene.find_children("*", "Exterior", true, false)[0] as Exterior).ending
 	ending.play(player, AudioStreamPlayer.new())
-	for i in 60 * 20:
+	for i in 60 * 40:
 		await physics_frame
+		if ending.clip and ending.clip.running:
+			ending.clip.skip()
 		if ending.over:
 			break
 	check(ending.over and SaveGame.is_try_out() and not Progress.has_finished("lukas"), "the ending plays, and unlocks nobody")

@@ -460,10 +460,12 @@ func _sheet(body: PackedVector3Array, path: String, operation: bool) -> void:
 		for i in across + 1:
 			# Held up by whatever is highest near it, like a tent.
 			var x := clampf(width * (float(i) / across - 0.5), -edge, edge)
-			var z := lerpf(0.52, 2.02, float(j) / along)
+			var z := lerpf(0.52, 2.07, float(j) / along)
 			var top := 0.872 if absf(x) < 0.31 else 0.70
 			for point in props:
 				top = maxf(top, point.y + 0.020 - 0.75 * Vector2(point.x - x, point.z - z).length())
+			# Beyond the feet it falls down to where they lie, or everybody could look in there.
+			top = lerpf(top, minf(top, 0.874), smoothstep(1.90, 2.03, z))
 			high.append(top)
 	for turn in 2:
 		var smooth := high.duplicate()
@@ -474,7 +476,7 @@ func _sheet(body: PackedVector3Array, path: String, operation: bool) -> void:
 		high = smooth
 	var points := []
 	for j in along + 1:
-		var z := lerpf(0.52, 2.02, float(j) / along)
+		var z := lerpf(0.52, 2.07, float(j) / along)
 		for i in across + 1:
 			var u := width * (float(i) / across - 0.5)
 			var over := maxf(absf(u) - edge, 0.0)

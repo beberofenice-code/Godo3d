@@ -35,8 +35,8 @@ func _on_closed(why: String) -> void:
 	say("closed: " + why)
 	if Team.it and Team.it.is_over:
 		# In the ambulance already. This phone goes on alone.
-		await until(func() -> bool: return at("MainMenu"))
-		say("has seen the end, and is in the menu")
+		await until(func() -> bool: return at("MainMenu"), 90.0)
+		say("has seen the end, and is in the menu" if at("MainMenu") else "never came to the menu")
 		quit()
 		return
 	# From the hospital the lobby takes over.

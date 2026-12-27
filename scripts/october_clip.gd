@@ -116,6 +116,7 @@ const SKIN := preload("res://assets/characters/patient/body.tres")
 const SKIP_SHOWS := 3.5
 const WARMS_UP := 2
 const LONGEST_STEP := 0.2
+const WIND_WAITS_DB := -14.0
 
 ## Seconds of the clip.
 var time := 0.0
@@ -180,6 +181,9 @@ func get_ready(who: String) -> void:
 	$Screen.show()
 	_black.show()
 	_skip.hide()
+	# A slow phone needs a few seconds for this, and nobody should think that it hangs.
+	$Beds/Wind.volume_db = WIND_WAITS_DB
+	$Beds/Wind.play()
 	for shot: Dictionary in SHOTS + [HAND]:
 		if shot.air == "black":
 			continue
@@ -340,7 +344,10 @@ func _write(t: float) -> void:
 	var film: ShaderMaterial = _frame.material
 	film.set_shader_parameter("bar", bar)
 	film.set_shader_parameter("text_shade", 1.0 if said else 0.0)
-	_stamp.position = Vector2(48.0, bar * screen.y + 22.0)
+	var notch := SafeArea.insets(_frame, 48.0)
+	_stamp.position = Vector2(notch.x, bar * screen.y + 22.0)
+	_skip.offset_right = -notch.y
+	_skip.offset_left = -notch.y - _skip.size.x
 
 
 func _hear(before: float) -> void:
@@ -541,7 +548,9 @@ func _other_nurse(_since: float, t: float) -> void:
 	var nurse: Node3D = $Places/Cast/NightNurse
 	_stand(nurse, Vector3(0.86, 0, -0.10), -PI / 2.0, "Tend", minf(since, 4.05))
 	var turned := smoothstep(4.15, 4.55, since)
-	_turn_bone(nurse, "HeadTurn", Quaternion(Vector3.UP, -1.35 * turned) * Quaternion(Vector3.RIGHT, -0.62 * turned))
+	# It trembles, and it does not stop turning.
+	var on := maxf(since - 4.55, 0.0)
+	_turn_bone(nurse, "HeadTurn", Quaternion(Vector3.UP, (-1.35 - 0.05 * on) * turned + 0.012 * sin(t * 47.0) * minf(on * 3.0, 1.0)) * Quaternion(Vector3.RIGHT, (-0.62 - 0.07 * on) * turned))
 
 
 ## Two floors below, where the drains end.

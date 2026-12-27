@@ -15,7 +15,7 @@ They follow the sheets `docs/sketches/ui/00` to `04_pause_menu` and are in `scen
 - Character select: one card for each `.tres` in `characters/` that is listed in `characters` on `scenes/ui/character_select.tscn`.
   In the solo game Pedro and Jose are locked until it is finished as Lukas, and until they have a story: give them a `model_scene` then.
   Their stories are planned for an update after the release. Until then their cards say "Coming in a future update" once the game is finished.
-  The last screen of the ending calls `Progress.finish()`. That is kept in `user://progress.cfg`, which NEW GAME does not touch.
+  The ending calls `Progress.finish()` before its clip begins. That is kept in `user://progress.cfg`, which NEW GAME does not touch.
   The meters and the faster repair are words only so far. Who was picked is in `GameSession.selected_character`.
 - Loading: the bar is the loader's real progress. `tools/build_sounds.py` mixes Pedro's call from his recording, see Pedro below.
   When a line moves in it, change `line_times` on `scenes/ui/loading_screen.tscn` as well. Its import needs Compress Mode set to PCM, or the sound wave stays flat.
@@ -135,7 +135,7 @@ The music follows that line too (`scripts/music.gd`, the autoload MusicManager w
 | `calm` | nothing is near | Deserted Wards |
 | `near` | something is near or looks for him | Shrouded Breath |
 | `chase` | it hunts him | Terrifying Pursuit |
-| `ending` | from the end card on, and on into the main menu | Dawn After |
+| `ending` | in the morning after the clip, silent in the last picture, and again from the end card on into the main menu | Dawn After |
 
 - How loud each one is, and how fast it comes and goes, stands at the top of `scripts/music.gd`. The AMBIENCE slider sets them all.
 - The music goes down while a voice speaks (group `voices`), and further down at a puzzle. Outside there is only the wind.
@@ -559,9 +559,25 @@ Mission 10, step 6, the ending (sheet 01d, `scripts/way_out.gd`, `scripts/front_
 - He fetches the patients from the west wall of the lobby, one at a time. They walk exactly where he has walked, so they need no navigation of their own, and climb in by themselves from under the porch. Every one of them lights three windows.
 - Once the first one is in and he is back in the lobby, Dr. Jose breaks through the side door from the hallway (`Jose.break_in`). The tone slows him: 1.9 m/s on his round about the desk, 28 s long, and 3.1 m/s when he hunts, slower than he walks. The turnstiles stop him, and he neither sees nor strikes anybody beyond them.
 - Caught there, he wakes outside. Whoever is in the ambulance stays there, the one behind him has run back, and Dr. Jose comes again when he goes in again. In co-op that happens when all are down.
-- With everybody in, the ambulance drives off with him in the back. Dr. Jose stands in the front doors and looks after them, and all the windows light. Then the log of the ambulance writes the names of the patients, and of whoever was played (`scripts/ui/ending_screen.gd`). Black, and the main menu. The save stays.
+- With everybody in, the ambulance drives off with him in the back. Dr. Jose stands in the front doors and looks after them, and all the windows light. One of the patients begins to tell what happened to him.
+- Then `scripts/ui/ending_screen.gd` goes on: the clip "October 1988", see below, the ambulance on the road in the morning, the log of the ambulance with the names of the patients and of whoever was played, one last picture, black, and the main menu. The save stays.
 
 `way_out.gd` checks the ending and the patients. Its parts are `way`, `three`, `free`, `grabbed`, `turnstiles`, `fetch_touch`, `old_save`, `touch`, `slips`, `empty`, `caught`, `away`, `short` and `saved`. In co-op they are `tests/coop.gd -- exit` and `evacuate`.
+
+### The clip "October 1988"
+
+Not on the sheets: who Dr. Jose, the night nurse and the thing in the pipes were (`scripts/october_clip.gd`, `scenes/clip/october_1988.tscn`). 67 seconds, played with models of the game, so it weighs little.
+
+- Dr. Jose and the night nurse look after a patient, September 1988. Friday, October 14: somebody leaves a patient without a name, case 14, with something alive inside. Dr. Jose operates, it comes out and runs into the drain. He stays with his patient, and it takes him, then the nurse, who does not leave her ward. In the pipes it grows into the stalker. The body of case 14 still lies in the morgue.
+- L. Cruz tells it if he is in the ambulance, or else R. Santos. With three of the four, one of them is always there. There are no voices yet, so the subtitles always show, whatever the settings say.
+- SKIP, Escape or the back button of the phone lead to the morning. The button goes away after 3.5 s and comes back at any touch.
+- In the last picture whoever told it sleeps on the bench of the ambulance, and a black vein comes out from under the bandage.
+- The game counts as finished before the clip begins. In co-op everybody leaves the match then, and each phone plays and skips its own clip.
+- Nothing in it moves by itself. `_show(t)` puts everything where it belongs at second `t`. The lists at the top of the script hold the shots, the lines, the sounds and the light. After a change run `tests/october.gd`: it also checks that every line can be read in its time.
+- It stands 300 m above the hospital, with its own lamps and camera. The ambulance goes there for the morning, stands still, and the road runs under it. At most 8 lamps and 75,000 triangles at a time, and one lamp with shadows.
+- `python3 tools/build_october.py` builds the people with their takes (`assets/characters/october`), `python3 tools/build_october_textures.py` the tiles and the floor, and `godot --headless --path . -s tools/build_october_sets.gd` the ward, the hallway, the theatre, the cellar and the road, and the sheets over case 14. The last one needs the first two.
+
+`october.gd` checks it. Its parts are `cruz`, `santos`, `times`, `poses`, `light`, `sizes`, and in the game `whole`, `skip`, `seats` and `kept`.
 
 ### The patients
 
@@ -859,6 +875,7 @@ EASY, NORMAL and HARD are chosen on the map select, and can be changed at any ti
 
     godot --headless --path . --import
     godot --headless --path . --fixed-fps 60 -s tests/walk_opening.gd
+    godot --headless --path . --fixed-fps 60 -s tests/october.gd
     godot --headless --path . --fixed-fps 60 -s tests/lukas.gd
     godot --headless --path . --fixed-fps 60 -s tests/jose.gd -- hunt
     godot --headless --path . --fixed-fps 60 -s tests/landing.gd -- climb
