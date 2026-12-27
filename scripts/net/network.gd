@@ -76,6 +76,7 @@ var code := ""
 ## Peer ids of those who are ready to enter the hospital.
 var loaded: Array[int] = []
 var finder := RoomFinder.new()
+var voice := Voice.new()
 ## The night's number of this match. The host rolls it, so that all have the same answers to the puzzles.
 var night := 0
 ## The one the host has set, for all.
@@ -108,6 +109,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	add_child(finder)
+	add_child(voice)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
@@ -211,6 +213,7 @@ func _call_server(room_code: String, as_host: bool) -> String:
 ## Out of the room. If it is the host's, it closes for everybody.
 func leave() -> void:
 	finder.stop()
+	voice.hush()
 	phase = Phase.OFF
 	code = ""
 	wants_shift = false
@@ -274,6 +277,15 @@ func send_hunter(hunter: int, turn: int, says: Array) -> void:
 func tell_world(what: Array) -> void:
 	if phase == Phase.MATCH:
 		_to_host.rpc_id(1, what)
+
+
+## What this microphone hears, see scripts/net/voice.gd. Only to those who are in the room, not to somebody who knocks.
+func send_voice(message: PackedByteArray) -> void:
+	if multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return
+	for id in multiplayer.get_peers():
+		if GameSession.players.has(id):
+			_spoke.rpc_id(id, message)
 
 
 ## The address of this phone on the local network. Empty without one.
@@ -436,7 +448,11 @@ func _on_away(id: int, is_away: bool) -> void:
 func _on_peer_connected(id: int) -> void:
 	# Guests are only tied to the host. He passes on what they say to each other.
 	if not line() and (multiplayer.is_server() or id == 1):
-		(multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id).set_timeout(0, GONE / 2, GONE)
+		var peer := (multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id)
+		peer.set_timeout(0, GONE / 2, GONE)
+		# The library behind it throws away some of what may get lost whenever answers come unevenly, and between games they
+		# always do. Measured: up to 5 of 500 on a perfect line. This tells it not to.
+		peer.throttle_configure(5000, ENetPacketPeer.PACKET_THROTTLE_SCALE, 0)
 	if multiplayer.is_server():
 		_strangers[id] = Time.get_ticks_msec()
 
@@ -594,6 +610,13 @@ func _hunter_moved(hunter: int, turn: int, says: Array, at_ms: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if phase == Phase.MATCH and GameSession.players.has(id):
 		hunter_moved.emit(id, hunter, turn, says, at_ms)
+
+
+@rpc("any_peer", "unreliable_ordered", "call_remote", 4)
+func _spoke(message: PackedByteArray) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if phase >= Phase.LOBBY and GameSession.players.has(id):
+		voice.hear(id, message)
 
 
 @rpc("any_peer", "call_local", "reliable", 2)

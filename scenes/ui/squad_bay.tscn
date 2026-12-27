@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/squad_bay.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/menu/icons/crown.svg" id="2"]
 [ext_resource type="Texture2D" path="res://assets/menu/icons/plus.svg" id="3"]
 [ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="4"]
 [ext_resource type="FontFile" path="res://assets/menu/fonts/barlow_condensed_600.woff2" id="5"]
+[ext_resource type="Script" path="res://scripts/ui/mic_button.gd" id="6"]
 
 [sub_resource type="StyleBoxFlat" id="Round"]
 bg_color = Color(1, 1, 1, 1)
@@ -97,6 +98,22 @@ theme_type_variation = &"Note"
 text = "OR WAIT FOR A FRIEND"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 12
+
+[node name="Mic" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -84.0
+offset_top = -162.0
+offset_right = -12.0
+offset_bottom = -98.0
+flat = true
+script = ExtResource("6")
+reach = 11.0
 
 [node name="Info" type="Control" parent="."]
 unique_name_in_owner = true

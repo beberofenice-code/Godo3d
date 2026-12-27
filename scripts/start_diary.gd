@@ -53,6 +53,7 @@ func follow() -> void:
 	net.team_changed.connect(_on_team)
 	net.called.connect(step.bind("co-op: loading"))
 	net.entered.connect(step.bind("co-op: everybody enters"))
+	net.voice.noted.connect(step)
 	net.closed.connect(func(why: String) -> void: step("co-op closed: " + why))
 
 

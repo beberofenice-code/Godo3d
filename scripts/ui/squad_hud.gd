@@ -2,10 +2,12 @@ class_name SquadHud
 extends Control
 ## The co-op part of the HUD, sheet docs/sketches/ui/06_multiplayer_coop_hud_overlay.svg: a row for each teammate below the
 ## heart line, names over their heads, a cross over whoever is down, the marks of PING, the ring while he helps somebody
-## up, and his own clock when he lies there himself. Alone nothing of it is there.
+## up, and his own clock when he lies there himself. Beside a row a microphone, while it is on. Alone nothing of it is there.
 
 const ROW := Vector2(262, 40)
 const ROW_GAP := 6.0
+## Middle of the microphone, from the end of the row.
+const MIC_AT := 23.0
 ## Names end here, in m, and are as faint as this.
 const NAME_TO := 15.0
 const FAINT := 0.4
@@ -104,6 +106,8 @@ func _draw_row(area: Rect2, mate: Teammate) -> void:
 	while tall > 10 and MONO.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall).x > room:
 		tall -= 1
 	draw_string(MONO, Vector2(area.end.x - 12.0 - room, base - 1.0), text, HORIZONTAL_ALIGNMENT_RIGHT, room, tall, ink)
+	if Network.it.voice.is_open(mate.peer):
+		MicSign.draw(self, Vector2(area.end.x + MIC_AT, area.get_center().y), 28.0, true, Network.it.voice.speaks(mate.peer))
 
 
 ## Where a place in the hospital is on the screen. Behind him or beside the view: at the edge.

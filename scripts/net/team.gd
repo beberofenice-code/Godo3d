@@ -41,6 +41,7 @@ func _ready() -> void:
 	Network.it.team_changed.connect(_match_up)
 	Network.it.line_changed.connect(_on_line)
 	Network.it.closed.connect(_on_closed)
+	Network.it.voice.told.connect(player.hud.show_message)
 	_match_up()
 
 

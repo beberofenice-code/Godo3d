@@ -28,6 +28,7 @@ func _ready() -> void:
 	_net.called.connect(go_to.bind(loading_scene))
 	_net.knocked.connect(join_panel.say)
 	_net.line_changed.connect(_on_line)
+	_net.voice.told.connect(say)
 	_net.finder.changed.connect(func() -> void: join_panel.show_rooms(_net.finder.rooms))
 	%Back.pressed.connect(go_back)
 	%Host.pressed.connect(_open_room)
@@ -225,9 +226,8 @@ func _show_team() -> void:
 		var bay: SquadBay = _bays[slot]
 		var ids := team.keys().filter(func(id: int) -> bool: return team[id].slot == slot)
 		if ids:
-			var one: Dictionary = team[ids[0]]
-			var who := _character(one.character_id)
-			bay.show_player(one, who, ids[0] == 1, ids[0] == _net.my_id())
+			var who := _character(team[ids[0]].character_id)
+			bay.show_player(ids[0], who)
 			stage.show_survivor(slot, who, false)
 		else:
 			var who: CharacterData = free.pop_front()

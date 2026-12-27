@@ -18,7 +18,7 @@ const NEAR_FROM := 0.45
 const NEAR_UNTIL := 0.2
 ## Seconds the chase goes on after it has lost him.
 const CHASE_LASTS := 2.5
-## How much quieter it is while somebody speaks, and while he works on a puzzle. Some of those are solved by ear.
+## How much quieter it is while somebody speaks, also a friend in co-op, and while he works on a puzzle. Some of those are solved by ear.
 const UNDER_VOICE_DB := -9.0
 const UNDER_WORK_DB := -16.0
 ## Decibels per second.
@@ -129,7 +129,7 @@ func _wanted_duck() -> float:
 	for voice in get_tree().get_nodes_in_group("voices"):
 		if voice.playing:
 			return UNDER_VOICE_DB
-	return 0.0
+	return UNDER_VOICE_DB if Network.it.voice.a_friend_speaks() else 0.0
 
 
 func _player() -> Player:

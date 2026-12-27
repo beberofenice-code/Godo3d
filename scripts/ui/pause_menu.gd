@@ -120,6 +120,10 @@ func resume() -> void:
 func _on_app_left() -> void:
 	if _leaving:
 		return
+	if Network.it.voice.mic == Voice.Mic.ASKING:
+		# The phone asks him about the microphone. He goes on where he was.
+		_player.hud.touch.let_go()
+		return
 	if _player.puzzle:
 		_player.puzzle.step_back()
 	if _player.frozen:

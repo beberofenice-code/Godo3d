@@ -58,10 +58,23 @@ Up to three phones, on the same Wi-Fi or hotspot or over the internet, sheet `do
   The morgue visitor only comes for whoever took the key; the others hear the feet.
 - `scripts/net/rescue.gd`: whoever is caught goes down and bleeds for 45 s. A teammate within 1.8 m holds INTERACT for 3.5 s (Jose 2 s) and helps him up. The clock stands still meanwhile, and letting go starts over. Out of time he watches the others until one of them comes to a lit lantern. With everybody down, all wake at the last lantern the squad has reached, and what they have done stays done.
 - `scripts/net/pings.gd` and `scripts/ui/squad_hud.gd`, sheet `docs/sketches/ui/06_multiplayer_coop_hud_overlay.svg`: PING (Q) marks what is straight ahead for 6 s, twice at once means THREAT. The overlay has a row for each teammate, names over their heads, a cross over whoever is down, and the ring while somebody is helped up.
-- **Nothing in the game reaches the internet by itself.** Only ONLINE in the co-op lobby does, and typing the code of an online room. The story needs no connection at all. Android wants the internet permission either way, because it covers the local network too. There is no voice chat.
+- **Nothing in the game reaches the internet by itself.** Only ONLINE in the co-op lobby does, and typing the code of an online room. The story needs no connection at all. Android wants the internet permission either way, because it covers the local network too.
 - `scripts/survivor_body.gd` is the body of a survivor, for the player himself and for teammates. In co-op all three can be picked: `body_scene` in `characters/*.tres`. `tools/build_surgeon.py` builds Jose as a survivor, `tools/human.py` is what the bodies share.
 - Phones need the same version of the game, test build number included.
 - The menu does not stop a match. When the host leaves, it ends for everybody; when a guest leaves, the others go on.
+
+## Talking to each other
+
+In co-op the MIC button, under PAUSE and on the own picture in the lobby, switches the microphone of this phone on and off. Nobody has to hold anything: with it on, whatever he says goes to the others. It is off in every new room, outside a room, and while the game is in the background. Android asks for the permission at the first tap, not before. A sign beside a teammate's row, and on his picture in the lobby, shows that his microphone is on, with waves while he speaks. The music gets quieter then.
+
+- `scripts/net/voice.gd` cuts what the microphone hears into blocks of 60 ms and sends them only while somebody speaks. A block that gets lost is not sent again. Where they come unevenly, the next sentences get a longer head start.
+- `scripts/net/microphone.gd`: on Android the game asks the phone itself (`AudioRecord` with the source for talks), because a phone that knows it is a talk takes out what its own speaker plays. If no sound comes that way, it takes the engine's, which cannot do that. The start diary says which one it was.
+- `scripts/net/speech_gate.gd` says when somebody speaks. It learns how much the room hums, and how much of what the phone plays comes back into its microphone and after what time. So a friend does not hear himself, even on a phone that does not take out its own sounds. There, whoever wants to talk over a loud speaker has to be louder than it. Earphones are better.
+- `scripts/net/voice_code.gd` packs 12000 samples a second with the sound code the engine has anyway (QOA): 5 kB a second while somebody speaks, and next to nothing while he is silent. When two talk in turns for an hour that is some 20 MB for each phone.
+- Voices go the way everything else goes: on the Wi-Fi between the phones, online through the server, which keeps nothing. In the tests they arrive 0.25 s after they were spoken on the Wi-Fi and 0.5 s over a mobile line. Real phones add what their microphone and speaker need.
+- Before the release: the privacy policy has to name the microphone, and for players who do not know each other Google wants a way to block and report somebody.
+
+`tests/voice.gd` checks all that on one phone, its parts are `packing`, `gate`, `knocks`, `mic`, `silent`, `away`, `hud` and `lobby`. `tests/coop.gd -- voice` lets three copies of the game talk and compares what they hear with what was said.
 
 ## Co-op over the internet
 
@@ -72,7 +85,7 @@ Phones cannot reach each other over the internet, so each of them calls a small 
 - The room lives in the memory of the server only. Now and then Cloudflare starts its machines anew: then a match that is on ends, as if the host had left. The upload of a new version waits until the open rooms are over, for 4 hours at most (`code_update_strategy` in `relay/wrangler.jsonc`), but Cloudflare does not promise that.
 - Where a line is jammed, places and steps are left out, so that nobody is shown where he was seconds ago.
 - The ping is measured from phone to phone, and in the test builds it stands beside the FPS during a match.
-- A match sends 20 to 30 small messages a second from each phone, about 26 MB an hour.
+- A match sends 20 to 30 small messages a second from each phone, about 26 MB an hour, and voices come on top of that. They ride along, so they cost no messages of their own.
 - What it costs: on Cloudflare's free plan 100,000 requests a day, and 20 messages count as one. That is some 14 hours of play a day for two. The time that rooms are open counts as well, 28 hours a day for all of them together. So an empty room ends itself after 20 s, even if a phone fell asleep and never hung up. Beyond the limits nobody gets in until the next day, and nothing is charged. Before the release: a paid plan if many play, and a privacy policy that names the server.
 
 The server is online since December 2026 as the Worker `bettertobeout-rooms`. To bring a change online: `cd relay && npx wrangler deploy`. If the address it prints is another one, write that into `project.godot`, with `wss://` in front. To run it on this computer for the tests: `cd relay && npx wrangler dev --port 8787`.

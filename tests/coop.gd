@@ -4,7 +4,7 @@ extends SceneTree
 ## With ROOMS=ws://127.0.0.1:8787 the parts from "host" on go over the room server on this computer instead, as if the phones
 ## were far apart, see tests/online.sh. FRIEND_ROOMS gives the friends another line to it. It can be the real server too:
 ## ROOMS=wss://its.address.
-##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit, evacuate, hunters, visits, stalker, rescue, lantern, overlay, descent, morgue, trio, shift, ambulance, drain, radio, fight)
+##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit, evacuate, hunters, visits, stalker, rescue, lantern, overlay, descent, morgue, trio, voice, shift, ambulance, drain, radio, fight)
 
 const FRIEND := "res://tests/coop_friend.gd"
 
@@ -43,7 +43,7 @@ func _run() -> void:
 	net = Network.it
 	net.wants_online = online
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["codes", "bodies", "lobby", "refused", "gone", "screen", "join", "sizes", "host", "guest", "three", "doors", "puzzles", "machines", "exit", "hunters", "visits", "stalker", "rescue", "lantern", "overlay", "descent", "morgue", "trio", "shift", "ambulance", "drain", "radio"]):
+	for part: String in args if args else PackedStringArray(["codes", "bodies", "lobby", "refused", "gone", "screen", "join", "sizes", "host", "guest", "three", "doors", "puzzles", "machines", "exit", "hunters", "visits", "stalker", "rescue", "lantern", "overlay", "descent", "morgue", "trio", "voice", "shift", "ambulance", "drain", "radio"]):
 		await call("_test_" + part)
 		net.leave()
 		await _farewell()
@@ -1376,6 +1376,88 @@ func _test_trio() -> void:
 	# The host has him then, or already the other friend, if he sees that one.
 	await until(func() -> bool: return GameSession.players.size() == 2 and SharedHunters.it.keepers[0] != third, 16.0)
 	check(GameSession.players.size() == 2 and SharedHunters.it.keepers[0] != third, "whoever leaves gives Dr. Jose back to the host")
+
+
+# ---------------------------------------------------------------- the microphone
+
+const SPEAK := """var spoken = load("res://tests/spoken.gd").new("res://assets/characters/pedro/sounds/line_%d.wav", %f)
+level.set_meta("spoken", spoken)
+Microphone.instead = spoken.hears
+if Network.it.voice.mic == Voice.Mic.OFF:
+	Network.it.voice.switch()
+return [Network.it.my_id(), spoken.began, Network.it.voice.mic]"""
+## Lets a phone listen to one of the others, without the game around it.
+const LISTEN := """var ear = AudioEffectCapture.new()
+ear.buffer_length = 12.0
+AudioServer.add_bus()
+AudioServer.set_bus_name(AudioServer.bus_count - 1, "Ear")
+AudioServer.add_bus_effect(AudioServer.bus_count - 1, ear)
+Network.it.voice.hear(%d, PackedByteArray([Voice.Says.OFF]))
+Network.it.voice._friends[%d].bus = "Ear"
+level.set_meta("ear", ear)
+level.set_meta("since", Time.get_unix_time_from_system())
+ear.clear_buffer()"""
+## [how well it goes together with what was said, and how much later it came]
+const HEARD := """var ear = level.get_meta("ear")
+var Spoken = load("res://tests/spoken.gd")
+var frames = ear.get_buffer(ear.get_frames_available())
+var said = Spoken.new("res://assets/characters/pedro/sounds/line_%d.wav", %f)
+var same = Spoken.same(said.samples, Spoken.as_samples(frames), 6.0)
+return [same[0], level.get_meta("since") + same[1] - (%f - %f)]"""
+
+
+## Runs the same here as `ask()` runs there.
+func _do(body: String) -> Variant:
+	var script := GDScript.new()
+	script.source_code = "func run(level: Node) -> Variant:\n\t%s\n\treturn null" % body.replace("\n", "\n\t")
+	script.reload()
+	return script.new().run(level)
+
+
+## A friend speaks. The host hears him, and the third one does too, although two guests never talk directly.
+func _test_voice() -> void:
+	await _go_in(2)
+	_no_hunters()
+	var voice := net.voice
+	var friend: int = await ask("return Network.it.my_id()")
+	check(not voice.is_open(friend) and voice.mic == Voice.Mic.OFF, "every microphone is off")
+	_do(LISTEN % [friend, friend])
+	await ask(LISTEN % [friend, friend], 1)
+	var spoken: Array = await ask(SPEAK % [3, 2.5])
+	check(spoken[2] == Voice.Mic.ON, "a friend switches his on")
+	await until(func() -> bool: return voice.is_open(friend), 3.0)
+	check(voice.is_open(friend) and not voice.speaks(friend), "the host sees that, and that he is silent")
+	await until(func() -> bool: return voice.speaks(friend), 5.0)
+	check(voice.speaks(friend) and voice.a_friend_speaks(), "and that he speaks")
+	check(await _there("Network.it.voice.speaks(%d)" % friend, 1), "the third one sees it too")
+	await _wait(5.0)
+	check(voice.is_open(friend) and not voice.speaks(friend), "then he is silent again")
+	var heard: Array = _do(HEARD % [3, 2.5, spoken[1], 2.5])
+	check(heard[0] > 0.9 and heard[1] < 0.6 + slow, "the host has heard what he said: %.0f %% the same, %.2f s later" % [heard[0] * 100, heard[1]])
+	heard = await ask(HEARD % [3, 2.5, spoken[1], 2.5], 1)
+	check(heard[0] > 0.9 and heard[1] < 0.6 + slow * 2, "and so has the third one: %.0f %%, %.2f s later" % [heard[0] * 100, heard[1]])
+
+	# Both at once, like people do.
+	_do(SPEAK % [4, 0.5])
+	await ask(SPEAK % [1, 0.0])
+	await until(func() -> bool: return voice.speaks(friend) and voice.speaks(net.my_id()), 4.0)
+	check(voice.speaks(friend) and voice.speaks(net.my_id()), "the host can talk at the same time")
+	check(await _there("Network.it.voice.speaks(1)", 1), "and is heard")
+
+	await ask("Network.it.voice.switch()")
+	await until(func() -> bool: return not voice.is_open(friend), 1.5)
+	check(not voice.is_open(friend), "off: the host sees it at once")
+	check(voice.is_open(net.my_id()), "and his own stays on")
+
+	# Whoever leaves is not heard any more.
+	await ask("Network.it.voice.switch()")
+	await until(func() -> bool: return voice.is_open(friend), 3.0)
+	await ask("Network.it.leave()")
+	await until(func() -> bool: return not voice.is_open(friend) and GameSession.players.size() == 2, 12.0)
+	check(not voice.is_open(friend) and not voice._friends.has(friend), "he leaves, and nothing of him is left")
+	net.leave()
+	check(voice.mic == Voice.Mic.OFF, "and outside a room the own one is off")
+	Microphone.instead = Callable()
 
 
 # ---------------------------------------------------------------- the quarantine shift

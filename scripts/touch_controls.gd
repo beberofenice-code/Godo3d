@@ -14,6 +14,8 @@ const HOME := Vector2(143, -144)
 const PAUSE_SIZE := 56.0
 ## Where the pause square starts, from the safe right edge and the top.
 const PAUSE_AT := Vector2(-73, 45)
+## Only in co-op: the microphone below it, as wide. See scripts/net/voice.gd.
+const MIC_BELOW := 88.0
 ## Every button takes touches in a circle or square at least this wide.
 const TOUCH := 85.0
 
@@ -55,6 +57,7 @@ const BLINKS := 1.1
 const FONT := preload("res://assets/menu/fonts/barlow_condensed_600.woff2")
 
 const GLASS := Color("141a22a8")
+const LINE := Color("3a4653")
 const HELD := Color("2a3541e0")
 const EDGE := Color("5b6a78")
 const RED := Color("d93829")
@@ -75,6 +78,7 @@ var _stick_origin := Vector2.ZERO
 var _stick_at := Vector2.ZERO
 var _look_finger := -1
 var _look_by := Vector2.ZERO
+var _mic_finger := -1
 var _button_fingers := {}
 var _light_since := 0.0
 var _light_done := false
@@ -107,7 +111,7 @@ func _input(event: InputEvent) -> void:
 		if event.pressed:
 			_press(event.index, event.position)
 		else:
-			_release(event.index)
+			_release(event.index, event.position)
 		queue_redraw()
 	elif event is InputEventScreenDrag:
 		if event.index == _stick_finger:
@@ -132,7 +136,8 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if not has(ATTACK):
 		_drop(ATTACK)
-	var state := [_hud.can_use, _player.crouched, _player.flashlight.visible, _player.winded, _player.fight.belt.hash(), _player.fight.aiming, _player.hauling]
+	var state := [_hud.can_use, _player.crouched, _player.flashlight.visible, _player.winded, _player.fight.belt.hash(), _player.fight.aiming, _player.hauling,
+			_mic_is_on(), _mic_hears()]
 	if state != _drawn:
 		_drawn = state
 		queue_redraw()
@@ -159,6 +164,7 @@ func let_go() -> void:
 	_button_fingers.clear()
 	_stick_finger = -1
 	_look_finger = -1
+	_mic_finger = -1
 	_look_by = Vector2.ZERO
 	_player.touch_move = Vector2.ZERO
 	queue_redraw()
@@ -170,6 +176,11 @@ func apply_settings() -> void:
 
 func pause_rect() -> Rect2:
 	return _pause_square().grow((TOUCH - PAUSE_SIZE) / 2.0)
+
+
+## Empty in a solo game.
+func mic_rect() -> Rect2:
+	return _mic_square().grow((TOUCH - PAUSE_SIZE) / 2.0) if Network.in_match() else Rect2()
 
 
 func button_position(button: String) -> Vector2:
@@ -190,10 +201,27 @@ func _pause_square() -> Rect2:
 	return Rect2(Vector2(size.x - SafeArea.insets(self).y, 0.0) + PAUSE_AT, Vector2(PAUSE_SIZE, PAUSE_SIZE))
 
 
+func _mic_square() -> Rect2:
+	var square := _pause_square()
+	square.position.y += MIC_BELOW
+	return square
+
+
+func _mic_is_on() -> bool:
+	return Network.in_match() and Network.it.voice.mic == Voice.Mic.ON
+
+
+func _mic_hears() -> bool:
+	return Network.in_match() and Network.it.voice.speaks(Network.it.my_id())
+
+
 ## Buttons first, then the two halves of the screen.
 func _press(finger: int, at: Vector2) -> void:
 	if pause_rect().has_point(at):
 		_player.get_node("%PauseMenu").pause()
+		return
+	if mic_rect().has_point(at):
+		_mic_finger = finger
 		return
 	for button: String in buttons:
 		if has(button) and at.distance_to(button_position(button)) <= maxf(buttons[button][2], TOUCH / 2.0):
@@ -224,7 +252,7 @@ func _press_button(finger: int, button: String) -> void:
 	Input.action_press(button)
 
 
-func _release(finger: int) -> void:
+func _release(finger: int, at: Vector2) -> void:
 	if _button_fingers.has(finger):
 		var button: String = _button_fingers[finger]
 		_button_fingers.erase(finger)
@@ -238,6 +266,12 @@ func _release(finger: int) -> void:
 		_player.touch_move = Vector2.ZERO
 	elif finger == _look_finger:
 		_look_finger = -1
+	elif finger == _mic_finger:
+		_mic_finger = -1
+		# A thumb that only slid over it does not open the microphone.
+		if mic_rect().has_point(at):
+			Settings.buzz(20)
+			Network.it.voice.switch()
 
 
 func _push_stick() -> void:
@@ -261,11 +295,22 @@ func _draw() -> void:
 			_draw_button(button)
 	if pointed_at:
 		_point()
+	if Network.in_match():
+		_draw_mic()
 	var pause := _pause_square()
 	draw_rect(pause, GLASS)
-	draw_rect(pause, Color("3a4653"), false, 1.0)
+	draw_rect(pause, LINE, false, 1.0)
 	for x: float in [-6.5, 6.5]:
 		draw_rect(Rect2(pause.get_center() + Vector2(x - 2.7, -11.0), Vector2(5.4, 22.0)), Color.WHITE)
+
+
+func _draw_mic() -> void:
+	var square := _mic_square()
+	var is_on := _mic_is_on()
+	draw_rect(square, HELD if _mic_finger != -1 else GLASS)
+	draw_rect(square, MicSign.GREEN if is_on else LINE, false, 2.0 if is_on else 1.0)
+	MicSign.draw(self, square.get_center(), 40.0, is_on, _mic_hears())
+	draw_string(FONT, Vector2(square.position.x - 20.0, square.end.y + 18.0), "MIC ON" if is_on else "MIC OFF", HORIZONTAL_ALIGNMENT_CENTER, square.size.x + 40.0, 16, Color(MicSign.GREEN if is_on else INK, 0.85))
 
 
 ## A bright ring round what the tip is about, or an arrow both ways where the thumb slides.
