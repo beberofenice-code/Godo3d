@@ -92,6 +92,16 @@ func drive(to: float, seconds: float) -> void:
 	tween.tween_property(_engine, "pitch_scale", 1.5, seconds)
 
 
+## Later, on the road, without the siren. Or nothing at all.
+func sound_like_a_ride(on: bool) -> void:
+	_siren.stop()
+	_horn.stop()
+	if not on:
+		_engine.stop()
+	elif not _engine.playing:
+		_engine.play()
+
+
 func _physics_process(delta: float) -> void:
 	_time = fmod(_time + delta, 2.0 * FLASHES)
 	_left.visible = _time < FLASHES

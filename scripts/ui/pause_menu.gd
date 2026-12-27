@@ -61,6 +61,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		go_back()
 
 
+## The game is over, and nobody comes back to this level.
+static func forget() -> void:
+	_pause_later = false
+
+
 func _process(_delta: float) -> void:
 	if _pause_later and not _player.frozen:
 		_pause_later = false

@@ -24,6 +24,7 @@ shadow_size = 18
 layer = 30
 script = ExtResource("1")
 main_menu_scene = "res://scenes/ui/main_menu.tscn"
+clip_scene = "res://scenes/clip/october_1988.tscn"
 
 [node name="Root" type="Control" parent="."]
 anchors_preset = 15

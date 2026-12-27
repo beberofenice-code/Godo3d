@@ -3,7 +3,7 @@ extends Node3D
 ## Outside the front doors, sheet 00, for the ending. Pedro stands there with the ambulance of the midnight run. The patients
 ## wait in the lobby, and he fetches them one by one. Once the first one is in, Dr. Jose breaks through the side door. He
 ## walks round in the lobby, slowed by the tone, and the turnstiles stop him. With everybody in, Pedro drives off, and Dr.
-## Jose stands in the front doors and looks after them. Hidden until the doors open.
+## Jose stands in the front doors and looks after them. Then scripts/ui/ending_screen.gd goes on. Hidden until the doors open.
 
 ## Beyond this he is in the open.
 const CLEAR_OF_DOORS := 2.6
@@ -28,6 +28,8 @@ const NEAR_CAR := 9.0
 const DRIVES_TO := 58.0
 const DRIVES_FOR := 9.5
 const HE_COMES_AFTER := 1.6
+## One of the patients begins to tell what happened to him.
+const SPEAKS_AFTER := 5.6
 const FEAR := 0.8
 const DARK := Color(0.045, 0.06, 0.075)
 const LIT := Color(1.0, 0.72, 0.36)
@@ -94,6 +96,7 @@ func begin(player: Player) -> void:
 	walking = true
 	visible = true
 	patients.evacuating = true
+	ending.prepare()
 	Music.hush()
 	$OpenGate.visible = true
 	_wall(false)
@@ -244,8 +247,10 @@ func drive() -> void:
 		pass
 	await get_tree().create_timer(HE_COMES_AFTER, false, true).timeout
 	jose.look_after(to_global(LOOKS_AFTER))
-	await get_tree().create_timer(DRIVES_FOR - HE_COMES_AFTER, false, true).timeout
-	ending.play(_player, _wind)
+	await get_tree().create_timer(SPEAKS_AFTER - HE_COMES_AFTER, false, true).timeout
+	_player.hud.show_subtitle("%s: %s" % [OctoberClip.TELLERS[ending.teller()][0], OctoberClip.FIRST_WORDS])
+	await get_tree().create_timer(DRIVES_FOR - SPEAKS_AFTER, false, true).timeout
+	ending.play(_player, _wind, ambulance, $Moonlight)
 
 
 func _ride() -> void:

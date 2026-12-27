@@ -55,6 +55,13 @@ static func speak_up() -> void:
 		it._hushed = null
 
 
+## Quiet, whatever plays now.
+static func fade_out() -> void:
+	if it:
+		hush()
+		it._enter(Mood.NONE)
+
+
 ## The song of the ending. It goes on in the main menu until it is over.
 static func end() -> void:
 	if it:

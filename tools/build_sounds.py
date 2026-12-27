@@ -774,3 +774,27 @@ save('radio_call', beep * .5 + .30 * hiss / np.abs(hiss).max() * np.clip((s - .1
 
 # Somebody alive in the drawer wall of the morgue: three knocks from the inside.
 save('drawer_knock', hall(mix(1.6, *[(heard('impactMetal_heavy_00%d' % (0, 2, 0)[k], .62 + .03 * k, 70), .38 * k, .9 - .15 * k) for k in range(3)], *[(boom(.2, 88, 40), .38 * k, .6) for k in range(3)]), .35), .75, '')
+
+# The clip after the ride, "October 1988". A gurney at a run down the hallway: loose wheels, rattling rails and two people
+# in soft shoes. Loops.
+s = t(2.48)
+
+
+def round_and_round(*parts):
+    """parts: (sound, when in s, how loud). What goes over the end comes in at the beginning."""
+    x = np.zeros(len(s))
+    for one, at, size in parts:
+        np.add.at(x, (int(at * RATE) + np.arange(len(one))) % len(s), size * one)
+    return x
+
+
+rolls = band(halls.normal(size=len(s)), 160, 1500) * (.6 + .4 * np.sin(2 * np.pi * s * 8 / 2.48 * 2) ** 2)
+steps = [(heard(('footstep01', 'footstep07', 'footstep05')[k % 3], 1.05 + .06 * (k % 2), 120), .31 * k + (.17 if who else 0), .55 if who else .8) for who in range(2) for k in range(8)]
+rattle = [(heard('impactMetal_light_00%d' % halls.integers(4), halls.uniform(.9, 1.5), 500), halls.uniform(0, 2.48), halls.uniform(.10, .30)) for _ in range(22)]
+save('gurney', round_and_round((rolls / np.abs(rolls).max(), 0, .55), *steps, *rattle), .7, '')
+
+# Under the bad part of it: low notes that lie too close together, with something breathing in them. Loops.
+s = t(12)
+low = sum(size * np.sin(2 * np.pi * round(f * 12) / 12 * s + phase) for f, size, phase in ((41.2, 1, 0), (43.7, .8, 1), (61.7, .5, 2), (82.4, .5, .5), (87.3, .45, 1.7), (123.5, .3, 0), (174.6, .26, 1), (185.0, .24, 2.2), (261.6, .12, .3), (277.2, .12, 1.1)))
+air = band(halls.normal(size=len(s)), 180, 900)
+save('october', low * (.8 + .2 * np.sin(2 * np.pi * s / 6)) + 1.1 * air / np.abs(air).max() * np.sin(np.pi * s / 4) ** 4, .8, '')

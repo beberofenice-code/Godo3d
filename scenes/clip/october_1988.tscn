@@ -1,0 +1,628 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/october_clip.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/clip/october_sets.scn" id="2"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/barlow_condensed_700.woff2" id="3"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_700.ttf" id="4"]
+[ext_resource type="Shader" path="res://assets/characters/jose/glare.gdshader" id="5"]
+[ext_resource type="Shader" path="res://assets/characters/jose/beam.gdshader" id="6"]
+[ext_resource type="Shader" path="res://assets/shaders/moving_sheet.gdshader" id="7"]
+[ext_resource type="Shader" path="res://assets/shaders/slither.gdshader" id="8"]
+[ext_resource type="Shader" path="res://assets/shaders/black_vein.gdshader" id="9"]
+[ext_resource type="Shader" path="res://assets/shaders/growth.gdshader" id="10"]
+[ext_resource type="Shader" path="res://assets/shaders/heart_world.gdshader" id="11"]
+[ext_resource type="Shader" path="res://assets/shaders/dawn_sky.gdshader" id="12"]
+[ext_resource type="Shader" path="res://assets/shaders/film_frame.gdshader" id="13"]
+[ext_resource type="Texture2D" path="res://assets/textures/oc_sun.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/textures/window_moon.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/textures/or_stain.png" id="16"]
+[ext_resource type="PackedScene" path="res://assets/characters/october/doctor.glb" id="17"]
+[ext_resource type="PackedScene" path="res://assets/characters/october/operating.glb" id="18"]
+[ext_resource type="PackedScene" path="res://assets/characters/october/nurse.glb" id="19"]
+[ext_resource type="PackedScene" path="res://assets/characters/october/case14.glb" id="20"]
+[ext_resource type="Material" path="res://assets/characters/jose/body.tres" id="21"]
+[ext_resource type="Material" path="res://assets/characters/jose/wet.tres" id="22"]
+[ext_resource type="Material" path="res://assets/characters/jose/metal.tres" id="23"]
+[ext_resource type="Material" path="res://assets/characters/jose/vein.tres" id="24"]
+[ext_resource type="PackedScene" path="res://assets/characters/jose/jose.glb" id="25"]
+[ext_resource type="Material" path="res://assets/characters/nurse/body.tres" id="26"]
+[ext_resource type="Material" path="res://assets/characters/nurse/void.tres" id="27"]
+[ext_resource type="PackedScene" path="res://assets/characters/nurse/nurse.glb" id="28"]
+[ext_resource type="Material" path="res://assets/characters/stalker/body.tres" id="29"]
+[ext_resource type="Material" path="res://assets/characters/stalker/glow.tres" id="30"]
+[ext_resource type="Material" path="res://assets/characters/stalker/hard.tres" id="31"]
+[ext_resource type="Material" path="res://assets/characters/stalker/blade.tres" id="32"]
+[ext_resource type="PackedScene" path="res://assets/characters/stalker/stalker.glb" id="33"]
+[ext_resource type="ArrayMesh" path="res://assets/models/oc_sheet.res" id="34"]
+[ext_resource type="ArrayMesh" path="res://assets/models/oc_cloth.res" id="35"]
+[ext_resource type="ArrayMesh" path="res://assets/models/oc_escape.res" id="36"]
+[ext_resource type="ArrayMesh" path="res://assets/models/growth.res" id="37"]
+[ext_resource type="ArrayMesh" path="res://assets/models/oc_ward_growth.res" id="38"]
+[ext_resource type="AudioStream" path="res://assets/characters/nurse/sounds/hum.wav" id="39"]
+[ext_resource type="AudioStream" path="res://assets/sounds/gurney.wav" id="40"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tube_hum.wav" id="41"]
+[ext_resource type="AudioStream" path="res://assets/sounds/night_wind.wav" id="42"]
+[ext_resource type="AudioStream" path="res://assets/sounds/heart_flat.wav" id="43"]
+[ext_resource type="AudioStream" path="res://assets/sounds/october.wav" id="44"]
+
+[sub_resource type="Environment" id="Air"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0, 0, 0, 1)
+ambient_light_energy = 0.0
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0, 0, 0, 1)
+fog_density = 0.0
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="SheetSkin"]
+shader = ExtResource("7")
+
+[sub_resource type="ShaderMaterial" id="ClothSkin"]
+shader = ExtResource("7")
+shader_parameter/cloth = Color(0.36, 0.56, 0.5, 1)
+shader_parameter/window = 1.0
+
+[sub_resource type="ShaderMaterial" id="EscapeSkin"]
+shader = ExtResource("8")
+
+[sub_resource type="ShaderMaterial" id="VeinSkin"]
+shader = ExtResource("9")
+
+[sub_resource type="ShaderMaterial" id="GrowthSkin"]
+shader = ExtResource("10")
+shader_parameter/skin = Color(0.1, 0.045, 0.055, 1)
+
+[sub_resource type="ShaderMaterial" id="HeartSkin"]
+shader = ExtResource("11")
+
+[sub_resource type="ShaderMaterial" id="SkySkin"]
+shader = ExtResource("12")
+
+[sub_resource type="ShaderMaterial" id="FilmSkin"]
+shader = ExtResource("13")
+
+[sub_resource type="ShaderMaterial" id="FlameSkin"]
+shader = ExtResource("5")
+shader_parameter/glare_color = Color(1, 0.62, 0.26, 1)
+shader_parameter/strength = 1.6
+shader_parameter/aim = 0.0
+
+[sub_resource type="ShaderMaterial" id="GlareSkin"]
+shader = ExtResource("5")
+shader_parameter/strength = 1.1
+shader_parameter/aim = 3.0
+
+[sub_resource type="ShaderMaterial" id="BeamSkin"]
+shader = ExtResource("6")
+shader_parameter/strength = 0.2
+
+[sub_resource type="StandardMaterial3D" id="SunPatch"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(1, 0.72, 0.38, 0.4)
+albedo_texture = ExtResource("14")
+
+[sub_resource type="StandardMaterial3D" id="MoonPatch"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(0.42, 0.58, 0.9, 0.34)
+albedo_texture = ExtResource("14")
+
+[sub_resource type="StandardMaterial3D" id="Tar"]
+albedo_color = Color(0.012, 0.012, 0.016, 1)
+roughness = 0.08
+metallic_specular = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Tube0Skin"]
+shading_mode = 0
+albedo_color = Color(0.93, 1, 0.96, 1)
+
+[sub_resource type="StandardMaterial3D" id="Tube1Skin"]
+shading_mode = 0
+albedo_color = Color(0.93, 1, 0.96, 1)
+
+[sub_resource type="StandardMaterial3D" id="Tube2Skin"]
+shading_mode = 0
+albedo_color = Color(0.93, 1, 0.96, 1)
+
+[sub_resource type="QuadMesh" id="SunQuad"]
+size = Vector2(2.1, 1.9)
+
+[sub_resource type="QuadMesh" id="GlareQuad"]
+size = Vector2(1, 1)
+
+[sub_resource type="QuadMesh" id="HeartQuad"]
+size = Vector2(0.4, 0.26)
+
+[sub_resource type="BoxMesh" id="TubeBox"]
+size = Vector3(1.22, 0.03, 0.26)
+
+[sub_resource type="CylinderMesh" id="BeamCone"]
+top_radius = 0.035
+bottom_radius = 0.83
+height = 5.0
+radial_segments = 20
+rings = 6
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="PoolDisc"]
+top_radius = 0.62
+bottom_radius = 0.66
+height = 0.02
+radial_segments = 22
+rings = 1
+
+[sub_resource type="SphereMesh" id="DropBall"]
+radius = 0.022
+height = 0.10
+radial_segments = 8
+rings = 5
+
+[sub_resource type="SphereMesh" id="SkyDome"]
+radius = 700.0
+height = 1400.0
+radial_segments = 32
+rings = 24
+
+[sub_resource type="LabelSettings" id="LineLook"]
+font_size = 30
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+
+[node name="OctoberClip" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Camera" type="Camera3D" parent="."]
+environment = SubResource("Air")
+fov = 40.0
+near = 0.04
+far = 900.0
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="Sets" parent="Places" instance=ExtResource("2")]
+
+[node name="Cast" type="Node3D" parent="Places"]
+
+[node name="Doctor" parent="Places/Cast" instance=ExtResource("17")]
+
+[node name="Operating" parent="Places/Cast" instance=ExtResource("18")]
+
+[node name="Nurse" parent="Places/Cast" instance=ExtResource("19")]
+
+[node name="Case14" parent="Places/Cast" instance=ExtResource("20")]
+
+[node name="Jose" parent="Places/Cast" instance=ExtResource("25")]
+metadata/skins = [ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24")]
+
+[node name="NightNurse" parent="Places/Cast" instance=ExtResource("28")]
+metadata/skins = [ExtResource("26"), ExtResource("27")]
+
+[node name="Stalker" parent="Places/Cast" instance=ExtResource("33")]
+metadata/skins = [ExtResource("29"), ExtResource("30"), ExtResource("31"), ExtResource("32")]
+
+[node name="Sheet" type="MeshInstance3D" parent="Places"]
+material_override = SubResource("SheetSkin")
+mesh = ExtResource("34")
+
+[node name="Cloth" type="MeshInstance3D" parent="Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.94, 0.07, 0)
+material_override = SubResource("ClothSkin")
+mesh = ExtResource("35")
+
+[node name="Escape" type="MeshInstance3D" parent="Places"]
+material_override = SubResource("EscapeSkin")
+mesh = ExtResource("36")
+metadata/vein = SubResource("VeinSkin")
+
+[node name="Growth" type="MeshInstance3D" parent="Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -8, 8.2)
+material_override = SubResource("GrowthSkin")
+cast_shadow = 0
+mesh = ExtResource("37")
+
+[node name="WardGrowth" type="MeshInstance3D" parent="Places"]
+material_override = SubResource("GrowthSkin")
+cast_shadow = 0
+mesh = ExtResource("38")
+
+[node name="Heart" type="MeshInstance3D" parent="Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 1.24, -0.762)
+material_override = SubResource("HeartSkin")
+cast_shadow = 0
+mesh = SubResource("HeartQuad")
+
+[node name="Day" type="Node3D" parent="Places"]
+
+[node name="Sun" type="SpotLight3D" parent="Places/Day" groups=["throws_shadows"]]
+transform = Transform3D(-0.85001, 0.13984, -0.50787, 0, 0.96412, 0.26547, 0.52677, 0.22566, -0.81951, -3.2, 3.1, -6.6)
+light_color = Color(1, 0.80, 0.52, 1)
+light_energy = 3.4
+spot_range = 16.0
+spot_angle = 43.0
+spot_attenuation = 0.6
+shadow_bias = 0.05
+shadow_normal_bias = 1.0
+
+[node name="Room" type="OmniLight3D" parent="Places/Day"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 2.4, -3.2)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 0.35
+omni_range = 8.0
+
+[node name="Patch" type="MeshInstance3D" parent="Places/Day"]
+transform = Transform3D(-1, 0.28, 0, 0, 1, 0, 0, 0, -1, 2.45, 1.5, 1.12)
+material_override = SubResource("SunPatch")
+cast_shadow = 0
+mesh = SubResource("SunQuad")
+
+[node name="Patch2" type="MeshInstance3D" parent="Places/Day"]
+transform = Transform3D(-1, 0.28, 0, 0, 1, 0, 0, 0, -1, -0.35, 1.62, 1.12)
+material_override = SubResource("SunPatch")
+cast_shadow = 0
+mesh = SubResource("SunQuad")
+
+[node name="Hallway" type="Node3D" parent="Places"]
+
+[node name="Tube0" type="OmniLight3D" parent="Places/Hallway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0)
+light_color = Color(0.82, 1, 0.94, 1)
+light_energy = 1.7
+omni_range = 5.5
+
+[node name="Tube1" type="OmniLight3D" parent="Places/Hallway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 3)
+light_color = Color(0.82, 1, 0.94, 1)
+light_energy = 1.7
+omni_range = 5.5
+
+[node name="Tube2" type="OmniLight3D" parent="Places/Hallway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 6)
+light_color = Color(0.82, 1, 0.94, 1)
+light_energy = 1.7
+omni_range = 5.5
+
+[node name="Theatre" type="Node3D" parent="Places"]
+
+[node name="Lamp" type="SpotLight3D" parent="Places/Theatre" groups=["throws_shadows"]]
+transform = Transform3D(-0.99875, 0.0032351, 0.049833, 0.049938, 0.064702, 0.99665, 0, 0.9979, -0.064783, 0.05, 2.9, -0.18)
+light_color = Color(0.96, 1, 0.97, 1)
+light_energy = 9.0
+spot_range = 5.0
+spot_angle = 48.0
+spot_attenuation = 0.8
+spot_angle_attenuation = 0.8
+shadow_bias = 0.05
+shadow_normal_bias = 1.0
+
+[node name="Fill" type="OmniLight3D" parent="Places/Theatre"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 2.6, 1.6)
+light_color = Color(0.75, 0.95, 0.92, 1)
+light_energy = 0.55
+omni_range = 7.0
+
+[node name="Glow" type="OmniLight3D" parent="Places/Theatre"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.35)
+light_color = Color(1, 0.16, 0.14, 1)
+light_energy = 0.0
+omni_range = 2.6
+
+[node name="Dark" type="Node3D" parent="Places"]
+
+[node name="Red" type="OmniLight3D" parent="Places/Dark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.5)
+light_color = Color(1, 0.18, 0.15, 1)
+light_energy = 0.4
+omni_range = 3.2
+
+[node name="Edge" type="OmniLight3D" parent="Places/Dark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 2.4, -2.2)
+light_color = Color(0.5, 0.68, 0.9, 1)
+light_energy = 2.4
+omni_range = 4.0
+
+[node name="Edge2" type="OmniLight3D" parent="Places/Dark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.7, -2)
+light_color = Color(0.4, 0.62, 0.8, 1)
+light_energy = 1.6
+omni_range = 4.0
+
+[node name="Lamp" type="Node3D" parent="Places/Dark"]
+
+[node name="Light" type="SpotLight3D" parent="Places/Dark/Lamp"]
+light_color = Color(0.8627, 0.9333, 1, 1)
+light_energy = 7.0
+spot_range = 16.0
+spot_angle = 13.0
+spot_angle_attenuation = 0.5
+
+[node name="Beam" type="MeshInstance3D" parent="Places/Dark/Lamp"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -2.5)
+material_override = SubResource("BeamSkin")
+cast_shadow = 0
+mesh = SubResource("BeamCone")
+
+[node name="Glare" type="MeshInstance3D" parent="Places/Dark/Lamp"]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, -0.03)
+material_override = SubResource("GlareSkin")
+cast_shadow = 0
+extra_cull_margin = 1.0
+mesh = SubResource("GlareQuad")
+
+[node name="Night" type="Node3D" parent="Places"]
+
+[node name="Tube0" type="MeshInstance3D" parent="Places/Night"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 3.095, -2.2)
+material_override = SubResource("Tube0Skin")
+cast_shadow = 0
+mesh = SubResource("TubeBox")
+
+[node name="Light" type="OmniLight3D" parent="Places/Night/Tube0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+light_color = Color(0.82, 0.97, 1, 1)
+light_energy = 1.25
+omni_range = 5.5
+
+[node name="Tube1" type="MeshInstance3D" parent="Places/Night"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3.095, -2.2)
+material_override = SubResource("Tube1Skin")
+cast_shadow = 0
+mesh = SubResource("TubeBox")
+
+[node name="Light" type="OmniLight3D" parent="Places/Night/Tube1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+light_color = Color(0.82, 0.97, 1, 1)
+light_energy = 1.25
+omni_range = 5.5
+
+[node name="Tube2" type="MeshInstance3D" parent="Places/Night"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 3.095, -2.2)
+material_override = SubResource("Tube2Skin")
+cast_shadow = 0
+mesh = SubResource("TubeBox")
+
+[node name="Light" type="OmniLight3D" parent="Places/Night/Tube2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+light_color = Color(0.82, 0.97, 1, 1)
+light_energy = 1.25
+omni_range = 5.5
+
+[node name="Flame" type="Node3D" parent="Places/Night"]
+
+[node name="Glow" type="MeshInstance3D" parent="Places/Night/Flame"]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
+material_override = SubResource("FlameSkin")
+cast_shadow = 0
+extra_cull_margin = 1.0
+mesh = SubResource("GlareQuad")
+
+[node name="Light" type="OmniLight3D" parent="Places/Night/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.12)
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 2.4
+omni_range = 5.0
+
+[node name="Moon" type="Node3D" parent="Places"]
+
+[node name="Beam" type="SpotLight3D" parent="Places/Moon" groups=["throws_shadows"]]
+transform = Transform3D(-0.85001, 0.13984, -0.50787, 0, 0.96412, 0.26547, 0.52677, 0.22566, -0.81951, -3.2, 3.1, -6.6)
+light_color = Color(0.55, 0.70, 1, 1)
+light_energy = 3.0
+spot_range = 16.0
+spot_angle = 43.0
+spot_attenuation = 0.6
+shadow_bias = 0.05
+shadow_normal_bias = 1.0
+
+[node name="Patch" type="MeshInstance3D" parent="Places/Moon"]
+transform = Transform3D(-1, 0.28, 0, 0, 1, 0, 0, 0, -1, 2.45, 1.5, 1.12)
+material_override = SubResource("MoonPatch")
+cast_shadow = 0
+mesh = SubResource("SunQuad")
+
+[node name="Patch2" type="MeshInstance3D" parent="Places/Moon"]
+transform = Transform3D(-1, 0.28, 0, 0, 1, 0, 0, 0, -1, -0.35, 1.62, 1.12)
+material_override = SubResource("MoonPatch")
+cast_shadow = 0
+mesh = SubResource("SunQuad")
+
+[node name="Cellar" type="Node3D" parent="Places"]
+
+[node name="Light" type="SpotLight3D" parent="Places/Cellar" groups=["throws_shadows"]]
+transform = Transform3D(0.97014, -0.068931, 0.23253, 0, 0.95876, 0.28421, -0.24254, -0.27572, 0.93014, 0.8, 2.3, -2.4)
+light_color = Color(0.72, 0.9, 1, 1)
+light_energy = 6.0
+spot_range = 13.0
+spot_angle = 50.0
+shadow_bias = 0.05
+shadow_normal_bias = 1.0
+
+[node name="Near" type="OmniLight3D" parent="Places/Cellar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.6, 0.4)
+light_color = Color(0.6, 0.78, 0.86, 1)
+light_energy = 1.5
+omni_range = 5.0
+
+[node name="Far" type="OmniLight3D" parent="Places/Cellar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.9, -12)
+light_color = Color(0.55, 0.82, 0.78, 1)
+light_energy = 3.2
+omni_range = 8.0
+
+[node name="Pool" type="MeshInstance3D" parent="Places/Cellar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.012, -4.2)
+material_override = SubResource("Tar")
+cast_shadow = 0
+mesh = SubResource("PoolDisc")
+
+[node name="Drop0" type="MeshInstance3D" parent="Places/Cellar"]
+material_override = SubResource("Tar")
+cast_shadow = 0
+mesh = SubResource("DropBall")
+
+[node name="Drop1" type="MeshInstance3D" parent="Places/Cellar"]
+material_override = SubResource("Tar")
+cast_shadow = 0
+mesh = SubResource("DropBall")
+
+[node name="Dawn" type="Node3D" parent="Places"]
+
+[node name="Sun" type="DirectionalLight3D" parent="Places/Dawn"]
+transform = Transform3D(-0.99682, -0.013324, 0.078624, 0, 0.98594, 0.16708, -0.079745, 0.16654, -0.9828, 0, 0, 0)
+light_color = Color(1, 0.70, 0.42, 1)
+light_energy = 1.7
+
+[node name="Sky" type="MeshInstance3D" parent="Places/Dawn"]
+material_override = SubResource("SkySkin")
+cast_shadow = 0
+mesh = SubResource("SkyDome")
+
+[node name="Once" type="Node" parent="."]
+
+[node name="Sound0" type="AudioStreamPlayer" parent="Once"]
+bus = &"SFX"
+
+[node name="Sound1" type="AudioStreamPlayer" parent="Once"]
+bus = &"SFX"
+
+[node name="Sound2" type="AudioStreamPlayer" parent="Once"]
+bus = &"SFX"
+
+[node name="Sound3" type="AudioStreamPlayer" parent="Once"]
+bus = &"SFX"
+
+[node name="Sound4" type="AudioStreamPlayer" parent="Once"]
+bus = &"SFX"
+
+[node name="Sound5" type="AudioStreamPlayer" parent="Once"]
+bus = &"SFX"
+
+[node name="Beds" type="Node" parent="."]
+
+[node name="Hum" type="AudioStreamPlayer" parent="Beds"]
+stream = ExtResource("39")
+volume_db = -14.0
+bus = &"SFX"
+
+[node name="Wheels" type="AudioStreamPlayer" parent="Beds"]
+stream = ExtResource("40")
+volume_db = -30.0
+bus = &"SFX"
+
+[node name="Tubes" type="AudioStreamPlayer" parent="Beds"]
+stream = ExtResource("41")
+volume_db = -20.0
+bus = &"SFX"
+
+[node name="Wind" type="AudioStreamPlayer" parent="Beds"]
+stream = ExtResource("42")
+volume_db = -14.0
+bus = &"SFX"
+
+[node name="Drone" type="AudioStreamPlayer" parent="Beds"]
+stream = ExtResource("44")
+volume_db = -24.0
+bus = &"SFX"
+
+[node name="Tone" type="AudioStreamPlayer" parent="Beds"]
+stream = ExtResource("43")
+volume_db = -14.0
+bus = &"SFX"
+
+[node name="Screen" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Frame" type="ColorRect" parent="Screen"]
+unique_name_in_owner = true
+material = SubResource("FilmSkin")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Black" type="ColorRect" parent="Screen"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Card" type="VBoxContainer" parent="Screen"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+alignment = 1
+
+[node name="Title" type="Label" parent="Screen/Card"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.851, 0.2196, 0.1608, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 92
+text = "OCTOBER 1988"
+horizontal_alignment = 1
+
+[node name="Where" type="Label" parent="Screen/Card"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4784, 0.5333, 0.5882, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 24
+text = "WAIPU HOSPITAL"
+horizontal_alignment = 1
+
+[node name="Stamp" type="Label" parent="Screen"]
+unique_name_in_owner = true
+offset_left = 48.0
+offset_top = 60.0
+offset_right = 800.0
+offset_bottom = 90.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93, 0.92, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 20
+
+[node name="Line" type="Label" parent="Screen"]
+unique_name_in_owner = true
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 140.0
+offset_top = -140.0
+offset_right = -140.0
+offset_bottom = -34.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.95, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 2
+
+[node name="Skip" type="Button" parent="Screen"]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -190.0
+offset_top = 40.0
+offset_right = -40.0
+offset_bottom = 126.0
+focus_mode = 0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 30
+text = "SKIP"

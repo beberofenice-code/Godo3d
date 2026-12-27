@@ -26,6 +26,8 @@ const ORDERS := ["freed", "follow", "board", "ring_in"]
 var evacuating := false
 var has_called := false
 
+## The clip after the ride shows this one itself, see scripts/october_clip.gd.
+var _doubled := ""
 var _all: Dictionary[String, Patient] = {}
 var _was_loaded := false
 var _here_for := 0.0
@@ -70,6 +72,19 @@ func names() -> PackedStringArray:
 	return here
 
 
+## Somebody else is there in his place, on the bench. Returns which seat it is.
+func double(id: String) -> int:
+	_doubled = id
+	var one := _all[id]
+	if one.sits_on() >= RescueAmbulance.ON_BENCH:
+		for other: Patient in _all.values():
+			if other.sits_on() == 0:
+				other.change_to(one.sits_on())
+		one.change_to(0)
+	one.visible = false
+	return maxi(one.sits_on(), 0)
+
+
 func led_by(who: Player) -> Patient:
 	var id := Network.it.my_id() if Network.in_match() else 1
 	for one: Patient in _all.values():
@@ -81,7 +96,7 @@ func led_by(who: Player) -> Patient:
 func _physics_process(delta: float) -> void:
 	for one: Patient in _all.values():
 		var off := one.global_position - player.global_position
-		one.visible = absf(off.y) < 3.0 and off.length() < SEEN_FROM
+		one.visible = absf(off.y) < 3.0 and off.length() < SEEN_FROM and one.id != _doubled
 		if one.state == Patient.State.FREE and (off.length() > OUT_OF_SIGHT or absf(off.y) > 3.0):
 			one.wait_in_lobby()
 	if not has_called and boilers.crawl.state == VeinCrawl.State.SEALED and safe() >= NEEDED and FrontDoors.LOBBY.has_point(player.global_position):

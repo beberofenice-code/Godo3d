@@ -35,8 +35,31 @@ def cloth(p):
     return blend(blend(trunk(p), only('LeftUpperLeg'), low * (1 + side) / 2), only('RightUpperLeg'), low * (1 - side) / 2 / max(.15, 1 - low * (1 + side) / 2))
 
 
-def body(who):
+def stains(m, gown):
+    for x, y, w, h in ((-.06, 1.02, .09, .10), (.05, .70, .12, .09), (.10, 1.22, .05, .07)):
+        z = .122 if y > 1.1 else .118 if y > .9 else .150
+        m.quad(((x - w / 2, y - h * .4, z), (x + w * .4, y - h / 2, z), (x + w / 2, y + h * .3, z), (x - w * .3, y + h / 2, z)), shade(STAIN, -.05) if x < 0 else shade(gown, -.30), cloth, out_dir=(0, 0, 1))
+
+
+def arm_bandage(m, A):
+    m.loft([((.262, 1.115, 0), .038, .042, .043), ((.275, 1.04, .012), .038, .043, .043), ((.296, .95, .032), .032, .037, .037)], lambda j, a: shade(BAND, -.10 * (int(a / 45) % 2)), A, n=8, caps=(False, False))
+
+
+def head_bandage(m):
+    m.loft([((0, 1.695, -.002), .083, .087, .106), ((0, 1.735, -.004), .083, .083, .106)], lambda j, a: shade(BAND, -.08 * (int(a / 36) % 2)), HD, n=14, caps=(False, False), power=2.4)
+    m.box((.052, 1.716, .068), (.034, .026, .010), STAIN, HD, euler(y=38))
+
+
+def arm_stain(m, A):
+    m.box((.300, 1.03, .018), (.012, .06, .04), STAIN, A)
+
+
+def body(who, before=False, left_hand=None):
+    """before: on the ward, before October, without what tools/build_october.py adds as parts of their own.
+    left_hand(m, skin, hand, fingers): a better one, for the last picture."""
     gown, flesh, hair, style, hurt, long_sleeves = PEOPLE[who]
+    if before:
+        hurt, long_sleeves = 'none', False
     m = Mesh(seed=len(who) * 31)
     # legs and bare feet
     for side, s in (('Left', 1), ('Right', -1)):
@@ -58,9 +81,8 @@ def body(who):
            lambda j, a: shade(gown, (.06 if j >= 7 else -.10 if j == 0 else 0) - (.13 if int(a / 24) % 2 and j < 6 else 0) - (.08 if 80 < a < 280 else 0)), cloth, n=15, power=2.3, caps=(True, False))
     for y in (1.36, 1.12):
         m.box((0, y, -.128 if y > 1.2 else -.112), (.05, .012, .012), shade(gown, .20), trunk)                          # the ties
-    for x, y, w, h in ((-.06, 1.02, .09, .10), (.05, .70, .12, .09), (.10, 1.22, .05, .07)):                            # stains
-        z = .122 if y > 1.1 else .118 if y > .9 else .150
-        m.quad(((x - w / 2, y - h * .4, z), (x + w * .4, y - h / 2, z), (x + w / 2, y + h * .3, z), (x - w * .3, y + h / 2, z)), shade(STAIN, -.05) if x < 0 else shade(gown, -.30), cloth, out_dir=(0, 0, 1))
+    if not before:
+        stains(m, gown)
     # neck and head, hollow cheeks
     m.loft([((0, 1.42, -.012), .056, .050, .058), ((0, 1.50, -.010), .043, .042, .050), ((0, 1.58, -.004), .045, .042, .052)], shade(flesh, -.14),
            lambda p: blend(blend(UC, only('Neck'), smooth((p[1] - 1.45) / .06)), HD, smooth((p[1] - 1.555) / .05 + .5)), n=9, caps=(False, False))
@@ -91,8 +113,7 @@ def body(who):
             drop = -.02 - .05 * (i % 3) if style == 'wild' else -.09
             m.spike((c + d * .074 - e * .016, c + d * .074 + e * .016, c + d * .055 + (0, .03, 0)), c + d * (.112 if style == 'wild' else .090) + e * .02 + (0, drop, 0), shade(hair, .10), HD)
     if hurt == 'head':
-        m.loft([((0, 1.695, -.002), .083, .087, .106), ((0, 1.735, -.004), .083, .083, .106)], lambda j, a: shade(BAND, -.08 * (int(a / 36) % 2)), HD, n=14, caps=(False, False), power=2.4)
-        m.box((.052, 1.716, .068), (.034, .026, .010), STAIN, HD, euler(y=38))
+        head_bandage(m)
     # arms
     for side, s in (('Left', 1), ('Right', -1)):
         A, H, G = arm(side), only(side + 'Hand'), only(side + 'MiddleProximal')
@@ -105,13 +126,16 @@ def body(who):
                    lambda j, a: shade(gown, -.04 - .08 * (int(a / 40) % 2)), A, n=8)
             m.box((s * .305, .905, .045), (.10, .035, .10), '#7a5a3a', A, euler(z=s * 12))
             continue
+        if s > 0 and left_hand:
+            left_hand(m, flesh, H, G)
+            continue
         m.loft([((s * .310, .893, .044), .020, .026, .026), ((s * .314, .855, .048), .022, .038, .034), ((s * .318, .805, .050), .020, .040, .038), ((s * .319, .775, .050), .017, .038, .036)], shade(flesh, -.06), H, n=8)
         for z, end in ((.081, .706), (.061, .695), (.040, .700), (.020, .717)):
             m.loft([((s * .319, .790, z), .0088, .0088, .0088), ((s * .310, end, z), .0062, .0062, .0062)], shade(flesh, -.10), G, n=5)
         m.loft([((s * .309, .850, .076), .0100, .0100, .0100), ((s * .299, .775, .106), .0070, .0070, .0070)], shade(flesh, -.08), H, n=5)
         if hurt == 'arm' and s > 0:
-            m.loft([((s * .262, 1.115, 0), .038, .042, .043), ((s * .275, 1.04, .012), .038, .043, .043), ((s * .296, .95, .032), .032, .037, .037)], lambda j, a: shade(BAND, -.10 * (int(a / 45) % 2)), A, n=8, caps=(False, False))
-            m.box((s * .300, 1.03, .018), (.012, .06, .04), STAIN, A)
+            arm_bandage(m, A)
+            arm_stain(m, A)
         if s < 0:
             m.loft([((s * .306, .905, .041), .025, .030, .030), ((s * .309, .892, .044), .025, .030, .030)], '#e8ebe6', A, n=8, caps=(False, False))   # the wristband
     return m
@@ -172,12 +196,13 @@ def cower():
 
 takes = {'Idle': stand(), 'Walk': walk(), 'Cower': cower(), 'Sit': folded(4., .50, 0, 88, 86, 16, 6, 1.)}
 sk = Skeleton(human.bones())
-os.makedirs(OUT, exist_ok=True)
-for who in PEOPLE:
-    m = body(who)
-    rest = skin(m, sk, {}, (0, 0, 0))
-    print(f'{who}: {m.count} triangles, height {rest[:, 1].max():.2f}')
-    animations = human.report(takes, m, sk)
-    path = os.path.join(OUT, who + '.glb')
-    write_glb(path, 'Patient', m, sk, animations, {'body': {'name': 'Body', 'doubleSided': True, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': .9}}})
-    print(f'  {os.path.getsize(path) / 1024:.0f} KB')
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True)
+    for who in PEOPLE:
+        m = body(who)
+        rest = skin(m, sk, {}, (0, 0, 0))
+        print(f'{who}: {m.count} triangles, height {rest[:, 1].max():.2f}')
+        animations = human.report(takes, m, sk)
+        path = os.path.join(OUT, who + '.glb')
+        write_glb(path, 'Patient', m, sk, animations, {'body': {'name': 'Body', 'doubleSided': True, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': .9}}})
+        print(f'  {os.path.getsize(path) / 1024:.0f} KB')

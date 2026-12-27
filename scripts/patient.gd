@@ -199,6 +199,17 @@ func climb_into(car: RescueAmbulance, seat: int) -> void:
 	Sounds.on(self, "cloth")
 
 
+func sits_on() -> int:
+	return _seat if state == State.ABOARD else -1
+
+
+## The clip after the ride shows one of them from near, and he has to sit on the bench for that.
+func change_to(seat: int) -> void:
+	_seat = seat
+	global_transform = _car.seat(_seat)
+	_animations.play("Sit" if _car.has_bench(_seat) else "Cower")
+
+
 ## As at the beginning, for a level without them in its save.
 func _show_bound() -> void:
 	_light_with(layers)
