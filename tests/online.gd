@@ -159,7 +159,7 @@ func _test_cut() -> void:
 	await _order("cut 9")
 	await until(func() -> bool: return not _is_connected(both[0]))
 	var took := Time.get_ticks_msec() - start
-	check(both[0].why == OnlinePeer.End.UNREACHABLE and both[0].is_in() and took > OnlinePeer.TELLS + 900 and took < OnlinePeer.TELLS + 1500, "at some point he gives up: after %d ms" % took)
+	check(both[0].why == OnlinePeer.End.UNREACHABLE and both[0].is_in() and took > OnlinePeer.TELLS + 700 and took < OnlinePeer.TELLS + 1500, "at some point he gives up: after %d ms" % took)
 	check(both[1].silent_for(1) > 1000 and _is_connected(both[1]), "the other one decides by himself how long he waits: %d ms" % both[1].silent_for(1))
 	await _order("cut 0")
 

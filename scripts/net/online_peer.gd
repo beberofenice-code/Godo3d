@@ -264,8 +264,8 @@ func _on_welcome(text: String, now: int) -> void:
 	_next = null
 	_calls = 0
 	_call_at = 0
-	# TCP, TLS and the WebSocket have taken one each.
-	_trip = (now - _called_at) / 3.0
+	# TCP, TLS and the WebSocket have taken one each. It is quick to learn when the line is better than that.
+	_trip = maxf(_trip, (now - _called_at) / 3.0)
 	_socket.set_no_delay(true)
 	_asked_at = 0
 	_sign_at = 0
