@@ -483,8 +483,13 @@ func _test_doors() -> void:
 	room.interact(player)
 	await _agree("Radiology/AirlockDoor", "is_open", true, "a door that shuts by itself opens for both")
 
-	# Both at the same moment.
+	# Both at the same moment. Once so that his turn comes in before the host has told of its own.
 	var lock: TimeLock = level.get_node("Emergency/TriageBooth/Cabinet")
+	var friend: int = Team.it.mates.keys()[0]
+	lock.set_hour(5)
+	SharedWorld.it._on_told(friend, ["fact", "Emergency/TriageBooth/Cabinet", {"hour": 9.0}])
+	check(lock.hour == 5, "what the host turned last counts for the host too, at %d" % lock.hour)
+	await _agree("Emergency/TriageBooth/Cabinet", "hour", 5, "and for the friend")
 	check(await ask("return level.get_node(\"Emergency/TriageBooth/Cabinet\").hours") == lock.hours, "the night has the same answers on both")
 	for i in 6:
 		lock.set_hour(2 + i)

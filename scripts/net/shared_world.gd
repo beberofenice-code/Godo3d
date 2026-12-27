@@ -145,12 +145,14 @@ func _take(path: String, changed: Dictionary, from: int) -> void:
 	if not facts.has(path):
 		return
 	# What this phone has not told yet goes out first, or it would be lost.
+	var before := facts[path].duplicate()
 	look()
 	var sent: Dictionary = _on_the_way.get(path, {})
 	var news := {}
 	for key: String in changed:
 		# Ours comes after his in the line of the host, so ours will count.
-		if sent.get(key, 0) == 0:
+		# The host has its own back at once, but it still came after his.
+		if sent.get(key, 0) == 0 and facts[path].get(key) == before.get(key):
 			news[key] = changed[key]
 	if not news:
 		return
