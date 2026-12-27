@@ -48,7 +48,10 @@ func follow() -> void:
 	# It comes after this one.
 	await get_tree().process_frame
 	var net := Network.it
-	net.joined.connect(func() -> void: step("joined a room" + (" online" if net.line() else "")))
+	net.joined.connect(func() -> void:
+		step("joined a room" + (" online" if net.line() else ""))
+		if net.line():
+			net.line().renewed.connect(func(after: int) -> void: step("a new line after %d ms" % after)))
 	net.line_changed.connect(func(id: int, is_up: bool) -> void: step("line of %d %s" % [id, "is back" if is_up else "is cut"]))
 	net.team_changed.connect(_on_team)
 	net.called.connect(step.bind("co-op: loading"))

@@ -7,6 +7,8 @@ Everything takes LAG ms each way, and up to JITTER more. On PORT + 1 it takes or
     lag 80 40    from now on
     lose 5       so many of 100 pieces come 300 ms late, and all behind them wait, as when one is lost on the way
     hold 4       nothing gets through for 4 s, but the line stays open
+    lost 0       nothing gets through any more on the lines there are, and neither end is told, as when a phone goes from
+                 Wi-Fi to mobile data. New lines work after so many seconds
     cut 3        every line breaks, and for 3 s nobody gets through
 """
 import asyncio
@@ -16,11 +18,12 @@ import time
 
 lag, jitter, lose = 0.0, 0.0, 0.0
 held_until = 0.0
+lost_until = 0.0
 cut_until = 0.0
 lines = set()
 
 
-async def carry(reader, writer):
+async def carry(reader, writer, since):
     pieces = asyncio.Queue()
 
     async def write():
@@ -28,6 +31,8 @@ async def carry(reader, writer):
             due, piece = await pieces.get()
             while (wait := max(due, held_until) - time.monotonic()) > 0:
                 await asyncio.sleep(wait)
+            if since < lost_until:
+                continue
             if not piece:
                 break
             writer.write(piece)
@@ -50,15 +55,16 @@ async def on_line(reader, writer):
     if time.monotonic() < cut_until:
         writer.transport.abort()
         return
+    since = time.monotonic()
     there = await asyncio.open_connection("127.0.0.1", int(sys.argv[2]))
     line = (writer.transport, there[1].transport)
     lines.add(line)
-    await asyncio.gather(carry(reader, there[1]), carry(there[0], writer), return_exceptions=True)
+    await asyncio.gather(carry(reader, there[1], since), carry(there[0], writer, since), return_exceptions=True)
     lines.discard(line)
 
 
 async def on_order(reader, writer):
-    global lag, jitter, lose, held_until, cut_until
+    global lag, jitter, lose, held_until, lost_until, cut_until
     while words := (await reader.readline()).split():
         numbers = [float(word) for word in words[1:]]
         if words[0] == b"lag":
@@ -67,6 +73,8 @@ async def on_order(reader, writer):
             lose = numbers[0] / 100
         elif words[0] == b"hold":
             held_until = time.monotonic() + numbers[0]
+        elif words[0] == b"lost":
+            lost_until = time.monotonic() + numbers[0]
         elif words[0] == b"cut":
             cut_until = time.monotonic() + numbers[0]
             for line in list(lines):

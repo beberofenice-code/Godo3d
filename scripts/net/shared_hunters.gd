@@ -7,8 +7,7 @@ extends Node
 ## the keeper gives it away unless it is busy. Sounds that only one phone knows of go to the keeper. If the keeper leaves
 ## the match, or its line is cut, the host takes over. Alone this node does nothing.
 
-const TELLS := 12.0
-## Of one that stands still.
+## Times a second, of one that stands still. Any other is told of with every step of this phone's player.
 const REPEATS := 2.0
 const ASKS_EVERY := 0.25
 ## So many metres may lie between what the one who asks sees and what is so.
@@ -31,7 +30,6 @@ var _giving: Array[bool] = []
 var _said: Array[Array] = []
 var _said_at: Array[float] = []
 var _asked := {}
-var _since := 0.0
 
 
 func _enter_tree() -> void:
@@ -135,11 +133,19 @@ func give(i: int, to: int, turn: int, state: Dictionary) -> void:
 		hunters[i].puppet = true
 
 
+## Those this phone keeps. Together with the place of its player, because online every message counts, see OnlinePeer.
+func tell() -> void:
+	for i in keepers.size():
+		if keepers[i] != Network.it.my_id() or GameSession.players.size() < 2:
+			continue
+		var says := hunters[i].tell()
+		if says != _said[i] or _said_at[i] > 1.0 / REPEATS:
+			_said[i] = says
+			_said_at[i] = 0.0
+			Network.it.send_hunter(i, turns[i], says)
+
+
 func _physics_process(delta: float) -> void:
-	_since += delta
-	var now := _since >= 1.0 / TELLS
-	if now:
-		_since = fmod(_since, 1.0 / TELLS)
 	for i in hunters.size():
 		_said_at[i] += delta
 		if keepers[i] != Network.it.my_id():
@@ -149,12 +155,6 @@ func _physics_process(delta: float) -> void:
 			var step := _tracks[i].now()
 			if step:
 				hunters[i].follow(step[0], step[1], step[2], delta)
-		elif now and GameSession.players.size() > 1:
-			var says := hunters[i].tell()
-			if says != _said[i] or _said_at[i] > 1.0 / REPEATS:
-				_said[i] = says
-				_said_at[i] = 0.0
-				Network.it.send_hunter(i, turns[i], says)
 
 
 ## He has left, or his line is cut. Then the monster must not stand still for all the others.

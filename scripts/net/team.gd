@@ -62,6 +62,7 @@ func _physics_process(delta: float) -> void:
 	if player.hidden_in:
 		flags |= Teammate.Flag.HIDDEN
 	Network.it.send_move(player.global_position, Vector2(player.rotation.y, player.head.rotation.x), flags)
+	SharedHunters.it.tell()
 
 
 ## The teammates in the hospital. None in a solo game.

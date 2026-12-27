@@ -1,8 +1,8 @@
 extends "res://tests/coop.gd"
 ## Co-op over the internet, with the real room server on this computer and a bad line to it. tests/online.sh starts both:
 ##   tests/online.sh [part ...]
-##   (parts: line, refused, order, cut, asleep, forgotten, jam, room, touch, typed, away, takes_over, too_long, host_dies,
-##   traffic)
+##   (parts: line, refused, order, dead, cut, slow, asleep, forgotten, jam, room, touch, typed, moves, away, takes_over,
+##   too_long, host_dies, traffic)
 
 ## The server itself, and the bad line to it. That one takes orders one port higher, see relay/bad_line.py.
 var good := OS.get_environment("GOOD_ROOMS")
@@ -123,36 +123,105 @@ func _test_order() -> void:
 	await _order("lose 0")
 
 
-## The line breaks in the middle of a talk.
+## The line of the host is dead and neither end is told, as when his phone goes from Wi-Fi to mobile data. Or it only hangs.
+func _test_dead() -> void:
+	await _order("lag 40 20")
+	var both := await _two()
+	var gaps := await _talk(both, 4.0, "lost 0")
+	check(gaps.max() < 1500 and both[0].renewals == 1, "the line is dead: after %d ms he talks on a new one" % gaps.max())
+	gaps = await _talk(both, 5.0, "lost 1")
+	check(gaps.max() < 3000 and both[0].renewals == 2, "without any network for 1 s: %d ms" % gaps.max())
+	gaps = await _talk(both, 3.0, "hold 0.6")
+	check(gaps.max() < 1000 and both[0].renewals == 2, "a short hang is none of its business: %d ms" % gaps.max())
+	gaps = await _talk(both, 4.0, "hold 1.6")
+	check(gaps.max() < 2300, "a longer one ends when the network is back, on whichever line: %d ms" % gaps.max())
+	check(_signs(both[0]) == ["+2"] and _signs(both[1]) == ["+1"], "nobody is told of any of it: %s, %s" % [_signs(both[0]), _signs(both[1])])
+	await _all_arrived(both)
+
+
+## The line of the host breaks, and he knows it at once.
 func _test_cut() -> void:
 	await _order("lag 40 20")
+	var both := await _two()
+	var gaps := await _talk(both, 3.0, "cut 0.1")
+	check(gaps.max() < 900 and both[0].renewals == 1, "the line breaks: %d ms" % gaps.max())
+	gaps = await _talk(both, 3.0, "cut 0.7")
+	check(gaps.max() < 1400 and both[0].renewals == 2, "without any network for 0.7 s: %d ms" % gaps.max())
+	check(_signs(both[0]) == ["+2"] and _signs(both[1]) == ["+1"], "nobody is told of it: %s, %s" % [_signs(both[0]), _signs(both[1])])
+	gaps = await _talk(both, 8.0, "cut 5")
+	check(gaps.max() < 7500 and _signs(both[0]) == ["+2", "cut", "up"], "a long cut is one he should know of: %s after %d ms" % [_signs(both[0]), gaps.max()])
+	check(_signs(both[1]) == ["+1", "away 1", "back 1"] and both[1].silent_for(1) == 0, "and so should the other one: %s" % [_signs(both[1])])
+	await _all_arrived(both)
+
+	# Longer than he has patience for.
+	both[0].patience = 1000
+	var start := Time.get_ticks_msec()
+	await _order("cut 9")
+	await until(func() -> bool: return not _is_connected(both[0]))
+	var took := Time.get_ticks_msec() - start
+	check(both[0].why == OnlinePeer.End.UNREACHABLE and both[0].is_in() and took > OnlinePeer.TELLS + 900 and took < OnlinePeer.TELLS + 1500, "at some point he gives up: after %d ms" % took)
+	check(both[1].silent_for(1) > 1000 and _is_connected(both[1]), "the other one decides by himself how long he waits: %d ms" % both[1].silent_for(1))
+	await _order("cut 0")
+
+
+## A line on which an answer takes a second is slow, not dead.
+func _test_slow() -> void:
+	await _order("lag 350 150")
+	var both := await _two()
+	var gaps := await _talk(both, 14.0, "lose 1")
+	check(both[0].renewals < 3 and _signs(both[0]) == ["+2"] and _signs(both[1]) == ["+1"], "it does not call all the time: %d new lines, %d ms at most between two words" % [both[0].renewals, gaps.max()])
+	await _all_arrived(both)
+	await _order("lag 40 20")
+	await _order("lose 0")
+
+
+## A host over the bad line and a guest over the good one.
+func _two() -> Array[OnlinePeer]:
 	var code := RoomCode.make_online()
 	var host := _call(bad, code, true)
 	host.patience = 20000
 	await until(func() -> bool: return host.is_in())
 	var guest := _call(good, code, false)
 	await until(func() -> bool: return host.peers.size() == 1 and guest.peers.size() == 1)
-	for i in 400:
-		_say(host, 2, "h%d" % i, 0)
-		_say(guest, 1, "g%d" % i, 0)
-		if i in [60, 200]:
-			await until(func() -> bool: return host.is_up)
-			await _order("cut 1.5")
-		await process_frame
-	await until(func() -> bool: return _heard(host).size() >= 400 and _heard(guest).size() >= 400)
-	check(_heard(host) == range(400).map(func(i: int) -> String: return "2/0 g%d" % i), "two cuts, and still every word arrives once and in order")
-	check(_heard(guest) == range(400).map(func(i: int) -> String: return "1/0 h%d" % i), "on both sides")
-	check(_signs(host).count("cut") == 2 and _signs(host).count("up") == 2, "he notices both cuts: %s" % [_signs(host)])
-	check(_signs(guest).count("away 1") == 2 and _signs(guest).count("back 1") == 2 and guest.silent_for(1) == 0, "and so does the other one: %s" % [_signs(guest)])
-	check(host.peers.size() == 1 and guest.peers.size() == 1, "nobody had to leave")
+	for peer: OnlinePeer in [host, guest]:
+		peer.set_meta("words", 0)
+	return [host, guest]
 
-	# Longer than he has patience for.
-	host.patience = 2000
-	await _order("cut 4")
-	await until(func() -> bool: return not _is_connected(host))
-	check(host.why == OnlinePeer.End.UNREACHABLE and host.is_in(), "at some point he gives up")
-	check(guest.silent_for(1) > 1000 and _is_connected(guest), "the other one decides by himself how long he waits: %d ms" % guest.silent_for(1))
-	await _order("lag 0 0")
+
+## Both talk 20 times a second, as in a match, and twice a second say what must arrive. After a second the line gets this
+## order. Returns for how long at most each has heard nothing, in ms.
+func _talk(both: Array[OnlinePeer], seconds: float, order: String) -> Array[int]:
+	var start := Time.get_ticks_msec()
+	var heard_at: Array[int] = [start, start]
+	var longest: Array[int] = [0, 0]
+	var counts: Array[int] = [_heard(both[0]).size(), _heard(both[1]).size()]
+	var rounds := 0
+	while Time.get_ticks_msec() - start < seconds * 1000.0:
+		var now := Time.get_ticks_msec()
+		if order and now - start > 1000:
+			_order(order)
+			order = ""
+		if now - start >= rounds * 50:
+			rounds += 1
+			for i in 2:
+				var must := rounds % 10 == 0
+				both[i].transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE if must else MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED
+				if must:
+					both[i].set_meta("words", both[i].get_meta("words") + 1)
+				_say(both[i], 2 - i, "word %d" % both[i].get_meta("words") if must else "step", 0 if must else 1)
+		await process_frame
+		for i in 2:
+			longest[i] = maxi(longest[i], Time.get_ticks_msec() - heard_at[i])
+			if both[i].get_meta("heard").size() > counts[i]:
+				counts[i] = both[i].get_meta("heard").size()
+				heard_at[i] = Time.get_ticks_msec()
+	return longest
+
+
+func _all_arrived(both: Array[OnlinePeer]) -> void:
+	var words := func(peer: OnlinePeer) -> Array: return _heard(peer).filter(func(what: String) -> bool: return " word " in what).map(func(what: String) -> int: return what.get_slice(" word ", 1).to_int())
+	await until(func() -> bool: return words.call(both[0]).size() >= both[1].get_meta("words") and words.call(both[1]).size() >= both[0].get_meta("words"), 5.0)
+	check(words.call(both[0]) == range(1, both[1].get_meta("words") + 1) and words.call(both[1]) == range(1, both[0].get_meta("words") + 1), "every word has arrived, once and in order: %d and %d" % [words.call(both[0]).size(), words.call(both[1]).size()])
 
 
 ## The host sends the code in another app. Nobody polls his line, and the phone may close it.
@@ -173,7 +242,7 @@ func _test_asleep() -> void:
 		_peers.append(host)
 		await until(func() -> bool: return _heard(host).size() == 1 and guest.silent_for(1) == 0)
 		check(_heard(host) == ["2/0 hello"] and guest.silent_for(1) == 0 and host.peers.keys() == [2], "awake again he hears who has come%s" % (", although the phone had closed the line" if closes else ""))
-		check(_signs(host).count("cut") == int(closes), "%s" % [_signs(host)])
+		check(_signs(host) == ["+2"] and host.renewals == int(closes), "without a word of a cut: %s" % [_signs(host)])
 		guest.close()
 		host.close()
 
@@ -258,7 +327,7 @@ func _test_jam() -> void:
 		var times := _heard(peer).map(func(what: String) -> int: return what.get_slice(" ", 1).substr(1).to_int())
 		var old := times.filter(func(ms: int) -> bool: return ms > 1300 and ms < 3700).size()
 		check(times.filter(func(ms: int) -> bool: return ms > 4200).size() > 8 and old == 0, "after 4 s of nothing the %s hears where the other one is now, not where he was (%d old steps)" % ["host" if peer == host else "guest", old])
-	check(_is_connected(host) and not "cut" in _signs(host), "and the line has held")
+	check(_is_connected(host) and _signs(host) == ["+2", "cut", "up"] and _signs(guest) == ["+1"], "and nobody had to leave: %s" % [_signs(host)])
 
 
 func _call(server: String, code: String, hosts: bool) -> OnlinePeer:
@@ -380,8 +449,8 @@ func _test_touch() -> void:
 	check(bays[1].get_node("%State").text == "READY" and _text("Say") == "", "and is back")
 	var closes: Array[String] = []
 	net.closed.connect(func(why: String) -> void: closes.append(why))
-	await _order("cut 1")
-	await until(func() -> bool: return "gone" in _text("Say"), 3.0)
+	await _order("cut 5")
+	await until(func() -> bool: return "gone" in _text("Say"), 4.5)
 	check("Trying again" in _text("Say"), "his own line is cut: %s" % _text("Say"))
 	await until(func() -> bool: return net.line().is_up, 8.0)
 	await _wait(0.1)
@@ -434,14 +503,56 @@ func _test_typed() -> void:
 	check(_at("MainMenu") and net.phase == Network.Phase.OFF, "LEAVE leads to the main menu")
 
 
+## In the middle of a walk the phone of the host goes from Wi-Fi to mobile data. Both walk on.
+func _test_moves() -> void:
+	OS.set_environment("FRIEND_ROOMS", good)
+	await _order("lag 40 20")
+	await _go_in()
+	_no_hunters()
+	# How long nothing was heard of the other one, and what was written on the screen.
+	const WATCH := """var me = level.get_node("Player")
+var seen = [0, Time.get_ticks_msec(), 0, []]
+level.set_meta("seen", seen)
+Input.action_press("move_forward")
+var watch = func():
+	while is_instance_valid(level) and level.is_inside_tree():
+		me.rotation.y += 0.02
+		var told = Team.it.mates.values()[0]._track.told
+		if told and told[-1][0] != seen[0]:
+			seen[0] = told[-1][0]
+			seen[1] = Time.get_ticks_msec()
+		seen[2] = maxi(seen[2], Time.get_ticks_msec() - seen[1])
+		if me.hud._message.text and not me.hud._message.text in seen[3]:
+			seen[3].append(me.hud._message.text)
+		await level.get_tree().process_frame
+watch.call()"""
+	const SEEN := "var seen = level.get_meta(\"seen\")\nvar was = seen.slice(2)\nseen[2] = 0\nseen[1] = Time.get_ticks_msec()\nreturn was"
+	await _wait(4.0)
+	_do(WATCH)
+	await ask(WATCH)
+	await _wait(2.0)
+	_do(SEEN)
+	await ask(SEEN)
+	for order: String in ["lost 0", "cut 0.1"]:
+		await _order(order)
+		await _wait(4.0)
+		var here: Array = _do(SEEN)
+		var there: Array = await ask(SEEN)
+		check(here[0] < 1600 and there[0] < 1600, "%s: he hears nothing of the friend for %d ms, the friend nothing of him for %d ms" % ["the line is dead" if order == "lost 0" else "the line breaks", here[0], there[0]])
+		check(not "connect" in str(here[1]) and not "connect" in str(there[1]), "and no word about it on either screen: %s, %s" % [here[1], there[1]])
+	check(net.line().renewals == 2 and net.phase == Network.Phase.MATCH, "his phone has called twice, and the match goes on")
+	await until(func() -> bool: return friend_ping() < 260, 6.0)
+	check(friend_ping() >= 80 and friend_ping() < 260, "ping %d ms" % friend_ping())
+
+
 ## In the hospital the line of the host is cut for a while. What each has done meanwhile is there for both afterwards.
 func _test_away() -> void:
 	OS.set_environment("FRIEND_ROOMS", good)
 	await _order("lag 40 20")
 	await _go_in()
 	_no_hunters()
-	await _order("cut 7")
-	await until(func() -> bool: return "Your connection is gone" in _message(), 3.0)
+	await _order("cut 8")
+	await until(func() -> bool: return "Your connection is gone" in _message(), 4.0)
 	check("Your connection is gone" in _message(), "he reads: %s" % _message())
 	check(await _there("\"Lukas has lost the connection\" in player.hud._message.text"), "and the friend that he waits for him")
 	(level.get_node("Lobby/Doors/ToHallway") as DoubleDoor).interact(player)
@@ -458,7 +569,8 @@ func _test_away() -> void:
 	await _wait(1.2)
 	var mate := "Team.it.mates[1].global_position"
 	check((await ask("return " + mate) as Vector3).distance_to(player.global_position) < 0.1, "and the friend sees him walk again")
-	check(net.phase == Network.Phase.MATCH and GameSession.players.size() == 2 and net.slowest() > 40, "the match goes on, ping %d ms" % net.slowest())
+	await until(func() -> bool: return net.slowest() < 260, 10.0)
+	check(net.phase == Network.Phase.MATCH and GameSession.players.size() == 2 and net.slowest() > 40 and net.slowest() < 260, "the match goes on, ping %d ms" % net.slowest())
 
 
 ## A monster hunts the friend on his phone, and that phone goes silent.
@@ -515,26 +627,33 @@ func _test_host_dies() -> void:
 	check(_at("SquadLobby") and _text("Say") == Network.HOST_GONE and net.is_host() and net.line() != null, "then he is back in the lobby, in a new online room, and knows why: %s" % _text("Say"))
 
 
-## What a match costs: both walk about, and a monster hunts.
+## What a match costs: both walk about, and a monster hunts. The server is paid by the message.
 func _test_traffic() -> void:
 	OS.set_environment("FRIEND_ROOMS", good)
 	await _order("lag 40 20")
 	await _go_in()
+	var jose: Jose = level.get_node("Jose")
+	jose.sleep(false)
+	jose.visits.stay()
+	jose.reset()
 	var line := net.line()
 	var before := [line.frames.duplicate(), line.bytes.duplicate()]
 	var start := Time.get_ticks_msec()
+	var first := Engine.get_process_frames()
 	await ask("Input.action_press(\"move_forward\")")
 	Input.action_press("move_forward")
 	while Time.get_ticks_msec() - start < 20000:
 		player.rotation.y += 0.02
 		await process_frame
 	Input.action_release("move_forward")
-	var seconds := (Time.get_ticks_msec() - start) / 1000.0
-	var out: float = (line.frames[0] - before[0][0]) / seconds
-	var in_: float = (line.frames[1] - before[0][1]) / seconds
+	# This game runs by --fixed-fps, so its seconds are not those of the friend.
+	var ours := (Engine.get_process_frames() - first) / 60.0
+	var his := (Time.get_ticks_msec() - start) / 1000.0
+	var out: float = (line.frames[0] - before[0][0]) / ours
+	var in_: float = (line.frames[1] - before[0][1]) / his
 	# Each frame also has the envelopes of TLS, TCP and IP, about 90 bytes.
-	var each: float = ((line.bytes[0] - before[1][0]) + (line.bytes[1] - before[1][1]) + 90 * (line.frames[0] - before[0][0] + line.frames[1] - before[0][1])) / seconds
-	check(out < 32 and in_ < 45, "%.0f frames a second go out and %.0f come in, %.1f KB/s, %.0f MB an hour" % [out, in_, each / 1000.0, each * 3600.0 / 1e6])
+	var each: float = (line.bytes[0] - before[1][0]) / ours + (line.bytes[1] - before[1][1]) / his + 90 * (out + in_)
+	check(out > 19 and out < 24 and in_ > 19 and in_ < 24, "%.0f frames a second go out and %.0f come in, %.1f KB/s, %.0f MB an hour" % [out, in_, each / 1000.0, each * 3600.0 / 1e6])
 
 
 ## The phone of a friend stops or goes on, as when another app is in front.

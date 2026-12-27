@@ -78,7 +78,12 @@ func _process(_delta: float) -> void:
 	var ahead := _player.distance_ahead()
 	_readout.text = "%s   X %.1f  Z %.1f\n%d FPS   %d%%   ahead %s%s" % [
 		room_at(at), at.x, at.z, Engine.get_frames_per_second(), roundi(get_tree().root.scaling_3d_scale * 100.0),
-		"%.2f m" % ahead if ahead >= 0.0 else "-", "   ping %s" % Network.it.slowest() if Network.in_match() else ""]
+		"%.2f m" % ahead if ahead >= 0.0 else "-", _line_now() if Network.in_match() else ""]
+
+
+func _line_now() -> String:
+	var line := Network.it.line()
+	return "   ping %d%s" % [Network.it.slowest(), "   new lines %d" % line.renewals if line and line.renewals else ""]
 
 
 ## What he looks at, and the item it takes, if any. Marks that item, or says that it is missing.

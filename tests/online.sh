@@ -3,7 +3,7 @@
 #   tests/online.sh [part ...]
 # The server has to run already:  cd relay && npx wrangler dev --port 8787
 cd "$(dirname "$0")/.." || exit 1
-[ $# -gt 0 ] || set -- line refused order cut asleep forgotten jam room touch typed away takes_over too_long host_dies traffic
+[ $# -gt 0 ] || set -- line refused order dead cut slow asleep forgotten jam room touch typed moves away takes_over too_long host_dies traffic
 logs=$(mktemp -d)
 port=${BAD_PORT:-8800}
 for part; do

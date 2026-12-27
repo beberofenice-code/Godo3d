@@ -101,6 +101,8 @@ var _pings := {}
 
 func _init() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
+	# After everybody else, so that whatever is said in a frame goes out at its end.
+	process_priority = 1000
 
 
 func _enter_tree() -> void:
@@ -313,6 +315,12 @@ static func pick_address(interfaces: Array) -> String:
 
 
 func _process(_delta: float) -> void:
+	_look_after()
+	if line():
+		line().say()
+
+
+func _look_after() -> void:
 	var now := Time.get_ticks_msec()
 	if line():
 		_look_at_line()
@@ -526,8 +534,9 @@ func _ask_time(at_ms: int) -> void:
 @rpc("any_peer", "unreliable")
 func _say_time(at_ms: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
-	if is_host() and GameSession.players.has(id):
-		var ms := clampi(Time.get_ticks_msec() - at_ms, 1, 9999)
+	var ms := maxi(1, Time.get_ticks_msec() - at_ms)
+	# Held up by a cut line, it says nothing about the line there is now.
+	if is_host() and GameSession.players.has(id) and ms < OnlinePeer.TELLS:
 		_pings[id] = roundi(lerpf(_pings[id], ms, 0.3)) if _pings.has(id) else ms
 
 
