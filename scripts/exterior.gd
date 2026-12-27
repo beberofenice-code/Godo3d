@@ -65,7 +65,7 @@ var _player: Player
 var _inside_for := 0.0
 var _told := false
 var _is_open_air := false
-var _seat := -1
+var _seat: Node3D
 var _fog_before := 0.0
 var _fog_color_before := Color()
 var _ambient_before := 0.0
@@ -228,7 +228,9 @@ func drive() -> void:
 	ending.together = Network.in_match()
 	if ending.together:
 		Team.it.is_over = true
-	_seat = Network.it.me().slot if Network.in_match() else 0
+	_seat = ambulance.rider(Network.it.me().slot if Network.in_match() else 0)
+	for mate in Team.others():
+		mate.seat = ambulance.rider(GameSession.players[mate.peer].slot)
 	if _player.puzzle:
 		_player.puzzle.step_back()
 	_player.frozen = true
@@ -254,7 +256,7 @@ func drive() -> void:
 
 
 func _ride() -> void:
-	_player.global_position = ambulance.rides_at(_seat)
+	_player.global_position = _seat.global_position
 	_player.rotation.y = 0.0
 
 

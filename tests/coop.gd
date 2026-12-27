@@ -1,6 +1,8 @@
 extends SceneTree
 ## Co-op between real copies of the game, each its own process, like phones on the same Wi-Fi:
 ##   godot --headless --path . --fixed-fps 60 -s tests/coop.gd [-- part]
+## With ROOMS=ws://127.0.0.1:8787 the parts from "host" on go over the room server on this computer instead, as if the phones
+## were far apart, see tests/online.sh. FRIEND_ROOMS gives the friends another line to it.
 ##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit, evacuate, hunters, visits, stalker, rescue, lantern, overlay, descent, morgue, trio, shift, ambulance, drain, radio, fight)
 
 const FRIEND := "res://tests/coop_friend.gd"
@@ -9,6 +11,10 @@ var failures := 0
 var net: Network
 var level: Node
 var player: Player
+## Rooms on the server of tests/online.sh, instead of on this Wi-Fi.
+var online := OS.has_environment("ROOMS")
+## How much longer than on the Wi-Fi a message needs, in seconds. The short waits are for that.
+var slow := OS.get_environment("SLOW").to_float()
 var _friends: Array[Dictionary] = []
 var _asked := 0
 
@@ -18,6 +24,8 @@ func _initialize() -> void:
 	Network.port = 20000 + OS.get_process_id() % 20000 * 2
 	RoomFinder.port = Network.port + 1
 	RoomFinder.call_to = "127.0.0.1"
+	if online:
+		Network.server = OS.get_environment("ROOMS")
 	_run()
 
 
@@ -31,6 +39,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	net = Network.it
+	net.wants_online = online
 	var args := OS.get_cmdline_user_args()
 	for part: String in args if args else PackedStringArray(["codes", "bodies", "lobby", "refused", "gone", "screen", "join", "sizes", "host", "guest", "three", "doors", "puzzles", "machines", "exit", "hunters", "visits", "stalker", "rescue", "lantern", "overlay", "descent", "morgue", "trio", "shift", "ambulance", "drain", "radio"]):
 		await call("_test_" + part)
@@ -65,7 +74,7 @@ func _test_codes() -> void:
 
 
 func _test_lobby() -> void:
-	_host()
+	await _host()
 	check(net.phase == Network.Phase.LOBBY and net.is_host() and RoomCode.is_whole(net.code), "a room is open: %s" % RoomCode.shown(net.code))
 	check(net.me().name == "Player_One" and net.me().character_id == "lukas" and net.me().ready, "the host is Player_One, plays Lukas and is ready")
 	_call_friend("join")
@@ -99,7 +108,7 @@ func _test_lobby() -> void:
 
 
 func _test_refused() -> void:
-	_host()
+	await _host()
 	# One after the other: on one computer only one of them can hear the rooms.
 	_call_friend("other_version")
 	await until(func() -> bool: return Network.OTHER_VERSION in said(0))
@@ -122,7 +131,7 @@ func _test_refused() -> void:
 
 ## A friend whose phone dies.
 func _test_gone() -> void:
-	_host()
+	await _host()
 	_call_friend("join")
 	await until(func() -> bool: return net.all_ready() and GameSession.players.size() == 2)
 	OS.kill(_friends[0].pid)
@@ -173,7 +182,8 @@ func _test_screen() -> void:
 	check(current_scene.get_node("%InvitePanel").visible and _text("BigCode") == RoomCode.shown(net.code), "TAP TO INVITE shows the code in large")
 	await _tap("CloseInvite")
 	check(not current_scene.get_node("%InvitePanel").visible, "and CLOSE closes it")
-	check(current_scene.get_node("%ChangeMap").disabled, "with one map there is nothing to change")
+	check(not current_scene.get_node("%ChangeMap").is_visible_in_tree() and current_scene.get_node("%Banner").is_visible_in_tree(), "with one map there is nothing to change")
+	check(current_scene.get_node("%OnWifi").button_pressed and not current_scene.get_node("%Online").button_pressed and not net.wants_online, "and the room is on this Wi-Fi, not on the internet")
 	check(current_scene.get_node("%Story").button_pressed and not net.wants_shift, "it is the story, unless he wants a shift")
 	await _tap("Shift")
 	check(net.wants_shift and current_scene.get_node("%Shift").button_pressed and not current_scene.get_node("%Story").button_pressed and "other locks" in _text("Say"), "QUARANTINE SHIFT: %s" % _text("Say"))
@@ -241,6 +251,22 @@ func _test_sizes() -> void:
 		root.size = shape
 		await _open("res://scenes/ui/squad_lobby.tscn")
 		_check_sizes(shape, "the lobby", current_scene.get_node("SafeArea64"))
+		# The longest words it can say, and a second map.
+		var second: MapData = current_scene.maps[0].duplicate()
+		second.map_id = "second"
+		current_scene.maps.append(second)
+		net.multiplayer.multiplayer_peer = OnlinePeer.new("ws://127.0.0.1:9", RoomCode.make_online(), false)
+		current_scene._show_team()
+		await _wait(0.1)
+		check(_text("Mode") == "ONLINE HOST" or _text("Mode") == "ONLINE GUEST", _text("Mode"))
+		current_scene.get_node("%Mode").text = "ONLINE GUEST"
+		await _wait(0.1)
+		check(current_scene.get_node("%ChangeMap").is_visible_in_tree(), "with two maps he can change")
+		_check_sizes(shape, "the lobby online, with two maps", current_scene.get_node("SafeArea64"))
+		current_scene._invite()
+		await _wait(0.1)
+		_check_sizes(shape, "the code to send", current_scene.get_node("%InvitePanel"))
+		current_scene.get_node("%InvitePanel").hide()
 		await _tap("Join")
 		var panel: JoinPanel = current_scene.join_panel
 		var room := {"code": "", "map": "Waipu Hospital", "in": 1, "most": 3, "ms": 20}
@@ -359,7 +385,7 @@ func _test_three() -> void:
 	check(_place("sees lukas at", 0).distance_to(current_scene.get_node("Player").global_position) < 0.05, "and both see the host")
 	OS.kill(_friends[1].pid)
 	_friends[1].dead = true
-	await until(func() -> bool: return team.mates.size() == 1, 15.0)
+	await until(func() -> bool: return team.mates.size() == 1, 40.0 if online else 15.0)
 	check(team.mates.size() == 1 and _at("Greybox"), "when the phone of one dies, the other two go on")
 	check("Jose has left" in (current_scene.get_node("Player") as Player).hud._message.text, "and hear about it")
 
@@ -368,12 +394,16 @@ func _test_three() -> void:
 func _test_guest() -> void:
 	SaveGame.erase()
 	_call_friend("host")
-	net.look_for_rooms()
-	await until(func() -> bool: return not net.finder.rooms.is_empty())
-	net.join(net.finder.rooms.keys()[0])
+	if online:
+		await until(func() -> bool: return "code " in said(0))
+		net.join(said(0).get_slice("code ", 1).left(RoomCode.LENGTH))
+	else:
+		net.look_for_rooms()
+		await until(func() -> bool: return not net.finder.rooms.is_empty())
+		net.join(net.finder.rooms.keys()[0])
 	await net.joined
 	await _open("res://scenes/ui/squad_lobby.tscn")
-	check(_text("Mode") == "LAN GUEST", "coming back to the lobby keeps him in the room")
+	check(_text("Mode") == ("ONLINE GUEST" if online else "LAN GUEST"), "coming back to the lobby keeps him in the room")
 	await _tap("Start")
 	await until(func() -> bool: return _at("LoadingScreen"))
 	await until(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 60.0)
@@ -389,14 +419,14 @@ func _test_guest() -> void:
 	check(mate.character.character_id == "lukas" and mate.global_position.distance_to(_place("stops at")) < 0.05, "Lukas, the host, is seen where he is")
 	check(player.is_on_floor(), "he stands on the floor")
 	await until(func() -> bool: return _at("SquadLobby"))
-	await _wait(0.4)
+	await until(func() -> bool: return net.is_host(), 3.0)
 	check(_at("SquadLobby") and _text("Say") == Network.HOST_GONE and net.is_host(), "the host leaves, and he is back in the lobby and knows why")
 
 
 ## Two in the hospital, without the screens before it. Nothing hunts.
 ## of_shift: a quarantine shift with this number, or -1 for one that is rolled.
 func _go_in(friends := 1, of_shift := 0) -> void:
-	_host()
+	await _host()
 	net.choose_shift(of_shift != 0)
 	for i in friends:
 		_call_friend("world")
@@ -425,6 +455,15 @@ func ask(body: String, number := 0) -> Variant:
 	await until(func() -> bool: return mark in said(number), 15.0)
 	var answer := said(number).get_slice(mark, 1)
 	return str_to_var(answer) if mark in said(number) else "NO ANSWER"
+
+
+## True as soon as it is so on the phone of the friend. What happens here needs a moment to get there.
+func _there(question: String, number := 0) -> bool:
+	for i in 30:
+		if await ask("return " + question, number) == true:
+			return true
+		await _wait(0.1)
+	return false
 
 
 ## The same there as here, after a moment.
@@ -609,6 +648,15 @@ func _test_machines() -> void:
 	await ask("player.global_position = Vector3(-1.07, -3.95, -11.0)")
 	await _wait(0.3)
 	await ask("level.get_node(\"BoilerRoom/Elevator/Car/Button\").interact(player)")
+	var mate: Teammate = level.get_node("Team").mates.values()[0]
+	var off := 0.0
+	var rode := 0.0
+	await until(func() -> bool: return elevator.moving, 3.0)
+	while elevator.moving:
+		rode = maxf(rode, mate.global_position.y)
+		off = maxf(off, absf(mate.global_position.y - elevator.car.position.y))
+		await process_frame
+	check(rode > 3.0 and off < 0.06, "the friend stands on the floor of the car all the way up here too: off by %.2f m" % off)
 	await _car_is(Elevator.At.UPSTAIRS, "the friend rides up, and the car here goes with him")
 	check((await ask("return player.global_position.y")) > 3.8, "he is upstairs")
 	await _wait(1.0)
@@ -711,11 +759,11 @@ func _test_exit() -> void:
 	await _wait(0.6)
 	await ask("level.get_node(\"Exterior\").ambulance.interact(player)")
 	await until(func() -> bool: return exterior.ended, 3.0)
-	check(exterior.ended and await ask("return level.get_node(\"Exterior\").ended"), "then they drive off together")
+	check(exterior.ended and await _there("level.get_node(\"Exterior\").ended"), "then they drive off together")
 	await _wait(1.0)
-	var mine := player.global_position
-	var his: Vector3 = await ask("return player.global_position")
-	check(mine.distance_to(his) > 0.2 and mine.distance_to(his) < 1.5, "side by side in the back: %.1f m" % mine.distance_to(his))
+	var mate: Teammate = level.get_node("Team").mates.values()[0]
+	var apart := mate.global_position.distance_to(player.global_position)
+	check(apart > 0.2 and apart < 1.0 and exterior.ambulance.driving, "side by side in the back: %.2f m" % apart)
 	await until(func() -> bool: return level.get_node("Ending").visible, 14.0)
 	check(level.get_node("Ending").visible, "and it ends")
 	var ending: EndingScreen = level.get_node("Ending")
@@ -783,7 +831,7 @@ func _test_evacuate() -> void:
 	check(not exterior.hunted, "not yet")
 	await ask("player.global_position = Vector3(-5.0, 0.05, -5)")
 	await until(func() -> bool: return exterior.hunted, 4.0)
-	check(exterior.hunted and await ask("return level.get_node(\"Exterior\").hunted and level.get_node(\"Jose\").loose"), "the friend goes in, and he breaks in for both")
+	check(exterior.hunted and await _there("level.get_node(\"Exterior\").hunted and level.get_node(\"Jose\").loose"), "the friend goes in, and he breaks in for both")
 	await _wait(0.5)
 	var there: Vector3 = await ask("return level.get_node(\"Jose\").global_position")
 	check(not jose.away and there.distance_to(jose.global_position) < 3.0 and there.x > 3.0, "he is at the same place there: %s" % there)
@@ -857,8 +905,9 @@ func multiplayer_peers() -> int:
 
 
 func _host() -> void:
-	var why := net.host(load("res://maps/waipu_hospital.tres"))
-	check(why == "", "hosting works %s" % why)
+	var why := net.host(load("res://maps/waipu_hospital.tres"), online)
+	await until(func() -> bool: return net.phase == Network.Phase.LOBBY)
+	check(why == "" and net.phase == Network.Phase.LOBBY, "hosting works %s" % why)
 
 
 func _call_friend(task: String) -> void:
@@ -894,6 +943,8 @@ func until(done: Callable, seconds := 20.0) -> void:
 
 
 func _wait(seconds: float) -> void:
+	if seconds > 0.15 and seconds < 1.3:
+		seconds += slow
 	var end := Time.get_ticks_msec() + seconds * 1000.0
 	while Time.get_ticks_msec() < end:
 		await process_frame
@@ -993,7 +1044,7 @@ func _test_fight() -> void:
 	await ask("var things = LooseThings.it\nthings.lying[\"p4\"].interact(player)")
 	await until(func() -> bool: return not things.lying.has("p4"), 4.0)
 	check(not things.lying.has("p4") and player.fight.belt.is_empty(), "what the friend takes is gone here")
-	check(await ask("return player.fight.count(\"bottle\")") == 1, "and hangs on his belt")
+	check(await _there("player.fight.count(\"bottle\") == 1"), "and hangs on his belt")
 
 	things.lying["p2"].interact(player)
 	await _wait(0.5)
@@ -1197,6 +1248,7 @@ func _test_overlay() -> void:
 	await until(func() -> bool: return Pings.it.marks.size() == 1, 3.0)
 	var mine: int = net.my_id()
 	check(Pings.it.marks.has(mine) and not Pings.it.marks[mine].threat, "PING marks what he looks at: %s" % Pings.it.marks.get(mine, {}))
+	await _there("Pings.it.marks.has(%d)" % mine)
 	var there: Dictionary = await ask("return Pings.it.marks")
 	check(there.has(mine) and there[mine].at.distance_to(Pings.it.marks[mine].at) < 0.01, "and the friend sees it")
 	await _wait(0.7)
@@ -1294,7 +1346,7 @@ func _test_trio() -> void:
 	var mates := func() -> int: return level.get_node("Team").mates.values().filter(func(one: Teammate) -> bool: return one.is_down()).size()
 	await until(func() -> bool: return mates.call() == 1, 20.0)
 	check(mates.call() == 1, "he catches the first")
-	check(await ask("return Team.others().filter(func(one): return one.is_down()).size()", 1) == 1, "the second friend sees that too")
+	check(await _there("Team.others().filter(func(one): return one.is_down()).size() == 1", 1), "the second friend sees that too")
 
 	# A guest helps a guest.
 	jose.sleep(true)
@@ -1305,15 +1357,23 @@ func _test_trio() -> void:
 	await ask("Input.action_release(\"interact\")", 1)
 	check(mates.call() == 0, "and helps him up")
 
-	# One leaves, with something on his phone.
+	# One leaves, with something on his phone. The other two are far away from it.
+	var third: int = await ask("return Network.it.my_id()", 1)
+	await ask("player.global_position = Vector3(-30, 0.05, -14)", 0)
+	player.global_position = Vector3(-30, 0.05, -12)
 	jose.sleep(false)
 	await _wait(3.2)
-	await ask("SharedHunters.it.take(level.get_node(\"Jose\"))", 1)
-	await until(func() -> bool: return jose.puppet, 4.0)
+	for i in 10:
+		if SharedHunters.it.keepers[0] != third:
+			await ask("SharedHunters.it.take(level.get_node(\"Jose\"))", 1)
+			await _wait(0.4)
+	check(SharedHunters.it.keepers[0] == third and jose.puppet, "then the second friend has him")
+	Network.comes_back[Network.Phase.MATCH] = 5000
 	OS.kill(_friends[1].pid)
 	_friends[1].dead = true
-	await until(func() -> bool: return GameSession.players.size() == 2 and not jose.puppet, 16.0)
-	check(GameSession.players.size() == 2 and not jose.puppet, "whoever leaves gives Dr. Jose back to the host")
+	# The host has him then, or already the other friend, if he sees that one.
+	await until(func() -> bool: return GameSession.players.size() == 2 and SharedHunters.it.keepers[0] != third, 16.0)
+	check(GameSession.players.size() == 2 and SharedHunters.it.keepers[0] != third, "whoever leaves gives Dr. Jose back to the host")
 
 
 # ---------------------------------------------------------------- the quarantine shift
@@ -1358,10 +1418,12 @@ func _test_shift() -> void:
 	shift.spots[full[3]].interact(player)
 	await _wait(0.6)
 	check(await _here("return s.found().size() == 4 and s.next_step().goal.contains(\"lock box\")"), "the friend's goal line knows that all are found")
-	for i in 2:
-		shift.way.lock.interact(player)
-		await _here("s.way.lock.interact(player)")
-		await _wait(0.5)
+	# If both put in the same thing at the same moment, one of the two hands stays empty.
+	for i in 4:
+		if not shift.way.lock.is_full():
+			shift.way.lock.interact(player)
+			await _here("s.way.lock.interact(player)")
+			await _wait(0.5)
 	check(shift.way.lock.is_full() and player.items.is_empty() and await _here("return s.way.lock.is_full() and player.items.is_empty()"), "they fill the lock box together")
 
 
@@ -1379,7 +1441,7 @@ func _test_ambulance() -> void:
 	check(player.hauling == null, "nobody takes it from his arms")
 	await ask("Rescue.it.fall(\"Test\")")
 	await until(func() -> bool: return way.battery.state == Haul.State.LIES, 3.0)
-	check(way.battery.state == Haul.State.LIES and way.battery.global_position.distance_to(Vector3(1, 0, -7)) < 1.6 and await ask("return player.hauling == null"), "he goes down, and it lies beside him")
+	check(way.battery.state == Haul.State.LIES and way.battery.global_position.distance_to(Vector3(1, 0, -7)) < 1.6 and await _there("player.hauling == null"), "he goes down, and it lies beside him")
 	await ask(HAUL % "FuelCan" + "h.interact.call_deferred(player)")
 	Rescue.it.fall("Test")
 	await until(func() -> bool: return Rescue.it.state == Rescue.State.UP, 9.0)
@@ -1486,6 +1548,7 @@ func _test_radio() -> void:
 
 func _both_out(title: String) -> void:
 	await until(func() -> bool: return not level.find_children("*", "ShiftReport", true, false).is_empty(), 5.0)
+	await _there("not level.find_children(\"*\", \"ShiftReport\", true, false).is_empty()")
 	var there: Variant = await ask("var r := level.find_children(\"*\", \"ShiftReport\", true, false)\nreturn r[0].lines.map(func(one: Label) -> String: return one.text) if r else []")
 	var reports := level.find_children("*", "ShiftReport", true, false)
 	if reports.is_empty() or not there is Array or there.size() < 5:

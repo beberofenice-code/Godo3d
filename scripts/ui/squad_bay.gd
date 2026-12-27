@@ -48,10 +48,12 @@ func show_player(one: Dictionary, character: CharacterData, is_host: bool, is_me
 	%Name.text = one.name
 	%Name.modulate = Color.WHITE
 	_show_slot(is_me)
-	%State.text = "READY" if one.ready else "NOT READY"
-	%State.modulate = GREEN if one.ready else QUIET
+	# Online: his line is cut, or he looks at another app.
+	var is_away: bool = one.get("away", false)
+	%State.text = "AWAY" if is_away else "READY" if one.ready else "NOT READY"
+	%State.modulate = CRIMSON if is_away else GREEN if one.ready else QUIET
 	%Dot.show()
-	%Dot.modulate = GREEN if one.ready else QUIET
+	%Dot.modulate = %State.modulate
 	%Who.text = character.display_name.to_upper()
 	%Who.modulate = Color.WHITE
 	%GoodAt.text = character.good_at

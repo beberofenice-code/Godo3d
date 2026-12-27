@@ -25,6 +25,10 @@ const WIDTH := 0.95
 ## This far south of the doors, or beside them, he has left.
 const LEFT_AT := -8.3
 const FIRST_FLOOR := 0.0
+## Two phones do not differ more than this. The floors are 4 m apart.
+const SAME_CAR := 2.5
+
+static var it: Elevator
 
 ## BoilerRoom gives it these.
 var player: Player
@@ -56,6 +60,15 @@ var _sinks := false
 @onready var _falls: AudioStreamPlayer3D = $Falls
 
 
+func _enter_tree() -> void:
+	it = self
+
+
+func _exit_tree() -> void:
+	if it == self:
+		it = null
+
+
 func _ready() -> void:
 	var loop: AudioStreamWAV = _hum.stream
 	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
@@ -72,6 +85,12 @@ func _physics_process(_delta: float) -> void:
 	if place == At.UPSTAIRS and not moving and not _sinks and _has_left() and (not Network.in_match() or Network.it.is_host()):
 		_sinks = true
 		SharedWorld.order(self, "sink_back")
+
+
+## How high somebody is who stands at this place. A teammate in the car goes with the car on this phone: his own is a moment
+## ahead or behind.
+static func height_at(at: Vector3) -> float:
+	return it.car.position.y if it and it._rides(at) and absf(at.y - it.car.position.y) < SAME_CAR else at.y
 
 
 func is_inside() -> bool:

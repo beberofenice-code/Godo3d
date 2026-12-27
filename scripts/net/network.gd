@@ -1,10 +1,12 @@
 class_name Network
 extends Node
-## Autoload NetworkManager: the phones of a co-op match, over local Wi-Fi or a hotspot. Sheet docs/sketches/ui/05.
+## Autoload NetworkManager: the phones of a co-op match, over local Wi-Fi or a hotspot, or over the internet if the host
+## wants that. Sheet docs/sketches/ui/05.
 ##
 ## The host is peer 1 and decides who is in and who plays whom. All calls between the phones go through this node,
 ## because it is there from the start on every phone, however long the hospital takes to load.
-## `GameSession.players` holds the team: peer id -> {name, character_id, slot, ready, ping}.
+## `GameSession.players` holds the team: peer id -> {name, character_id, slot, ready, ping}. Online, `away` is added while
+## his line is cut.
 
 ## Somebody came, left, picked someone else, got ready, or has another ping.
 signal team_changed
@@ -12,6 +14,10 @@ signal team_changed
 signal joined
 ## Not in a room any more, or never got into one. why: one of the texts below.
 signal closed(why: String)
+## Online: how far he has come on his way into a room.
+signal knocked(text: String)
+## Online: the line of a phone was cut, this one's own or another one's, or is there again.
+signal line_changed(id: int, is_up: bool)
 ## The host has started: time for the loading screen.
 signal called
 ## Somebody has loaded the hospital, see `loaded`.
@@ -34,6 +40,9 @@ const PATIENCE := 6000
 ## Without a sign of life for so long, in ms, a phone counts as gone.
 const GONE := 10000
 const PING_EVERY := 1000
+## The same online, where the host may be in another app to send the code to his friend.
+const HOST_PATIENCE := 180000
+const STRANGE := 15000
 
 const NO_WIFI := "No Wi-Fi. Turn on Wi-Fi or your hotspot and try again."
 const PORT_TAKEN := "Another game on this phone is using the connection."
@@ -43,10 +52,21 @@ const OTHER_VERSION := "The host has another version of the game."
 const FULL := "This room is full."
 const PLAYING := "This squad is already inside."
 const HOST_GONE := "The host has left. The match is over."
+const NO_SERVER := "The online server does not answer. Is this phone on the internet?"
+const NO_ROOM := "No room has this code. Is the room of your friend still open?"
+const NO_HOST := "The host does not answer. Is the game open on their phone?"
+const FOUND := "Room found. Waiting for the host..."
+const LINE_LOST := "The connection was gone for too long."
+const TOO_OLD := "This version is too old to play online."
 
+## Online a phone whose line is cut keeps its place for so long, in ms. In the lobby he may be looking for his friend in
+## another app. JOINING: how long he calls the server before he gives up.
+static var comes_back: Dictionary[Phase, int] = {Phase.JOINING: 12000, Phase.LOBBY: 280000, Phase.LOADING: 60000, Phase.MATCH: 30000}
 static var it: Network
 ## Tests change it, so that several can run at once.
 static var port := 8841
+## Where the rooms on the internet are, see relay/. Empty: this version has none.
+static var server: String = ProjectSettings.get_setting("application/config/online_server", "")
 ## Why the last match ended, for the lobby to show once.
 static var notice := ""
 
@@ -64,6 +84,8 @@ var difficulty := "normal"
 var shift := 0
 ## What the host has chosen in the lobby.
 var wants_shift := false
+## His rooms are on the internet, until the game is closed. Never without having chosen it.
+var wants_online := false
 ## Told before this phone had its hospital: [from, what]
 var mail: Array[Array] = []
 
@@ -72,6 +94,8 @@ var _asked_at := 0
 var _pinged_at := 0
 ## Guests who have not said who they are: peer id -> since when.
 var _strangers := {}
+## Online: peer id -> how long an answer takes, in ms.
+var _pings := {}
 
 
 func _init() -> void:
@@ -87,8 +111,8 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
-	multiplayer.connection_failed.connect(_close.bind(NO_ANSWER))
-	multiplayer.server_disconnected.connect(_close.bind(HOST_GONE))
+	multiplayer.connection_failed.connect(_on_lost.bind(NO_ANSWER))
+	multiplayer.server_disconnected.connect(_on_lost.bind(HOST_GONE))
 
 
 ## In the hospital together. False in every solo game.
@@ -113,9 +137,26 @@ func me() -> Dictionary:
 	return GameSession.players.get(my_id(), {})
 
 
-## Opens a room. Empty, or why it did not work.
-func host(map: MapData) -> String:
+## How long an answer takes, in ms: for a guest from the host, for the host from the slowest of his guests. 0: not known.
+func slowest() -> int:
+	var ms := 0
+	for id: int in GameSession.players:
+		if is_host() or id == my_id():
+			ms = maxi(ms, GameSession.players[id].ping)
+	return ms
+
+
+## Over the internet. Null in a room on the Wi-Fi.
+func line() -> OnlinePeer:
+	return multiplayer.multiplayer_peer as OnlinePeer
+
+
+## Opens a room. Empty, or why it did not work. On the internet only the server knows that: `joined` or `closed` follows.
+func host(map: MapData, online := false) -> String:
 	leave()
+	if online:
+		GameSession.selected_map = map
+		return _call_server(RoomCode.make_online(), true)
 	var address := own_address()
 	if not address:
 		return NO_WIFI
@@ -134,6 +175,11 @@ func host(map: MapData) -> String:
 func join(room_code: String) -> void:
 	var address: String = finder.rooms[room_code].address if finder.rooms.has(room_code) else RoomCode.address(room_code)
 	leave()
+	if RoomCode.is_whole(room_code) and not address:
+		var why := _call_server(room_code, false)
+		if why:
+			closed.emit(why)
+		return
 	if not address:
 		closed.emit(WRONG_CODE)
 		return
@@ -147,6 +193,21 @@ func join(room_code: String) -> void:
 	_asked_at = Time.get_ticks_msec()
 
 
+func _call_server(room_code: String, as_host: bool) -> String:
+	if not server:
+		return NO_SERVER
+	var peer := OnlinePeer.new(server, room_code, as_host)
+	# Deferred: whoever hears it may leave the room at once.
+	peer.opened.connect(_on_opened, CONNECT_DEFERRED)
+	peer.line_changed.connect(_on_own_line, CONNECT_DEFERRED)
+	peer.away_changed.connect(_on_away, CONNECT_DEFERRED)
+	code = room_code
+	multiplayer.multiplayer_peer = peer
+	phase = Phase.JOINING
+	_asked_at = Time.get_ticks_msec()
+	return ""
+
+
 ## Out of the room. If it is the host's, it closes for everybody.
 func leave() -> void:
 	finder.stop()
@@ -157,7 +218,8 @@ func leave() -> void:
 	loaded.clear()
 	mail.clear()
 	_strangers.clear()
-	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+	_pings.clear()
+	if multiplayer.multiplayer_peer and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 
@@ -240,14 +302,18 @@ static func pick_address(interfaces: Array) -> String:
 
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_msec()
+	if line():
+		_look_at_line()
 	if phase == Phase.JOINING:
-		if now - _asked_at > PATIENCE:
+		if not line() and now - _asked_at > PATIENCE:
 			_close(NO_ANSWER)
+		elif line() and line().is_in() and now - _asked_at > HOST_PATIENCE:
+			_close(NO_HOST)
 		return
 	if not is_host():
 		return
 	for id: int in _strangers.keys():
-		if now - _strangers[id] > PATIENCE:
+		if now - _strangers[id] > (STRANGE if line() else PATIENCE):
 			_strangers.erase(id)
 			multiplayer.multiplayer_peer.disconnect_peer(id)
 	if now - _pinged_at > PING_EVERY:
@@ -255,7 +321,26 @@ func _process(_delta: float) -> void:
 		_measure()
 
 
+## Online: whoever is away for too long is out. If that is the host, everybody is.
+func _look_at_line() -> void:
+	line().patience = comes_back.get(phase, comes_back[Phase.JOINING])
+	if phase == Phase.JOINING:
+		return
+	for id: int in line().peers:
+		if line().silent_for(id) > line().patience:
+			if is_host():
+				multiplayer.multiplayer_peer.disconnect_peer(id)
+			elif id == 1:
+				_close(HOST_GONE)
+				return
+
+
 func _measure() -> void:
+	if line():
+		_ask_time.rpc(Time.get_ticks_msec())
+		if _pings:
+			_show_pings.rpc(_pings)
+		return
 	var pings := {}
 	for id: int in multiplayer.get_peers():
 		var link := (multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id)
@@ -286,7 +371,7 @@ func _is_taken(character_id: String) -> bool:
 ## The host tells everybody who is in, and the network that there is room.
 func _share() -> void:
 	_show_team.rpc(GameSession.players, GameSession.selected_map.map_id, wants_shift)
-	if phase == Phase.LOBBY:
+	if phase == Phase.LOBBY and not line():
 		finder.call_out({
 			"game": RoomFinder.GAME, "version": version(), "code": code, "name": GameSession.players[1].name,
 			"map": GameSession.selected_map.display_name.get_slice(" ", 0).to_upper(),
@@ -302,9 +387,55 @@ func _close(why: String) -> void:
 	closed.emit(why)
 
 
+## The line has ended for good.
+func _on_lost(on_wifi: String) -> void:
+	if not line():
+		_close(on_wifi)
+		return
+	match line().why:
+		OnlinePeer.End.UNREACHABLE when not line().is_in():
+			_close(NO_SERVER)
+		OnlinePeer.End.NO_ROOM when not line().is_in():
+			_close(NO_ROOM)
+		OnlinePeer.End.HOST_GONE:
+			_close(HOST_GONE)
+		OnlinePeer.End.FULL:
+			_close(FULL)
+		OnlinePeer.End.OLD:
+			_close(TOO_OLD)
+		_:
+			_close(LINE_LOST)
+
+
+## The server has the room.
+func _on_opened() -> void:
+	if phase != Phase.JOINING:
+		return
+	_asked_at = Time.get_ticks_msec()
+	if not multiplayer.is_server():
+		knocked.emit(FOUND)
+		return
+	phase = Phase.LOBBY
+	_add(1, "lukas")
+	joined.emit()
+
+
+func _on_own_line(is_up: bool) -> void:
+	if phase != Phase.OFF:
+		line_changed.emit(my_id(), is_up)
+
+
+func _on_away(id: int, is_away: bool) -> void:
+	if not GameSession.players.has(id):
+		return
+	GameSession.players[id].away = is_away
+	team_changed.emit()
+	line_changed.emit(id, not is_away)
+
+
 func _on_peer_connected(id: int) -> void:
 	# Guests are only tied to the host. He passes on what they say to each other.
-	if multiplayer.is_server() or id == 1:
+	if not line() and (multiplayer.is_server() or id == 1):
 		(multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id).set_timeout(0, GONE / 2, GONE)
 	if multiplayer.is_server():
 		_strangers[id] = Time.get_ticks_msec()
@@ -312,6 +443,7 @@ func _on_peer_connected(id: int) -> void:
 
 func _on_peer_disconnected(id: int) -> void:
 	_strangers.erase(id)
+	_pings.erase(id)
 	loaded.erase(id)
 	if is_host() and GameSession.players.erase(id):
 		_share()
@@ -367,6 +499,20 @@ func _show_team(players: Dictionary, map_id: String, with_shift: bool) -> void:
 func _take_map(map_id: String) -> void:
 	if map_id.is_valid_ascii_identifier() and ResourceLoader.exists(SaveGame.map_path(map_id)):
 		GameSession.selected_map = load(SaveGame.map_path(map_id))
+
+
+## Online the phones time each other. The server only knows its own part of the way.
+@rpc("authority", "unreliable")
+func _ask_time(at_ms: int) -> void:
+	_say_time.rpc_id(1, at_ms)
+
+
+@rpc("any_peer", "unreliable")
+func _say_time(at_ms: int) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if is_host() and GameSession.players.has(id):
+		var ms := clampi(Time.get_ticks_msec() - at_ms, 1, 9999)
+		_pings[id] = roundi(lerpf(_pings[id], ms, 0.3)) if _pings.has(id) else ms
 
 
 @rpc("authority", "call_local", "unreliable")

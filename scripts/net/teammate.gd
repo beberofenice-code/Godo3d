@@ -2,11 +2,8 @@ class_name Teammate
 extends Node3D
 ## Another survivor of a co-op match, as his phone says he moves. Nobody bumps into him, or a doorway would be a trap.
 
-## Shown so many ms late, so that there are nearly always two places to walk between.
-const LATE := 120
 ## Farther apart than this he did not walk, but was put there. In m.
 const JUMP := 3.0
-const KEEPS := 12
 ## Beyond this he is not drawn, in m.
 const SEEN_TO := 45.0
 const LAMP_RANGE := 18.0
@@ -29,11 +26,11 @@ var character: CharacterData
 var body: SurvivorBody
 ## Nothing heard of him yet.
 var is_here := false
+## In the ambulance: where he sits in the one on this phone. His own is a moment ahead or behind.
+var seat: Node3D
 
-## What he told, the oldest first: [his clock in ms, place, turn, flags]
-var _told: Array[Array] = []
-## Our clock minus his, by the quickest of his messages.
-var _lag := 0.0
+## What he told: [place, turn, flags]
+var _track := Track.new()
 var _speed := Vector3.ZERO
 var _walked := 0.0
 ## 1 when he lies on the floor.
@@ -54,14 +51,7 @@ func setup(id: int, who: CharacterData) -> void:
 
 
 func hear(place: Vector3, turn: Vector2, flags: int, at_ms: int) -> void:
-	var lag := float(Time.get_ticks_msec() - at_ms)
-	# The two clocks do not run quite alike, so it may creep up again.
-	_lag = minf(_lag + 0.2, lag) if is_here else lag
-	if _told and at_ms <= _told.back()[0]:
-		return
-	_told.append([at_ms, place, turn, flags])
-	if _told.size() > KEEPS:
-		_told.pop_front()
+	_track.hear([place, turn, flags], at_ms)
 	if not is_here:
 		is_here = true
 		global_position = place
@@ -69,49 +59,52 @@ func hear(place: Vector3, turn: Vector2, flags: int, at_ms: int) -> void:
 
 
 func has_lamp_on() -> bool:
-	return is_here and _told.back()[3] & Flag.LAMP != 0
+	return is_here and _flags() & Flag.LAMP != 0
 
 
 func is_crouched() -> bool:
-	return is_here and _told.back()[3] & Flag.CROUCHED != 0
+	return is_here and _flags() & Flag.CROUCHED != 0
 
 
 ## Caught: he lies there and waits for help, or is out until the next lantern.
 func is_down() -> bool:
-	return is_here and _told.back()[3] & Flag.DOWN != 0
+	return is_here and _flags() & Flag.DOWN != 0
+
+
+func _flags() -> int:
+	return _track.last()[2]
 
 
 func bleeds_for() -> int:
-	return _told.back()[3] >> CLOCK
+	return _flags() >> CLOCK
 
 
 func is_hidden() -> bool:
-	return is_here and _told.back()[3] & Flag.HIDDEN != 0
+	return is_here and _flags() & Flag.HIDDEN != 0
 
 
 ## Out of time. He watches the others.
 func is_out() -> bool:
-	return is_here and _told.back()[3] & Flag.OUT != 0
+	return is_here and _flags() & Flag.OUT != 0
 
 
 func _process(delta: float) -> void:
 	if not is_here:
 		return
-	var when := Time.get_ticks_msec() - _lag - LATE
-	while _told.size() > 2 and _told[1][0] <= when:
-		_told.pop_front()
-	var from := _told[0]
-	var to: Array = _told[1] if _told.size() > 1 else from
-	var part := clampf(inverse_lerp(from[0], to[0], when), 0.0, 1.0) if to[0] > from[0] else 1.0
-	if from[1].distance_to(to[1]) > JUMP:
+	var step := _track.now()
+	var from: Array = step[0]
+	var to: Array = step[1]
+	var part: float = step[2]
+	if from[0].distance_to(to[0]) > JUMP:
 		part = roundf(part)
 	var was := global_position
-	global_position = from[1].lerp(to[1], part)
-	rotation.y = lerp_angle(from[2].x, to[2].x, part)
-	var look := lerpf(from[2].y, to[2].y, part)
-	var flags: int = to[3] if part > 0.5 else from[3]
+	global_position = seat.global_position if seat else from[0].lerp(to[0], part)
+	global_position.y = Elevator.height_at(global_position)
+	rotation.y = lerp_angle(from[1].x, to[1].x, part)
+	var look := lerpf(from[1].y, to[1].y, part)
+	var flags: int = to[2] if part > 0.5 else from[2]
 	var speed := (global_position - was) / maxf(delta, 0.001)
-	if was.distance_to(global_position) > JUMP:
+	if seat or was.distance_to(global_position) > JUMP:
 		speed = Vector3.ZERO
 	_speed = _speed.lerp(speed, 1.0 - exp(-14.0 * delta))
 	_walk(flags, delta)

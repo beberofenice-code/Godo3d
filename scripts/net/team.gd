@@ -39,6 +39,7 @@ func _ready() -> void:
 	player.global_position += player.global_basis * PLACES[Network.it.me().slot]
 	Network.it.teammate_moved.connect(_on_moved)
 	Network.it.team_changed.connect(_match_up)
+	Network.it.line_changed.connect(_on_line)
 	Network.it.closed.connect(_on_closed)
 	_match_up()
 
@@ -95,6 +96,14 @@ func _match_up() -> void:
 func _on_moved(id: int, place: Vector3, turn: Vector2, flags: int, at_ms: int) -> void:
 	if mates.has(id):
 		mates[id].hear(place, turn, flags, at_ms)
+
+
+## Online: somebody's line is cut, or there again. Until then he stands still for the others.
+func _on_line(id: int, is_up: bool) -> void:
+	if id == Network.it.my_id():
+		player.hud.show_message("You are connected again." if is_up else "Your connection is gone. Trying again...")
+	elif mates.has(id):
+		player.hud.show_message(("%s is connected again." if is_up else "%s has lost the connection. Waiting...") % mates[id].character.display_name)
 
 
 ## The host is gone, and the match with him.

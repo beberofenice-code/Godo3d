@@ -41,15 +41,15 @@ Escape or the phone's back button goes one screen back.
 
 ## Co-op
 
-Up to three phones on the same Wi-Fi or hotspot, sheet `docs/sketches/ui/05_multiplayer_lobby_screen.svg`. CO-OP in the main menu opens the lobby and with it a room.
+Up to three phones, on the same Wi-Fi or hotspot or over the internet, sheet `docs/sketches/ui/05_multiplayer_lobby_screen.svg`. CO-OP in the main menu opens the lobby and with it a room on this Wi-Fi. ONLINE moves the room to the internet, see below.
 
 **The squad shares one hospital: doors, items, puzzles, machines, everything that hunts, and the ending are the same on every phone.** A match is never saved, and never touches the save of the solo game or what is unlocked.
 
-- `scripts/net/network.gd` is the autoload `NetworkManager`: who is in, who plays whom, who is ready, and where everybody is. The host is peer 1 and decides. It uses UDP port 8841.
+- `scripts/net/network.gd` is the autoload `NetworkManager`: who is in, who plays whom, who is ready, and where everybody is. The host is peer 1 and decides. On the Wi-Fi it uses UDP port 8841.
   All calls go through this one node, because it is there on every phone while the hospital still loads. So there is no MultiplayerSpawner or MultiplayerSynchronizer as on the sheet.
-- `scripts/net/room_code.gd`: the six characters are the host's local address, mixed up. No server is needed, and a code only works on the same network.
+- `scripts/net/room_code.gd`: the six characters are the host's local address, mixed up. No server is needed, and such a code only works on the same network. The numbers that are no address, 500 million of them, are rooms on the internet, so JOIN knows by the code alone where to go.
 - `scripts/net/room_finder.gd`: the host calls out his room once a second on UDP port 8840, and JOIN lists what it hears. Some routers keep devices apart ("AP isolation"); then neither works, and a hotspot does.
-- `scripts/net/team.gd` in the hospital sends the player's place 20 times a second and has a `Teammate` for each friend. He is shown 0.12 s late, so that he walks smoothly. Nobody bumps into a teammate.
+- `scripts/net/team.gd` in the hospital sends the player's place 20 times a second and has a `Teammate` for each friend. He is shown 0.12 s late, so that he walks smoothly, and up to 0.5 s where the line is uneven (`scripts/net/track.gd`, for the monsters too). Nobody bumps into a teammate.
 - `scripts/net/shared_world.gd` keeps the hospital the same everywhere. Ten times a second it looks at every door, gate, item and node with `shared_state()` or `save_state()`, and tells the others only what has changed. They take it over with `take_state()` or `take_open()`. Everything goes through the host, so all phones hear it in the same order, and two hands on one dial end up with the same answer.
   Things that happen, such as an elevator that starts, go out with `SharedWorld.order(node, method, args)`; the node lists what may be called in `ORDERS`.
 - The bag belongs to the squad, except spare batteries. All have the same answers to the puzzles, because the host rolls the number of the night.
@@ -58,10 +58,25 @@ Up to three phones on the same Wi-Fi or hotspot, sheet `docs/sketches/ui/05_mult
   The morgue visitor only comes for whoever took the key; the others hear the feet.
 - `scripts/net/rescue.gd`: whoever is caught goes down and bleeds for 45 s. A teammate within 1.8 m holds INTERACT for 3.5 s (Jose 2 s) and helps him up. The clock stands still meanwhile, and letting go starts over. Out of time he watches the others until one of them comes to a lit lantern. With everybody down, all wake at the last lantern the squad has reached, and what they have done stays done.
 - `scripts/net/pings.gd` and `scripts/ui/squad_hud.gd`, sheet `docs/sketches/ui/06_multiplayer_coop_hud_overlay.svg`: PING (Q) marks what is straight ahead for 6 s, twice at once means THREAT. The overlay has a row for each teammate, names over their heads, a cross over whoever is down, and the ring while somebody is helped up.
-- **The game is offline, on purpose.** Co-op only works between phones on the same Wi-Fi or hotspot, and nothing in the game reaches the internet. Android still needs the internet permission, because it covers the local network too. There is no voice chat either.
+- **Nothing in the game reaches the internet by itself.** Only ONLINE in the co-op lobby does, and typing the code of an online room. The story needs no connection at all. Android wants the internet permission either way, because it covers the local network too. There is no voice chat.
 - `scripts/survivor_body.gd` is the body of a survivor, for the player himself and for teammates. In co-op all three can be picked: `body_scene` in `characters/*.tres`. `tools/build_surgeon.py` builds Jose as a survivor, `tools/human.py` is what the bodies share.
 - Phones need the same version of the game, test build number included.
 - The menu does not stop a match. When the host leaves, it ends for everybody; when a guest leaves, the others go on.
+
+## Co-op over the internet
+
+Phones cannot reach each other over the internet, so each of them calls a small server, which passes on what they say. It is in `relay/`, a Cloudflare Worker of 300 lines with one Durable Object for each room. It knows nothing of the game, stores nothing, and the phones never learn each other's address. Its address is `application/config/online_server` in `project.godot`.
+
+- `scripts/net/online_peer.gd` is the line to it, for Godot a `MultiplayerPeer` like the one on the Wi-Fi. So everything above works the same way. How the two talk is written at the top of `relay/src/index.js`.
+- **A line that is cut comes back by itself**, and whatever has to arrive is sent once more, each thing once and in order. The host may leave the game to send the code to his friend; his room stays open for 5 minutes, and under the same code even longer. During a match a phone may be gone for 30 s, while the hospital loads for 60 s (`Network.comes_back`). The others read who is missing, and the host takes over the monsters of that phone.
+- Where a line is jammed, places and steps are left out, so that nobody is shown where he was seconds ago.
+- The ping is measured from phone to phone, and in the test builds it stands beside the FPS during a match.
+- A match sends 20 to 30 small messages a second from each phone, about 26 MB an hour.
+- What it costs: on Cloudflare's free plan 100,000 requests a day, and 20 messages count as one. That is some 14 hours of play a day for two. Beyond that nobody gets in until the next day, and nothing is charged. Before the release: a paid plan if many play, and a privacy policy that names the server.
+
+To put the server online: `cd relay && npx wrangler deploy`, then write the address it prints into `project.godot`, with `wss://` in front. To run it on this computer for the tests: `cd relay && npx wrangler dev --port 8787`.
+
+`tests/online.sh` runs `tests/online.gd` against it, each part over a bad line of its own (`relay/bad_line.py`: slow, uneven, lost pieces, held up, cut). Its parts are the line alone: `line`, `refused`, `order`, `cut`, `asleep` and `jam`; then the game: `room`, `touch`, `typed`, `away`, `takes_over`, `too_long`, `host_dies` and `traffic`. The parts of `tests/coop.gd` from `host` on also run this way with `ROOMS=ws://127.0.0.1:8787`.
 
     godot --headless --path . --fixed-fps 60 -s tests/coop.gd
 

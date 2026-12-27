@@ -223,6 +223,32 @@ text = "SOLO"
 script = ExtResource("10")
 reach = 6.0
 
+[node name="Ways" type="HBoxContainer" parent="SafeArea64/Rows/Middle/Left/Session/Lines"]
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="OnWifi" type="Button" parent="SafeArea64/Rows/Middle/Left/Session/Lines/Ways"]
+unique_name_in_owner = true
+toggle_mode = true
+custom_minimum_size = Vector2(0, 72)
+size_flags_horizontal = 3
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 21
+text = "SAME WI-FI"
+script = ExtResource("10")
+reach = 6.0
+
+[node name="Online" type="Button" parent="SafeArea64/Rows/Middle/Left/Session/Lines/Ways"]
+unique_name_in_owner = true
+toggle_mode = true
+custom_minimum_size = Vector2(0, 72)
+size_flags_horizontal = 3
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 21
+text = "ONLINE"
+script = ExtResource("10")
+reach = 6.0
+
 [node name="EnterCode" type="Button" parent="SafeArea64/Rows/Middle/Left/Session/Lines"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 60)
@@ -508,14 +534,23 @@ text = "WP-884K"
 theme_override_font_sizes/font_size = 84
 
 [node name="Steps" type="Label" parent="InvitePanel/Center/Panel/Lines"]
+unique_name_in_owner = true
 theme_type_variation = &"Body"
 text = "1  Both phones on the same Wi-Fi, or on your hotspot.
 2  Your friend opens CO-OP and taps JOIN.
 3  They type this code, or tap your room in the list."
 theme_override_font_sizes/font_size = 18
 
-[node name="CloseInvite" type="Button" parent="InvitePanel/Center/Panel/Lines"]
+[node name="Buttons" type="HBoxContainer" parent="InvitePanel/Center/Panel/Lines"]
+size_flags_horizontal = 8
+theme_override_constants/separation = 14
+
+[node name="CopyInvite" type="Button" parent="InvitePanel/Center/Panel/Lines/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(175, 85)
-size_flags_horizontal = 8
+text = "COPY"
+
+[node name="CloseInvite" type="Button" parent="InvitePanel/Center/Panel/Lines/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(175, 85)
 text = "CLOSE"

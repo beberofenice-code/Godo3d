@@ -48,7 +48,8 @@ func follow() -> void:
 	# It comes after this one.
 	await get_tree().process_frame
 	var net := Network.it
-	net.joined.connect(step.bind("joined a room"))
+	net.joined.connect(func() -> void: step("joined a room" + (" online" if net.line() else "")))
+	net.line_changed.connect(func(id: int, is_up: bool) -> void: step("line of %d %s" % [id, "is back" if is_up else "is cut"]))
 	net.team_changed.connect(_on_team)
 	net.called.connect(step.bind("co-op: loading"))
 	net.entered.connect(step.bind("co-op: everybody enters"))
@@ -65,7 +66,7 @@ func _on_team() -> void:
 func _process(delta: float) -> void:
 	_since += delta
 	if active and _since > TRAIL_EVERY:
-		step("%d fps" % Engine.get_frames_per_second())
+		step("%d fps%s" % [Engine.get_frames_per_second(), ", ping %d" % Network.it.slowest() if Network.in_match() else ""])
 
 
 func _notification(what: int) -> void:

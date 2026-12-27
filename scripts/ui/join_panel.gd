@@ -35,7 +35,7 @@ func _ready() -> void:
 
 func open(can_list: bool) -> void:
 	typed = ""
-	%Empty.text = "Looking for rooms on this Wi-Fi..." if can_list else "Rooms cannot be listed right now. The code still works."
+	%Empty.text = ("Looking for rooms on this Wi-Fi..." if can_list else "Rooms cannot be listed right now. The code still works.") + "\n\nOnline rooms are not in this list. Type the code your friend has sent you."
 	say("")
 	_show_typed()
 	show_rooms({})

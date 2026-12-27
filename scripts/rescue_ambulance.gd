@@ -76,8 +76,8 @@ func seat(number: int) -> Transform3D:
 
 
 ## Where he sits, by his place in the squad. He looks out at the back.
-func rides_at(number: int) -> Vector3:
-	return ($Riders.get_child(clampi(number, 0, 2)) as Node3D).global_position
+func rider(number: int) -> Node3D:
+	return $Riders.get_child(clampi(number, 0, 2))
 
 
 ## Through the gate, faster and faster.

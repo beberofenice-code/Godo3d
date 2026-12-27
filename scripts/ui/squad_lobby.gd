@@ -1,6 +1,11 @@
 class_name SquadLobby
 extends MenuScreen
-## Sheet docs/sketches/ui/05. Opens a room as soon as it is there: the host shows his code, friends come in with it.
+## Sheet docs/sketches/ui/05. Opens a room as soon as it is there: the host shows his code, friends come in with it. The
+## room is on this Wi-Fi. Only if he taps ONLINE it is on the internet.
+
+const OPENING := "Opening a room on the internet..."
+const STEPS := "1  Both phones on the same Wi-Fi, or on your hotspot.\n2  Your friend opens CO-OP and taps JOIN.\n3  They type this code, or tap your room in the list."
+const STEPS_ONLINE := "1  Send this code to your friend. Your room stays open.\n2  Your friend opens CO-OP, taps JOIN and types it.\n3  Both phones are on the internet, wherever they are."
 
 @export var characters: Array[CharacterData] = []
 @export var maps: Array[MapData] = []
@@ -21,13 +26,18 @@ func _ready() -> void:
 	_net.joined.connect(_on_joined)
 	_net.closed.connect(_on_closed)
 	_net.called.connect(go_to.bind(loading_scene))
+	_net.knocked.connect(join_panel.say)
+	_net.line_changed.connect(_on_line)
 	_net.finder.changed.connect(func() -> void: join_panel.show_rooms(_net.finder.rooms))
 	%Back.pressed.connect(go_back)
 	%Host.pressed.connect(_open_room)
+	%OnWifi.pressed.connect(_choose_line.bind(false))
+	%Online.pressed.connect(_choose_line.bind(true))
 	%Join.pressed.connect(_look_for_rooms)
 	%EnterCode.pressed.connect(_look_for_rooms)
 	%Solo.pressed.connect(_play_alone)
 	%Copy.pressed.connect(_copy_code)
+	%CopyInvite.pressed.connect(_copy_code)
 	%ChangeMap.pressed.connect(_change_map)
 	%Story.pressed.connect(_choose_shift.bind(false))
 	%Shift.pressed.connect(_choose_shift.bind(true))
@@ -72,9 +82,33 @@ func go_back() -> void:
 
 func _open_room() -> void:
 	join_panel.hide()
-	if not _net.is_host() or _net.phase != Network.Phase.LOBBY:
-		say(_net.host(GameSession.selected_map if GameSession.selected_map else maps[0]))
+	if not _net.is_host() or _net.phase != Network.Phase.LOBBY or _is_online() != _net.wants_online:
+		var why := _net.host(GameSession.selected_map if GameSession.selected_map else maps[0], _net.wants_online)
+		say(OPENING if _net.wants_online and not why else why)
 	_show_team()
+
+
+func _choose_line(online: bool) -> void:
+	if _net.phase == Network.Phase.LOBBY and not _net.is_host():
+		say("You are in the room of a friend. Tap HOST for your own.")
+		_show_team()
+		return
+	_net.wants_online = online
+	_open_room()
+
+
+func _is_online() -> bool:
+	return _net.line() != null
+
+
+## Online: a line is cut, or there again.
+func _on_line(id: int, is_up: bool) -> void:
+	if id == _net.my_id():
+		say("" if is_up else "The connection is gone. Trying again...")
+	elif not is_up and not _leaving:
+		say("%s is away for a moment." % GameSession.players[id].name)
+	else:
+		say("")
 
 
 func _look_for_rooms() -> void:
@@ -91,7 +125,8 @@ func _on_code(code: String) -> void:
 
 func _on_joined() -> void:
 	join_panel.hide()
-	say("")
+	if %Say.text == OPENING or not _net.is_host():
+		say("Your room is open. Send the code to your friend." if _net.is_host() else "")
 	_show_team()
 
 
@@ -103,7 +138,11 @@ func _on_closed(why: String) -> void:
 		# The list went silent while it knocked.
 		_net.look_for_rooms()
 	else:
-		_open_room()
+		if why == Network.NO_SERVER:
+			# It would only fail again. He can tap ONLINE once more, or play on the Wi-Fi.
+			_show_team()
+		else:
+			_open_room()
 		say(why)
 
 
@@ -149,11 +188,14 @@ func _choose_shift(on: bool) -> void:
 
 func _copy_code() -> void:
 	DisplayServer.clipboard_set(RoomCode.shown(_net.code))
+	%CopyInvite.text = "COPIED"
 	say("Code copied. Send it to your friends.")
 
 
 func _invite() -> void:
 	%BigCode.text = RoomCode.shown(_net.code)
+	%Steps.text = STEPS_ONLINE if _is_online() else STEPS
+	%CopyInvite.text = "COPY"
 	%InvitePanel.show()
 
 
@@ -163,14 +205,18 @@ func _show_team() -> void:
 	var team := GameSession.players
 	var here := _net.phase == Network.Phase.LOBBY
 	var hosting := here and _net.is_host()
+	var opening := _net.phase == Network.Phase.JOINING and not join_panel.visible
+	var online := _is_online() if here else _net.wants_online
+	%OnWifi.button_pressed = not online
+	%Online.button_pressed = online
 	%Host.button_pressed = hosting or not here and not join_panel.visible
 	%Join.button_pressed = here and not hosting
-	%Mode.text = "LAN HOST" if hosting else "LAN GUEST" if here else "OFFLINE"
+	%Mode.text = ("ONLINE " if online else "LAN ") + ("HOST" if hosting else "GUEST") if here else "OPENING" if opening else "OFFLINE"
 	%Code.text = RoomCode.shown(_net.code) if here else "-- ----"
 	%Copy.disabled = not here
 	%EnterCode.text = RoomCode.shown(_net.code) if here and not hosting else "[ ENTER 6-CHARACTER CODE ]"
 	_show_map(hosting)
-	_show_ping(hosting)
+	_show_ping()
 	var taken := {}
 	for id: int in team:
 		taken[team[id].character_id] = id
@@ -219,16 +265,16 @@ func _show_map(hosting: bool) -> void:
 	%MapFacts.text = "%d FLOORS · %s" % [map.levels.split("·").size(), map.sectors]
 	%Story.button_pressed = not _net.wants_shift
 	%Shift.button_pressed = _net.wants_shift
-	%ChangeMap.disabled = not hosting or not more
-	%ChangeNote.text = "HOST ONLY" if more else "ONLY ONE SO FAR"
+	# There is only room for one of them.
+	%ChangeMap.visible = more
+	%Banner.visible = not more
+	%MapFacts.visible = not more
+	%ChangeMap.disabled = not hosting
 
 
 ## A guest sees his own way to the host, the host the slowest of his guests.
-func _show_ping(hosting: bool) -> void:
-	var ms := 0
-	for id: int in GameSession.players:
-		if hosting or id == _net.my_id():
-			ms = maxi(ms, GameSession.players[id].ping)
+func _show_ping() -> void:
+	var ms := _net.slowest()
 	%Ping.text = "%d ms" % ms if ms else "--"
 	%PingBars.ms = ms
 

@@ -1,6 +1,6 @@
 class_name RoomCode
 ## The six characters a friend types to find a room. On a local network the code is the address of the host, mixed up:
-## so it works even where the router does not let phones find each other.
+## so it works even where the router does not let phones find each other. The numbers that are left are rooms on the internet.
 
 ## No I, O, 0 and 1, which look alike.
 const KEYS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -23,12 +23,12 @@ static func make(address: String, salt: int) -> String:
 	if number < 0:
 		# Not a local address. The room can only be found in the list.
 		number = ADDRESSES + absi(hash([address, salt])) % (PLACES - ADDRESSES)
-	number = _mix((salt & 31) << 25 | number)
-	var code := ""
-	for i in LENGTH:
-		code += KEYS[number & 31]
-		number >>= 5
-	return code
+	return _write((salt & 31) << 25 | number)
+
+
+## One of 500 million. The server knows whose it is.
+static func make_online() -> String:
+	return _write(randi_range(0, 31) << 25 | randi_range(ADDRESSES, PLACES - 1))
 
 
 ## The address of the host. Empty if the code holds none.
@@ -57,6 +57,15 @@ static func is_whole(code: String) -> bool:
 		if key not in KEYS:
 			return false
 	return true
+
+
+static func _write(number: int) -> String:
+	number = _mix(number)
+	var code := ""
+	for i in LENGTH:
+		code += KEYS[number & 31]
+		number >>= 5
+	return code
 
 
 ## The dash is only shown, never typed.

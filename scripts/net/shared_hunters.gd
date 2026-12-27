@@ -5,7 +5,7 @@ extends Node
 ##
 ## The other phones show it as a puppet. When one of them finds its own player in front of its eyes, it asks for it, and
 ## the keeper gives it away unless it is busy. Sounds that only one phone knows of go to the keeper. If the keeper leaves
-## the match, the host takes over. Alone this node does nothing.
+## the match, or its line is cut, the host takes over. Alone this node does nothing.
 
 const TELLS := 12.0
 ## Of one that stands still.
@@ -143,7 +143,7 @@ func _physics_process(delta: float) -> void:
 	for i in hunters.size():
 		_said_at[i] += delta
 		if keepers[i] != Network.it.my_id():
-			if Network.it.is_host() and not GameSession.players.has(keepers[i]) and not _giving[i]:
+			if Network.it.is_host() and _is_gone(keepers[i]) and not _giving[i]:
 				_giving[i] = true
 				SharedWorld.order(self, "give", [i, 1, turns[i] + 1, {}])
 			var step := _tracks[i].now()
@@ -157,42 +157,11 @@ func _physics_process(delta: float) -> void:
 				Network.it.send_hunter(i, turns[i], says)
 
 
+## He has left, or his line is cut. Then the monster must not stand still for all the others.
+func _is_gone(id: int) -> bool:
+	return not GameSession.players.has(id) or GameSession.players[id].get("away", false)
+
+
 func _on_moved(from: int, i: int, turn: int, says: Array, at_ms: int) -> void:
 	if i >= 0 and i < hunters.size() and keepers[i] == from and turns[i] == turn:
 		_tracks[i].hear(says, at_ms)
-
-
-## What another phone told about something that moves, shown a little late, so that there are nearly always two places to
-## go between.
-class Track:
-	const LATE := 120
-	const KEEPS := 12
-
-	## The oldest first: [its clock in ms, what it said]
-	var told: Array[Array] = []
-	## Our clock minus the other, by the quickest of its messages.
-	var _lag := 0.0
-
-	func clear() -> void:
-		told.clear()
-
-	func hear(what: Array, at_ms: int) -> void:
-		var lag := float(Time.get_ticks_msec() - at_ms)
-		if told and at_ms <= told.back()[0]:
-			return
-		_lag = minf(_lag + 0.2, lag) if told else lag
-		told.append([at_ms, what])
-		if told.size() > KEEPS:
-			told.pop_front()
-
-	## [from, to, how far between them]. Empty while nothing has been said.
-	func now() -> Array:
-		if told.is_empty():
-			return []
-		var when := Time.get_ticks_msec() - _lag - LATE
-		while told.size() > 2 and told[1][0] <= when:
-			told.pop_front()
-		var from := told[0]
-		var to: Array = told[1] if told.size() > 1 else from
-		var part := clampf(inverse_lerp(from[0], to[0], when), 0.0, 1.0) if to[0] > from[0] else 1.0
-		return [from[1], to[1], part]

@@ -1,3 +1,5 @@
 .godot/
 *.tmp
 /android/
+relay/.wrangler/
+relay/node_modules/
