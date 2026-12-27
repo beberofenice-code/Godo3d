@@ -65,10 +65,11 @@ Up to three phones, on the same Wi-Fi or hotspot or over the internet, sheet `do
 
 ## Co-op over the internet
 
-Phones cannot reach each other over the internet, so each of them calls a small server, which passes on what they say. It is in `relay/`, a Cloudflare Worker of 300 lines with one Durable Object for each room. It knows nothing of the game, stores nothing, and the phones never learn each other's address. Its address is `application/config/online_server` in `project.godot`.
+Phones cannot reach each other over the internet, so each of them calls a small server, which passes on what they say. It is in `relay/`, a small Cloudflare Worker with one Durable Object for each room. It knows nothing of the game, stores nothing, and the phones never learn each other's address. Its address is `application/config/online_server` in `project.godot`.
 
 - `scripts/net/online_peer.gd` is the line to it, for Godot a `MultiplayerPeer` like the one on the Wi-Fi. So everything above works the same way. How the two talk is written at the top of `relay/src/index.js`.
 - **A line that is cut comes back by itself**, and whatever has to arrive is sent once more, each thing once and in order. The host may leave the game to send the code to his friend; his room stays open for 5 minutes, and under the same code even longer. During a match a phone may be gone for 30 s, while the hospital loads for 60 s (`Network.comes_back`). The others read who is missing, and the host takes over the monsters of that phone.
+- The room lives in the memory of the server only. Now and then Cloudflare starts its machines anew, and so does every upload of a new version: then a match that is on ends, as if the host had left.
 - Where a line is jammed, places and steps are left out, so that nobody is shown where he was seconds ago.
 - The ping is measured from phone to phone, and in the test builds it stands beside the FPS during a match.
 - A match sends 20 to 30 small messages a second from each phone, about 26 MB an hour.
@@ -76,7 +77,7 @@ Phones cannot reach each other over the internet, so each of them calls a small 
 
 To put the server online: `cd relay && npx wrangler deploy`, then write the address it prints into `project.godot`, with `wss://` in front. To run it on this computer for the tests: `cd relay && npx wrangler dev --port 8787`.
 
-`tests/online.sh` runs `tests/online.gd` against it, each part over a bad line of its own (`relay/bad_line.py`: slow, uneven, lost pieces, held up, cut). Its parts are the line alone: `line`, `refused`, `order`, `cut`, `asleep` and `jam`; then the game: `room`, `touch`, `typed`, `away`, `takes_over`, `too_long`, `host_dies` and `traffic`. The parts of `tests/coop.gd` from `host` on also run this way with `ROOMS=ws://127.0.0.1:8787`.
+`tests/online.sh` runs `tests/online.gd` against it, each part over a bad line of its own (`relay/bad_line.py`: slow, uneven, lost pieces, held up, cut). Its parts are the line alone: `line`, `refused`, `order`, `cut`, `asleep` and `jam`; then the game: `room`, `touch`, `typed`, `away`, `takes_over`, `too_long`, `host_dies` and `traffic`. The parts of `tests/coop.gd` from `host` on also run this way with `ROOMS=ws://127.0.0.1:8787`, and `SLOW=0.7` gives them more time on a very bad line. With `ROOMS=wss://` and the address they try the real server.
 
     godot --headless --path . --fixed-fps 60 -s tests/coop.gd
 

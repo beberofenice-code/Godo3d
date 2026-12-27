@@ -226,7 +226,7 @@ export class Room {
 			seat.again(now);
 			this.wake(seat, now);
 		}
-		this.timer ??= setInterval(() => this.look(), 1000);
+		this.watch();
 		return 0;
 	}
 
@@ -319,11 +319,22 @@ export class Room {
 		else
 			for (const other of [...this.seats.values()])
 				this.leave(other, HOST_GONE);
-		if (!this.seats.size && this.timer !== null) {
-			clearInterval(this.timer);
+		if (!this.seats.size) {
+			clearTimeout(this.timer);
 			this.timer = null;
 			this.next = 2;
 		}
+	}
+
+	// Set anew each time: Cloudflare forgets a room in which nothing happens for a minute or two, and a timer holds it for 15
+	// minutes at most. The host may be out to send the code.
+	watch() {
+		this.timer ??= setTimeout(() => {
+			this.timer = null;
+			this.look();
+			if (this.seats.size)
+				this.watch();
+		}, 1000);
 	}
 
 	look() {

@@ -34,7 +34,7 @@ const HEAD := 8
 const LABEL := 6
 const KEEPS := 1 << 20
 
-## Tests that have no real server set it.
+## Set by tests only, see tests/coop_friend.gd. Null: the authorities every phone knows.
 static var trusted: TLSOptions = null
 
 ## How long it goes on calling before it gives up, in ms.

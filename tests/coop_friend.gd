@@ -15,6 +15,7 @@ func _initialize() -> void:
 	RoomFinder.port = args[1].to_int() + 1
 	RoomFinder.call_to = "127.0.0.1"
 	Network.server = OS.get_environment("FRIEND_ROOMS" if OS.has_environment("FRIEND_ROOMS") else "ROOMS")
+	trust_the_way_out()
 	code = args[2]
 	await process_frame
 	await process_frame
@@ -27,6 +28,13 @@ func _initialize() -> void:
 func _process(_delta: float) -> bool:
 	OS.delay_msec(8)
 	return false
+
+
+## ROOMS_CA: for the real server, from a computer whose way out to the internet has a certificate of its own.
+static func trust_the_way_out() -> void:
+	var certificate := X509Certificate.new()
+	if OS.has_environment("ROOMS_CA") and certificate.load(OS.get_environment("ROOMS_CA")) == OK:
+		OnlinePeer.trusted = TLSOptions.client(certificate)
 
 
 func _is_online() -> bool:

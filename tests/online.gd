@@ -116,7 +116,8 @@ func _test_order() -> void:
 	await until(func() -> bool: return _heard(host).size() >= 300 and _heard(guest).size() >= 300)
 	check(_heard(host) == range(300).map(func(i: int) -> String: return "2/2 g%d" % i), "300 words arrive, each once and in order")
 	check(_heard(guest) == range(300).map(func(i: int) -> String: return "1/0 h%d" % i), "on both sides")
-	check(host._flying.size() < 30 and guest._flying.size() < 30, "and nothing is kept that has arrived: %d, %d" % [host._flying.size(), guest._flying.size()])
+	await until(func() -> bool: return host._flying.is_empty() and guest._flying.is_empty(), 5.0)
+	check(host._flying.size() < 3 and guest._flying.size() < 3, "and nothing is kept that has arrived: %d, %d" % [host._flying.size(), guest._flying.size()])
 	await _order("lag 0 0")
 	await _order("lose 0")
 
@@ -279,8 +280,9 @@ func _test_room() -> void:
 	OS.kill(_friends[3].pid)
 	_friends[3].dead = true
 	var third: int = GameSession.players.keys()[2]
-	await until(func() -> bool: return GameSession.players[third].get("away", false), 4.0)
-	check(GameSession.players[third].get("away", false), "when a phone dies, the others see that he is away")
+	var died := Time.get_ticks_msec()
+	await until(func() -> bool: return GameSession.players[third].get("away", false), 10.0)
+	check(GameSession.players[third].get("away", false), "when a phone dies, the others see that he is away, after %d ms" % (Time.get_ticks_msec() - died))
 	net.leave()
 	await until(func() -> bool: return Network.HOST_GONE in said(0))
 	check(Network.HOST_GONE in said(0), "the host leaves, and everybody is told at once")

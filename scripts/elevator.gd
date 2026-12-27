@@ -25,8 +25,6 @@ const WIDTH := 0.95
 ## This far south of the doors, or beside them, he has left.
 const LEFT_AT := -8.3
 const FIRST_FLOOR := 0.0
-## Two phones do not differ more than this. The floors are 4 m apart.
-const SAME_CAR := 2.5
 
 static var it: Elevator
 
@@ -88,9 +86,9 @@ func _physics_process(_delta: float) -> void:
 
 
 ## How high somebody is who stands at this place. A teammate in the car goes with the car on this phone: his own is a moment
-## ahead or behind.
+## ahead or behind, on a slow phone even a floor. The third floor above the shaft is none of its business.
 static func height_at(at: Vector3) -> float:
-	return it.car.position.y if it and it._rides(at) and absf(at.y - it.car.position.y) < SAME_CAR else at.y
+	return it.car.position.y if it and it._rides(at) and at.y < HEIGHTS[At.UPSTAIRS] + CAR_HEIGHT else at.y
 
 
 func is_inside() -> bool:

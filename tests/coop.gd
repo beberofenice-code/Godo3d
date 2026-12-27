@@ -2,7 +2,8 @@ extends SceneTree
 ## Co-op between real copies of the game, each its own process, like phones on the same Wi-Fi:
 ##   godot --headless --path . --fixed-fps 60 -s tests/coop.gd [-- part]
 ## With ROOMS=ws://127.0.0.1:8787 the parts from "host" on go over the room server on this computer instead, as if the phones
-## were far apart, see tests/online.sh. FRIEND_ROOMS gives the friends another line to it.
+## were far apart, see tests/online.sh. FRIEND_ROOMS gives the friends another line to it. It can be the real server too:
+## ROOMS=wss://its.address.
 ##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit, evacuate, hunters, visits, stalker, rescue, lantern, overlay, descent, morgue, trio, shift, ambulance, drain, radio, fight)
 
 const FRIEND := "res://tests/coop_friend.gd"
@@ -26,6 +27,7 @@ func _initialize() -> void:
 	RoomFinder.call_to = "127.0.0.1"
 	if online:
 		Network.server = OS.get_environment("ROOMS")
+		load(FRIEND).trust_the_way_out()
 	_run()
 
 
