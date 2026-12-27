@@ -275,7 +275,7 @@ func _try_fright() -> bool:
 	var eye := player.head.global_position
 	var angle := randf_range(BEHIND_ANGLE.x, BEHIND_ANGLE.y) * (1.0 if randf() < 0.5 else -1.0)
 	var at := _on_floor(player.global_position - player.global_basis.z.rotated(Vector3.UP, angle) * randf_range(BEHIND.x, BEHIND.y))
-	if at == Vector3.INF or at.distance_to(player.global_position) < BEHIND.x - 0.4 or is_seen(at) or not hunter._clear(eye, at + Vector3.UP * 1.6):
+	if at == Vector3.INF or at.distance_to(player.global_position) < BEHIND.x - 0.4 or is_seen(at) or not hunter._clear(eye, at + Vector3.UP * 1.6) or not _fits(at):
 		return false
 	# Rather where nothing stands between them.
 	if _trying < TRIES * 0.6 and not _straight(at, player.global_position):
@@ -300,7 +300,7 @@ func _try_far() -> bool:
 	var far := FAR.y
 	while far >= FAR.x:
 		var at := _on_floor(player.global_position + way * far)
-		if at != Vector3.INF and hunter._clear(eye, at + Vector3.UP * 1.7) and hunter._clear(eye, at + Vector3.UP * 0.6):
+		if at != Vector3.INF and hunter._clear(eye, at + Vector3.UP * 1.7) and hunter._clear(eye, at + Vector3.UP * 0.6) and _fits(at):
 			player.lamp.go_out(FLICKERS)
 			hunter.still = true
 			hunter.turn_up(at, _facing(at, player.global_position))
@@ -493,6 +493,17 @@ func _on_floor(at: Vector3) -> Vector3:
 		return Vector3.INF
 	var spot := NavigationServer3D.map_get_closest_point(map, at)
 	return spot if Vector2(spot.x - at.x, spot.z - at.z).length() < 0.4 and absf(spot.y - at.y) < 0.6 else Vector3.INF
+
+
+## Is there room for its body? If not, a wall pushes it aside, and he turns round and sees only the screen beside it.
+func _fits(at: Vector3) -> bool:
+	var body: CollisionShape3D = hunter.get_node("Collision")
+	var asks := PhysicsShapeQueryParameters3D.new()
+	asks.shape = body.shape
+	# The floor is no wall, and the places it can walk on lie a little lower than it.
+	asks.transform = Transform3D(hunter.global_basis, at + Vector3.UP * 0.25) * body.transform
+	asks.collision_mask = 1
+	return hunter.get_world_3d().direct_space_state.intersect_shape(asks, 1).is_empty()
 
 
 ## In m to walk, INF if it cannot get there.

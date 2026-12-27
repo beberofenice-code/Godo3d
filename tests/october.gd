@@ -351,6 +351,11 @@ func _test_skip() -> void:
 	await _clip_runs()
 	await _frames(2)
 	check(clip.teller == "santos" and clip._skip.visible, "%s tells it, and the button shows at first" % clip.teller)
+	# The rooms let these two go round and round, and it is the same file.
+	for shared: String in ["veins_slither", "tube_hum"]:
+		var file: AudioStreamWAV = load("res://assets/sounds/%s.wav" % shared)
+		check(file.loop_mode != AudioStreamWAV.LOOP_DISABLED and clip._sounds[shared].loop_mode == AudioStreamWAV.LOOP_DISABLED, "%s goes on in the hospital, but ends in the clip" % shared)
+	check(clip._sounds.size() > 15 and clip._sounds.values().all(func(one: AudioStreamWAV) -> bool: return one.loop_mode == AudioStreamWAV.LOOP_DISABLED), "as each of its %d sounds does" % clip._sounds.size())
 	await _until(func() -> bool: return clip.time > 4.0)
 	check(not clip._skip.visible, "it goes away")
 	var button := clip._skip.get_global_rect().get_center()

@@ -72,13 +72,13 @@ const CUES: Array[Array] = [
 	[0.2, "cloth", -10.0], [7.6, "cloth", -16.0], [10.2, "cut_to_black", -6.0],
 	[13.4, "door_slam", -4.0], [16.0, "clatter", -14.0], [19.4, "growth", -10.0], [20.8, "veins_slither", -8.0],
 	[23.2, "tray", -16.0], [24.6, "blade_clink", -14.0],
-	[27.6, "rip", -8.0], [27.8, "growth", 0.0], [28.0, "fright", -4.0], [28.6, "glass_break", -10.0], [30.2, "veins_slither", -2.0], [32.4, "crawl", -4.0], [34.3, "drip", 0.0], [34.8, "drip", -5.0],
-	[35.3, "clatter", -4.0], [35.9, "door_slam", -8.0], [39.0, "growth", -2.0], [40.0, "crawl", -2.0], [41.0, "veins_slither", 0.0], [42.3, "tube_hum", -6.0], [43.1, "tubes_die", 0.0],
+	[27.6, "rip", -8.0], [27.8, "growth", -3.0], [28.0, "fright", -6.0], [28.6, "glass_break", -10.0], [30.2, "veins_slither", -2.0], [32.4, "crawl", -4.0], [34.3, "drip", 0.0], [34.8, "drip", -5.0],
+	[35.3, "clatter", -4.0], [35.9, "door_slam", -8.0], [39.0, "growth", -4.0], [40.0, "crawl", -2.0], [41.0, "veins_slither", 0.0], [42.3, "tube_hum", -6.0], [43.1, "tubes_die", 0.0],
 	[44.9, "lamp_click", 2.0], [45.9, "res://assets/characters/jose/sounds/neck_snap.wav", 0.0],
 	[48.8, "tubes_die", -6.0], [50.2, "tubes_die", -3.0], [51.6, "tubes_die", 0.0], [52.4, "crawl", -6.0], [53.8, "switch", -4.0],
 	[55.0, "cloth", -8.0], [57.0, "cloth", -10.0], [58.7, "res://assets/characters/nurse/sounds/gasp.wav", 0.0],
 	[1003.3, "veins_slither", -14.0], [1005.7, "heartbeat", 2.0],
-	[61.2, "drip", -2.0], [62.4, "drip", -4.0], [63.2, "res://assets/characters/stalker/sounds/slither.wav", -2.0], [64.4, "res://assets/characters/stalker/sounds/hiss.wav", 0.0], [66.1, "res://assets/characters/stalker/sounds/strike.wav", 2.0], [67.0, "cut_to_black", 0.0],
+	[61.2, "drip", -2.0], [62.4, "drip", -4.0], [63.2, "res://assets/characters/stalker/sounds/slither.wav", -2.0], [64.4, "res://assets/characters/stalker/sounds/hiss.wav", 0.0], [66.1, "res://assets/characters/stalker/sounds/strike.wav", 0.0], [67.0, "cut_to_black", 0.0],
 ]
 ## What goes on under it: name, from, to, dB.
 const BEDS: Array[Array] = [
@@ -114,6 +114,7 @@ const FIRST_WORDS := "He was not always like that."
 const SKIN := preload("res://assets/characters/patient/body.tres")
 ## The skip button goes away after this many seconds, and comes back at any touch.
 const SKIP_SHOWS := 3.5
+const SKIP_WIDE := 150.0
 const WARMS_UP := 2
 const LONGEST_STEP := 0.2
 const WIND_WAITS_DB := -14.0
@@ -130,6 +131,8 @@ var said := ""
 
 var _shot: Dictionary = {}
 var _heard := -1.0
+## Its own ones, that end. The rooms let some of these files go round and round (scripts/vein_crawl.gd, scripts/circuit_lights.gd).
+var _sounds: Dictionary[String, AudioStreamWAV] = {}
 var _skip_for := 0.0
 var _players := {}
 var _skeletons := {}
@@ -174,6 +177,9 @@ func get_ready(who: String) -> void:
 	_cast.add_child(_teller)
 	_learn(_teller)
 	_teller.visible = false
+	for cue: Array in CUES:
+		_get_sound(cue[1])
+	_get_sound("heart_beep")
 	if ambulance:
 		_car_was = ambulance.global_transform
 		ambulance.sound_like_a_ride(false)
@@ -346,8 +352,8 @@ func _write(t: float) -> void:
 	film.set_shader_parameter("text_shade", 1.0 if said else 0.0)
 	var notch := SafeArea.insets(_frame, 48.0)
 	_stamp.position = Vector2(notch.x, bar * screen.y + 22.0)
+	_skip.offset_left = -notch.y - SKIP_WIDE
 	_skip.offset_right = -notch.y
-	_skip.offset_left = -notch.y - _skip.size.x
 
 
 func _hear(before: float) -> void:
@@ -388,11 +394,20 @@ func _beat_count(t: float) -> int:
 	return int(on * 1.1 + 0.11 * on * on)
 
 
+func _get_sound(sound: String) -> AudioStreamWAV:
+	if not _sounds.has(sound):
+		var file: AudioStreamWAV = load(sound if sound.begins_with("res://") else "res://assets/sounds/%s.wav" % sound)
+		if file.loop_mode != AudioStreamWAV.LOOP_DISABLED:
+			file = file.duplicate()
+			file.loop_mode = AudioStreamWAV.LOOP_DISABLED
+		_sounds[sound] = file
+	return _sounds[sound]
+
+
 func _sound(sound: String, loud: float) -> void:
-	var path := sound if sound.begins_with("res://") else "res://assets/sounds/%s.wav" % sound
 	for player: AudioStreamPlayer in $Once.get_children():
 		if not player.playing:
-			player.stream = load(path)
+			player.stream = _get_sound(sound)
 			player.volume_db = loud
 			player.play()
 			return

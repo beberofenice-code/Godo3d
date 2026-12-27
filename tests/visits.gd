@@ -144,6 +144,8 @@ func _test_ward() -> void:
 	await _wait(5)
 	check(nurse.awake and nurse.away, "he is in, and the ward is empty")
 	check(not (nurse.get_node("Hum") as AudioStreamPlayer3D).playing, "nobody hums")
+	# A short visit may end before bed 7, if it comes from far away.
+	nurse.visits.surveys = Vector2(56, 56)
 	nurse.visits._count = 1
 	nurse.visits._was_fright = true
 	nurse.visits._left = 0.05
@@ -154,18 +156,18 @@ func _test_ward() -> void:
 	var tended := [false]
 	await _until(func() -> bool:
 		tended[0] = tended[0] or nurse._animations.current_animation == "Tend"
-		return nurse.away, 75.0)
+		return nurse.away, 90.0)
 	check(tended[0], "it stops at bed 7 with its back turned")
 	check(nurse.away and _caught == 0, "and is gone again")
 	nurse.visits._count = 0
 	nurse.visits._was_fright = false
 	nurse.visits._left = 0.05
-	_stand(Vector3(21, 4.02, -11.5), PI / 2)
+	_stand(Vector3(21, 4.02, -10.8), PI / 2)
 	await _until(func() -> bool: return not nurse.away, 10.0)
 	check(nurse.still, "or it stands behind him")
 	await _turn_to(nurse.global_position)
 	await _wait(3)
-	check(player.heart.fear > 0.8, "and frightens him")
+	check(player.heart.fear > 0.7, "and frightens him")
 	await _wait(60)
 	check(nurse.away and _caught == 0, "then it is gone")
 

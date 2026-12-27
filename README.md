@@ -251,7 +251,7 @@ The same goes for the card gates on the lobby stairs, the pharmacy cage, the sta
 Dr. Jose and the night nurse are away most of the time (`scripts/visit_director.gd`, the node `Visits` in both). The clock runs only while the player is on the first floor, or in the ward.
 
 - AWAY: gone, unheard, nothing to bump into, and no work for the phone. 55 to 95 s for Dr. Jose, 40 to 70 s for the nurse. Running makes the time pass three times as fast, a loud door saves 10 s, but never under 20 s. A wrong answer in a puzzle brings Dr. Jose within 3 s.
-- FRIGHT: the first visit, and 4 of 10 after that, never two in a row. It stands in the dark 2 to 4 m behind the player. When they turn round, there is a sting (`assets/sounds/fright.wav`), it lunges, the heart jumps, the lamp fails for a blink, and it is gone. It does no harm.
+- FRIGHT: the first visit, and 4 of 10 after that, never two in a row. It stands in the dark 2 to 4 m behind the player, where there is room for its body (`_fits`). When they turn round, there is a sting (`assets/sounds/fright.wav`), it lunges, the heart jumps, the lamp fails for a blink, and it is gone. It does no harm.
 - SURVEY: it comes in where nobody looks, 9 m off or more, searches two places near the player and walks on. After 22 to 34 s it goes as soon as nobody sees it. This one hunts and catches. The nurse goes to bed 7 instead of searching.
 - One fright in two, but never the first, is the other kind: the lamp flickers, somebody stands 7 to 13 m ahead, the lamp flickers again, and nobody is there.
 - The story makes them worse: the times away go from 1.3 times as long in mission 1 to 0.65 in mission 10, the surveys from 0.75 to 1.3 times (`AWAY_GROWS`, `STAYS_GROWS`). The difficulty comes on top, see Goals and hints.
@@ -569,11 +569,11 @@ Mission 10, step 6, the ending (sheet 01d, `scripts/way_out.gd`, `scripts/front_
 Not on the sheets: who Dr. Jose, the night nurse and the thing in the pipes were (`scripts/october_clip.gd`, `scenes/clip/october_1988.tscn`). 67 seconds, played with models of the game, so it weighs little.
 
 - Dr. Jose and the night nurse look after a patient, September 1988. Friday, October 14: somebody leaves a patient without a name, case 14, with something alive inside. Dr. Jose operates, it comes out and runs into the drain. He stays with his patient, and it takes him, then the nurse, who does not leave her ward. In the pipes it grows into the stalker. The body of case 14 still lies in the morgue.
-- L. Cruz tells it if he is in the ambulance, or else R. Santos. With three of the four, one of them is always there. There are no voices yet, so the subtitles always show, whatever the settings say.
+- L. Cruz tells it, or R. Santos if Cruz is not in the ambulance. With three of the four, one of them is always there. There are no voices yet, so the subtitles always show, whatever the settings say.
 - SKIP, Escape or the back button of the phone lead to the morning. The button goes away after 3.5 s and comes back at any touch.
 - In the last picture whoever told it sleeps on the bench of the ambulance, and a black vein comes out from under the bandage.
 - The game counts as finished before the clip begins. In co-op everybody leaves the match then, and each phone plays and skips its own clip.
-- Nothing in it moves by itself. `_show(t)` puts everything where it belongs at second `t`. The lists at the top of the script hold the shots, the lines, the sounds and the light. After a change run `tests/october.gd`: it also checks that every line can be read in its time.
+- Nothing in it moves by itself. `_show(t)` puts everything where it belongs at second `t`. The lists at the top of the script hold the shots, the lines, the sounds and the light. The sounds are copies that end (`_get_sound`), because the rooms let `tube_hum` and `veins_slither` go round and round. After a change run `tests/october.gd`: it also checks that every line can be read in its time.
 - It stands 300 m above the hospital, with its own lamps and camera. The ambulance goes there for the morning, stands still, and the road runs under it. At most 8 lamps and 75,000 triangles at a time, and one lamp with shadows.
 - `python3 tools/build_october.py` builds the people with their takes (`assets/characters/october`), `python3 tools/build_october_textures.py` the tiles and the floor, and `godot --headless --path . -s tools/build_october_sets.gd` the ward, the hallway, the theatre, the cellar and the road, and the sheets over case 14. The last one needs the first two.
 
