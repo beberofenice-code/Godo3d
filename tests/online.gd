@@ -655,6 +655,25 @@ func _test_traffic() -> void:
 	var each: float = (line.bytes[0] - before[1][0]) / ours + (line.bytes[1] - before[1][1]) / his + 90 * (out + in_)
 	check(out > 19 and out < 24 and in_ > 19 and in_ < 24, "%.0f frames a second go out and %.0f come in, %.1f KB/s, %.0f MB an hour" % [out, in_, each / 1000.0, each * 3600.0 / 1e6])
 
+	# While the friend talks, his steps go with his voice.
+	await ask(SPEAK % [3, 0.5])
+	await until(func() -> bool: return net.voice.speaks(2), 5.0)
+	var steps: Track = Team.it.mates[2]._track
+	var came := line.frames[1] as int
+	var blocks := 0
+	var spoke_at := 0
+	var walked := {}
+	start = Time.get_ticks_msec()
+	while net.voice.speaks(2) and Time.get_ticks_msec() - start < 9000:
+		await process_frame
+		walked[steps.told.back()[0]] = true
+		if net.voice._friends[2].spoke_at != spoke_at:
+			spoke_at = net.voice._friends[2].spoke_at
+			blocks += 1
+	his = (Time.get_ticks_msec() - start) / 1000.0
+	in_ = (line.frames[1] - came) / his
+	check(his > 1.0 and in_ < 21, "while he talks %.0f come in, with %.0f blocks of his voice and %.0f steps" % [in_, blocks / his, walked.size() / his])
+
 
 ## The phone of a friend stops or goes on, as when another app is in front.
 func _sleep(number: int, on: bool) -> void:

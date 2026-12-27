@@ -8,6 +8,8 @@ extends Node
 
 ## Of the microphone of this phone.
 signal changed
+## A block with his voice goes out.
+signal spoke
 ## Something to show the player.
 signal told(text: String)
 ## For the diary of the test builds.
@@ -230,6 +232,8 @@ func _send(says: Says, samples := PackedByteArray()) -> void:
 	if samples:
 		message.append_array(VoiceCode.pack(samples))
 	Network.it.send_voice(message)
+	if samples:
+		spoke.emit()
 
 
 func _listen_to_output(on: bool) -> void:

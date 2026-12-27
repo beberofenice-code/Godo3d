@@ -4,6 +4,9 @@ extends Node3D
 
 ## Of each phone, times a second.
 const TELLS := 20.0
+## While he talks, his place goes out with each block of his voice, because online every message counts. If none comes for so
+## long, in s, it goes alone.
+const WAITS := 0.08
 ## Where each slot starts, from the usual place: to the right and back. In m.
 const PLACES: Array[Vector3] = [Vector3.ZERO, Vector3(1.1, 0, 0.5), Vector3(-1.1, 0, 0.5)]
 const TEAMMATE := preload("res://scenes/characters/teammate.tscn")
@@ -42,14 +45,25 @@ func _ready() -> void:
 	Network.it.line_changed.connect(_on_line)
 	Network.it.closed.connect(_on_closed)
 	Network.it.voice.told.connect(player.hud.show_message)
+	Network.it.voice.spoke.connect(_on_voice)
 	_match_up()
 
 
 func _physics_process(delta: float) -> void:
 	_since += delta
-	if _since < 1.0 / TELLS:
-		return
-	_since = fmod(_since, 1.0 / TELLS)
+	var every := WAITS if Network.it.voice.speaks(Network.it.my_id()) else 1.0 / TELLS
+	if _since >= every:
+		_since = fmod(_since, every)
+		_tell()
+
+
+func _on_voice() -> void:
+	if _since > 0.5 / TELLS:
+		_since = 0.0
+		_tell()
+
+
+func _tell() -> void:
 	var flags := 0
 	if player.crouched:
 		flags |= Teammate.Flag.CROUCHED
