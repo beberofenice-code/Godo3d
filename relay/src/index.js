@@ -334,8 +334,8 @@ export class Room {
 		this.busyAt = Date.now();
 	}
 
-	// Set anew each time: Cloudflare forgets a room in which nothing happens for a minute or two, and a timer holds it for 15
-	// minutes at most. The host may be out to send the code.
+	// Looks after the room every second. That does not keep it: Cloudflare forgets a room about a minute after its last line
+	// was closed. A host who is out to send the code, and whose phone closed the line, gets it anew under the same code.
 	watch() {
 		this.timer ??= setTimeout(() => {
 			this.timer = null;
