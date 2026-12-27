@@ -26,9 +26,11 @@ const PLACES := {
 	"stairs": [Vector3(4.6, 4, -8.4)], "key_3f": [Vector3(31.4, 4, -15.2)], "order": [Vector3(30.6, 4, -4.6)], "iv_chart": [Vector3(31.4, 4, -13)],
 	"monitor": [Vector3(31.2, 4, -6.2)], "room_204": [Vector3(31.2, 4, -6.2)], "yard": [Vector3(-40, 0, -11)], "fuse_in": [Vector3(41.5, 0, -6.5)],
 	"fuse_box": [Vector3(41.5, 0, -6.5)], "fuse": [Vector3(-23.1, 0, -27)],
+	"free_santos": [Vector3(28.6, 4, -5.3)],
 	# Missions 7 and 8
 	"lever": [Vector3(-5.3, 8, -2.9)], "lullaby": [Vector3(-27.6, 4, -10.8)], "chalk": [Vector3(-28.5, 4, -11.7)], "childrens_room": [Vector3(-25.6, 4, -9.3)],
 	"drawing": [Vector3(-27.4, 4, -11.7)], "cell": [Vector3(-14.8, 8, -7.0)], "marks": [Vector3(-14.2, 8, -3.4)], "rose": [Vector3(-26, 8, -2.4)],
+	"free_vidal": [Vector3(-13.2, 8, -5.3)], "free_cruz": [Vector3(-21.6, 8, -4)],
 	# Mission 9
 	"surgery": [Vector3(21.5, 8, -8.5)], "chute": [Vector3(17, 8, -7.4)], "stay": [Vector3(36.8, -4, -9.9)], "hide": [Vector3(36.8, -4, -9.9)],
 	"morgue": [Vector3(30.8, -4, -3)], "facts": [Vector3(43.6, -4, -6), Vector3(37.2, -4, -10), Vector3(37.7, -4, -5)], "report": [Vector3(39.4, -4, -10.6)],
@@ -37,6 +39,7 @@ const PLACES := {
 	"west_door": [Vector3(8.2, -4, -7.4)], "charging": [Vector3(-23.8, -4, -15.4)], "charged": [Vector3(-23.8, -4, -15.4)], "charger": [Vector3(-23.8, -4, -15.4)],
 	"throw": [Vector3(-22.5, -4, -15.4)], "run": [Vector3(-10.4, -4, -8.9)], "ride": [Vector3(-1.1, -4, -10.4)], "stair_key_10": [Vector3(37.2, -4, -10)],
 	"stairs_up": [Vector3(23.4, -4, -4.6)], "circuit": [Vector3(0.6, 0, -6.6)], "tone": [Vector3(18.4, 0, -14)], "boards": [Vector3(0, 0, -0.6)],
+	"evacuate": [Vector3(-7, 0, -4.5)],
 }
 
 

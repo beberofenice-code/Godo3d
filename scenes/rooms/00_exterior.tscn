@@ -1,4 +1,4 @@
-[gd_scene load_steps=129 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/textures/ed_plaster.png" id="5"]
@@ -20,6 +20,8 @@
 [ext_resource type="Texture2D" path="res://assets/textures/ex_vines.png" id="29"]
 [ext_resource type="Texture2D" path="res://assets/textures/ex_twigs.png" id="30"]
 [ext_resource type="Texture2D" path="res://assets/textures/ex_grass.png" id="31"]
+[ext_resource type="PackedScene" path="res://scenes/props/rescue_ambulance.tscn" id="ambulance"]
+[ext_resource type="PackedScene" path="res://scenes/characters/pedro.tscn" id="pedro"]
 
 [sub_resource type="StandardMaterial3D" id="Mold"]
 transparency = 1
@@ -689,15 +691,6 @@ light_color = Color(0.784, 0.839, 0.898, 1)
 light_energy = 1.6
 light_cull_mask = 2052
 
-[node name="WindowGlow" type="SpotLight3D" parent="."]
-visible = false
-light_color = Color(1, 0.72, 0.36, 1)
-light_energy = 14.0
-light_cull_mask = 2052
-spot_range = 60.0
-spot_attenuation = 0.4
-spot_angle = 6.0
-
 [node name="Fog1" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1, 8)
 layers = 2048
@@ -979,3 +972,10 @@ layers = 2048
 layers = 2048
 multimesh = SubResource("Spears")
 cast_shadow = 0
+
+[node name="RescueAmbulance" parent="." instance=ExtResource("ambulance")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 10.6)
+
+[node name="Pedro" parent="." instance=ExtResource("pedro")]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, -2.35, 0, 6.6)
+layers = 2056

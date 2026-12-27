@@ -1,28 +1,34 @@
 class_name Exterior
 extends Node3D
-## Outside, sheet 00, for the last way of sheet 01d: 46 m from the front doors to the south gate. At first nobody is there,
-## and behind him one window after another lights. Then something slams against the doors, all the windows light, and Dr.
-## Jose comes after him. Caught, he wakes up outside the doors, and it begins again. At the gate the toe tag of case 14 has
-## a name on it. Hidden until the doors open.
+## Outside the front doors, sheet 00, for the ending. Pedro stands there with the ambulance of the midnight run. The patients
+## wait in the lobby, and he fetches them one by one. Once the first one is in, Dr. Jose breaks through the side door. He
+## walks round in the lobby, slowed by the tone, and the turnstiles stop him. With everybody in, Pedro drives off, and Dr.
+## Jose stands in the front doors and looks after them. Hidden until the doors open.
 
-signal left
-
-## Beyond this the doors shut behind him.
+## Beyond this he is in the open.
 const CLEAR_OF_DOORS := 2.6
-const FIRST_WINDOW := 6.0
-const EACH := 2.4
-const GATE := 44.6
-## So near the others of a squad must be, in m, before the first one goes through.
-const NEAR_GATE := 6.0
-const ORDERS := ["end", "burst"]
-## The last chase, not on the sheet: the blow against the doors, and the moment they burst, by how far he is from them.
-const KNOCKS_AT := 6.0
-const BURSTS_AT := 10.5
-## Nobody of a squad may be nearer to the doors then.
-const CLEAR := 6.5
-const COMES_OUT := Vector3(0, 0.02, 1.0)
-const BEGINS_AGAIN := Vector3(0, 0.02, 4.2)
-const FEAR := 1.0
+## So far he gets on foot. The gate stands open for the ambulance, but not for him.
+const GATE := 44.4
+const ORDERS := ["break_in", "drive"]
+## Windows that light up with every patient who is in.
+const PER_PATIENT := 3
+## North of this he is among them, past the turnstiles.
+const INSIDE := -2.2
+const BREAKS_IN_AFTER := 1.2
+## Where Dr. Jose stands then, and his round: about the desk, and past the turnstiles.
+const COMES_IN := Vector3(6.0, 0.02, -9.0)
+const ROUND: Array[Vector3] = [
+	Vector3(5.6, 0, -5.4), Vector3(3.4, 0, -2.8), Vector3(0, 0, -2.75), Vector3(-3.6, 0, -2.9), Vector3(-4.4, 0, -5.4), Vector3(-3.6, 0, -7.8), Vector3(0, 0, -7.8), Vector3(4.2, 0, -7.8),
+]
+const DOOR_STAYS_OPEN := 1.4
+const LOOKS_AFTER := Vector3(0, 0.02, 0.9)
+const BEGINS_AGAIN := Vector3(0, 0.02, 3.6)
+## All of a squad have to be this near to the ambulance, in m.
+const NEAR_CAR := 9.0
+const DRIVES_TO := 58.0
+const DRIVES_FOR := 9.5
+const HE_COMES_AFTER := 1.6
+const FEAR := 0.8
 const DARK := Color(0.045, 0.06, 0.075)
 const LIT := Color(1.0, 0.72, 0.36)
 ## Indoors the fog is thick.
@@ -34,33 +40,37 @@ const SKY := Color(0.1, 0.125, 0.16)
 
 @export var environment: WorldEnvironment
 @export var ending: EndingScreen
-## Nobody sees them any more once the doors are shut.
+## Nobody sees them any more once the side doors are shut.
 @export var rooms: Array[Node3D] = []
 ## Where the windows are, in the order of the MultiMesh.
 @export var window_places: PackedVector3Array = []
 @export var jose: Jose
+@export var patients: Patients
+## Dr. Jose comes through this one, out of the hallway behind it.
+@export var side_door: DoubleDoor
+@export var hallway: Node3D
+## What he sees up the stairs of the lobby.
+@export var seen_from_lobby: Array[Node3D] = []
 
+## The front doors are open, and nobody has driven off yet.
 var walking := false
 var ended := false
-## Dr. Jose is out here.
-var chased := false
+## Dr. Jose is in the lobby.
+var hunted := false
 var windows_lit := 0
-## The one that is lit now.
-var lit_window := -1
 
 var _player: Player
-var _doors: FrontDoors
-var _behind_him := false
-var _asked_to_wait := false
-var _are_shut := false
-var _knocked := false
-var _has_burst := false
+var _inside_for := 0.0
+var _told := false
+var _is_open_air := false
+var _seat := -1
 var _fog_before := 0.0
 var _fog_color_before := Color()
 var _ambient_before := 0.0
 
+@onready var ambulance: RescueAmbulance = $RescueAmbulance
+@onready var pedro: Pedro = $Pedro
 @onready var _windows: MultiMesh = ($Windows as MultiMeshInstance3D).multimesh
-@onready var _glow: SpotLight3D = $WindowGlow
 @onready var _wind: AudioStreamPlayer = $Wind
 @onready var _window_on: AudioStreamPlayer3D = $WindowOn
 @onready var _order := _pick_windows()
@@ -69,19 +79,30 @@ var _ambient_before := 0.0
 func _ready() -> void:
 	visible = false
 	_wall(true)
+	_show_pedro(false)
 	for i in _windows.instance_count:
 		_windows.set_instance_color(i, DARK)
+	ambulance.patients = patients
+	ambulance.wanted.connect(_on_wanted)
+	patients.boarded.connect(_on_boarded)
 	set_process(false)
+	set_physics_process(false)
 
 
-func begin(player: Player, doors: FrontDoors) -> void:
+func begin(player: Player) -> void:
 	_player = player
-	_doors = doors
 	walking = true
 	visible = true
+	patients.evacuating = true
 	Music.hush()
 	$OpenGate.visible = true
 	_wall(false)
+	ambulance.stand_ready()
+	pedro.player = player
+	# In a squad somebody may be him. Then the night driver sits behind the wheel.
+	_show_pedro(not Team.plays("pedro"))
+	pedro.learn(["Bring them out. One at a time, they can hardly walk.", "I will keep the engine running. Go!"])
+	_show_rooms(false)
 	var sky := environment.environment
 	_fog_before = sky.fog_density
 	_fog_color_before = sky.fog_light_color
@@ -93,6 +114,9 @@ func begin(player: Player, doors: FrontDoors) -> void:
 	loop.loop_end = int(loop.get_length() * loop.mix_rate)
 	_wind.play()
 	set_process(true)
+	set_physics_process(true)
+	await get_tree().create_timer(3.0, false, true).timeout
+	_say("There you are! Bring the patients out, one at a time!")
 
 
 func _process(_delta: float) -> void:
@@ -103,88 +127,146 @@ func _process(_delta: float) -> void:
 	sky.fog_light_color = _fog_color_before.lerp(FOG_COLOR, out)
 	sky.ambient_light_energy = lerpf(_ambient_before, AMBIENT, out)
 	_wind.volume_db = lerpf(-24.0, -6.0, out)
-	if not _behind_him and z > CLEAR_OF_DOORS and _all_past(CLEAR_OF_DOORS):
-		_behind_him = true
-		_shut_behind_him()
-	while not chased and windows_lit < _order.size() and z > FIRST_WINDOW + EACH * windows_lit:
-		_light_window()
-	if walking and _are_shut and not _has_burst:
-		if not _knocked and z > KNOCKS_AT:
-			_knocked = true
-			_doors.knock()
-			Settings.buzz(120)
-			_player.hud.show_message("Something slams against the doors behind you.")
-		if z > BURSTS_AT and _all_past(CLEAR):
-			_has_burst = true
-			SharedWorld.order(self, "burst")
+	# Nobody out here sees what is up the stairs.
+	if (out == 1.0) != _is_open_air:
+		_show_rooms(out == 1.0)
 	if walking and z > GATE:
-		if _all_past(GATE - NEAR_GATE):
-			walking = false
-			SharedWorld.order(self, "end")
-		elif not _asked_to_wait:
-			_asked_to_wait = true
-			_player.hud.show_message("Wait for the others at the gate.")
+		_player.global_position.z = GATE
+		_player.hud.show_message("Not on foot, and not without them.")
 
 
-## Through the gate. In co-op it is the end for the whole squad.
-func end() -> void:
+func _physics_process(delta: float) -> void:
 	if ended:
+		_ride()
 		return
-	ended = true
-	walking = false
-	chased = false
-	jose.back_inside()
-	Music.hush()
-	left.emit()
-	ending.play(_player, _wind)
+	var led := patients.led_by(_player)
+	if led and led.global_position.distance_to(ambulance.step().origin * Vector3(1, 0, 1)) < Patients.NEAR_CAR:
+		SharedWorld.order(patients, "board", [led.id, patients.get_path_to(ambulance)])
+	if hunted or patients.aboard() == 0 or patients.all_aboard() or Network.in_match() and not Network.it.is_host():
+		return
+	var somebody := not _player.is_away() and _player.global_position.z < INSIDE \
+			or Team.others().any(func(mate: Teammate) -> bool: return not mate.is_down() and mate.global_position.z < INSIDE)
+	_inside_for = _inside_for + delta if somebody else 0.0
+	if _inside_for > BREAKS_IN_AFTER:
+		SharedWorld.order(self, "break_in")
 
 
 ## On every phone of a squad.
-func burst() -> void:
-	if chased or ended:
+func break_in() -> void:
+	if hunted or ended:
 		return
-	_has_burst = true
-	chased = true
-	_doors.burst()
-	if lit_window >= 0:
-		lit_window = -1
-		_glow.visible = false
-	for i in window_places.size():
-		_windows.set_instance_color(i, LIT)
-	_window_on.global_position = to_global(Vector3(0, 6, 0.5))
-	_window_on.play()
-	jose.break_out(to_global(COMES_OUT))
+	hunted = true
+	_inside_for = 0.0
+	hallway.visible = true
+	side_door.open()
+	Sounds.at(side_door, "door_slam", DoubleDoor.MIDDLE, 4.0, 40.0)
+	Settings.buzz(300)
+	jose.break_in(to_global(COMES_IN), PI / 2.0, PackedVector3Array(ROUND))
 	Music.speak_up()
 	_player.startle(FEAR)
-	_player.hud.show_message("Dr. Jose is out! RUN TO THE GATE!")
+	_player.hud.show_message("Dr. Jose breaks through the side door! The tone slows him, and he cannot pass the turnstiles.")
+	await get_tree().create_timer(DOOR_STAYS_OPEN, false, true).timeout
+	side_door.slam_shut("Shut tight, from the other side.")
+	await get_tree().create_timer(0.6, false, true).timeout
+	hallway.visible = false
 
 
-## He has him. Not all of it again: he is back outside the doors, and they are shut.
+## He has had him. Not all of it again: he is outside, the ones in the ambulance stay there, and the lobby is empty.
 func start_over() -> void:
-	chased = false
-	_knocked = false
-	_has_burst = false
-	jose.back_inside()
-	_doors.put_shut()
-	for i in window_places.size():
-		_windows.set_instance_color(i, DARK)
+	hunted = false
+	_inside_for = 0.0
+	jose.leave_lobby()
+	patients.send_back()
 	Music.hush()
-	_player.wake_at(to_global(BEGINS_AGAIN), PI, false)
+	_player.wake_at(to_global(BEGINS_AGAIN), 0.0, false)
 	_player.head.position.y = _player.eye_height()
 	_player.rest()
 
 
+func _on_boarded(aboard: int) -> void:
+	for i in PER_PATIENT:
+		_light_window()
+	if patients.all_aboard():
+		if hunted:
+			# He sees them go.
+			jose.guard(PackedVector3Array([Vector3(0, 0, -2.75)]), INF)
+		pedro.learn(["That is everybody. Get in!"])
+		_say("That is everybody! Get in, get in!")
+		return
+	var left := patients.safe() - aboard
+	pedro.learn(["%d more. I can hear him in there. Hurry!" % left])
+	_say("%s in. %d more!" % ["One is" if aboard == 1 else "Two are" if aboard == 2 else "Three are", left])
+
+
+func _on_wanted(_by: Player) -> void:
+	if not walking:
+		return
+	if _all_near():
+		SharedWorld.order(self, "drive")
+	elif not _told:
+		_told = true
+		_player.hud.show_message("Wait for the others.")
+		await get_tree().create_timer(2.0, false, true).timeout
+		_told = false
+
+
 ## Everybody of the squad who is on his feet.
-func _all_past(z: float) -> bool:
-	return Team.others().all(func(mate: Teammate) -> bool: return mate.is_down() or mate.global_position.z > z)
+func _all_near() -> bool:
+	return Team.others().all(func(mate: Teammate) -> bool: return mate.is_down() or mate.global_position.distance_to(ambulance.global_position) < NEAR_CAR)
 
 
-func _shut_behind_him() -> void:
-	await _doors.shut()
-	_are_shut = true
+## On every phone: they sit in the back and look out at the hospital, smaller and smaller.
+func drive() -> void:
+	if ended:
+		return
+	ended = true
+	walking = false
+	hunted = false
+	ending.together = Network.in_match()
+	if ending.together:
+		Team.it.is_over = true
+	_seat = Network.it.me().slot if Network.in_match() else 0
+	if _player.puzzle:
+		_player.puzzle.step_back()
+	_player.frozen = true
+	_player.velocity = Vector3.ZERO
+	_player.flashlight.visible = false
+	_player.head.rotation = Vector3.ZERO
+	_player.head.position.y = Player.STAND_HEIGHT - Player.EYE_BELOW_TOP
+	_player.body.visible = false
+	_player.hud.show_working(true)
+	_player.hud.goal.clear()
+	jose.leave_lobby()
+	_show_pedro(false)
+	Music.hush()
+	ambulance.drive(DRIVES_TO, DRIVES_FOR)
+	while _light_window():
+		pass
+	await get_tree().create_timer(HE_COMES_AFTER, false, true).timeout
+	jose.look_after(to_global(LOOKS_AFTER))
+	await get_tree().create_timer(DRIVES_FOR - HE_COMES_AFTER, false, true).timeout
+	ending.play(_player, _wind)
+
+
+func _ride() -> void:
+	_player.global_position = ambulance.rides_at(_seat)
+	_player.rotation.y = 0.0
+
+
+func _say(line: String) -> void:
+	_player.hud.show_subtitle("%s: %s" % ["PEDRO" if pedro.visible else "DRIVER", line])
+
+
+func _show_pedro(on: bool) -> void:
+	pedro.visible = on
+	pedro.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+func _show_rooms(open_air: bool) -> void:
+	_is_open_air = open_air
 	for room in rooms:
-		room.visible = false
-	_player.hud.show_message("The doors shut behind you.")
+		if room != hallway or not hunted:
+			room.visible = not open_air and room in seen_from_lobby
 
 
 ## Every window of this kind, for good: x from, x to, and the height of its middle.
@@ -195,21 +277,16 @@ func tint_windows(from: float, to: float, high: float, color: Color) -> void:
 			_windows.set_instance_color(i, color)
 
 
-## One at a time, and it comes after him.
-func _light_window() -> void:
-	if lit_window >= 0:
-		_windows.set_instance_color(lit_window, DARK)
-	lit_window = _order[windows_lit]
-	_windows.set_instance_color(lit_window, LIT)
+## The next one, and it stays lit. False once there is none left.
+func _light_window() -> bool:
+	if windows_lit == _order.size():
+		return false
+	var which := _order[windows_lit]
+	_windows.set_instance_color(which, LIT)
 	windows_lit += 1
-	var at := to_global(window_places[lit_window])
-	_glow.global_position = at + Vector3(0, 0, 0.4)
-	_glow.look_at(_player.global_position + Vector3(0, 0.6, 1.5))
-	_glow.visible = true
-	_window_on.global_position = at
+	_window_on.global_position = to_global(window_places[which])
 	_window_on.play()
-	if windows_lit == 1:
-		_player.hud.show_message("Behind you a window lights.")
+	return true
 
 
 ## Any above the first floor, the same ones every time.

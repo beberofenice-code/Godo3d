@@ -1,0 +1,651 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/mold.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/ed_plaster.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/textures/mo_steel.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/textures/cell_rust.png" id="31"]
+[ext_resource type="ArrayMesh" path="res://assets/models/rl_pillow.res" id="37"]
+
+[sub_resource type="StandardMaterial3D" id="Mold"]
+transparency = 1
+roughness = 1.0
+albedo_texture = ExtResource("2")
+
+[sub_resource type="StandardMaterial3D" id="OldVan"]
+albedo_color = Color(0.8838, 0.8952, 1, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.6667, 0.6667, 0.6667)
+texture_filter = 5
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="OldVanInside"]
+albedo_color = Color(0.6951, 0.727, 0.8563, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.6667, 0.6667, 0.6667)
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="OldRedStripe"]
+albedo_color = Color(0.4314, 0.1333, 0.1098, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="OldDark"]
+albedo_color = Color(0.0588, 0.0745, 0.0824, 1)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="OldTyre"]
+albedo_color = Color(0.0902, 0.098, 0.102, 1)
+
+[sub_resource type="BoxMesh" id="OldAmbulanceBodyUnit"]
+material = SubResource("OldVan")
+
+[sub_resource type="MultiMesh" id="OldAmbulanceBody"]
+transform_format = 1
+instance_count = 13
+mesh = SubResource("OldAmbulanceBodyUnit")
+buffer = PackedFloat32Array(0.06, 0, 0, -1.12, 0, 2, 0, 1.5, 0, 0, 3.9, 1.05, 0.06, 0, 0, 1.12, 0, 2, 0, 1.5, 0, 0, 3.9, 1.05, 2.3, 0, 0, 0, 0, 0.06, 0, 2.47, 0, 0, 3.9, 1.05, 2.3, 0, 0, 0, 0, 2, 0, 1.5, 0, 0, 0.06, -0.93, 2.1, 0, 0, 0, 0, 0.8, 0, 0.85, 0, 0, 1.14, -1.53, 2, 0, 0, 0, 0, 0.65, 0, 0.775, 0, 0, 0.9, -2.55, 2, 0, 0, 0, 0, 0.07, 0, 1.985, 0, 0, 1.04, -1.48, 0.06, 0, 0, -1, 0, 0.7, 0, 1.6, 0, 0, 0.14, -1.03, 0.06, 0, 0, 1, 0, 0.7, 0, 1.6, 0, 0, 0.14, -1.03, 0.06, 0, 0, -0.98, 0, 0.763, -0.0125, 1.6, 0, 0.1622, 0.0587, -2.03, 0.06, 0, 0, 0.98, 0, 0.763, -0.0125, 1.6, 0, 0.1622, 0.0587, -2.03, 0.0424, 0, -0.5829, -1.45, 0, 1.85, 0, 1.5, 0.0265, 0, 0.9329, 3.45, 0.0335, 0, 0.8175, 1.55, 0, 1.85, 0, 1.5, -0.0372, 0, 0.736, 3.4)
+
+[sub_resource type="BoxMesh" id="OldAmbulanceInsideUnit"]
+material = SubResource("OldVanInside")
+
+[sub_resource type="MultiMesh" id="OldAmbulanceInside"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("OldAmbulanceInsideUnit")
+buffer = PackedFloat32Array(2.18, 0, 0, 0, 0, 0.06, 0, 0.53, 0, 0, 3.9, 1.05, 0.34, 0, 0, -0.92, 0, 0.39, 0, 0.755, 0, 0, 3, 0.7, 0.29, 0, 0, 0.945, 0, 0.7, 0, 1.85, 0, 0, 2.4, 0.4)
+
+[sub_resource type="BoxMesh" id="OldAmbulanceGlassUnit"]
+material = SubResource("OldDark")
+
+[sub_resource type="MultiMesh" id="OldAmbulanceGlass"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("OldAmbulanceGlassUnit")
+buffer = PackedFloat32Array(1.9, 0, 0, 0, 0, 0.6847, -0.0062, 1.6, 0, 0.1455, 0.0293, -2.05, 0.02, 0, 0, -1.03, 0, 0.62, 0, 1.61, 0, 0, 0.85, -1.525, 0.02, 0, 0, 1.03, 0, 0.62, 0, 1.61, 0, 0, 0.85, -1.525, 1.8, 0, 0, 0, 0, 0.35, 0, 0.675, 0, 0, 0.03, -3.015)
+
+[sub_resource type="BoxMesh" id="OldAmbulanceStripesUnit"]
+material = SubResource("OldRedStripe")
+
+[sub_resource type="MultiMesh" id="OldAmbulanceStripes"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("OldAmbulanceStripesUnit")
+buffer = PackedFloat32Array(0.02, 0, 0, -1.16, 0, 0.25, 0, 1.375, 0, 0, 3.9, 1.05, 0.02, 0, 0, 1.16, 0, 0.25, 0, 1.375, 0, 0, 3.9, 1.05, 0.02, 0, 0, -1.06, 0, 0.2, 0, 1.05, 0, 0, 1.14, -1.53, 0.02, 0, 0, 1.06, 0, 0.2, 0, 1.05, 0, 0, 1.14, -1.53, 0.6, 0, 0, -0.5, 0, 0.14, 0, 2.09, 0, 0, 0.25, -1.475, 0.6, 0, 0, 0.5, 0, 0.14, 0, 2.09, 0, 0, 0.25, -1.475)
+
+[sub_resource type="CylinderMesh" id="OldWheelsUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 0
+material = SubResource("OldTyre")
+
+[sub_resource type="MultiMesh" id="OldWheels"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("OldWheelsUnit")
+buffer = PackedFloat32Array(0, -0.24, 0, -1, 0.72, 0, 0, 0.36, 0, 0, 0.72, -2.3, 0, -0.24, 0, 1, 0.72, 0, 0, 0.36, 0, 0, 0.72, -2.3, 0, -0.24, 0, -1, 0.72, 0, 0, 0.36, 0, 0, 0.72, 1.9, 0, -0.24, 0, 1.02, 0.72, 0, 0, 0.3, 0, 0, 0.72, 1.9)
+
+[sub_resource type="BoxShape3D" id="OldAmbulanceSolidCabBox"]
+size = Vector3(2.2, 2, 2.2)
+
+[sub_resource type="BoxShape3D" id="OldAmbulanceSolidFloorBox"]
+size = Vector3(2.3, 0.56, 3.9)
+
+[sub_resource type="BoxShape3D" id="OldAmbulanceSolidWestBox"]
+size = Vector3(0.1, 2, 3.9)
+
+[sub_resource type="BoxShape3D" id="OldAmbulanceSolidEastBox"]
+size = Vector3(0.1, 2, 3.9)
+
+[sub_resource type="BoxShape3D" id="OldAmbulanceSolidDoorWestBox"]
+size = Vector3(0.1, 2, 1.1)
+
+[sub_resource type="BoxShape3D" id="OldAmbulanceSolidDoorEastBox"]
+size = Vector3(0.1, 2, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="YarIron"]
+albedo_color = Color(0.315, 0.337, 0.3531, 1)
+albedo_texture = ExtResource("30")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.25, 1.25, 1.25)
+texture_filter = 5
+roughness = 0.55
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="YarRubber"]
+albedo_color = Color(0.0824, 0.0941, 0.102, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="YarRust"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+specular_mode = 2
+albedo_color = Color(0.4157, 0.3843, 0.3451, 1)
+albedo_texture = ExtResource("31")
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="DeadTube"]
+albedo_color = Color(0.5529, 0.5843, 0.5608, 1)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="YarPaper"]
+albedo_color = Color(0.6392, 0.6235, 0.5451, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="YardChrome"]
+albedo_color = Color(0.6598, 0.6854, 0.7062, 1)
+albedo_texture = ExtResource("30")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(2, 2, 2)
+texture_filter = 5
+roughness = 0.4
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Lens"]
+albedo_color = Color(0.5529, 0.5882, 0.5961, 1)
+roughness = 0.2
+
+[sub_resource type="StandardMaterial3D" id="Amber"]
+albedo_color = Color(0.3294, 0.2118, 0.0588, 1)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="AmbulanceWheelArchesCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 20
+rings = 0
+material = SubResource("YarRubber")
+
+[sub_resource type="MultiMesh" id="AmbulanceWheelArchesCyl"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("AmbulanceWheelArchesCylUnit")
+buffer = PackedFloat32Array(0, -0.028, -0, -0.994, -0, 0, -0.92, 0.41, 0.92, 0, 0, -2.3, 0, 0.028, 0, 0.994, 0, 0, -0.92, 0.41, -0.92, 0, 0, -2.3, 0, -0.058, -0, -1.129, -0, 0, -0.92, 0.41, 0.92, 0, 0, 1.9, 0, 0.058, 0, 1.129, 0, 0, -0.92, 0.35, -0.92, 0, 0, 1.9)
+
+[sub_resource type="CylinderMesh" id="AmbulanceTireFacesCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 18
+rings = 0
+material = SubResource("OldTyre")
+
+[sub_resource type="MultiMesh" id="AmbulanceTireFacesCyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AmbulanceTireFacesCylUnit")
+buffer = PackedFloat32Array(0, -0.072, -0, -1.136, -0, 0, -0.72, 0.36, 0.72, 0, 0, 1.9, 0, 0.072, 0, 1.136, 0, 0, -0.72, 0.3, -0.72, 0, 0, 1.9)
+
+[sub_resource type="CylinderMesh" id="AmbulanceHubsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 0
+material = SubResource("YardChrome")
+
+[sub_resource type="MultiMesh" id="AmbulanceHubsCyl"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("AmbulanceHubsCylUnit")
+buffer = PackedFloat32Array(0, -0.03, -0, -1.115, -0, 0, -0.38, 0.36, 0.38, 0, 0, -2.3, 0, 0.03, 0, 1.115, 0, 0, -0.38, 0.36, -0.38, 0, 0, -2.3, 0, -0.082, -0, -1.141, -0, 0, -0.38, 0.36, 0.38, 0, 0, 1.9, 0, 0.082, 0, 1.141, 0, 0, -0.38, 0.3, -0.38, 0, 0, 1.9, 0, -0.05, -0, -1.125, -0, 0, -0.14, 0.36, 0.14, 0, 0, -2.3, 0, 0.05, 0, 1.125, 0, 0, -0.14, 0.36, -0.14, 0, 0, -2.3, 0, -0.1, -0, -1.15, -0, 0, -0.14, 0.36, 0.14, 0, 0, 1.9, 0, 0.1, 0, 1.15, 0, 0, -0.14, 0.3, -0.14, 0, 0, 1.9)
+
+[sub_resource type="BoxMesh" id="AmbulanceBumpersUnit"]
+material = SubResource("YarIron")
+
+[sub_resource type="MultiMesh" id="AmbulanceBumpers"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AmbulanceBumpersUnit")
+buffer = PackedFloat32Array(2.14, 0, 0, 0, 0, 0.17, 0, 0.43, 0, 0, 0.14, -3.08, 2.2, 0, 0, 0, 0, 0.12, 0, 0.47, 0, 0, 0.1, 3.04)
+
+[sub_resource type="CylinderMesh" id="AmbulanceHeadLampsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 0
+material = SubResource("Lens")
+
+[sub_resource type="MultiMesh" id="AmbulanceHeadLampsCyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AmbulanceHeadLampsCylUnit")
+buffer = PackedFloat32Array(-0.23, 0, -0, -0.78, 0, 0, -0.23, 0.84, 0, -0.05, -0, -3.005, -0.23, 0, -0, 0.78, 0, 0, -0.23, 0.84, 0, -0.05, -0, -3.005)
+
+[sub_resource type="CylinderMesh" id="AmbulanceLampRingsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 0
+material = SubResource("YardChrome")
+
+[sub_resource type="MultiMesh" id="AmbulanceLampRingsCyl"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AmbulanceLampRingsCylUnit")
+buffer = PackedFloat32Array(-0.27, 0, -0, -0.78, 0, 0, -0.27, 0.84, 0, -0.05, -0, -2.995, -0.27, 0, -0, 0.78, 0, 0, -0.27, 0.84, 0, -0.05, -0, -2.995)
+
+[sub_resource type="BoxMesh" id="AmbulanceSignalsUnit"]
+material = SubResource("Amber")
+
+[sub_resource type="MultiMesh" id="AmbulanceSignals"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("AmbulanceSignalsUnit")
+buffer = PackedFloat32Array(0.1, 0, 0, -0.98, 0, 0.12, 0, 0.84, 0, 0, 0.05, -3, 0.1, 0, 0, 0.98, 0, 0.12, 0, 0.84, 0, 0, 0.05, -3, 0.12, 0, 0, -1.08, 0, 0.24, 0, 0.72, 0, 0, 0.04, 3, 0.12, 0, 0, 1.08, 0, 0.24, 0, 0.72, 0, 0, 0.04, 3)
+
+[sub_resource type="BoxMesh" id="AmbulanceGrilleUnit"]
+material = SubResource("YardChrome")
+
+[sub_resource type="MultiMesh" id="AmbulanceGrille"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("AmbulanceGrilleUnit")
+buffer = PackedFloat32Array(1.1, 0, 0, 0, 0, 0.018, 0, 0.62, 0, 0, 0.02, -3.035, 1.1, 0, 0, 0, 0, 0.018, 0, 0.68, 0, 0, 0.02, -3.035, 1.1, 0, 0, 0, 0, 0.018, 0, 0.74, 0, 0, 0.02, -3.035, 1.1, 0, 0, 0, 0, 0.018, 0, 0.8, 0, 0, 0.02, -3.035, 1.1, 0, 0, 0, 0, 0.018, 0, 0.86, 0, 0, 0.02, -3.035, 1.1, 0, 0, 0, 0, 0.018, 0, 0.92, 0, 0, 0.02, -3.035, 1.1, 0, 0, 0, 0, 0.018, 0, 0.98, 0, 0, 0.02, -3.035)
+
+[sub_resource type="BoxMesh" id="AmbulancePlateFUnit"]
+material = SubResource("YarPaper")
+
+[sub_resource type="MultiMesh" id="AmbulancePlateF"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("AmbulancePlateFUnit")
+buffer = PackedFloat32Array(0.44, 0, 0, 0, 0, 0.12, 0, 0.43, 0, 0, 0.01, -3.155)
+
+[sub_resource type="BoxMesh" id="AmbulanceCabSeamsUnit"]
+material = SubResource("YarRubber")
+
+[sub_resource type="MultiMesh" id="AmbulanceCabSeams"]
+transform_format = 1
+instance_count = 13
+mesh = SubResource("AmbulanceCabSeamsUnit")
+buffer = PackedFloat32Array(0.006, 0, 0, -1.053, 0, 0.78, 0, 0.85, 0, 0, 0.014, -2.05, 0.006, 0, 0, -1.053, 0, 0.78, 0, 0.85, 0, 0, 0.014, -1.02, 0.006, 0, 0, 1.053, 0, 0.78, 0, 0.85, 0, 0, 0.014, -2.05, 0.006, 0, 0, 1.053, 0, 0.78, 0, 0.85, 0, 0, 0.014, -1.02, 0.01, 0, 0, -1, 0, 0.014, 0, 1.02, 0, 0, 0.9, -2.5, 0.01, 0, 0, 1, 0, 0.014, 0, 1.02, 0, 0, 0.9, -2.5, 1.9, 0, 0, 0, 0, 0.004, 0, 1.103, 0, 0, 0.012, -2.55, 0.006, 0, 0, -1.153, 0, 1.94, 0, 1.5, 0, 0, 0.012, -0.3, 0.006, 0, 0, -1.153, 0, 1.94, 0, 1.5, 0, 0, 0.012, 0.9, 0.006, 0, 0, -1.153, 0, 1.94, 0, 1.5, 0, 0, 0.012, 2.95, 0.006, 0, 0, 1.153, 0, 1.94, 0, 1.5, 0, 0, 0.012, -0.3, 0.006, 0, 0, 1.153, 0, 1.94, 0, 1.5, 0, 0, 0.012, 0.9, 0.006, 0, 0, 1.153, 0, 1.94, 0, 1.5, 0, 0, 0.012, 2.95)
+
+[sub_resource type="BoxMesh" id="AmbulanceCabHandlesUnit"]
+material = SubResource("YardChrome")
+
+[sub_resource type="MultiMesh" id="AmbulanceCabHandles"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AmbulanceCabHandlesUnit")
+buffer = PackedFloat32Array(0.03, 0, 0, -1.07, 0, 0.035, 0, 1.12, 0, 0, 0.15, -1.15, 0.03, 0, 0, 1.07, 0, 0.035, 0, 1.12, 0, 0, 0.15, -1.15)
+
+[sub_resource type="CylinderMesh" id="AmbulanceMirrorArmsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 6
+rings = 0
+material = SubResource("YarRubber")
+
+[sub_resource type="MultiMesh" id="AmbulanceMirrorArmsCyl"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("AmbulanceMirrorArmsCylUnit")
+buffer = PackedFloat32Array(-0.0049, -0.22, -0.0046, -1.13, 0, 0.05, -0.0215, 1.525, 0.0215, -0.05, -0.0011, -2.025, -0.0049, 0.22, 0.0046, 1.13, 0, 0.05, -0.0215, 1.525, -0.0215, -0.05, -0.0011, -2.025, 0.0005, 0.5, 0.0019, 0.15, 0, 0.06, -0.0159, 1.3, -0.016, 0.015, 0.0001, -2.1625, 0.0005, 0.5, 0.0019, 0.35, 0, 0.06, -0.0159, 1.3, -0.016, 0.015, 0.0001, -2.1625)
+
+[sub_resource type="BoxMesh" id="AmbulanceMirrorsUnit"]
+material = SubResource("YarRubber")
+
+[sub_resource type="MultiMesh" id="AmbulanceMirrors"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AmbulanceMirrorsUnit")
+buffer = PackedFloat32Array(0.0489, 0, -0.0353, -1.27, 0, 0.26, 0, 1.6, 0.0104, 0, 0.1663, -2.05, 0.0489, 0, 0.0353, 1.27, 0, 0.26, 0, 1.6, -0.0104, 0, 0.1663, -2.05)
+
+[sub_resource type="BoxMesh" id="AmbulanceRearGlassUnit"]
+material = SubResource("OldDark")
+
+[sub_resource type="MultiMesh" id="AmbulanceRearGlass"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AmbulanceRearGlassUnit")
+buffer = PackedFloat32Array(0.0492, 0, -0.318, -1.45, 0, 0.55, 0, 1.9, 0.0307, 0, 0.5088, 3.45, 0.0388, 0, 0.4458, 1.55, 0, 0.55, 0, 1.9, -0.0431, 0, 0.4014, 3.4)
+
+[sub_resource type="BoxMesh" id="AmbulanceRearRimsUnit"]
+material = SubResource("YardChrome")
+
+[sub_resource type="MultiMesh" id="AmbulanceRearRims"]
+transform_format = 1
+instance_count = 10
+mesh = SubResource("AmbulanceRearRimsUnit")
+buffer = PackedFloat32Array(0.056, 0, -0.3498, -1.45, 0, 0.03, 0, 1.61, 0.035, 0, 0.5597, 3.45, 0.056, 0, -0.3498, -1.45, 0, 0.03, 0, 2.19, 0.035, 0, 0.5597, 3.45, 0.056, 0, -0.0159, -1.2831, 0, 0.6, 0, 1.9, 0.035, 0, 0.0254, 3.1829, 0.056, 0, -0.0159, -1.6169, 0, 0.6, 0, 1.9, 0.035, 0, 0.0254, 3.7171, 0.0848, 0, -0.0954, -1.6514, 0, 0.04, 0, 1.38, 0.053, 0, 0.1526, 3.7722, 0.0442, 0, 0.4904, 1.55, 0, 0.03, 0, 1.61, -0.049, 0, 0.4415, 3.4, 0.0442, 0, 0.4904, 1.55, 0, 0.03, 0, 2.19, -0.049, 0, 0.4415, 3.4, 0.0442, 0, 0.0223, 1.316, 0, 0.6, 0, 1.9, -0.049, 0, 0.0201, 3.1893, 0.0442, 0, 0.0223, 1.784, 0, 0.6, 0, 1.9, -0.049, 0, 0.0201, 3.6107, 0.0669, 0, 0.1337, 1.8323, 0, 0.04, 0, 1.38, -0.0743, 0, 0.1204, 3.6542)
+
+[sub_resource type="QuadMesh" id="AmbulanceBodyRustPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("YarRust")
+
+[sub_resource type="MultiMesh" id="AmbulanceBodyRustPic"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("AmbulanceBodyRustPicUnit")
+buffer = PackedFloat32Array(0, 0, -1, -1.158, 0, 0.5, 0, 0.75, 0.7, 0, 0, 0.3, 0, 0, -1, -1.158, 0, 0.6, 0, 0.8, 0.4, 0, 0, 2.75, 0, 0, -1, -1.158, 0, 0.5, 0, 2.2, 0.5, 0, 0, 2.2, 0, 0, -1, -1.158, 0, 0.35, 0, 0.7, 0.4, 0, 0, 1, 0, 0, 1, 1.158, 0, 0.5, 0, 0.75, -0.7, 0, 0, 0.3, 0, 0, 1, 1.158, 0, 0.6, 0, 0.8, -0.4, 0, 0, 2.75, 0, 0, 1, 1.158, 0, 0.5, 0, 2.2, -0.5, 0, 0, 2.2, 0, 0, 1, 1.158, 0, 0.35, 0, 0.7, -0.4, 0, 0, 1)
+
+[sub_resource type="QuadMesh" id="AmbulanceBodyDirtPicUnit"]
+size = Vector2(1, 1)
+material = SubResource("Mold")
+
+[sub_resource type="MultiMesh" id="AmbulanceBodyDirtPic"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("AmbulanceBodyDirtPicUnit")
+buffer = PackedFloat32Array(-0, -0, -1, -1.157, 0, -0.72, 0, 0.85, -1.9, -0, 0, 0.15, -0, -0, -1, -1.157, 0, -0.72, 0, 0.85, -1.9, -0, 0, 2, -0, -0, 1, 1.157, 0, -0.72, 0, 0.85, 1.9, 0, 0, 0.15, -0, -0, 1, 1.157, 0, -0.72, 0, 0.85, 1.9, 0, 0, 2)
+
+[sub_resource type="StandardMaterial3D" id="VanVinyl"]
+albedo_color = Color(0.4894, 0.5844, 0.6756, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.6667, 1.6667, 1.6667)
+texture_filter = 5
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="AmbulanceBenchUnit"]
+material = SubResource("VanVinyl")
+
+[sub_resource type="MultiMesh" id="AmbulanceBench"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("AmbulanceBenchUnit")
+buffer = PackedFloat32Array(0.36, 0, 0, -0.92, 0, 0.07, 0, 0.97, 0, 0, 2.98, 0.7, 0.06, 0, 0, -1.06, 0, 0.42, 0, 1.3, 0, 0, 2.98, 0.7)
+
+[sub_resource type="BoxMesh" id="AmbulanceCabinetDoorsUnit"]
+material = SubResource("OldVan")
+
+[sub_resource type="MultiMesh" id="AmbulanceCabinetDoors"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("AmbulanceCabinetDoorsUnit")
+buffer = PackedFloat32Array(0.012, 0, 0, 0.795, 0, 0.62, 0, 1.85, 0, 0, 0.55, -0.45, 0.012, 0, 0, 0.795, 0, 0.62, 0, 1.85, 0, 0, 0.55, 0.15, 0.012, 0, 0, 0.795, 0, 0.62, 0, 1.85, 0, 0, 0.55, 0.75, 0.012, 0, 0, 0.795, 0, 0.62, 0, 1.85, 0, 0, 0.55, 1.3)
+
+[sub_resource type="CylinderMesh" id="AmbulanceCabinetPullsCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 6
+rings = 0
+material = SubResource("YardChrome")
+
+[sub_resource type="MultiMesh" id="AmbulanceCabinetPullsCyl"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("AmbulanceCabinetPullsCylUnit")
+buffer = PackedFloat32Array(0.02, 0, 0, 0.78, 0, 0, -0.02, 1.72, 0, 0.12, 0, -0.45, 0.02, 0, 0, 0.78, 0, 0, -0.02, 1.72, 0, 0.12, 0, 0.15, 0.02, 0, 0, 0.78, 0, 0, -0.02, 1.72, 0, 0.12, 0, 0.75, 0.02, 0, 0, 0.78, 0, 0, -0.02, 1.72, 0, 0.12, 0, 1.3)
+
+[sub_resource type="CylinderMesh" id="AmbulanceCeilRailCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 9
+rings = 0
+material = SubResource("YardChrome")
+
+[sub_resource type="MultiMesh" id="AmbulanceCeilRailCyl"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("AmbulanceCeilRailCylUnit")
+buffer = PackedFloat32Array(0.03, 0, 0, -0.25, 0, 0, -0.03, 2.36, 0, 3.5, 0, 1.05, 0, 0, -0.02, -0.25, 0, 0.08, 0, 2.4, 0.02, 0, 0, -0.6, 0, 0, -0.02, -0.25, 0, 0.08, 0, 2.4, 0.02, 0, 0, 1, 0, 0, -0.02, -0.25, 0, 0.08, 0, 2.4, 0.02, 0, 0, 2.7, 0, 0, -0.2, 0.95, 0, 0.8, 0, 0.96, 0.2, 0, 0, -0.62, 0, 0, -0.09, 0.95, 0, 0.1, 0, 1.41, 0.09, 0, 0, -0.62)
+
+[sub_resource type="CylinderMesh" id="AmbulanceDripBagCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 0
+material = SubResource("DeadTube")
+
+[sub_resource type="MultiMesh" id="AmbulanceDripBagCyl"]
+transform_format = 1
+instance_count = 1
+mesh = SubResource("AmbulanceDripBagCylUnit")
+buffer = PackedFloat32Array(0, 0, -0.1, -0.25, 0, -0.25, -0, 2.205, -0.1, 0, -0, 1.6)
+
+[sub_resource type="CylinderMesh" id="AmbulanceDripLineCylUnit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 5
+rings = 0
+material = SubResource("YarRubber")
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="MultiMesh" id="AmbulanceDripLineCyl"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("AmbulanceDripLineCylUnit")
+buffer = PackedFloat32Array(0, -0.005, -0.01, -0.2525, -0.0005, -0.2004, 0.0003, 1.9798, -0.01, 0.0102, -0, 1.6051, 0, -0.0365, -0.0098, -0.2733, 0.0004, -0.1882, 0.0019, 1.7855, -0.01, -0.0082, 0.0001, 1.6061, 0, -0.0615, -0.0094, -0.3223, 0.0012, -0.1735, 0.0033, 1.6047, -0.0099, -0.0204, 0.0004, 1.5918, -0.0031, -0.0801, 0.0084, -0.3932, 0, -0.1563, -0.0047, 1.4398, 0.0095, -0.0265, 0.0028, 1.5684, -0.0028, -0.0922, 0.0079, -0.4793, 0, -0.1367, -0.0057, 1.2933, 0.0096, -0.0265, 0.0023, 1.5418, -0.002, -0.0978, 0.0074, -0.5742, 0, -0.1147, -0.0066, 1.1676, 0.0098, -0.0204, 0.0015, 1.5184, -0.0008, -0.0969, 0.0068, -0.6716, 0, -0.0902, -0.0073, 1.0651, 0.01, -0.0082, 0.0006, 1.5041)
+
+[sub_resource type="MultiMesh" id="AmbulanceBenchPillowMany"]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("37")
+buffer = PackedFloat32Array(0.0698, 0, 0.9976, -0.9, 0, 1, 0, 1.04, -0.9976, 0, 0.0698, -0.4)
+
+[sub_resource type="StandardMaterial3D" id="AmbBlanket"]
+albedo_color = Color(0.7505, 0.616, 0.6044, 1)
+albedo_texture = ExtResource("5")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.4286, 1.4286, 1.4286)
+texture_filter = 5
+roughness = 1.0
+
+[sub_resource type="MultiMesh" id="AmbulanceBlanketMany"]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("37")
+buffer = PackedFloat32Array(0.9959, 0.0493, 0.9618, -0.6, 0, 1.0973, -0.1046, 0.63, -0.8356, 0.0588, 1.1463, 0.3)
+
+[sub_resource type="BoxMesh" id="AmbulanceAmbPapersUnit"]
+material = SubResource("YarPaper")
+
+[sub_resource type="MultiMesh" id="AmbulanceAmbPapers"]
+transform_format = 1
+instance_count = 3
+mesh = SubResource("AmbulanceAmbPapersUnit")
+buffer = PackedFloat32Array(-0.0106, 0, -0.1995, 0.2537, 0, 0.0015, 0, 0.566, 0.1496, 0, -0.0141, 0.5956, -0.1036, 0, 0.1446, -0.1896, 0, 0.0015, 0, 0.5667, -0.1084, 0, -0.1382, 0.6871, -0.0982, 0, 0.1512, -0.1, 0, 0.0015, 0, 0.5674, -0.1134, 0, -0.1309, -0.0378)
+
+[node name="Ambulance" type="Node3D"]
+
+[node name="Body" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("OldAmbulanceBody")
+
+[node name="Inside" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("OldAmbulanceInside")
+
+[node name="Glass" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("OldAmbulanceGlass")
+
+[node name="Stripes" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("OldAmbulanceStripes")
+
+[node name="Wheels" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("OldWheels")
+
+[node name="Name" type="Label3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.18, 1.9, 1.1)
+pixel_size = 0.005
+double_sided = false
+modulate = Color(0.6588, 0.1961, 0.1647, 1)
+text = "AMBULANCE"
+font_size = 72
+outline_size = 0
+layers = 2048
+
+[node name="Name2" type="Label3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.18, 1.9, 1.1)
+pixel_size = 0.005
+double_sided = false
+modulate = Color(0.6588, 0.1961, 0.1647, 1)
+text = "AMBULANCE"
+font_size = 72
+outline_size = 0
+layers = 2048
+
+[node name="Solid" type="StaticBody3D" parent="."]
+
+[node name="Cab" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.95)
+shape = SubResource("OldAmbulanceSolidCabBox")
+
+[node name="Floor" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 1.05)
+shape = SubResource("OldAmbulanceSolidFloorBox")
+
+[node name="West" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.12, 1.5, 1.05)
+shape = SubResource("OldAmbulanceSolidWestBox")
+
+[node name="East" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.12, 1.5, 1.05)
+shape = SubResource("OldAmbulanceSolidEastBox")
+
+[node name="DoorWest" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.848, 0, -0.5299, 0, 1, 0, 0.5299, 0, 0.848, -1.45, 1.4, 3.45)
+shape = SubResource("OldAmbulanceSolidDoorWestBox")
+
+[node name="DoorEast" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.6691, 0, 0.7431, 0, 1, 0, -0.7431, 0, 0.6691, 1.55, 1.4, 3.4)
+shape = SubResource("OldAmbulanceSolidDoorEastBox")
+
+[node name="WheelArches" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceWheelArchesCyl")
+cast_shadow = 0
+
+[node name="TireFaces" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceTireFacesCyl")
+cast_shadow = 0
+
+[node name="Hubs" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceHubsCyl")
+cast_shadow = 0
+
+[node name="Bumpers" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceBumpers")
+
+[node name="HeadLamps" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceHeadLampsCyl")
+cast_shadow = 0
+
+[node name="LampRings" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceLampRingsCyl")
+cast_shadow = 0
+
+[node name="Signals" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceSignals")
+cast_shadow = 0
+
+[node name="Grille" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceGrille")
+cast_shadow = 0
+
+[node name="PlateF" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulancePlateF")
+cast_shadow = 0
+
+[node name="CabSeams" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceCabSeams")
+cast_shadow = 0
+
+[node name="CabHandles" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceCabHandles")
+cast_shadow = 0
+
+[node name="MirrorArms" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceMirrorArmsCyl")
+cast_shadow = 0
+
+[node name="Mirrors" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceMirrors")
+
+[node name="RearGlass" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceRearGlass")
+cast_shadow = 0
+
+[node name="RearRims" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceRearRims")
+cast_shadow = 0
+
+[node name="BodyRust" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+cast_shadow = 0
+multimesh = SubResource("AmbulanceBodyRustPic")
+
+[node name="BodyDirt" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+cast_shadow = 0
+multimesh = SubResource("AmbulanceBodyDirtPic")
+
+[node name="Bench" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceBench")
+
+[node name="CabinetDoors" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceCabinetDoors")
+cast_shadow = 0
+
+[node name="CabinetPulls" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceCabinetPullsCyl")
+cast_shadow = 0
+
+[node name="CeilRail" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceCeilRailCyl")
+cast_shadow = 0
+
+[node name="DripBag" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceDripBagCyl")
+cast_shadow = 0
+
+[node name="DripLine" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceDripLineCyl")
+cast_shadow = 0
+
+[node name="BenchPillow" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceBenchPillowMany")
+material_override = SubResource("YarPaper")
+
+[node name="Blanket" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceBlanketMany")
+material_override = SubResource("AmbBlanket")
+
+[node name="AmbPapers" type="MultiMeshInstance3D" parent="."]
+layers = 2048
+multimesh = SubResource("AmbulanceAmbPapers")
+cast_shadow = 0

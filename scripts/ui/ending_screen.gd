@@ -1,24 +1,30 @@
 class_name EndingScreen
 extends CanvasLayer
-## The last picture, sheet 01d: the toe tag of case 14. Its line for the name was blank. Now it writes itself, and it is the
-## name of whoever was played. Cut to black, and back to the main menu.
+## The last page: the log of the ambulance, in Pedro's hand. The names of the patients who are out write themselves, and then
+## the name of whoever was played. Cut to black, and back to the main menu.
 
 const RISES := 0.8
 const WAITS := 1.6
-const PER_LETTER := 0.38
+const PER_LETTER := 0.09
+const PER_LINE := 0.45
 const READ_FOR := 2.6
 const BLACK_FOR := 2.2
 const LEAVES_AFTER := 9.0
 
 @export_file("*.tscn") var main_menu_scene := ""
 
-var name_shown := ""
-var over := false
-var _can_leave := false
-## It was a co-op match.
-var _together := false
+@export var patients: Patients
 
-@onready var _tag: Control = %Tag
+var name_shown := ""
+## The patients on the page.
+var rows := PackedStringArray()
+var over := false
+## It was a co-op match, even if the others are gone by now.
+var together := false
+var _can_leave := false
+
+@onready var _page: Control = %Page
+@onready var _names: Label = %Names
 @onready var _name: Label = %Name
 @onready var _black: ColorRect = %Black
 @onready var _end: Control = %End
@@ -32,8 +38,8 @@ func _ready() -> void:
 
 ## The wind stops with the picture.
 func play(player: Player, wind: AudioStreamPlayer) -> void:
-	_together = Network.in_match()
-	if _together and not Network.it.is_host():
+	together = together or Network.in_match()
+	if Network.in_match() and not Network.it.is_host():
 		# The host goes a little later, or the others would not hear of the end.
 		Network.it.leave.call_deferred()
 	player.frozen = true
@@ -41,24 +47,24 @@ func play(player: Player, wind: AudioStreamPlayer) -> void:
 	player.hud.show_working(true)
 	(get_tree().get_first_node_in_group("case_file") as CaseFile).finish(10)
 	_name.text = ""
+	_names.text = ""
 	_black.hide()
 	_end.hide()
 	show()
-	var rest := _tag.position.y
-	_tag.position.y = rest + 700.0
+	var rest := _page.position.y
+	_page.position.y = rest + 700.0
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(_tag, "position:y", rest, RISES)
+	tween.tween_property(_page, "position:y", rest, RISES)
 	tween.tween_interval(WAITS)
 	await tween.finished
-	if _together:
+	if Network.in_match():
 		Network.it.leave()
-	for letter in _players_name():
-		name_shown += letter
-		_name.text = name_shown
-		_scratch.pitch_scale = randf_range(0.9, 1.1)
-		_scratch.play()
-		Settings.buzz(20)
-		await get_tree().create_timer(PER_LETTER).timeout
+	for title in patients.names():
+		rows.append(title)
+		await _write(_names, title)
+		_names.text += "\n"
+	name_shown = _players_name()
+	await _write(_name, name_shown)
 	await get_tree().create_timer(READ_FOR).timeout
 	_black.show()
 	_cut.play()
@@ -66,7 +72,7 @@ func play(player: Player, wind: AudioStreamPlayer) -> void:
 	Settings.buzz(400)
 	over = true
 	# A try-out skipped half the game.
-	var result := OK if SaveGame.is_try_out() or _together else Progress.finish(GameSession.character_id())
+	var result := OK if SaveGame.is_try_out() or together else Progress.finish(GameSession.character_id())
 	if result != OK:
 		push_error("Keeping the ending failed: " + error_string(result))
 	await get_tree().create_timer(BLACK_FOR).timeout
@@ -75,6 +81,17 @@ func play(player: Player, wind: AudioStreamPlayer) -> void:
 	_can_leave = true
 	await get_tree().create_timer(LEAVES_AFTER).timeout
 	_leave()
+
+
+## One letter after the other.
+func _write(on: Label, text: String) -> void:
+	for letter in text:
+		on.text += letter
+		_scratch.pitch_scale = randf_range(0.9, 1.1)
+		_scratch.play()
+		Settings.buzz(20)
+		await get_tree().create_timer(PER_LETTER).timeout
+	await get_tree().create_timer(PER_LINE).timeout
 
 
 func _input(event: InputEvent) -> void:

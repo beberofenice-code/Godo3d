@@ -43,6 +43,7 @@ func _ready() -> void:
 		_screens.append(reception.get_node(title))
 	_show_monitors(false)
 	doors.first_bite.connect(_lock_in)
+	doors.board_down.connect(_on_board)
 	doors.gave_way.connect(_let_out)
 
 
@@ -109,11 +110,20 @@ func _drop_shutter() -> void:
 			shutter.size.y, SHUTTER_SHUT, 0.35)
 
 
+## An engine out there, and a horn.
+func _on_board(left: int) -> void:
+	if left != 2:
+		return
+	exterior.ambulance.pull_up()
+	await get_tree().create_timer(1.6, false, true).timeout
+	player.hud.show_subtitle("%s: I see your light! Keep cutting!" % ("DRIVER" if Team.plays("pedro") else "PEDRO"))
+
+
 ## The saw is quiet, and it stands still for good.
 func _let_out() -> void:
 	nurse.walks = false
 	tuner.drown(false)
-	exterior.begin(player, doors)
+	exterior.begin(player)
 
 
 ## He was caught and there was no save: he can come back and try again.

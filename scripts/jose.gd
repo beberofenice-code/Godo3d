@@ -27,11 +27,11 @@ const CUT_END := 0.75
 ## Once he has him, the saw goes up this slowly, in s.
 const CATCH_LASTS := 1.35
 
-## Out there he is this near when he runs at his own speed, in m. Farther off he is faster, by so much for each metre, and by
-## this much at most, in m/s. So nobody can walk away from him, and nobody who runs is caught.
-const ON_HIS_HEELS := 4.0
-const CATCHES_UP := 0.35
-const CATCHES_UP_MOST := 2.2
+## In the ending the tone still holds on to him. He is slower than the player walks, and never stops.
+const SLOWED_WALK := 1.9
+const SLOWED_HUNT := 3.1
+## South of this, in the ending, nobody is his any more.
+const TURNSTILES := -1.9
 
 const HEAD_TILT := deg_to_rad(15.0)
 ## How far it hangs while he sleeps.
@@ -41,7 +41,7 @@ const HEAD_HANGS := deg_to_rad(38.0)
 var _round := PackedVector3Array()
 var _guards_for := 0.0
 
-## Outside, in the last chase: he sees nothing but him, and nothing stands in the way. See scripts/exterior.gd.
+## In the ending he walks round in the lobby, whoever is there. See scripts/exterior.gd.
 var loose := false
 
 var _tilt := HEAD_TILT
@@ -154,9 +154,10 @@ func make_him_turn() -> void:
 	_snap.play()
 
 
-## Out of the front doors, and after him.
-func break_out(at: Vector3) -> void:
+## Into the lobby in the ending, slowed by the tone. He walks round there until somebody drives off, and nothing makes him go.
+func break_in(at: Vector3, facing: float, places: PackedVector3Array) -> void:
 	loose = true
+	_slow(true)
 	visits.set_physics_process(false)
 	if puppet:
 		return
@@ -164,63 +165,43 @@ func break_out(at: Vector3) -> void:
 	holds = false
 	still = false
 	sleep(false)
-	_ignoring = 0.0
 	wounds = 0.0
-	turn_up(at, PI)
-	_set_solid()
-	# He stands in the doorway for a moment first.
+	turn_up(at, facing)
+	guard(places, INF)
+	_ignoring = 0.0
+	_last_known = places[0]
 	_enter(State.LISTEN)
 
 
-## Gone, as if he had never been outside.
-func back_inside() -> void:
+## Gone, as if he had never been there.
+func leave_lobby() -> void:
 	loose = false
+	_slow(false)
 	visits.set_physics_process(true)
 	if puppet:
 		return
 	holds = false
+	_leave_post()
 	go_away()
 
 
-func _on_seen() -> void:
-	if loose:
-		_enter(State.HUNT)
-	else:
-		super()
+## The last they see of him: he stands in the front doors, with his lamp on, and does not come after them.
+func look_after(at: Vector3) -> void:
+	visits.set_physics_process(false)
+	if puppet:
+		return
+	holds = false
+	sleep(false)
+	turn_up(at, PI)
+	still = true
+	_set_solid()
+	_lamp.visible = true
 
 
-func _search(delta: float) -> Vector3:
-	return Vector3.ZERO if loose else super(delta)
-
-
-func _patrol() -> Vector3:
-	return Vector3.ZERO if loose else super()
-
-
-func _hunt(delta: float) -> Vector3:
-	if not loose:
-		return super(delta)
-	if player.is_away():
-		return Vector3.ZERO
-	_last_known = player.global_position
-	if _flat_distance(player.global_position) < reach:
-		_turn_to(player.global_position, delta)
-		if _angle_to(player.global_position) < 0.5:
-			_enter(State.SWING)
-		return Vector3.ZERO
-	return _straight_at_him()
-
-
-func _follow_through() -> Vector3:
-	if not loose:
-		return super()
-	return Vector3.ZERO if _flat_distance(player.global_position) < comes_close else _straight_at_him()
-
-
-func _straight_at_him() -> Vector3:
-	var to := (player.global_position - global_position) * Vector3(1, 0, 1)
-	var faster := clampf((to.length() - ON_HIS_HEELS) * CATCHES_UP, 0.0, CATCHES_UP_MOST)
-	return to.normalized() * (hunt_speed + faster) * Difficulty.of("speed")
+func _slow(on: bool) -> void:
+	walk_speed = SLOWED_WALK if on else WALK_SPEED
+	search_speed = walk_speed
+	hunt_speed = SLOWED_HUNT if on else HUNT_SPEED
 
 
 func is_guarding() -> bool:
@@ -275,8 +256,9 @@ func sleep(on: bool) -> void:
 func can_see_player() -> bool:
 	if player == null or player.is_away() or asleep or _ignoring > 0.0 or _other_floor(player.global_position):
 		return false
-	if loose:
-		return true
+	# The turnstiles stop him, and what is beyond them.
+	if loose and player.global_position.z > TURNSTILES:
+		return false
 	var eye := global_position + Vector3.UP * 1.93
 	var to := player.global_position - global_position
 	var sight := (SEE_LIT if player.flashlight.visible else SEE_DARK) * Difficulty.of("sight")

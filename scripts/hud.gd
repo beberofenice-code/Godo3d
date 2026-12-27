@@ -105,6 +105,11 @@ func show_message(text: String) -> void:
 	_write(text, MESSAGE_SIZE)
 
 
+## Nothing to read right now.
+func is_silent() -> bool:
+	return not _message.visible
+
+
 ## Something a person says. The settings can hide it or change its size.
 func show_subtitle(text: String) -> void:
 	if not Settings.value("subtitles"):

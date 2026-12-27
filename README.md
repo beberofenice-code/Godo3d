@@ -53,7 +53,7 @@ Up to three phones on the same Wi-Fi or hotspot, sheet `docs/sketches/ui/05_mult
 - `scripts/net/shared_world.gd` keeps the hospital the same everywhere. Ten times a second it looks at every door, gate, item and node with `shared_state()` or `save_state()`, and tells the others only what has changed. They take it over with `take_state()` or `take_open()`. Everything goes through the host, so all phones hear it in the same order, and two hands on one dial end up with the same answer.
   Things that happen, such as an elevator that starts, go out with `SharedWorld.order(node, method, args)`; the node lists what may be called in `ORDERS`.
 - The bag belongs to the squad, except spare batteries. All have the same answers to the puzzles, because the host rolls the number of the night.
-- The last lever in the boiler room, the first bite of the saw, and the south gate wait until everybody who can walk is there.
+- The last lever in the boiler room, the first bite of the saw, and the ambulance wait until everybody who can walk is there.
 - `scripts/net/shared_hunters.gd`: Dr. Jose, the night nurse and the stalker each run on one phone at a time, that of the player they are after. There the code of the solo game sees, thinks and strikes, so nobody is caught by something his own screen shows elsewhere. The other phones show it as a `puppet`. When one of them finds its own player before its eyes, it asks for it, and gets it unless it is busy with somebody else.
   The morgue visitor only comes for whoever took the key; the others hear the feet.
 - `scripts/net/rescue.gd`: whoever is caught goes down and bleeds for 45 s. A teammate within 1.8 m holds INTERACT for 3.5 s (Jose 2 s) and helps him up. The clock stands still meanwhile, and letting go starts over. Out of time he watches the others until one of them comes to a lit lantern. With everybody down, all wake at the last lantern the squad has reached, and what they have done stays done.
@@ -554,10 +554,24 @@ Mission 10, step 6, the ending (sheet 01d, `scripts/way_out.gd`, `scripts/front_
 - 6 s: the monitors show CASE 14. 12 s: the elevator falls, with its lantern. 18 s: the east card gate opens and the night nurse comes down. 24 s: the shutter of the desk falls.
 - The saw drowns the tone, so the nurse walks only while it runs, 0.8 m/s, and then needs 3 s in the turnstile. With an empty battery it walks on. If he leaves the doors it follows him.
 - Caught: back to the lantern in the car, with a full saw and five boards. Nothing of the ending is saved.
-- Outside (`scripts/exterior.gd`, `scenes/rooms/00_exterior.tscn`, sheet 00): 46 m to the south gate. The doors shut behind him, and one window after another lights. It is lighter than on the sheet, for phones.
-- The last chase, not on the sheet: 6 m from the doors something slams against them, at 10.5 m Dr. Jose bursts out and all windows light. He runs straight at him, faster the farther off he is (`Jose.loose`): who walks is caught, who runs is not. Hits only daze him.
-- Caught out there, he wakes outside the doors and the chase begins again, without sawing. In co-op that happens when all are down. The parts of the test are `chase`, `chase_touch` and `breaks_free`, in `tests/coop.gd` it is `chase`.
-- At the gate the toe tag writes the name of whoever is played (`scripts/ui/ending_screen.gd`). Then black, and the main menu. The save stays.
+- The doors need three patients, see below. With the third board an engine and a horn are heard outside.
+- Outside (`scripts/exterior.gd`, `scenes/rooms/00_exterior.tscn`, sheet 00) Pedro stands beside the ambulance (`scripts/rescue_ambulance.gd`), its back to the doors. If somebody of a squad plays Pedro, only the voice of a driver is there. The south gate is open, but nobody walks out of it.
+- He fetches the patients from the west wall of the lobby, one at a time. They walk exactly where he has walked, so they need no navigation of their own, and climb in by themselves from under the porch. Every one of them lights three windows.
+- Once the first one is in and he is back in the lobby, Dr. Jose breaks through the side door from the hallway (`Jose.break_in`). The tone slows him: 1.9 m/s on his round about the desk, 28 s long, and 3.1 m/s when he hunts, slower than he walks. The turnstiles stop him, and he neither sees nor strikes anybody beyond them.
+- Caught there, he wakes outside. Whoever is in the ambulance stays there, the one behind him has run back, and Dr. Jose comes again when he goes in again. In co-op that happens when all are down.
+- With everybody in, the ambulance drives off with him in the back. Dr. Jose stands in the front doors and looks after them, and all the windows light. Then the log of the ambulance writes the names of the patients, and of whoever was played (`scripts/ui/ending_screen.gd`). Black, and the main menu. The save stays.
+
+`way_out.gd` checks the ending and the patients. Its parts are `way`, `three`, `free`, `grabbed`, `turnstiles`, `fetch_touch`, `old_save`, `touch`, `slips`, `empty`, `caught`, `away`, `short` and `saved`. In co-op they are `tests/coop.gd -- exit` and `evacuate`.
+
+### The patients
+
+Not on the sheets: the four of the midnight run, from the ambulance log of mission 1 (`scripts/patients.gd`, `scripts/patient.gd`). Hold INTERACT for 2.5 s to free one. Once nobody looks, he goes down to the lobby and waits there.
+
+- R. Santos on bed A in room 204, E. Vidal in the padded cell, L. Cruz in the corner of the chapel. The goal line sends him to each of them.
+- T. Ocampo, case 13 on hold, knocks from inside drawer 13 in the morgue. No goal says so, only the case log and Pedro. Four can be saved.
+- With three of them safe, Pedro calls on the radio of the lobby desk.
+- Who is free is saved. In a save from before them, whoever he has walked past counts as free (`Patients.catch_up`). They are not there in a quarantine shift.
+- `python3 tools/build_patient.py` builds the four models: 2,000 to 2,200 triangles each, and four takes, `Idle`, `Walk`, `Cower` and `Sit`.
 
 ### Mission 09, the autopsy report
 

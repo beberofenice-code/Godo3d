@@ -13,24 +13,12 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.4196, 0.3608, 0.251, 1)
-corner_radius_top_left = 46
-corner_radius_top_right = 46
+corner_radius_top_left = 6
+corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 shadow_color = Color(0, 0, 0, 0.6)
 shadow_size = 18
-
-[sub_resource type="StyleBoxFlat" id="Hole"]
-bg_color = Color(0.0431, 0.0588, 0.0745, 1)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(0.5412, 0.4078, 0.2667, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
 
 [node name="Ending" type="CanvasLayer"]
 layer = 30
@@ -49,7 +37,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.02, 0.03, 0.04, 0.45)
 
-[node name="Tag" type="Panel" parent="Root"]
+[node name="Page" type="Panel" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
@@ -57,80 +45,128 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -190.0
-offset_top = -250.0
-offset_right = 190.0
-offset_bottom = 250.0
-rotation = -0.06
-pivot_offset = Vector2(190, 30)
+offset_left = -260.0
+offset_top = -255.0
+offset_right = 260.0
+offset_bottom = 255.0
+rotation = -0.03
+pivot_offset = Vector2(260, 30)
 theme_override_styles/panel = SubResource("Card")
 
-[node name="Hole" type="Panel" parent="Root/Tag"]
+[node name="Head" type="Label" parent="Root/Page"]
 layout_mode = 0
-offset_left = 170.0
-offset_top = 22.0
-offset_right = 210.0
-offset_bottom = 62.0
-theme_override_styles/panel = SubResource("Hole")
+offset_left = 44.0
+offset_top = 26.0
+offset_right = 476.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.4196, 0.3608, 0.251, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
+text = "WAIPU HOSPITAL  /  AMBULANCE LOG"
 
-[node name="String" type="Line2D" parent="Root/Tag"]
-points = PackedVector2Array(190, 42, 150, -140, 210, -500)
-width = 4.0
-default_color = Color(0.7255, 0.6902, 0.6, 1)
-
-[node name="Case" type="Label" parent="Root/Tag"]
+[node name="Title" type="Label" parent="Root/Page"]
 layout_mode = 0
-offset_top = 78.0
-offset_right = 380.0
-offset_bottom = 130.0
+offset_left = 44.0
+offset_top = 56.0
+offset_right = 476.0
+offset_bottom = 122.0
 theme_override_colors/font_color = Color(0.1647, 0.1333, 0.0941, 1)
 theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 46
-text = "CASE"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 54
+text = "MIDNIGHT RUN"
 
-[node name="Number" type="Label" parent="Root/Tag"]
+[node name="Rule" type="ColorRect" parent="Root/Page"]
 layout_mode = 0
-offset_top = 122.0
-offset_right = 380.0
-offset_bottom = 290.0
-theme_override_colors/font_color = Color(0.1647, 0.1333, 0.0941, 1)
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 150
-text = "14"
-horizontal_alignment = 1
+offset_left = 44.0
+offset_top = 126.0
+offset_right = 476.0
+offset_bottom = 129.0
+color = Color(0.4196, 0.3608, 0.251, 1)
 
-[node name="NameIs" type="Label" parent="Root/Tag"]
+[node name="Taken" type="Label" parent="Root/Page"]
 layout_mode = 0
-offset_left = 36.0
-offset_top = 322.0
-offset_right = 344.0
-offset_bottom = 350.0
+offset_left = 44.0
+offset_top = 138.0
+offset_right = 476.0
+offset_bottom = 166.0
 theme_override_colors/font_color = Color(0.4196, 0.3608, 0.251, 1)
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 20
-text = "NAME"
+text = "PATIENTS OUT"
 
-[node name="Name" type="Label" parent="Root/Tag"]
+[node name="Row0" type="ColorRect" parent="Root/Page"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 214.0
+offset_right = 476.0
+offset_bottom = 216.0
+color = Color(0.4196, 0.3608, 0.251, 1)
+
+[node name="Row1" type="ColorRect" parent="Root/Page"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 262.0
+offset_right = 476.0
+offset_bottom = 264.0
+color = Color(0.4196, 0.3608, 0.251, 1)
+
+[node name="Row2" type="ColorRect" parent="Root/Page"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 310.0
+offset_right = 476.0
+offset_bottom = 312.0
+color = Color(0.4196, 0.3608, 0.251, 1)
+
+[node name="Row3" type="ColorRect" parent="Root/Page"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 358.0
+offset_right = 476.0
+offset_bottom = 360.0
+color = Color(0.4196, 0.3608, 0.251, 1)
+
+[node name="Names" type="Label" parent="Root/Page"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 30.0
-offset_top = 346.0
-offset_right = 350.0
-offset_bottom = 420.0
-rotation = -0.03
+offset_left = 52.0
+offset_top = 166.0
+offset_right = 476.0
+offset_bottom = 360.0
+theme_override_constants/line_spacing = 4
 theme_override_colors/font_color = Color(0.4902, 0.0863, 0.0745, 1)
 theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 62
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 36
 
-[node name="Line" type="ColorRect" parent="Root/Tag"]
+[node name="Driver" type="Label" parent="Root/Page"]
 layout_mode = 0
-offset_left = 36.0
-offset_top = 424.0
-offset_right = 344.0
-offset_bottom = 427.0
+offset_left = 44.0
+offset_top = 382.0
+offset_right = 476.0
+offset_bottom = 412.0
+theme_override_colors/font_color = Color(0.4196, 0.3608, 0.251, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 20
+text = "BROUGHT OUT BY"
+
+[node name="Line" type="ColorRect" parent="Root/Page"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 466.0
+offset_right = 476.0
+offset_bottom = 468.0
 color = Color(0.4196, 0.3608, 0.251, 1)
+
+[node name="Name" type="Label" parent="Root/Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 52.0
+offset_top = 410.0
+offset_right = 476.0
+offset_bottom = 470.0
+theme_override_colors/font_color = Color(0.4902, 0.0863, 0.0745, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 44
 
 [node name="Black" type="ColorRect" parent="Root"]
 unique_name_in_owner = true

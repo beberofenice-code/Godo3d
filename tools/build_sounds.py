@@ -758,3 +758,19 @@ save('menu_click', mix(.2, (heard('metalLatch', .62, 300), 0, 1)), .95, '')
 for n, take in enumerate(('footstep00', 'footstep01', 'footstep05', 'footstep07', 'footstep08')):
     grit = band(halls.normal(size=int(.12 * RATE)), 2200, 7000) * np.exp(-t(.12) * 45)
     save('boot_%d' % (n + 1), hall(near(mix(.42, (heard(take, .95, 90), 0, 1), (grit / np.abs(grit).max(), .012, .1)), 2.2), .16, 9), .7, '')
+
+# The ambulance in the ending: two notes of an old horn, twice, the rise and fall of its siren as it drives off, and Pedro's
+# call on the radio of the desk.
+s = t(1.5)
+blown = np.clip(np.minimum(np.clip(s * 40, 0, 1), np.clip((.38 - s) * 40, 0, 1)) + np.minimum(np.clip((s - .52) * 40, 0, 1), np.clip((1.3 - s) * 22, 0, 1)), 0, 1)
+save('car_horn', hall(blown * sum(np.tanh(2.2 * np.sin(2 * np.pi * f * s)) for f in (349, 440)), .3), .8, '')
+s = t(9)
+pitch = 760 + 260 * np.sin(2 * np.pi * s / 3.0 - np.pi / 2)
+save('siren', hall(np.tanh(1.8 * np.sin(2 * np.pi * np.cumsum(pitch) / RATE)) * np.clip(s * 2, 0, 1) * np.clip((9 - s) / 2.5, 0, 1), .25), .6, '')
+s = t(2.4)
+hiss = band(halls.normal(size=len(s)), 500, 3400)
+beep = np.sin(2 * np.pi * 1120 * s) * np.clip(s * 200, 0, 1) * np.clip((.14 - s) * 120, 0, 1)
+save('radio_call', beep * .5 + .30 * hiss / np.abs(hiss).max() * np.clip((s - .15) * 30, 0, 1) * np.clip((2.4 - s) * 8, 0, 1) * (.6 + .4 * np.sign(np.sin(2 * np.pi * 3.1 * s))), .6, '')
+
+# Somebody alive in the drawer wall of the morgue: three knocks from the inside.
+save('drawer_knock', hall(mix(1.6, *[(heard('impactMetal_heavy_00%d' % (0, 2, 0)[k], .62 + .03 * k, 70), .38 * k, .9 - .15 * k) for k in range(3)], *[(boom(.2, 88, 40), .38 * k, .6) for k in range(3)]), .35), .75, '')

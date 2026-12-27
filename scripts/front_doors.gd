@@ -26,9 +26,6 @@ const BUZZ_EVERY := 0.2
 const FALLS := 0.95
 const OPENS := 100.0
 const OPENS_IN := 2.4
-const SHUTS_IN := 0.5
-const BURSTS_IN := 0.22
-const KNOCKED := 7.0
 ## Where all of a squad have to be before the first board.
 const LOBBY := AABB(Vector3(-9, -1, -16.5), Vector3(18, 7, 17))
 
@@ -38,6 +35,8 @@ const LOBBY := AABB(Vector3(-9, -1, -16.5), Vector3(18, 7, 17))
 @export var boards: Array[CSGBox3D] = []
 @export var saw: BoneSaw
 @export var leaves: Node3D
+## Nobody opens them for himself alone. Not there in a quarantine shift.
+@export var patients: Patients
 
 ## The growth has come up here.
 var grown := false
@@ -61,7 +60,6 @@ var _buzz := 0.0
 @onready var _snap: AudioStreamPlayer3D = $Snap
 @onready var _dies: AudioStreamPlayer3D = $SawDies
 @onready var _groan: AudioStreamPlayer3D = $Groan
-@onready var _slam: AudioStreamPlayer3D = $Slam
 
 
 func _ready() -> void:
@@ -91,6 +89,10 @@ func soothe(on: bool) -> void:
 ## The saw reaches the boards.
 func is_free() -> bool:
 	return grown and soothed and _there <= LEAST
+
+
+func lacks_patients() -> bool:
+	return is_instance_valid(patients) and not patients.is_queued_for_deletion() and patients.safe() < Patients.NEEDED
 
 
 func is_sawing() -> bool:
@@ -127,7 +129,7 @@ func get_prompt(player: Player) -> String:
 		return ""
 	if by:
 		return "Keep holding  /  saw %d %%" % battery()
-	return "Hold to saw" if is_free() and player.items.has(BoneSaw.FULL) else prompt
+	return "Hold to saw" if is_free() and not lacks_patients() and player.items.has(BoneSaw.FULL) else prompt
 
 
 ## For the HUD.
@@ -144,6 +146,9 @@ func interact(player: Player) -> void:
 		return
 	if not grown:
 		player.hud.show_message(message)
+	elif lacks_patients():
+		var missing := Patients.NEEDED - patients.safe()
+		player.hud.show_message("Not without the patients. %s still tied up somewhere in here." % ("One more is" if missing == 1 else "%d more are" % missing))
 	elif not is_free():
 		player.hud.show_message("The veins are letting go of the boards." if soothed else "The veins have come up here. They hold the boards, too many of them for a saw.")
 	elif not player.items.has(BoneSaw.FULL):
@@ -257,41 +262,6 @@ func _open() -> void:
 	leaves.visible = true
 	_swing(OPENS, OPENS_IN)
 	gave_way.emit()
-
-
-## Behind him, for good.
-func shut() -> void:
-	_wall(true)
-	await _swing(0.0, SHUTS_IN)
-	_slam.play()
-	Settings.buzz(300)
-
-
-## From inside, before he comes.
-func knock() -> void:
-	_slam.play()
-	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	for side: float in [-1.0, 1.0]:
-		var leaf: Node3D = leaves.get_node("Left" if side < 0.0 else "Right")
-		tween.parallel().tween_property(leaf, "rotation:y", deg_to_rad(KNOCKED * side), 0.06)
-	tween.chain()
-	for title: String in ["Left", "Right"]:
-		tween.parallel().tween_property(leaves.get_node(title), "rotation:y", 0.0, 0.2).set_trans(Tween.TRANS_BOUNCE)
-
-
-## Dr. Jose comes through.
-func burst() -> void:
-	_wall(false)
-	_slam.play()
-	_snap.play()
-	_swing(OPENS, BURSTS_IN)
-
-
-## Shut again without a sound, for another try.
-func put_shut() -> void:
-	_wall(true)
-	for title: String in ["Left", "Right"]:
-		(leaves.get_node(title) as Node3D).rotation.y = 0.0
 
 
 func _swing(degrees: float, seconds: float) -> void:

@@ -15,6 +15,8 @@ static var it: Team
 
 ## peer id -> Teammate
 var mates: Dictionary[int, Teammate] = {}
+## They sit in the ambulance. Whoever is there first closes the match, and the others see the end all the same.
+var is_over := false
 
 var _since := 0.0
 
@@ -97,6 +99,8 @@ func _on_moved(id: int, place: Vector3, turn: Vector2, flags: int, at_ms: int) -
 
 ## The host is gone, and the match with him.
 func _on_closed(why: String) -> void:
+	if is_over:
+		return
 	Network.notice = why
 	set_physics_process(false)
 	get_tree().paused = false

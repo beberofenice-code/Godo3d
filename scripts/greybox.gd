@@ -101,6 +101,7 @@ func _ready() -> void:
 	var lobby_lights: CircuitLights = $Lobby/CeilingLights
 	var tuner := radiology.tuner
 	var front_doors: FrontDoors = $Lobby/Doors/MainDoors
+	front_doors.patients = $Patients
 	boilers.grid.changed.connect(func() -> void:
 		if lobby_lights.on != boilers.grid.is_on("1F"):
 			lobby_lights.switch(not lobby_lights.on)
@@ -147,6 +148,10 @@ func _ready() -> void:
 	# One number for all puzzles of a night. The boiler room makes it and saves it.
 	for puzzle in _puzzles:
 		puzzle.night = ($BoilerRoom as BoilerRoom).valves.night
+	# In a save from before the patients.
+	if not ShiftDirector.is_on():
+		($Patients as Patients).catch_up({"santos": room_204.monitor.solved and landing.third_floor_gate.is_open, "vidal": ($Chapel/Window/Rose as RoseWindow).solved,
+				"cruz": ($Chapel/Window/Rose as RoseWindow).solved})
 	# In a save from before the fuse box, mission 6 may be solved already.
 	if room_204.monitor.solved or _fuse_box.was_enough:
 		yard.generator.run()
@@ -228,11 +233,11 @@ func _on_player_caught(how: String, down: String, kind := CatchScene.Kind.COLD_H
 	scene.queue_free()
 	await get_tree().create_timer(BLACKOUT_AFTER_SCENE, true, true).timeout
 	_caught = false
-	if _exterior.chased:
+	if _exterior.walking:
 		_exterior.start_over()
 		_player.frozen = false
 		_player.hud.show_black(false)
-		_player.hud.show_message("You wake up outside the doors. He is still in there. Do not stop running.")
+		_player.hud.show_message("You wake up outside the doors. They are still waiting in there. Watch where he walks, then go in.")
 		return
 	if _saving.go_back():
 		return
@@ -271,7 +276,7 @@ func wake_all() -> void:
 		_exterior.start_over()
 		_player.move_and_collide(_player.global_basis * Team.PLACES[Network.it.me().slot])
 		_player.hud.show_black(false)
-		_player.hud.show_message("You all wake up outside the doors. Run, and do not stop.")
+		_player.hud.show_message("You all wake up outside the doors. The patients are still waiting in there.")
 		return
 	_calm_down()
 	await get_tree().create_timer(BLACKOUT, true, true).timeout

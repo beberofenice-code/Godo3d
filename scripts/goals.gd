@@ -76,6 +76,8 @@ var _until_look := 0.0
 ## Gone once it has been taken.
 @onready var _bone_saw: Node3D = $"../Morgue/BoneSaw"
 @onready var _exterior: Exterior = $"../Exterior"
+## Not there in a quarantine shift.
+@onready var _patients: Patients = $"../Patients"
 
 
 func _ready() -> void:
@@ -100,10 +102,8 @@ func _physics_process(delta: float) -> void:
 func next_step() -> Step:
 	if ShiftDirector.is_on():
 		return ShiftDirector.it.next_step()
-	if _exterior.chased:
-		return Step.new("flee", 10, "RUN to the south gate!", "Straight on, and hold SPRINT. He is faster than you walk.").at_once()
 	if _exterior.walking:
-		return Step.new("gate", 10, "Walk to the south gate", "Straight on, away from the front doors.")
+		return _evacuate()
 	if _front_doors.is_open:
 		return null
 	if _boilers.crawl.state == VeinCrawl.State.CRAWLING:
@@ -224,9 +224,32 @@ func _mission_5() -> Step:
 	return Step.new("elevator", 5, "Take the elevator up", "Leave the boiler room by the door you came in. The elevator is a few steps on, on the left. Press the button outside, then the one inside.")
 
 
+## Three of them have to be free before the front doors open. mission: where the story is.
+func _free(id: String, mission: int) -> Step:
+	match id:
+		"santos":
+			return Step.new("free_santos", mission, "Free the patient in room 204", "Second floor, room 204, on the first bed. Look at the patient and hold INTERACT.")
+		"vidal":
+			return Step.new("free_vidal", mission, "Free the patient in the padded cell", "Third floor, the first door on the left past the bars. The patient sits at the wall. Hold INTERACT.")
+	return Step.new("free_cruz", mission, "Free the patient in the chapel", "Third floor, at the end of the corridor, round the corner. The patient sits in the corner beside the big window. Hold INTERACT.")
+
+
+## The ending, with the front doors open.
+func _evacuate() -> Step:
+	if _patients.all_aboard():
+		return Step.new("get_in", 10, "Get into the ambulance", "Look in at the back and press INTERACT.").at_once()
+	var led := _patients.led_by(_player)
+	if led:
+		return Step.new("lead", 10, "Lead %s to the ambulance" % led.title, "Through a turnstile and out of the front doors. The patient walks exactly where you walk. Do not run too far ahead.").at_once()
+	return Step.new("evacuate", 10, "Bring the patients to the ambulance (%d of %d)" % [_patients.aboard(), _patients.safe()],
+			"They wait at the west wall of the lobby. Look at one and press INTERACT. Dr. Jose cannot pass the turnstiles: see where he walks before you go in.").at_once()
+
+
 func _mission_6() -> Step:
 	if _has("key_3f"):
 		return Step.new("stairs", 6, "Unlock the stairs to the third floor", "The barred gate is on the landing, beside Pedro's desk. Somebody will follow you: lock it behind you.")
+	if _monitor.solved and not _patients.is_safe("santos"):
+		return _free("santos", 6)
 	if _monitor.solved:
 		return Step.new("key_3f", 6, "Take the third floor key in the nurses' station", "The station is at the far end of the ward. The glass case on its wall is open now.")
 	if _monitor.powered:
@@ -268,8 +291,12 @@ func _upstairs() -> Step:
 			return Step.new("cell", 8, "Look into the padded cell on the third floor", "The first door on the left past the bars. Go in, let it shut, and get out by the slot low in the door. Then listen.")
 		if not _rose.knows_marks:
 			return Step.new("marks", 8, "Go back in and count the marks in the cell", "The padding on the back wall has torn. The marks are beside the chalk rings.")
+		if not _patients.is_safe("vidal"):
+			return _free("vidal", 8)
 		return Step.new("rose", 8, "Turn the rings of the chapel window", "The chapel is round the corner at the end of the third floor corridor. Crawl under the pews. The window is over the altar.",
 				"Outer ring %d stops, middle %d, inner %d, clockwise from the top. Then SHINE LANTERN." % _rose.right)
+	if not _surgery.holds and not _patients.is_safe("cruz") and _patients.safe() < Patients.NEEDED:
+		return _free("cruz", 8)
 	if _surgery.holds:
 		return Step.new("chute", 9, "Get out through the laundry chute", "The door is held shut. The hatch is in the small room with the sinks, between that door and the operating room.")
 	return Step.new("surgery", 9, "Look at the table in the operating room", "Through the steel doors on the third floor, across from the bars. If the bars are shut: down the stairs by the padded cell, through the red doors, up the main stairs.")
@@ -335,6 +362,10 @@ func _breaker_board() -> Step:
 func _way_out() -> Step:
 	if _player.global_position.y < BASEMENT:
 		return _up_again()
+	if _patients.safe() < Patients.NEEDED:
+		for id: String in ["santos", "vidal", "cruz"]:
+			if not _patients.is_safe(id):
+				return _free(id, 10)
 	if _front_doors.used > 0.0 or _tuner.sounding > 0.0:
 		return Step.new("boards", 10, "Saw the five boards off the front doors", "The front doors are in the lobby, past the turnstile. Hold INTERACT at the boards. The tone holds them back for 60 seconds." if _front_doors.used == 0.0
 				else "Hold INTERACT and do not let go for long. The saw lasts for all five.").at_once()

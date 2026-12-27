@@ -19,7 +19,6 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/board_snap.wav" id="17"]
 [ext_resource type="AudioStream" path="res://assets/sounds/saw_dies.wav" id="18"]
 [ext_resource type="AudioStream" path="res://assets/sounds/door_groan.wav" id="19"]
-[ext_resource type="AudioStream" path="res://assets/sounds/bulkhead_slam.wav" id="20"]
 [ext_resource type="Material" path="res://materials/wood.tres" id="21"]
 [ext_resource type="ArrayMesh" path="res://assets/models/growth_front_doors.res" id="22"]
 [ext_resource type="PackedScene" path="res://scenes/props/bone_saw.tscn" id="23"]
@@ -1990,14 +1989,6 @@ volume_db = 2.0
 bus = &"SFX"
 max_distance = 40.0
 unit_size = 6.0
-
-[node name="Slam" type="AudioStreamPlayer3D" parent="Doors/MainDoors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-stream = ExtResource("20")
-volume_db = 0.0
-bus = &"SFX"
-max_distance = 60.0
-unit_size = 8.0
 
 [node name="Board" type="CSGBox3D" parent="Doors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.035)

@@ -59,6 +59,13 @@
 [ext_resource type="Script" path="res://scripts/shift/shift_director.gd" id="53"]
 [ext_resource type="PackedScene" path="res://scenes/props/haunts.tscn" id="54"]
 [ext_resource type="Script" path="res://scripts/first_steps.gd" id="55"]
+[ext_resource type="Script" path="res://scripts/patients.gd" id="patients"]
+[ext_resource type="PackedScene" path="res://scenes/characters/patient.tscn" id="patient"]
+[ext_resource type="PackedScene" path="res://scenes/props/drawer_13.tscn" id="drawer13"]
+[ext_resource type="PackedScene" path="res://assets/characters/patient/santos.glb" id="santos"]
+[ext_resource type="PackedScene" path="res://assets/characters/patient/cruz.glb" id="cruz"]
+[ext_resource type="PackedScene" path="res://assets/characters/patient/vidal.glb" id="vidal"]
+[ext_resource type="PackedScene" path="res://assets/characters/patient/ocampo.glb" id="ocampo"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -296,7 +303,73 @@ script = ExtResource("53")
 player = NodePath("../Player")
 third_floor_link = NodePath("../GateLink")
 
-[node name="Exterior" parent="." node_paths=PackedStringArray("environment", "ending", "rooms", "jose") instance=ExtResource("32")]
+[node name="Patients" type="Node3D" parent="." node_paths=PackedStringArray("player", "boilers", "speaker")]
+script = ExtResource("patients")
+player = NodePath("../Player")
+boilers = NodePath("../BoilerRoom")
+speaker = NodePath("../Lobby/Reception")
+
+[node name="Santos" parent="Patients" instance=ExtResource("patient")]
+transform = Transform3D(0.0000, 0, -1.0000, 0, 1, 0, 1.0000, 0, 0.0000, 28.25, 4.12, -5.3)
+id = "santos"
+title = "R. SANTOS"
+model = ExtResource("santos")
+tied = "Sit"
+layers = 1024
+prompt = "Hold to unbuckle"
+asks = "Shh! She walks up and down out there. Get these belts off me."
+thanks = "I can walk. I know the way down, I will hide by the front doors."
+waits = "They called it the midnight run. We were on the list to leave, and then nobody came."
+lobby_at = Vector3(-7.25, 0.02, -2.7)
+
+[node name="Cruz" parent="Patients" instance=ExtResource("patient")]
+transform = Transform3D(0.7660, 0, 0.6428, 0, 1, 0, -0.6428, 0, 0.7660, -21.4, 8.02, -3.7)
+id = "cruz"
+title = "L. CRUZ"
+model = ExtResource("cruz")
+tied = "Cower"
+layers = 128
+prompt = "Hold to untie"
+asks = "Is it gone? It was up there, on the ceiling. Please, my hands."
+thanks = "I will go down the west stairs, very quietly. Do not stay in here."
+waits = "Dr. Jose operated on my arm. He was kind. That was before October."
+lobby_at = Vector3(-7.25, 0.02, -3.9)
+
+[node name="Vidal" parent="Patients" instance=ExtResource("patient")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, -12.85, 8.02, -5.3)
+id = "vidal"
+title = "E. VIDAL"
+model = ExtResource("vidal")
+tied = "Cower"
+layers = 256
+prompt = "Hold to open the straps"
+asks = "I did not make those marks. He did. The one without a name."
+thanks = "Free. After all this time. I will wait downstairs, where the doors are."
+waits = "I counted with him, through the wall. When he stopped, I went on counting."
+lobby_at = Vector3(-7.25, 0.02, -5.1)
+
+[node name="Ocampo" parent="Patients" node_paths=PackedStringArray("drawer") instance=ExtResource("patient")]
+drawer = NodePath("../../Drawer13")
+transform = Transform3D(-1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, -1.0000, 36.0, -3.98, -9.7)
+id = "ocampo"
+title = "T. OCAMPO"
+model = ExtResource("ocampo")
+tied = "Cower"
+layers = 128
+prompt = "Hold to open drawer 13"
+asks = "I am not dead! Case 13, on hold. Get me out, it is so cold!"
+thanks = "He put me on hold, and then he never came back. I will find the others."
+waits = "Thirteen is my lucky number now."
+lobby_at = Vector3(-7.25, 0.02, -6.3)
+
+[node name="Drawer13" parent="." instance=ExtResource("drawer13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, -2.36, -10.93)
+
+[node name="Exterior" parent="." node_paths=PackedStringArray("environment", "ending", "rooms", "jose", "patients", "side_door", "hallway", "seen_from_lobby") instance=ExtResource("32")]
+patients = NodePath("../Patients")
+side_door = NodePath("../Lobby/Doors/ToHallway")
+hallway = NodePath("../Hallway")
+seen_from_lobby = [NodePath("../Landing"), NodePath("../ThirdFloor"), NodePath("../BoilerRoom"), NodePath("../Mist")]
 jose = NodePath("../Jose")
 environment = NodePath("../WorldEnvironment")
 ending = NodePath("../Ending")
@@ -310,7 +383,8 @@ lobby = NodePath("../Lobby")
 emergency = NodePath("../Emergency")
 jose = NodePath("../Jose")
 
-[node name="Ending" parent="." instance=ExtResource("33")]
+[node name="Ending" parent="." node_paths=PackedStringArray("patients") instance=ExtResource("33")]
+patients = NodePath("../Patients")
 
 [node name="WayOut" parent="Lobby" index="99" node_paths=PackedStringArray("player", "doors", "side_doors", "elevator", "gate", "nurse", "tuner", "reception", "exterior")]
 player = NodePath("../../Player")

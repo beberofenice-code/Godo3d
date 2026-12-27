@@ -226,6 +226,8 @@ func _test_second_floor() -> void:
 	await _expect("monitor")
 	check(goals.step.answer.begins_with("Pulse %d, drip %d" % [monitor.right_pulse(), monitor.right_drip()]), goals.step.answer)
 	_end_alarm(monitor)
+	await _expect("free_santos", "room 204")
+	_free("santos")
 	await _expect("key_3f")
 	await _wait(90)
 	await _take("Ward/ThirdFloorKey")
@@ -267,10 +269,14 @@ func _test_third_floor() -> void:
 	cell._show_wall()
 	await _expect("marks")
 	cell.marks.interact(player)
+	await _expect("free_vidal", "padded cell")
+	_free("vidal")
 	await _expect("rose")
 	var rose: RoseWindow = level.get_node("Chapel/Window/Rose")
 	check("Outer ring %d stops, middle %d, inner %d" % rose.right in goals.step.answer, goals.step.answer)
 	_turn_rose(rose)
+	await _expect("free_cruz", "chapel")
+	_free("cruz")
 	await _expect("surgery")
 	check(line.mission == 9, "mission 9")
 	var suite: SurgerySuite = level.get_node("SurgerySuite")
@@ -318,6 +324,10 @@ func _test_morgue() -> void:
 	morgue.visitor.state = MorgueVisitor.State.AWAY
 	await _expect("west_door")
 	check(line.mission == 10 and line.help == "", "mission 10")
+
+
+func _free(id: String) -> void:
+	(level.get_node("Patients") as Patients).of(id).wait_in_lobby()
 
 
 func _test_ending() -> void:
@@ -384,10 +394,18 @@ func _test_ending() -> void:
 	await _until(func() -> bool: return doors.is_open, "the doors")
 	Input.action_release("interact")
 	await _wait(150)
-	await _expect("gate", "south gate")
-	player.global_position = Vector3(0, 0.02, 45.0)
+	await _expect("evacuate", "(0 of 3)")
+	var patients: Patients = level.get_node("Patients")
+	var exterior: Exterior = level.get_node("Exterior")
+	for id: String in ["santos", "cruz", "vidal"]:
+		patients.follow(id, 1)
+		await _expect("lead", patients.of(id).title)
+		player.global_position = Vector3(0, 0.02, 5.2)
+		await _until(func() -> bool: return patients.of(id).state == Patient.State.ABOARD, id + " is in")
+	await _expect("get_in", "Get into")
+	exterior.drive()
 	await _wait(30)
-	check(goals.step == null and line.goal == "" and not (line.get_node("Goal") as Control).visible, "at the gate it is over")
+	check(goals.step == null and line.goal == "" and not (line.get_node("Goal") as Control).visible, "once they drive it is over")
 
 
 ## Back down by the chute after the boiler run, with or without the key of the stair.
@@ -424,7 +442,7 @@ func _test_places() -> void:
 	check(ids.size() > 70, "%d steps" % ids.size())
 	var none := ids.keys().filter(func(id: String) -> bool: return GoalPlaces.of(id + ("room" if id == "facts_" else "")).is_empty())
 	none.sort()
-	check(none == ["flee", "gate"], "only outside there is no map: %s" % [none])
+	check(none == ["get_in", "lead"], "only outside there is no map: %s" % [none])
 	check(GoalPlaces.of("facts_room_heart weight").size() == 2 and GoalPlaces.of("levers_2").size() == 1, "two facts, two places")
 	var space := player.get_world_3d().direct_space_state
 	for id: String in GoalPlaces.PLACES:
@@ -563,6 +581,8 @@ func _test_other_order() -> void:
 	_turn_rose(rose)
 	await _expect("childrens_room")
 	_play_lullaby(level.get_node("ChildrensRoom/Tray/Cassette"))
+	await _expect("free_cruz", "chapel")
+	_free("cruz")
 	await _expect("surgery")
 	# Out of the morgue without the report.
 	laundry._take_sheets_away()
@@ -610,6 +630,8 @@ func _to_third_floor() -> void:
 ## After the fall from the third floor, with the growth in the west door.
 func _to_the_morgue() -> void:
 	await _through_1()
+	for id: String in ["santos", "cruz", "vidal"]:
+		_free(id)
 	var room: BoilerRoom = level.get_node("BoilerRoom")
 	room.generator.run()
 	room.grid.turn_on("2F")

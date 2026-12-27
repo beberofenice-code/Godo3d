@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/mo_steel.png" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.62, 0.7, 0.7, 1)
+albedo_texture = ExtResource("1")
+metallic = 0.3
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Black"]
+shading_mode = 0
+albedo_color = Color(0.01, 0.014, 0.016, 1)
+
+[sub_resource type="QuadMesh" id="Hole"]
+material = SubResource("Black")
+size = Vector2(0.68, 0.52)
+
+[sub_resource type="BoxMesh" id="Leaf"]
+material = SubResource("Steel")
+size = Vector3(0.72, 0.56, 0.05)
+
+[node name="Drawer13" type="Node3D"]
+visible = false
+
+[node name="Hole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
+layers = 128
+cast_shadow = 0
+mesh = SubResource("Hole")
+
+[node name="Door" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0, 0.03)
+
+[node name="Leaf" type="MeshInstance3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0, 0)
+layers = 128
+mesh = SubResource("Leaf")
+
+[node name="Number" type="Label3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.22, 0.027)
+layers = 128
+pixel_size = 0.0035
+double_sided = false
+modulate = Color(0.102, 0.0902, 0.0627, 1)
+outline_size = 0
+text = "13"
+font_size = 30

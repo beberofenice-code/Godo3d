@@ -16,6 +16,8 @@ const LED_AT := Vector3(0.119, 0.066, 0.16)
 
 @export var player: Player
 @export var cap_on := true
+## Which lamps shine on him.
+@export_flags_3d_render var layers := 8
 @export var body_material: Material
 @export var metal_material: Material
 ## One recording per line. The jaw follows its volume, so import it with Compress Mode set to PCM.
@@ -51,7 +53,7 @@ func _ready() -> void:
 	var mesh: MeshInstance3D = _skeleton.get_node("Pedro")
 	var cap: MeshInstance3D = _skeleton.get_node("Cap")
 	for part: MeshInstance3D in [mesh, cap]:
-		part.layers = 8
+		part.layers = layers
 		part.set_surface_override_material(0, body_material)
 	cap.visible = cap_on
 	mesh.set_surface_override_material(1, metal_material)
@@ -82,6 +84,13 @@ func interact(by: Player) -> void:
 	if _voice:
 		_speaker.stream = _voice
 		_speaker.play()
+
+
+## Something else to say from now on.
+func learn(new_lines: Array[String]) -> void:
+	lines = new_lines
+	voices = []
+	_next = 0
 
 
 func _physics_process(delta: float) -> void:
