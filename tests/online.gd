@@ -1,7 +1,8 @@
 extends "res://tests/coop.gd"
 ## Co-op over the internet, with the real room server on this computer and a bad line to it. tests/online.sh starts both:
 ##   tests/online.sh [part ...]
-##   (parts: line, refused, order, cut, asleep, jam, room, touch, typed, away, takes_over, too_long, host_dies, traffic)
+##   (parts: line, refused, order, cut, asleep, forgotten, jam, room, touch, typed, away, takes_over, too_long, host_dies,
+##   traffic)
 
 ## The server itself, and the bad line to it. That one takes orders one port higher, see relay/bad_line.py.
 var good := OS.get_environment("GOOD_ROOMS")
@@ -175,6 +176,66 @@ func _test_asleep() -> void:
 		check(_signs(host).count("cut") == int(closes), "%s" % [_signs(host)])
 		guest.close()
 		host.close()
+
+
+## A phone that sleeps does not answer when its line is closed. An empty room must not stay open because of that: Cloudflare
+## would count its time all day.
+func _test_forgotten() -> void:
+	var code := RoomCode.make_online()
+	var key := "%032x" % randi()
+	var old := _sleeper(code, "host", key)
+	var turned_away := _sleeper(RoomCode.make_online(), "guest", "%032x" % randi())
+	await until(func() -> bool: return _reads(old, "\"id\":1") and _reads(turned_away, String.chr(0x88)))
+	check(_reads(old, "\"id\":1") and _reads(turned_away, String.chr(0x88)), "one sleeps after he has opened a room, one after he was turned away")
+
+	# The host is on a new line, say with mobile data instead of Wi-Fi. The old one stays.
+	var host := _call(good, code, true)
+	host._key = key
+	var guest := _call(good, code, false)
+	await until(func() -> bool: return host.peers.size() == 1 and guest.peers.size() == 1)
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < 27000:
+		_say(host, 2, "still here", 0)
+		await _wait(1.0)
+	check(_is_connected(host) and _is_connected(guest) and _signs(guest) == ["+1"] and _heard(guest).size() > 20,
+			"nobody ends a room in which somebody plays: %s, %d words" % [_signs(guest), _heard(guest).size()])
+	check(not _is_open(turned_away), "whoever was turned away is cut off, if he does not hang up")
+	check(_is_open(old), "the old line does no harm meanwhile")
+
+	host.close()
+	start = Time.get_ticks_msec()
+	await until(func() -> bool: return not _is_open(old), 40.0)
+	var took := (Time.get_ticks_msec() - start) / 1000.0
+	check(not _is_open(old) and took > 15.0 and took < 30.0, "%.0f s after the last one has gone the old line is cut, and the room is over" % took)
+	var next := _call(good, code, true)
+	await until(func() -> bool: return next.is_in())
+	check(next.is_in() and next.peers.is_empty(), "somebody else can have a room with the same code")
+
+
+## Only a line, and nobody who answers on it.
+func _sleeper(code: String, who: String, key: String) -> StreamPeerTCP:
+	var line := StreamPeerTCP.new()
+	line.connect_to_host("127.0.0.1", good.get_slice(":", 2).to_int())
+	while line.get_status() == StreamPeerTCP.STATUS_CONNECTING:
+		line.poll()
+		OS.delay_msec(5)
+	line.put_data(("GET /room/%s HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: %s\r\nX-Version: %d\r\nX-As: %s\r\nX-Key: %s\r\n\r\n"
+			% [code, Marshalls.raw_to_base64(key.left(16).to_ascii_buffer()), OnlinePeer.VERSION, who, key]).to_ascii_buffer())
+	line.set_meta("read", "")
+	return line
+
+
+func _is_open(line: StreamPeerTCP) -> bool:
+	if line.get_status() == StreamPeerTCP.STATUS_CONNECTED and line.get_available_bytes() > 0:
+		var bytes: PackedByteArray = line.get_partial_data(line.get_available_bytes())[1]
+		line.set_meta("read", line.get_meta("read") + bytes.get_string_from_ascii())
+	line.poll()
+	return line.get_status() == StreamPeerTCP.STATUS_CONNECTED
+
+
+func _reads(line: StreamPeerTCP, what: String) -> bool:
+	_is_open(line)
+	return what in line.get_meta("read")
 
 
 ## A line that lets nothing through for a while must not fill up with old steps.

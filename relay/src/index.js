@@ -41,6 +41,8 @@ const WAITS = 300_000;
 const LATE = 1000;
 const CONFIRMS = 200;
 const LONGEST = 12 * 3600_000;
+// An empty room waits so long for the phones to hang up.
+const LINGERS = 20_000;
 // In bytes.
 const KEEPS = 1 << 20;
 const FRAME = 1 << 18;
@@ -168,10 +170,15 @@ class Seat {
 
 
 export class Room {
-	constructor() {
+	constructor(state) {
+		this.state = state;
 		this.seats = new Map();
+		// Every line until both ends have hung up, also those that nobody sits at any more.
+		this.lines = new Set();
 		this.next = 2;
 		this.since = 0;
+		// Somebody came or went.
+		this.busyAt = 0;
 		this.timer = null;
 	}
 
@@ -179,9 +186,13 @@ export class Room {
 		const [phone, socket] = Object.values(new WebSocketPair());
 		socket.accept();
 		socket.binaryType = "arraybuffer";
+		this.lines.add(socket);
+		socket.addEventListener("close", () => this.lines.delete(socket));
 		const why = this.enter(socket, request.headers);
 		if (why)
 			socket.close(why, "");
+		this.busyAt = Date.now();
+		this.watch();
 		return new Response(null, { status: 101, webSocket: phone });
 	}
 
@@ -226,7 +237,6 @@ export class Room {
 			seat.again(now);
 			this.wake(seat, now);
 		}
-		this.watch();
 		return 0;
 	}
 
@@ -319,11 +329,9 @@ export class Room {
 		else
 			for (const other of [...this.seats.values()])
 				this.leave(other, HOST_GONE);
-		if (!this.seats.size) {
-			clearTimeout(this.timer);
-			this.timer = null;
+		if (!this.seats.size)
 			this.next = 2;
-		}
+		this.busyAt = Date.now();
 	}
 
 	// Set anew each time: Cloudflare forgets a room in which nothing happens for a minute or two, and a timer holds it for 15
@@ -331,9 +339,9 @@ export class Room {
 	watch() {
 		this.timer ??= setTimeout(() => {
 			this.timer = null;
-			this.look();
-			if (this.seats.size)
+			if (this.seats.size || this.lines.size)
 				this.watch();
+			this.look();
 		}, 1000);
 	}
 
@@ -345,5 +353,8 @@ export class Room {
 			else if (now - seat.heardAt > SILENT)
 				this.miss(seat);
 		}
+		// A phone that sleeps does not hang up, and an empty room would stay in memory as long as its line, on the clock all day.
+		if (!this.seats.size && this.lines.size && now - this.busyAt > LINGERS)
+			this.state.abort("The room is empty, but a phone has not hung up");
 	}
 }
