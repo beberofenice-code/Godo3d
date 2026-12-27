@@ -296,7 +296,8 @@ script = ExtResource("53")
 player = NodePath("../Player")
 third_floor_link = NodePath("../GateLink")
 
-[node name="Exterior" parent="." node_paths=PackedStringArray("environment", "ending", "rooms") instance=ExtResource("32")]
+[node name="Exterior" parent="." node_paths=PackedStringArray("environment", "ending", "rooms", "jose") instance=ExtResource("32")]
+jose = NodePath("../Jose")
 environment = NodePath("../WorldEnvironment")
 ending = NodePath("../Ending")
 rooms = [NodePath("../Hallway"), NodePath("../Landing"), NodePath("../Ward"), NodePath("../Room204"), NodePath("../ThirdFloor"), NodePath("../WestWing"), NodePath("../Chapel"), NodePath("../PaddedCell"), NodePath("../IsolationSuite"), NodePath("../ChildrensRoom"), NodePath("../SurgerySuite"), NodePath("../LaundryRoom"), NodePath("../Morgue"), NodePath("../BoilerRoom"), NodePath("../Radiology"), NodePath("../WaitingRoom"), NodePath("../Pharmacy"), NodePath("../RearCorridor"), NodePath("../Cafeteria"), NodePath("../Mist")]

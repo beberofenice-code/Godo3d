@@ -332,6 +332,10 @@ func can_be_hurt() -> bool:
 	return super() and not coming
 
 
+func can_lose_him() -> bool:
+	return not coming
+
+
 func hurt(much: float, from: Vector3) -> bool:
 	if not awake and not puppet and can_be_hurt():
 		wake()

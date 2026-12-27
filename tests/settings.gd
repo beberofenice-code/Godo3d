@@ -1,7 +1,7 @@
 extends SceneTree
 ## Checks that each setting does something, is kept, and that the game pauses. Uses real touches:
 ##   godot --headless --path . --fixed-fps 60 -s tests/settings.gd [-- part]
-##   (parts: screen, file, effects, pause, leave, sizes)
+##   (parts: screen, file, effects, pause, leave, map, sizes)
 
 const MENU := "res://scenes/ui/main_menu.tscn"
 const GAME := "res://scenes/greybox.tscn"
@@ -333,6 +333,43 @@ func _test_leave() -> void:
 	_finished = true
 
 
+func _test_map() -> void:
+	await _enter_game()
+	var goals: Goals = current_scene.get_node("Goals")
+	pause.pause()
+	await _frames(2)
+	await _tap(pause.get_node("%OpenMap"))
+	var map: MapScreen = pause.get_node("Map")
+	check(map.visible and not (pause.get_node("Screen") as Control).visible, "MAP opens the map")
+	check(map.view.floor == 1 and map.get_node("%Floor").text == "FIRST FLOOR", "on the floor where he is")
+	check(map.get_node("%Next").text == goals.step.goal and map.get_node("%Where").text == "ON THIS FLOOR", "with what to do: " + map.get_node("%Next").text)
+	check(map.view.goals == GoalPlaces.of("log") and map.floors[2].get_node("You").visible and map.floors[2].get_node("Goal").visible, "and both marks")
+	var from := map.view.spot(Vector2(24, -22))
+	var to := map.view.spot(Vector2(46, -6))
+	check(Rect2(from, to - from).has_point(map.view.spot(Vector2(player.global_position.x, player.global_position.z))), "he is in Emergency")
+	await _tap(map.floors[0])
+	check(map.view.floor == 3 and map.get_node("%Floor").text == "THIRD FLOOR", "a tap shows another floor")
+	_press_back()
+	await _frames(2)
+	check(not map.visible and paused and (pause.get_node("Screen") as Control).visible, "back leads to the pause menu")
+	pause.resume()
+	Settings.change("difficulty", "hard")
+	pause.pause()
+	await _tap(pause.get_node("%OpenMap"))
+	check(map.view.goals.is_empty() and "HARD" in map.get_node("%Where").text, "on HARD the goal is not marked")
+	Settings.change("difficulty", "normal")
+	await _tap(map.get_node("%Back"))
+	pause.resume()
+	player.global_position = Vector3(20, 4.02, -11.5)
+	await _steps(5)
+	pause.pause()
+	await _tap(pause.get_node("%OpenMap"))
+	check(map.view.floor == 2 and map.get_node("%Where").text.begins_with("ON THE ") or map.get_node("%Where").text == "ON THIS FLOOR", "upstairs: " + map.get_node("%Where").text)
+	await _tap(map.get_node("%Back"))
+	pause.resume()
+	_finished = true
+
+
 func _test_sizes() -> void:
 	for shape: Vector2i in [Vector2i(960, 720), Vector2i(1280, 720), Vector2i(1559, 720), Vector2i(1680, 720)]:
 		root.size = shape
@@ -348,6 +385,10 @@ func _test_sizes() -> void:
 		pause.pause()
 		await _frames(3)
 		_check_fit(pause, "pause", shape)
+		await _tap(pause.get_node("%OpenMap"))
+		_check_fit(pause.get_node("Map"), "map", shape)
+		pause.go_back()
+		await _frames(2)
 		pause._show_ask(true)
 		await _frames(3)
 		_check_fit(pause.get_node("%Ask"), "leaving", shape)

@@ -49,6 +49,12 @@ static func hush() -> void:
 		it._hushed = it._player()
 
 
+## And again, for the last chase.
+static func speak_up() -> void:
+	if it:
+		it._hushed = null
+
+
 ## The song of the ending. It goes on in the main menu until it is over.
 static func end() -> void:
 	if it:

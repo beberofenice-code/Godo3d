@@ -1,7 +1,9 @@
 class_name Exterior
 extends Node3D
-## Outside, sheet 00, for the last walk of sheet 01d: 46 m from the front doors to the south gate, and nobody there. Behind
-## him one window after another lights. At the gate the toe tag of case 14 has a name on it. Hidden until the doors open.
+## Outside, sheet 00, for the last way of sheet 01d: 46 m from the front doors to the south gate. At first nobody is there,
+## and behind him one window after another lights. Then something slams against the doors, all the windows light, and Dr.
+## Jose comes after him. Caught, he wakes up outside the doors, and it begins again. At the gate the toe tag of case 14 has
+## a name on it. Hidden until the doors open.
 
 signal left
 
@@ -12,7 +14,15 @@ const EACH := 2.4
 const GATE := 44.6
 ## So near the others of a squad must be, in m, before the first one goes through.
 const NEAR_GATE := 6.0
-const ORDERS := ["end"]
+const ORDERS := ["end", "burst"]
+## The last chase, not on the sheet: the blow against the doors, and the moment they burst, by how far he is from them.
+const KNOCKS_AT := 6.0
+const BURSTS_AT := 10.5
+## Nobody of a squad may be nearer to the doors then.
+const CLEAR := 6.5
+const COMES_OUT := Vector3(0, 0.02, 1.0)
+const BEGINS_AGAIN := Vector3(0, 0.02, 4.2)
+const FEAR := 1.0
 const DARK := Color(0.045, 0.06, 0.075)
 const LIT := Color(1.0, 0.72, 0.36)
 ## Indoors the fog is thick.
@@ -28,9 +38,12 @@ const SKY := Color(0.1, 0.125, 0.16)
 @export var rooms: Array[Node3D] = []
 ## Where the windows are, in the order of the MultiMesh.
 @export var window_places: PackedVector3Array = []
+@export var jose: Jose
 
 var walking := false
 var ended := false
+## Dr. Jose is out here.
+var chased := false
 var windows_lit := 0
 ## The one that is lit now.
 var lit_window := -1
@@ -39,6 +52,9 @@ var _player: Player
 var _doors: FrontDoors
 var _behind_him := false
 var _asked_to_wait := false
+var _are_shut := false
+var _knocked := false
+var _has_burst := false
 var _fog_before := 0.0
 var _fog_color_before := Color()
 var _ambient_before := 0.0
@@ -90,8 +106,17 @@ func _process(_delta: float) -> void:
 	if not _behind_him and z > CLEAR_OF_DOORS and _all_past(CLEAR_OF_DOORS):
 		_behind_him = true
 		_shut_behind_him()
-	while windows_lit < _order.size() and z > FIRST_WINDOW + EACH * windows_lit:
+	while not chased and windows_lit < _order.size() and z > FIRST_WINDOW + EACH * windows_lit:
 		_light_window()
+	if walking and _are_shut and not _has_burst:
+		if not _knocked and z > KNOCKS_AT:
+			_knocked = true
+			_doors.knock()
+			Settings.buzz(120)
+			_player.hud.show_message("Something slams against the doors behind you.")
+		if z > BURSTS_AT and _all_past(CLEAR):
+			_has_burst = true
+			SharedWorld.order(self, "burst")
 	if walking and z > GATE:
 		if _all_past(GATE - NEAR_GATE):
 			walking = false
@@ -107,8 +132,46 @@ func end() -> void:
 		return
 	ended = true
 	walking = false
+	chased = false
+	jose.back_inside()
+	Music.hush()
 	left.emit()
 	ending.play(_player, _wind)
+
+
+## On every phone of a squad.
+func burst() -> void:
+	if chased or ended:
+		return
+	_has_burst = true
+	chased = true
+	_doors.burst()
+	if lit_window >= 0:
+		lit_window = -1
+		_glow.visible = false
+	for i in window_places.size():
+		_windows.set_instance_color(i, LIT)
+	_window_on.global_position = to_global(Vector3(0, 6, 0.5))
+	_window_on.play()
+	jose.break_out(to_global(COMES_OUT))
+	Music.speak_up()
+	_player.startle(FEAR)
+	_player.hud.show_message("Dr. Jose is out! RUN TO THE GATE!")
+
+
+## He has him. Not all of it again: he is back outside the doors, and they are shut.
+func start_over() -> void:
+	chased = false
+	_knocked = false
+	_has_burst = false
+	jose.back_inside()
+	_doors.put_shut()
+	for i in window_places.size():
+		_windows.set_instance_color(i, DARK)
+	Music.hush()
+	_player.wake_at(to_global(BEGINS_AGAIN), PI, false)
+	_player.head.position.y = _player.eye_height()
+	_player.rest()
 
 
 ## Everybody of the squad who is on his feet.
@@ -118,6 +181,7 @@ func _all_past(z: float) -> bool:
 
 func _shut_behind_him() -> void:
 	await _doors.shut()
+	_are_shut = true
 	for room in rooms:
 		room.visible = false
 	_player.hud.show_message("The doors shut behind you.")

@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless --path . --fixed-fps 60 -s tests/fight.gd -- stab
 ##   (parts: see PARTS)
 
-const PARTS := ["stab", "swing", "misses", "enough", "cornered", "guard", "thrown", "bottle", "belt", "places", "jump", "perch", "tired", "touch", "shut", "keeps_out", "late", "gates", "gates_kept", "glass", "trapped", "swing_door", "hands", "saved", "nurse", "stalker"]
+const PARTS := ["stab", "swing", "misses", "enough", "cornered", "guard", "thrown", "bottle", "belt", "places", "jump", "perch", "tired", "touch", "shut", "keeps_out", "late", "gates", "gates_kept", "glass", "trapped", "swing_door", "hands", "saved", "nurse", "stalker", "break_free", "too_slow", "break_once"]
 const HALL := Vector3(12, 0.02, -9)
 
 var level: Node
@@ -760,6 +760,114 @@ func _test_stalker() -> void:
 	check(stalker._flees or stalker.leaving, "it has enough and makes for a hole")
 	await _until(func() -> bool: return not stalker.is_out(), 25.0)
 	check(not stalker.is_out(), "it is gone into the wall")
+
+
+# ---------------------------------------------------------------- caught with something in his hand
+
+## So many taps a second with a real finger, until the scene is over. Returns how long the struggle took, in s.
+func _struggle(taps: float) -> float:
+	await _until(func() -> bool: return _scene() != null and _scene().struggling, 2.0)
+	check(_scene() != null and _scene().struggling, "everything stands still, and he can fight")
+	var ticks := 0
+	while is_instance_valid(_scene()) and _scene().struggling and ticks < 600:
+		if ticks % roundi(60.0 / taps) == 0:
+			for down: bool in [true, false]:
+				var touch := InputEventScreenTouch.new()
+				touch.index = 2
+				touch.position = root.get_final_transform() * Vector2(500, 300)
+				touch.pressed = down
+				Input.parse_input_event(touch)
+		await physics_frame
+		ticks += 1
+	return ticks / 60.0
+
+
+func _scene() -> CatchScene:
+	for child in level.get_children():
+		if child is CatchScene and not child.is_queued_for_deletion():
+			return child
+	return null
+
+
+func _test_break_free() -> void:
+	var nurse: Hunter = level.get_node("Nurse")
+	var stalker: Stalker = level.get_node("Stalker")
+	stalker.get_node("Director").set_physics_process(false)
+	for one: Array in [[jose, HALL, "pipe", "Dr. Jose"], [nurse, Vector3(22, 4.02, -10.8), "knife", "the nurse"], [stalker, Vector3(-18, 8.02, -13), "pipe", "the stalker"]]:
+		var by: Hunter = one[0]
+		_stand(one[1], PI / 2)
+		fight.may_break_free = true
+		fight.carry([{"kind": one[2], "left": 3}, {"kind": "dish", "left": 0}])
+		if by == stalker:
+			stalker.put(player.global_position + Vector3(1.0, 0, 0), 0)
+		else:
+			by.visits.part = VisitDirector.Part.SURVEY
+			by.visits._left = 30.0
+			by.turn_up(player.global_position + Vector3(1.0, 0, 0.4), 0.0)
+		by.caught_player.emit()
+		var took := await _struggle(5.0)
+		check(took > 1.0 and took < 3.0, "five taps a second: free of %s after %.1f s" % [one[3], took])
+		await _wait(3)
+		check(not player.frozen and player.hud.visible and _scene() == null and not (player.hud.get_node("Black") as Control).visible, "he can move and see, and nothing is black")
+		check(fight.kinds() == ["dish"], "the %s is gone, the dish is not" % one[2])
+		check("only once" in _message(), _message())
+		check(not by.holds and (by.state in [Hunter.State.FLEE, Hunter.State.HURT] or by == stalker and (stalker._flees or stalker.leaving)), "it is badly hurt")
+		check(absf(player.head.position.y - player.eye_height()) < 0.01 and player.global_position.distance_to(one[1]) < 0.3, "he stands where he stood: %.2f m off, eyes %.3f m off" % [player.global_position.distance_to(one[1]), player.head.position.y - player.eye_height()])
+		await _wait(30)
+		check(absf(angle_difference(player.rotation.y, PI / 2)) < 0.05, "and looks where he was going")
+		await _wait(120)
+		check(not player.frozen, "it does not take him again at once")
+		player.global_position = Vector3(0, 0.02, -5)
+		by.reset()
+		await _wait(5)
+
+
+func _test_too_slow() -> void:
+	for level_name: String in ["easy", "normal", "hard"]:
+		Settings.change("difficulty", level_name)
+		var slow: float = {"easy": 1.0, "normal": 1.5, "hard": 2.0}[level_name]
+		var enough: float = {"easy": 2.5, "normal": 3.0, "hard": 4.0}[level_name]
+		for taps: float in [slow, enough]:
+			_face_jose(1.2)
+			fight.may_break_free = true
+			fight.carry([{"kind": "knife", "left": 5}])
+			jose.caught_player.emit()
+			var took := await _struggle(taps)
+			await _wait(3)
+			if taps == enough:
+				check(not player.frozen and fight.belt.is_empty(), "%s: %.1f taps a second are enough, after %.1f s" % [level_name, taps, took])
+				jose.reset()
+			else:
+				check(player.frozen and fight.kinds() == ["knife"], "%s: %.1f are not, after %.1f s" % [level_name, taps, took])
+				await _until(func() -> bool: return not player.frozen, 6.0)
+				check("wake up" in _message(), _message())
+			await _wait(5)
+	Settings.change("difficulty", "normal")
+
+
+## Only with a blade or a pipe, once, and again after the next lantern.
+func _test_break_once() -> void:
+	fight.take("dish", 0)
+	check(fight.to_break_free().is_empty(), "a dish does not help")
+	fight.take("knife", 5)
+	fight.take("knife", 2)
+	check(fight.to_break_free().get("left") == 2, "it takes the worn knife")
+	fight.break_free(fight.to_break_free())
+	check(fight.count("knife") == 1 and fight.to_break_free().is_empty(), "not a second time")
+	_face_jose(1.2)
+	jose.caught_player.emit()
+	var ticks := 0
+	while player.frozen and ticks < 60:
+		await physics_frame
+		ticks += 1
+		check(ticks > 1 or not _scene().struggling, "the scene goes on by itself")
+	check(_scene() == null or not _scene().struggling, "no struggle")
+	await _until(func() -> bool: return not player.frozen, 6.0)
+	check(fight.may_break_free, "after waking up he may again")
+	fight.may_break_free = false
+	player.global_position = Vector3(5.8, 4.02, -5.6)
+	await _wait(30)
+	check(SaveGame.exists() and fight.may_break_free, "and at a lantern")
 
 
 # ---------------------------------------------------------------- helpers

@@ -4,6 +4,7 @@ extends CanvasLayer
 
 const SLOT := preload("res://scenes/ui/item_slot.tscn")
 const SLOTS := 4
+const BASEMENT_Y := -2.0
 const SECOND_FLOOR_Y := 3.0
 const THIRD_FLOOR_Y := 7.0
 
@@ -15,6 +16,7 @@ var _leaving := false
 
 @onready var _player: Player = owner
 @onready var _settings: SettingsScreen = $Settings
+@onready var _map: MapScreen = $Map
 @onready var _ask: Control = %Ask
 @onready var _slots: HBoxContainer = %Slots
 
@@ -26,6 +28,7 @@ func _ready() -> void:
 	get_tree().quit_on_go_back = false
 	%Resume.pressed.connect(resume)
 	%OpenSettings.pressed.connect(_on_settings)
+	%OpenMap.pressed.connect(_on_map)
 	%MainMenu.pressed.connect(_show_ask.bind(true))
 	%Stay.pressed.connect(_show_ask.bind(false))
 	%Leave.pressed.connect(_on_leave)
@@ -33,6 +36,8 @@ func _ready() -> void:
 		%Eyebrow.text = "BETTER TO BE OUT // CO-OP"
 		%Title.text = "MENU"
 		%Still.text = "The others play on. You stand still."
+	_map.player = _player
+	_map.closed.connect(_on_map_closed)
 	_settings.closed.connect(_on_settings_closed)
 
 
@@ -70,6 +75,8 @@ func go_back() -> void:
 		_player.puzzle.step_back()
 	elif _settings.visible:
 		_settings.go_back()
+	elif _map.visible:
+		_map.go_back()
 	elif _ask.visible:
 		_show_ask(false)
 	elif visible:
@@ -121,7 +128,7 @@ func _fill() -> void:
 	# "01b LANDING" on the sheets is LANDING here.
 	var room := Hud.room_at(at)
 	%Room.text = room.substr(room.find(" ") + 1) if " " in room else "WAIPU HOSPITAL"
-	%Floor.text = "THIRD FLOOR" if at.y > THIRD_FLOOR_Y else "SECOND FLOOR" if at.y > SECOND_FLOOR_Y else "FIRST FLOOR"
+	%Floor.text = "THIRD FLOOR" if at.y > THIRD_FLOOR_Y else "SECOND FLOOR" if at.y > SECOND_FLOOR_Y else "BASEMENT" if at.y < BASEMENT_Y else "FIRST FLOOR"
 	for slot in _slots.get_children():
 		_slots.remove_child(slot)
 		slot.queue_free()
@@ -162,6 +169,16 @@ func _on_settings() -> void:
 func _on_settings_closed() -> void:
 	$Screen.show()
 	_focus(%OpenSettings)
+
+
+func _on_map() -> void:
+	$Screen.hide()
+	_map.open()
+
+
+func _on_map_closed() -> void:
+	$Screen.show()
+	_focus(%OpenMap)
 
 
 func _show_ask(shown: bool) -> void:

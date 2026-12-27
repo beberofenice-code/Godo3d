@@ -1,7 +1,7 @@
 extends SceneTree
 ## Co-op between real copies of the game, each its own process, like phones on the same Wi-Fi:
 ##   godot --headless --path . --fixed-fps 60 -s tests/coop.gd [-- part]
-##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit, hunters, visits, stalker, rescue, lantern, overlay, descent, morgue, trio, shift, ambulance, drain, radio, fight)
+##   (parts: codes, bodies, lobby, refused, gone, screen, join, sizes, host, guest, three, doors, puzzles, machines, exit, chase, hunters, visits, stalker, rescue, lantern, overlay, descent, morgue, trio, shift, ambulance, drain, radio, fight)
 
 const FRIEND := "res://tests/coop_friend.gd"
 
@@ -692,6 +692,48 @@ func _test_exit() -> void:
 	await until(func() -> bool: return _at("MainMenu"), 40.0)
 	check(_at("MainMenu"), "and leads back to the menu")
 	check(Network.notice == "" and not "closed" in said(0), "nobody reads that the other has left")
+
+
+## The last chase for two: he is one and the same on both phones, and when both lie there, both wake outside the doors.
+func _test_chase() -> void:
+	await _go_in()
+	var exterior: Exterior = level.get_node("Exterior")
+	var jose: Jose = level.get_node("Jose")
+	await ask("player.global_position = Vector3(1, 0.05, -1)")
+	player.global_position = Vector3(0, 0.05, -1)
+	level.get_node("Lobby/Doors/MainDoors")._open()
+	await ask("level.get_node(\"Lobby/Doors/MainDoors\")._open()")
+	await _wait(2.5)
+	player.global_position = Vector3(0, 0.05, 9)
+	await ask("player.global_position = Vector3(1.2, 0.05, 9)")
+	await _wait(1.0)
+	check(not exterior.chased, "not yet")
+	player.global_position = Vector3(0, 0.05, 11.5)
+	await until(func() -> bool: return exterior.chased, 3.0)
+	check(exterior.chased and await ask("return level.get_node(\"Exterior\").chased and level.get_node(\"Jose\").loose"), "the doors burst for both")
+	await _wait(0.5)
+	var there: Vector3 = await ask("return level.get_node(\"Jose\").global_position")
+	check(not jose.away and there.distance_to(jose.global_position) < 3.0 and there.z > 0.5, "he is at the same place there: %s" % there)
+	await until(func() -> bool: return Rescue.it.state != Rescue.State.UP or Team.it.mates.values()[0].is_down(), 15.0)
+	check(Rescue.it.state != Rescue.State.UP or Team.it.mates.values()[0].is_down(), "who stands there is struck down")
+	await until(func() -> bool: return not exterior.chased, 45.0)
+	await _wait(0.5)
+	check(not exterior.chased and Rescue.it.state == Rescue.State.UP, "with both down it begins again")
+	check(player.global_position.z > 2.0 and player.global_position.z < 6.0 and not player.frozen, "he stands outside the doors: %s" % player.global_position)
+	for i in 30:
+		if not await ask("return level.get_node(\"Exterior\").chased"):
+			break
+		await _wait(0.2)
+	await _wait(0.3)
+	print("friend: ", await ask("var e = level.get_node(\"Exterior\")\nreturn [e.walking, e.chased, e.ended, player.frozen, player.global_position, Rescue.it.state]"))
+	var mate: Vector3 = await ask("return player.global_position")
+	check(mate.z > 2.0 and mate.z < 6.0 and mate.distance_to(player.global_position) > 0.5, "the friend beside him: %s" % mate)
+	check(jose.away and await ask("return level.get_node(\"Jose\").away"), "and he is gone")
+	player.global_position = Vector3(0, 0.05, 42)
+	await ask("player.global_position = Vector3(1, 0.05, 42)")
+	player.global_position = Vector3(0, 0.05, 45)
+	await until(func() -> bool: return level.get_node("Ending").visible, 5.0)
+	check(level.get_node("Ending").visible, "through the gate it ends")
 
 
 ## Where the friend said he was.

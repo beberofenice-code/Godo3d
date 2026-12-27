@@ -39,6 +39,8 @@ const STAGGERS_MORE := 0.35
 ## So badly hurt it has had enough, and runs off. What the story needs here only stands dazed for so long, in s.
 const ENOUGH := 5.0
 const DAZED := 4.0
+## So far it steps back when he tears himself loose, in m.
+const TORN_OFF := 0.35
 ## A second heals this much.
 const HEALS := 0.1
 ## How a hit throws it back, in m/s, and how far it leans, in rad.
@@ -225,6 +227,23 @@ func hold(at: Vector3, facing: float) -> void:
 	state = State.PATROL
 	_animations.speed_scale = 1.0
 	_play_catch()
+
+
+## He has torn himself loose, see scripts/catch_scene.gd: it is on its own feet again, and badly hurt.
+func lose_him() -> void:
+	holds = false
+	# A step back first. As near as that they would push each other through the beds.
+	var off := (global_position - player.global_position) * Vector3(1, 0, 1)
+	move_and_collide(off.normalized() * TORN_OFF)
+	_set_solid()
+	_animations.play("Idle", BLEND)
+	_enter(State.PATROL)
+	hurt(ENOUGH * Difficulty.of("tough"), player.global_position)
+
+
+## May he try? Not where the story has it catch him for good.
+func can_lose_him() -> bool:
+	return true
 
 
 ## What it does meanwhile.

@@ -1018,6 +1018,12 @@ func ceiling_over(at: Vector3) -> float:
 	return _ceiling_over(at)
 
 
+## From hanging there it falls on its feet.
+func lose_him() -> void:
+	put(global_position, _patrol_index)
+	super()
+
+
 func _play_catch() -> void:
 	on = On.FLOOR
 	_patch.visible = false

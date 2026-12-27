@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1"]
 [ext_resource type="Shader" path="res://assets/shaders/backdrop_blur.gdshader" id="2"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="4"]
 [ext_resource type="Texture2D" path="res://assets/menu/icons/play.svg" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_screen.tscn" id="6"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/map_screen.tscn" id="7"]
 
 [sub_resource type="ShaderMaterial" id="Blur"]
 shader = ExtResource("2")
@@ -132,6 +134,14 @@ modulate = Color(1, 1, 1, 1)
 texture = ExtResource("5")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="OpenMap" type="Button" parent="Screen/SafeArea64/Row/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(368, 85)
+size_flags_horizontal = 0
+alignment = 0
+theme_type_variation = &"SideButton"
+text = "MAP"
 
 [node name="OpenSettings" type="Button" parent="Screen/SafeArea64/Row/Menu"]
 unique_name_in_owner = true
@@ -309,6 +319,8 @@ theme_type_variation = &"SideButton"
 alignment = 0
 
 [node name="Settings" parent="." instance=ExtResource("6")]
+
+[node name="Map" parent="." instance=ExtResource("7")]
 
 [node name="Black" type="ColorRect" parent="."]
 visible = false

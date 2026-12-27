@@ -72,12 +72,14 @@ var _until_look := 0.0
 @onready var _rose: RoseWindow = $"../Chapel/Window/Rose"
 @onready var _surgery: SurgerySuite = $"../SurgerySuite"
 @onready var _morgue: Morgue = $"../Morgue"
+@onready var _stair_gate: Gate = $"../LaundryRoom/Stair/Gate"
 ## Gone once it has been taken.
 @onready var _bone_saw: Node3D = $"../Morgue/BoneSaw"
 @onready var _exterior: Exterior = $"../Exterior"
 
 
 func _ready() -> void:
+	add_to_group("goals")
 	if not SaveGame.resuming:
 		waited.clear()
 
@@ -98,6 +100,8 @@ func _physics_process(delta: float) -> void:
 func next_step() -> Step:
 	if ShiftDirector.is_on():
 		return ShiftDirector.it.next_step()
+	if _exterior.chased:
+		return Step.new("flee", 10, "RUN to the south gate!", "Straight on, and hold SPRINT. He is faster than you walk.").at_once()
 	if _exterior.walking:
 		return Step.new("gate", 10, "Walk to the south gate", "Straight on, away from the front doors.")
 	if _front_doors.is_open:
@@ -277,9 +281,7 @@ func _basement() -> Step:
 	if _boilers.cut or _has(BoneSaw.EMPTY) or _boilers.charger.plugged:
 		return _breaker_board()
 	if _morgue.visitor.state != MorgueVisitor.State.AWAY:
-		if _player.hidden_in == _morgue.drawer:
-			return Step.new("stay", 9, "Stay in the drawer until it has gone", "Listen to the steps. Come out before the cold gets you.").at_once()
-		return Step.new("hide", 9, "Hide in drawer 04, now!", "The open drawer low in the wall, right below drawer 14.").at_once()
+		return _hide_in_morgue(9)
 	if not report.solved:
 		var missing := PackedStringArray()
 		var places := PackedStringArray()
@@ -305,6 +307,12 @@ func _basement() -> Step:
 	return _breaker_board()
 
 
+func _hide_in_morgue(mission: int) -> Step:
+	if _player.hidden_in == _morgue.drawer:
+		return Step.new("stay", mission, "Stay in the drawer until it has gone", "Listen to the steps. Come out before the cold gets you.").at_once()
+	return Step.new("hide", mission, "Hide in drawer 04, now!", "The open drawer low in the wall, right below drawer 14.").at_once()
+
+
 ## Mission 10, down in the boiler room.
 func _breaker_board() -> Step:
 	var charger := _boilers.charger
@@ -325,15 +333,34 @@ func _breaker_board() -> Step:
 
 ## Mission 10, once the boiler room is shut for good.
 func _way_out() -> Step:
+	if _player.global_position.y < BASEMENT:
+		return _up_again()
 	if _front_doors.used > 0.0 or _tuner.sounding > 0.0:
 		return Step.new("boards", 10, "Saw the five boards off the front doors", "The front doors are in the lobby, past the turnstile. Hold INTERACT at the boards. The tone holds them back for 60 seconds." if _front_doors.used == 0.0
 				else "Hold INTERACT and do not let go for long. The saw lasts for all five.").at_once()
-	if _boilers.elevator.place != Elevator.At.LOBBY and _player.global_position.y < BASEMENT:
-		return Step.new("ride", 10, "Take the elevator up to the lobby", "The elevator is a few steps on, on the left. Press the button inside.")
 	if not _tuner.powered:
 		return Step.new("circuit", 10, "Switch on 1F at the desk in the lobby", "The security desk is in the reception. The MRI needs circuit 1F.")
 	return Step.new("tone", 10, "Send the sleep tone from the MRI console", "The console is in the X-ray room, behind the Diagnostics doors. Turn both dials until your wave lies on the dashed one, then press SEND.",
 			"Frequency %.1f Hz, amplitude %.2f. Then press SEND." % [_tuner.right_frequency / 10.0, _tuner.right_strength / 100.0])
+
+
+## He has gone down once more, by the chute. The elevator is up there, so only the stairs are left, and their key may still
+## be in the morgue: the story does not need it before.
+func _up_again() -> Step:
+	if _boilers.elevator.place != Elevator.At.LOBBY:
+		return Step.new("ride", 10, "Take the elevator up to the lobby", "The elevator is a few steps on, on the left. Press the button inside.")
+	if _morgue.visitor.state != MorgueVisitor.State.AWAY:
+		return _hide_in_morgue(10)
+	if not _stair_gate.is_open and not _has("key_stair"):
+		return Step.new("stair_key_10", 10, "Take the stair key from drawer 14 in the morgue", "The stairs up are locked. The morgue is at the end of the corridor. Somebody comes when you take the key: hide in drawer 04, right below.")
+	return Step.new("stairs_up", 10, "Go up the stairs to the first floor", "The gate is in the corridor between the laundry and the morgue, under the sign STAIR 1F.")
+
+
+## Where that is, for the map. Empty on HARD, and where nothing is known.
+func places() -> Array:
+	if step == null or Difficulty.now() == "hard":
+		return []
+	return GoalPlaces.of(step.id)
 
 
 func _look() -> void:

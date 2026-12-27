@@ -163,6 +163,13 @@ func _test_satchel() -> void:
 	await _frames(2)
 	_touch_at(0, Vector2.ZERO, false)
 	check(message.text == "" and player.rotation.y == facing, "an empty one does nothing")
+	player.items.assign(["keycard", "key_3f", "bone_saw", "battery", "key_stair"])
+	await _frames(2)
+	await _tap_at(satchel.tile_rect(4).get_center())
+	check(satchel.tiles == 5 and "stair key" in message.text, "a fifth thing has its own tile: " + message.text)
+	player.items.assign(["keycard"])
+	await _frames(2)
+	check(satchel.tiles == 4, "and with less there are four again")
 	player.hud.show_message("Short.")
 	await _frames(2)
 	var small := message.get_global_rect()
@@ -181,13 +188,15 @@ func _test_sizes() -> void:
 		root.size = shape
 		await _enter_game()
 		Settings.change("subtitle_size", "l")
+		player.items.assign(["keycard", "key_3f", "bone_saw", "battery", "key_stair", "film_4", "generator_fuse", "key_cage"])
+		await _frames(2)
 		player.hud.show_subtitle("PEDRO: " + "Something long that he says over the radio, slowly. ".repeat(3))
 		await _frames(3)
 		var areas := {"pause": touch.pause_rect(), "stick": _around(touch.stick_home(), touch.RING)}
 		areas["lock"] = Rect2(touch.stick_home() + Vector2(-45, -155), Vector2(90, 80))
 		for button: String in touch.BUTTONS:
 			areas[button] = _around(touch.button_position(button), maxf(touch.BUTTONS[button][2], touch.TOUCH / 2.0))
-		for i in Satchel.TILES:
+		for i in player.hud.satchel.tiles:
 			areas["tile %d" % (i + 1)] = player.hud.satchel.tile_rect(i).grow_individual(4.4, Satchel.REACH, 4.4, Satchel.REACH)
 		areas["vitals"] = player.hud.get_node("Vitals").panel_rect()
 		areas["bar"] = player.hud.get_node("Message").get_global_rect()

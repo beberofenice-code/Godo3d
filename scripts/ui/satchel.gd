@@ -1,9 +1,10 @@
 class_name Satchel
 extends Control
-## What Lukas carries, in four tiles at the bottom. A red bar marks the thing that fits what he is looking at.
+## What Lukas carries, in tiles at the bottom: four, and more once he has more kinds of things. A red bar marks the thing that fits what he is looking at.
 ## Tapping a tile says what it is for. Tapping the spare battery puts it in the lamp.
 
 const TILES := 4
+const MOST := 7
 const TILE := 56.0
 const GAP := 9.0
 ## From the bottom of the screen to the bottom of the tiles.
@@ -20,6 +21,7 @@ const MUTED := Color("7a8896")
 
 ## The carried item to mark.
 var wanted := ""
+var tiles := TILES
 
 var _drawn := []
 var _kinds: Array[String] = []
@@ -31,6 +33,7 @@ var _marked := ""
 
 func _process(_delta: float) -> void:
 	_kinds = Items.kinds(_player.items)
+	tiles = clampi(_kinds.size(), TILES, MOST)
 	# With the light nearly gone, the spare is what he needs.
 	var marked := wanted if wanted else Lamp.SPARE if _player.lamp.is_weak() else ""
 	var state := [_player.items.duplicate(), marked]
@@ -42,14 +45,14 @@ func _process(_delta: float) -> void:
 
 ## The tile under a finger, or -1.
 func tile_at(at: Vector2) -> int:
-	for i in TILES:
+	for i in tiles:
 		if tile_rect(i).grow_individual(GAP / 2.0, REACH, GAP / 2.0, REACH).has_point(at):
 			return i
 	return -1
 
 
 func tile_rect(i: int) -> Rect2:
-	var width := TILES * TILE + (TILES - 1) * GAP
+	var width := tiles * TILE + (tiles - 1) * GAP
 	return Rect2((size.x - width) / 2.0 + i * (TILE + GAP), size.y - BELOW - TILE, TILE, TILE)
 
 
@@ -65,7 +68,7 @@ func tap(i: int) -> void:
 
 func _draw() -> void:
 	var font := get_theme_default_font()
-	for i in TILES:
+	for i in tiles:
 		var tile := tile_rect(i)
 		var full := i < _kinds.size()
 		draw_rect(tile, GLASS if full else EMPTY)

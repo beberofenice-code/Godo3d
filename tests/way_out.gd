@@ -1,7 +1,7 @@
 extends SceneTree
 ## The ending, sheet 01d, with real input: the five boards, what the saw wakes, and the walk to the gate.
 ##   godot --headless --path . --fixed-fps 60 -s tests/way_out.gd -- way
-##   (parts: way, touch, slips, empty, caught, away, short, saved)
+##   (parts: way, touch, slips, empty, caught, away, short, saved, chase, chase_touch, breaks_free)
 
 const AT_DOORS := Vector3(0, 0.02, -0.75)
 const IN_CAR := Vector3(-1.1, 0.02, -10.9)
@@ -47,7 +47,7 @@ func _load() -> void:
 func _run() -> void:
 	await _wait(10)
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["way", "touch", "slips", "empty", "caught", "away", "short", "saved"]):
+	for part: String in args if args else PackedStringArray(["way", "touch", "slips", "empty", "caught", "away", "short", "saved", "chase", "chase_touch", "breaks_free"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.erase()
@@ -136,12 +136,13 @@ func _test_way() -> void:
 	await _wait(40)
 	check(not doors.leaves.get_node("Left").rotation.y and doors.use_collision, "the doors have shut behind him")
 	check(exterior.windows_lit == 0, "all windows dark")
+	await _go([Vector2(0, 9)])
+	check(exterior.windows_lit == 2 and exterior.lit_window >= 0, "%d windows have lit, one after another" % exterior.windows_lit)
+	check("slams" in _message() and not exterior.chased, _message())
 	await _go([Vector2(0, 12)])
-	check(exterior.windows_lit == 3, "%d windows have lit" % exterior.windows_lit)
-	var first := exterior.lit_window
+	check(exterior.chased and exterior.lit_window < 0 and not exterior._glow.visible, "the doors burst, and no single window stands out any more")
 	await _go([Vector2(2, 25), Vector2(0, 40)])
-	check(exterior.windows_lit > 12 and exterior.lit_window != first, "%d windows, one after another" % exterior.windows_lit)
-	check(exterior.walking and nurse.global_position == gone, "nobody comes after him")
+	check(exterior.walking and nurse.global_position == gone, "the nurse does not come after him")
 	Input.action_press("move_forward")
 	_face(Vector3(0, 1.6, 60))
 	await _until(func() -> bool: return not exterior.walking, 400)
@@ -159,6 +160,105 @@ func _test_way() -> void:
 	await _key(KEY_SPACE)
 	await _wait(20)
 	check(current_scene != null and current_scene.scene_file_path == "res://scenes/ui/main_menu.tscn", "back at the main menu")
+
+
+## The doors are open, and he stands in them. Dr. Jose is himself again.
+func _outside() -> Jose:
+	var jose: Jose = level.get_node("Jose")
+	jose.position = jose._start.origin
+	jose.process_mode = Node.PROCESS_MODE_INHERIT
+	player.global_position = AT_DOORS
+	jose.sleep(true)
+	doors._open()
+	await _wait(150)
+	return jose
+
+
+func _run_out(to: float, run: bool) -> float:
+	var jose: Jose = level.get_node("Jose")
+	var near := INF
+	_face(Vector3(0, 1.6, 60))
+	Input.action_press("move_forward")
+	var left := 1500
+	while player.global_position.z < to and not player.frozen and exterior.walking and left > 0:
+		if exterior.chased:
+			near = minf(near, jose._flat_distance(player.global_position))
+			if run:
+				Input.action_press("run")
+		await physics_frame
+		left -= 1
+	Input.action_release("move_forward")
+	Input.action_release("run")
+	check(left > 0, "in time")
+	return near
+
+
+## Who walks is caught, and tries again from the doors. Who runs is not.
+func _test_chase() -> void:
+	var jose := await _outside()
+	check(jose.away or jose.asleep, "he is not there yet")
+	await _run_out(11.0, false)
+	check(exterior.chased and not jose.asleep and not jose.away and jose.global_position.z < 1.5, "he stands in the doorway")
+	check(jose.state == Hunter.State.LISTEN and "RUN" in player.hud.goal.goal, "and stares for a moment: " + player.hud.goal.goal)
+	check(not doors.use_collision and doors.leaves.visible, "the doors are open again")
+	await _wait(70)
+	check(jose.state == Hunter.State.HUNT and jose.global_position.z > 1.5 and player.heart.hunted, "then he runs")
+	await _run_out(44.0, false)
+	check(player.frozen and jose.holds, "who walks is caught, at %.0f m" % player.global_position.z)
+	var id := level.get_instance_id()
+	await _until(func() -> bool: return not player.frozen, 500)
+	check(is_instance_valid(level) and level.get_instance_id() == id and exterior.walking and not exterior.chased, "he does not have to saw again")
+	check(player.global_position.distance_to(Exterior.BEGINS_AGAIN) < 0.5 and absf(angle_difference(player.rotation.y, PI)) < 0.01 and jose.away, "he stands outside the doors, and they are shut: " + _message())
+	check(doors.use_collision and not doors.leaves.get_node("Left").rotation.y, "really shut")
+	for i in 3:
+		_push_against_doors()
+		await physics_frame
+	var near := await _run_out(60.0, true)
+	check(near > 4.0 and near < 11.0 and not player.frozen or exterior.ended, "who runs is not, %.1f m ahead of him" % near)
+	check(exterior.ended and jose.away and not exterior.chased, "and through the gate it is over")
+	check(ending.visible, "with the tag")
+
+
+func _push_against_doors() -> void:
+	check(player.global_position.z > 0.6, "nobody gets back in")
+
+
+## The same with thumbs: the stick, and SPRINT.
+func _test_chase_touch() -> void:
+	player.hud.touch.switch_on(true)
+	var jose := await _outside()
+	_face(Vector3(0, 1.6, 60))
+	player.touch_move = Vector2(0, -1)
+	await _until(func() -> bool: return exterior.chased, 900)
+	var sprint := player.hud.touch.button_position("run")
+	await _finger(true, sprint)
+	var near := INF
+	while exterior.walking and not player.frozen:
+		near = minf(near, jose._flat_distance(player.global_position))
+		player.touch_move = Vector2(0, -1)
+		await physics_frame
+	await _finger(false, sprint)
+	check(exterior.ended and near > 4.0, "a thumb on SPRINT is enough, %.1f m ahead" % near)
+
+
+## With a knife he gets a second chance out there too.
+func _test_breaks_free() -> void:
+	var jose := await _outside()
+	player.fight.take("knife", 5)
+	await _run_out(44.0, false)
+	check(player.frozen, "he has him")
+	var scene: CatchScene = level.get_children().filter(func(node: Node) -> bool: return node is CatchScene)[0]
+	await _until(func() -> bool: return scene.struggling, 60)
+	for i in 12:
+		scene.push()
+		await _wait(4)
+		if not is_instance_valid(scene) or not scene.struggling:
+			break
+	await _wait(30)
+	check(not player.frozen and jose.state == Hunter.State.HURT, "free, and he only staggers: " + _message())
+	check(absf(angle_difference(player.rotation.y, PI)) < 0.05, "he looks at the gate again")
+	await _run_out(60.0, true)
+	check(exterior.ended, "and gets out")
 
 
 func _test_touch() -> void:

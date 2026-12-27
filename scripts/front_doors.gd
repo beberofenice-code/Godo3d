@@ -27,6 +27,8 @@ const FALLS := 0.95
 const OPENS := 100.0
 const OPENS_IN := 2.4
 const SHUTS_IN := 0.5
+const BURSTS_IN := 0.22
+const KNOCKED := 7.0
 ## Where all of a squad have to be before the first board.
 const LOBBY := AABB(Vector3(-9, -1, -16.5), Vector3(18, 7, 17))
 
@@ -263,6 +265,33 @@ func shut() -> void:
 	await _swing(0.0, SHUTS_IN)
 	_slam.play()
 	Settings.buzz(300)
+
+
+## From inside, before he comes.
+func knock() -> void:
+	_slam.play()
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	for side: float in [-1.0, 1.0]:
+		var leaf: Node3D = leaves.get_node("Left" if side < 0.0 else "Right")
+		tween.parallel().tween_property(leaf, "rotation:y", deg_to_rad(KNOCKED * side), 0.06)
+	tween.chain()
+	for title: String in ["Left", "Right"]:
+		tween.parallel().tween_property(leaves.get_node(title), "rotation:y", 0.0, 0.2).set_trans(Tween.TRANS_BOUNCE)
+
+
+## Dr. Jose comes through.
+func burst() -> void:
+	_wall(false)
+	_slam.play()
+	_snap.play()
+	_swing(OPENS, BURSTS_IN)
+
+
+## Shut again without a sound, for another try.
+func put_shut() -> void:
+	_wall(true)
+	for title: String in ["Left", "Right"]:
+		(leaves.get_node(title) as Node3D).rotation.y = 0.0
 
 
 func _swing(degrees: float, seconds: float) -> void:

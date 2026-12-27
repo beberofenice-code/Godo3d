@@ -2,7 +2,7 @@ extends SceneTree
 ## The goal line: plays the whole story in steps and checks that it always says the right thing, that hint and answer come
 ## when they should, and that every text fits on a phone.
 ##   godot --headless --path . --fixed-fps 60 -s tests/goals.gd -- mission_1
-##   (parts: mission_1, first_floor, second_floor, third_floor, morgue, ending, hints, puzzles, other_order, saved)
+##   (parts: mission_1, first_floor, second_floor, third_floor, morgue, ending, hints, puzzles, other_order, saved, basement, places)
 
 ## A phone, and the narrowest screen.
 const SCREENS: Array[Vector2i] = [Vector2i(1600, 720), Vector2i(1280, 720)]
@@ -26,7 +26,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(["mission_1", "first_floor", "second_floor", "third_floor", "morgue", "ending", "hints", "puzzles", "other_order", "saved"]):
+	for part: String in args if args else PackedStringArray(["mission_1", "first_floor", "second_floor", "third_floor", "morgue", "ending", "hints", "puzzles", "other_order", "saved", "basement", "places"]):
 		await _load()
 		await call("_test_" + part)
 	check(true, "ran to the end")
@@ -388,6 +388,62 @@ func _test_ending() -> void:
 	player.global_position = Vector3(0, 0.02, 45.0)
 	await _wait(30)
 	check(goals.step == null and line.goal == "" and not (line.get_node("Goal") as Control).visible, "at the gate it is over")
+
+
+## Back down by the chute after the boiler run, with or without the key of the stair.
+func _test_basement() -> void:
+	await _to_the_morgue()
+	var room: BoilerRoom = level.get_node("BoilerRoom")
+	var morgue: Morgue = level.get_node("Morgue")
+	room.grid.turn_on("B1")
+	room.crawl.seal()
+	room.crawl.escaped.emit()
+	room.elevator.load_state({"moved": true, "spent": true, "lobby": true})
+	player.items.assign(["keycard", "key_3f", BoneSaw.FULL, "battery"])
+	player.global_position = Vector3(32.4, -3.98, -4.3)
+	await _expect("stair_key_10", "stair key from drawer 14")
+	check("drawer 04" in goals.step.hint, goals.step.hint)
+	await _take("Morgue/StairKey")
+	await _expect("hide", "drawer 04")
+	morgue.visitor._enter(MorgueVisitor.State.AWAY)
+	await _expect("stairs_up", "stairs")
+	player.global_position = Vector3(12, 0.02, -9)
+	await _expect("circuit", "1F")
+	player.global_position = Vector3(23.2, -3.98, -3.1)
+	player.items.erase("key_stair")
+	(level.get_node("LaundryRoom/Stair/Gate") as Gate).open(true)
+	await _expect("stairs_up", "stairs")
+
+
+## Every step that says to go somewhere has a place on the map, and he can stand near it.
+func _test_places() -> void:
+	var ids := {}
+	var says := RegEx.create_from_string("Step\\.new\\(\"([^\"]+)\"")
+	for found in says.search_all(FileAccess.get_file_as_string("res://scripts/goals.gd")):
+		ids[found.get_string(1)] = true
+	check(ids.size() > 70, "%d steps" % ids.size())
+	var none := ids.keys().filter(func(id: String) -> bool: return GoalPlaces.of(id + ("room" if id == "facts_" else "")).is_empty())
+	none.sort()
+	check(none == ["flee", "gate"], "only outside there is no map: %s" % [none])
+	check(GoalPlaces.of("facts_room_heart weight").size() == 2 and GoalPlaces.of("levers_2").size() == 1, "two facts, two places")
+	var space := player.get_world_3d().direct_space_state
+	for id: String in GoalPlaces.PLACES:
+		for at: Vector3 in GoalPlaces.PLACES[id]:
+			check(Hud.room_at(at + Vector3.UP * 0.1) != "OUTSIDE" or id == "yard", "%s is in a room: %s" % [id, Hud.room_at(at + Vector3.UP * 0.1)])
+			var stands := false
+			for ring: float in [0.0, 0.6, 1.0, 1.4]:
+				for i in 8:
+					var foot := at + Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 8.0) * ring
+					var body := PhysicsShapeQueryParameters3D.new()
+					body.shape = CapsuleShape3D.new()
+					(body.shape as CapsuleShape3D).radius = 0.28
+					(body.shape as CapsuleShape3D).height = 1.05
+					body.transform.origin = foot + Vector3.UP * 0.62
+					body.collision_mask = 1
+					stands = stands or space.intersect_shape(body, 1).is_empty()
+			check(stands, "and he can stand beside it")
+	for view_floor in 4:
+		check(MapView.FLOORS[view_floor].get_size() == MapView.AREA.size * 10.0, "the picture of floor %d has the right size" % view_floor)
 
 
 func _test_hints() -> void:

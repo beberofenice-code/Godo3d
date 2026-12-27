@@ -1,0 +1,228 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/map_screen.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/map_view.gd" id="5"]
+
+[node name="MapScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0275, 0.0392, 0.051, 0.96)
+
+[node name="SafeArea64" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3")
+script = ExtResource("4")
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 30
+
+[node name="Row" type="HBoxContainer" parent="SafeArea64"]
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Menu" type="VBoxContainer" parent="SafeArea64/Row"]
+mouse_filter = 2
+theme_override_constants/separation = 13
+
+[node name="Title" type="Label" parent="SafeArea64/Row/Menu"]
+theme_type_variation = &"Paused"
+text = "MAP"
+
+[node name="Floors" type="VBoxContainer" parent="SafeArea64/Row/Menu"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Third" type="Button" parent="SafeArea64/Row/Menu/Floors"]
+custom_minimum_size = Vector2(212, 85)
+alignment = 0
+toggle_mode = true
+theme_type_variation = &"TabButton"
+text = "THIRD"
+
+[node name="You" type="ColorRect" parent="SafeArea64/Row/Menu/Floors/Third"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -46.0
+offset_right = -34.0
+offset_top = -6.0
+offset_bottom = 6.0
+mouse_filter = 2
+color = Color(1, 0.8235, 0.4784, 1)
+
+[node name="Goal" type="ColorRect" parent="SafeArea64/Row/Menu/Floors/Third"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -26.0
+offset_right = -14.0
+offset_top = -6.0
+offset_bottom = 6.0
+mouse_filter = 2
+color = Color(1, 0.3529, 0.2824, 1)
+
+[node name="Second" type="Button" parent="SafeArea64/Row/Menu/Floors"]
+custom_minimum_size = Vector2(212, 85)
+alignment = 0
+toggle_mode = true
+theme_type_variation = &"TabButton"
+text = "SECOND"
+
+[node name="You" type="ColorRect" parent="SafeArea64/Row/Menu/Floors/Second"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -46.0
+offset_right = -34.0
+offset_top = -6.0
+offset_bottom = 6.0
+mouse_filter = 2
+color = Color(1, 0.8235, 0.4784, 1)
+
+[node name="Goal" type="ColorRect" parent="SafeArea64/Row/Menu/Floors/Second"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -26.0
+offset_right = -14.0
+offset_top = -6.0
+offset_bottom = 6.0
+mouse_filter = 2
+color = Color(1, 0.3529, 0.2824, 1)
+
+[node name="First" type="Button" parent="SafeArea64/Row/Menu/Floors"]
+custom_minimum_size = Vector2(212, 85)
+alignment = 0
+toggle_mode = true
+theme_type_variation = &"TabButton"
+text = "FIRST"
+
+[node name="You" type="ColorRect" parent="SafeArea64/Row/Menu/Floors/First"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -46.0
+offset_right = -34.0
+offset_top = -6.0
+offset_bottom = 6.0
+mouse_filter = 2
+color = Color(1, 0.8235, 0.4784, 1)
+
+[node name="Goal" type="ColorRect" parent="SafeArea64/Row/Menu/Floors/First"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -26.0
+offset_right = -14.0
+offset_top = -6.0
+offset_bottom = 6.0
+mouse_filter = 2
+color = Color(1, 0.3529, 0.2824, 1)
+
+[node name="Basement" type="Button" parent="SafeArea64/Row/Menu/Floors"]
+custom_minimum_size = Vector2(212, 85)
+alignment = 0
+toggle_mode = true
+theme_type_variation = &"TabButton"
+text = "BASEMENT"
+
+[node name="You" type="ColorRect" parent="SafeArea64/Row/Menu/Floors/Basement"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -46.0
+offset_right = -34.0
+offset_top = -6.0
+offset_bottom = 6.0
+mouse_filter = 2
+color = Color(1, 0.8235, 0.4784, 1)
+
+[node name="Goal" type="ColorRect" parent="SafeArea64/Row/Menu/Floors/Basement"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -26.0
+offset_right = -14.0
+offset_top = -6.0
+offset_bottom = 6.0
+mouse_filter = 2
+color = Color(1, 0.3529, 0.2824, 1)
+
+[node name="Space" type="Control" parent="SafeArea64/Row/Menu"]
+mouse_filter = 2
+size_flags_vertical = 3
+
+[node name="Back" type="Button" parent="SafeArea64/Row/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(212, 85)
+alignment = 0
+theme_type_variation = &"MainButton"
+text = "BACK"
+theme_override_font_sizes/font_size = 30
+
+[node name="Sheet" type="VBoxContainer" parent="SafeArea64/Row"]
+mouse_filter = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Floor" type="Label" parent="SafeArea64/Row/Sheet"]
+unique_name_in_owner = true
+theme_type_variation = &"Title"
+text = "FIRST FLOOR"
+
+[node name="View" type="Control" parent="SafeArea64/Row/Sheet"]
+unique_name_in_owner = true
+mouse_filter = 2
+size_flags_vertical = 3
+script = ExtResource("5")
+
+[node name="Goal" type="HBoxContainer" parent="SafeArea64/Row/Sheet"]
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Word" type="Label" parent="SafeArea64/Row/Sheet/Goal"]
+theme_type_variation = &"Eyebrow"
+text = "NEXT"
+
+[node name="Next" type="Label" parent="SafeArea64/Row/Sheet/Goal"]
+unique_name_in_owner = true
+theme_type_variation = &"ItemName"
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+
+[node name="Where" type="Label" parent="SafeArea64/Row/Sheet/Goal"]
+unique_name_in_owner = true
+theme_type_variation = &"Eyebrow"

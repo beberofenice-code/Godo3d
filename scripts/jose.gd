@@ -27,6 +27,12 @@ const CUT_END := 0.75
 ## Once he has him, the saw goes up this slowly, in s.
 const CATCH_LASTS := 1.35
 
+## Out there he is this near when he runs at his own speed, in m. Farther off he is faster, by so much for each metre, and by
+## this much at most, in m/s. So nobody can walk away from him, and nobody who runs is caught.
+const ON_HIS_HEELS := 4.0
+const CATCHES_UP := 0.35
+const CATCHES_UP_MOST := 2.2
+
 const HEAD_TILT := deg_to_rad(15.0)
 ## How far it hangs while he sleeps.
 const HEAD_HANGS := deg_to_rad(38.0)
@@ -34,6 +40,9 @@ const HEAD_HANGS := deg_to_rad(38.0)
 ## His own round, while he guards another place, and for how long he still does, in s.
 var _round := PackedVector3Array()
 var _guards_for := 0.0
+
+## Outside, in the last chase: he sees nothing but him, and nothing stands in the way. See scripts/exterior.gd.
+var loose := false
 
 var _tilt := HEAD_TILT
 var _bone_head: int
@@ -119,7 +128,7 @@ func show_body(on: bool) -> void:
 
 
 func may_go() -> bool:
-	return not is_guarding()
+	return not is_guarding() and not loose
 
 
 ## His own round, wherever he is on guard.
@@ -143,6 +152,75 @@ func _breathe_in() -> void:
 
 func make_him_turn() -> void:
 	_snap.play()
+
+
+## Out of the front doors, and after him.
+func break_out(at: Vector3) -> void:
+	loose = true
+	visits.set_physics_process(false)
+	if puppet:
+		return
+	_leave_post()
+	holds = false
+	still = false
+	sleep(false)
+	_ignoring = 0.0
+	wounds = 0.0
+	turn_up(at, PI)
+	_set_solid()
+	# He stands in the doorway for a moment first.
+	_enter(State.LISTEN)
+
+
+## Gone, as if he had never been outside.
+func back_inside() -> void:
+	loose = false
+	visits.set_physics_process(true)
+	if puppet:
+		return
+	holds = false
+	go_away()
+
+
+func _on_seen() -> void:
+	if loose:
+		_enter(State.HUNT)
+	else:
+		super()
+
+
+func _search(delta: float) -> Vector3:
+	return Vector3.ZERO if loose else super(delta)
+
+
+func _patrol() -> Vector3:
+	return Vector3.ZERO if loose else super()
+
+
+func _hunt(delta: float) -> Vector3:
+	if not loose:
+		return super(delta)
+	if player.is_away():
+		return Vector3.ZERO
+	_last_known = player.global_position
+	if _flat_distance(player.global_position) < reach:
+		_turn_to(player.global_position, delta)
+		if _angle_to(player.global_position) < 0.5:
+			_enter(State.SWING)
+		return Vector3.ZERO
+	return _straight_at_him()
+
+
+func _follow_through() -> Vector3:
+	if not loose:
+		return super()
+	return Vector3.ZERO if _flat_distance(player.global_position) < comes_close else _straight_at_him()
+
+
+func _straight_at_him() -> Vector3:
+	var to := (player.global_position - global_position) * Vector3(1, 0, 1)
+	var faster := clampf((to.length() - ON_HIS_HEELS) * CATCHES_UP, 0.0, CATCHES_UP_MOST)
+	return to.normalized() * (hunt_speed + faster) * Difficulty.of("speed")
 
 
 func is_guarding() -> bool:
@@ -197,6 +275,8 @@ func sleep(on: bool) -> void:
 func can_see_player() -> bool:
 	if player == null or player.is_away() or asleep or _ignoring > 0.0 or _other_floor(player.global_position):
 		return false
+	if loose:
+		return true
 	var eye := global_position + Vector3.UP * 1.93
 	var to := player.global_position - global_position
 	var sight := (SEE_LIT if player.flashlight.visible else SEE_DARK) * Difficulty.of("sight")

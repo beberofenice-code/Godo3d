@@ -140,6 +140,7 @@ func _save(lantern: Lantern) -> void:
 	})
 	if result == OK:
 		_is_ours = true
+		player.fight.may_break_free = true
 	else:
 		push_error("Saving failed: " + error_string(result))
 	player.hud.show_saved(result == OK)

@@ -5,6 +5,8 @@ extends CanvasLayer
 ##   HANDS: the nurse looks at him, and her hands close over his eyes.
 ##   HOLE: the stalker hangs before him with its head down, and takes him up through the ceiling.
 ##   COLD_HANDS and VEINS: whatever has no face to show, in the morgue and in the crawl gap.
+## With a knife or a pipe on him he can tear himself loose from the first three, once until the next lantern: at the
+## beginning of the scene everything stands still for a few seconds, and he has to tap fast enough, anywhere on the screen.
 ## In co-op he goes down instead, see scripts/net/rescue.gd.
 
 enum Kind { LAMP, HANDS, HOLE, COLD_HANDS, VEINS }
@@ -30,7 +32,26 @@ const LAMP_LIGHT := Color("e4f1ff")
 
 const STING := preload("res://assets/sounds/fright.wav")
 
+## The struggle. It begins so far into the scene, and lasts so long, in s. Each tap fills the ring by so much, and it runs
+## out by so much a second. Three taps a second are enough on NORMAL, two and a half on EASY, four on HARD.
+const HOLDS_AT := 0.24
+const STRUGGLE := 4.5
+const STARTS_AT := 0.2
+const TAP := 0.12
+const RUNS_OUT := 0.17
+const TURNS_BACK := 0.35
+const RING := 74.0
+const RED := Color("d93829")
+const INK := Color("eef3f8")
+const FONT := preload("res://assets/menu/fonts/barlow_condensed_600.woff2")
+
 var kind := Kind.LAMP
+## He got away.
+var freed := false
+## In the struggle: how full the ring is, and how long he still has.
+var struggling := false
+var force := 0.0
+var time_left := 0.0
 ## 0 when it begins, 1 when it goes black.
 var done := 0.0
 
@@ -43,6 +64,11 @@ var _climbs := 0.0
 var _feet := Vector3.ZERO
 var _calm := 0.0
 var _glow: GradientTexture2D
+var _weapon := {}
+var _pace := 1.0
+var _pushed := 0.0
+## Where he was looking when it took him.
+var _faced := 0.0
 
 var _over := Control.new()
 var _sting := AudioStreamPlayer.new()
@@ -70,6 +96,7 @@ func play(what: Kind, player: Player, by: Hunter) -> void:
 	player.heart.fear = 1.0
 	_feet = player.global_position
 	_lift_from = player.head.position.y
+	_faced = player.rotation.y
 	if by:
 		_put_before_him()
 		# Whoever holds him, he sees it. Also with his lamp off.
@@ -79,11 +106,13 @@ func play(what: Kind, player: Player, by: Hunter) -> void:
 		_light.spot_angle = 55.0
 		player.head.add_child(_light)
 		_light.position = Vector3(0.25, 0.1, 0.0)
+		if not Network.in_match() and by.can_lose_him():
+			_weapon = player.fight.to_break_free()
 	_sting.play()
 	Settings.buzz(400)
 	player.jolt(Vector3(0.09, 0.0, 0.1 if randf() < 0.5 else -0.1))
 	_runs = true
-	while _since < LASTS[kind]:
+	while _since < LASTS[kind] and not freed:
 		await get_tree().physics_frame
 	_runs = false
 	_light.queue_free()
@@ -93,7 +122,14 @@ func play(what: Kind, player: Player, by: Hunter) -> void:
 func _physics_process(delta: float) -> void:
 	if not _runs:
 		return
-	_since += delta
+	if struggling:
+		_struggle(delta)
+	else:
+		_since += delta
+		if _weapon and _since >= HOLDS_AT * LASTS[kind]:
+			_begin_struggle()
+	if freed:
+		return
 	done = clampf(_since / LASTS[kind], 0.0, 1.0)
 	match kind:
 		Kind.LAMP:
@@ -109,6 +145,102 @@ func _physics_process(delta: float) -> void:
 	if _by is Jose:
 		_by.sway(sin(_since * 23.0) * 0.012 * (1.0 - _calm))
 	_over.queue_redraw()
+
+
+# ---------------------------------------------------------------- tearing himself loose
+
+func _begin_struggle() -> void:
+	struggling = true
+	force = STARTS_AT
+	time_left = STRUGGLE
+	_pace = _by._animations.speed_scale
+	_by._animations.speed_scale = 0.0
+
+
+func _struggle(delta: float) -> void:
+	time_left -= delta
+	_pushed = maxf(0.0, _pushed - delta * 6.0)
+	force = maxf(0.0, force - RUNS_OUT * Difficulty.of("tough") * delta)
+	if time_left > 0.0:
+		return
+	# Too weak. The scene goes on.
+	struggling = false
+	_weapon = {}
+	_by._animations.speed_scale = _pace
+
+
+## One tap.
+func push() -> void:
+	if not struggling:
+		return
+	force += TAP
+	_pushed = 1.0
+	Settings.buzz(25)
+	_player.jolt(Vector3(0.02, 0.0, 0.05 if randf() < 0.5 else -0.05) * (1.0 - _calm))
+	if force >= 1.0:
+		_tear_loose()
+
+
+func _tear_loose() -> void:
+	struggling = false
+	freed = true
+	var info: Dictionary = Arms.KINDS[_weapon.kind]
+	var eye := _player.head.global_position
+	var at := eye.lerp(_by.face(), 0.7)
+	_player.fight.break_free(_weapon)
+	_player.global_position = _feet
+	_player.head.position.y = _lift_from
+	_player.rest()
+	_player.heart.fear = 1.0
+	_by.lose_him()
+	LooseThings.it.burst(at, false)
+	LooseThings.it.sound("hit", at, 4.0)
+	LooseThings.it.sound("clink", at)
+	Settings.buzz(250)
+	_player.hud.show_message("%s You are loose. RUN! It works only once until the next lantern." % info.breaks)
+	_player.frozen = false
+	# On the way he was going.
+	var turn := _player.create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE)
+	turn.tween_property(_player, "rotation:y", _player.rotation.y + angle_difference(_player.rotation.y, _faced), TURNS_BACK)
+	turn.tween_property(_player.head, "rotation:x", 0.0, TURNS_BACK)
+
+
+func _input(event: InputEvent) -> void:
+	if not struggling:
+		return
+	var is_tap: bool = event is InputEventScreenTouch and event.pressed
+	if not is_tap and not DisplayServer.is_touchscreen_available():
+		is_tap = event is InputEventMouseButton and event.pressed
+	if not is_tap and event is InputEventKey:
+		is_tap = event.pressed and not event.is_echo() and (event.is_action("interact") or event.is_action("jump") or event.is_action("attack"))
+	if is_tap:
+		get_viewport().set_input_as_handled()
+		push()
+
+
+## A ring that fills round his weapon, and what to do.
+func _draw_struggle(size: Vector2) -> void:
+	var at := Vector2(size.x / 2.0, size.y * 0.7)
+	var big := RING * (1.0 + 0.1 * _pushed)
+	_over.draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.0, 0.0, 0.25))
+	_over.draw_circle(at, big + 12.0, Color(0.03, 0.04, 0.055, 0.82))
+	_over.draw_arc(at, big, 0.0, TAU, 64, Color(INK, 0.18), 13.0, true)
+	_over.draw_arc(at, big, -PI / 2.0, -PI / 2.0 + TAU * clampf(force, 0.0, 1.0), 64, RED, 13.0, true)
+	var icon: Texture2D = Arms.KINDS[_weapon.kind].icon
+	var fit := icon.get_size() * big * 1.05 / maxf(icon.get_width(), icon.get_height())
+	_over.draw_texture_rect(icon, Rect2(at - fit / 2.0, fit), false)
+	var says := "TAP FAST TO BREAK FREE" if DisplayServer.is_touchscreen_available() else "PRESS E FAST TO BREAK FREE"
+	var beat := 0.72 + 0.28 * absf(sin(time_left * 9.0))
+	_write(says, at + Vector2(0, big + 58.0), 40, Color(INK, beat))
+	var wide := 300.0
+	_over.draw_rect(Rect2(at + Vector2(-wide / 2.0, big + 74.0), Vector2(wide, 6.0)), Color(INK, 0.2))
+	_over.draw_rect(Rect2(at + Vector2(-wide / 2.0, big + 74.0), Vector2(wide * clampf(time_left / STRUGGLE, 0.0, 1.0), 6.0)), INK)
+
+
+func _write(text: String, at: Vector2, big: int, color: Color) -> void:
+	var from := at - Vector2(FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x / 2.0, 0.0)
+	_over.draw_string_outline(FONT, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, big, 12, Color(0, 0, 0, 0.85))
+	_over.draw_string(FONT, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, big, color)
 
 
 ## In front of his eyes, on the side it came from if there is room.
@@ -159,6 +291,8 @@ func _draw_over() -> void:
 			_draw_veins(size, smoothstep(0.0, 0.95, done))
 		Kind.HOLE:
 			_over.draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, smoothstep(0.72, 1.0, done)))
+	if struggling:
+		_draw_struggle(size)
 
 
 func _draw_glare(size: Vector2) -> void:

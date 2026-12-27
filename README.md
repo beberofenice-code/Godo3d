@@ -21,6 +21,9 @@ They follow the sheets `docs/sketches/ui/00` to `04_pause_menu` and are in `scen
   When a line moves in it, change `line_times` on `scenes/ui/loading_screen.tscn` as well. Its import needs Compress Mode set to PCM, or the sound wave stays flat.
 - Pause: the button in the top left corner, Escape, the phone's back button, a call or leaving the app. `scenes/ui/pause_menu.tscn` is part of the player.
   What it says about carried things is in `scripts/items.gd`; add a line there for each new item.
+- Map: MAP in the pause menu, `scenes/ui/map_screen.tscn`. Four floors, an arrow where he is, green dots for teammates, a red ring at the next goal. On HARD the goal is not marked.
+  The places of the goals are in `scripts/goal_places.gd`; add one there for each new step of `scripts/goals.gd`.
+  After moving walls or furniture, run `godot --headless --path . -s tools/build_map.gd` again: it draws `assets/menu/map_*.png` out of what is solid in the level.
 - Saving: coming within 2 m of a lit lantern saves by itself, nothing else does. A dark lantern saves nothing. To make another lantern save,
   give it a `save_name` and `save_floor`. The save holds who is played, the place, the items, the open doors and the taken things, by their path in the level,
   so moving or renaming a door in the scene tree makes old saves forget it. There is one save, `user://save.json`.
@@ -271,6 +274,8 @@ While they are away, something small happens every 40 to 70 s (`scripts/haunts.g
 ### Caught
 
 Who catches him is seen before it goes black (`scripts/catch_scene.gd`): Dr. Jose lifts him to his head lamp, the nurse lays her hands over his eyes, the stalker pulls him up to the ceiling. Something in the morgue has cold hands, and the veins grow over the picture. 1 to 1.5 s each. LESS HEAD BOB takes the shaking out. In co-op he falls down as before.
+
+With a knife or a pipe on him he can tear himself loose from Dr. Jose, the nurse and the stalker, not in co-op. The scene stands still for up to 4.5 s, a ring fills with each tap anywhere on the screen (or E), and runs out again by itself. Three taps a second are enough on NORMAL. The weapon stays in the monster, which runs off or is dazed. It works once, and again after the next lantern (`Fight.may_break_free`). `tests/fight.gd` has the parts `break_free`, `too_slow` and `break_once`.
 
 `tests/dread.gd` checks the scenes, the frights, the signs, the listening and the lockers. Its parts are `catch`, `cornered`, `black`, `far`, `listen`, `lockers`, `face`, `shadow`, `hand`, `prints`, `doors`, `quiet` and `turns`. The other tests run without signs and tips.
 
@@ -549,7 +554,9 @@ Mission 10, step 6, the ending (sheet 01d, `scripts/way_out.gd`, `scripts/front_
 - 6 s: the monitors show CASE 14. 12 s: the elevator falls, with its lantern. 18 s: the east card gate opens and the night nurse comes down. 24 s: the shutter of the desk falls.
 - The saw drowns the tone, so the nurse walks only while it runs, 0.8 m/s, and then needs 3 s in the turnstile. With an empty battery it walks on. If he leaves the doors it follows him.
 - Caught: back to the lantern in the car, with a full saw and five boards. Nothing of the ending is saved.
-- Outside (`scripts/exterior.gd`, `scenes/rooms/00_exterior.tscn`, sheet 00): 46 m to the south gate, no enemy. The doors shut behind him, and one window after another lights. It is lighter than on the sheet, for phones.
+- Outside (`scripts/exterior.gd`, `scenes/rooms/00_exterior.tscn`, sheet 00): 46 m to the south gate. The doors shut behind him, and one window after another lights. It is lighter than on the sheet, for phones.
+- The last chase, not on the sheet: 6 m from the doors something slams against them, at 10.5 m Dr. Jose bursts out and all windows light. He runs straight at him, faster the farther off he is (`Jose.loose`): who walks is caught, who runs is not. Hits only daze him.
+- Caught out there, he wakes outside the doors and the chase begins again, without sawing. In co-op that happens when all are down. The parts of the test are `chase`, `chase_touch` and `breaks_free`, in `tests/coop.gd` it is `chase`.
 - At the gate the toe tag writes the name of whoever is played (`scripts/ui/ending_screen.gd`). Then black, and the main menu. The save stays.
 
 ### Mission 09, the autopsy report
@@ -791,7 +798,7 @@ EASY, NORMAL and HARD are chosen on the map select, and can be changed at any ti
 
 ## Tests
 
-`goals.gd` checks the goal line and the hints. Its parts are `mission_1`, `first_floor`, `second_floor`, `third_floor`, `morgue`, `ending`, `hints`, `puzzles`, `other_order` and `saved`.
+`goals.gd` checks the goal line and the hints. Its parts are `mission_1`, `first_floor`, `second_floor`, `third_floor`, `morgue`, `ending`, `hints`, `puzzles`, `other_order`, `saved`, `basement` and `places`.
 `walk_opening.gd` walks the opening from the ambulance doors to the red gate on the lobby stairs.
 `lukas.gd` checks his size, animations, feet and views.
 `coop.gd` checks co-op. Its parts are `codes`, `bodies`, `lobby`, `refused`, `gone`, `screen`, `join`, `sizes`, `host`, `guest` and `three`, then what the phones share: `doors`, `puzzles`, `machines`, `exit`, `hunters`, `stalker`, `rescue`, `lantern`, `overlay`, `descent`, `morgue` and `trio`, and the quarantine shift on two phones: `shift`, `ambulance`, `drain` and `radio`. `fight` checks fighting and shutting doors.

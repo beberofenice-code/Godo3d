@@ -27,6 +27,8 @@ const WALL_LOUD := 9.0
 ## Each: {"kind", "left"}
 var belt: Array[Dictionary] = []
 var aiming := false
+## Caught, he can tear himself loose with what he has in his hand, see scripts/catch_scene.gd. Once, until the next lantern.
+var may_break_free := true
 
 var _pressed := false
 var _held := 0.0
@@ -80,6 +82,21 @@ func to_throw() -> Dictionary:
 			if one.kind == Arms.IN_HAND[i]:
 				return one
 	return {}
+
+
+## What he would do it with. Empty: nothing, or he has done it already.
+func to_break_free() -> Dictionary:
+	if not may_break_free:
+		return {}
+	var one := in_hand()
+	return one if one and Arms.KINDS[one.kind].near > 0.0 else {}
+
+
+## It stays in there.
+func break_free(one: Dictionary) -> void:
+	may_break_free = false
+	belt.erase(one)
+	_show()
 
 
 func can_act() -> bool:

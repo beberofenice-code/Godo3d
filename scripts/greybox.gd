@@ -27,6 +27,7 @@ var _caught := false
 @onready var _stalker: Stalker = $Stalker
 @onready var _menace: MenaceDirector = $Stalker/Director
 @onready var _saving: LevelSave = $Saving
+@onready var _exterior: Exterior = $Exterior
 ## Once the doors of the waiting room stand open, his round takes him in there too.
 const WAITING_ROOM := Vector3(-11.4, 0, -10.2)
 ## The same for the cafeteria, from either end. He takes the shorter way round.
@@ -213,16 +214,26 @@ func _on_player_caught(how: String, down: String, kind := CatchScene.Kind.COLD_H
 	if Network.in_match():
 		Rescue.it.fall(down)
 		return
-	if _caught:
+	if _caught or _exterior.ended:
 		return
 	_caught = true
 	var scene := CatchScene.new()
 	add_child(scene)
 	await scene.play(kind, _player, by)
+	if scene.freed:
+		scene.queue_free()
+		_caught = false
+		return
 	_player.hud.show_black(true)
 	scene.queue_free()
 	await get_tree().create_timer(BLACKOUT_AFTER_SCENE, true, true).timeout
 	_caught = false
+	if _exterior.chased:
+		_exterior.start_over()
+		_player.frozen = false
+		_player.hud.show_black(false)
+		_player.hud.show_message("You wake up outside the doors. He is still in there. Do not stop running.")
+		return
 	if _saving.go_back():
 		return
 	_player.global_transform = _start
@@ -230,6 +241,7 @@ func _on_player_caught(how: String, down: String, kind := CatchScene.Kind.COLD_H
 	_player.head.rotation = Vector3.ZERO
 	_player.head.position.y = _player.eye_height()
 	_player.rest()
+	_player.fight.may_break_free = true
 	_calm_down()
 	_player.frozen = false
 	_player.hud.show_black(false)
@@ -253,6 +265,14 @@ func _calm_down() -> void:
 func wake_all() -> void:
 	_player.frozen = true
 	_player.hud.show_black(true)
+	if _exterior.walking:
+		await get_tree().create_timer(BLACKOUT, true, true).timeout
+		Rescue.it.come_back(_start)
+		_exterior.start_over()
+		_player.move_and_collide(_player.global_basis * Team.PLACES[Network.it.me().slot])
+		_player.hud.show_black(false)
+		_player.hud.show_message("You all wake up outside the doors. Run, and do not stop.")
+		return
 	_calm_down()
 	await get_tree().create_timer(BLACKOUT, true, true).timeout
 	Rescue.it.come_back(_start)
