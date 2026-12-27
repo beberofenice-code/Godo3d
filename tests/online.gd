@@ -127,6 +127,7 @@ func _test_order() -> void:
 func _test_dead() -> void:
 	await _order("lag 40 20")
 	var both := await _two()
+	check(both[0]._trip < 400, "from the first call on he knows how fast the line is: %d ms" % both[0]._trip)
 	var gaps := await _talk(both, 4.0, "lost 0")
 	check(gaps.max() < 1500 and both[0].renewals == 1, "the line is dead: after %d ms he talks on a new one" % gaps.max())
 	gaps = await _talk(both, 5.0, "lost 1")
