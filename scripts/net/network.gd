@@ -95,7 +95,8 @@ var _asked_at := 0
 var _pinged_at := 0
 ## Guests who have not said who they are: peer id -> since when.
 var _strangers := {}
-## Online: peer id -> how long an answer takes, in ms.
+## Online: peer id -> how long his last answers have taken, in ms. The middle one is shown, because a phone that loads the
+## hospital answers late once or twice, and that says nothing about the line.
 var _pings := {}
 
 
@@ -356,15 +357,17 @@ func _look_at_line() -> void:
 
 
 func _measure() -> void:
+	var pings := {}
 	if line():
 		_ask_time.rpc(Time.get_ticks_msec())
-		if _pings:
-			_show_pings.rpc(_pings)
-		return
-	var pings := {}
-	for id: int in multiplayer.get_peers():
-		var link := (multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id)
-		pings[id] = roundi(link.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
+		for id: int in _pings:
+			var last: Array = _pings[id].duplicate()
+			last.sort()
+			pings[id] = last[(last.size() - 1) >> 1]
+	else:
+		for id: int in multiplayer.get_peers():
+			var link := (multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id)
+			pings[id] = roundi(link.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
 	if pings:
 		_show_pings.rpc(pings)
 
@@ -537,7 +540,10 @@ func _say_time(at_ms: int) -> void:
 	var ms := maxi(1, Time.get_ticks_msec() - at_ms)
 	# Held up by a cut line, it says nothing about the line there is now.
 	if is_host() and GameSession.players.has(id) and ms < OnlinePeer.TELLS:
-		_pings[id] = roundi(lerpf(_pings[id], ms, 0.3)) if _pings.has(id) else ms
+		var last: Array = _pings.get_or_add(id, [])
+		last.append(ms)
+		if last.size() > 5:
+			last.pop_front()
 
 
 @rpc("authority", "call_local", "unreliable")
