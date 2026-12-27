@@ -149,7 +149,7 @@ func _test_cut() -> void:
 	check(gaps.max() < 1400 and both[0].renewals == 2, "without any network for 0.7 s: %d ms" % gaps.max())
 	check(_signs(both[0]) == ["+2"] and _signs(both[1]) == ["+1"], "nobody is told of it: %s, %s" % [_signs(both[0]), _signs(both[1])])
 	gaps = await _talk(both, 8.0, "cut 5")
-	check(gaps.max() < 7500 and _signs(both[0]) == ["+2", "cut", "up"], "a long cut is one he should know of: %s after %d ms" % [_signs(both[0]), gaps.max()])
+	check(gaps.max() < 6000 and _signs(both[0]) == ["+2", "cut", "up"], "a cut of 5 s is one he should know of, and ends soon after: %s, %d ms" % [_signs(both[0]), gaps.max()])
 	check(_signs(both[1]) == ["+1", "away 1", "back 1"] and both[1].silent_for(1) == 0, "and so should the other one: %s" % [_signs(both[1])])
 	await _all_arrived(both)
 

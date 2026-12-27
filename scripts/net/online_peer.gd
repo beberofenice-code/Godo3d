@@ -40,6 +40,9 @@ const NAP := 500
 const PAUSES: Array[int] = [250, 250, 500, 500, 500, 1000, 1000, 1000, 2000]
 const ONE_CALL: Array[int] = [1500, 2000, 3000, 5000]
 const CALL_TRIPS := 5.0
+## A call that fails sooner has reached nobody, because there is no network at all. It costs nothing, so the next one soon
+## follows.
+const NOBODY := 150
 ## Not confirmed after so long: the line is jammed. Then only what must arrive goes out.
 const LATE := 1000
 ## In bytes: before each frame, before each packet, and what it keeps at most for a line that is cut.
@@ -237,6 +240,9 @@ func _wait_for_next(now: int) -> void:
 		var code := _next.get_close_code()
 		_next = null
 		_call_at = _called_at + PAUSES[mini(_calls, PAUSES.size()) - 1]
+		if now - _called_at < NOBODY:
+			_call_at = _called_at + PAUSES[0]
+			_calls -= 1
 		if _is_final(code):
 			_end(code)
 
