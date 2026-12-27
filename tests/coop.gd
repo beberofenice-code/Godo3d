@@ -1211,6 +1211,8 @@ func _test_descent() -> void:
 	var doors: FrontDoors = level.get_node("Lobby/Doors/MainDoors")
 	level.get_node("Jose").sleep(true)
 	level.get_node("Stalker").sleep(true)
+	for id: String in ["santos", "cruz", "vidal"]:
+		SharedWorld.order(level.get_node("Patients"), "freed", [id, 1])
 	player.global_position = Vector3(-5.5, 0.05, -6)
 	await ask("player.items.append(BoneSaw.FULL)\nplayer.global_position = Vector3(0, 0.05, -1.0)")
 	await _wait(0.5)

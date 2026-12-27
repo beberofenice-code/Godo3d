@@ -58,6 +58,9 @@ func _after_the_run() -> void:
 	boilers.grid.turn_on("B1")
 	boilers.crawl.seal()
 	boilers.crawl.escaped.emit()
+	# He has freed them on the way.
+	for id: String in ["santos", "cruz", "vidal"]:
+		(level.get_node("Patients") as Patients).of(id).wait_in_lobby()
 	boilers.grid.turn_on("1F")
 	for path: String in ["Hallway/Doors/DiagnosticsDoors", "Hallway/Doors/FireDoors", "Lobby/Doors/ToHallway"]:
 		(level.get_node(path) as DoubleDoor).open(true)
