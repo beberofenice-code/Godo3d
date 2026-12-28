@@ -127,7 +127,7 @@ func begin(level: Node) -> void:
 		# Held for good, the sound thread has nothing to do.
 		AudioServer.lock()
 	get_tree().root.use_occlusion_culling = _way not in [1, 3]
-	if _way in [1, 4]:
+	if _way in [1, 4] and level.has_node("ThirdFloor"):
 		for thing: MultiMeshInstance3D in level.get_node("ThirdFloor").find_children("*", "MultiMeshInstance3D", true, false):
 			thing.multimesh = null
 	if _way == 1:

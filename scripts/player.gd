@@ -457,6 +457,16 @@ func step_back(to: Vector3, seconds: float) -> void:
 	frozen = false
 
 
+## Nothing solid is where he would stand, but for doors, which make way.
+func has_room(at: Vector3) -> bool:
+	var ask := PhysicsShapeQueryParameters3D.new()
+	ask.shape = _capsule
+	ask.transform.origin = at + Vector3.UP * (_capsule.height / 2.0 + 0.05)
+	ask.collision_mask = collision_mask
+	ask.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(ask).all(func(hit: Dictionary) -> bool: return hit.collider is AnimatableBody3D)
+
+
 ## Holds him in place, bent toward something: where he stands, which way he turns, how far he looks down, how high his
 ## eyes are. Ends with straighten().
 func bend(at: Vector3, facing: float, look_down: float, eye: float, seconds: float) -> void:

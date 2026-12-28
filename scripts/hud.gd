@@ -178,7 +178,8 @@ func show_black(shown: bool) -> void:
 
 
 static func room_at(at: Vector3) -> String:
-	for room: String in ROOMS:
-		if ROOMS[room].has_point(at):
+	var rooms: Dictionary = GameSession.building.get("rooms", ROOMS)
+	for room: String in rooms:
+		if rooms[room].has_point(at):
 			return room
 	return "OUTSIDE"

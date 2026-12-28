@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts the hospital from a built app where nothing but the app can be reached: tools/check_apk.sh game.apk
+# Starts both hospitals from a built app where nothing but the app can be reached: tools/check_apk.sh game.apk
 # A file that is missing from the app loads fine on the computer that has it, and closes the game on a phone.
 # Needs root, for a view of the disk without the home folders and /tmp.
 set -euo pipefail
@@ -14,7 +14,12 @@ func _initialize() -> void:
 	change_scene_to_file("res://scenes/greybox.tscn")
 	for i in 300:
 		await process_frame
-	print("STARTED" if current_scene and current_scene.name == "Greybox" else "NOT STARTED")
+	var first := current_scene and current_scene.name == "Greybox"
+	change_scene_to_file("res://scenes/craben/craben.tscn")
+	for i in 120:
+		await process_frame
+	var second := current_scene and current_scene.name == "Craben"
+	print("STARTED" if first and second else "NOT STARTED %s %s" % [first, second])
 	quit()
 G
 unshare -m bash -c "mount -t tmpfs none /tmp; mount -t tmpfs none /home; HOME=/tmp timeout 100 godot --headless --path '$ROOM/assets' --fixed-fps 60 -s '$ROOM/start.gd'" > "$ROOM/log" 2>&1 || true

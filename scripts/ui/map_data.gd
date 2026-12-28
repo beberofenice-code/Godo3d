@@ -15,6 +15,8 @@ extends Resource
 ## Off: the name stays hidden and the card cannot be picked.
 @export var is_unlocked := false
 @export_file("*.tscn") var entry_scene_path := ""
+## Pedro calls while it loads.
+@export var pedro_calls := true
 
 
 func can_enter() -> bool:

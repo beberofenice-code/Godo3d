@@ -50,17 +50,26 @@ func _process(delta: float) -> void:
 ## Where a place of the level is on this map, in pixels.
 func spot(at: Vector2) -> Vector2:
 	var to := picture()
-	return to.position + (at - AREA.position) / AREA.size * to.size
+	return to.position + (at - area().position) / area().size * to.size
+
+
+static func area() -> Rect2:
+	return GameSession.building.area if GameSession.building else AREA
+
+
+## There is a picture of this floor.
+static func has_floor(which: int) -> bool:
+	return GameSession.building.is_empty() or GameSession.building.floors.has(which)
 
 
 func picture() -> Rect2:
-	var big := minf(size.x / AREA.size.x, size.y / AREA.size.y)
-	return Rect2((size - AREA.size * big) / 2.0, AREA.size * big)
+	var big := minf(size.x / area().size.x, size.y / area().size.y)
+	return Rect2((size - area().size * big) / 2.0, area().size * big)
 
 
 func _draw() -> void:
-	draw_texture_rect(FLOORS[floor], picture(), false)
-	var names: Dictionary = NAMES[floor]
+	draw_texture_rect(GameSession.building.floors[floor] if GameSession.building else FLOORS[floor], picture(), false)
+	var names: Dictionary = GameSession.building.names[floor] if GameSession.building else NAMES[floor]
 	for title: String in names:
 		var lines := title.split("\n")
 		var at := spot(names[title]) + Vector2(0, TEXT * (0.36 - 0.5 * (lines.size() - 1)))
@@ -83,7 +92,7 @@ func _draw() -> void:
 			draw_circle(at, 8.0, SHADE)
 			draw_circle(at, 6.0, OTHERS)
 	if GoalPlaces.floor_at(him.y) == floor:
-		var edge := AREA.grow(-1.0)
+		var edge := area().grow(-1.0)
 		_draw_arrow(spot(Vector2(him.x, him.z).clamp(edge.position, edge.end)))
 
 

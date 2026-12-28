@@ -32,7 +32,10 @@ var _call_time := 0.0
 
 func _ready() -> void:
 	_together = Network.it != null and Network.it.phase == Network.Phase.LOADING
-	if SaveGame.resuming or _together:
+	if not GameSession.selected_map:
+		GameSession.selected_map = default_map
+	map = GameSession.selected_map
+	if SaveGame.resuming or _together or not map.pedro_calls:
 		back_scene = main_menu_scene
 	super()
 	if _together:
@@ -40,16 +43,19 @@ func _ready() -> void:
 		Network.it.team_changed.connect(_show_waiting)
 		Network.it.entered.connect(_enter)
 		Network.it.closed.connect(_on_closed)
-	if not GameSession.selected_map:
-		GameSession.selected_map = default_map
-	map = GameSession.selected_map
 	%Title.text = map.display_name.to_upper()
 	%Retry.pressed.connect(_load)
 	%Back.pressed.connect(go_back)
 	for row in _said:
 		row.add_theme_font_size_override("font_size", Settings.subtitle_size(row.get_theme_font_size("font_size")))
 	_wave.read(_call.stream)
-	_call.play()
+	if map.pedro_calls:
+		_call.play()
+	else:
+		# Nobody is on the radio. What brings him there stands in its place.
+		for part: CanvasItem in [$LobbyRadio, %Wave, $SafeArea64/Rows/Call/Caller, $SafeArea64/Rows/Tip]:
+			part.hide()
+		_said[2].text = map.brief
 	_load()
 
 
@@ -62,7 +68,8 @@ func _load() -> void:
 
 func _process(delta: float) -> void:
 	_call_time += delta
-	_show_call()
+	if map.pedro_calls:
+		_show_call()
 	if state != State.LOADING:
 		return
 	var status := ResourceLoader.load_threaded_get_status(map.entry_scene_path, _progress)

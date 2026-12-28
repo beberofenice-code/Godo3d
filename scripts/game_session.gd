@@ -8,6 +8,9 @@ static var selected_map: MapData
 static var selected_character: CharacterData
 ## Co-op: everybody in the room, see scripts/net/network.gd. Empty in a solo game.
 static var players := {}
+## Of another hospital than Waipu: its "name", "rooms" as in Hud.ROOMS, "start" for the pause menu, and for the map its
+## "area", and by the number of the floor "floors" and "names". A level puts it here before the player wakes up.
+static var building := {}
 
 
 static func character_id() -> String:

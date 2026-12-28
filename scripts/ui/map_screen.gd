@@ -36,6 +36,7 @@ func open() -> void:
 	view.others.assign(Team.others().map(func(mate: Teammate) -> Vector3: return mate.global_position))
 	var step := known.step if known else null
 	%Next.text = step.goal if step else ""
+	(%Next.get_parent() as Control).modulate.a = 1.0 if step else 0.0
 	var here := GoalPlaces.floor_at(view.him.y)
 	var there := here
 	if _goals and not _goals.any(func(at: Vector3) -> bool: return GoalPlaces.floor_at(at.y) == here):
@@ -44,6 +45,7 @@ func open() -> void:
 			"" if step == null else "ON THIS FLOOR" if there == here else "ON THE " + TITLES[there] if there else "IN THE BASEMENT"
 	for i in floors.size():
 		var at := 3 - i
+		(floors[i] as Button).disabled = not MapView.has_floor(at)
 		(floors[i].get_node("You") as Control).visible = at == here
 		(floors[i].get_node("Goal") as Control).visible = _goals.any(func(goal: Vector3) -> bool: return GoalPlaces.floor_at(goal.y) == at)
 	show_floor(here)

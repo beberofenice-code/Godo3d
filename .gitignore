@@ -3,3 +3,5 @@
 /android/
 relay/.wrangler/
 relay/node_modules/
+tools/craben/build/
+__pycache__/

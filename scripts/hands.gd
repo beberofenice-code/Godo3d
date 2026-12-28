@@ -37,7 +37,7 @@ const LEANS := {"knife": 0.62, "pipe": 0.42, "bottle": 0.35, "dish": 0.2}
 ## The knife shows its side.
 const KNIFE_TURNS := 0.75
 ## Of each survivor.
-const SLEEVES := {"lukas": Color("4d5947"), "pedro": Color("3c4f63"), "jose": Color("7d8f8b")}
+const SLEEVES := {"lukas": Color("4d5947"), "pedro": Color("3c4f63"), "jose": Color("7d8f8b"), "harry": Color("b5622f")}
 
 ## In a throw it leaves his hand after so many s.
 const LEAVES_AT := 0.2

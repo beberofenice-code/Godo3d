@@ -191,10 +191,10 @@
 <path d="M938.0 485.0L938.0 495.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
 <path d="M954.0 485.0L954.0 495.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
 <rect x="618.0" y="798.0" width="88.0" height="24.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
-<rect x="522.0" y="895.0" width="56.0" height="10.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="3"/>
-<rect x="522.0" y="865.0" width="56.0" height="10.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="3"/>
-<rect x="742.0" y="895.0" width="56.0" height="10.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="3"/>
-<rect x="742.0" y="865.0" width="56.0" height="10.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="3"/>
+<rect x="546.0" y="895.0" width="56.0" height="10.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="3"/>
+<rect x="546.0" y="865.0" width="56.0" height="10.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="3"/>
+<rect x="722.0" y="895.0" width="56.0" height="10.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="3"/>
+<rect x="722.0" y="865.0" width="56.0" height="10.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="3"/>
 <circle cx="514.0" cy="752.0" r="8.0" fill="#2f5a34" stroke="#c6d2da" stroke-width="1" fill-opacity=".55"/>
 <circle cx="810.0" cy="752.0" r="8.0" fill="#2f5a34" stroke="#c6d2da" stroke-width="1" fill-opacity=".55"/>
 <rect x="474.0" y="772.0" width="16.0" height="72.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
@@ -212,18 +212,15 @@
 <rect x="848.0" y="860.0" width="52.0" height="10.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <path d="M865.3 860.0L865.3 870.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
 <path d="M882.7 860.0L882.7 870.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
-<rect x="852.0" y="776.0" width="12.0" height="64.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
-<path d="M852.0 792.0L864.0 792.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
-<path d="M852.0 808.0L864.0 808.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
-<path d="M852.0 824.0L864.0 824.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
-<rect x="890.0" y="776.0" width="12.0" height="64.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
-<path d="M890.0 792.0L902.0 792.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
-<path d="M890.0 808.0L902.0 808.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
-<path d="M890.0 824.0L902.0 824.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
-<rect x="928.0" y="776.0" width="12.0" height="64.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
-<path d="M928.0 792.0L940.0 792.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
-<path d="M928.0 808.0L940.0 808.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
-<path d="M928.0 824.0L940.0 824.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
+<rect x="852.0" y="782.0" width="12.0" height="52.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
+<path d="M852.0 799.3L864.0 799.3" stroke="#c6d2da" stroke-width="0.6" fill="none" />
+<path d="M852.0 816.7L864.0 816.7" stroke="#c6d2da" stroke-width="0.6" fill="none" />
+<rect x="890.0" y="782.0" width="12.0" height="52.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
+<path d="M890.0 799.3L902.0 799.3" stroke="#c6d2da" stroke-width="0.6" fill="none" />
+<path d="M890.0 816.7L902.0 816.7" stroke="#c6d2da" stroke-width="0.6" fill="none" />
+<rect x="928.0" y="782.0" width="12.0" height="52.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
+<path d="M928.0 799.3L940.0 799.3" stroke="#c6d2da" stroke-width="0.6" fill="none" />
+<path d="M928.0 816.7L940.0 816.7" stroke="#c6d2da" stroke-width="0.6" fill="none" />
 <rect x="965.0" y="788.0" width="14.0" height="52.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <rect x="67.0" y="810.0" width="18.0" height="56.0" fill="#7a4b3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="3"/>
 <rect x="122.0" y="914.0" width="56.0" height="18.0" fill="#7a4b3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="3"/>
@@ -285,12 +282,12 @@
 <rect x="196.0" y="201.0" width="36.0" height="18.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <rect x="350.0" y="158.0" width="18.0" height="40.0" fill="#9ab2c4" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="4"/>
 <path d="M359.0 161.0L359.0 195.0" stroke="#c6d2da" stroke-width="0.7" fill="none" />
-<rect x="409.0" y="217.0" width="34.0" height="18.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
+<rect x="389.0" y="253.0" width="34.0" height="18.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <rect x="348.0" y="254.0" width="12.0" height="24.0" fill="#dfe8ec" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".45" rx="4"/>
 <path d="M386.0 152.0L386.0 204.0" stroke="#8fc7b0" stroke-width="2" fill="none" stroke-dasharray="3 1.6"/>
 <rect x="470.0" y="158.0" width="18.0" height="40.0" fill="#9ab2c4" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="4"/>
 <path d="M479.0 161.0L479.0 195.0" stroke="#c6d2da" stroke-width="0.7" fill="none" />
-<rect x="529.0" y="217.0" width="34.0" height="18.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
+<rect x="509.0" y="253.0" width="34.0" height="18.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <rect x="468.0" y="254.0" width="12.0" height="24.0" fill="#dfe8ec" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".45" rx="4"/>
 <path d="M506.0 152.0L506.0 204.0" stroke="#8fc7b0" stroke-width="2" fill="none" stroke-dasharray="3 1.6"/>
 <rect x="606.0" y="140.0" width="152.0" height="16.0" fill="#6b5a3a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
@@ -810,8 +807,8 @@
 <text x="424.3" y="879.1" font-size="11.5" fill="#e4ecf3" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke">ADMISSIONS + CASHIER</text>
 <text x="941.5" y="871.5" font-size="11" fill="#8fb2d1" text-anchor="middle" font-weight="bold" stroke="#363d5e" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke">103</text>
 <text x="941.5" y="884.1" font-size="11.5" fill="#e4ecf3" text-anchor="middle" font-weight="bold" stroke="#363d5e" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke">SECURITY</text>
-<text x="901.5" y="756.5" font-size="11" fill="#8fb2d1" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke">104</text>
-<text x="901.5" y="769.1" font-size="11.5" fill="#e4ecf3" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke">PHARMACY</text>
+<text x="901.5" y="761.5" font-size="11" fill="#8fb2d1" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke">104</text>
+<text x="901.5" y="774.1" font-size="11.5" fill="#e4ecf3" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke">PHARMACY</text>
 <text x="163.6" y="826.5" font-size="11" fill="#8fb2d1" text-anchor="middle" font-weight="bold" stroke="#5b4a1e" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke">105</text>
 <text x="163.6" y="839.1" font-size="11.5" fill="#e4ecf3" text-anchor="middle" font-weight="bold" stroke="#5b4a1e" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke">PRIVATE RECEPTION</text>
 <text x="163.6" y="626.5" font-size="11" fill="#8fb2d1" text-anchor="middle" font-weight="bold" stroke="#5b4a1e" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke">106</text>
@@ -820,10 +817,10 @@
 <text x="163.0" y="414.1" font-size="11.5" fill="#e4ecf3" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke">CANTEEN</text>
 <text x="162.9" y="256.5" font-size="11" fill="#8fb2d1" text-anchor="middle" font-weight="bold" stroke="#363d5e" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke">108</text>
 <text x="162.9" y="269.1" font-size="11.5" fill="#e4ecf3" text-anchor="middle" font-weight="bold" stroke="#363d5e" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke">ADMINISTRATION</text>
-<text x="401.5" y="246.5" font-size="11" fill="#8fb2d1" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke">109</text>
-<text x="401.5" y="259.1" font-size="11.5" fill="#e4ecf3" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke">CLINIC 1</text>
-<text x="521.5" y="246.5" font-size="11" fill="#8fb2d1" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke">110</text>
-<text x="521.5" y="259.1" font-size="11.5" fill="#e4ecf3" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke">CLINIC 2</text>
+<text x="401.5" y="231.5" font-size="11" fill="#8fb2d1" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke">109</text>
+<text x="401.5" y="244.1" font-size="11.5" fill="#e4ecf3" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke">CLINIC 1</text>
+<text x="521.5" y="231.5" font-size="11" fill="#8fb2d1" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke">110</text>
+<text x="521.5" y="244.1" font-size="11.5" fill="#e4ecf3" text-anchor="middle" font-weight="bold" stroke="#2b4458" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke">CLINIC 2</text>
 <text x="683.6" y="256.5" font-size="11" fill="#8fb2d1" text-anchor="middle" font-weight="bold" stroke="#363d5e" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke">111</text>
 <text x="683.6" y="269.1" font-size="11.5" fill="#e4ecf3" text-anchor="middle" font-weight="bold" stroke="#363d5e" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke">LABORATORY</text>
 <text x="822.0" y="234.9" font-size="11" fill="#8fb2d1" text-anchor="middle" font-weight="bold" stroke="#363d5e" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke">112</text>

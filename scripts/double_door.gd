@@ -23,6 +23,8 @@ signal closed
 @export_range(0.0, 170.0) var open_degrees := 95.0
 ## The left leaf swings the other way, toward +Z, as doors in hospitals often do.
 @export var left_swings_back := false
+## Both leaves swing away from whoever opens them, to either side.
+@export var swings_away := false
 
 ## Bolted: only opens for somebody on its -Z side. After that it is open for all.
 @export var bolted := false
@@ -59,6 +61,8 @@ var slammed := false
 
 var _tween: Tween
 var _busy := false
+## 1: they stand open toward -Z, -1: toward +Z.
+var _way := 1.0
 
 @onready var _left: Node3D = get_node_or_null("LeafLeft")
 @onready var _right: Node3D = get_node_or_null("LeafRight")
@@ -126,6 +130,8 @@ func _open_by(player: Player) -> void:
 		if item_breaks:
 			player.items.erase(required_item)
 	var at := to_local(player.global_position)
+	if swings_away:
+		_way = 1.0 if at.z > 0.0 else -1.0
 	if step_to and at.z < 0.0 and Vector2(at.x, at.z).length() < SWEEP:
 		await player.step_back(to_global(step_to) + Vector3.UP * at.y, 0.5)
 		if is_open:
@@ -167,13 +173,26 @@ func _stands_in_it(at: Vector3) -> bool:
 
 ## How far off is out of the way, on the side he stands on.
 func _needs(at: Vector3) -> float:
-	return CLEAR if at.z < 0.0 or left_swings_back else CLEAR_BEHIND
+	return CLEAR if at.z * _way < 0.0 or left_swings_back else CLEAR_BEHIND
 
 
 func _step_aside(player: Player) -> void:
 	var at := to_local(player.global_position)
 	if _stands_in_it(at) and not player.frozen:
-		await player.step_back(to_global(Vector3(clampf(at.x, -0.5, 0.5), at.y, signf(at.z) * _needs(at))), 0.4)
+		var to := to_global(Vector3(clampf(at.x, -0.5, 0.5), at.y, signf(at.z) * _needs(at)))
+		if swings_away:
+			to = _free_place(player, at)
+		await player.step_back(to, 0.4)
+
+
+## Furniture may stand near the doors. Then he steps to the side, or stays.
+func _free_place(player: Player, at: Vector3) -> Vector3:
+	var side := signf(at.z)
+	for off: Vector2 in [Vector2(clampf(at.x, -0.5, 0.5), _needs(at)), Vector2(0, _needs(at)), Vector2(0.6, _needs(at)), Vector2(-0.6, _needs(at)), Vector2(0, 1.35), Vector2(1.6, 1.2), Vector2(-1.6, 1.2)]:
+		var to := to_global(Vector3(off.x, at.y, off.y * side))
+		if player.has_room(to):
+			return to
+	return player.global_position
 
 
 ## In the ending. Nobody opens it any more.
@@ -214,7 +233,7 @@ func take_open(now: bool) -> void:
 
 
 func _left_turned() -> float:
-	return deg_to_rad(-open_degrees if left_swings_back else open_degrees)
+	return deg_to_rad(-open_degrees if left_swings_back else open_degrees * _way)
 
 
 ## A new swing stops the one before it.
@@ -244,7 +263,7 @@ func open(at_once := false) -> void:
 		if _left:
 			_left.rotation.y = _left_turned()
 		if _right:
-			_right.rotation.y = deg_to_rad(-open_degrees)
+			_right.rotation.y = deg_to_rad(-open_degrees * _way)
 		return
 	Sounds.at(self, "door_open", MIDDLE)
 	var tween := _swing()
@@ -252,5 +271,5 @@ func open(at_once := false) -> void:
 	if _left:
 		tween.tween_property(_left, "rotation:y", _left_turned(), 1.2)
 	if _right:
-		tween.tween_property(_right, "rotation:y", deg_to_rad(-open_degrees), 1.2)
+		tween.tween_property(_right, "rotation:y", deg_to_rad(-open_degrees * _way), 1.2)
 	opened.emit()

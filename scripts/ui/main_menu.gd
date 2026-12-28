@@ -9,6 +9,8 @@ const PARAGRAPHS := 4
 @export_file("*.tscn") var lobby_scene := ""
 ## Made by tools/build_third_floor_start.gd.
 @export_file("*.json") var third_floor_start := ""
+@export var craben: MapData
+@export var harry: CharacterData
 
 @onready var _play: Button = %Play
 @onready var _continue: Button = %Continue
@@ -28,6 +30,8 @@ func _ready() -> void:
 	var test_build: int = ProjectSettings.get_setting("application/config/test_build", 0)
 	%ThirdFloorTest.visible = test_build > 0
 	%ThirdFloorTest.pressed.connect(_on_third_floor_test)
+	%CrabenTest.visible = test_build > 0
+	%CrabenTest.pressed.connect(_on_craben_test)
 	%Version.text = "v%s%s · GODOT %d.%d" % [
 		ProjectSettings.get_setting("application/config/version"), " · TEST %d" % test_build if test_build > 0 else "",
 		Engine.get_version_info().major, Engine.get_version_info().minor]
@@ -84,6 +88,14 @@ func _on_third_floor_test() -> void:
 		SaveGame.end_try_out()
 		return
 	_resume(SaveGame.read())
+
+
+## Only in a test build: the second map, as far as it is built. Nothing of it is saved.
+func _on_craben_test() -> void:
+	GameSession.selected_map = craben
+	GameSession.selected_character = harry
+	SaveGame.resuming = false
+	go_to(loading_scene)
 
 
 func _resume(save: Dictionary) -> void:

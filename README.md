@@ -100,13 +100,22 @@ The test starts more copies of the game by itself (`tests/coop_friend.gd`) and l
 
 ## Craben Hospital, the second map
 
-Only planned, nothing of it is in the game yet. It is where the monsters of Waipu come from. The story is in `docs/story/craben_hospital.md`, the sheets are in `docs/sketches/craben/`: `00_overview`, one for each floor, `05_monsters` with Doc, Brian and Doctor Bella, `06_dr_clara` with the last boss, `07_missions` with the 20 missions, and `08_fighting` with Harry, the small monsters and the weapons.
+The first floor stands and can be walked through, in test builds only: TEST: CRABEN HOSPITAL in the main menu. No missions, monsters, hiding places or saving yet. In the public version nothing of it can be reached. It is where the monsters of Waipu come from. The story is in `docs/story/craben_hospital.md`, the sheets are in `docs/sketches/craben/`: `00_overview`, one for each floor, `05_monsters` with Doc, Brian and Doctor Bella, `06_dr_clara` with the last boss, `07_missions` with the 20 missions, and `08_fighting` with Harry, the small monsters and the weapons.
 
 - `tools/craben/plan.py` holds every room, door, thing, hiding place and weak wall in meters, with the axes of Waipu and the front doors at (0, 0). Change the hospital there, not on the sheets.
 - `python3 tools/craben/check.py` proves that it can be built and played: no gaps, no blocked doors, every hiding place within reach, a way round on every floor for the player and for a monster up to 1.9 m wide.
 - `python3 tools/craben/draw.py` runs the check and draws the five sheets. Both need numpy.
 - `python3 tools/craben/monsters.py` `clara.py` and `foes.py` draw the sheets of the monsters.
 - `tools/craben/missions.py` holds the 20 missions. `python3 tools/craben/missions.py` walks them on the plan with what the player has at that moment, checks that every key is found before its door, that everything is used and that Doc cannot get into the safe rooms, and writes `docs/story/craben_missions.md`. `draw_missions.py` does the same and draws the sheet. Each takes about 20 s.
+
+The building in the game, `scenes/craben/craben.tscn`, is made straight from the plan:
+
+- `tools/craben/dress.py` says how each room looks: walls, floors, which lamps burn, what lies about, and why a door does not open.
+- `python3 tools/craben/textures.py` makes the pictures in `assets/craben` (about 40 s), `python3 tools/craben/map.py 1F` the map for the pause menu.
+- `python3 tools/craben/floor.py 1F 64` builds the floor and works out its lamplight with `light.c` (needs gcc; about 3 minutes on 4 cores, 30 s with 10 in place of 64 for a try). All lamps but the failing tubes are worked out beforehand, so they cost a phone next to nothing.
+- `godot --headless --path . --import`, then `godot --headless --path . -s tools/craben/build_floor.gd -- 1F` makes `scenes/craben/1F.scn` of it.
+- `scripts/craben/craben.gd` is the level. It tells the HUD, the pause menu and the map about its own rooms (`GameSession.building`) and never touches the save of Waipu.
+- `tests/craben.gd` walks into every room, uses every door from both sides and runs against the walls. Run it again after each change of the plan.
 
 ## The quarantine shift
 
