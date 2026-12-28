@@ -27,7 +27,20 @@ Not the one of Waipu. The three who ignored Fiona drank the coffee, and each tur
 - **Brian**, the fast one. He looked away, now he runs on his hands and feet with his belly up and his head turned over. He fits through every door, and sees only what is on the side of his head.
 - **Doctor Bella**. She said "please wait", now the mouths in her chest cry for help like a patient. When she sees you, she rings her bell and the other two come.
 
-Only one at a time hunts you. All powers and numbers are a proposal until they are tried in the game.
+Only one at a time hunts you.
+
+## The last boss: Dr. Clara
+
+Sheet: `docs/sketches/craben/06_dr_clara.svg`. The fight is in the sealed room.
+
+- **Dr. Clara** walks through the hospital with you, kind and helpful. Every mirror shows Fiona. She hums a lullaby, and her fingers are bandaged.
+- **The Mother** is what comes out when the pretty face breaks. Fiona laughs behind it, four braids of her own hair carry her, and seven children glow in her hair. In her arms she holds an empty blanket.
+- **The fight**: cut the four braids. Follow the children's lights through the dark and light the candles. Then lay the wristband of Aliebel in the blanket. She stops, and the children are free. She is not killed. Doc breaks the bricked-up door, and through that hole you get out.
+- The wristband lies in the cold room. The hidden door to the sealed room opens only if you carry it, so nobody can get stuck.
+
+The face that breaks, the hair, the blanket, the mirrors, the number of children and this ending are proposals.
+
+All powers and numbers are a proposal until they are tried in the game.
 
 ## How it leads to Waipu (proposal)
 

@@ -100,12 +100,12 @@ The test starts more copies of the game by itself (`tests/coop_friend.gd`) and l
 
 ## Craben Hospital, the second map
 
-Only planned, nothing of it is in the game yet. It is where the monsters of Waipu come from. The story is in `docs/story/craben_hospital.md`, the sheets are in `docs/sketches/craben/`: `00_overview`, one for each floor, and `05_monsters` with Doc, Brian and Doctor Bella.
+Only planned, nothing of it is in the game yet. It is where the monsters of Waipu come from. The story is in `docs/story/craben_hospital.md`, the sheets are in `docs/sketches/craben/`: `00_overview`, one for each floor, `05_monsters` with Doc, Brian and Doctor Bella, and `06_dr_clara` with the last boss.
 
 - `tools/craben/plan.py` holds every room, door, thing, hiding place and weak wall in meters, with the axes of Waipu and the front doors at (0, 0). Change the hospital there, not on the sheets.
 - `python3 tools/craben/check.py` proves that it can be built and played: no gaps, no blocked doors, every hiding place within reach, a way round on every floor for the player and for a monster up to 1.9 m wide.
 - `python3 tools/craben/draw.py` runs the check and draws the five sheets. Both need numpy.
-- `python3 tools/craben/monsters.py` draws the sheet of the monsters.
+- `python3 tools/craben/monsters.py` and `clara.py` draw the sheets of the monsters.
 
 ## The quarantine shift
 
