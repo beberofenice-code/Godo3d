@@ -3157,8 +3157,8 @@
 <path d="M918.0 1150.0L1382.0 1150.0" stroke="#39434a" stroke-width="1" fill="none" />
 <text x="920.0" y="1169.0" font-size="13.5" fill="#8fb2d1" text-anchor="start">Where</text>
 <text x="1084.0" y="1169.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">all floors</text>
-<text x="1200.0" y="1169.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">1F + 2F</text>
-<text x="1300.0" y="1169.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">2F + 3F</text>
+<text x="1200.0" y="1169.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">1F + B1</text>
+<text x="1300.0" y="1169.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">2F</text>
 <text x="920.0" y="1209.0" font-size="12.5" fill="#e4ecf3" text-anchor="start">* Doc charges in a straight line and cannot turn:</text>
 <text x="920.0" y="1227.0" font-size="12.5" fill="#e4ecf3" text-anchor="start">  step aside, and he hits the wall. You sprint 5.4,</text>
 <text x="920.0" y="1245.0" font-size="12.5" fill="#e4ecf3" text-anchor="start">  for 8 seconds. After that you need a corner.</text>

@@ -373,7 +373,7 @@ def sheet():
     s.panel(nx, y, 492, h, 'C NUMBERS', 'proposal, to be tried in the game')
     cols = (nx + 16, nx + 180, nx + 296, nx + 396)
     rows = [('', 'DOC', 'BRIAN', 'BELLA'), ('Walks, m/s', '1.6', '2.8', '0.9'), ('Hunts, m/s', '5.2 *', '4.7', 'no'), ('Hears you up to', '20 m', '8 m', '12 m'), ('Sees you up to', '6 m', '14 m', '16 m'),
-            ('Door of 1.2 m', 'no', 'yes', 'yes'), ('Weak wall', 'yes', 'no', 'no'), ('Under a bed', 'no', 'finds you', 'no'), ('Where', 'all floors', '1F + 2F', '2F + 3F')]
+            ('Door of 1.2 m', 'no', 'yes', 'yes'), ('Weak wall', 'yes', 'no', 'no'), ('Under a bed', 'no', 'finds you', 'no'), ('Where', 'all floors', '1F + B1', '2F')]
     for i, row in enumerate(rows):
         yy = y + 52 + i * 30
         if i: s.line(nx + 14, yy - 19, nx + 478, yy - 19, '#39434a')

@@ -29,6 +29,12 @@ Not the one of Waipu. The three who ignored Fiona drank the coffee, and each tur
 
 Only one at a time hunts you.
 
+## You: Harry (proposal)
+
+The player is Harry, the man who pulled Aliebel out of the sea. On the evening of Friday, October 14, 1988 a woman calls him: "He is asking for you. Come to Craben." It is Fiona. She spares him, because he is the only one who helped. The 20 missions are in `craben_missions.md`.
+
+Here one can fight, unlike in Waipu. Five kinds of infected can be killed: the sleepless, the draggers, the kettles, the orderlies and the spills. Sheet: `docs/sketches/craben/08_fighting.svg`.
+
 ## The last boss: Dr. Clara
 
 Sheet: `docs/sketches/craben/06_dr_clara.svg`. The fight is in the sealed room.
@@ -55,7 +61,7 @@ The clip "October 1988" of map 1 says that somebody left a patient without a nam
 
 Also proposed: the ritual took place in a walled-up room in the basement of Craben, and the monster has its nest in the old cistern under the courtyard.
 
-Open: who drove to Waipu. It was not Doc, Brian or Doctor Bella.
+In the missions Harry himself drives to Waipu (proposal): he finds a man without a name in the Emergency hall, still breathing, and does not leave him behind. He never knew what he brought.
 
 ## The maps in order
 
