@@ -18,6 +18,23 @@ const ARCHIVE := Vector3(8, -4, -5)
 const STORE := Vector3(-8, -4, -5)
 const GENERATOR := Vector3(1, -4, -33)
 const PUMPS := Vector3(12, -4, -34)
+const BOILERS := Vector3(-10.2, -4, -33)
+const KITCHEN := Vector3(-23, -4, -26)
+const STORES := Vector3(-23.4, -4, -35.5)
+const MAIN_STAIRS := Vector3(-13, 0, -15.2)
+const LOUNGE := Vector3(-26.2, 4, -33)
+const LOCKERS := Vector3(-13.6, 4, -34.6)
+const WARD := Vector3(-9, 4, -6)
+const NURSERY := Vector3(3.2, 4, -7.5)
+const MUSIC := Vector3(6.0, 4, -5.0)
+const NURSE := Vector3(11.6, 4, -3.0)
+const ICU := Vector3(8, 4, -35)
+const BAR := Vector3(18, 4, -7.2)
+const RECOVERY := Vector3(24.5, 4, -30.5)
+const BOOTH := Vector3(21.6, 0, -31.9)
+const BANK := Vector3(8.6, 0, -34)
+const LAB := Vector3(1, 0, -33)
+const SOUTH_STAIRS := Vector3(18, 0, -4)
 
 @onready var _level: Craben = get_parent()
 @onready var _films: CrabenFilms = $"../Films"
@@ -25,6 +42,14 @@ const PUMPS := Vector3(12, -4, -34)
 @onready var _duty: DutyRoom = $"../DutyRoom"
 @onready var _archive: Archive = $"../Archive"
 @onready var _engine: GeneratorRoom = $"../GeneratorRoom"
+@onready var _steam: SteamRoom = $"../SteamRoom"
+@onready var _brian: BrianFight = $"../BrianFight"
+@onready var _doc: DocChase = $"../DocChase"
+@onready var _lounge: Lounge = $"../Lounge"
+@onready var _nursery: Nursery = $"../Nursery"
+@onready var _icu: IntensiveCare = $"../IntensiveCare"
+@onready var _recovery: Recovery = $"../Recovery"
+@onready var _lab: Laboratory = $"../Laboratory"
 
 
 func next_step() -> Step:
@@ -115,11 +140,10 @@ func _archive_step() -> Step:
 func _engine_step(below: bool) -> Step:
 	match _engine.stage:
 		GeneratorRoom.Stage.HOLD:
-			var left := _engine.left()
-			var shown := ceili(left / 10.0) * 10 if left > 10.0 else ceili(left / 5.0) * 5
+			var shown := _round(_engine.left())
 			return Step.new("hold%d" % shown, 7, "Stay alive for %d seconds" % shown, "Shut the two small doors: they have a bolt. The wide one does not hold them.").at_once()
 		GeneratorRoom.Stage.ON:
-			return Step.new("next", 8, "Mission 8 comes in the next test version", "The elevators have power now. What you have done is saved.")
+			return _steam_step(below)
 	if not below:
 		return Step.new("down", 7, "Go back down to the basement", "The generator is down there.")
 	if not _engine.fused:
@@ -129,6 +153,148 @@ func _engine_step(below: bool) -> Step:
 	if not _engine.tap.done:
 		return Step.new("tap", 7, "Open the fuel tap", "The pump room is next to the generator, through the small door on its right.", "The red wheel on the pipe between the tanks. Hold INTERACT until it is open.")
 	return Step.new("crank", 7, "Crank the generator", "It is loud, and takes a minute and a half. Shut the two small doors first, and load the revolver.", "Hold INTERACT at the crank until it runs.")
+
+
+## In steps of ten seconds, and of five at the end.
+func _round(left: float) -> int:
+	return ceili(left / 10.0) * 10 if left > 10.0 else ceili(left / 5.0) * 5
+
+
+func _steam_step(below: bool) -> Step:
+	match _steam.stage:
+		SteamRoom.Stage.FIGHT:
+			return Step.new("cooks", 8, "Kill the kettles", "They spit hot coffee from far away. Step aside. From afar they burst, and hurt who stands near them. The other valves blow steam at them.").at_once()
+		SteamRoom.Stage.DONE:
+			return _brian_step(below)
+	if not below:
+		return Step.new("steam_down", 8, "Go back to the basement", "The hair holds the main stairs and the kitchen. The boiler room makes steam, and that burns hair.")
+	if not _steam.in_room(_player.global_position):
+		return Step.new("boilers", 8, "Burn the hair off the stairs", "Steam burns hair. The boiler room is off the wide corridor at the back, left of the generator.")
+	return Step.new("valves", 8, "Open the right valve", "Three valves, three pipes. Only one pipe is red all the way.", "It ends at the plate STAIRS A, beside the doors. It starts at the boiler in the middle.")
+
+
+func _brian_step(below: bool) -> Step:
+	match _brian.stage:
+		BrianFight.Stage.FIGHT:
+			var boss := _brian.brian
+			if boss.is_shut_in():
+				return Step.new("ready", 9, "He is in the freezer. Load, and step back", "He beats the door open in a moment. Then he is stiff with cold, and everything hurts him twice.").at_once()
+			if boss.cold > 0.0:
+				return Step.new("cold", 9, "Now! He is stiff with cold", "Hit him with everything you have, until he shakes the ice off.").at_once()
+			if boss.is_lured() and Freezer.holds(boss.global_position):
+				return Step.new("shut_him", 9, "Shut the freezer!", "Look at the doorway of the freezer and press INTERACT.").at_once()
+			return Step.new("brian", 9, "Get Brian into the freezer (%d of 3)" % mini(boss.times + 1, 3), "What falls in the freezer, he goes to look at. Throw a bottle into it, then shut the door behind him.",
+					"Bottles stand in the crate on the long counter in the kitchen. The freezer is in the food stores, at the back.").at_once()
+		BrianFight.Stage.DONE:
+			if _has(BrianFight.BADGE):
+				return _doc_step(below)
+			return Step.new("tag", 9, "Take Brian's name tag", "It fell on the floor beside him.")
+	if not below:
+		return Step.new("kitchen_down", 9, "Go to the kitchen in the basement", "The hair at the kitchen doors is gone. You have to get past Brian.")
+	if _level.door_below("z -20 -28").was_opened or _level.door_below("z -20 -32").was_opened:
+		return Step.new("stores", 9, "Kill Brian between the stores", "Take bottles from the crate on the long counter first. What falls in the freezer, he goes to look at.")
+	return Step.new("kitchen", 9, "Go into the kitchen", "The wide doors in the west corridor. Something heavy walks behind them. Load the revolver.")
+
+
+func _doc_step(below: bool) -> Step:
+	match _doc.stage:
+		DocChase.Stage.CHASE:
+			if _doc.is_up(_player.global_position):
+				return Step.new("up", 10, "Shut the doors behind you", "Turn round and look at them. Or get behind a narrow door: he does not fit through.").at_once()
+			return Step.new("doc", 10, "Run to the second floor", "Down the corridor, left, and up the main stairs. The name tag opens the doors up there.", "Do not run all the time. He hears your heart.").at_once()
+		DocChase.Stage.DONE:
+			return _lounge_step()
+	return Step.new("leave", 10, "Leave the kitchen", "The main stairs are free now. The name tag opens the staff doors on the second floor." if below else "The basement, the west corridor.")
+
+
+func _to_second(mission: int) -> Step:
+	return Step.new("second", mission, "Go to the second floor", "Up the main stairs. The name tag opens the doors.")
+
+
+func _is_up() -> bool:
+	return _player.global_position.y > Craben.ABOVE
+
+
+func _lounge_step() -> Step:
+	match _lounge.stage:
+		Lounge.Stage.DONE:
+			return _nursery_step()
+		Lounge.Stage.FIGHT:
+			if _lounge.opened:
+				return Step.new("fire", 11, "Burn them", "The burning bottles stand on the bench in the locker room. Let them come together, then throw. Not too near!").at_once()
+			return Step.new("drinkers", 11, "Defend yourself", "They wake up one after another. Keep the door between you, and come back for the cups.").at_once()
+	if not _is_up():
+		return _to_second(11)
+	if not _lounge.knows_name:
+		return Step.new("cups", 11, "Find who did not drink", "The doctors' lounge, west on the north side. Five of them stand in there and drink. Crouch, and go slowly.", "Four of them drank. Look into the cups on the round table.")
+	if not _lounge.knows_list:
+		return Step.new("list", 11, "Find the number of her locker", "Dr. Reyes did not drink. A list hangs on the wall of the lounge, beside the wide doors.")
+	return Step.new("locker", 11, "Open the locker of Dr. Reyes", "The staff lockers are across the west corridor.", "Number 7, on the long row at the wall on the left.")
+
+
+func _nursery_step() -> Step:
+	if _nursery.stage == Nursery.Stage.DONE:
+		return _icu_step()
+	if not _is_up():
+		return _to_second(12)
+	if _nursery.stage == Nursery.Stage.PLAYED:
+		return Step.new("nurse", 12, "Talk to the nurse next door", "The small door beside the desk has opened.")
+	if _level.door_up("x 6_5 -10").was_opened or _level.door_up("z -2 -8").was_opened:
+		if not _nursery.seen_cot:
+			return Step.new("cots", 12, "Look at the twelve cots", "Eleven of them have a card. One has none.")
+		return Step.new("lullaby", 12, "Play the lullaby", "A music box stands on the desk. Its keys have pictures.", "Look up at what hangs above the cots: moon, star, star, bird.")
+	return Step.new("nursery", 12, "Open the nursery", "It is on the south corridor. The key was in the locker.", "The small door in the south corridor, or through the ward. If you go through the ward, crouch: something sleeps under the beds.")
+
+
+func _icu_step() -> Step:
+	match _icu.stage:
+		IntensiveCare.Stage.DONE:
+			return _recovery_step()
+		IntensiveCare.Stage.KEY_LIES:
+			return Step.new("surgery_key", 13, "Take the key of Surgery", "It fell on the floor beside him.")
+		IntensiveCare.Stage.FIGHT:
+			return Step.new("strong", 13, "Kill the strong ones", "Their backs are soft, and the front stops every bullet. The paddles on the carts stop all who stand near. Then run behind them.").at_once()
+	if not _is_up():
+		return _to_second(13)
+	return Step.new("icu", 13, "Get the surgery key", "Intensive care is on the north corridor. Two of them stand at the beds, with their backs to you.")
+
+
+func _recovery_step() -> Step:
+	match _recovery.stage:
+		Recovery.Stage.DONE:
+			return _lab_step()
+		Recovery.Stage.LIES:
+			return Step.new("bell", 14, "Take what she carried", "It lies on the floor beside her.")
+		Recovery.Stage.FIGHT:
+			return Step.new("bella", 14, "Shoot her mouths when she screams", "Six mouths under her coat. Shut, they feel almost nothing. She is slow: walk backward, wait for the scream, then shoot.").at_once()
+	if not _is_up():
+		return _to_second(14)
+	if _recovery.in_room(_player.global_position):
+		return Step.new("rings", 14, "Find the one who rings", "Three voices behind three curtains. A patient does not have a bell.", "The curtain at the east wall, on the side of the operating rooms.")
+	return Step.new("surgery", 14, "Go to the recovery room", "Surgery is on the east corridor. Take bullets along: you will need them.")
+
+
+func _lab_step() -> Step:
+	var ground := absf(_player.global_position.y) < 2.0
+	match _lab.stage:
+		Laboratory.Stage.DONE:
+			return Step.new("next", 16, "Mission 16 comes in the next test version", "You have the serum. What you have done is saved.")
+		Laboratory.Stage.STOPPED:
+			return Step.new("syringes", 15, "Take the three syringes", "They lie beside the machine in the laboratory.")
+		Laboratory.Stage.SPIN:
+			var left := _round(_lab.left())
+			return Step.new("spin%d" % left, 15, "Stay alive for %d seconds" % left, "It spins by itself. The narrow door leads to the blood bank: Doc does not fit through.").at_once()
+	if not ground:
+		return Step.new("first", 15, "Go down to the first floor", "The laboratory and the blood bank are on the north corridor of the first floor. The main stairs, or lift the bar at the south stairs.")
+	if _lab.stage == Laboratory.Stage.MIX:
+		return Step.new("mix", 15, "Mix the serum", "Three things stand beside the machine. The poster on the wall says in which order.", "First the blood, then the silver, then the drop.")
+	if _lab.stage == Laboratory.Stage.READY:
+		return Step.new("spinner", 15, "Start the machine", "It spins for two minutes, and they will hear it. Load the revolver, and open the narrow door to the blood bank first.")
+	if not _has(Laboratory.SILVER):
+		return Step.new("silver", 15, "Find silver", "X-ray films need silver. A brown bottle stands in the small booth at the X-ray room.")
+	if not _has(Laboratory.BLOOD):
+		return Step.new("blood", 15, "Get blood that everybody can take", "The blood bank is on the north corridor. Bella's key opens it.", "Group 0 is for everybody.")
+	return Step.new("lab", 15, "Put everything beside the machine", "The laboratory is next to the blood bank. The machine stands on the long bench in the middle.")
 
 
 func places() -> Array:
@@ -173,4 +339,36 @@ func places() -> Array:
 			return [STORE]
 		"tap":
 			return [PUMPS]
+		"steam_down", "boilers", "valves":
+			return [BOILERS]
+		"kitchen_down", "kitchen":
+			return [KITCHEN]
+		"stores", "brian", "shut_him":
+			return [STORES]
+		"tag":
+			return [_brian.brian.global_position]
+		"leave", "doc", "up", "second":
+			return [MAIN_STAIRS]
+		"cups", "list":
+			return [LOUNGE]
+		"locker", "fire":
+			return [LOCKERS]
+		"nursery", "cots":
+			return [NURSERY]
+		"lullaby":
+			return [MUSIC]
+		"nurse":
+			return [NURSE]
+		"icu", "surgery_key", "strong":
+			return [ICU]
+		"surgery", "rings", "bell":
+			return [RECOVERY]
+		"first":
+			return [MAIN_STAIRS, SOUTH_STAIRS]
+		"silver":
+			return [BOOTH]
+		"blood":
+			return [BANK]
+		"lab", "mix", "spinner", "syringes":
+			return [LAB]
 	return []

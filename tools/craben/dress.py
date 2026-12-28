@@ -9,7 +9,8 @@ OWN = {'101': ('w_public', 'f_public', 'c_plain'), '107': ('w_staff', 'f_way', '
        '104': ('w_service', 'f_staff', 'c_tiles'), '117b': ('w_staff', 'f_staff', 'c_tiles')}
 
 # Below the first floor the kinds look different.
-STYLE_OF = {'B1': {'way': ('w_service', 'f_service', 'c_plain'), 'staff': ('w_staff', 'f_staff', 'c_plain'), 'service': ('w_service', 'f_service', 'c_plain'), 'dead': ('w_emergency', 'f_service', 'c_plain')}}
+STYLE_OF = {'B1': {'way': ('w_service', 'f_service', 'c_plain'), 'staff': ('w_staff', 'f_staff', 'c_plain'), 'service': ('w_service', 'f_service', 'c_plain'), 'dead': ('w_emergency', 'f_service', 'c_plain')},
+    '2F': {'mother': ('w_private', 'f_staff', 'c_plain'), 'surgery': ('w_emergency', 'f_emergency', 'c_tiles')}}
 OWN |= {'002': ('w_service', 'f_staff', 'c_plain'), '007': ('w_outside', 'f_staff', 'c_plain'), '008': ('w_outside', 'f_staff', 'c_plain'), '009': ('w_outside', 'f_service', 'c_plain'), '013': ('w_outside', 'f_staff', 'c_plain'), '010': ('w_private', 'f_private', 'c_plain'), '005': ('w_emergency', 'f_emergency', 'c_plain'),
         '040': ('w_service', 'f_service', 'c_plain'), '041': ('w_service', 'f_service', 'c_plain')}
 
@@ -50,13 +51,29 @@ TUBES = {'1F': [
     # The dead
     (25, -13, 'x', 'off'), (24, -16.6, 'x', 'on'), (23, -28.4, 'x', 'off'), (22, -23, 'z', 'on'), (23.6, -33.4, 'z', 'on'), (24, -38, 'x', 'off'),
     # Laundry, toilets
-    (10, -20.6, 'x', 'on'), (13, -24, 'x', 'off'), (9, -16, 'x', 'on'), (-13.4, -23, 'x', 'on'), (-8.6, -23, 'x', 'off')]}
+    (10, -20.6, 'x', 'on'), (13, -24, 'x', 'off'), (9, -16, 'x', 'on'), (-13.4, -23, 'x', 'on'), (-8.6, -23, 'x', 'off')],
+    '2F': [
+    # From the main stairs along the south corridor, and round.
+    (-13, -12, 'x', 'fails'), (-7, -12, 'x', 'off'), (-1.5, -12, 'x', 'on'), (4, -12, 'x', 'off'), (9.5, -12, 'x', 'on'), (14, -12, 'x', 'off'),
+    (18, -8.6, 'z', 'on'), (18, -14, 'z', 'off'), (18, -20, 'z', 'on'), (18, -26, 'z', 'off'), (18, -31.4, 'z', 'fails'), (18, -37.4, 'z', 'off'),
+    (12.4, -28, 'x', 'off'), (6, -28, 'x', 'on'), (0, -28, 'x', 'off'), (-6, -28, 'x', 'hang'), (-12.6, -28, 'x', 'on'),
+    (-18, -3.4, 'z', 'off'), (-18, -9, 'z', 'on'), (-18, -15, 'z', 'off'), (-18, -21, 'z', 'on'), (-18, -26.4, 'z', 'off'), (-18, -31.6, 'z', 'on'),
+    # Nurses, milk, ward
+    (12, -8.4, 'x', 'on'), (12, -3, 'x', 'on'), (-25, -13, 'x', 'on'), (-25, -17.4, 'x', 'off'), (-25, -7, 'x', 'off'), (-24, -2.6, 'x', 'on'),
+    # Lounge, lockers, bunks, drugs
+    (-24, -33, 'x', 'on'), (-26, -37.6, 'x', 'off'), (-13, -33, 'x', 'on'), (-13, -37.6, 'x', 'off'), (-7, -37, 'x', 'off'), (-2, -34, 'z', 'on'),
+    # Intensive care
+    (3.4, -36.4, 'x', 'off'), (8, -36.4, 'x', 'on'), (12.6, -36.4, 'x', 'off'), (3, -31.6, 'x', 'on'), (12.6, -31.6, 'x', 'on'),
+    # Surgery
+    (22.4, -2.4, 'x', 'off'), (27.6, -7.6, 'x', 'on'), (25, -13, 'x', 'on'), (22.6, -18.4, 'x', 'on'), (27.6, -23.6, 'x', 'off'), (25, -30, 'x', 'on'), (24.4, -37, 'x', 'on'), (9, -20, 'z', 'on'),
+    (-13.4, -23, 'x', 'on'), (-8.6, -23, 'x', 'off'), (14, -24, 'z', 'on'), (14.2, -20.2, 'z', 'off')]}
 # Round shades in the lobby and in the private rooms: x, z, on.
 SHADES = {'1F': [(-4.5, -3, True), (0, -3, False), (4.5, -3, False), (-4.5, -7.4, False), (4.5, -7.4, True), (-25, -5, True), (-25, -15.2, False)],
-    'B1': [(22.6, -5, True), (27.4, -5, False)]}
+    'B1': [(22.6, -5, True), (27.4, -5, False)],
+    '2F': [(-13, -5, False), (-9, -5, True), (-5, -5, False), (.6, -4.8, True), (4.6, -4.8, False), (-27.4, -25, True), (-22.8, -25, False), (-7.4, -32.4, True)]}
 # Light without a fixture of its own: x, y, z, size, color, strength. Mostly of things that glow.
 GLOWS = {'1F': [(23.5, 1.5, -11.9, .10, WARM, 5), (22.4, 1.35, -36.4, .1, WARM, 0)],
-    'B1': []}
+    'B1': [], '2F': []}
 
 # Doors: which way it cannot be opened yet, and what he reads. By floor, along, x, z.
 SHUT = {
@@ -86,17 +103,25 @@ SHUT = {
     ('B1', 'x', 25, -10): 'COLD ROOM. Locked, and the handle is ice.',
     ('B1', 'x', 28, -20): 'COLD ROOM. Locked, and the handle is ice.',
     ('B1', 'x', 18, -40): 'The ramp for the hearse. A chain runs through both handles.',
+    ('2F', 'x', -18, -34): 'The north stairs are locked.',
+    ('2F', 'x', 18, -6): 'Something bars the doors from the other side.',
+    ('2F', 'x', -9, -14): 'The elevator does not come.',
+    ('2F', 'x', -7, -14): 'The elevator does not come.',
+    ('2F', 'z', 16, -16): 'The bed elevator does not come.',
 }
 
 # Doors that hair has grown over, and on which side it hangs.
 HAIR = {('1F', 'x', -13, -14): 1, ('B1', 'x', -13, -14): 1, ('B1', 'z', -20, -28): 1, ('B1', 'z', -20, -32): 1}
 
 SHORT = {'Records archive': 'Archive', 'Old changing room': 'Staff lockers', 'Water pumps': 'Pumps', 'Admissions + cashier': 'Admissions', 'Doctor on duty': 'Doctor on duty', 'Emergency waiting': 'Emergency', 'Emergency hall': 'Treatment hall', 'Linen + chute': 'Linen', 'Main stairs': 'Stairs A', 'North stairs': 'Stairs B', 'South stairs': 'Stairs C',
-         'Private reception': 'Private patients', 'Lift 1': 'Lift 1', 'Lift 2': 'Lift 2', 'Bed lift': 'Bed lift'}
-SIGN_STYLE = {'emergency': 'red', 'private': 'brass', 'stairs': 'white', 'service': 'white'}
+         'Private reception': 'Private patients', 'Lift 1': 'Lift 1', 'Lift 2': 'Lift 2', 'Bed lift': 'Bed lift',
+         'Maternity ward': 'Maternity', 'Newborn nursery': 'Newborns', "Nurses' station": 'Nurses', 'Milk + bath': 'Milk and bath', 'Delivery room 1': 'Delivery', 'Labor room': 'Labor', 'Family waiting': 'Family room', "Doctors' lounge": 'Doctors only', 'On-call beds': 'On call',
+         'Operating room 1': 'Operating 1', 'Operating room 2': 'Operating 2', 'Scrub + prep': 'Scrub room', "Surgeons' changing": 'Surgeons'}
+SIGN_STYLE = {'emergency': 'red', 'private': 'brass', 'stairs': 'white', 'service': 'white', 'surgery': 'red', 'mother': 'brass'}
 # Hanging from the ceiling, read from both sides: x, z, across, text of one side, text of the other.
 HANGING = {'1F': [(18, -10.6, 'x', '< Emergency', 'Emergency >'), (13.2, -12, 'z', 'Lobby', 'Emergency'), (-14.4, -12, 'z', 'Private patients', 'Lobby'), (18, -26.6, 'x', 'X-ray', 'Triage'), (-18, -30.6, 'x', 'Administration', 'Canteen'), (13.4, -28, 'z', 'Clinics', 'X-ray')],
-    'B1': [(18, -10.8, 'x', '< Archive', 'Stairs C'), (13.6, -12, 'z', 'Medical store', 'Archive >'), (18, -26.6, 'x', '< Generator', 'Laundry'), (13.4, -28, 'z', 'Generator >', 'Stairs C'), (-14.2, -12, 'z', 'Kitchen', 'Medical store')]}
+    'B1': [(18, -10.8, 'x', '< Archive', 'Stairs C'), (13.6, -12, 'z', 'Medical store', 'Archive >'), (18, -26.6, 'x', '< Generator', 'Laundry'), (13.4, -28, 'z', 'Generator >', 'Stairs C'), (-14.2, -12, 'z', 'Kitchen', 'Medical store')],
+    '2F': [(18, -10.8, 'x', '< Newborns', 'Surgery >'), (13.6, -12, 'z', 'Newborns >', 'Surgery'), (-14.4, -12, 'z', 'Delivery', 'Newborns'), (18, -26.6, 'x', 'Intensive care', 'Surgery'), (-18, -27.4, 'x', 'Doctors only', 'Delivery'), (13.4, -28, 'z', 'Doctors only', 'Surgery')]}
 
 
 def sign_of(r): return SHORT.get(r.name, r.name)
@@ -117,10 +142,12 @@ SIGNS = signs('1F') + [('Cashier', 'white'), ('Dispensary', 'white'), ('Staff on
 # The rows of the archive, and what else is written in the basement.
 LETTERS = ['A - B', 'C - E', 'F - H', 'I - L', 'M - O', 'P - R', 'S - T', 'U - Z']
 BELOW = [q for q in signs('B1') if not any(q[0] == s for s, _ in SIGNS)] + [(t, 'white') for t in LETTERS] + [('Fire axe', 'red'), ('Fuel', 'red')]
+ABOVE = [q for q in signs('2F') if not any(q[0] == s for s, _ in SIGNS + BELOW)]
 
 # Which way a thing looks when the nearest wall does not say it.
 FRONT = {('1F', 'bench', '114'): 'N', ('1F', 'cart', '115'): 'W', ('1F', 'desk', '108'): 'S', ('1F', 'desk', '102'): 'E',
-    ('B1', 'hearse', '013'): 'N', ('B1', 'curtain', '010'): 'S', ('B1', 'boiler', '007'): 'S', ('B1', 'tank', '009'): 'S', ('B1', 'tank', '008'): 'S', ('B1', 'pipe', '009'): 'S', ('B1', 'drawer', '011'): 'W', ('B1', 'crate', '007'): 'S', ('B1', 'engine', '008'): 'S'}
+    ('B1', 'hearse', '013'): 'N', ('B1', 'curtain', '010'): 'S', ('B1', 'boiler', '007'): 'S', ('B1', 'tank', '009'): 'S', ('B1', 'tank', '008'): 'S', ('B1', 'pipe', '009'): 'S', ('B1', 'drawer', '011'): 'W', ('B1', 'crate', '007'): 'S', ('B1', 'engine', '008'): 'S',
+    ('2F', 'reception', '203'): 'N', ('2F', 'reception', '212'): 'N', ('2F', 'boiler', '217'): 'W', ('2F', 'sofa', '208'): 'E'}
 
 # Small things: kind, x, y, z, turn in degrees. On the floor where y is 0.
 SMALL = {'1F': [
@@ -140,7 +167,14 @@ SMALL = {'1F': [
     ('cup_over', 18.6, 0, -13.2, 0), ('cup_over', 1.4, .76, -5.5, 30), ('cup', 2.3, .76, -5.3, 0), ('cup_over', -3.4, 0, -27.0, 80), ('cup_over', -16.9, 0, -26.6, 0), ('cup', 3.8, 0, -33.1, 0), ('cup_over', 13.0, 0, -28.8, 40),
     ('box', .6, 0, -8.9, 10), ('box', 15.4, 0, -9.4, 30), ('box', 15.3, .42, -9.45, 12), ('box', 9.9, 0, -.5, 0), ('box', -1.0, 0, -8.4, 20), ('box', -1.3, .4, -8.5, 0), ('box', -15.4, 0, -.6, 10), ('box', 6.6, 0, -39.4, 0),
     ('chair_over', 3.4, 0, -9.2, 40), ('chair', 22.0, 0, -27.0, 200), ('chair_over', 7.6, 0, -24.6, 100), ('blanket', 12.8, 0, -21.4, 0), ('blanket', 17.0, 0, -22.0, 40), ('blanket', 9.8, 0, -16.6, 20), ('blanket', 9.4, 0, -27.3, 90),
-    ('bin', 16.35, 0, -27.0, 0), ('bin_over', -11.4, 0, -10.8, 40), ('bin', 7.4, 0, -17.6, 0), ('extinguisher', -16.12, 1.0, -6.6, 270), ('extinguisher', 5.86, 1.0, -33.4, 270)]}
+    ('bin', 16.35, 0, -27.0, 0), ('bin_over', -11.4, 0, -10.8, 40), ('bin', 7.4, 0, -17.6, 0), ('extinguisher', -16.12, 1.0, -6.6, 270), ('extinguisher', 5.86, 1.0, -33.4, 270)],
+    '2F': [
+    ('wheelchair', -17.0, 0, -8.0, 160), ('wheelchair_over', 5.0, 0, -11.0, 40), ('wheelchair', 17.0, 0, -24.0, 80), ('drip', -13.2, 0, -7.6, 0), ('drip', -8.0, 0, -1.6, 0), ('drip_over', -4.0, 0, -5.6, 70), ('drip', 20.8, 0, -32.2, 0), ('drip', 3.6, 0, -39.2, 0), ('drip_over', 9.4, 0, -36.0, 20),
+    ('cup_over', -17.2, 0, -30.8, 0), ('cup_over', -18.8, 0, -24.0, 60), ('cup_over', -2.6, 0, -27.0, 100), ('cup', 12.6, 1.11, -7.35, 0), ('cup_over', 1.8, 0, -13.2, 30), ('cup_over', 18.8, 0, -12.2, 0), ('cup', -27.2, .76, -23.8, 0),
+    ('chair', -22.6, 0, -22.2, 40), ('chair_over', -23.4, 0, -33.6, 100), ('chair', -11.6, 0, -6.6, 200), ('chair_over', 5.8, 0, -33.6, 30), ('chair', 6.2, 0, -8.6, 120), ('chair_over', -22.4, 0, -13.0, 60),
+    ('blanket', -10.2, 0, -5.4, 20), ('blanket', 18.8, 0, -29.6, 100), ('blanket', -24.8, 0, -8.2, 60), ('pillow', -13.0, 0, -5.8, 30), ('pillow', -27.2, 0, -16.4, 80), ('pillow', 7.0, 0, -35.0, 10),
+    ('box', -.8, 0, -31.2, 10), ('box', 21.0, 0, -35.2, 20), ('box', 29.2, 0, -35.0, 0), ('box', 15.3, 0, -22.4, 15),
+    ('bin', -20.4, 0, -39.4, 0), ('bin', 8.6, 0, -.6, 0), ('bin_over', 15.4, 0, -29.2, 40), ('bin', 20.5, 0, -10.6, 0), ('extinguisher', -16.12, 1.0, -8.4, 270), ('extinguisher', 16.12, 1.0, -29.4, 90)]}
 # On the floor: which mark, x, z, size, turn. Coffee has run through the whole house.
 FLOOR_MARKS = {'1F': [
     ('coffee 1', 22.9, -14.2, 2.1, 0), ('coffee 3', 18.5, -20.2, 2.6, 80), ('coffee 2', 18.6, -29.8, 1.7, 30), ('coffee 1', 10.4, -11.4, 2.2, 140), ('coffee 4', 1.5, -12.4, 2.6, 10), ('coffee 2', 1.9, -7.8, 1.5, 0), ('coffee 1', -13.4, -12.6, 2.0, 45),
@@ -151,7 +185,12 @@ FLOOR_MARKS = {'1F': [
     'B1': [
     ('coffee 1', 18.2, -9.6, 1.9, 20), ('coffee 3', 17.6, -18.4, 2.6, 80), ('coffee 2', 18.4, -25.0, 1.8, 0), ('coffee 1', 10.0, -12.2, 2.4, 140), ('coffee 4', 4.2, -9.0, 1.6, 0), ('coffee 2', 9.9, -5.0, 1.6, 40), ('coffee 1', -4.0, -11.6, 2.1, 0), ('coffee 3', -12.2, -12.4, 2.2, 90),
     ('coffee 4', 8.0, -28.2, 2.4, 0), ('coffee 1', -8.6, -27.6, 2.2, 45), ('coffee 2', -18.2, -14.2, 1.7, 0), ('coffee 1', -18.4, -27.6, 2.6, 30), ('coffee 3', 1.8, -33.0, 1.8, 0), ('coffee 1', 10.6, -21.2, 1.8, 0), ('coffee 2', 11.2, -32.6, 1.7, 0), ('coffee 1', 25.4, -27.6, 1.6, 0), ('coffee 4', -10.2, -32.4, 2.0, 0),
-    ('form', 2.8, -6.6, .3, 20), ('form old', 1.0, -7.3, .3, 130), ('form', 5.2, -9.2, .3, 250), ('form', 10.1, -3.0, .3, 70), ('form old', 9.9, -7.4, .3, 10), ('form', 7.4, -3.3, .3, 160), ('form old', 12.6, -5.0, .3, 30), ('form', 11.6, -8.8, .3, 200), ('form old', 3.6, -4.8, .3, 15), ('form', 12.2, -11.0, .3, 80)]}
+    ('form', 2.8, -6.6, .3, 20), ('form old', 1.0, -7.3, .3, 130), ('form', 5.2, -9.2, .3, 250), ('form', 10.1, -3.0, .3, 70), ('form old', 9.9, -7.4, .3, 10), ('form', 7.4, -3.3, .3, 160), ('form old', 12.6, -5.0, .3, 30), ('form', 11.6, -8.8, .3, 200), ('form old', 3.6, -4.8, .3, 15), ('form', 12.2, -11.0, .3, 80)],
+    '2F': [
+    ('coffee 1', -13.2, -12.2, 2.4, 0), ('coffee 3', -7.0, -12.6, 1.8, 40), ('coffee 2', 2.4, -11.6, 2.0, 90), ('coffee 1', 18.2, -10.4, 2.0, 0), ('coffee 4', 17.8, -21.2, 2.4, 60), ('coffee 2', 18.4, -33.6, 2.0, 0), ('coffee 3', 5.0, -28.2, 2.2, 0), ('coffee 1', -10.4, -27.8, 2.4, 20),
+    ('coffee 1', -18.2, -31.6, 2.6, 80), ('coffee 2', -17.8, -18.0, 1.9, 0), ('coffee 4', -26.8, -36.6, 2.6, 0), ('coffee 1', -24.0, -33.2, 1.8, 30), ('coffee 2', -26.8, -38.6, 1.7, 0), ('coffee 3', -13.0, -33.4, 1.6, 0), ('coffee 1', 8.6, -36.6, 2.4, 0), ('coffee 2', 3.0, -34.4, 1.6, 70), ('coffee 4', 25.4, -30.0, 2.2, 0),
+    ('coffee 1', 25.0, -7.2, 2.4, 0), ('coffee 3', 23.4, -2.6, 1.7, 40), ('coffee 2', 25.2, -18.4, 1.9, 0), ('coffee 4', -25.4, -6.8, 1.8, 0), ('coffee 2', -7.4, -5.2, 1.8, 0),
+    ('form', 11.0, -8.8, .3, 20), ('form old', 9.9, -9.2, .3, 100), ('form', 17.4, -13.0, .3, 60), ('form', -17.0, -13.0, .3, 0), ('form old', -23.0, -35.0, .3, 40), ('form', -12.6, -31.4, .3, 200), ('form', 6.8, -31.2, .3, 10), ('form old', 9.6, -30.8, .3, 80), ('form', -4.0, -27.2, .3, 0)]}
 # On a wall: mark, along, wall, middle, height of its middle, width, which side of the wall: +1 looks to +z or +x.
 WALL_MARKS = {'1F': [
     ('board', 'x', -10, 25.9, 1.7, 1.5, 1), ('poster wait', 'z', 20, -5.6, 1.75, .62, 1), ('poster fees', 'z', 20, -2.6, 1.75, .62, 1), ('clock', 'x', -10, 27.9, 2.55, .42, 1), ('poster hands', 'x', -10, 21.0, 1.7, .55, -1), ('hand', 'z', 20, -12.6, 1.35, .34, 1), ('drips', 'x', -20, 23.2, 2.5, 1.5, 1),
@@ -163,4 +202,8 @@ WALL_MARKS = {'1F': [
     ('hand', 'z', 16, -13.2, 1.4, .34, 1), ('scratch 1', 'z', 20, -19.0, 1.2, 1.0, -1), ('drips', 'z', 16, -28.0, 2.5, 0, 1), ('poster hands', 'z', 20, -21.6, 1.6, .55, -1), ('hand', 'z', 20, -27.4, 1.4, .34, -1), ('scratch 2', 'x', -10, 6.6, .6, 1.0, -1), ('poster coffee', 'x', -10, 8.6, 1.6, .55, -1),
     ('hand', 'x', -14, 1.8, 1.35, .34, 1), ('drips', 'x', -26, 0.6, 2.5, 1.5, -1), ('scratch 3', 'x', -30, 3.6, .6, 1.1, 1), ('hand', 'x', -30, -7.4, 1.4, .34, 1), ('chart', 'x', -10, 1.4, 1.6, .8, 1), ('board', 'z', 0, -7.4, 1.6, 1.3, 1), ('clock', 'x', -10, 5.6, 2.5, .42, 1),
     ('scratch 1', 'z', -20, -5, 1.2, 1.5, 1), ('hand', 'z', -20, -7.0, 1.4, .34, 1), ('drips', 'z', -20, -28, 2.6, 2.4, 1), ('drips', 'x', -30, 1.0, 2.6, 2.0, -1), ('poster cross', 'z', -16, -8.0, 1.6, .55, -1),
-    ('sign Fire axe', 'z', 16, -8.0, 1.98, .5, 1), ('sign Fuel', 'x', -30, 13.2, 1.7, .5, -1)]}
+    ('sign Fire axe', 'z', 16, -8.0, 1.98, .5, 1), ('sign Fuel', 'x', -30, 13.2, 1.7, .5, -1)],
+    '2F': [
+    ('hand', 'x', -14, -10.0, 1.4, .34, 1), ('scratch 1', 'x', -10, -4.6, 1.2, 1.0, -1), ('poster hands', 'x', -10, 4.0, 1.7, .62, -1), ('board', 'x', -14, 3.4, 1.7, 1.5, 1), ('clock', 'x', -14, -1.0, 2.6, .42, 1), ('poster coffee', 'x', -26, 1.0, 1.7, .62, -1), ('drips', 'x', -30, 0.6, 2.6, 1.6, 1), ('hand', 'x', -30, -4.6, 1.4, .34, 1),
+    ('hand', 'z', 16, -14, 1.4, .34, 1), ('poster cross', 'z', 20, -25.2, 1.7, .62, -1), ('scratch 2', 'z', 20, -33.6, 1.2, 1.1, -1), ('drips', 'z', 16, -32.6, 2.6, 1.5, 1), ('poster wait', 'z', -20, -18.0, 1.7, .62, 1), ('scratch 3', 'z', -16, -23.4, 1.2, 1.0, -1), ('hand', 'z', -20, -25.0, 1.4, .34, 1),
+    ('chart', 'x', 0, -10.0, 1.7, .8, -1), ('poster hands', 'z', 8, -5.6, 1.7, .55, 1), ('clock', 'x', -30, 8.0, 2.6, .42, -1), ('chart', 'x', -30, 9.6, 1.7, .8, -1), ('poster coffee', 'z', -20, -34.4, 1.7, .62, -1), ('board', 'x', -30, -14.8, 1.7, 1.0, -1), ('drips', 'x', -40, -7.0, 2.5, 1.5, 1), ('drips', 'x', -10, 27.4, 2.6, 1.4, 1), ('hand', 'z', 20, -5.4, 1.4, .34, 1)]}

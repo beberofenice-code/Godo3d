@@ -1,7 +1,7 @@
 {
 "size": [
 2048,
-2816
+3456
 ],
 "spots": {
 "sign Stairs A": [
@@ -529,6 +529,132 @@
 "sign Fuel": [
 396,
 2532,
+384,
+96
+],
+"sign Maternity": [
+788,
+2532,
+384,
+96
+],
+"sign Newborns": [
+1180,
+2532,
+384,
+96
+],
+"sign Nurses": [
+1572,
+2532,
+384,
+96
+],
+"sign Milk and bath": [
+4,
+2636,
+384,
+96
+],
+"sign Delivery": [
+396,
+2636,
+384,
+96
+],
+"sign Labor": [
+788,
+2636,
+384,
+96
+],
+"sign Family room": [
+1180,
+2636,
+384,
+96
+],
+"sign Doctors only": [
+1572,
+2636,
+384,
+96
+],
+"sign On call": [
+4,
+2740,
+384,
+96
+],
+"sign Drug store": [
+396,
+2740,
+384,
+96
+],
+"sign Intensive care": [
+788,
+2740,
+384,
+96
+],
+"sign Operating 1": [
+1180,
+2740,
+384,
+96
+],
+"sign Scrub room": [
+1572,
+2740,
+384,
+96
+],
+"sign Operating 2": [
+4,
+2844,
+384,
+96
+],
+"sign Recovery": [
+396,
+2844,
+384,
+96
+],
+"sign Sterile supply": [
+788,
+2844,
+384,
+96
+],
+"sign Surgeons": [
+1180,
+2844,
+384,
+96
+],
+"sign < Newborns": [
+1572,
+2844,
+384,
+96
+],
+"sign Surgery >": [
+4,
+2948,
+384,
+96
+],
+"sign Newborns >": [
+396,
+2948,
+384,
+96
+],
+"sign Surgery": [
+788,
+2948,
 384,
 96
 ]

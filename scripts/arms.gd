@@ -36,11 +36,17 @@ const KINDS := {
 		"tap": "THROW", "move": "throw", "breaks": "",
 		"take": "Take the bottle", "mesh": preload("res://assets/models/bottle.res"), "icon": preload("res://assets/menu/icons/bottle.svg"),
 	},
+	"fire": {
+		"name": "Burning bottle", "does": "To throw. It burns everything within two meters of where it breaks. You too.",
+		"near": 0.0, "at": 0.0, "rest": 0.7, "hurts": 0.0, "thrown_hurts": 1.0, "left": 1, "loud": 17.0, "breath": 0.0,
+		"tap": "THROW", "move": "throw", "breaks": "",
+		"take": "Take the burning bottle", "mesh": preload("res://assets/craben/fire_bottle.res"), "icon": preload("res://assets/menu/icons/fire.svg"),
+	},
 }
 ## That one is no thing to hit with, and has a button of its own, see scripts/craben/revolver.gd.
 const GUN := preload("res://assets/craben/revolver.res")
 ## The first of these that he has is in his hand. Thrown is the last of them first.
-const IN_HAND: Array[String] = ["axe", "pipe", "knife", "dish", "bottle"]
+const IN_HAND: Array[String] = ["axe", "pipe", "knife", "dish", "bottle", "fire"]
 
 
 static func mesh_of(kind: String) -> Mesh:

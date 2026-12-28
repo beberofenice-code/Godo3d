@@ -95,6 +95,8 @@ var hunt_pace := 2.0
 var hunts_above := 1.5
 ## How fast it starts and stops, in m/s per second.
 var grip := 12.0
+## How fast it turns round, in rad per s.
+var turns := TURN_SPEED
 ## How near it must be to strike.
 var reach := 1.5
 ## How near it comes while it strikes, in m.
@@ -821,7 +823,7 @@ func _check_door() -> void:
 func _move(wanted: Vector3, delta: float) -> void:
 	if wanted != Vector3.ZERO:
 		var angle := atan2(-wanted.x, -wanted.z)
-		rotation.y = rotate_toward(rotation.y, angle, TURN_SPEED * delta)
+		rotation.y = rotate_toward(rotation.y, angle, turns * delta)
 		# Slow down for corners instead of walking sideways.
 		wanted *= clampf(cos(angle_difference(rotation.y, angle)), 0.0, 1.0)
 	velocity.x = move_toward(velocity.x, wanted.x, grip * delta)
@@ -883,7 +885,7 @@ func _bone(index: int) -> Transform3D:
 func _turn_to(at: Vector3, delta: float) -> void:
 	var to := at - global_position
 	if Vector2(to.x, to.z).length() > 0.05:
-		rotation.y = rotate_toward(rotation.y, atan2(-to.x, -to.z), TURN_SPEED * delta)
+		rotation.y = rotate_toward(rotation.y, atan2(-to.x, -to.z), turns * delta)
 
 
 func _angle_to(at: Vector3) -> float:

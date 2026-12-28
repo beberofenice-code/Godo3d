@@ -308,13 +308,23 @@ def bang(p):
     return {'Hips': (-26, 0, 3 * (left - right)), 'Spine': (-10, 0, 0), 'Chest': (-8, 8 * (right - left), 0), 'Neck': (22 + 20 * head, 0, 0), 'Head': (16 - 18 * head, 0, 16 * sin(p))}, (0, .02, -.10 + .06 * (left + right) + .12 * head), hands
 
 
+def fall(p):
+    """The end: up on his feet once more, and then on his back, his arms and legs in the air until they sink."""
+    up, high, down = keys(p, [(0, 0, 0, 0), (.22, -30, .55, 0), (.40, -6, .10, .30), (.52, 0, .0, 1), (.62, 0, .05, .9), (.72, 0, 0, 1), (1, 0, 0, 1)])
+    curl = smooth((p - .5) / .4)
+    targets = {c: (at + (0, (high + .30 * down * (1 - curl)) * (1 if 'Hand' in c else .3), 0), 20 * down) for c, at in FOOT.items()}
+    return {'Hips': (up * .6, 0, 7 * down), 'Spine': (up * .2, 0, 4 * down), 'Chest': (up * .2, 0, 0), 'Neck': (20 * down, 0, 0), 'Head': (22 * down, 0, 24 * curl)}, (0, -.02 - .46 * down, 0), targets
+
+
 print(f'{m.count} triangles, {len(sk.names)} bones')
 rest = skin(m, sk, {}, (0, 0, 0))
 print(f'rest: height {rest[:, 1].max():.3f}  long {np.ptp(rest[:, 2]):.3f} ({rest[:, 2].min():.2f} to {rest[:, 2].max():.2f})  wide {np.ptp(rest[:, 0]):.3f}  lowest {rest[:, 1].min():.3f}')
 takes = {}
-for title, args in {'Idle': (3.0, 40, idle), 'Walk': (.74, 24, run(WALK, .74, .58, .10, .012, 5)), 'Hunt': (.40, 20, run(HUNT, .40, .42, .20, .035, 9)), 'Lunge': (.95, 30, lunge), 'Bang': (1.5, 36, bang)}.items():
+for title, args in {'Idle': (3.0, 40, idle), 'Walk': (.74, 24, run(WALK, .74, .58, .10, .012, 5)), 'Hunt': (.40, 20, run(HUNT, .40, .42, .20, .035, 9)), 'Lunge': (.95, 30, lunge), 'Bang': (1.5, 36, bang), 'Fall': (2.2, 44, fall)}.items():
     worst[0] = 0.
     takes[title] = take(*args)
+for i, (r, offset) in enumerate(takes['Fall'][1]):
+    takes['Fall'][1][i] = r, offset + (0, max(0., -skin(m, sk, r, offset)[:, 1].min()), 0)
 animations = human.report(takes, m, sk)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 write_glb(OUT, 'Brian', m, sk, animations, {

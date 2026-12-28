@@ -25,16 +25,18 @@ TUBE_POWER, SHADE_POWER = 7.0, 7.5
 MOON = [.62, .60, .50, 1.1, 1.5, 2.1] + [.10, .14, .21] + [.26, .37, .56]
 SOLID = {'bed': .8, 'fine': .8, 'gurney': .95, 'exam': .8, 'optable': .9, 'desk': .78, 'bench': .5, 'sofa': .65, 'round': .76, 'counter': .92, 'reception': 1.1, 'panel': 1.8, 'cabinet': 1.95, 'locker': 1.9, 'basin': .85, 'cold': 1.9, 'plant': .5, 'safe': 1.1, 'monitor': 1.2,
          'cart': .9, 'xray': .85, 'stand': 1.75, 'hoist': 2.3, 'chute': 3.4, 'phone': 1.6, 'tree': .45, 'shelf': 2.0,
-         'gas': 1.4, 'crate': .8, 'stove': .95, 'boiler': 2.3, 'pipe': .9, 'engine': 1.6, 'tank': 2.3, 'bier': .85, 'cross': .9, 'drawer': 2.0, 'slab': .85, 'scale': 1.6, 'hearse': 1.5, 'coffin': .5, 'washer': 1.6, 'linen': .45, 'swing': 1.9}
+         'gas': 1.4, 'crate': .8, 'stove': .95, 'boiler': 2.3, 'pipe': .9, 'engine': 1.6, 'tank': 2.3, 'bier': .85, 'cross': .9, 'drawer': 2.0, 'slab': .85, 'scale': 1.6, 'hearse': 1.5, 'coffin': .5, 'washer': 1.6, 'linen': .45, 'swing': 1.9, 'cot': .95, 'crib': 1.0, 'coffee': .92, 'bunk': 1.7, 'steamer': 1.9}
 SKIP = {'stairs'}
 
 
 class Floor:
     def __init__(self, f):
         self.f, self.high = f, CLEAR[f]; self.grid = check.owners(f); self.level = LEVEL[f]
+        # Up here the courtyard is only a hole: its windows look into the night.
+        if self.level > 0: self.grid[np.isin(self.grid, [i for i, r in enumerate(ROOMS) if r.kind == 'yard'])] = -1
         self.atlas = Atlas(PER_METER); self.rooms = {}; self.solid, self.hides, self.doors, self.lamps, self.fails = [], [], [], [], []
         for i, r in enumerate(ROOMS):
-            if r.floor == f and r.kind not in SKIP and r.name != 'Air shaft' and not (r.kind == 'hidden'): self.rooms[i] = (r, Shell(self.atlas), Things(), Marks())
+            if r.floor == f and r.kind not in SKIP and r.name != 'Air shaft' and r.kind != 'hidden' and not (r.kind == 'yard' and self.level > 0): self.rooms[i] = (r, Shell(self.atlas), Things(), Marks())
 
     def at(self, x, z): return check.at(self.grid, x, z)
     def same(self, a, b): return a == b or check.is_way(a) and check.is_way(b)
@@ -185,13 +187,18 @@ class Floor:
                 yaw = {'S': 0, 'N': math.pi, 'E': math.pi / 2, 'W': -math.pi / 2}[front]; a, b = (w, d) if front in 'NS' else (d, w)
                 if r.number == '101' and kind == 'bench': yaw = math.pi if z < -2.5 else 0; a, b = w, d
                 if kind == 'reception': yaw = 0 if r.number == '101' else math.pi if False else yaw
+            if kind == 'boiler' and r.number == '217': kind = 'steamer'
             p = Piece(things, x, z, yaw); build = models.KIND[kind]
             if kind == 'shelf' and r.number == '001' and d > .55:
                 models.files(p, a, b); letters = LETTERS[2 * [-7.6, -5.8, -4.0, -2.2].index(round(z, 1)) + (0 if x > 9 else 1)]; p.box(0, 2.0, 0, 1.0, .27, .03, 'wood_dark')
                 for s in (1, -1): self.rooms[self.at(x, z)][3].on_wall('sign ' + letters, x, 2.135, z + s * .015, .94, (0, s))
                 for s in (1, -1): self.rooms[self.at(x, z)][3].on_wall('sign ' + letters, x + s * (a / 2 + .006), 1.72, z, .5, (s, 0))
-            elif kind == 'shelf': models.shelf(p, a, b, {'104': 'medicine', '108': 'files', '102': 'files', '118': 'medicine', '001': 'files', '002': 'medicine', '012': 'medicine'}.get(r.number), both=r.number in ('104', '002'))
+            elif kind == 'shelf': models.shelf(p, a, b, {'104': 'medicine', '108': 'files', '102': 'files', '118': 'medicine', '211': 'medicine', '217': 'medicine', '001': 'files', '002': 'medicine', '012': 'medicine'}.get(r.number), both=r.number in ('104', '002'))
             elif kind == 'cold' and r.number == '114': models.vending(p, a, b); self.lamp(p.P((0, 1.5, b / 2 + .12)), None, (1.0, .55, .35), .8); self.rooms[i][3].on_wall('sign Hot coffee', *p.P((0, 1.56, b / 2 + .014)), a - .16, (p.turn @ np.array([0, 0, 1.0]))[[0, 2]], glow=.8)
+            elif kind == 'cold' and r.number == '006':
+                models.freezer(p, a, b); t, g = models.FREEZER_WALL, models.FREEZER_DOOR; self.lamp(p.P((-.4, 2.24, 0)), p.P((.4, 2.24, 0)), BLUE, 4.0); wall = (a - g) / 2
+                for x0, z0, w0, d0 in ((-a / 2 + t / 2, 0, t, b), (a / 2 - t / 2, 0, t, b), (0, -b / 2 + t / 2, a, t), (-g / 2 - wall / 2, b / 2 - t / 2, wall, t), (g / 2 + wall / 2, b / 2 - t / 2, wall, t), (-a / 2 + .5, -b / 2 + .5, .6, .5), (a / 2 - .5, -b / 2 + .5, .6, .5)): c = p.P((x0, 0, z0)); self.block(c[0], c[2], w0, d0, 2.4)
+                continue
             elif kind == 'counter' and r.number in ('102', '104', '114'): models.counter(p, a, b, 'wood_light')
             else: build(p, a, b)
             if kind == 'cold' and r.number != '114': self.lamp(p.P((0, 1.55, b / 2 + .15)), None, BLUE, .9)
@@ -224,7 +231,7 @@ class Floor:
         H = self.high; r = np.random.default_rng(4)
         for x, z, along, state in TUBES[self.f]:
             i = self.at(x, z); t = self.things(i); p = Piece(t, x, z, 0 if along == 'x' else math.pi / 2, H)
-            color = COLD if ROOMS[i].number in ('111', '112', '104', '118', '011', '012') else WHITE; t.tint = color
+            color = COLD if ROOMS[i].number in ('111', '112', '104', '118', '011', '012', '211', '212', '213', '214', '215', '217') else WHITE; t.tint = color
             if state == 'fails': self.fails.append((x, z, along)); models.tube_lamp(p, 'off', t, H)
             else: models.tube_lamp(p, state, t, H)
             t.tint = None
@@ -253,8 +260,7 @@ class Floor:
             for s in ((-1, 1) if d.kind != 'single' else (-1,)):
                 w = 1.1 if d.kind == 'single' else d.width / 2 - .02; pivot = s * (.55 if d.kind == 'single' else d.width / 2); t = Things()
                 p = Piece(t, d.x, d.z, yaw).part(pivot, .01, 0); leaf(p, -s, w, 2.17, look); leaves.append((s, pivot, t))
-            self.doors.append(dict(name='%s %s' % (d.along, f'{d.x:g} {d.z:g}'), x=d.x, z=d.z, yaw=yaw, width=1.1 if d.kind == 'single' else d.width, single=d.kind == 'single', message=shut or '', shut=bool(shut), hair=(self.f, d.along, d.x, d.z) in HAIR, leaves=leaves, lined=not outer))
-            if (self.f, d.along, d.x, d.z) in HAIR: s = HAIR[(self.f, d.along, d.x, d.z)]; q = (d.x, d.z + s * .06) if d.along == 'x' else (d.x + s * .06, d.z); self.rooms[self.at(d.x + (0 if d.along == 'x' else s * .5), d.z + (s * .5 if d.along == 'x' else 0))][3].on_wall('hair', q[0], 1.25, q[1], 2.3 if d.width > 2 else 1.5, (0, s) if d.along == 'x' else (s, 0), 2.6)
+            self.doors.append(dict(name='%s %s' % (d.along, f'{d.x:g} {d.z:g}'), x=d.x, z=d.z, yaw=yaw, width=1.1 if d.kind == 'single' else d.width, single=d.kind == 'single', message=shut or '', shut=bool(shut), hair=HAIR.get((self.f, d.along, d.x, d.z), 0), leaves=leaves, lined=not outer))
             if d.note in ('front doors', 'fire exit', 'hearse ramp') and outer:
                 s = 1 if sides[0] in self.rooms else -1; p = Piece(self.things(here[0]), d.x, d.z, yaw)
                 for k in range(9): a = np.array([-.42 + k * .1, 1.08 - .10 * math.sin(k * math.pi / 9) + (.02 if k % 2 else -.02), s * .10]); p.tube(a, a + (.085, -.02, .012 if k % 2 else -.012), .014, 'steel', 5, '')

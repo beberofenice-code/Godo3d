@@ -1,10 +1,11 @@
 extends SceneTree
-## The second map, as far as it is built: the first floor and the basement of Craben Hospital, to walk
-## through, and missions 1 to 7.
+## The second map, as far as it is built: three floors of Craben Hospital, to walk
+## through, and missions 1 to 7. Missions 8 to 15 are in tests/craben_late.gd.
 ##   godot --headless --path . --fixed-fps 60 -s tests/craben.gd -- rooms
 ##   (parts: rooms, back, doors, shut, walls, menu, public, light, first, story, fight, step_back, asleep, wounds, room, card,
 ##   films, sink, bites, code, alarm, gun, death, saved, asks, looks, clara, chase, brian, late, stairs,
-##   below, below_back, below_doors, below_shut, below_walls, axe, archive, leg, shelves, fuse, crank, hold, bolts, lights, below_saved)
+##   below, below_back, below_doors, below_shut, below_walls, axe, archive, leg, shelves, fuse, crank, hold, bolts, lights, below_saved,
+##   up, up_back, up_doors, up_shut, up_walls)
 
 const LEVEL := "res://scenes/craben/craben.tscn"
 ## How fine the grid is that he walks on, in m.
@@ -34,7 +35,8 @@ func _run() -> void:
 			"light", "first", "story", "fight", "step_back", "asleep", "wounds", "room", "card",
 			"films", "sink", "bites", "code", "alarm", "gun", "death", "saved", "asks", "looks",
 			"clara", "chase", "brian", "late", "stairs",
-			"below", "below_back", "below_doors", "below_shut", "below_walls", "axe", "archive", "leg", "shelves", "fuse", "crank", "hold", "bolts", "lights", "below_saved"]):
+			"below", "below_back", "below_doors", "below_shut", "below_walls", "axe", "archive", "leg", "shelves", "fuse", "crank", "hold", "bolts", "lights", "below_saved",
+			"up", "up_back", "up_doors", "up_shut", "up_walls"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.back_to_main()
@@ -129,12 +131,12 @@ func _see_back() -> void:
 
 
 func _rooms() -> Array[Node]:
-	return level.get_node("FirstFloor/Rooms" if deep == 0.0 else "Basement/Rooms").get_children()
+	return level.get_node("%s/Rooms" % {0.0: "FirstFloor", 4.0: "SecondFloor", -4.0: "Basement"}[deep]).get_children()
 
 
 ## So its name begins on the screen.
 func _number(room: Node) -> String:
-	return ("" if deep == 0.0 else "B1") + str(room.get_meta("number")) + " "
+	return {0.0: "", 4.0: "2F", -4.0: "B1"}[deep] + str(room.get_meta("number")) + " "
 
 
 ## Down there, with every door open to him, unless the missions are tried.
@@ -150,6 +152,24 @@ func _go_below(missions := false) -> void:
 		level.door_below(title).bolted = false
 	level.get_node("Basement").visible = true
 	player.wake_at(Vector3(18, deep, -10), 0.0, false)
+	await _wait(10)
+
+
+## On the second floor, with every lock open and nobody about.
+func _go_up() -> void:
+	deep = 4.0
+	doors = level.get_node("SecondFloor/Doors").get_children()
+	_known.clear()
+	for door: DoubleDoor in doors:
+		door.required_item = ""
+	level.part("Nursery")._open(true)
+	for title in Craben.PARTS:
+		for one: Hunter in level.part(title).guests:
+			one.go_away()
+	level.part("Nursery")._nurse.free()
+	level.part("Nursery").set_physics_process(false)
+	level.get_node("SecondFloor").visible = true
+	player.wake_at(Vector3(-13, deep, -12), 0.0, false)
 	await _wait(10)
 
 
@@ -358,6 +378,33 @@ func _try_doors() -> void:
 	print("%d times" % tried)
 
 
+func _test_up() -> void:
+	_load()
+	await _go_up()
+	check(player.is_on_floor() and absf(player.global_position.y - deep) < 0.05, "he stands on the second floor")
+	await _see_rooms()
+
+
+func _test_up_back() -> void:
+	_load()
+	await _go_up()
+	await _see_back()
+
+
+func _test_up_doors() -> void:
+	_load()
+	await _go_up()
+	await _try_doors()
+
+
+func _test_up_shut() -> void:
+	_load()
+	await _wait(130)
+	await _go_up()
+	var count := await _try_shut()
+	check(count >= 4, "%d doors stay shut" % count)
+
+
 ## The others say why not.
 func _test_shut() -> void:
 	_load()
@@ -416,6 +463,12 @@ func _test_walls() -> void:
 func _test_below_walls() -> void:
 	_load()
 	await _go_below()
+	await _run_at_walls()
+
+
+func _test_up_walls() -> void:
+	_load()
+	await _go_up()
 	await _run_at_walls()
 
 
@@ -1893,7 +1946,7 @@ func _test_hold() -> void:
 	check(await _wait_for(func() -> bool: return engine.alive().is_empty(), 11.0), "and they are gone")
 	check(await _wait_for(func() -> bool: return SaveGame.read().get("lantern") == "the generator room", 4.0), "saved")
 	await _wait(16)
-	check(_goal() == "next", _goal())
+	check(_goal() == "boilers", _goal())
 	check(player.clutched <= 0.0 and not player.frozen, "he is free")
 
 

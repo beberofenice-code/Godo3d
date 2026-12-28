@@ -201,6 +201,21 @@ def cold(p, w, d):
         p.box(x + s / 2 - .09, .9, d / 2 + .05, .025, .4, .04, 'chrome')
 
 
+FREEZER_DOOR, FREEZER_WALL = 1.7, .14
+
+
+def freezer(p, w, d):
+    """The cold store of the kitchen: a room of steel, open in front. Its door is a thing of scripts/craben/freezer.gd."""
+    t = FREEZER_WALL; H = 2.4; side = (w - FREEZER_DOOR) / 2
+    for x in (-1, 1): p.box(x * (w / 2 - t / 2), 0, 0, t, H, d, 'white'); p.box(x * (FREEZER_DOOR / 2 + side / 2), 0, d / 2 - t / 2, side, H, t, 'white'); p.box(x * (FREEZER_DOOR / 2 + .03), 0, d / 2 + .01, .06, 2.16, .04, 'chrome')
+    p.box(0, 0, -d / 2 + t / 2, w, H, t, 'white'); p.box(0, H, 0, w, .10, d, 'white'); p.box(0, 2.14, d / 2 - t / 2, FREEZER_DOOR, H - 2.14, t, 'white'); p.box(0, 0, 0, w - .3, .012, d - .3, 'steel')
+    for k in range(9): p.box(-w / 2 + .5 + k * (w - 1) / 8, .02, -d / 2 + t + .01, .02, H - .1, .012, 'steel', 'k')
+    p.tube((-w / 2 + .2, 2.2, -.35), (w / 2 - .2, 2.2, -.35), .02, 'chrome', 6, '')
+    for x in (-2.1, -1.35, 1.3, 2.05): p.tube((x, 2.2, -.35), (x, 1.95, -.35), .008, 'chrome', 5, ''); p.can(x, 1.0, -.35, .13, .55, 'linen', 9, .19); p.can(x, 1.55, -.35, .19, .40, 'linen', 9, .04)
+    for x in (-w / 2 + .5, w / 2 - .5): p.box(x, .012, -d / 2 + .5, .6, .4, .5, 'wood_light'); p.box(x, .412, -d / 2 + .5, .5, .3, .42, 'paper')
+    p.box(0, 2.3, 0, .9, .06, .16, 'lamp', 'k')
+
+
 def vending(p, w, d):
     p.box(0, 0, 0, w, 1.85, d, 'vinyl_brown'); p.box(0, 1.35, d / 2 + .006, w - .1, .42, .012, 'vinyl_red', 'k'); p.box(0, .62, d / 2 + .006, w - .1, .66, .012, 'glass_dark', 'k'); p.box(w * .3, .8, d / 2 + .014, .16, .32, .01, 'keys', 'k'); p.box(-.08, .3, d / 2 + .006, w * .5, .24, .012, 'rubber', 'k')
     for k in range(4): p.can(-w * .3 + k * .13, .66, d / 2 + .02, .035, .1, 'paper', 8)
@@ -471,7 +486,48 @@ def files(p, w, d, h=2.0):
                 face_part(p.to, c, 'files', r.random() * .5, l, r.random() < .5); q.quad(((a, t * .8, dd / 2 - .01), (b, t * .8, dd / 2 - .01), (b, t * .8, -dd / 2), (a, t * .8, -dd / 2)), 'cardboard'); x += l + .02
 
 
-KIND = {'bed': bed, 'fine': lambda p, w, d: bed(p, w, d, 'fine'), 'gurney': gurney, 'exam': exam, 'optable': optable, 'desk': desk, 'bench': bench, 'sofa': sofa, 'round': table, 'counter': counter, 'reception': reception, 'panel': panel, 'cabinet': cabinet, 'locker': locker, 'basin': basin,
+def cot(p, w, d):
+    """A clear tub for a newborn on a white cart, with a card at its foot."""
+    legs(p, w - .04, d - .1, .72, 'white', .014, .02); wheels(p, w - .04, d - .1, .035); p.box(0, .3, 0, w - .04, .02, d - .12, 'white'); p.box(0, .305, .1, w - .12, .1, .3, 'linen'); p.box(0, .72, 0, w, .03, d, 'white')
+    p.box(0, .75, 0, w - .08, .06, d - .1, 'linen'); p.box(0, .805, .12, w - .1, .03, d * .5, 'blanket')
+    for x in (-1, 1): p.box(x * (w / 2 - .02), .75, 0, .012, .24, d - .04, 'frosted')
+    for z in (-1, 1): p.box(0, .75, z * (d / 2 - .02), w - .04, .24, .012, 'frosted')
+    p.box(0, .84, d / 2 - .005, .16, .1, .006, 'paper')
+
+
+def crib(p, w, d):
+    """The warm place beside the bed of the mother: a small mattress, and a heater above it."""
+    p.box(0, 0, 0, w - .2, .8, d - .1, 'cream'); p.box(0, .8, 0, w, .05, d, 'white'); p.box(0, .85, 0, w - .3, .06, d - .16, 'linen')
+    for x in (-1, 1): p.box(x * (w / 2 - .02), .85, 0, .02, .16, d, 'frosted')
+    p.box(0, .85, -d / 2 + .05, .14, 1.0, .08, 'steel'); p.box(0, 1.8, 0, .7, .1, .3, 'steel'); p.box(0, 1.785, 0, .6, .015, .2, 'lamp_off')
+
+
+def coffee(p, w, d):
+    """The kitchen of the doctors: a counter, and the machine that they all drank from."""
+    counter(p, w, d, 'wood_light', 'laminate'); m = p.part(-w * .16, .92, -.08)
+    m.box(0, 0, 0, .62, .1, .46, 'steel'); m.box(0, .1, -.14, .62, .42, .18, 'steel'); m.box(0, .52, 0, .66, .12, .48, 'chrome')
+    for x in (-.16, .16): m.can(x, .1, .06, .085, .17, 'coffee', 12, .07, 'ab'); m.can(x, .27, .06, .05, .03, 'rubber', 10); m.tube((x, .4, .06), (x, .52, .06), .05, 'rubber', 10)
+    m.box(.24, .56, .245, .05, .05, .01, 'lamp_red', 'k')
+    for k in range(5): p.can(w * .12 + k * .13, .92, -.18 + .05 * (k % 2), .04, .09, 'porcelain', 10, .045)
+    p.box(w * .4, .92, -.1, .34, .26, .28, 'white'); p.box(w * .4, 1.62, -d / 2 + .16, .9, .62, .32, 'wood_light'); p.box(-w * .34, 1.62, -d / 2 + .16, .9, .62, .32, 'wood_light')
+
+
+def bunk(p, w, d):
+    """Two beds, one above the other."""
+    for y in (.42, 1.45): p.box(0, y - .06, 0, w, .06, d, 'steel'); p.box(0, y, 0, w - .06, .14, d - .06, 'linen'); p.box(0, y + .13, d * .12, w - .04, .06, d * .64, 'blanket'); p.box(0, y + .14, -d / 2 + .26, w - .3, .1, .36, 'linen')
+    for x in (-1, 1):
+        for z in (-1, 1): p.box(x * (w / 2 - .02), 0, z * (d / 2 - .02), .045, 1.8, .045, 'steel')
+    for k in range(4): p.tube((w / 2 + .02, .36 + k * .3, d / 2 - .5), (w / 2 + .02, .36 + k * .3, d / 2 - .1), .014, 'steel', 6)
+
+
+def steamer(p, w, d):
+    """Where they boil their knives clean: a round steel door with a wheel."""
+    p.box(0, 0, 0, w, 1.9, d - .1, 'steel'); r = .56; p.tube((0, .98, d / 2 - .06), (0, .98, d / 2 + .04), r, 'chrome', 18); p.tube((0, .98, d / 2 + .04), (0, .98, d / 2 + .07), r - .12, 'steel', 18)
+    for a in range(6): p.tube((0, .98, d / 2 + .13), (.2 * math.cos(a * 1.047), .98 + .2 * math.sin(a * 1.047), d / 2 + .13), .012, 'rubber', 5, '')
+    p.box(w * .36, 1.62, d / 2 - .03, .26, .18, .02, 'keys', 'k'); p.tube((-w * .34, 1.7, d / 2 - .06), (-w * .34, 1.7, d / 2 - .02), .1, 'brass', 12); p.tube((-w * .34, 1.7, d / 2 - .02), (-w * .34, 1.7, d / 2 - .012), .08, 'paper', 12)
+
+
+KIND = {'cot': cot, 'crib': crib, 'coffee': coffee, 'bunk': bunk, 'steamer': steamer, 'lamp': lambda p, w, d: None, 'bed': bed, 'fine': lambda p, w, d: bed(p, w, d, 'fine'), 'gurney': gurney, 'exam': exam, 'optable': optable, 'desk': desk, 'bench': bench, 'sofa': sofa, 'round': table, 'counter': counter, 'reception': reception, 'panel': panel, 'cabinet': cabinet, 'locker': locker, 'basin': basin,
         'wc': wc, 'cold': cold, 'curtain': curtain, 'plant': plant, 'safe': safe, 'monitor': monitor, 'cart': cart, 'xray': xray, 'stand': stand, 'hoist': hoist, 'chute': chute, 'phone': phone, 'grate': grate, 'tree': tree, 'shelf': shelf,
         'gas': gas, 'crate': crate, 'stove': stove, 'boiler': boiler, 'pipe': pipe, 'engine': engine, 'tank': tank, 'bier': bier, 'cross': cross, 'drawer': drawer_of_dead, 'slab': slab, 'scale': scale, 'hearse': hearse, 'coffin': coffin, 'washer': washer, 'linen': linen, 'swing': locker}
 SMALL = {'wheelchair': wheelchair, 'wheelchair_over': lambda p: wheelchair(p, True), 'drip': drip, 'drip_over': lambda p: drip(p, True), 'cup': cup, 'cup_over': lambda p: cup(p, True), 'chair': chair, 'chair_over': lambda p: chair(p.part(0, .22, 0, rolled(1.52))),

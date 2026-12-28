@@ -1,9 +1,9 @@
 class_name Craben
 extends Node3D
-## Craben Hospital, the second map, on Friday 14 October 1988. Harry walks in through Emergency. So far the first floor,
-## the basement and missions 1 to 7 of docs/story/craben_missions.md: find a light, and kill the first of the sleepless are here,
-## the X-rays in scripts/craben/films.gd, the revolver in guard_room.gd, Dr. Clara and Brian in duty_room.gd, the archive in
-## archive.gd, and the generator in generator_room.gd.
+## Craben Hospital, the second map, on Friday 14 October 1988. Harry walks in through Emergency. So far the basement,
+## the first and the second floor, and missions 1 to 15 of docs/story/craben_missions.md: find a light, and kill the first of the
+## sleepless are here, the others in scripts/craben, in this order: films.gd, guard_room.gd, duty_room.gd, archive.gd,
+## generator_room.gd, steam_room.gd, brian_fight.gd, doc_chase.gd, lounge.gd, nursery.gd, icu.gd, recovery.gd, laboratory.gd.
 ## tools/craben makes the building.
 ##
 ## It saves by itself after each step, into a file of its own, as soon as nobody is after him. There are no lanterns here.
@@ -11,9 +11,15 @@ extends Node3D
 const MAP_ID := "craben_hospital"
 const FLOOR := "first floor"
 const BASEMENT := "basement"
-## Below this height he is in the basement, in m, and between these two he may see both floors from the stairs.
+const SECOND := "second floor"
+## Below this height he is in the basement, in m, and above that one on the second floor.
 const BELOW := -2.0
-const SEES_BOTH := Vector2(-3.2, -1.0)
+const ABOVE := 2.0
+## A floor is drawn while he is so far below or above it, in m: from the stairs he may see two.
+const SEES_UP := 3.2
+const SEES_DOWN := 3.0
+## Missions 8 to 15.
+const PARTS: Array[String] = ["SteamRoom", "BrianFight", "DocChase", "Lounge", "Nursery", "IntensiveCare", "Recovery", "Laboratory"]
 
 const NAME := "CRABEN HOSPITAL"
 const START := "the doors of Emergency"
@@ -23,6 +29,7 @@ const WHY := "The voice on the phone: \"He is asking for you. Come to Craben.\""
 const WHY_AFTER := 6.5
 const MISSION_DONE := "The Emergency key. It opens the doors out of here."
 const MAP := preload("res://assets/craben/map_1f.png")
+const MAP_UP := preload("res://assets/craben/map_2f.png")
 const MAP_BELOW := preload("res://assets/craben/map_b1.png")
 ## What the map shows, X and Z in m.
 const AREA := Rect2(-34, -42, 68, 44)
@@ -68,8 +75,12 @@ const DEAD_FOR := 2.6
 const BLACK_AFTER := 1.7
 
 var has_read := false
+var is_hair_gone := false
+## Off in tests that look at something else.
+var is_deadly := true
 
 var _wants_save := ""
+var _hair: Array[Hair] = []
 
 @onready var _player: Player = $Player
 @onready var doctor: Sleepless = $Sleepless
@@ -84,10 +95,10 @@ func _enter_tree() -> void:
 	Sleepless.is_known = false
 	Power.set_on(true, self)
 	var boxes: Dictionary[String, AABB] = {}
-	var names := {0: _rooms_of($Basement, "B1 ", boxes), 1: _rooms_of($FirstFloor, "", boxes)}
+	var names := {0: _rooms_of($Basement, "B1 ", boxes), 1: _rooms_of($FirstFloor, "", boxes), 2: _rooms_of($SecondFloor, "2F ", boxes)}
 	$LooseThings.places = PLACES
 	$LooseThings.drops = COFFEE
-	GameSession.building = {"name": NAME, "rooms": boxes, "start": START, "area": AREA, "floors": {0: MAP_BELOW, 1: MAP}, "names": names}
+	GameSession.building = {"name": NAME, "rooms": boxes, "start": START, "area": AREA, "floors": {0: MAP_BELOW, 1: MAP, 2: MAP_UP}, "names": names}
 
 
 ## Into boxes, where each room is, from 1 m below its floor on. Returns the names for the map, and where they stand.
@@ -128,6 +139,9 @@ func _ready() -> void:
 	$DutyRoom.lay_out()
 	$Archive.lay_out()
 	$GeneratorRoom.lay_out()
+	_hang_hair()
+	for title in PARTS:
+		part(title).lay_out()
 	doctor.died.connect(_drop_key)
 	$LooseThings.child_exiting_tree.connect(_on_taken)
 	_player.wounds.died.connect(_on_died)
@@ -152,6 +166,14 @@ func door_below(title: String) -> DoubleDoor:
 	return $Basement/Doors.get_node(title)
 
 
+func door_up(title: String) -> DoubleDoor:
+	return $SecondFloor/Doors.get_node(title)
+
+
+func part(title: String) -> Node:
+	return get_node(title)
+
+
 func lock(one: DoubleDoor, key: String, prompt: String, why: String) -> void:
 	one.required_item = key
 	one.item_prompt = prompt
@@ -166,20 +188,73 @@ func checkpoint(place: String) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	# Only the floor he is on is drawn, and both from the stairs between them.
-	$Basement.visible = _player.global_position.y < SEES_BOTH.y
-	$FirstFloor.visible = _player.global_position.y > SEES_BOTH.x
+	# Only the floor he is on is drawn, and two from the stairs between them.
+	for floor: Node3D in [$Basement, $FirstFloor, $SecondFloor]:
+		var over := _player.global_position.y - floor.position.y
+		floor.visible = over > -SEES_UP and over < SEES_DOWN
 	if _wants_save and is_quiet():
-		saving.save_at(_wants_save, BASEMENT if _player.global_position.y < BELOW else FLOOR)
+		saving.save_at(_wants_save, floor_name())
 		_wants_save = ""
-		_player.wounds.deadly = doctor.dead
+		_player.wounds.deadly = doctor.dead and is_deadly
 
 
 func is_quiet() -> bool:
 	return not _player.frozen and _player.is_on_floor() and $Films.stage != CrabenFilms.Stage.SPILLS \
 			and $GuardRoom.stage != GuardRoom.Stage.ALARM and $DutyRoom.stage != DutyRoom.Stage.CHASE \
-			and $Archive.stage != Archive.Stage.FIGHT and $GeneratorRoom.stage != GeneratorRoom.Stage.HOLD and get_tree().get_nodes_in_group("hunters").all(
+			and $Archive.stage != Archive.Stage.FIGHT and $GeneratorRoom.stage != GeneratorRoom.Stage.HOLD and not is_busy() and get_tree().get_nodes_in_group("hunters").all(
 			func(one: Hunter) -> bool: return one.away or one.state == Hunter.State.PATROL)
+
+
+## A fight of missions 8 to 15 goes on.
+func is_busy() -> bool:
+	return PARTS.any(func(title: String) -> bool: return part(title).is_fighting())
+
+
+func floor_name() -> String:
+	var high := _player.global_position.y
+	return BASEMENT if high < BELOW else SECOND if high > ABOVE else FLOOR
+
+
+# ---------------------------------------------------------------- her hair
+
+## Over the doors that it holds.
+func _hang_hair() -> void:
+	for floor: Node3D in [$Basement, $FirstFloor]:
+		for one: DoubleDoor in floor.get_node("Doors").get_children():
+			if not one.has_meta("hair"):
+				continue
+			var wide := 2.2 if one.get_node_or_null("LeafLeft") and one.get_node_or_null("LeafRight") else 1.1
+			var curtain := Hair.over(wide, 2.2)
+			one.add_child(curtain)
+			# 1: toward +X or +Z of the building.
+			var side := int(one.get_meta("hair")) * (1 if absf(one.rotation.y) < 0.1 else -1)
+			curtain.position.z = 0.09 * side
+			curtain.rotation.y = 0.0 if side > 0 else PI
+			_hair.append(curtain)
+
+
+## Steam gets into it. It lets go of the stairs and of the kitchen.
+func burn_hair(seen: bool) -> void:
+	is_hair_gone = true
+	for floor: Node3D in [$Basement, $FirstFloor]:
+		for one: DoubleDoor in floor.get_node("Doors").get_children():
+			if one.has_meta("hair"):
+				one.opens_by_hand = true
+				one.locked_message = ""
+	var last: Node = $StairsC.get_node_or_null("Hair")
+	if last:
+		if seen:
+			(last as CollisionObject3D).collision_layer = 0
+			Hair.burn(last.get_node("Mesh"), 2.4)
+		else:
+			last.queue_free()
+	for one in _hair:
+		if seen:
+			one.shrink(2.2)
+			Sounds.at(one, "hair_burns", Vector3.UP, 0.0, 30.0)
+		else:
+			one.queue_free()
+	_hair.clear()
 
 
 ## The power is out: what has a light of its own goes out as well.
@@ -206,9 +281,12 @@ func load_state(state: Dictionary) -> void:
 ## Whoever is dead has left his key, if nobody took it yet.
 func _after_resume() -> void:
 	_wants_save = ""
-	_player.wounds.deadly = doctor.dead
+	_player.wounds.deadly = doctor.dead and is_deadly
 	if doctor.dead and not _player.items.has(KEY):
 		_drop_key()
+	for title in PARTS:
+		if part(title).has_method("after_resume"):
+			part(title).after_resume()
 
 
 ## Back to the last save, or to the start if there is none.

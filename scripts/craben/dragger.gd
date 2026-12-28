@@ -175,6 +175,11 @@ func _bend_back() -> void:
 	_model().scale.y = flat
 
 
+func hear(at: Vector3, carries: float) -> void:
+	if not dead and not _lurks and not _slides:
+		super(at, carries)
+
+
 func can_see_player() -> bool:
 	if dead or _lurks or _slides or player == null or player.is_away() or _other_floor(player.global_position):
 		return false

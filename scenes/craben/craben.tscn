@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/craben/1F.scn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3"]
 [ext_resource type="Script" path="res://scripts/smooth_frames.gd" id="4"]
-[ext_resource type="NavigationMesh" path="res://scenes/craben/1F_navigation.res" id="5"]
+[ext_resource type="NavigationMesh" path="res://scenes/craben/navigation.res" id="5"]
 [ext_resource type="Script" path="res://scripts/loose_things.gd" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/characters/sleepless.tscn" id="7"]
 [ext_resource type="Script" path="res://scripts/craben/craben_goals.gd" id="8"]
@@ -17,9 +17,18 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/brian.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/craben/stairs_c.scn" id="17"]
 [ext_resource type="PackedScene" path="res://scenes/craben/B1.scn" id="18"]
-[ext_resource type="NavigationMesh" path="res://scenes/craben/B1_navigation.res" id="19"]
 [ext_resource type="Script" path="res://scripts/craben/archive.gd" id="20"]
 [ext_resource type="Script" path="res://scripts/craben/generator_room.gd" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/craben/stairs_a.scn" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/craben/2F.scn" id="23"]
+[ext_resource type="Script" path="res://scripts/craben/steam_room.gd" id="30"]
+[ext_resource type="Script" path="res://scripts/craben/brian_fight.gd" id="31"]
+[ext_resource type="Script" path="res://scripts/craben/doc_chase.gd" id="32"]
+[ext_resource type="Script" path="res://scripts/craben/lounge.gd" id="33"]
+[ext_resource type="Script" path="res://scripts/craben/nursery.gd" id="34"]
+[ext_resource type="Script" path="res://scripts/craben/icu.gd" id="35"]
+[ext_resource type="Script" path="res://scripts/craben/recovery.gd" id="36"]
+[ext_resource type="Script" path="res://scripts/craben/laboratory.gd" id="37"]
 [ext_resource type="PackedScene" path="res://scenes/craben/light_box_screen.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/craben/keypad_screen.tscn" id="14"]
 
@@ -46,6 +55,11 @@ environment = SubResource("Environment_1")
 [node name="Basement" parent="." instance=ExtResource("18")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 
+[node name="SecondFloor" parent="." instance=ExtResource("23")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+
+[node name="StairsA" parent="." instance=ExtResource("22")]
+
 [node name="StairsC" parent="." instance=ExtResource("17")]
 
 [node name="Player" parent="." instance=ExtResource("3")]
@@ -56,10 +70,6 @@ script = ExtResource("4")
 
 [node name="Navigation" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("5")
-
-[node name="NavigationBelow" type="NavigationRegion3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
-navigation_mesh = ExtResource("19")
 
 [node name="LooseThings" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("6")
@@ -113,6 +123,38 @@ player = NodePath("../Player")
 
 [node name="GeneratorRoom" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("21")
+player = NodePath("../Player")
+
+[node name="SteamRoom" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("30")
+player = NodePath("../Player")
+
+[node name="BrianFight" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("31")
+player = NodePath("../Player")
+
+[node name="DocChase" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("32")
+player = NodePath("../Player")
+
+[node name="Lounge" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("33")
+player = NodePath("../Player")
+
+[node name="Nursery" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("34")
+player = NodePath("../Player")
+
+[node name="IntensiveCare" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("35")
+player = NodePath("../Player")
+
+[node name="Recovery" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("36")
+player = NodePath("../Player")
+
+[node name="Laboratory" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("37")
 player = NodePath("../Player")
 
 [node name="LightBoxScreen" parent="." instance=ExtResource("13")]

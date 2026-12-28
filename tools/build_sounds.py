@@ -885,3 +885,71 @@ flows = unit(band(halls.normal(size=int(RATE * 1.2)), 200, 1500) * np.minimum(1,
 save('tap_turns', mix(2.4, (band(squeal, 300, 5000), 0, .6), (flows, 1.2, .5), (bubbles(1.1, 26, 120, 420), 1.25, .35)), .6, '')
 save('wall_bang', hall(mix(4.6, (boom(1.2, 41, 4), 0, 1.3), (boom(.5, 83, 9), 0, .8), (heard('impactMetal_heavy_002', .42, 45), 0, 1), (heard('doorClose_4', .42), .01, 1), (heard('impactMetal_light_001', .8, 300), .34, .25), (heard('impactMetal_light_003', .9, 300), .55, .18),
                                *[(boom(.5, 52, 9) + .8 * put(heard('footstep07', .5, 45), 0, .5), 1.55 + .62 * k, .75 * .72 ** k) for k in range(5)]), .5), .98, '')
+
+# The kettle: it boils all the time, its whistle climbs before it spits, and at the end it bursts.
+def air(long, low, high, shape): return unit(band(halls.normal(size=int(RATE * long)), low, high) * shape(t(long)))
+def whistle(long, first, last): s = t(long); way = np.interp(s / long, (0, .7, 1), (first, last, last * .7)) * (1 + .015 * np.sin(2 * np.pi * 13 * s)); return unit((np.sin(2 * np.pi * np.cumsum(way) / RATE) + .4 * np.sin(4 * np.pi * np.cumsum(way) / RATE)) * np.minimum(1, s * 6) * np.minimum(1, (long - s) * 6))
+s = t(2.4)
+boils = np.zeros(len(s))
+for _ in range(90):
+    at, f = halls.integers(len(s)), halls.uniform(120, 420); k = t(.12); boils[(at + np.arange(len(k))) % len(s)] += halls.uniform(.3, 1) * np.sin(2 * np.pi * (f * k + f * 3 * k * k)) * np.exp(-k * 40)
+save('gulp', unit(boils) + .22 * unit(band(halls.normal(size=len(s)), 1800, 6000)) * (.6 + .4 * np.sin(2 * np.pi * s / 1.2)), .55, 'characters/kettle')
+save('step', mix(.4, (heard('footstep01', .7, 60), 0, 1), (bubbles(.36, 9, 90, 260), .02, .6)), .75, 'characters/kettle')
+save('wake', mix(2.0, (whistle(1.9, 500, 1500), 0, .6), (bubbles(1.9, 60, 90, 420), 0, .8), (air(1.8, 1500, 6000, lambda s: s / 1.8), .1, .4)), .8, 'characters/kettle')
+save('grab', mix(1.5, (whistle(.56, 900, 2100), 0, .5), (air(.5, 700, 4200, lambda s: np.exp(-((s - .12) / .10) ** 2)), .50, 1), (bubbles(.8, 30, 160, 700), .5, .6), (slap(700), .56, .5)), .85, 'characters/kettle')
+save('splash', mix(1.4, (slap(500), 0, 1), (air(1.3, 2500, 8000, lambda s: np.exp(-s * 3.2)), .02, .7), (bubbles(.8, 22, 300, 900), .03, .4)), .8, 'characters/kettle')
+save('hurt', mix(1.0, (whistle(.8, 1700, 1100), 0, .5), (unit(fluid(cry(.8, (130, 190, 150, 100), ((420, 1), (1000, .8), (2300, .4)), .8, 1.2, 2.6))), 0, 1), (heard('impactMetal_heavy_000', .8, 80), 0, .5)), .85, 'characters/kettle')
+save('die', hall(mix(2.6, (whistle(.4, 1500, 2600), 0, .5), (boom(.9, 48, 5), .36, 1.2), (air(1.2, 300, 5000, lambda s: np.exp(-s * 5)), .36, 1), (heard('impactMetal_heavy_002', .7, 60), .36, .8), (bubbles(1.6, 60, 120, 700, 0, .8), .5, .5), (air(1.8, 2500, 8000, lambda s: np.exp(-s * 2)), .45, .4)), .4), .95, 'characters/kettle')
+
+# The orderly: a bed on wheels before two heavy feet, and iron on iron when somebody hits its front.
+wheels = lambda long: unit(band(halls.normal(size=int(RATE * long)), 900, 4200) * np.clip(np.sin(2 * np.pi * 9 * t(long)), 0, 1) ** 3 * np.sin(np.pi * t(long) / long))
+save('step', mix(.55, (heard('footstep07', .6, 50), 0, 1), (boom(.3, 58, 14), 0, .7), (heard('impactMetal_light_001', .8, 300), .05, .25), (wheels(.4), .1, .3)), .85, 'characters/orderly')
+save('gulp', mix(2.8, (unit(cry(1.2, (62, 74, 66), ((330, 1), (800, .5)), .6, 2.2, .8)), .1, .8), (unit(cry(1.0, (58, 50), ((300, 1), (700, .5)), .6, 2.6, .8)), 1.6, .6), (heard('creak1', .7), 1.3, .15)), .5, 'characters/orderly')
+save('wake', mix(2.0, (unit(fluid(cry(1.8, (70, 110, 150, 140, 100, 70), ((360, 1), (820, .9), (2000, .3)), .9, .9, 1.0))), 0, 1), (heard('impactMetal_heavy_000', .6, 60), .5, .5)), .9, 'characters/orderly')
+save('grab', mix(1.5, (unit(fluid(cry(.9, (90, 160, 210, 140), ((420, 1), (950, .9), (2200, .4)), .8, .9, 2.0))), 0, .8), (wheels(.4), .45, .5), (heard('impactMetal_heavy_002', .55, 50), .62, 1), (boom(.5, 54, 10), .62, .9)), .92, 'characters/orderly')
+save('clang', hall(mix(1.0, (heard('impactMetal_heavy_000', .85, 90), 0, 1), (heard('impactMetal_light_002', .7, 300), .03, .5), (tick(1450, .3), 0, .3)), .3), .85, 'characters/orderly')
+save('hurt', mix(1.1, (unit(fluid(cry(.95, (120, 210, 260, 170), ((520, 1), (1200, .9), (2500, .4)), .9, .8, 2.4))), 0, 1)), .9, 'characters/orderly')
+save('die', mix(3.2, (unit(fluid(cry(2.0, (210, 190, 130, 90, 60, 44), ((420, 1), (950, .8), (2100, .3)), .9, 1.0, 1.0))), 0, 1), (heard('impactMetal_heavy_002', .5, 45), 1.55, 1), (boom(.8, 46, 7), 1.55, 1), (heard('impactMetal_light_003', .8, 300), 1.8, .4), (bubbles(1.4, 40, 110, 420, 0, .9), 1.7, .4)), .95, 'characters/orderly')
+
+# Doc: steps that a whole floor feels, three voices that breathe over one, and his roar.
+save('step', mix(.8, (boom(.6, 43, 8), 0, 1.2), (heard('footstep07', .42, 40), 0, 1), (boom(.3, 92, 16), 0, .5), (heard('impactMetal_light_000', .9, 300), .10, .12)), .95, 'characters/doc')
+save('breath', mix(4.0, *[(unit(cry(1.5, p, ((340 + 60 * k, 1), (900 + 150 * k, .6)), .7, 2.6, .7)), .15 + .5 * k, .7 - .1 * k) for k, p in enumerate(((52, 60, 54), (84, 96, 82), (120, 140, 118)))], (unit(cry(1.3, (48, 44), ((300, 1), (800, .5)), .6, 3.0, .7)), 2.3, .7)), .6, 'characters/doc')
+save('roar', hall(mix(3.0, *[(unit(fluid(cry(2.5, p, ((q, 1), (q * 2.3, .9), (2300, .4)), .9, .9, .8))), .03 * k, v) for k, (p, q, v) in enumerate((((60, 96, 140, 130, 90, 56), 380, 1), ((140, 230, 340, 300, 190), 620, .5), ((260, 420, 610, 540, 330), 900, .35)))], (boom(1.4, 40, 3), .1, .7)), .4), .97, 'characters/doc')
+save('sweep', mix(1.3, (air(.5, 150, 1400, lambda s: np.exp(-((s - .25) / .10) ** 2)), .30, .9), (unit(fluid(cry(.8, (80, 150, 190, 110), ((400, 1), (900, .9)), .8, .9, 2.0))), 0, .7), (boom(.5, 46, 9), .56, 1), (heard('doorClose_4', .5), .57, .7)), .95, 'characters/doc')
+save('hurt', mix(1.4, *[(unit(fluid(cry(1.1, p, ((q, 1), (q * 2.2, .8)), .9, .9, 2.0))), .02 * k, .8 - .2 * k) for k, (p, q) in enumerate((((80, 130, 90), 400), ((210, 330, 240), 700)))]), .9, 'characters/doc')
+
+# Bella: heels, a lullaby hummed behind a mask, the scream of six mouths, and her bell.
+bell_note = lambda f, long, dies: unit(sum(a * np.sin(2 * np.pi * f * q * t(long)) * np.exp(-t(long) * dies * d) for q, a, d in ((1, 1, 1), (2.41, .5, 1.6), (3.9, .3, 2.4), (5.4, .15, 3.2))) * np.minimum(1, t(long) * 600))
+save('step', mix(.3, (heard('footstep00', 1.2, 200), 0, 1), (tick(900, .05), 0, .3)), .55, 'characters/bella')
+hum = lambda f, long: unit((np.sin(2 * np.pi * f * t(long) + .8 * np.sin(2 * np.pi * 5 * t(long))) + .35 * np.sin(4 * np.pi * f * t(long))) * np.sin(np.pi * t(long) / long) ** .6)
+save('gulp', hall(mix(4.2, *[(hum(f, .85), .1 + .92 * k, .8) for k, f in enumerate((294, 349, 349, 262))], (air(4.0, 400, 1800, lambda s: np.sin(np.pi * s / 4)), .1, .05)), .5), .5, 'characters/bella')
+save('wake', hall(mix(1.6, (unit(cry(1.4, (230, 260, 240, 300), ((800, 1), (1700, .7)), .3, 1.4, 1.0)), 0, 1)), .5), .6, 'characters/bella')
+save('scream', hall(mix(3.2, *[(unit(cry(2.9, tuple(q * m for q in (.7, 1.1, 1.3, 1.25, 1.3, 1.2, .8)), ((900 + 170 * k, 1), (2100 + 200 * k, .9), (3500, .5)), .5 + .1 * k, .8, .25)), .02 * k, .8 - .08 * k) for k, m in enumerate((410, 520, 612, 690, 835, 960))]), .5), .95, 'characters/bella')
+save('grab', mix(1.3, (unit(cry(.9, (420, 700, 860, 520), ((950, 1), (2200, .9), (3400, .5)), .6, .8, 1.8)), 0, .9), (air(.3, 600, 4000, lambda s: np.exp(-((s - .15) / .06) ** 2)), .42, .6), (slap(900), .60, .7)), .9, 'characters/bella')
+save('bell', hall(mix(2.6, *[(bell_note(1190, 1.5, 3.2), .16 * k, .9 - .09 * k) for k in range(5)]), .5), .8, 'characters/bella')
+save('hurt', mix(1.0, (unit(cry(.85, (560, 980, 860, 520), ((950, 1), (2100, 1), (3500, .5)), .6, .8, 2.4)), 0, 1)), .85, 'characters/bella')
+save('die', hall(mix(4.2, *[(unit(cry(2.6, tuple(q * m for q in (1.3, 1.1, .8, .5, .3)), ((900 + 170 * k, 1), (2000, .8)), .7, 1.0, .9)), .1 * k, .7) for k, m in enumerate((400, 560, 720))], (heard('footstep07', .7, 60), 2.0, .7), (bell_note(1190, 1.6, 3), 2.15, .6), (bell_note(1190, .9, 5), 2.5, .35), (bubbles(1.5, 40, 120, 460, 0, .9), 2.2, .4)), .4), .95, 'characters/bella')
+
+# Missions 8 to 15: steam out of a pipe, hair that shrinks, the door of the freezer, a wall that comes down, the paddles, fire, the
+# music box, and the machine that spins.
+s = t(4.0)
+save('steam', hall(unit(band(halls.normal(size=len(s)), 1200, 8000)) * np.minimum(1, s * 7) * np.clip((4 - s) * .9, 0, 1) + .5 * unit(band(halls.normal(size=len(s)), 200, 900)) * np.exp(-s * 1.5), .25), .85, '')
+save('hair_burns', mix(3.0, (air(2.8, 1800, 7500, lambda s: np.sin(np.pi * s / 2.8) * (.6 + .4 * np.sin(2 * np.pi * 17 * s))), 0, .8), (unit(cry(2.2, (900, 1200, 1500, 1100), ((1500, 1), (3200, .8)), .9, 1.0, .8)), .3, .25), (unit(sum(np.roll(np.pad(tick(halls.uniform(1500, 3800), .05), (0, int(RATE * 2.4))), halls.integers(int(RATE * 2.3))) for _ in range(40))), .2, .5)), .7, '')
+save('freezer_shut', hall(mix(2.4, (heard('doorClose_4', .5), 0, 1), (boom(.8, 50, 6), .02, 1), (heard('impactMetal_heavy_000', .6, 60), .30, .9), (heard('metalLatch', .5), .5, .9), (air(1.6, 500, 3000, lambda s: np.exp(-s * 2)), .55, .25)), .4), .95, '')
+save('wall_breaks', hall(mix(3.6, (boom(1.6, 38, 3), 0, 1.4), (boom(.6, 78, 8), 0, .8), (air(1.4, 90, 2400, lambda s: np.exp(-s * 4)), 0, 1.2), (heard('impactMetal_heavy_002', .4, 45), 0, .7), *[(heard('footstep0%d' % (1, 5, 7, 8)[k % 4], halls.uniform(.4, .9), 60), .15 + 2.2 * halls.random() ** 1.7, halls.uniform(.2, .7)) for k in range(26)], (air(2.6, 1500, 6000, lambda s: np.exp(-s * 1.8)), .2, .3)), .4), .98, '')
+s = t(2.2)
+way = 300 * (2.0 ** (s / 2.2 * 2.4))
+save('paddles_load', unit(np.sin(2 * np.pi * np.cumsum(way) / RATE) + .3 * np.sin(4 * np.pi * np.cumsum(way) / RATE)) * np.minimum(1, s * 5) * np.minimum(1, (2.2 - s) * 20), .4, '')
+s = t(1.1)
+save('paddles_shock', hall(mix(1.1, (unit(np.sign(np.sin(2 * np.pi * 100 * s)) * band(halls.normal(size=len(s)), 800, 7000) * np.exp(-s * 7)), 0, 1), (boom(.4, 62, 12), 0, 1), (tick(3000, .1), 0, .6)), .3), .92, '')
+save('fire_burst', hall(mix(2.8, (air(2.6, 90, 1600, lambda s: np.minimum(1, s * 14) * np.exp(-s * 1.7)), .02, 1.2), (boom(.7, 55, 7), 0, .8), (unit(sum(np.roll(np.pad(tick(halls.uniform(900, 3000), .05), (0, int(RATE * 2.4))), halls.integers(int(RATE * 2.3))) for _ in range(50))), .1, .4)), .25), .92, '')
+notes = {'moon': 523.25, 'star': 659.25, 'bird': 392.0}
+chime = lambda f, long: unit(sum(a * np.sin(2 * np.pi * f * q * t(long)) * np.exp(-t(long) * d) for q, a, d in ((1, 1, 3.2), (2.0, .3, 5), (4.07, .25, 9), (6.8, .1, 16))) * np.minimum(1, t(long) * 900))
+for name, f in notes.items(): save('box_' + name, hall(mix(1.4, (chime(f * 2, 1.3), 0, 1), (tick(3500, .03), 0, .12)), .3), .6, '')
+song = [(0, 523.25), (.5, 659.25), (1.0, 659.25), (1.5, 392.0), (2.25, 440.0), (2.75, 523.25), (3.25, 392.0), (4.0, 349.23), (4.5, 440.0), (5.0, 440.0), (5.5, 329.63), (6.25, 392.0), (6.75, 293.66), (7.25, 261.63)]
+save('craben_lullaby', hall(mix(9.6, *[(chime(f * 2, 1.6), at * 1.08 + .012 * k % .03, .8) for k, (at, f) in enumerate(song)]), .45), .6, '')
+s = t(2.0)
+spins = sum(a * np.sin(2 * np.pi * f * s) for f, a in ((92, 1), (184, .6), (276, .3), (740, .12), (1480, .06)))
+save('spinner_loop', spins * (.85 + .15 * np.sin(2 * np.pi * 7 * s)) + .5 * unit(band(halls.normal(size=len(s)), 500, 3000)), .55, '')
+save('foams_over', mix(2.4, (air(2.3, 900, 6500, lambda s: np.minimum(1, s * 5) * np.exp(-s * .9)), 0, 1), (bubbles(2.0, 80, 300, 1100), 0, .6)), .7, '')
+save('crash_cot', hall(mix(1.2, (heard('impactMetal_light_002', .7, 200), 0, 1), (heard('impactMetal_light_000', .6, 200), .12, .6)), .4), .7, '')

@@ -33,7 +33,7 @@ const SOUNDS := {
 	"hit": preload("res://assets/sounds/hit.wav"),
 }
 ## What it sounds like when it falls.
-const LANDS := {"knife": "clink", "dish": "dish", "pipe": "pipe", "bottle": "glass"}
+const LANDS := {"knife": "clink", "dish": "dish", "pipe": "pipe", "bottle": "glass", "fire": "glass"}
 
 ## Kind, where it lies, and which way it is turned, in degrees. Found with the ray of tools/place_arms.gd.
 const PLACES := [
@@ -179,7 +179,7 @@ func _flat(kind: String) -> Transform3D:
 	# Its long side is up in its own file. The dish lies on its bottom, a bottle stands.
 	var basis := Basis.IDENTITY
 	match kind:
-		"bottle":
+		"bottle", "fire":
 			basis = Basis(Vector3.RIGHT, PI)
 		"dish":
 			basis = Basis(Vector3.BACK, PI / 2.0)
@@ -255,9 +255,9 @@ func _move(one: Flying, delta: float) -> void:
 			_end(one, to)
 		return
 	one.global_position = hit.position + hit.normal * 0.03
-	if one.kind == "bottle":
+	if one.kind == "bottle" or one.kind == "fire":
 		if one.mine:
-			heard(one.global_position, Arms.KINDS.bottle.loud)
+			heard(one.global_position, Arms.KINDS[one.kind].loud)
 		_break(one)
 		return
 	if not one.touched and one.mine:
@@ -309,9 +309,11 @@ func _break(one: Flying) -> void:
 
 
 func shatter(kind: String, at: Vector3) -> void:
-	if kind == "bottle":
+	if kind == "bottle" or kind == "fire":
 		burst(at, true)
-	sound("glass" if kind == "bottle" else "clink", at)
+	sound("glass" if kind == "bottle" or kind == "fire" else "clink", at)
+	if kind == "fire":
+		Flames.light(self, player, at)
 
 
 func _forget(one: Flying) -> void:

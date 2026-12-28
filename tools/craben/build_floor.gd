@@ -8,8 +8,12 @@ const LOOK := "res://assets/craben/"
 ## On its own layer, so that a failing tube in the corridor does not shine through the walls of the rooms.
 const WAYS := 1 << 9
 const HANDS := 1 << 1
-## No floor here, or no ceiling: the stairs down, tools/craben/build_stairs.gd.
-const HOLES := {"1F Floor": Rect2(16, -6, 4, 6), "B1 Ceiling": Rect2(16, -6, 4, 6)}
+## No floor and no ceiling here: the stairs, tools/craben/build_stairs.gd.
+const HOLES := [Rect2(16, -6, 4, 6), Rect2(-16, -20, 6, 6)]
+const NO_FLOOR := "B1"
+const NO_CEILING := "2F"
+## So thick is what one bumps against up there. No thicker than the gap to the floor above.
+const CEILING := 0.4
 
 var _data: PackedByteArray
 var _root := Node3D.new()
@@ -128,6 +132,9 @@ func _door(door: Dictionary, i: int, meshes: Dictionary, to: Node) -> void:
 	doors.prompt = "Open the door" if door.single else "Open the doors"
 	if door.shut:
 		doors.locked_message = door.message
+	if door.hair:
+		# On which side it hangs, for scripts/craben/steam_room.gd.
+		doors.set_meta("hair", int(door.hair))
 	for leaf: Array in door.leaves:
 		var side: float = leaf[0]
 		var body: AnimatableBody3D = _add(AnimatableBody3D.new(), "LeafLeft" if side < 0.0 else "LeafRight", doors)
@@ -159,20 +166,32 @@ func _solid(boxes: PackedFloat32Array, head: Dictionary) -> void:
 		solid.position = Vector3(boxes[i], boxes[i + 1], boxes[i + 2])
 		area = area.expand(Vector2(boxes[i], boxes[i + 2]))
 	area = area.grow(1.0)
-	for part: Array in [["Ceiling", head.high + 0.5], ["Floor", -0.5]]:
-		var hole: Rect2 = HOLES.get(OS.get_cmdline_user_args()[0] + " " + part[0], Rect2())
-		if not hole.has_area():
-			_slab(area, part[1], part[0], body)
-			continue
-		_slab(Rect2(area.position, Vector2(area.size.x, hole.position.y - area.position.y)), part[1], part[0], body)
-		_slab(Rect2(area.position.x, hole.end.y, area.size.x, area.end.y - hole.end.y), part[1], part[0], body)
-		_slab(Rect2(area.position.x, hole.position.y, hole.position.x - area.position.x, hole.size.y), part[1], part[0], body)
-		_slab(Rect2(hole.end.x, hole.position.y, area.end.x - hole.end.x, hole.size.y), part[1], part[0], body)
+	var title := OS.get_cmdline_user_args()[0]
+	for part: Array in [["Ceiling", head.high + CEILING / 2.0, NO_CEILING, CEILING], ["Floor", -0.5, NO_FLOOR, 1.0]]:
+		var parts: Array[Rect2] = [area]
+		if part[2] != title:
+			for hole: Rect2 in HOLES:
+				var left: Array[Rect2] = []
+				for one in parts:
+					left.append_array(_without(one, hole))
+				parts = left
+		for one in parts:
+			_slab(one, part[1], part[0], body, part[3])
 
 
-func _slab(area: Rect2, y: float, its_name: String, body: Node) -> void:
+## What is left of it round the hole.
+func _without(all: Rect2, hole: Rect2) -> Array[Rect2]:
+	hole = hole.intersection(all)
+	if not hole.has_area():
+		return [all]
+	var parts: Array[Rect2] = [Rect2(all.position, Vector2(all.size.x, hole.position.y - all.position.y)), Rect2(all.position.x, hole.end.y, all.size.x, all.end.y - hole.end.y),
+			Rect2(all.position.x, hole.position.y, hole.position.x - all.position.x, hole.size.y), Rect2(hole.end.x, hole.position.y, all.end.x - hole.end.x, hole.size.y)]
+	return parts.filter(func(one: Rect2) -> bool: return one.size.x > 0.01 and one.size.y > 0.01)
+
+
+func _slab(area: Rect2, y: float, its_name: String, body: Node, thick: float) -> void:
 	var slab := BoxShape3D.new()
-	slab.size = Vector3(area.size.x, 1, area.size.y)
+	slab.size = Vector3(area.size.x, thick, area.size.y)
 	var solid: CollisionShape3D = _add(CollisionShape3D.new(), its_name, body)
 	solid.shape = slab
 	solid.position = Vector3(area.get_center().x, y, area.get_center().y)

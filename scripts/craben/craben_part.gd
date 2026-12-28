@@ -1,0 +1,139 @@
+class_name CrabenPart
+extends Node3D
+## What missions 8 to 15 of Craben have in common: whom they bring in, and how those find Harry.
+
+const UP := 4.0
+const DOWN := -4.0
+const CALLS_EVERY := 2.5
+const SLEEPLESS := preload("res://scenes/characters/sleepless.tscn")
+const DRAGGER := preload("res://scenes/characters/dragger.tscn")
+const SPILL := preload("res://scenes/characters/spill.tscn")
+const KETTLE := preload("res://scenes/characters/kettle.tscn")
+
+@export var player: Player
+
+var guests: Array[Hunter] = []
+
+var _until_call := 0.0
+
+@onready var _level: Craben = get_parent()
+
+
+func lay_out() -> void:
+	pass
+
+
+## Nothing is saved meanwhile.
+func is_fighting() -> bool:
+	return false
+
+
+## Somebody who is not here yet. His name is for the save.
+func guest(scene: PackedScene, title: String) -> Hunter:
+	var one: Hunter = scene.instantiate()
+	one.name = title
+	one.player = player
+	add_child(one)
+	one.go_away()
+	if one.has_signal("died"):
+		one.connect("died", _on_guest_died)
+	guests.append(one)
+	return one
+
+
+func _on_guest_died() -> void:
+	pass
+
+
+func alive() -> Array[Hunter]:
+	return guests.filter(func(one: Hunter) -> bool: return not one.away and not one.dead)
+
+
+func all_dead() -> bool:
+	return guests.all(func(one: Hunter) -> bool: return one.dead)
+
+
+func sees(at: Vector3) -> bool:
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(player.head.global_position, at + Vector3.UP, 1)).is_empty()
+
+
+## From one of these places, where he does not see them come.
+func send(one: Hunter, from: Array) -> void:
+	var best: Vector3 = from[0]
+	var most := -INF
+	for at: Vector3 in from:
+		var worth := at.distance_to(player.global_position) * 0.2 - (100.0 if sees(at) else 0.0) - (200.0 if at.distance_to(player.global_position) < 3.5 else 0.0)
+		if alive().any(func(other: Hunter) -> bool: return other != one and other.global_position.distance_to(at) < 1.3):
+			worth -= 50.0
+		if worth > most:
+			most = worth
+			best = at
+	var way := player.global_position - best
+	one.come(best, atan2(-way.x, -way.z))
+	one.hear(player.global_position, 120.0)
+
+
+## They do not lose him. Those who still drink are left out.
+func call_all(delta: float) -> void:
+	_until_call -= delta
+	if _until_call > 0.0:
+		return
+	_until_call = CALLS_EVERY
+	for one in alive():
+		if one is Dragger and one.is_lurking() or one is Sleepless and one.drinks:
+			continue
+		one.hear(player.global_position, 120.0)
+
+
+func pause(seconds: float) -> void:
+	await get_tree().create_timer(seconds, false, true).timeout
+
+
+## Something for the eyes, from tools/craben/build_late_props.gd.
+func show_thing(model: String, at: Vector3, turn := 0.0) -> MeshInstance3D:
+	var one := MeshInstance3D.new()
+	one.mesh = load("res://assets/craben/%s.res" % model)
+	one.material_override = preload("res://assets/craben/loose.tres")
+	one.layers = LooseThings.LAYER
+	one.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	one.position = at
+	one.rotation.y = deg_to_rad(turn)
+	add_child(one)
+	return one
+
+
+## Words on something, as on a page.
+func words(on: Node3D, text: String, at: Vector3, turned: Basis, size: float, color := Color("23180f")) -> Label3D:
+	var one := Label3D.new()
+	one.font = preload("res://assets/menu/fonts/barlow_condensed_600.woff2")
+	one.font_size = 40
+	one.outline_size = 0
+	one.pixel_size = size / 40.0
+	one.modulate = color
+	one.shaded = true
+	one.text = text
+	one.layers = 4
+	one.visibility_range_end = 9.0
+	one.transform = Transform3D(turned, at)
+	on.add_child(one)
+	return one
+
+
+## Something he can use, and what that does. ask returns the prompt.
+class Use extends StaticBody3D:
+	var ask := Callable()
+	var does := Callable()
+
+	func get_prompt(_who: Player) -> String:
+		return ask.call()
+
+	func interact(_who: Player) -> void:
+		if ask.call():
+			does.call()
+
+
+func use(model: String, at: Vector3, turn: float, reach: Vector3, title: String, ask: Callable, does: Callable, on_wall := false) -> Use:
+	var one := Use.new()
+	one.ask = ask
+	one.does = does
+	return _level.thing(one, model, at, turn, reach, title, on_wall) as Use
