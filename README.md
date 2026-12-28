@@ -125,7 +125,7 @@ Sheet `docs/sketches/systems/07_acoustic_chute_shift_director.svg`, folder `scri
 
 ## Light on the phone
 
-The phone uses the Mobile renderer. Judge light only there: the Compatibility renderer makes lamps with shadows too bright.
+Phones draw with OpenGL, which Godot calls the Compatibility renderer. Judge light only there, with `--rendering-method gl_compatibility`: on a computer the project uses the Mobile renderer, and there lamps with shadows are darker.
 
 - The flashlight (`scenes/player.tscn`) has a strength of 2.6 and fades slowly with distance (`spot_attenuation` 0.5), so that it reaches the end of a corridor without burning out a sheet of paper nearby. `scripts/lamp.gd` sets the strength each frame from that number, so change it in the scene.
 - The mist (`scenes/props/mist.tscn`) has a strength of 0.04. More than that hides what is behind it.
@@ -929,6 +929,7 @@ EASY, NORMAL and HARD are chosen on the map select, and can be changed at any ti
 - Both are signed with the same key. So each installs over the other, and the save stays. Without this key no phone takes an update.
 - The key is not in this repository. The maker of the game keeps it. `tools/build_android.sh` takes it from `KEYSTORE`, `KEYSTORE_USER` and `KEYSTORE_PASSWORD`, and builds no public version without them.
 - The credits have the licenses of the engine and of all its parts (`main_menu.gd`). They have to come with every public version. Anything new from somebody else goes in there too.
+- `docs/store` has the pictures for the page of the game: the cover, 630 x 500, and five screenshots. `tools/take_store_pictures.gd` takes them in the game itself, one at a time; the command is at its top. The stalker and the ending are left out, so that they stay a surprise.
 
 `TEST: THIRD FLOOR` in the corner of the main menu starts at the lantern on the third floor, as after mission 6, to try the stalker.
 
