@@ -384,6 +384,10 @@ mouse_filter = 1
 theme_type_variation = &"Bold"
 text = "BETTER TO BE OUT"
 
+[node name="Creator" type="Label" parent="CreditsPanel/Center/Panel/Lines/Scroll/Text"]
+theme_type_variation = &"Bold"
+text = "Created by Lareza, John Lenn"
+
 [node name="Made" type="Label" parent="CreditsPanel/Center/Panel/Lines/Scroll/Text"]
 theme_type_variation = &"Body"
 autowrap_mode = 3

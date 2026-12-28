@@ -358,6 +358,8 @@ func _test_try_out_hunt() -> void:
 
 
 func _start_try_out() -> void:
+	# The button is only in the test builds.
+	ProjectSettings.set_setting("application/config/test_build", 1)
 	await _open(MENU)
 	await _tap(_button("ThirdFloorTest"))
 	await _until(func() -> bool: return _at("LoadingScreen"))

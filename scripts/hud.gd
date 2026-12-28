@@ -71,8 +71,12 @@ var _had_touch := false
 
 func _ready() -> void:
 	_timer.timeout.connect(func() -> void: _write("", MESSAGE_SIZE))
+	var is_test: bool = ProjectSettings.get_setting("application/config/test_build", 0) > 0
+	set_process(is_test)
+	_readout.visible = is_test
 
 
+## Only in a test build: the numbers in the corner.
 func _process(_delta: float) -> void:
 	var at := _player.global_position
 	var ahead := _player.distance_ahead()
@@ -149,8 +153,9 @@ func show_working(on: bool) -> void:
 	else:
 		touch.switch_on(_had_touch)
 	_crosshair.visible = _had_crosshair and not on
-	for part: Control in [_readout, satchel, _vitals, goal, squad]:
+	for part: Control in [satchel, _vitals, goal, squad]:
 		part.visible = not on
+	_readout.visible = is_processing() and not on
 
 
 func show_saved(worked: bool) -> void:

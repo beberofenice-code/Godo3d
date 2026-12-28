@@ -17,6 +17,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# With the numbers of a test build in the corner, which take room too.
+	ProjectSettings.set_setting("application/config/test_build", 1)
 	# Never the player's own settings.
 	Settings.path = "user://settings_test_%d.cfg" % OS.get_process_id()
 	var args := OS.get_cmdline_user_args()

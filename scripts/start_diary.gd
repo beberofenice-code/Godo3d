@@ -1,5 +1,5 @@
 extends Node
-## Test builds only, take it out before the release. Notes how far the start of the hospital gets, because a phone that
+## Only in test builds, with config/test_build above 0. Notes how far the start of the hospital gets, because a phone that
 ## closes the game says nothing. After a failed start the main menu shows the notes, and each new try leaves something out.
 ## It also keeps a trail of the whole game, the lobby and co-op too. One that breaks off is shown at the next start.
 
@@ -20,7 +20,7 @@ const TRIES: Array[String] = ["normal", "without sound, shadows, culling and the
 const REASONS := {1: "closed itself", 2: "killed by a signal", 3: "LOW MEMORY", 4: "crash in Java", 5: "CRASH IN NATIVE CODE", 6: "not responding", 7: "failed to start", 9: "used too much", 10: "closed by the user", 11: "user stopped", 13: "other"}
 
 ## Tests switch it on by hand.
-var active := OS.has_feature("android")
+var active := OS.has_feature("android") and _version() != "0"
 
 var _began := 0
 var _frame := 0

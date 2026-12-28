@@ -1,6 +1,9 @@
 extends MenuScreen
 ## Sheet docs/sketches/ui/00.
 
+## Of the licenses in the credits, in one frame.
+const PARAGRAPHS := 4
+
 @export_file("*.tscn") var map_select_scene := ""
 @export_file("*.tscn") var loading_scene := ""
 @export_file("*.tscn") var lobby_scene := ""
@@ -25,10 +28,9 @@ func _ready() -> void:
 	var test_build: int = ProjectSettings.get_setting("application/config/test_build", 0)
 	%ThirdFloorTest.visible = test_build > 0
 	%ThirdFloorTest.pressed.connect(_on_third_floor_test)
-	%Version.text = "v%s · TEST %d · GODOT %d.%d" % [
-		ProjectSettings.get_setting("application/config/version"), test_build,
+	%Version.text = "v%s%s · GODOT %d.%d" % [
+		ProjectSettings.get_setting("application/config/version"), " · TEST %d" % test_build if test_build > 0 else "",
 		Engine.get_version_info().major, Engine.get_version_info().minor]
-	_licenses.text = Engine.get_license_text()
 	_play.pressed.connect(func() -> void: go_to(map_select_scene))
 	_continue.pressed.connect(_on_continue)
 	_new_game.pressed.connect(_show_ask.bind(true))
@@ -113,7 +115,45 @@ func _on_settings_closed() -> void:
 
 
 func _show_credits(shown: bool) -> void:
+	if _licenses.text == "":
+		_list_licenses()
 	_credits_panel.visible = shown
 	# Back closes the panel first, the game after that.
 	get_tree().quit_on_go_back = not shown
 	focus(_close if shown else _credits)
+
+
+## The license of the engine, and what it says about the parts it is made of. All of it has to come with the game. It is so
+## long that it only comes when he looks, and a few paragraphs in each frame.
+func _list_licenses() -> void:
+	_licenses.text = Engine.get_license_text()
+	var parts := PackedStringArray()
+	for part: Dictionary in Engine.get_copyright_info():
+		var owners := {}
+		var licenses := {}
+		for files: Dictionary in part.parts:
+			for whose: String in files.copyright:
+				owners[whose] = true
+			licenses[files.license] = true
+		parts.append("%s: © %s. %s" % [part.name, ", ".join(owners.keys()), ", ".join(licenses.keys())])
+	await _add_license("PARTS OF THE ENGINE", parts)
+	var texts := Engine.get_license_info()
+	for license: String in texts:
+		await _add_license(license.to_upper(), texts[license].split("\n\n"))
+
+
+func _add_license(title: String, paragraphs: PackedStringArray) -> void:
+	_add_text(&"Hot", title)
+	for i in range(0, paragraphs.size(), PARAGRAPHS):
+		_add_text(&"Note", "\n\n".join(paragraphs.slice(i, i + PARAGRAPHS)))
+		await get_tree().process_frame
+
+
+func _add_text(style: StringName, text: String) -> void:
+	var label := Label.new()
+	label.theme_type_variation = style
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# As wide as it will be, so that its lines are only broken once.
+	label.size.x = _licenses.size.x
+	label.text = text
+	_licenses.get_parent().add_child(label)

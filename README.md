@@ -914,17 +914,31 @@ EASY, NORMAL and HARD are chosen on the map select, and can be changed at any ti
     godot --headless --path . --fixed-fps 60 -s tests/chapel.gd -- crawl
     godot --headless --path . --fixed-fps 60 -s tests/cell.gd -- bolt
 
-## The third floor button in the test builds
+## The public version and the test builds
 
-`TEST: THIRD FLOOR` in the corner of the main menu starts at the lantern on the third floor, as after mission 6, to try the stalker. It shows only while `config/test_build` in `project.godot` is above 0: set it to 0 for the release, and the button is gone.
+`config/test_build` in `project.godot` decides. With 0 it is the version for players. Above 0 it is a test build: with a button to the third floor, the numbers in the top left corner (place, FPS, ping) and the start notes. `tests/public.gd` checks both.
+
+| | Public version | Test build |
+|---|---|---|
+| `project.godot`: `config/test_build` | 0 | its number |
+| `project.godot`: `config/version` | a new one each time, because only phones with the same version play together | stays |
+| `project.godot`: `file_logging/enable_file_logging.android` | `false` | `true`, for the start notes |
+| `export_presets.cfg`: `version/code` | one more than the last app, public or test | the same as `config/test_build` |
+| `export_presets.cfg`: `architectures/armeabi-v7a` | `true`, for phones with a 32-bit Android. 25 MB more | `false` |
+
+- Both are signed with the same key. So each installs over the other, and the save stays. Without this key no phone takes an update.
+- The key is not in this repository. The maker of the game keeps it. `tools/build_android.sh` takes it from `KEYSTORE`, `KEYSTORE_USER` and `KEYSTORE_PASSWORD`, and builds no public version without them.
+- The credits have the licenses of the engine and of all its parts (`main_menu.gd`). They have to come with every public version. Anything new from somebody else goes in there too.
+
+`TEST: THIRD FLOOR` in the corner of the main menu starts at the lantern on the third floor, as after mission 6, to try the stalker.
 
 - It saves in a file of its own until he is back in the main menu (`SaveGame.try_out()`). His real save stays as it is, and finishing the game this way unlocks nobody.
 - It starts from `maps/third_floor_start.json`. After changing what the level saves, run the tool that plays missions 1 to 6 and writes it: `godot --headless --path . --fixed-fps 60 -s tools/build_third_floor_start.gd`
 - The parts `try_out` and `try_out_hunt` of `tests/saving.gd` check it.
 
-## Start notes in the test builds
+The start notes, `scripts/start_diary.gd` (autoload `StartDiary`, Android only), say how far the start of the hospital gets. After a failed start the main menu shows a report, and each new try leaves something out: a way that worked is kept. It also keeps a trail of the whole game with the lobby and co-op, a line every 5 s. If that breaks off, the report has its end.
 
-`scripts/start_diary.gd` (autoload `StartDiary`, Android only) notes how far the start of the hospital gets. After a failed start the main menu shows a report, and each new try leaves something out: a way that worked is kept. It also keeps a trail of the whole game with the lobby and co-op, a line every 5 s. If that breaks off, the report has its end. `scripts/sound_guard.gd` works around an engine bug. Raise `config/test_build` together with `version/code`. Take both out before the release, like the FPS readout.
+`scripts/sound_guard.gd` works around a bug of the engine that closes the game. It has to stay in the public version until the engine is fixed.
 
 Phones draw with OpenGL (`rendering_method.mobile="gl_compatibility"`): in Vulkan the start takes more than twice the memory. Take pictures for the look with `--rendering-method gl_compatibility --rendering-driver opengl3`.
 

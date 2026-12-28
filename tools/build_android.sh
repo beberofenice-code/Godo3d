@@ -1,11 +1,16 @@
 #!/bin/bash
-# Builds the Android test app: tools/build_android.sh out.apk
+# Builds the Android app: tools/build_android.sh out.apk
 # Needs Godot 4.8 with its Android export templates, Java 17 or newer, and apksigner and adb (Ubuntu: apt install apksigner adb).
-# KEYSTORE is the key it is signed with. Keep it: a phone only installs an update that is signed with the same key.
+# KEYSTORE is the key it is signed with, KEYSTORE_USER its name and KEYSTORE_PASSWORD its password. Keep it: a phone only
+# installs an update that is signed with the same key. Without KEYSTORE a test build gets a key of its own.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=$(realpath -m "${1:?where to write the .apk}")
 WORK=${WORK:-$HOME/.cache/bettertobeout}
+if grep -q '^config/test_build=0$' project.godot && [ ! -f "${KEYSTORE:-}" ]; then
+	echo "The public version (config/test_build=0) is only built with its own key: set KEYSTORE." >&2
+	exit 1
+fi
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=${KEYSTORE:-$WORK/test.keystore}
 export GODOT_ANDROID_KEYSTORE_RELEASE_USER=${KEYSTORE_USER:-test}
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=${KEYSTORE_PASSWORD:-bettertobeout}
