@@ -37,9 +37,13 @@ const MOVES := {
 ## The thing's grip in his fist: up is where his thumb is.
 const IN_FIST := Transform3D(Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, -0.024, -0.086))
 ## It leans forward so far, in rad.
-const LEANS := {"knife": 0.62, "pipe": 0.42, "bottle": 0.35, "dish": 0.2}
-## The knife shows its side.
-const KNIFE_TURNS := 0.75
+const LEANS := {"axe": 0.62, "knife": 0.62, "pipe": 0.42, "bottle": 0.35, "dish": 0.2}
+## The knife and the axe show their side.
+const TURNS := {"knife": 0.75, "axe": 0.55}
+## He holds the axe higher up, in m.
+const HIGHER := {"axe": 0.19}
+## To the right, out of his sight, in rad.
+const TILTS := {"axe": 0.50}
 ## Of each survivor.
 const SLEEVES := {"lukas": Color("4d5947"), "pedro": Color("3c4f63"), "jose": Color("7d8f8b"), "harry": Color("b5622f"),
 		# Short sleeves: that is their arms.
@@ -115,7 +119,8 @@ func hold(kind: String) -> void:
 	_kind = kind
 	_right_hand.mesh = GRIP if kind else OPEN
 	_held.mesh = Arms.mesh_of(kind) if kind else null
-	_held.transform = IN_FIST * Transform3D(Basis(Vector3.RIGHT, -LEANS.get(kind, 0.0)) * Basis(Vector3.UP, KNIFE_TURNS if kind == "knife" else 0.0))
+	var lies := Basis(Vector3.BACK, -TILTS.get(kind, 0.0)) * Basis(Vector3.RIGHT, -LEANS.get(kind, 0.0)) * Basis(Vector3.UP, TURNS.get(kind, 0.0))
+	_held.transform = IN_FIST * Transform3D(lies, lies * Vector3(0, -HIGHER.get(kind, 0.0), 0))
 	if kind:
 		play("draw")
 

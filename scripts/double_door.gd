@@ -29,6 +29,10 @@ signal closed
 ## Bolted: only opens for somebody on its -Z side. After that it is open for all.
 @export var bolted := false
 @export var bolted_message := ""
+## -1: it opens for somebody on its +Z side.
+@export var bolt_side := 1.0
+## Shut, it keeps out whatever hunts him. For him it opens.
+var holds_them := false
 ## Where he steps back to when it swings toward him, seen from the door. Zero: he stays where he is.
 @export var step_to := Vector3.ZERO
 
@@ -96,7 +100,7 @@ func shuts_by_hand() -> bool:
 
 ## The bolt keeps this one out.
 func bars(who: Node3D) -> bool:
-	return bolted and not was_opened and to_local(who.global_position).z > 0.0
+	return holds_them and not is_open and who is Hunter or bolted and not was_opened and to_local(who.global_position).z * bolt_side > 0.0
 
 
 ## For the HUD: what it takes to open this.
@@ -213,7 +217,15 @@ func shut(seconds: float) -> void:
 	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	for leaf: Node3D in [_left, _right]:
 		if leaf:
+			if seconds == 0.0:
+				leaf.rotation.y = 0.0
+				continue
 			tween.tween_property(leaf, "rotation:y", 0.0, seconds)
+	if seconds == 0.0:
+		# At once, for a loaded save.
+		tween.kill()
+		_occluder.visible = true
+		return
 	# Not tween.finished: whoever opens them meanwhile stops this one.
 	await get_tree().create_timer(seconds, false, true).timeout
 	_occluder.visible = not is_open

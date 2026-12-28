@@ -65,7 +65,6 @@ func _initialize() -> void:
 	_rails()
 	_hair()
 	_lamp()
-	_basement_door()
 	var scene := PackedScene.new()
 	var done := scene.pack(_root)
 	if done == OK:
@@ -325,36 +324,3 @@ func _lamp() -> void:
 	sign.double_sided = false
 	sign.position = Vector3(19.0, HALF + 1.75, SOUTH - 0.012)
 	sign.rotation.y = PI
-
-
-## The same doors as upstairs, right below them.
-func _basement_door() -> void:
-	var floor: Node3D = load("res://scenes/craben/1F.scn").instantiate()
-	var like: DoubleDoor = floor.get_node("Doors/x 18 -6")
-	var doors: DoubleDoor = _add(DoubleDoor.new(), "BasementDoor")
-	doors.position = Vector3(18, DOWN, -6)
-	doors.rotation = like.rotation
-	doors.swings_away = true
-	doors.opens_by_hand = false
-	doors.prompt = like.prompt
-	for side: String in ["LeafLeft", "LeafRight"]:
-		var from: AnimatableBody3D = like.get_node(side)
-		var leaf: AnimatableBody3D = _add(AnimatableBody3D.new(), side, doors)
-		leaf.sync_to_physics = false
-		leaf.position = from.position
-		var shown: MeshInstance3D = _add(MeshInstance3D.new(), "Mesh", leaf)
-		shown.mesh = (from.get_node("Mesh") as MeshInstance3D).mesh.duplicate()
-		var material := ShaderMaterial.new()
-		material.shader = load(LOOK + "things.gdshader")
-		material.set_shader_parameter("things", load(LOOK + "things.png"))
-		shown.mesh.surface_set_material(0, material)
-		var solid: CollisionShape3D = _add(CollisionShape3D.new(), "Collision", leaf)
-		shown.layers = 1 | BELOW
-		solid.shape = (from.get_node("Collision") as CollisionShape3D).shape.duplicate()
-		solid.position = (from.get_node("Collision") as CollisionShape3D).position
-	var occluder: OccluderInstance3D = _add(OccluderInstance3D.new(), "Occluder", doors)
-	var shape := BoxOccluder3D.new()
-	shape.size = Vector3(2.2, 2.18, 0.05)
-	occluder.occluder = shape
-	occluder.position.y = 1.09
-	floor.free()

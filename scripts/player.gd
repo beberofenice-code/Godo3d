@@ -13,6 +13,7 @@ enum View { EYES, BEHIND, FRONT }
 
 ## A jump: how high, in m, and what it costs of his breath. He falls a little faster than a stone, or it feels like the moon.
 const JUMPS := 0.52
+const CLUTCHED := 0.12
 const JUMP_BREATH := 0.09
 const PULLED := 1.35
 ## From something he has jumped on he only gets this much higher, so nothing in the hospital can be climbed.
@@ -77,6 +78,8 @@ var wounds: Wounds
 var gun: Revolver
 ## Something holds on to him for so many seconds more: half as fast.
 var snagged := 0.0
+## Something holds him by the leg for so long, in s, see scripts/craben/dragger.gd: he hardly moves, and cannot jump.
+var clutched := 0.0
 ## The heavy thing in his arms, in a quarantine shift.
 var hauling: Haul
 var view := View.EYES
@@ -193,6 +196,9 @@ func _physics_process(delta: float) -> void:
 	if snagged > 0.0:
 		snagged -= delta
 		speed *= 0.5
+	if clutched > 0.0:
+		clutched -= delta
+		speed *= CLUTCHED
 	var direction := global_basis * Vector3(input.x, 0.0, input.y)
 	velocity.x = move_toward(velocity.x, direction.x * speed, GRIP * delta)
 	velocity.z = move_toward(velocity.z, direction.z * speed, GRIP * delta)
@@ -230,7 +236,7 @@ func _jump() -> void:
 		if Settings.value("crouch") != "hold":
 			_set_crouched(false)
 		return
-	if not is_on_floor() or hauling or snagged > 0.0 or winded:
+	if not is_on_floor() or hauling or snagged > 0.0 or clutched > 0.0 or winded:
 		return
 	var high := JUMPS if _perch < FLOOR_AGAIN else JUMPS_FROM_THERE
 	velocity.y = sqrt(2.0 * -get_gravity().y * PULLED * high)
@@ -310,6 +316,7 @@ func rest() -> void:
 	stamina = 1.0
 	winded = false
 	snagged = 0.0
+	clutched = 0.0
 	_breath.stop()
 	heart.calm()
 

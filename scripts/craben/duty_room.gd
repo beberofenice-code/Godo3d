@@ -23,7 +23,6 @@ const STAIRWELL := Rect2(16, -6, 4, 6)
 const HEAVY := "Something heavy stands behind it. The other door, by the north corridor."
 const SHUT_STAIRS := "The south stairs are locked. The sign says: BASEMENT."
 const BOLTED := "He is still out there. You leave it shut."
-const NOT_YET := "Behind it something drips. Mission 6 comes in the next test version."
 
 ## What she does, who looks where, and what is said. After TEND he is well again. MIRROR: she turns to it.
 enum Does { IDLE, TALK, TEND, MIRROR, GIVE }
@@ -89,7 +88,6 @@ class Doorway extends StaticBody3D:
 
 @onready var brian: Brian = $Brian
 @onready var _level: Craben = get_parent()
-@onready var _basement: DoubleDoor = $"../StairsC/BasementDoor"
 
 
 func _ready() -> void:
@@ -104,7 +102,6 @@ func lay_out() -> void:
 	stairs.opens_by_hand = true
 	_level.lock(stairs, KEY, "Unlock the stairs", SHUT_STAIRS)
 	stairs.closed.connect(_on_stairs_shut)
-	_basement.locked_message = NOT_YET
 	_doorway.duty = self
 	_doorway.stairs = stairs
 	_doorway.name = "Doorway"
@@ -220,7 +217,7 @@ func _go_dark() -> void:
 	_told = false
 	_lamp.visible = false
 	Sounds.on(player, "power_down")
-	Power.go_out(_level.get_node("FirstFloor"))
+	Power.go_out(_level)
 	_level.go_dark()
 	await _pause(BEATS_AFTER)
 	if stage != Stage.CHASE:
@@ -334,6 +331,6 @@ func load_state(state: Dictionary) -> void:
 		_vanish()
 		mirror.is_on = false
 		_lamp.visible = false
-		Power.set_on(false, _level.get_node("FirstFloor"))
+		Power.set_on(false, _level)
 		_level.go_dark()
 		_shut_for_good()

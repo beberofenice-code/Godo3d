@@ -460,6 +460,16 @@ func _reel(_delta: float) -> Vector3:
 	return Vector3.ZERO
 
 
+## The lamps have come on, and it cannot stand them: off to the farthest of these places.
+func shy_away(places: PackedVector3Array) -> void:
+	if not can_be_hurt():
+		return
+	patrol = places
+	_patrol_index = 0
+	_cornered = not _find_way_off()
+	_enter(State.FLEE)
+
+
 ## Until nobody sees it, see scripts/visit_director.gd. Without a director it is only gone for a while.
 func _flee(_delta: float) -> Vector3:
 	if _waited < STAGGERS:

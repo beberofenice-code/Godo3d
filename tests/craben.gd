@@ -1,18 +1,24 @@
 extends SceneTree
-## The second map, as far as it is built: the first floor of Craben Hospital, to walk through, and missions 1 to 5.
+## The second map, as far as it is built: the first floor and the basement of Craben Hospital, to walk
+## through, and missions 1 to 7.
 ##   godot --headless --path . --fixed-fps 60 -s tests/craben.gd -- rooms
 ##   (parts: rooms, back, doors, shut, walls, menu, public, light, first, story, fight, step_back, asleep, wounds, room, card,
-##   films, sink, bites, code, alarm, gun, death, saved, asks, looks, clara, chase, brian, late, stairs)
+##   films, sink, bites, code, alarm, gun, death, saved, asks, looks, clara, chase, brian, late, stairs,
+##   below, below_back, below_doors, below_shut, below_walls, axe, archive, leg, shelves, fuse, crank, hold, bolts, lights, below_saved)
 
 const LEVEL := "res://scenes/craben/craben.tscn"
 ## How fine the grid is that he walks on, in m.
 const STEP := 0.25
+## Behind doors that say why not.
+const SHUT_ROOMS: Array[String] = ["B1004 ", "B1005 ", "B1006 ", "B1011 "]
 
 var level: Craben
 var player: Player
 var doctor: Sleepless
 var doors: Array[Node] = []
 var failures := 0
+## The floor that he walks on, in m.
+var deep := 0.0
 
 
 func _initialize() -> void:
@@ -27,7 +33,8 @@ func _run() -> void:
 	for part: String in args if args else PackedStringArray(["rooms", "back", "doors", "shut", "walls", "menu", "public",
 			"light", "first", "story", "fight", "step_back", "asleep", "wounds", "room", "card",
 			"films", "sink", "bites", "code", "alarm", "gun", "death", "saved", "asks", "looks",
-			"clara", "chase", "brian", "late", "stairs"]):
+			"clara", "chase", "brian", "late", "stairs",
+			"below", "below_back", "below_doors", "below_shut", "below_walls", "axe", "archive", "leg", "shelves", "fuse", "crank", "hold", "bolts", "lights", "below_saved"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.back_to_main()
@@ -46,6 +53,7 @@ func _load(missions := false) -> void:
 	root.add_child(level)
 	current_scene = level
 	player = level.get_node("Player")
+	deep = 0.0
 	doors = level.get_node("FirstFloor/Doors").get_children()
 	doctor = level.doctor
 	if missions:
@@ -69,16 +77,29 @@ func _test_rooms() -> void:
 	await _wait(30)
 	check(player.is_on_floor() and absf(player.global_position.y) < 0.05, "he stands on the floor")
 	check(Hud.room_at(player.global_position) == "114 EMERGENCY WAITING", "in Emergency: " + Hud.room_at(player.global_position))
+	await _see_rooms()
+
+
+func _test_below() -> void:
+	_load()
+	await _go_below()
+	check(player.is_on_floor() and absf(player.global_position.y - deep) < 0.05, "he stands on the floor of the basement")
+	await _see_rooms()
+
+
+func _see_rooms() -> void:
 	var seen := {}
 	var all := _rooms()
 	for room in all.slice(0, all.size() / 2 + 1):
+		if _number(room) in SHUT_ROOMS:
+			continue
 		var way := _way_to(_middle_of(room))
 		check(not way.is_empty(), "there is a way to %s" % room.name)
 		if way.is_empty():
 			continue
 		await _walk(way)
 		var now := Hud.room_at(player.global_position)
-		check(now.begins_with(str(room.get_meta("number")) + " "), "he walks into %s (%s)" % [room.name, now])
+		check(now.begins_with(_number(room)), "he walks into %s (%s)" % [room.name, now])
 		seen[now] = true
 	print("%d rooms walked" % seen.size())
 
@@ -87,16 +108,49 @@ func _test_rooms() -> void:
 func _test_back() -> void:
 	_load()
 	await _wait(30)
+	await _see_back()
+
+
+func _test_below_back() -> void:
+	_load()
+	await _go_below()
+	await _see_back()
+
+
+func _see_back() -> void:
 	var rooms := _rooms()
 	rooms.reverse()
 	for room: Node3D in rooms.slice(0, rooms.size() / 2 + 2):
+		if _number(room) in SHUT_ROOMS:
+			continue
 		var way := _way_to(_middle_of(room))
 		await _walk(way)
-		check(Hud.room_at(player.global_position).begins_with(str(room.get_meta("number")) + " "), "he walks into %s" % room.name)
+		check(Hud.room_at(player.global_position).begins_with(_number(room)), "he walks into %s" % room.name)
 
 
 func _rooms() -> Array[Node]:
-	return level.get_node("FirstFloor/Rooms").get_children()
+	return level.get_node("FirstFloor/Rooms" if deep == 0.0 else "Basement/Rooms").get_children()
+
+
+## So its name begins on the screen.
+func _number(room: Node) -> String:
+	return ("" if deep == 0.0 else "B1") + str(room.get_meta("number")) + " "
+
+
+## Down there, with every door open to him, unless the missions are tried.
+func _go_below(missions := false) -> void:
+	deep = -4.0
+	doors = level.get_node("Basement/Doors").get_children()
+	_known.clear()
+	if missions:
+		return
+	level.get_node("Archive")._give_way()
+	level.get_node("Archive")._open_store()
+	for title in GeneratorRoom.BOLTED:
+		level.door_below(title).bolted = false
+	level.get_node("Basement").visible = true
+	player.wake_at(Vector3(18, deep, -10), 0.0, false)
+	await _wait(10)
 
 
 ## A free place in it, as near to its middle as there is.
@@ -106,7 +160,7 @@ func _middle_of(room: Node3D) -> Vector2:
 	for x in range(0, int(box.size.x / STEP)):
 		for z in range(0, int(box.size.y / STEP)):
 			var at := (box.position + Vector2(x, z) * STEP).snapped(Vector2.ONE * STEP)
-			if at.distance_to(box.get_center()) < best.distance_to(box.get_center()) and _free(at) and Hud.room_at(Vector3(at.x, 0, at.y)).begins_with(str(room.get_meta("number")) + " "):
+			if at.distance_to(box.get_center()) < best.distance_to(box.get_center()) and _free(at) and Hud.room_at(Vector3(at.x, deep, at.y)).begins_with(_number(room)):
 				best = at
 	return best
 
@@ -123,7 +177,7 @@ func _free(at: Vector2) -> bool:
 	shape.height = 1.5
 	var ask := PhysicsShapeQueryParameters3D.new()
 	ask.shape = shape
-	ask.transform.origin = Vector3(at.x, 0.95, at.y)
+	ask.transform.origin = Vector3(at.x, deep + 0.95, at.y)
 	ask.collision_mask = 5
 	ask.exclude = [player.get_rid()]
 	for door: DoubleDoor in doors:
@@ -255,6 +309,18 @@ func _look_at(at: Vector3) -> void:
 func _test_doors() -> void:
 	_load()
 	await _wait(30)
+	await _try_doors()
+
+
+func _test_below_doors() -> void:
+	_load()
+	await _go_below()
+	for title in GeneratorRoom.SMALL:
+		await level.door_below(title).shut(0.1)
+	await _try_doors()
+
+
+func _try_doors() -> void:
 	var tried := 0
 	for door: DoubleDoor in doors:
 		if not door.opens_by_hand:
@@ -297,12 +363,28 @@ func _test_shut() -> void:
 	_load()
 	# Until the first words have come.
 	await _wait(130)
+	var count := await _try_shut()
+	check(count >= 9, "%d doors stay shut" % count)
+
+
+func _test_below_shut() -> void:
+	_load()
+	await _wait(130)
+	await _go_below()
+	var count := await _try_shut()
+	check(count >= 5, "%d doors stay shut" % count)
+
+
+func _try_shut() -> int:
 	var count := 0
 	for door: DoubleDoor in doors:
 		if door.opens_by_hand:
 			continue
 		count += 1
 		check(door.locked_message.length() > 10, "%s says: %s" % [door.name, door.locked_message])
+		# Nobody gets there yet.
+		if door.name == "x -27_5 -10":
+			continue
 		var reached := false
 		for side: float in [1.0, -1.0]:
 			var at := door.to_global(Vector3(0.3, 0, side * 1.1))
@@ -321,13 +403,23 @@ func _test_shut() -> void:
 				check((player.hud.get_node("Message") as Label).text == door.locked_message, "he reads it at %s, not: %s" % [door.name, (player.hud.get_node("Message") as Label).text])
 				check(not door.is_open, "it stays shut")
 		check(reached, "he can try %s" % door.name)
-	check(count >= 9, "%d doors stay shut" % count)
+	return count
 
 
 ## Nowhere out of the building or through its floor: he runs against the walls from many places.
 func _test_walls() -> void:
 	_load()
 	await _wait(30)
+	await _run_at_walls()
+
+
+func _test_below_walls() -> void:
+	_load()
+	await _go_below()
+	await _run_at_walls()
+
+
+func _run_at_walls() -> void:
 	for door: DoubleDoor in doors:
 		if door.opens_by_hand:
 			door.open(true)
@@ -340,13 +432,13 @@ func _test_walls() -> void:
 		var at := _middle_of(room)
 		if not at.is_finite():
 			continue
-		player.wake_at(Vector3(at.x, 0, at.y), random.randf() * TAU, false)
+		player.wake_at(Vector3(at.x, deep, at.y), random.randf() * TAU, false)
 		player.touch_move = Vector2(0, -1)
 		Input.action_press("run")
 		await _wait(110)
 		Input.action_release("run")
 		player.stamina = 1.0
-		most = maxf(most, absf(player.global_position.y))
+		most = maxf(most, absf(player.global_position.y - deep))
 		var here := Hud.room_at(player.global_position)
 		check(here != "OUTSIDE", "from %s he ends in %s" % [room.name, here])
 	player.touch_move = Vector2.ZERO
@@ -388,7 +480,10 @@ func _test_menu() -> void:
 	var map: MapScreen = menu.get_node("Map")
 	menu._on_map()
 	check(map.view.floor == 1 and (map.floors[2] as Button).disabled == false, "the map shows this floor")
-	check((map.floors[0] as Button).disabled and (map.floors[3] as Button).disabled, "and no other")
+	check((map.floors[0] as Button).disabled and not (map.floors[3] as Button).disabled, "and the basement, but no other")
+	(map.floors[3] as Button).pressed.emit()
+	await _wait(3)
+	check(map.view.floor == 0, "the map of the basement")
 	map.go_back()
 	menu.resume()
 	menu._on_leave()
@@ -1404,12 +1499,18 @@ func _test_stairs() -> void:
 	for part: Array in [[Vector2(19, -4.4), 0.0], [Vector2(19, -0.8), -2.0], [Vector2(17, -0.8), -2.0], [Vector2(17, -4.9), -4.0], [Vector2(18, -4.9), -4.0]]:
 		await _straight(part[0])
 		check(absf(player.global_position.y - part[1]) < 0.12, "%s: %.2f m" % [part[0], player.global_position.y])
-	var door: DoubleDoor = level.get_node("StairsC/BasementDoor")
+	var door := level.door_below("x 18 -6")
+	check(level.get_node("Basement").visible and not level.get_node("FirstFloor").visible, "only the basement is drawn")
+	check(_goal() == "axe", _goal())
 	_look_at(door.global_position + Vector3(0.3, 1.2, 0))
 	await _wait(4)
 	check(player.interaction_target() == door, "the door of the basement")
 	await _tap("interact")
-	check(_says() == DutyRoom.NOT_YET, _says())
+	await _wait(90)
+	check(door.is_open, "it opens")
+	await _straight(Vector2(18, -8))
+	check(Hud.room_at(player.global_position).begins_with("B1") and player.is_on_floor(), Hud.room_at(player.global_position))
+	await _straight(Vector2(18, -5.2))
 	for part: Array in [[Vector2(17, -4.9), -4.0], [Vector2(17, -0.8), -2.0], [Vector2(19, -0.8), -2.0], [Vector2(19, -4.4), 0.0], [Vector2(17, -4.8), 0.0]]:
 		await _straight(part[0])
 		check(absf(player.global_position.y - part[1]) < 0.12, "%s: %.2f m" % [part[0], player.global_position.y])
@@ -1424,6 +1525,497 @@ func _test_stairs() -> void:
 	await _tap("interact")
 	check(_says() == DutyRoom.BOLTED and not level.door(DutyRoom.STAIRS).is_open, _says())
 	check(duty.brian.away, "and nobody is there")
+
+
+# ---------------------------------------------------------------- the basement
+
+## Mission 5 is done. fused, tap and the stage: how far he is with the generator.
+func _load_below(at: Vector3, archive := Archive.Stage.SHUT, fused := false, tap := false, engine := GeneratorRoom.Stage.COLD) -> void:
+	await _load_duty(at, DutyRoom.Stage.DONE)
+	_go_below(true)
+	if archive > Archive.Stage.SHUT:
+		if archive == Archive.Stage.CLEAR:
+			for i in 3:
+				_archive().draggers[i].load_state({"dead": true, "at": [6.0 + i, -4.0, -8.8], "facing": 1.0})
+		_archive().load_state({"stage": archive, "broken": true})
+		player.fight.take("axe", 0)
+	if fused or tap or engine != GeneratorRoom.Stage.COLD:
+		_engine().load_state({"stage": engine, "fused": fused, "tap": tap})
+	await _wait(10)
+
+
+func _archive() -> Archive:
+	return level.get_node("Archive")
+
+
+func _engine() -> GeneratorRoom:
+	return level.get_node("GeneratorRoom")
+
+
+## Looks at one of them and beats it until it is dead.
+func _beat(one: Hunter, seconds := 20.0) -> void:
+	for i in int(seconds * 60.0):
+		if one.dead:
+			break
+		_look_at(one.middle())
+		if one.can_be_hurt() and Vector2(one.global_position.x - player.global_position.x, one.global_position.z - player.global_position.z).length() < 1.9 and i % 4 == 0:
+			Input.action_press("attack")
+			await physics_frame
+			Input.action_release("attack")
+		await physics_frame
+
+
+## The glass, the axe, and the doors that only the axe opens.
+func _test_axe() -> void:
+	await _load_below(Vector3(14, -4, -11.6))
+	check(_goal() == "axe", _goal())
+	for title in Archive.DOORS:
+		var door := level.door_below(title)
+		check(door.locked_message == Archive.JAMMED and not door.opens_by_hand, "%s holds" % title)
+	var box: StaticBody3D = level.get_node("AxeBox")
+	await _go_and_use(box, Vector2(17.0, -8.0))
+	check(_archive().broken and not _archive()._pane.visible and _archive()._axe.visible and _goal() == "axe", "the glass is gone, the axe hangs there")
+	_look_at(box.global_position)
+	await _wait(4)
+	check(_archive().BREAK != box.get_prompt(player) and player.interaction_target() == box, box.get_prompt(player))
+	await _tap("interact")
+	check(player.fight.count("axe") == 1 and not _archive()._axe.visible, "he has it")
+	await _wait(20)
+	check(player.hands._kind == "axe" and player.fight.in_hand().kind == "axe", "in his hand: " + player.hands._kind)
+	check(SaveGame.read().get("lantern") == "the fire axe" and SaveGame.read().get("floor") == "basement", "saved")
+	check(_goal() == "archive", _goal())
+	# He keeps it, and throws the other things.
+	check(player.fight.to_throw().kind == "pipe", "he throws the pipe: %s" % player.fight.to_throw())
+	player.fight.belt = player.fight.belt.filter(func(one: Dictionary) -> bool: return one.kind == "axe")
+	check(player.fight.to_throw().is_empty() and player.fight.has_room(), "but never the axe")
+	await _tap("throw")
+	check(player.fight.count("axe") == 1 and _says() == Fight.KEEPS, _says())
+	for i in Fight.BELT:
+		check(player.fight.has_room(), "room for thing %d" % (i + 1))
+		player.fight.take("knife", 1)
+	check(not player.fight.has_room() and player.fight.count("axe") == 1, "the axe takes none of it")
+	var door := level.door_below(Archive.DOORS[0])
+	await _walk(_way_to(Vector2(12, -11)))
+	check(door.get_prompt(player) == Archive.BREAK_DOOR, door.get_prompt(player))
+	await _use(door)
+	check(door.is_open and _says() == Archive.BROKEN, _says())
+	check(door.get_prompt(player) == "Shut the doors", door.get_prompt(player))
+	check(_goal() == "file", _goal())
+	# Walls wear out nothing.
+	_look_at(Vector3(14, -2.6, -10))
+	for i in 12:
+		await _tap("attack")
+		await _wait(66)
+	check(player.fight.count("axe") == 1, "it never breaks")
+
+
+## The letters, the file, and three hands.
+func _test_archive() -> void:
+	await _load_below(Vector3(12, -4, -9.0), Archive.Stage.SEARCH)
+	var archive := _archive()
+	level.door_below(Archive.DOORS[0]).unlock()
+	await _wait(20)
+	check(_goal() == "file", _goal())
+	check(archive.draggers.all(func(one: Dragger) -> bool: return one.is_lurking() and one.threat() < 0.6), "they lie there")
+	var third: StaticBody3D = archive.get_node("Shelf3")
+	await _walk(_way_to(Vector2(13, -6.75)))
+	_look_at(third.global_position)
+	await _wait(4)
+	check(player.interaction_target() == third and third.get_prompt(player) == "Look under F - H", third.get_prompt(player))
+	await _tap("interact")
+	check(_says() == Archive.WRONG[2] and archive.stage == Archive.Stage.SEARCH, _says())
+	var store := level.door_below(Archive.STORE)
+	check(not store.opens_by_hand, "the store stays shut")
+	await _walk(_way_to(Vector2(12.25, -8.5)))
+	_look_at(Vector3(12.25, -2.7, -7.6))
+	await _wait(4)
+	await _tap("interact")
+	check(archive.stage == Archive.Stage.FIGHT and _says() == Archive.FOUND, _says())
+	await _wait(16)
+	check(_goal() == "draggers", _goal())
+	check(not level.is_quiet(), "nothing is saved now")
+	check(await _wait_for(func() -> bool: return archive.draggers[0].has_him(), 9.0), "the first has his leg")
+	check(await _wait_for(func() -> bool: return _says() == Dragger.HOW, 1.0) or Dragger._told, "he is told how")
+	var before := player.wounds.count
+	player.gun = player.gun
+	for one in archive.draggers:
+		check(await _wait_for(func() -> bool: return not one.is_lurking() and not one._slides, 16.0), "%s comes out" % one.name)
+		check(await _wait_for(func() -> bool: return Vector2(one.global_position.x - player.global_position.x, one.global_position.z - player.global_position.z).length() < 1.8, 16.0), "%s finds him, %.1f m" % [one.name, one.global_position.distance_to(player.global_position)])
+		await _beat(one)
+		check(one.dead, "%s is dead" % one.name)
+	print("wounds %d" % (player.wounds.count - before))
+	check(not player.wounds.is_dead(), "he lives")
+	await _wait(120)
+	check(archive.stage == Archive.Stage.CLEAR and store.opens_by_hand, "it is quiet")
+	check(await _wait_for(func() -> bool: return SaveGame.read().get("lantern") == "the archive", 3.0), "saved")
+	check(_goal() == "fuse", _goal())
+	check(player.clutched <= 0.0, "nothing holds him")
+
+
+## One of them on open ground: jump, hold, a wound, and a blow that frees him.
+func _test_leg() -> void:
+	await _load_below(Vector3(12, -4, -12.4), Archive.Stage.SEARCH)
+	level.set_physics_process(false)
+	var one := _archive().draggers[0]
+	Dragger._told = false
+	one._lurks = false
+	one.come(Vector3(9, -4, -12.4), -PI / 2.0)
+	one.hear(player.global_position, 50.0)
+	check(await _wait_for(func() -> bool: return one.has_him(), 8.0), "he has the leg")
+	check(one.global_position.distance_to(player.global_position) < 1.3, "%.2f m away" % one.global_position.distance_to(player.global_position))
+	await _wait(5)
+	check(_says() == Dragger.HOW, _says())
+	var at := player.global_position
+	player.rotation.y = -PI / 2.0
+	player.touch_move = Vector2(0, -1)
+	Input.action_press("run")
+	await _wait(60)
+	check(player.global_position.distance_to(at) < 0.75, "he hardly moves: %.2f m in a second" % player.global_position.distance_to(at))
+	Input.action_press("jump")
+	await _wait(3)
+	Input.action_release("jump")
+	check(not player.is_in_air(), "and cannot jump")
+	Input.action_release("run")
+	player.touch_move = Vector2.ZERO
+	check(player.wounds.count == 0, "no wound yet")
+	check(await _wait_for(func() -> bool: return player.wounds.count == 1, 3.0), "it costs a wound")
+	check(not one.has_him() and player.clutched <= 0.2 and not player.frozen, "and he is free")
+	var gap := one.global_position.distance_to(player.global_position)
+	await _wait(60)
+	check(one.global_position.distance_to(player.global_position) > gap + 0.2, "it crawls back: %.2f, %.2f m" % [gap, one.global_position.distance_to(player.global_position)])
+	check(await _wait_for(func() -> bool: return one.has_him(), 9.0), "and takes hold again")
+	player.fight.belt = player.fight.belt.filter(func(thing: Dictionary) -> bool: return thing.kind != "axe")
+	player.fight.take("knife", 2)
+	player.fight.belt = player.fight.belt.filter(func(thing: Dictionary) -> bool: return thing.kind == "knife")
+	player.fight.show_hand()
+	var wounds := player.wounds.count
+	for i in 8:
+		if not one.has_him():
+			break
+		_look_at(one.global_position + Vector3.UP * 0.2)
+		await _tap("attack")
+		await _wait(20)
+	check(not one.has_him() and not one.dead and player.wounds.count == wounds, "a knife is enough to get free: %.1f" % one.wounds)
+	# Into the air when the hand comes.
+	var missed := 0
+	for i in 5:
+		player.wounds.count = 0
+		one.come(Vector3(player.global_position.x - 2.4, -4, -12.4), -PI / 2.0)
+		Dragger._grabbed_at = -INF
+		one._draws_back = 0.0
+		one.hear(player.global_position, 50.0)
+		await _wait_for(func() -> bool: return one.state == Hunter.State.SWING, 6.0)
+		await _wait(16)
+		await _tap("jump")
+		await _wait(26)
+		missed += int(not one.has_him())
+		one._enter(Hunter.State.PATROL)
+		player.wake_at(Vector3(12, -4, -12.4), 0.0, false)
+		await _wait(5)
+	check(missed >= 4, "jumping he gets away %d times of 5" % missed)
+	# Two of them: only one has him.
+	var two := _archive().draggers[1]
+	two._lurks = false
+	Dragger._grabbed_at = -INF
+	one.come(Vector3(9.8, -4, -12.4), -PI / 2.0)
+	two.come(Vector3(14.2, -4, -12.4), PI / 2.0)
+	var both := false
+	var held := false
+	for i in 500:
+		if i % 120 == 0:
+			one.hear(player.global_position, 50.0)
+			two.hear(player.global_position, 50.0)
+		await physics_frame
+		both = both or one.has_him() and two.has_him()
+		held = held or one.has_him() or two.has_him()
+		if player.wounds.count > 1:
+			break
+	check(held and not both, "never two at once: %s %s" % [held, both])
+
+
+## He goes round the shelves. They go under.
+func _test_shelves() -> void:
+	await _load_below(Vector3(8, -4, -8.8), Archive.Stage.SEARCH)
+	level.set_physics_process(false)
+	var one := _archive().draggers[0]
+	one._lurks = false
+	one.come(Vector3(5, -4, -3.1), 0.0)
+	one.hear(player.global_position, 50.0)
+	var slips := 0
+	var was := one.global_position.z
+	var highest := 0.0
+	for i in 60 * 16:
+		for line: float in [-4.0, -5.8, -7.6]:
+			slips += int((was - line) * (one.global_position.z - line) < 0.0)
+		was = one.global_position.z
+		highest = maxf(highest, absf(one.global_position.y + 4.0))
+		if one.global_position.distance_to(player.global_position) < 1.4 and not one._slides:
+			break
+		if i % 60 == 0:
+			one.hear(player.global_position, 50.0)
+		await physics_frame
+	check(slips == 3, "under three shelves: %d" % slips)
+	check(one.global_position.distance_to(player.global_position) < 1.5, "he is there: %s" % one.global_position)
+	check(highest < 0.1, "on the floor: %.2f" % highest)
+	check(one._model().scale.is_equal_approx(Vector3.ONE), "not flat any more: %s" % one._model().scale)
+	await _wait(10)
+	check(one.can_be_hurt(), "and can be hit")
+
+
+## The store, its bolted doors, the fuse and the holder.
+func _test_fuse() -> void:
+	await _load_below(Vector3(-4, -4, -11.2), Archive.Stage.CLEAR)
+	var engine := _engine()
+	for title in GeneratorRoom.BOLTED:
+		var door := level.door_below(title)
+		player.wake_at(door.global_position + Vector3(0, 0, -1.2), PI, false)
+		await _wait(3)
+		_look_at(door.global_position + Vector3(0.3, 1.3, 0))
+		await _wait(3)
+		await _tap("interact")
+		check(not door.is_open and _says() == GeneratorRoom.BOLTED_SAYS, "%s: %s" % [title, _says()])
+	player.wake_at(Vector3(1.4, -4, -2), PI / 2.0, false)
+	await _wait(5)
+	await _use(level.door_below(Archive.STORE))
+	check(level.door_below(Archive.STORE).is_open, "through the archive")
+	_known.clear()
+	var fuse: Pickup = level.get_node("GeneratorFuse")
+	await _go_and_use(fuse, Vector2(-10.25, -1.75), Vector3.UP * 0.05)
+	await _wait(10)
+	check(player.items.has(GeneratorRoom.FUSE) and _says() == GeneratorRoom.FUSE_TAKEN, _says())
+	check(_goal() == "holder", _goal())
+	check(SaveGame.read().get("lantern") == "the medical store", str(SaveGame.read().get("lantern")))
+	for title in GeneratorRoom.BOLTED:
+		var door := level.door_below(title)
+		player.wake_at(door.global_position + Vector3(0, 0, 1.2), 0.0, false)
+		await _wait(3)
+		await _use(door)
+		check(door.is_open, "%s opens from inside" % title)
+	for title: String in ["StoreBullets", "StoreBandage"]:
+		player.wake_at(Vector3(-2.9, -4, -2.1), PI, false)
+		var spare := player.gun.spare
+		var thing: Pickup = level.get_node(title)
+		_look_at(thing.global_position)
+		await _wait(4)
+		check(player.interaction_target() == thing, title)
+		await _tap("interact")
+		check(player.gun.spare == spare + 6 if title == "StoreBullets" else player.items.has(Wounds.BANDAGE), "he has them")
+	player.wake_at(Vector3(0.6, -4, -34.1), 0.0, false)
+	_look_at(GeneratorRoom.HOLDER)
+	await _wait(6)
+	var holder: StaticBody3D = level.get_node("FuseHolder")
+	check(player.interaction_target() == holder and holder.get_prompt(player) == "Put the fuse in", "%s: %s" % [player.interaction_target(), holder.get_prompt(player)])
+	await _tap("interact")
+	check(engine.fused and not player.items.has(GeneratorRoom.FUSE) and engine._fuse.visible, _says())
+	check(_goal() == "tap", _goal())
+
+
+## The tap and the crank: held, and let go too early.
+func _test_crank() -> void:
+	await _load_below(Vector3(12.9, -4, -33.0), Archive.Stage.CLEAR)
+	await _wait(130)
+	var engine := _engine()
+	_look_at(GeneratorRoom.TAP)
+	await _wait(6)
+	check(player.interaction_target() == engine.tap, "the tap: %s" % player.interaction_target())
+	await _tap("interact")
+	await _wait(60)
+	check(not engine.tap.done and _says() == engine.tap.too_short and not player.frozen, _says())
+	_look_at(GeneratorRoom.TAP)
+	await _wait(4)
+	Input.action_press("interact")
+	await _wait(200)
+	Input.action_release("interact")
+	await _wait(30)
+	check(engine.tap.done and _says() == GeneratorRoom.FLOWS, _says())
+	check(player.has_room(player.global_position), "he stands free at %s" % player.global_position)
+	player.wake_at(Vector3(1.4, -4, -34.2), 0.0, false)
+	for part: Array in [[GeneratorRoom.NO_FUSE, false], ["", true]]:
+		engine.fused = part[1]
+		_look_at(GeneratorRoom.CRANK)
+		await _wait(4)
+		check(player.interaction_target() == engine.crank, "the crank: %s" % player.interaction_target())
+		await _tap("interact")
+		await _wait(60)
+		check(_says() == (part[0] if part[0] else engine.crank.too_short), _says())
+	check(_goal() == "crank" and engine.stage == GeneratorRoom.Stage.COLD, _goal())
+	_look_at(GeneratorRoom.CRANK)
+	await _wait(4)
+	Input.action_press("interact")
+	await _wait(290)
+	Input.action_release("interact")
+	await _wait(30)
+	check(engine.stage == GeneratorRoom.Stage.HOLD and _says() == GeneratorRoom.STARTS, _says())
+	check(_goal() == "hold90" and not level.is_quiet(), _goal())
+	check(player.has_room(player.global_position) and not player.frozen, "he stands free at %s" % player.global_position)
+
+
+## Ninety seconds with the axe, and both small doors open. He stands at the machine and beats whoever comes near.
+func _test_hold() -> void:
+	await _load_below(Vector3(1.4, -4, -33.4), Archive.Stage.CLEAR, true, true)
+	var engine := _engine()
+	engine.crank.done = true
+	engine._on_crank()
+	var seen := {}
+	var goals := {}
+	var hurts := 0
+	var first := {}
+	for i in 60 * 95:
+		if engine.stage != GeneratorRoom.Stage.HOLD:
+			break
+		goals[_goal()] = true
+		for one: Hunter in engine.alive():
+			if not seen.has(one):
+				seen[one] = one.global_position
+				check(not engine._sees(one.global_position + Vector3.UP * 0.2) or one.global_position.distance_to(player.global_position) > 6.0, "%s comes at %s" % [one.name, one.global_position])
+			if not first.has(one) and one.global_position.distance_to(player.global_position) < 2.0:
+				first[one] = engine.since
+		if player.wounds.count > 1:
+			hurts += player.wounds.count
+			player.wounds.count = 0
+		var near: Hunter = null
+		for one: Hunter in engine.alive():
+			if one.can_be_hurt() and one.global_position.distance_to(player.global_position) < 2.1 and (near == null or one.global_position.distance_to(player.global_position) < near.global_position.distance_to(player.global_position)):
+				near = one
+		if near:
+			_look_at(near.middle())
+			if player.fight._rest == 0.0:
+				Input.action_press("attack")
+				await physics_frame
+				Input.action_release("attack")
+		await physics_frame
+	print("wounds %d, reached him at %s" % [hurts + player.wounds.count, first.values().map(func(at: float) -> String: return "%.0f" % at)])
+	check(seen.size() == 8, "%d came" % seen.size())
+	check(first.size() >= 7, "%d reached him" % first.size())
+	check(goals.has("hold90") and goals.has("hold50") and goals.has("hold5"), str(goals.keys()))
+	check(engine._banged, "something struck the wall")
+	check(engine.stage == GeneratorRoom.Stage.ON and Power.is_on, "the lamps burn")
+	check(await _wait_for(func() -> bool: return engine.alive().is_empty(), 11.0), "and they are gone")
+	check(await _wait_for(func() -> bool: return SaveGame.read().get("lantern") == "the generator room", 4.0), "saved")
+	await _wait(16)
+	check(_goal() == "next", _goal())
+	check(player.clutched <= 0.0 and not player.frozen, "he is free")
+
+
+## Both small doors shut: whoever stands before them goes round.
+func _test_bolts() -> void:
+	await _load_below(Vector3(1.4, -4, -33.4), Archive.Stage.CLEAR, true, true)
+	await _wait(130)
+	var engine := _engine()
+	for title in GeneratorRoom.SMALL:
+		var door := level.door_below(title)
+		player.wake_at(door.global_position + Vector3(1.3 * signf(1.0 - door.global_position.x), 0, 0.2), 0.0, false)
+		await _wait(3)
+		var leaf: Node3D = door.get_node("LeafLeft")
+		_look_at(leaf.to_global(Vector3(0.6, 1.2, 0)))
+		await _wait(4)
+		check(player.interaction_target() == door and door.get_prompt(player) == "Shut and bolt the door", "%s: %s" % [title, door.get_prompt(player)])
+		await _tap("interact")
+		await _wait(80)
+		check(not door.is_open and _says() == GeneratorRoom.BOLT_HOLDS, _says())
+	player.wake_at(Vector3(1.4, -4, -33.6), 0.0, false)
+	engine.crank.done = true
+	engine._on_crank()
+	engine.since = 60.0
+	engine._came = 7
+	engine._banged = true
+	# One who came before he shut it.
+	var one := engine.guests[1]
+	one.come(Vector3(8.2, -4, -33.2), PI / 2.0)
+	var beat := false
+	var inside := false
+	for i in 60 * 24:
+		player.wounds.count = 0
+		beat = beat or not engine._beats.is_empty()
+		if one.global_position.x < 5.8 and one.global_position.x > -3.8 and one.global_position.z < -30.4:
+			inside = true
+			break
+		await physics_frame
+	check(beat, "he beats on it")
+	check(inside, "then he comes by the wide door: %s" % one.global_position)
+	check(not level.door_below(GeneratorRoom.SMALL[0]).is_open, "the bolt held")
+
+
+## With the lamps on, some of them still alive: they run.
+func _test_lights() -> void:
+	await _load_below(Vector3(1.4, -4, -33.4), Archive.Stage.CLEAR, true, true)
+	var engine := _engine()
+	engine.crank.done = true
+	engine._on_crank()
+	engine.since = GeneratorRoom.HOLDS_OUT - 6.0
+	engine._came = GeneratorRoom.COMES.size()
+	engine._banged = true
+	var far := {}
+	engine.guests[0].come(Vector3(1.0, -4, -31.4), PI)
+	engine.guests[1].come(Vector3(4.6, -4, -33.4), PI / 2.0)
+	engine.guests[2].come(Vector3(-2.6, -4, -34.4), -PI / 2.0)
+	await _wait_for(func() -> bool: return engine.stage == GeneratorRoom.Stage.ON, 8.0)
+	check(Power.is_on and _says() == GeneratorRoom.LIGHTS_SAY, _says())
+	await _wait(40)
+	for one: Hunter in engine.alive():
+		far[one] = one.global_position.distance_to(player.global_position)
+		check(one.state == Hunter.State.FLEE, "%s runs" % one.name)
+	var wounds := player.wounds.count
+	check(await _wait_for(func() -> bool: return engine.alive().is_empty(), 10.0), "nobody left")
+	check(player.wounds.count == wounds, "nobody touches him any more")
+	check(level.get_node("Films")._light.visible, "the light box burns again")
+	check(await _wait_for(func() -> bool: return SaveGame.read().get("lantern") == "the generator room", 4.0), "saved")
+	await _wait(480)
+	check((player.hud.get_node("Subtitle") as Label).text == GeneratorRoom.HARRY_SAYS if player.hud.has_node("Subtitle") else true, "he says it")
+
+
+## Every step of missions 6 and 7 again from its save, and a save of the version before.
+func _test_below_saved() -> void:
+	for stage: String in ["old", "axe", "clear", "fuse", "fused", "tap", "on"]:
+		var after := ["old", "axe", "clear", "fuse", "fused", "tap", "on"].find(stage)
+		await _load_below(Vector3(18, -4, -9), Archive.Stage.SHUT if after == 0 else Archive.Stage.SEARCH if after == 1 else Archive.Stage.CLEAR, after >= 4, after >= 5,
+				GeneratorRoom.Stage.ON if stage == "on" else GeneratorRoom.Stage.COLD)
+		if after >= 2:
+			level.get_node("AxeBox")
+			level.door_below(Archive.DOORS[0]).open(true)
+		if after >= 3:
+			level.get_node("GeneratorFuse").free()
+			if stage == "fuse":
+				player.items.append(GeneratorRoom.FUSE)
+			level.door_below(GeneratorRoom.BOLTED[0]).open(true)
+		if stage == "tap":
+			await level.door_below(GeneratorRoom.SMALL[0]).shut(0.1)
+		await _wait(30)
+		var goal := _goal()
+		level.checkpoint("here " + stage)
+		check(await _wait_for(func() -> bool: return SaveGame.read().get("lantern") == "here " + stage, 1.0), "saved: " + stage)
+		check(SaveGame.read().floor == "basement", "in the basement")
+		if stage == "old":
+			var data := SaveGame.read()
+			for path: String in data.states.keys():
+				if path.begins_with("Archive") or path.begins_with("GeneratorRoom"):
+					data.states.erase(path)
+			data.open = data.open.filter(func(path: String) -> bool: return not path.begins_with("Basement"))
+			data.position = [18.0, 0.0, -5.0]
+			SaveGame.write(data)
+		var had: Array = player.fight.belt.map(func(one: Dictionary) -> String: return one.kind)
+		SaveGame.resuming = true
+		_load(true)
+		await _wait(30)
+		check(_goal() == ("basement" if stage == "old" else goal), "%s: %s again" % [stage, _goal()])
+		check(had == player.fight.belt.map(func(one: Dictionary) -> String: return one.kind), "%s: %s" % [stage, had])
+		check(absf(player.global_position.y - (0.0 if stage == "old" else -4.0)) < 0.1, "at %.2f m" % player.global_position.y)
+		var archive := _archive()
+		var engine := _engine()
+		check(archive._axe.visible == (after < 1) and archive._pane.visible == (after < 1), "the box is as it was")
+		check(archive.draggers.all(func(one: Dragger) -> bool: return one.dead == (after >= 2) and one.is_lurking() == (after < 2)), "and so are they")
+		check(level.door_below(Archive.STORE).opens_by_hand == (after >= 2), "the store")
+		check(level.has_node("GeneratorFuse") == (after < 3), "the fuse")
+		check(engine.fused == (after >= 4) and engine.tap.done == (after >= 5), "the generator")
+		check(Power.is_on == (stage == "on") and engine._engine.playing == (stage == "on"), "the lamps")
+		check(level.door_below(GeneratorRoom.SMALL[0]).is_open == (stage != "tap"), "the small door")
+		if stage == "axe":
+			check(level.door_below(Archive.DOORS[0]).get_prompt(player) == Archive.BREAK_DOOR, "the doors wait for the axe")
+		if stage == "clear":
+			check(level.door_below(Archive.DOORS[0]).get_prompt(player) == "Shut the doors", "these are open")
+	level.free()
+	level = null
+	DirAccess.remove_absolute(SaveGame.path_of("craben_hospital"))
 
 
 func _straight(to: Vector2) -> void:

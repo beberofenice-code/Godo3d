@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/dragger/dragger.glb" id="1"]
+[ext_resource type="Script" path="res://scripts/craben/dragger.gd" id="2"]
+[ext_resource type="Material" path="res://assets/characters/dragger/body.tres" id="3"]
+[ext_resource type="Material" path="res://assets/characters/sleepless/glow.tres" id="4"]
+[ext_resource type="Shader" path="res://assets/craben/puddle.gdshader" id="6"]
+[ext_resource type="AudioStream" path="res://assets/characters/dragger/sounds/step.wav" id="10"]
+[ext_resource type="AudioStream" path="res://assets/characters/dragger/sounds/rasp.wav" id="11"]
+[ext_resource type="AudioStream" path="res://assets/characters/dragger/sounds/grab.wav" id="12"]
+[ext_resource type="AudioStream" path="res://assets/characters/dragger/sounds/die.wav" id="13"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.27
+height = 0.6
+
+[sub_resource type="ShaderMaterial" id="Coffee"]
+shader = ExtResource("6")
+
+[sub_resource type="PlaneMesh" id="Puddle"]
+size = Vector2(1.7, 1.7)
+
+[node name="Dragger" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("2")
+surface_materials = Array[Material]([ExtResource("3"), ExtResource("4")])
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("Capsule")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.3
+target_desired_distance = 0.3
+path_max_distance = 1.0
+radius = 0.3
+height = 0.7
+
+[node name="DoorRay" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+target_position = Vector3(0, 0, -0.9)
+
+[node name="Puddle" type="MeshInstance3D" parent="."]
+visible = false
+layers = 4
+material_override = SubResource("Coffee")
+cast_shadow = 0
+mesh = SubResource("Puddle")
+
+[node name="Steps" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("10")
+unit_size = 5.0
+max_distance = 22.0
+bus = &"SFX"
+
+[node name="Rasp" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("11")
+unit_size = 6.0
+max_distance = 30.0
+bus = &"SFX"
+
+[node name="Grab" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("12")
+unit_size = 5.0
+max_distance = 20.0
+bus = &"SFX"
+
+[node name="Die" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("13")
+unit_size = 5.0
+max_distance = 25.0
+bus = &"SFX"

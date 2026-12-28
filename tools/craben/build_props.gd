@@ -1,6 +1,7 @@
 extends SceneTree
 ## Makes the small things of Craben that Harry takes or reads: assets/craben/flashlight.res, bandage.res, register.res,
-## key.res, film_1.res to film_3.res, light_box.res, keypad.res, revolver.res and bullets.res. Colors are in the corners, for assets/loose.gdshader.
+## key.res, film_1.res to film_3.res, light_box.res, keypad.res, revolver.res, bullets.res, and for the basement axe_box.res,
+## file.res, fuse.res, fuse_holder.res, wheel.res and crank.res. Colors are in the corners, for assets/loose.gdshader.
 ##   godot --headless --path . -s tools/craben/build_props.gd
 
 var _tool: SurfaceTool
@@ -124,6 +125,64 @@ func _initialize() -> void:
 		_turned(stand, [[0.0, 0.0085], [0.028, 0.0085]], Color("c9a24a"))
 		_turned(stand, [[0.028, 0.0080], [0.038, 0.0060], [0.043, 0.0]], Color("8d8f92"))
 	_end("bullets", 1.3)
+
+	# The box of the fire axe, on the wall and seen from +Z. The glass is a part of its own, in scripts/craben/archive.gd.
+	_begin()
+	var red := Color("a32318")
+	_box(Vector3(0, 0, 0.006), Vector3(0.44, 0.96, 0.012), Color("c9c4b4"))
+	for part: Array in [[Vector3(0, 0.49, 0.08), Vector3(0.50, 0.03, 0.16)], [Vector3(0, -0.49, 0.08), Vector3(0.50, 0.03, 0.16)], [Vector3(-0.235, 0, 0.08), Vector3(0.03, 0.96, 0.16)], [Vector3(0.235, 0, 0.08), Vector3(0.03, 0.96, 0.16)]]:
+		_box(part[0], part[1], red)
+	for part: Array in [[Vector3(0, 0.45, 0.156), Vector3(0.44, 0.05, 0.012)], [Vector3(0, -0.45, 0.156), Vector3(0.44, 0.05, 0.012)], [Vector3(-0.20, 0, 0.156), Vector3(0.04, 0.86, 0.012)], [Vector3(0.20, 0, 0.156), Vector3(0.04, 0.86, 0.012)]]:
+		_box(part[0], part[1], red.darkened(0.2))
+	for y: float in [-0.20, 0.24]:
+		_box(Vector3(0, y, 0.03), Vector3(0.10, 0.03, 0.04), Color("39444c"))
+	_end("axe_box")
+
+	# A file of the archive, standing, its back toward +Z.
+	_begin()
+	_box(Vector3(0, 0.125, 0), Vector3(0.026, 0.25, 0.30), Color("a8834e"))
+	_box(Vector3(0.003, 0.127, -0.002), Vector3(0.018, 0.256, 0.290), Color("d9d0b8"))
+	_box(Vector3(0, 0.150, 0.1512), Vector3(0.022, 0.110, 0.002), Color("ece6d6"))
+	_box(Vector3(0, 0.215, 0.1514), Vector3(0.024, 0.014, 0.002), red)
+	_end("file", 1.15)
+
+	# The fuse of the generator, on its side.
+	_begin()
+	var roll := Transform3D(Basis(Vector3.BACK, -PI / 2.0), Vector3(0, 0.034, 0))
+	_turned(roll, [[-0.052, 0.0], [-0.052, 0.027], [0.052, 0.027], [0.052, 0.0]], Color("dccfa8"))
+	for side: float in [-1.0, 1.0]:
+		_turned(roll, [[side * 0.052 - 0.020, 0.0], [side * 0.052 - 0.020, 0.033], [side * 0.052 + 0.020, 0.033], [side * 0.052 + 0.020, 0.0]], Color("b98a2e"))
+		_box(Vector3(side * 0.092, 0.034, 0), Vector3(0.044, 0.030, 0.008), Color("a9b0b0"))
+	_box(Vector3(0, 0.0615, 0), Vector3(0.050, 0.002, 0.022), red)
+	_end("fuse")
+
+	# Where it goes, on the front of the generator, seen from +Z.
+	_begin()
+	_box(Vector3(0, 0, 0.015), Vector3(0.36, 0.22, 0.03), Color("23292d"))
+	for side: float in [-1.0, 1.0]:
+		_box(Vector3(side * 0.092, 0, 0.045), Vector3(0.030, 0.052, 0.030), Color("b98a2e"))
+	_box(Vector3(0, 0.088, 0.032), Vector3(0.24, 0.022, 0.004), Color("e4dcc6"))
+	_end("fuse_holder")
+
+	# A wheel on a tap, seen from +Z, the stem behind it.
+	_begin()
+	for i in 14:
+		var a := TAU * i / 14.0
+		var b := TAU * (i + 1) / 14.0
+		_bar(Vector3(cos(a), sin(a), 0) * 0.15, Vector3(cos(b), sin(b), 0) * 0.15, 0.026, red)
+	for i in 3:
+		var a := TAU * i / 3.0
+		_bar(Vector3.ZERO, Vector3(cos(a), sin(a), 0) * 0.15, 0.020, red.darkened(0.15))
+	_box(Vector3(0, 0, 0.0), Vector3(0.05, 0.05, 0.036), Color("b98a2e"))
+	_bar(Vector3(0, 0, -0.02), Vector3(0, 0, -0.26), 0.030, Color("7d8a92"))
+	_end("wheel")
+
+	# The crank of the generator, seen from +Z, its axle at 0.
+	_begin()
+	_bar(Vector3(0, 0, -0.16), Vector3(0, 0, 0.05), 0.040, Color("7d8a92"))
+	_bar(Vector3(0, 0, 0.04), Vector3(0, 0.23, 0.04), 0.034, Color("8d8f92"))
+	_bar(Vector3(0, 0.22, 0.04), Vector3(0, 0.22, 0.20), 0.036, red)
+	_end("crank")
 	quit()
 
 
@@ -189,7 +248,9 @@ func _bar(from: Vector3, to: Vector3, wide: float, color: Color) -> void:
 
 func _box_between(from: Vector3, to: Vector3, wide: float, color: Color) -> void:
 	var x := (to - from).normalized()
-	var turn := Basis(x, Vector3.UP, x.cross(Vector3.UP))
+	var up := Vector3.UP if absf(x.y) < 0.001 else (Vector3.BACK if absf(x.z) < 0.9 else Vector3.RIGHT)
+	up = (up - x * up.dot(x)).normalized()
+	var turn := Basis(x, up, x.cross(up))
 	_box(turn.inverse() * ((from + to) / 2.0), Vector3(from.distance_to(to) + wide * 0.4, wide, wide), color, turn)
 
 

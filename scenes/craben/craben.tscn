@@ -16,6 +16,10 @@
 [ext_resource type="Script" path="res://scripts/craben/duty_room.gd" id="15"]
 [ext_resource type="PackedScene" path="res://scenes/characters/brian.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/craben/stairs_c.scn" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/craben/B1.scn" id="18"]
+[ext_resource type="NavigationMesh" path="res://scenes/craben/B1_navigation.res" id="19"]
+[ext_resource type="Script" path="res://scripts/craben/archive.gd" id="20"]
+[ext_resource type="Script" path="res://scripts/craben/generator_room.gd" id="21"]
 [ext_resource type="PackedScene" path="res://scenes/craben/light_box_screen.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/craben/keypad_screen.tscn" id="14"]
 
@@ -39,6 +43,9 @@ environment = SubResource("Environment_1")
 
 [node name="FirstFloor" parent="." instance=ExtResource("2")]
 
+[node name="Basement" parent="." instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
+
 [node name="StairsC" parent="." instance=ExtResource("17")]
 
 [node name="Player" parent="." instance=ExtResource("3")]
@@ -49,6 +56,10 @@ script = ExtResource("4")
 
 [node name="Navigation" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("5")
+
+[node name="NavigationBelow" type="NavigationRegion3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
+navigation_mesh = ExtResource("19")
 
 [node name="LooseThings" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("6")
@@ -95,6 +106,14 @@ player = NodePath("../Player")
 [node name="Brian" parent="DutyRoom" node_paths=PackedStringArray("player") instance=ExtResource("16")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.35, 0, -37)
 player = NodePath("../../Player")
+
+[node name="Archive" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("20")
+player = NodePath("../Player")
+
+[node name="GeneratorRoom" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("21")
+player = NodePath("../Player")
 
 [node name="LightBoxScreen" parent="." instance=ExtResource("13")]
 

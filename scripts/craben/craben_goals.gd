@@ -13,11 +13,18 @@ const LOBBY := Vector3(0, 0, -4.6)
 const DUTY := Vector3(13, 0, -30)
 const STAIRS := Vector3(18, 0, -6)
 const BASEMENT := Vector3(18, -4, -5.5)
+const AXE := Vector3(16, -4, -8)
+const ARCHIVE := Vector3(8, -4, -5)
+const STORE := Vector3(-8, -4, -5)
+const GENERATOR := Vector3(1, -4, -33)
+const PUMPS := Vector3(12, -4, -34)
 
 @onready var _level: Craben = get_parent()
 @onready var _films: CrabenFilms = $"../Films"
 @onready var _guard: GuardRoom = $"../GuardRoom"
 @onready var _duty: DutyRoom = $"../DutyRoom"
+@onready var _archive: Archive = $"../Archive"
+@onready var _engine: GeneratorRoom = $"../GeneratorRoom"
 
 
 func next_step() -> Step:
@@ -80,12 +87,48 @@ func _duty_step() -> Step:
 				return Step.new("shut", 5, "Shut the doors behind you", "Turn round and look at them.").at_once()
 			return Step.new("run", 5, "Run to the south stairs", "Down the east corridor, the doors at its south end. A shut door holds him for a while. Behind him he sees nothing.").at_once()
 		DutyRoom.Stage.DONE:
-			return Step.new("basement", 6, "Go down to the basement", "The generator is down there.")
+			return _archive_step()
 	if _duty.talks():
 		return Step.new("clara", 5, "Talk to Dr. Clara", "Look at her and press INTERACT. She has something for you.")
 	if _level.door(DutyRoom.DOOR).was_opened:
 		return Step.new("clara", 5, "Talk to the doctor", "Look at her and press INTERACT.")
 	return Step.new("duty", 5, "Go to the duty room", "It is in the north corridor, near its east end.")
+
+
+func _archive_step() -> Step:
+	var below := _player.global_position.y < Craben.BELOW
+	match _archive.stage:
+		Archive.Stage.CLEAR:
+			return _engine_step(below)
+		Archive.Stage.SEARCH:
+			var inside := Archive.DOORS.any(func(title: String) -> bool: return _level.door_below(title).was_opened)
+			if inside:
+				return Step.new("file", 6, "Find Aliebel's file", "The letters on the shelves are the first letters of the names.", "Aliebel begins with A. The first shelf from the wide doors says A - B.")
+			return Step.new("archive", 6, "Break into the archive", "The wide doors beside the axe box, in the north corridor. Dr. Clara said he is asleep. The files will say more.")
+		Archive.Stage.FIGHT:
+			return Step.new("draggers", 6, "Kill what lies under the shelves", "Three of them, and they grab your leg. Jump when a hand comes, or hit it. The head hurts them most.").at_once()
+	if not below:
+		return Step.new("basement", 6, "Go down to the basement", "Down the south stairs. The generator is down there, and so are the files of the patients.")
+	return Step.new("axe", 6, "Take the fire axe", "It hangs behind glass in the corridor, near the foot of the stairs.", "Break the glass with INTERACT, then take the axe.")
+
+
+func _engine_step(below: bool) -> Step:
+	match _engine.stage:
+		GeneratorRoom.Stage.HOLD:
+			var left := _engine.left()
+			var shown := ceili(left / 10.0) * 10 if left > 10.0 else ceili(left / 5.0) * 5
+			return Step.new("hold%d" % shown, 7, "Stay alive for %d seconds" % shown, "Shut the two small doors: they have a bolt. The wide one does not hold them.").at_once()
+		GeneratorRoom.Stage.ON:
+			return Step.new("next", 8, "Mission 8 comes in the next test version", "The elevators have power now. What you have done is saved.")
+	if not below:
+		return Step.new("down", 7, "Go back down to the basement", "The generator is down there.")
+	if not _engine.fused:
+		if _has(GeneratorRoom.FUSE):
+			return Step.new("holder", 7, "Put the fuse into the generator", "The generator room is off the wide corridor at the back. The holder is on the front of the machine.")
+		return Step.new("fuse", 7, "Find a fuse for the generator", "The medical store lies behind the archive, through the single door in its back wall.", "The fuse lies on a crate at the wall, behind the shelves.")
+	if not _engine.tap.done:
+		return Step.new("tap", 7, "Open the fuel tap", "The pump room is next to the generator, through the small door on its right.", "The red wheel on the pipe between the tanks. Hold INTERACT until it is open.")
+	return Step.new("crank", 7, "Crank the generator", "It is loud, and takes a minute and a half. Shut the two small doors first, and load the revolver.", "Hold INTERACT at the crank until it runs.")
 
 
 func places() -> Array:
@@ -120,4 +163,14 @@ func places() -> Array:
 			return [STAIRS]
 		"basement":
 			return [BASEMENT]
+		"axe":
+			return [AXE]
+		"archive", "file", "draggers":
+			return [ARCHIVE]
+		"down", "holder", "crank":
+			return [GENERATOR]
+		"fuse":
+			return [STORE]
+		"tap":
+			return [PUMPS]
 	return []

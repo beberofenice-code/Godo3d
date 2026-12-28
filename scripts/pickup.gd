@@ -4,7 +4,7 @@ extends StaticBody3D
 
 signal taken
 
-const METAL := ["bolt_cutters", BoneSaw.FULL, BoneSaw.EMPTY, FuseBox.FUSE]
+const METAL := ["bolt_cutters", BoneSaw.FULL, BoneSaw.EMPTY, FuseBox.FUSE, "fuse_craben"]
 
 @export var item := ""
 @export var prompt := "Take"

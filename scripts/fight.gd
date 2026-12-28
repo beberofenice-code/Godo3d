@@ -25,6 +25,7 @@ const HOME := 2.0
 ## A blow against a wall is heard this far, in m.
 const WALL := 1.7
 const WALL_LOUD := 9.0
+const KEEPS := "The axe stays in your hand. Nothing else to throw."
 
 ## Each: {"kind", "left"}
 var belt: Array[Dictionary] = []
@@ -50,7 +51,7 @@ func _ready() -> void:
 
 
 func has_room() -> bool:
-	return belt.size() < BELT
+	return belt.filter(func(one: Dictionary) -> bool: return not Arms.KINDS[one.kind].get("stays", false)).size() < BELT
 
 
 func count(kind: String) -> int:
@@ -81,7 +82,7 @@ func in_hand() -> Dictionary:
 func to_throw() -> Dictionary:
 	for i in range(Arms.IN_HAND.size() - 1, -1, -1):
 		for one in belt:
-			if one.kind == Arms.IN_HAND[i]:
+			if one.kind == Arms.IN_HAND[i] and not Arms.KINDS[one.kind].get("stays", false):
 				return one
 	return {}
 
@@ -120,7 +121,7 @@ func take(kind: String, left: int) -> void:
 func carry(all: Array) -> void:
 	belt.clear()
 	for one: Dictionary in all:
-		if Arms.KINDS.has(one.kind) and has_room():
+		if Arms.KINDS.has(one.kind) and (has_room() or Arms.KINDS[one.kind].get("stays", false)):
 			belt.append({"kind": one.kind, "left": int(one.left)})
 	_stop()
 	show_hand()
@@ -140,7 +141,10 @@ func act(delta: float) -> void:
 		_player.gun.put_away()
 		show_hand()
 	if Input.is_action_just_pressed("throw") and _rest == 0.0:
-		_throw()
+		if to_throw():
+			_throw()
+		else:
+			_player.hud.show_message(KEEPS)
 		return
 	if Input.is_action_just_pressed("attack"):
 		_pressed = true
@@ -149,7 +153,7 @@ func act(delta: float) -> void:
 		return
 	if Input.is_action_pressed("attack"):
 		_held += delta
-		if _held >= HOLDS and not aiming and _rest == 0.0:
+		if _held >= HOLDS and not aiming and _rest == 0.0 and to_throw():
 			aiming = true
 			_hands.hold(to_throw().kind)
 			_hands.aim(true)

@@ -8,8 +8,8 @@ const LOOK := "res://assets/craben/"
 ## On its own layer, so that a failing tube in the corridor does not shine through the walls of the rooms.
 const WAYS := 1 << 9
 const HANDS := 1 << 1
-## No floor here: the stairs down, tools/craben/build_stairs.gd.
-const HOLES := {"1F": Rect2(16, -6, 4, 6)}
+## No floor here, or no ceiling: the stairs down, tools/craben/build_stairs.gd.
+const HOLES := {"1F Floor": Rect2(16, -6, 4, 6), "B1 Ceiling": Rect2(16, -6, 4, 6)}
 
 var _data: PackedByteArray
 var _root := Node3D.new()
@@ -159,15 +159,15 @@ func _solid(boxes: PackedFloat32Array, head: Dictionary) -> void:
 		solid.position = Vector3(boxes[i], boxes[i + 1], boxes[i + 2])
 		area = area.expand(Vector2(boxes[i], boxes[i + 2]))
 	area = area.grow(1.0)
-	_slab(area, head.high + 0.5, "Ceiling", body)
-	var hole: Rect2 = HOLES.get(OS.get_cmdline_user_args()[0], Rect2())
-	if hole.has_area():
-		_slab(Rect2(area.position, Vector2(area.size.x, hole.position.y - area.position.y)), -0.5, "Floor", body)
-		_slab(Rect2(area.position.x, hole.end.y, area.size.x, area.end.y - hole.end.y), -0.5, "Floor", body)
-		_slab(Rect2(area.position.x, hole.position.y, hole.position.x - area.position.x, hole.size.y), -0.5, "Floor", body)
-		_slab(Rect2(hole.end.x, hole.position.y, area.end.x - hole.end.x, hole.size.y), -0.5, "Floor", body)
-	else:
-		_slab(area, -0.5, "Floor", body)
+	for part: Array in [["Ceiling", head.high + 0.5], ["Floor", -0.5]]:
+		var hole: Rect2 = HOLES.get(OS.get_cmdline_user_args()[0] + " " + part[0], Rect2())
+		if not hole.has_area():
+			_slab(area, part[1], part[0], body)
+			continue
+		_slab(Rect2(area.position, Vector2(area.size.x, hole.position.y - area.position.y)), part[1], part[0], body)
+		_slab(Rect2(area.position.x, hole.end.y, area.size.x, area.end.y - hole.end.y), part[1], part[0], body)
+		_slab(Rect2(area.position.x, hole.position.y, hole.position.x - area.position.x, hole.size.y), part[1], part[0], body)
+		_slab(Rect2(hole.end.x, hole.position.y, area.end.x - hole.end.x, hole.size.y), part[1], part[0], body)
 
 
 func _slab(area: Rect2, y: float, its_name: String, body: Node) -> void:

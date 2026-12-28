@@ -54,6 +54,7 @@ func _initialize() -> void:
 	_watch()
 	_knife()
 	_pipe()
+	_axe()
 	_bottle()
 	_dish()
 	quit()
@@ -303,6 +304,29 @@ func _pipe() -> void:
 	_lathe(tool, [[-0.09, 0.0, DARK], [-0.09, 0.0125, rust], [-0.06, 0.0128, iron * 0.8], [0.10, 0.0128, iron], [0.26, 0.0128, iron.lerp(rust, 0.4)], [0.40, 0.0128, rust],
 			[0.405, 0.0185, iron], [0.445, 0.0190, iron], [0.450, 0.0160, rust], [0.450, 0.0110, DARK], [0.430, 0.0, DARK * 0.4]], 12, Transform3D.IDENTITY)
 	_save(tool, "pipe")
+
+
+## The fire axe of Craben: red, with a pick behind the blade. The edge is toward -Z.
+func _axe() -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wood := Color("9a7444")
+	var red := Color("a32318")
+	# From the top down.
+	_tube_up(tool, [[0.500, 0.0120, 0.0185, wood * 0.6], [0.44, 0.0125, 0.0190, wood * 0.8], [0.30, 0.0120, 0.0170, wood * 0.9], [0.05, 0.0125, 0.0165, wood], [-0.085, 0.0130, 0.0190, wood], [-0.112, 0.0150, 0.0250, wood], [-0.120, 0.0120, 0.0200, wood * 0.6]], 10)
+	# The head: from the pick behind to the edge in front, as [z, half its height, half its width, how far it hangs].
+	var head := [[0.125, 0.003, 0.002, -0.022], [0.085, 0.012, 0.008, -0.010], [0.030, 0.026, 0.017, 0.0], [-0.030, 0.030, 0.017, 0.0], [-0.070, 0.036, 0.010, 0.0], [-0.115, 0.058, 0.005, -0.004], [-0.138, 0.070, 0.0008, -0.006]]
+	for i in head.size() - 1:
+		var a: Array = head[i]
+		var b: Array = head[i + 1]
+		var paint := STEEL.lightened(0.15) if i == head.size() - 2 else STEEL if i == 0 else red
+		for side: float in [-1.0, 1.0]:
+			_quad(tool, [Vector3(side * a[2], 0.455 + a[3] + a[1], a[0]), Vector3(side * b[2], 0.455 + b[3] + b[1], b[0]), Vector3(side * b[2], 0.455 + b[3] - b[1], b[0]), Vector3(side * a[2], 0.455 + a[3] - a[1], a[0])],
+					Vector3(side, 0, 0), [paint, paint, paint * 0.8, paint * 0.8], side < 0.0)
+		for up: float in [-1.0, 1.0]:
+			_quad(tool, [Vector3(-a[2], 0.455 + a[3] + up * a[1], a[0]), Vector3(a[2], 0.455 + a[3] + up * a[1], a[0]), Vector3(b[2], 0.455 + b[3] + up * b[1], b[0]), Vector3(-b[2], 0.455 + b[3] + up * b[1], b[0])],
+					Vector3(0, up, 0), [paint * 0.7, paint * 0.7, paint * 0.7, paint * 0.7], up > 0.0)
+	_save(tool, "axe")
 
 
 func _bottle() -> void:

@@ -4,8 +4,14 @@ class_name Arms
 
 ## near: how far a stab or a blow reaches, in m, 0 for things that are only good for throwing. at: the moment it lands, and
 ## rest: when the next may come, in s. hurts and thrown_hurts: how badly. left: how many hits until it breaks, 0 for never.
-## loud: how far off it is heard when it lands, in m.
+## loud: how far off it is heard when it lands, in m. stays: he does not throw it, and it takes no room on his belt.
 const KINDS := {
+	"axe": {
+		"name": "Fire axe", "does": "Hits hardest, and never breaks. Tap ATTACK near one of them.",
+		"near": 2.4, "at": 0.24, "rest": 1.05, "hurts": 4.0, "thrown_hurts": 0.0, "left": 0, "loud": 15.0, "breath": 0.12,
+		"tap": "SWING", "move": "swing", "breaks": "", "stays": true,
+		"take": "Take the fire axe", "mesh": preload("res://assets/models/axe.res"), "icon": preload("res://assets/menu/icons/axe.svg"),
+	},
 	"pipe": {
 		"name": "Iron pipe", "does": "Hits hard. Tap ATTACK near one of them.",
 		"near": 2.4, "at": 0.24, "rest": 0.95, "hurts": 2.5, "thrown_hurts": 2.0, "left": 8, "loud": 15.0, "breath": 0.10,
@@ -34,7 +40,7 @@ const KINDS := {
 ## That one is no thing to hit with, and has a button of its own, see scripts/craben/revolver.gd.
 const GUN := preload("res://assets/craben/revolver.res")
 ## The first of these that he has is in his hand. Thrown is the last of them first.
-const IN_HAND: Array[String] = ["pipe", "knife", "dish", "bottle"]
+const IN_HAND: Array[String] = ["axe", "pipe", "knife", "dish", "bottle"]
 
 
 static func mesh_of(kind: String) -> Mesh:

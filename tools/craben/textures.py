@@ -215,25 +215,26 @@ def things():
 
 
 # ---------------------------------------------------------------- signs, papers, stains
-MARK = 2048
+MARK, TALL = 2048, 2816
 SPOTS = {}          # name: (x, y, w, h) in pixels
 
 
-def marks(signs):
-    im = Image.new('RGBA', (MARK, MARK), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = np.random.default_rng(77)
+def marks(signs, below):
+    im = Image.new('RGBA', (MARK, TALL), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = np.random.default_rng(77)
     cursor = [0, 0, 0]
     def spot(name, w, h):
         if cursor[0] + w + 8 > MARK: cursor[0], cursor[1], cursor[2] = 0, cursor[1] + cursor[2] + 8, 0
         x, y = cursor[0] + 4, cursor[1] + 4; cursor[0] += w + 8; cursor[2] = max(cursor[2], h)
-        if y + h > MARK: raise SystemExit('marks.png is full at ' + name)
+        if y + h > TALL: raise SystemExit('marks.png is full at ' + name)
         SPOTS[name] = (x, y, w, h); return x, y
-    for name, style in signs:                    # 0.96 x 0.24 m
+    def sign(name, style):                       # 0.96 x 0.24 m
         x, y = spot('sign ' + name, 384, 96)
         back, ink = {'green': ((30, 66, 56), (226, 230, 212)), 'red': ((122, 32, 26), (240, 232, 214)), 'brass': ((148, 112, 52), (34, 20, 10)), 'white': ((196, 192, 174), (32, 40, 38)), 'arrow': ((30, 66, 56), (226, 230, 212))}[style]
         d.rounded_rectangle([x, y, x + 383, y + 95], 7, fill=back + (255,)); d.rounded_rectangle([x + 5, y + 5, x + 378, y + 90], 4, outline=tuple(int(c * .7 + 60) for c in back) + (255,), width=2)
         size = 58
         while d.textlength(name.upper(), font=FONT(size)) > 350: size -= 2
         d.text((x + 192, y + 50), name.upper(), font=FONT(size), fill=ink + (255,), anchor='mm')
+    for q in signs: sign(*q)
     def sheet(name, w, h, paint, back=(198, 191, 168)):
         x, y = spot(name, w, h); q = Image.new('RGBA', (w, h), back + (255,)); paint(ImageDraw.Draw(q), w, h, q); v = 1 + (noise(max(w, h), 4, len(SPOTS))[:h, :w] - .5) * .5
         a = np.asarray(q, float); a[..., :3] *= v[..., None]; im.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), (x, y))
@@ -300,6 +301,7 @@ def marks(signs):
         for _ in range(16): a += r.normal(0, .28); pts.append((pts[-1][0] + np.cos(a) * l, pts[-1][1] + np.sin(a) * l + 4))
         e.line(pts, fill=int(r.integers(170, 255)), width=int(r.integers(2, 8)), joint='curve')
     q = q.resize((384, 384), Image.LANCZOS); soft('hair', 384, 384, np.asarray(q, float) / 255 * 1.1, '0b0705')
+    for q in below: sign(*q)
     return im
 
 
@@ -313,13 +315,13 @@ def save(pictures, order, cols, size, name):
 if __name__ == '__main__':
     import json
     from multiprocessing import Process
-    from dress import SIGNS
+    from dress import SIGNS, BELOW
     only = sys.argv[1:] or ['surfaces', 'things', 'marks']
     make = {'surfaces': lambda: save(surfaces(), [k for k, _ in SURFACES], 4, N, 'surfaces.png'), 'things': lambda: save(things(), THINGS, 8, T, 'things.png')}
     jobs = [Process(target=make[k]) for k in make if k in only]
     for j in jobs: j.start()
     if 'marks' in only:
-        marks(SIGNS).save(os.path.join(OUT, 'marks.png'))
-        json.dump({'size': MARK, 'spots': SPOTS}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'marks.json'), 'w'), indent=0)
+        marks(SIGNS, BELOW).save(os.path.join(OUT, 'marks.png'))
+        json.dump({'size': [MARK, TALL], 'spots': SPOTS}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'marks.json'), 'w'), indent=0)
     for j in jobs: j.join()
     print('pictures made')

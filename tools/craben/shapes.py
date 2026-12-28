@@ -119,9 +119,9 @@ class Marks(Quads):
     LIFT = .004
 
     def put(self, name, corners, glow=0.0, layers=0):
-        x, y, w, h = SPOT['spots'][name]; n = SPOT['size']; e = .5
+        x, y, w, h = SPOT['spots'][name]; n, t = SPOT['size']; e = .5
         c = np.asarray(corners, float); m = np.cross(c[1] - c[0], c[3] - c[0]); m /= np.linalg.norm(m); c = c + m * (self.LIFT + layers * .002)
-        self.add(c, m, [((x + e) / n, (y + h - e) / n), ((x + w - e) / n, (y + h - e) / n), ((x + w - e) / n, (y + e) / n), ((x + e) / n, (y + e) / n)], np.zeros((4, 2)), (glow, 0, 0, 0))
+        self.add(c, m, [((x + e) / n, (y + h - e) / t), ((x + w - e) / n, (y + h - e) / t), ((x + w - e) / n, (y + e) / t), ((x + e) / n, (y + e) / t)], np.zeros((4, 2)), (glow, 0, 0, 0))
 
     def on_floor(self, name, x, z, size, turn, y=0.0, layers=0):
         t = turned(math.radians(turn)); w, h = SPOT['spots'][name][2:]; a, b = size / 2, size * h / w / 2

@@ -333,7 +333,146 @@ def shade(p, on, light):
     p.tube((0, 0, 0), (0, -.42, 0), .012, 'brass', 6, ''); p.can(0, -.03, 0, .07, .03, 'brass', 10, caps='a'); q = p.part(0, 0, 0); q.to = light if on else p.to; q.can(0, -.68, 0, .24, .24, 'lamp' if on else 'lamp_off', 14, .15, 'a'); p.can(0, -.45, 0, .17, .03, 'brass', 14, caps='ab')
 
 
+# ---------------------------------------------------------------- the basement
+def gas(p, w, d):
+    """Two bottles of oxygen on a chain."""
+    for x, c in ((-w / 4 - .01, 'green'), (w / 4 + .01, 'white')) if w > .6 else ((0, 'green'),): p.can(x, 0, 0, .13, 1.25, c, 10, caps='b'); p.ball(x, 1.25, 0, .13, c, 8, .7); p.can(x, 1.32, 0, .035, .13, 'brass', 8); p.tube((x - .07, 1.42, 0), (x + .07, 1.42, 0), .02, 'brass', 6)
+    p.box(0, .8, -d / 2 + .02, w, .05, .03, 'steel')
+
+
+def crate(p, w, d, h=.8):
+    p.box(0, 0, 0, w - .06, h, d - .06, 'wood_light')
+    for y in (.02, h / 2 - .05, h - .11):
+        for z in (-1, 1): p.box(0, y, z * (d / 2 - .02), w, .1, .03, 'wood_dark')
+        for x in (-1, 1): p.box(x * (w / 2 - .02), y, 0, .03, .1, d, 'wood_dark')
+    p.box(w * .1, h, 0, .4, .3, .36, 'cardboard')
+
+
+def stove(p, w, d):
+    """A row of gas rings with ovens below, and a pot that nobody took off."""
+    p.box(0, .06, 0, w, .82, d, 'steel'); p.box(0, .88, -.02, w, .03, d - .04, 'rubber'); p.box(0, .88, -d / 2 + .03, w, .3, .05, 'chrome'); n = max(2, round(w / .62)); s = w / n
+    for i in range(n):
+        x = -w / 2 + s * (i + .5); p.can(x, .905, .0, .17, .03, 'steel', 10, caps='b')
+        if i % 2 == 0: p.box(x + s / 2, .16, d / 2 + .008, s * 2 - .1, .5, .016, 'steel', 'k'); p.tube((x, .6, d / 2 + .05), (x + s, .6, d / 2 + .05), .013, 'chrome', 6)
+        p.tube((x, .79, d / 2), (x, .79, d / 2 + .035), .03, 'rubber', 8)
+    for i, r, h in ((1, .17, .26), (max(2, n - 3), .2, .2)): x = -w / 2 + s * (i + .5); p.can(x, .935, 0, r, h, 'steel', 12, caps=''); p.can(x, .935 + h * .8, 0, r - .01, .01, 'coffee', 12); p.tube((x - r - .06, .935 + h * .8, 0), (x + r + .06, .935 + h * .8, 0), .012, 'chrome', 6)
+
+
+def boiler(p, w, d):
+    """Lying on two feet, with a fire door."""
+    r = min(w, d) / 2 - .12; y = r + .28
+    for z in (-1, 1): p.box(0, 0, z * (d / 2 - .45), w - .5, .7, .3, 'concrete')
+    p.tube((0, y, -d / 2 + .1), (0, y, d / 2 - .12), r, 'steel', 16); p.tube((0, y, d / 2 - .13), (0, y, d / 2 - .06), r - .1, 'rubber', 16)
+    for z in (-d / 2 + .3, 0, d / 2 - .3): p.tube((0, y, z - .03), (0, y, z + .03), r + .02, 'steel', 16)
+    p.box(0, y - .62, d / 2 - .05, .56, .44, .06, 'steel', 'k'); p.box(0, y - .5, d / 2 - .015, .36, .06, .02, 'lamp_off', 'k'); p.tube((.2, y - .44, d / 2 - .02), (.34, y - .44, d / 2 + .05), .016, 'chrome', 6)
+    for x in (-.36, .36): p.tube((x, y + .34, d / 2 - .08), (x, y + .34, d / 2 - .01), .12, 'brass', 12); p.tube((x, y + .34, d / 2 - .012), (x, y + .34, d / 2 - .004), .10, 'paper', 12)
+    p.path([(0, y + r - .02, 0), (0, 2.72, 0), (0, 2.72, -d / 2)], .09, 'cream', 8); p.tube((-.5, y + r * .82, -.4), (-.5, 2.98, -.4), .13, 'steel', 8, '')
+
+
+def pipe(p, w, d):
+    """Pipes along the floor, one thick and one thin, with flanges and wheels."""
+    p.tube((-w / 2, .42, 0), (w / 2, .42, 0), .19, 'steel', 10); p.tube((-w / 2, .82, -.08), (w / 2, .82, -.08), .07, 'cream', 8); n = max(2, round(w / 1.6))
+    for i in range(n + 1): x = -w / 2 + .05 + i * (w - .1) / n; p.tube((x - .03, .42, 0), (x + .03, .42, 0), .25, 'steel', 10); p.box(x, 0, 0, .1, .26, .3, 'concrete')
+    for i in range(n): x = -w / 2 + (i + .5) * w / n; p.can(x, .58, 0, .035, .2, 'brass', 8); p.tube((x, .42, .1), (x, .42, .24), .03, 'brass', 6)
+    for x in (-w / 2 + .2, w / 2 - .2): p.path([(x, .42, 0), (x, .42, -d / 2 + .05), (x, 2.98, -d / 2 + .05)], .11, 'steel', 8)
+
+
+def engine(p, w, d):
+    """The generator: a diesel on the left, the dynamo on the right. The crank and the fuse are on its front."""
+    p.box(0, 0, 0, w, .22, d, 'concrete'); p.box(-w * .18, .22, 0, w * .56, .72, d * .56, 'green'); p.box(-w * .18, .94, 0, w * .5, .34, d * .4, 'green')
+    for i in range(6): x = -w * .4 + i * w * .088; p.box(x, 1.28, 0, .30, .16, .44, 'steel'); p.can(x, 1.44, 0, .05, .07, 'brass', 8); p.path([(x, 1.38, -.2), (x, 1.5, -.34), (x, 1.5, -.42)], .035, 'steel')
+    p.tube((-w * .44, 1.5, -.44), (w * .1, 1.5, -.44), .11, 'steel', 10); p.path([(w * .06, 1.5, -.44), (w * .06, 2.98, -.44)], .12, 'steel', 8)
+    p.tube((w * .13, .98, 0), (w * .2, .98, 0), .72, 'rubber', 18); p.tube((w * .2, .98, 0), (w * .44, .98, 0), .6, 'cream', 16); p.tube((w * .44, .98, 0), (w * .47, .98, 0), .5, 'steel', 16); p.box(w * .32, .22, 0, w * .2, .3, .9, 'steel')
+    for i in range(5): p.tube((w * (.22 + i * .05), .98, 0), (w * (.225 + i * .05), .98, 0), .625, 'steel', 16)
+    p.box(-w * .46, .3, 0, .16, 1.0, 1.0, 'steel', front=None); p.box(-w * .47, .4, 0, .16, .8, .84, 'slats')
+    p.box(.0, .22, d / 2 - .28, 1.5, 1.05, .2, 'steel'); p.box(.0, 1.27, d / 2 - .28, 1.56, .04, .26, 'steel')
+    for x in (-.55, -.32): p.tube((x, 1.08, d / 2 - .19), (x, 1.08, d / 2 - .165), .085, 'brass', 12); p.tube((x, 1.08, d / 2 - .166), (x, 1.08, d / 2 - .16), .07, 'paper', 12)
+
+
+def tank(p, w, d):
+    r = min(w, d) / 2 - .04; h = 2.3 if r > 1 else 1.7; p.can(0, .12, 0, r, h - .12, 'steel', 18, caps='b'); p.can(0, 0, 0, r - .1, .12, 'concrete', 16, caps=''); p.can(0, h, 0, r * .3, .06, 'steel', 12)
+    for y in (.4, h / 2, h - .3): p.can(0, y, 0, r + .015, .05, 'steel', 18, caps='')
+    p.path([(r * .5, h, 0), (r * .5, 2.98, 0)], .07, 'cream', 8); p.box(0, h * .55, r + .005, .5, .34, .012, 'cream', 'k')
+    for x in (-.16, .16): p.tube((x + r * .5, .3, r * .87), (x + r * .5, h, r * .87), .014, 'chrome', 5, '')
+    for k in range(round((h - .4) / .28)): p.tube((r * .5 - .16, .4 + k * .28, r * .87), (r * .5 + .16, .4 + k * .28, r * .87), .012, 'chrome', 5, '')
+
+
+def bier(p, w, d):
+    """For the last goodbye: a trolley with a cloth down to the floor."""
+    p.box(0, .02, 0, w - .06, .74, d - .06, 'curtain_wine'); p.box(0, .76, 0, w, .05, d, 'velvet'); p.box(0, .81, -d / 2 + .28, .5, .08, .34, 'linen')
+    for x in (-1, 1): p.can(x * (w / 2 + .35), 0, -d / 2 + .2, .13, .03, 'brass', 10); p.can(x * (w / 2 + .35), .03, -d / 2 + .2, .016, 1.1, 'brass', 6, caps=''); p.can(x * (w / 2 + .35), 1.13, -d / 2 + .2, .07, .02, 'brass', 10); p.can(x * (w / 2 + .35), 1.15, -d / 2 + .2, .03, .16, 'porcelain', 8)
+
+
+def cross(p, w, d):
+    p.box(0, .9, -d / 2 + .04, .12, 1.5, .06, 'wood_dark'); p.box(0, 1.85, -d / 2 + .04, .8, .12, .06, 'wood_dark'); p.box(0, 0, 0, w, .85, d, 'wood_dark'); p.box(0, .85, .02, w + .1, .04, d + .06, 'linen')
+    for x in (-.4, .4): p.can(x, .89, 0, .04, .14, 'porcelain', 8)
+
+
+def drawer_of_dead(p, w, d):
+    """Two steel doors, one above the other. Nine of ten have a name."""
+    p.box(0, 0, 0, w, 2.0, d, 'white')
+    for y in (.1, 1.05): p.box(0, y, d / 2 + .012, w - .08, .86, .024, 'steel', 'k'); p.box(0, y + .1, d / 2 + .03, w - .3, .66, .012, 'chrome', 'k'); p.box(-w / 2 + .2, y + .36, d / 2 + .06, .05, .24, .05, 'steel'); p.box(w * .2, y + .62, d / 2 + .038, .2, .1, .006, 'paper', 'k')
+
+
+def slab(p, w, d):
+    """The table where they looked for the reason."""
+    p.box(0, 0, 0, .5, .72, 1.1, 'porcelain'); p.box(0, .72, 0, w, .08, d, 'chrome')
+    for x in (-1, 1): p.box(x * (w / 2 - .02), .8, 0, .04, .06, d, 'chrome')
+    for z in (-1, 1): p.box(0, .8, z * (d / 2 - .02), w, .06, .04, 'chrome')
+    p.can(0, .802, d * .36, .05, .006, 'rubber', 8); p.path([(w * .2, .8, -d / 2 + .06), (w * .2, 1.2, -d / 2 + .06), (0, 1.24, -d / 2 + .16)], .014, 'chrome')
+    p.tube((0, 2.98, 0), (0, 2.4, 0), .03, 'white', 8, ''); p.can(0, 2.22, 0, .36, .16, 'white', 14, .16); p.can(0, 2.21, 0, .30, .012, 'lamp', 14, caps='a')
+
+
+def scale(p, w, d):
+    p.box(0, 0, 0, .5, .8, .4, 'white'); p.box(0, .8, 0, .56, .03, .46, 'steel'); p.can(0, .83, -.06, .03, .62, 'steel', 8); p.tube((0, 1.5, -.1), (0, 1.5, 0), .16, 'cream', 14); p.tube((0, 1.5, .001), (0, 1.5, .006), .13, 'paper', 14); p.can(0, .92, .1, .1, .05, 'chrome', 12, .16, 'a')
+
+
+def coffin(p, w, d, h=.5):
+    p.box(0, 0, 0, w, h * .72, d, 'wood_dark'); p.box(0, h * .72, 0, w - .06, h * .16, d - .08, 'wood_dark'); p.box(0, h * .88, 0, w - .3, h * .08, d - .3, 'wood_dark')
+    for x in (-w * .3, 0, w * .3): p.tube((x - .1, h * .4, d / 2 + .03), (x + .1, h * .4, d / 2 + .03), .012, 'brass', 6)
+
+
+def hearse(p, w, d):
+    """The long black car. It looks at +Z."""
+    p.box(0, .34, 0, w - .24, .52, d, 'rubber'); p.box(0, .86, -.62, w - .38, .62, d - 2.1, 'rubber'); p.box(0, .86, d / 2 - .62, w - .34, .08, 1.2, 'rubber')
+    p.part(0, .86, d / 2 - 1.48, pitched(-.55)).box(0, 0, 0, w - .46, .7, .03, 'glass_dark')
+    for x in (-1, 1):
+        for z, l in ((-d * .30, 1.3), (-d * .02, 1.0), (d * .16, .55)): p.box(x * (w / 2 - .185), .98, z, .012, .4, l, 'glass_dark')
+        p.box(x * (w / 2 - .115), .58, 0, .014, .04, d - .2, 'chrome')
+        for z in (-d / 2 + .9, d / 2 - .85): p.tube((x * (w / 2 - .34), .33, z), (x * (w / 2 - .1), .33, z), .33, 'rubber', 14); p.tube((x * (w / 2 - .1), .33, z), (x * (w / 2 - .09), .33, z), .17, 'chrome', 12)
+        p.tube((x * .66, .66, d / 2), (x * .66, .66, d / 2 + .02), .11, 'chrome', 10); p.tube((x * .66, .66, d / 2 + .02), (x * .66, .66, d / 2 + .026), .09, 'lamp_off', 10); p.box(x * .8, .62, -d / 2 - .01, .14, .2, .02, 'vinyl_red')
+    p.box(0, .52, d / 2 + .01, .9, .24, .02, 'slats'); p.box(0, .36, d / 2 + .03, w - .2, .1, .08, 'chrome'); p.box(0, .36, -d / 2 - .03, w - .2, .1, .08, 'chrome'); p.box(0, 1.48, -.7, .5, .06, 1.6, 'chrome')
+
+
+def washer(p, w, d):
+    p.box(0, .05, 0, w - .04, 1.35, d - .1, 'white'); p.box(0, 1.4, 0, w - .04, .22, d - .3, 'steel'); f = d / 2 - .05; p.tube((0, .72, f), (0, .72, f + .04), .36, 'chrome', 16); p.tube((0, .72, f + .04), (0, .72, f + .05), .27, 'glass_dark', 16); p.box(.31, .68, f + .05, .06, .1, .04, 'steel')
+    for x in (-.4, -.28): p.tube((x, 1.52, d / 2 - .15), (x, 1.52, d / 2 - .12), .04, 'rubber', 8)
+
+
+def linen(p, w, d):
+    """What came down the chute since September."""
+    r = np.random.default_rng(5); n = 8; g = [[(-w / 2 + w * i / n, max(.02, (1 - ((i / n - .5) ** 2 + (k / n - .5) ** 2) * 3.4) * .7 + r.uniform(-.1, .1)) if 0 < i < n and 0 < k < n else .01, -d / 2 + d * k / n) for i in range(n + 1)] for k in range(n + 1)]
+    for k in range(n):
+        for i in range(n): p.quad((g[k + 1][i], g[k + 1][i + 1], g[k][i + 1], g[k][i]), ('linen', 'linen', 'blanket', 'curtain_green')[(i * 3 + k * 5) % 7 % 4])
+
+
+def files(p, w, d, h=2.0):
+    """Shelves of the archive, open on both sides. Below them it is empty and dark: high enough to lie in."""
+    r = np.random.default_rng(int(abs(p.at[0] * 31 + p.at[2] * 17))); low = .52; n = 4; gap = (h - low) / n
+    for x in np.linspace(-w / 2 + .02, w / 2 - .02, round(w / 1.8) + 1): p.box(x, 0, 0, .04, h, d, 'wood_dark')
+    for k in range(n + 1): p.box(0, low + k * gap - .025, 0, w, .025, d, 'wood_dark')
+    for k in range(n):
+        for side in (1, -1):
+            x = -w / 2 + .06
+            while x < w / 2 - .25:
+                l = min(r.uniform(.4, 1.1), w / 2 - .06 - x); dd = d * .42; z = side * (d / 2 - .03 - dd / 2)
+                if r.random() < .16: x += l * .6; continue
+                q = p.part(x + l / 2, low + k * gap, z, turned(0 if side > 0 else math.pi)); a, b, t = -l / 2, l / 2, min(.29, gap - .05); c = [q.P(v) for v in ((a, 0, dd / 2), (b, 0, dd / 2), (b, t, dd / 2), (a, t, dd / 2))]
+                face_part(p.to, c, 'files', r.random() * .5, l, r.random() < .5); q.quad(((a, t * .8, dd / 2 - .01), (b, t * .8, dd / 2 - .01), (b, t * .8, -dd / 2), (a, t * .8, -dd / 2)), 'cardboard'); x += l + .02
+
+
 KIND = {'bed': bed, 'fine': lambda p, w, d: bed(p, w, d, 'fine'), 'gurney': gurney, 'exam': exam, 'optable': optable, 'desk': desk, 'bench': bench, 'sofa': sofa, 'round': table, 'counter': counter, 'reception': reception, 'panel': panel, 'cabinet': cabinet, 'locker': locker, 'basin': basin,
-        'wc': wc, 'cold': cold, 'curtain': curtain, 'plant': plant, 'safe': safe, 'monitor': monitor, 'cart': cart, 'xray': xray, 'stand': stand, 'hoist': hoist, 'chute': chute, 'phone': phone, 'grate': grate, 'tree': tree, 'shelf': shelf}
+        'wc': wc, 'cold': cold, 'curtain': curtain, 'plant': plant, 'safe': safe, 'monitor': monitor, 'cart': cart, 'xray': xray, 'stand': stand, 'hoist': hoist, 'chute': chute, 'phone': phone, 'grate': grate, 'tree': tree, 'shelf': shelf,
+        'gas': gas, 'crate': crate, 'stove': stove, 'boiler': boiler, 'pipe': pipe, 'engine': engine, 'tank': tank, 'bier': bier, 'cross': cross, 'drawer': drawer_of_dead, 'slab': slab, 'scale': scale, 'hearse': hearse, 'coffin': coffin, 'washer': washer, 'linen': linen, 'swing': locker}
 SMALL = {'wheelchair': wheelchair, 'wheelchair_over': lambda p: wheelchair(p, True), 'drip': drip, 'drip_over': lambda p: drip(p, True), 'cup': cup, 'cup_over': lambda p: cup(p, True), 'chair': chair, 'chair_over': lambda p: chair(p.part(0, .22, 0, rolled(1.52))),
          'bin': bin_, 'bin_over': lambda p: bin_(p, True), 'blanket': blanket, 'pillow': lambda p: p.box(0, 0, 0, .6, .11, .38, 'linen'), 'box': box, 'extinguisher': extinguisher, 'phone_off': lambda p: (p.box(0, 0, 0, .2, .07, .22, 'rubber'), p.box(.3, 0, .1, .22, .05, .05, 'rubber'))}

@@ -218,6 +218,11 @@ func go_dark() -> void:
 	(_glass.material_override as StandardMaterial3D).albedo_color = Color("20282e")
 
 
+func light_again() -> void:
+	if stage != Stage.SEARCH:
+		_show_hung()
+
+
 ## Both doors stay unlocked from now on.
 func _show_taken() -> void:
 	_key.visible = false

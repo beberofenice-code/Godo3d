@@ -869,3 +869,19 @@ save('door_burst', hall(mix(2.4, (boom(.8, 46, 6), 0, 1.1), (heard('impactMetal_
 s = t(3.2)
 sinks = 2 * np.pi * np.cumsum(120 * np.exp(-s * .75)) / RATE
 save('power_down', hall(mix(3.2, (clank(1.2, .02, (96, 240, 610), 11, 1.2)[:int(RATE * 1.2)], 0, .8), (unit(np.sin(sinks) + .6 * np.sin(2 * sinks) + .35 * np.sin(4 * sinks)) * np.exp(-s * 1.1) * np.minimum(1, s * 30), .05, .6)), .3), .85, '')
+
+# The draggers: two hands and wet cloth over the floor, a throat full of coffee, hands that close round a leg, and the end.
+cloth = lambda long: unit(band(halls.normal(size=int(RATE * long)), 260, 2600) * np.sin(np.pi * t(long) / long) ** 1.5)
+save('step', mix(.34, (slap(360), 0, .9), (heard('footstep05', .92, 90), .01, .5), (cloth(.28), .04, .55), (bubbles(.2, 3, 200, 460), .05, .12)), .7, 'characters/dragger')
+save('rasp', mix(2.6, (unit(fluid(cry(1.0, (70, 92, 84, 66), ((560, 1), (1300, .8), (2600, .4)), 1.1, 1.6, 1.2))), .05, .9), (unit(fluid(cry(.9, (112, 96, 80), ((480, 1), (1050, .8)), 1.0, 1.8, 1.4))), 1.35, .6), (bubbles(2.2, 22, 150, 520), .1, .25)), .6, 'characters/dragger')
+save('grab', mix(1.2, (unit(fluid(cry(.8, (180, 330, 410, 300, 170), ((640, 1), (1450, .9), (2900, .5)), .9, .9, 2.4))), 0, .9), (cloth(.22), .30, .5), (slap(520), .43, 1), (slap(900), .49, .6), (boom(.3, 82, 16), .43, .6)), .9, 'characters/dragger')
+save('cry', mix(.9, (unit(fluid(cry(.7, (260, 410, 330, 210), ((760, 1), (1700, .9), (3100, .4)), .9, .8, 3.0))), 0, 1), (bubbles(.6, 14, 220, 760), .04, .4)), .85, 'characters/dragger')
+save('die', mix(2.6, (unit(fluid(cry(1.7, (290, 330, 220, 150, 96, 60), ((620, 1), (1350, .8), (2600, .3)), .9, .9, 1.3))), 0, 1), (slap(300), .62, .7), (heard('footstep07', .66, 60), .64, .7), (bubbles(1.7, 46, 110, 480, 0, .9), .8, .5)), .9, 'characters/dragger')
+# Mission 7: a tap that nobody turned since September, and the one blow against the wall, with the steps that go away after it.
+s = t(2.4)
+way = 520 + 160 * np.sin(2 * np.pi * .9 * s) + 60 * np.sin(2 * np.pi * 3.1 * s)
+squeal = unit(sum(np.sin(2 * np.pi * np.cumsum(way * k) / RATE) / k for k in (1, 2.02, 3.05)) * (.35 + .65 * np.clip(np.sin(2 * np.pi * 1.25 * s), 0, 1) ** 2) * (1 + .7 * band(halls.normal(size=len(s)), 8, 60)))
+flows = unit(band(halls.normal(size=int(RATE * 1.2)), 200, 1500) * np.minimum(1, t(1.2) * 2) * np.minimum(1, (1.2 - t(1.2)) * 3))
+save('tap_turns', mix(2.4, (band(squeal, 300, 5000), 0, .6), (flows, 1.2, .5), (bubbles(1.1, 26, 120, 420), 1.25, .35)), .6, '')
+save('wall_bang', hall(mix(4.6, (boom(1.2, 41, 4), 0, 1.3), (boom(.5, 83, 9), 0, .8), (heard('impactMetal_heavy_002', .42, 45), 0, 1), (heard('doorClose_4', .42), .01, 1), (heard('impactMetal_light_001', .8, 300), .34, .25), (heard('impactMetal_light_003', .9, 300), .55, .18),
+                               *[(boom(.5, 52, 9) + .8 * put(heard('footstep07', .5, 45), 0, .5), 1.55 + .62 * k, .75 * .72 ** k) for k in range(5)]), .5), .98, '')

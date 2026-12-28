@@ -27,5 +27,10 @@ static func go_out(floor: Node) -> void:
 	set_on(false, floor)
 
 
+## So bright for a moment, without the lamps that have a light of their own: 0 to 1.
+static func glimmer(part: float) -> void:
+	_dim(clampf(part, 0.0, 1.0))
+
+
 static func _dim(to: float) -> void:
 	RenderingServer.global_shader_parameter_set(SWITCH, to)

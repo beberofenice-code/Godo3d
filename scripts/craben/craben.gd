@@ -1,14 +1,19 @@
 class_name Craben
 extends Node3D
-## Craben Hospital, the second map, on Friday 14 October 1988. Harry walks in through Emergency. So far the first floor and
-## missions 1 to 5 of docs/story/craben_missions.md: find a light, and kill the first of the sleepless are here, the X-rays in
-## scripts/craben/films.gd, the revolver in scripts/craben/guard_room.gd, and Dr. Clara and Brian in scripts/craben/duty_room.gd.
+## Craben Hospital, the second map, on Friday 14 October 1988. Harry walks in through Emergency. So far the first floor,
+## the basement and missions 1 to 7 of docs/story/craben_missions.md: find a light, and kill the first of the sleepless are here,
+## the X-rays in scripts/craben/films.gd, the revolver in guard_room.gd, Dr. Clara and Brian in duty_room.gd, the archive in
+## archive.gd, and the generator in generator_room.gd.
 ## tools/craben makes the building.
 ##
 ## It saves by itself after each step, into a file of its own, as soon as nobody is after him. There are no lanterns here.
 
 const MAP_ID := "craben_hospital"
 const FLOOR := "first floor"
+const BASEMENT := "basement"
+## Below this height he is in the basement, in m, and between these two he may see both floors from the stairs.
+const BELOW := -2.0
+const SEES_BOTH := Vector2(-3.2, -1.0)
 
 const NAME := "CRABEN HOSPITAL"
 const START := "the doors of Emergency"
@@ -18,6 +23,7 @@ const WHY := "The voice on the phone: \"He is asking for you. Come to Craben.\""
 const WHY_AFTER := 6.5
 const MISSION_DONE := "The Emergency key. It opens the doors out of here."
 const MAP := preload("res://assets/craben/map_1f.png")
+const MAP_BELOW := preload("res://assets/craben/map_b1.png")
 ## What the map shows, X and Z in m.
 const AREA := Rect2(-34, -42, 68, 44)
 
@@ -37,6 +43,9 @@ const PLACES := [
 	["pipe", Vector3(23.2, 0.0, -36.4), 30.0, Vector3(0.9, 0.24, 0.9)],
 	["bottle", Vector3(-9.0, 0.925, -6.2), 0.0, Vector3(0.9, 0.4, 0.4)],
 	["bottle", Vector3(15.3, 0.925, -7.2), 0.0, Vector3(0.9, 0.4, 0.4)],
+	["pipe", Vector3(-1.6, -4.0, -31.3), 100.0, Vector3(0.9, 0.24, 0.9)],
+	["bottle", Vector3(-3.85, -3.2, -1.15), 0.0, Vector3(0.6, 0.4, 0.5)],
+	["bottle", Vector3(2.35, -3.238, -5.5), 0.0, Vector3(0.5, 0.4, 0.5)],
 ]
 const COFFEE := Color("2b1406")
 ## On the desk in the waiting room.
@@ -73,25 +82,31 @@ func _enter_tree() -> void:
 	SaveGame.keep_apart(MAP_ID)
 	GameSession.selected_character = load(SaveGame.character_path("harry"))
 	Sleepless.is_known = false
-	Power.set_on(true, $FirstFloor)
+	Power.set_on(true, self)
 	var boxes: Dictionary[String, AABB] = {}
+	var names := {0: _rooms_of($Basement, "B1 ", boxes), 1: _rooms_of($FirstFloor, "", boxes)}
+	$LooseThings.places = PLACES
+	$LooseThings.drops = COFFEE
+	GameSession.building = {"name": NAME, "rooms": boxes, "start": START, "area": AREA, "floors": {0: MAP_BELOW, 1: MAP}, "names": names}
+
+
+## Into boxes, where each room is, from 1 m below its floor on. Returns the names for the map, and where they stand.
+func _rooms_of(floor: Node3D, before: String, boxes: Dictionary[String, AABB]) -> Dictionary:
 	var names := {}
-	var all := $FirstFloor/Rooms.get_children()
+	var all := floor.get_node("Rooms").get_children()
 	# A small room that is cut out of a large one comes first.
 	all.sort_custom(func(a: Node, b: Node) -> bool: return a.get_meta("box").get_area() < b.get_meta("box").get_area())
 	for room in all:
 		var box: Rect2 = room.get_meta("box")
 		var title: String = (room.get_meta("title") as String).to_upper()
-		boxes["%s %s" % [room.get_meta("number"), title]] = AABB(Vector3(box.position.x, -1, box.position.y), Vector3(box.size.x, 4.6, box.size.y))
+		boxes["%s%s %s" % [before.strip_edges(), room.get_meta("number"), title]] = AABB(Vector3(box.position.x, floor.position.y - 1.0, box.position.y), Vector3(box.size.x, 4.6 if floor.position.y == 0.0 else 4.0, box.size.y))
 		if room.get_meta("named"):
 			names[(room.get_meta("label") as String).replace(" ", "\n")] = box.get_center()
-	$LooseThings.places = PLACES
-	$LooseThings.drops = COFFEE
-	GameSession.building = {"name": NAME, "rooms": boxes, "start": START, "area": AREA, "floors": {1: MAP}, "names": {1: names}}
+	return names
 
 
 func _exit_tree() -> void:
-	Power.set_on(true, $FirstFloor)
+	Power.set_on(true, self)
 	SaveGame.back_to_main()
 	GameSession.building = {}
 	GameSession.selected_character = null
@@ -111,6 +126,8 @@ func _ready() -> void:
 	$Films.lay_out()
 	$GuardRoom.lay_out()
 	$DutyRoom.lay_out()
+	$Archive.lay_out()
+	$GeneratorRoom.lay_out()
 	doctor.died.connect(_drop_key)
 	$LooseThings.child_exiting_tree.connect(_on_taken)
 	_player.wounds.died.connect(_on_died)
@@ -130,6 +147,11 @@ func door(title: String) -> DoubleDoor:
 	return $FirstFloor/Doors.get_node(title)
 
 
+## Of the basement.
+func door_below(title: String) -> DoubleDoor:
+	return $Basement/Doors.get_node(title)
+
+
 func lock(one: DoubleDoor, key: String, prompt: String, why: String) -> void:
 	one.required_item = key
 	one.item_prompt = prompt
@@ -144,21 +166,30 @@ func checkpoint(place: String) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	# Only the floor he is on is drawn, and both from the stairs between them.
+	$Basement.visible = _player.global_position.y < SEES_BOTH.y
+	$FirstFloor.visible = _player.global_position.y > SEES_BOTH.x
 	if _wants_save and is_quiet():
-		saving.save_at(_wants_save, FLOOR)
+		saving.save_at(_wants_save, BASEMENT if _player.global_position.y < BELOW else FLOOR)
 		_wants_save = ""
 		_player.wounds.deadly = doctor.dead
 
 
 func is_quiet() -> bool:
 	return not _player.frozen and _player.is_on_floor() and $Films.stage != CrabenFilms.Stage.SPILLS \
-			and $GuardRoom.stage != GuardRoom.Stage.ALARM and $DutyRoom.stage != DutyRoom.Stage.CHASE and get_tree().get_nodes_in_group("hunters").all(
+			and $GuardRoom.stage != GuardRoom.Stage.ALARM and $DutyRoom.stage != DutyRoom.Stage.CHASE \
+			and $Archive.stage != Archive.Stage.FIGHT and $GeneratorRoom.stage != GeneratorRoom.Stage.HOLD and get_tree().get_nodes_in_group("hunters").all(
 			func(one: Hunter) -> bool: return one.away or one.state == Hunter.State.PATROL)
 
 
 ## The power is out: what has a light of its own goes out as well.
 func go_dark() -> void:
 	$Films.go_dark()
+
+
+## The generator runs.
+func light_again() -> void:
+	$Films.light_again()
 
 
 func save_state() -> Dictionary:
@@ -254,6 +285,27 @@ func thing(body: StaticBody3D, model: String, at: Vector3, turn: float, reach: V
 	body.rotation.y = deg_to_rad(turn)
 	add_child(body)
 	return body
+
+
+## So many bullets in a box. He has the revolver when he gets there.
+func bullets(at: Vector3, turn: float, count: int, title: String) -> void:
+	var box := thing(Pickup.new(), "bullets", at, turn, Vector3(0.5, 0.3, 0.5), title) as Pickup
+	box.prompt = "Take the bullets"
+	box.taken_message = "%d bullets." % count
+	box.taken.connect(_on_bullets.bind(count))
+
+
+func _on_bullets(count: int) -> void:
+	_player.items.erase("")
+	if $GuardRoom.gun:
+		$GuardRoom.gun.spare += count
+
+
+func bandage(at: Vector3, turn: float, title: String) -> void:
+	var roll := thing(Pickup.new(), "bandage", at, turn, Vector3(0.4, 0.3, 0.4), title) as Pickup
+	roll.item = Wounds.BANDAGE
+	roll.prompt = "Take the bandage"
+	roll.taken_message = "A bandage."
 
 
 func give_light() -> void:
