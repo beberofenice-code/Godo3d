@@ -98,6 +98,14 @@ The server is online since December 2026 as the Worker `bettertobeout-rooms`. To
 
 The test starts more copies of the game by itself (`tests/coop_friend.gd`) and lets them join, load, walk and leave. To try it by hand, start the game on two computers; two on one computer cannot both open a room, so tap JOIN on the second.
 
+## Craben Hospital, the second map
+
+Only planned, nothing of it is in the game yet. It is where the monsters of Waipu come from. The story is in `docs/story/craben_hospital.md`, the sheets are in `docs/sketches/craben/`: `00_overview` and one for each floor.
+
+- `tools/craben/plan.py` holds every room, door, thing, hiding place and weak wall in meters, with the axes of Waipu and the front doors at (0, 0). Change the hospital there, not on the sheets.
+- `python3 tools/craben/check.py` proves that it can be built and played: no gaps, no blocked doors, every hiding place within reach, a way round on every floor for the player and for a monster up to 1.9 m wide.
+- `python3 tools/craben/draw.py` runs the check and draws the five sheets. Both need numpy.
+
 ## The quarantine shift
 
 Sheet `docs/sketches/systems/07_acoustic_chute_shift_director.svg`, folder `scripts/shift/`. In the co-op lobby the host chooses between STORY and QUARANTINE SHIFT. A shift is a separate way to play: the locks of the story stand open, its things are gone, its puzzles are done, and nothing is saved. The story, alone or in co-op, does not change.
