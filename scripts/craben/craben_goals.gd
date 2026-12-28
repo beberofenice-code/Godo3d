@@ -11,10 +11,13 @@ const CASHIER := Vector3(-11.0, 0, -3.9)
 const SECURITY := Vector3(8.0, 0, -2.6)
 const LOBBY := Vector3(0, 0, -4.6)
 const DUTY := Vector3(13, 0, -30)
+const STAIRS := Vector3(18, 0, -6)
+const BASEMENT := Vector3(18, -4, -5.5)
 
 @onready var _level: Craben = get_parent()
 @onready var _films: CrabenFilms = $"../Films"
 @onready var _guard: GuardRoom = $"../GuardRoom"
+@onready var _duty: DutyRoom = $"../DutyRoom"
 
 
 func next_step() -> Step:
@@ -55,7 +58,7 @@ func _films_step() -> Step:
 func _guard_step() -> Step:
 	match _guard.stage:
 		GuardRoom.Stage.CLEAR:
-			return Step.new("duty", 5, "Go to the duty room", "It is in the north corridor, near its east end.")
+			return _duty_step()
 		GuardRoom.Stage.ALARM:
 			return Step.new("lobby", 4, "Get out of the lobby alive", "Four of them, two and two. Keep the benches between you. One bullet into the light is worth two.").at_once()
 		GuardRoom.Stage.OPEN:
@@ -66,6 +69,23 @@ func _guard_step() -> Step:
 		return Step.new("guards", 4, "Get the guard's revolver", "The security room, off the lobby, has a lock with a code. The guards write everything down: their book is at the cashier.",
 				"The book lies on a desk at the cashier, on the other side of the lobby.")
 	return Step.new("code", 4, "Open the security room", "When was she carried out? They write everything down.", "September 8: type 0908.")
+
+
+func _duty_step() -> Step:
+	match _duty.stage:
+		DutyRoom.Stage.KEY:
+			return Step.new("listen", 5, "Listen", "Something is wrong with the lamps.")
+		DutyRoom.Stage.CHASE:
+			if DutyRoom.in_stairwell(_player.global_position):
+				return Step.new("shut", 5, "Shut the doors behind you", "Turn round and look at them.").at_once()
+			return Step.new("run", 5, "Run to the south stairs", "Down the east corridor, the doors at its south end. A shut door holds him for a while. Behind him he sees nothing.").at_once()
+		DutyRoom.Stage.DONE:
+			return Step.new("basement", 6, "Go down to the basement", "The generator is down there.")
+	if _duty.talks():
+		return Step.new("clara", 5, "Talk to Dr. Clara", "Look at her and press INTERACT. She has something for you.")
+	if _level.door(DutyRoom.DOOR).was_opened:
+		return Step.new("clara", 5, "Talk to the doctor", "Look at her and press INTERACT.")
+	return Step.new("duty", 5, "Go to the duty room", "It is in the north corridor, near its east end.")
 
 
 func places() -> Array:
@@ -94,6 +114,10 @@ func places() -> Array:
 			return [SECURITY]
 		"lobby":
 			return [LOBBY]
-		"duty":
+		"duty", "clara":
 			return [DUTY]
+		"run", "shut":
+			return [STAIRS]
+		"basement":
+			return [BASEMENT]
 	return []

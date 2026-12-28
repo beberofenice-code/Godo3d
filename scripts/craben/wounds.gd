@@ -101,6 +101,12 @@ func _physics_process(delta: float) -> void:
 	_ring.visible = is_wrapping()
 
 
+## Somebody has taken care of all of them.
+func heal_all() -> void:
+	_stop()
+	count = 0
+
+
 func _heal() -> void:
 	_stop()
 	_player.items.erase(BANDAGE)

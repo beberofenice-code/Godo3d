@@ -18,7 +18,7 @@ void fragment() {
 	if (face.w > 0.0) {
 		ALBEDO = look * 0.2;
 		ROUGHNESS = 0.8;
-		EMISSION = look * COLOR.rgb * face.w * glow;
+		EMISSION = look * COLOR.rgb * face.w * glow * craben_power;
 	} else {
 		// Worn and pale along the edges, dirty just inside of them.
 		vec2 off = min(UV2, face.xy - UV2);

@@ -17,5 +17,5 @@ void fragment() {
 	ALBEDO = look.rgb;
 	ALPHA = look.a;
 	ROUGHNESS = 1.0;
-	EMISSION = look.rgb * (lamplight(COLOR.rgb) + glow);
+	EMISSION = look.rgb * (lamplight(COLOR.rgb) + glow * craben_power);
 }

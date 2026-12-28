@@ -5,7 +5,6 @@ extends Node3D
 
 const PHARMACY := "x 14_5 -10"
 const SECURITY := "z 8 -2"
-const DUTY_ROOM: Array[String] = ["x 13 -30", "z 16 -37"]
 const LOCK := Vector3(7.9, 1.32, -3.0)
 const BOOK := Vector3(-12.6, 0.785, -4.3)
 const GUN := Vector3(12.75, 0.785, -0.62)
@@ -32,7 +31,6 @@ const GUN_HOW_MOUSE := "Look at them and press the right mouse button. Aim at th
 const SHE_SAYS: Array[String] = ["A woman on the speaker: \"You with the gun. Are you still alive?\"",
 		"\"Come to the duty room, by the north corridor. Quickly. Before Brian hears it.\""]
 const DUTY_SHUT := "Locked. Behind it somebody holds their breath."
-const DUTY_SOON := "\"One moment, I have to move the bed away.\" Mission 5 comes in the next test version."
 
 ## Where they come from: whatever is farthest from him.
 const FROM: Array[Vector3] = [Vector3(-12, 0, -12), Vector3(-7, 0, -12), Vector3(-2, 0, -12), Vector3(3, 0, -12), Vector3(12, 0, -12)]
@@ -85,9 +83,6 @@ func lay_out() -> void:
 	var door := _level.door(SECURITY)
 	door.opens_by_hand = false
 	door.locked_message = "SECURITY. It opens with the lock on the wall."
-	for title in DUTY_ROOM:
-		_level.door(title).opens_by_hand = false
-		_level.door(title).locked_message = DUTY_SHUT
 	var lock := Lock.new()
 	lock.room = self
 	_level.thing(lock, "keypad", LOCK, -90.0, Vector3(0.36, 0.5, 0.25), "", true)
@@ -206,17 +201,12 @@ func _on_died() -> void:
 		return
 	stage = Stage.CLEAR
 	_bell.stop()
-	_open_duty_room()
+	$"../DutyRoom".make_ready()
 	_level.checkpoint("the lobby")
 	for line in SHE_SAYS:
 		await get_tree().create_timer(3.5, false).timeout
 		Sounds.on(player, "radio_call", -10.0)
 		player.hud.show_subtitle(line)
-
-
-func _open_duty_room() -> void:
-	for title in DUTY_ROOM:
-		_level.door(title).locked_message = DUTY_SOON
 
 
 # ---------------------------------------------------------------- kept with the level
@@ -232,5 +222,6 @@ func load_state(state: Dictionary) -> void:
 		_unlock()
 	if state.gun:
 		give_gun(int(state.gun[0]), int(state.gun[1]))
-	if stage == Stage.CLEAR:
-		_open_duty_room()
+	# From a version without mission 5, too.
+	if stage == Stage.CLEAR and $"../DutyRoom".stage == DutyRoom.Stage.SHUT:
+		$"../DutyRoom".make_ready()

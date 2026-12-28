@@ -1,8 +1,9 @@
 class_name Craben
 extends Node3D
 ## Craben Hospital, the second map, on Friday 14 October 1988. Harry walks in through Emergency. So far the first floor and
-## missions 1 to 4 of docs/story/craben_missions.md: find a light, and kill the first of the sleepless are here, the X-rays in
-## scripts/craben/films.gd, and the revolver in scripts/craben/guard_room.gd. tools/craben makes the building.
+## missions 1 to 5 of docs/story/craben_missions.md: find a light, and kill the first of the sleepless are here, the X-rays in
+## scripts/craben/films.gd, the revolver in scripts/craben/guard_room.gd, and Dr. Clara and Brian in scripts/craben/duty_room.gd.
+## tools/craben makes the building.
 ##
 ## It saves by itself after each step, into a file of its own, as soon as nobody is after him. There are no lanterns here.
 
@@ -72,6 +73,7 @@ func _enter_tree() -> void:
 	SaveGame.keep_apart(MAP_ID)
 	GameSession.selected_character = load(SaveGame.character_path("harry"))
 	Sleepless.is_known = false
+	Power.set_on(true, $FirstFloor)
 	var boxes: Dictionary[String, AABB] = {}
 	var names := {}
 	var all := $FirstFloor/Rooms.get_children()
@@ -89,6 +91,7 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	Power.set_on(true, $FirstFloor)
 	SaveGame.back_to_main()
 	GameSession.building = {}
 	GameSession.selected_character = null
@@ -107,6 +110,7 @@ func _ready() -> void:
 	_lay_out()
 	$Films.lay_out()
 	$GuardRoom.lay_out()
+	$DutyRoom.lay_out()
 	doctor.died.connect(_drop_key)
 	$LooseThings.child_exiting_tree.connect(_on_taken)
 	_player.wounds.died.connect(_on_died)
@@ -148,8 +152,13 @@ func _physics_process(_delta: float) -> void:
 
 func is_quiet() -> bool:
 	return not _player.frozen and _player.is_on_floor() and $Films.stage != CrabenFilms.Stage.SPILLS \
-			and $GuardRoom.stage != GuardRoom.Stage.ALARM and get_tree().get_nodes_in_group("hunters").all(
+			and $GuardRoom.stage != GuardRoom.Stage.ALARM and $DutyRoom.stage != DutyRoom.Stage.CHASE and get_tree().get_nodes_in_group("hunters").all(
 			func(one: Hunter) -> bool: return one.away or one.state == Hunter.State.PATROL)
+
+
+## The power is out: what has a light of its own goes out as well.
+func go_dark() -> void:
+	$Films.go_dark()
 
 
 func save_state() -> Dictionary:

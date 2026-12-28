@@ -1,6 +1,6 @@
 # Craben Hospital: the 20 missions
 
-Written by `tools/craben/missions.py`, which also walks them on the floor plan and proves that every place can be reached and every key is found before its door. The fights have to be tried in the game. Change them there. Missions 1 to 4 are in the game, in test builds. All of it is a proposal, made from the story in `craben_hospital.md`.
+Written by `tools/craben/missions.py`, which also walks them on the floor plan and proves that every place can be reached and every key is found before its door. The fights have to be tried in the game. Change them there. Missions 1 to 5 are in the game, in test builds. All of it is a proposal, made from the story in `craben_hospital.md`.
 
 The player is **Harry**, the man who pulled Aliebel out of the sea. It is Friday, October 14, 1988, seven in the evening.
 

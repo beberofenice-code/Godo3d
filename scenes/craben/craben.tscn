@@ -13,6 +13,9 @@
 [ext_resource type="Script" path="res://scripts/level_save.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/craben/films.gd" id="11"]
 [ext_resource type="Script" path="res://scripts/craben/guard_room.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/craben/duty_room.gd" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/characters/brian.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/craben/stairs_c.scn" id="17"]
 [ext_resource type="PackedScene" path="res://scenes/craben/light_box_screen.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/craben/keypad_screen.tscn" id="14"]
 
@@ -35,6 +38,8 @@ script = ExtResource("1")
 environment = SubResource("Environment_1")
 
 [node name="FirstFloor" parent="." instance=ExtResource("2")]
+
+[node name="StairsC" parent="." instance=ExtResource("17")]
 
 [node name="Player" parent="." instance=ExtResource("3")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.6, 0, -4)
@@ -81,6 +86,14 @@ player = NodePath("../../Player")
 [node name="Woken4" parent="GuardRoom" node_paths=PackedStringArray("player") instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -12)
 walks = PackedVector3Array(0, 0, -11.6, -5.6, 0, -8, 0, 0, -4.6, 5.6, 0, -8)
+player = NodePath("../../Player")
+
+[node name="DutyRoom" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("15")
+player = NodePath("../Player")
+
+[node name="Brian" parent="DutyRoom" node_paths=PackedStringArray("player") instance=ExtResource("16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.35, 0, -37)
 player = NodePath("../../Player")
 
 [node name="LightBoxScreen" parent="." instance=ExtResource("13")]

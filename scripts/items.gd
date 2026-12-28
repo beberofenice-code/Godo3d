@@ -86,6 +86,10 @@ const INFO := {
 		"name": "Pharmacy key", "does": "Unlocks the pharmacy, in the corridor behind the lobby.",
 		"icon": preload("res://assets/menu/icons/key.svg"),
 	},
+	"key_stairs_c": {
+		"name": "Basement stairs key", "does": "Unlocks the south stairs, at the end of the east corridor. Dr. Clara gave it to you.",
+		"icon": preload("res://assets/menu/icons/key.svg"),
+	},
 	"revolver": {
 		"name": "Revolver", "does": "Tap SHOOT, or press the right mouse button. The whole floor hears it.",
 		"icon": preload("res://assets/menu/icons/revolver.svg"),

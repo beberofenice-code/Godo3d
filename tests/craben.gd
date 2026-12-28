@@ -1,8 +1,8 @@
 extends SceneTree
-## The second map, as far as it is built: the first floor of Craben Hospital, to walk through, and missions 1 to 4.
+## The second map, as far as it is built: the first floor of Craben Hospital, to walk through, and missions 1 to 5.
 ##   godot --headless --path . --fixed-fps 60 -s tests/craben.gd -- rooms
 ##   (parts: rooms, back, doors, shut, walls, menu, public, light, first, story, fight, step_back, asleep, wounds, room, card,
-##   films, sink, bites, code, alarm, gun, death, saved, asks, looks)
+##   films, sink, bites, code, alarm, gun, death, saved, asks, looks, clara, chase, brian, late, stairs)
 
 const LEVEL := "res://scenes/craben/craben.tscn"
 ## How fine the grid is that he walks on, in m.
@@ -26,7 +26,8 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	for part: String in args if args else PackedStringArray(["rooms", "back", "doors", "shut", "walls", "menu", "public",
 			"light", "first", "story", "fight", "step_back", "asleep", "wounds", "room", "card",
-			"films", "sink", "bites", "code", "alarm", "gun", "death", "saved", "asks", "looks"]):
+			"films", "sink", "bites", "code", "alarm", "gun", "death", "saved", "asks", "looks",
+			"clara", "chase", "brian", "late", "stairs"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.back_to_main()
@@ -58,7 +59,7 @@ func _load(missions := false) -> void:
 		door.required_item = ""
 	level.get_node("GuardRoom")._unlock()
 	level.door(GuardRoom.SECURITY).was_opened = false
-	for title in GuardRoom.DUTY_ROOM:
+	for title: String in [DutyRoom.DOOR, DutyRoom.OTHER_DOOR]:
 		level.door(title).opens_by_hand = true
 
 
@@ -320,7 +321,7 @@ func _test_shut() -> void:
 				check((player.hud.get_node("Message") as Label).text == door.locked_message, "he reads it at %s, not: %s" % [door.name, (player.hud.get_node("Message") as Label).text])
 				check(not door.is_open, "it stays shut")
 		check(reached, "he can try %s" % door.name)
-	check(count >= 10, "%d doors stay shut" % count)
+	check(count >= 9, "%d doors stay shut" % count)
 
 
 ## Nowhere out of the building or through its floor: he runs against the walls from many places.
@@ -1100,7 +1101,7 @@ func _test_death() -> void:
 ## Saved and loaded at each step. Waipu's own save stays as it is.
 func _test_saved() -> void:
 	var main := SaveGame.path
-	for stage: String in ["light", "dead", "films", "guard", "open", "clear"]:
+	for stage: String in ["light", "dead", "films", "guard", "open", "clear", "key", "down"]:
 		if stage == "light":
 			_load(true)
 			level.give_light()
@@ -1111,11 +1112,16 @@ func _test_saved() -> void:
 		var guard: GuardRoom = level.get_node("GuardRoom")
 		if stage == "open":
 			guard.load_state({"stage": GuardRoom.Stage.OPEN, "read": true, "gun": []})
-		elif stage == "clear":
+		elif stage in ["clear", "key", "down"]:
 			guard.load_state({"stage": GuardRoom.Stage.CLEAR, "read": true, "gun": [2, 3]})
 			for i in 4:
 				guard.woken[i].load_state({"dead": true, "at": [i, 0.0, -5.0], "facing": 1.0})
 			level.get_node("Revolver").free()
+			if stage != "clear":
+				player.items.append(DutyRoom.KEY)
+				level.get_node("DutyRoom").load_state({"stage": DutyRoom.Stage.KEY if stage == "key" else DutyRoom.Stage.DONE})
+				if stage == "down":
+					player.wake_at(Vector3(18, 0, -5), 0.0, false)
 		await _wait(30)
 		var goal := _goal()
 		level.checkpoint("here " + stage)
@@ -1138,7 +1144,11 @@ func _test_saved() -> void:
 				check(level.door(GuardRoom.SECURITY).was_opened and level.door(GuardRoom.SECURITY).opens_by_hand and player.gun == null, "the code stays right")
 			"clear":
 				check(player.gun.loaded == 2 and player.gun.spare == 3 and guard.woken.all(func(one: Sleepless) -> bool: return one.dead and not one.away), "four lie there, and he has five bullets")
-				check(level.door(GuardRoom.DUTY_ROOM[0]).locked_message == GuardRoom.DUTY_SOON, "somebody is behind the door")
+				check(level.door(DutyRoom.DOOR).opens_by_hand and level.get_node("DutyRoom").clara != null, "she lets him in")
+			"key":
+				check(player.items.has(DutyRoom.KEY) and Power.is_on and level.get_node("DutyRoom").stage == DutyRoom.Stage.KEY, "he has the key, and the lamps burn")
+			"down":
+				check(not Power.is_on and level.get_node("DutyRoom").clara == null and not level.door(DutyRoom.STAIRS).opens_by_hand, "it is dark, and the doors stay shut")
 	level.free()
 	level = null
 	check(SaveGame.path == main and SaveGame.read().is_empty(), "nothing of it in the save of Waipu")
@@ -1216,6 +1226,211 @@ func _test_looks() -> void:
 	Looks.path = "user://looks.cfg"
 	GameSession.selected_map = null
 	GameSession.selected_character = null
+
+
+## Missions 1 to 4 are done. at: where he stands.
+func _load_duty(at: Vector3, stage := DutyRoom.Stage.READY) -> DutyRoom:
+	await _load_later("guard")
+	var guard: GuardRoom = level.get_node("GuardRoom")
+	guard.load_state({"stage": GuardRoom.Stage.CLEAR, "read": true, "gun": [6, 0]})
+	level.get_node("Revolver").free()
+	for i in 4:
+		guard.woken[i].load_state({"dead": true, "at": [i, 0.0, -5.0], "facing": 1.0})
+	player.wake_at(at, 0.0, false)
+	var duty: DutyRoom = level.get_node("DutyRoom")
+	if stage != DutyRoom.Stage.READY:
+		player.items.append(DutyRoom.KEY)
+		duty.load_state({"stage": stage})
+	await _wait(10)
+	return duty
+
+
+## She lets him in, says all of it, heals him, and gives him the key.
+func _test_clara() -> void:
+	var duty := await _load_duty(Vector3(13, 0, -28.6))
+	check(_goal() == "duty", _goal())
+	check(not duty.brian.visible or duty.brian.away, "Brian is not there")
+	player.wounds.count = 2
+	await _use(level.door(DutyRoom.DOOR))
+	check(level.door(DutyRoom.DOOR).is_open and _goal() == "clara", _goal())
+	await _walk(_way_to(Vector2(12.75, -34.25)))
+	check(duty.mirror.shows(), "the mirror shows the room")
+	var her: Node3D = duty.clara._herself
+	var layers := (her.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).layers
+	check(layers & player.get_node("Head/Camera").cull_mask == 0 and layers & duty.mirror._eye.cull_mask != 0, "Fiona stands only in there")
+	check(CrabenMirror.HIDES & duty.mirror._eye.cull_mask == 0 and player.body._parts()[0].layers & duty.mirror._eye.cull_mask != 0, "and Harry, but not Dr. Clara")
+	var said := 0
+	for i in 40:
+		if duty.stage != DutyRoom.Stage.READY:
+			break
+		_look_at(duty.clara.global_position + Vector3.UP * 1.3)
+		await _wait(4)
+		if player.interaction_target() == duty.clara and duty.clara.get_prompt(player):
+			await _tap("interact")
+			said += 1
+			check(duty.stage == DutyRoom.Stage.KEY or _says() == DutyRoom.TALK[said - 1][1], _says())
+		await _wait(20)
+	check(said == DutyRoom.TALK.size() + 1 and duty.stage == DutyRoom.Stage.KEY, "%d taps" % said)
+	check(player.wounds.count == 0, "his wounds are gone")
+	check(player.items.has(DutyRoom.KEY) and player.gun.spare == 6, "the key and six bullets")
+	await _wait(5)
+	check(SaveGame.read().get("lantern") == "the duty room", "saved before it gets dark")
+	check(Power.is_on, "the lamps burn")
+	check(await _wait_for(func() -> bool: return not Power.is_on, 6.0), "the lamps go out")
+	check(not duty._lamp.visible and (level.get_node("FirstFloor/FailingTube/Light") as Light3D).visible == false, "all of them")
+	check(await _wait_for(func() -> bool: return duty.brian.is_beating(), 3.0), "he beats on the other door")
+	check(not level.is_quiet(), "no save now")
+	player.rotation.y = PI
+	check(await _wait_for(func() -> bool: return duty.clara == null, 14.0), "and she is gone")
+
+
+## From the duty room to the south stairs, at a run, when the door gives way. after: how long he waits, in s.
+func _test_chase() -> void:
+	for wait: float in [2.0, 9.0]:
+		var duty := await _load_duty(Vector3(12.9, 0, -33), DutyRoom.Stage.KEY)
+		await _wait_for(func() -> bool: return duty.stage == DutyRoom.Stage.CHASE, 6.0)
+		await _wait(int(wait * 60))
+		check(_goal() == "run", _goal())
+		player.stamina = 1.0
+		_run_now(true)
+		var from := Engine.get_physics_frames()
+		await _walk(_way_to(Vector2(18, -4.75)))
+		_run_now(false)
+		var took := (Engine.get_physics_frames() - from) / 60.0
+		check(DutyRoom.in_stairwell(player.global_position) and player.wounds.count == 0, "through the doors after %.1f s, Brian %.1f m behind" % [took, duty.brian.global_position.distance_to(player.global_position)])
+		check(await _wait_for(func() -> bool: return _goal() == "shut", 1.0), _goal())
+		for i in 4:
+			if not level.door(DutyRoom.STAIRS).is_open:
+				break
+			_look_at(level.door(DutyRoom.STAIRS).global_position + Vector3(0, 1.2, 0))
+			await _wait(3)
+			await _tap("interact")
+			await _wait(100)
+		check(duty.stage == DutyRoom.Stage.DONE, "the doors are shut")
+		check(await _wait_for(func() -> bool: return duty.brian.is_beating() and duty.brian.global_position.distance_to(Vector3(18, 0, -6)) < 2.5, 16.0), "he beats on them")
+		check(await _wait_for(func() -> bool: return duty.brian.away, 9.0), "then it is quiet")
+		await _wait(10)
+		check(SaveGame.read().get("lantern") == "the south stairs", "saved: %s" % SaveGame.read().get("lantern"))
+		check(not level.door(DutyRoom.STAIRS).is_open and _goal() == "basement", _goal())
+		check(player.wounds.count == 0, "he is not hurt")
+
+
+func _run_now(on: bool) -> void:
+	if on:
+		Input.action_press("run")
+	else:
+		Input.action_release("run")
+
+
+## What he sees, what a door does, and what bullets do.
+func _test_brian() -> void:
+	var duty := await _load_duty(Vector3(18, 0, -14))
+	var brian := duty.brian
+	duty.set_physics_process(false)
+	brian.come(Vector3(18, 0, -20), 0.0)
+	await _wait(3)
+	check(not brian.can_see_player(), "behind him he sees nothing")
+	await _wait(40)
+	check(brian.state == Hunter.State.PATROL, "and stands there")
+	brian.rotation.y = PI
+	await _wait(2)
+	check(brian.can_see_player(), "before him he does")
+	check(await _wait_for(func() -> bool: return player.wounds.count == 1, 8.0), "he throws him down")
+	var at := player.global_position
+	await _wait_for(func() -> bool: return not player.is_floored(), 4.0)
+	await _wait(80)
+	check(player.wounds.count == 1, "and lets him get up")
+	check(at.distance_to(player.global_position) < 3.0, "where he lies")
+	# A room with a shut door.
+	brian.go_away()
+	player.wake_at(Vector3(13, 0, -34), 0.0, false)
+	var door := level.door(DutyRoom.DOOR)
+	door.open(true)
+	door.shut(0.1)
+	await _wait(20)
+	brian.come(Vector3(13, 0, -27.5), PI)
+	brian.rotation.y = 0.0
+	brian.chase()
+	check(await _wait_for(func() -> bool: return brian.is_beating(), 3.0), "a shut door stops him")
+	var from := Engine.get_physics_frames()
+	check(absf(brian.global_position.z + 30.0) > 0.75, "%.2f m before it" % absf(brian.global_position.z + 30.0))
+	check(await _wait_for(func() -> bool: return door.is_open, 8.0), "for a while")
+	var held := (Engine.get_physics_frames() - from) / 60.0
+	check(held > 4.0 and held < 5.2, "%.1f s" % held)
+	check(await _wait_for(func() -> bool: return player.wounds.count == 2, 6.0), "then he comes in")
+	await _wait_for(func() -> bool: return not player.is_floored(), 4.0)
+	# Bullets.
+	brian.go_away()
+	player.wake_at(Vector3(18, 0, -12), 0.0, false)
+	brian.come(Vector3(18, 0, -22), PI)
+	var tough := brian.enough * Difficulty.of("tough")
+	brian.wounds = 0.0
+	brian.hurt(tough - 1.0, player.global_position)
+	check(brian.state == Hunter.State.HURT and brian._staggers < 5.0, "it hurts him")
+	brian.hurt(2.0, player.global_position)
+	await _wait(200)
+	check(not brian.away and brian.state == Hunter.State.HURT, "enough of it dazes him")
+	check(await _wait_for(func() -> bool: return brian.state == Hunter.State.HUNT, 3.0), "but nothing kills him")
+
+
+## He stays, and Brian gets him: back to the duty room, with the key.
+func _test_late() -> void:
+	var duty := await _load_duty(Vector3(12.9, 0, -33), DutyRoom.Stage.KEY)
+	level.checkpoint("the duty room")
+	await _wait(5)
+	check(SaveGame.read().get("lantern") == "the duty room", "saved")
+	check(await _wait_for(func() -> bool: return player.wounds.count >= 1, 25.0), "he does not wait for ever")
+	check(await _wait_for(func() -> bool: return player.wounds.is_dead(), 40.0), "three times is once too often")
+	check(await _wait_for(func() -> bool: return current_scene != null and current_scene != level and not Power.is_on == false, 8.0), "again")
+	level = current_scene
+	player = level.get_node("Player")
+	doors = level.get_node("FirstFloor/Doors").get_children()
+	duty = level.get_node("DutyRoom")
+	await _wait(5)
+	check(duty.stage == DutyRoom.Stage.KEY and duty.clara != null and player.items.has(DutyRoom.KEY), "she stands there, and he has the key")
+	check(player.global_position.distance_to(Vector3(12.9, 0, -33)) < 0.5 and player.wounds.count == 0, "where he was")
+	check(await _wait_for(func() -> bool: return duty.brian.is_beating(), 8.0), "and Brian comes again")
+
+
+## Down to the door of the basement, and not up.
+func _test_stairs() -> void:
+	var duty := await _load_duty(Vector3(18, 0, -4.8), DutyRoom.Stage.DONE)
+	check(player.is_on_floor() and absf(player.global_position.y) < 0.05, "he stands on the landing")
+	for part: Array in [[Vector2(19, -4.4), 0.0], [Vector2(19, -0.8), -2.0], [Vector2(17, -0.8), -2.0], [Vector2(17, -4.9), -4.0], [Vector2(18, -4.9), -4.0]]:
+		await _straight(part[0])
+		check(absf(player.global_position.y - part[1]) < 0.12, "%s: %.2f m" % [part[0], player.global_position.y])
+	var door: DoubleDoor = level.get_node("StairsC/BasementDoor")
+	_look_at(door.global_position + Vector3(0.3, 1.2, 0))
+	await _wait(4)
+	check(player.interaction_target() == door, "the door of the basement")
+	await _tap("interact")
+	check(_says() == DutyRoom.NOT_YET, _says())
+	for part: Array in [[Vector2(17, -4.9), -4.0], [Vector2(17, -0.8), -2.0], [Vector2(19, -0.8), -2.0], [Vector2(19, -4.4), 0.0], [Vector2(17, -4.8), 0.0]]:
+		await _straight(part[0])
+		check(absf(player.global_position.y - part[1]) < 0.12, "%s: %.2f m" % [part[0], player.global_position.y])
+	player.rotation.y = PI
+	player.touch_move = Vector2(0, -1)
+	await _wait(80)
+	player.touch_move = Vector2.ZERO
+	check(player.global_position.y < 0.05 and player.global_position.z < -4.2, "the hair lets nobody up")
+	await _straight(Vector2(18, -4.8))
+	_look_at(level.door(DutyRoom.STAIRS).global_position + Vector3(0.3, 1.2, 0))
+	await _wait(4)
+	await _tap("interact")
+	check(_says() == DutyRoom.BOLTED and not level.door(DutyRoom.STAIRS).is_open, _says())
+	check(duty.brian.away, "and nobody is there")
+
+
+func _straight(to: Vector2) -> void:
+	for i in 300:
+		var way := to - Vector2(player.global_position.x, player.global_position.z)
+		if way.length() < 0.12:
+			break
+		player.rotation.y = atan2(-way.x, -way.y)
+		player.touch_move = Vector2(0, -1)
+		await physics_frame
+	player.touch_move = Vector2.ZERO
+	await _wait(6)
 
 
 func _wait(frames: int) -> void:

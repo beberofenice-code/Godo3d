@@ -101,7 +101,7 @@ The test starts more copies of the game by itself (`tests/coop_friend.gd`) and l
 
 ## Craben Hospital, the second map
 
-The first floor stands and can be walked through, in test builds only: TEST: CRABEN HOSPITAL in the main menu, or Harry's card when a survivor is picked. Missions 1 to 4 can be played, with Harry, the sleepless and the spills. No hiding places yet. In the public version nothing of it can be reached. It is where the monsters of Waipu come from. The story is in `docs/story/craben_hospital.md`, the sheets are in `docs/sketches/craben/`: `00_overview`, one for each floor, `05_monsters` with Doc, Brian and Doctor Bella, `06_dr_clara` with the last boss, `07_missions` with the 20 missions, and `08_fighting` with Harry, the small monsters and the weapons.
+The first floor stands and can be walked through, in test builds only: TEST: CRABEN HOSPITAL in the main menu, or Harry's card when a survivor is picked. Missions 1 to 5 can be played, with Harry, the sleepless, the spills, Dr. Clara and Brian. No hiding places yet. In the public version nothing of it can be reached. It is where the monsters of Waipu come from. The story is in `docs/story/craben_hospital.md`, the sheets are in `docs/sketches/craben/`: `00_overview`, one for each floor, `05_monsters` with Doc, Brian and Doctor Bella, `06_dr_clara` with the last boss, `07_missions` with the 20 missions, and `08_fighting` with Harry, the small monsters and the weapons.
 
 - `tools/craben/plan.py` holds every room, door, thing, hiding place and weak wall in meters, with the axes of Waipu and the front doors at (0, 0). Change the hospital there, not on the sheets.
 - `python3 tools/craben/check.py` proves that it can be built and played: no gaps, no blocked doors, every hiding place within reach, a way round on every floor for the player and for a monster up to 1.9 m wide.
@@ -120,9 +120,12 @@ The building in the game, `scenes/craben/craben.tscn`, is made straight from the
 - `scripts/craben/wounds.gd` counts Harry's wounds, draws the red edges and puts on bandages. The first doctor cannot kill him. After that the last wound does, and he starts again from the last save.
 - `scripts/craben/films.gd` is mission 3: the three X-rays, `light_box_screen.gd` where they are put in order, the doctor in plaster and the four spills, `spill.gd` and `scenes/characters/spill.tscn`. `tools/build_spill.py` builds their model.
 - `scripts/craben/guard_room.gd` is mission 4: the pharmacy, the guards' book, the lock (`keypad_screen.gd`), the revolver (`revolver.gd`), the alarm and the four who come.
+- `scripts/craben/duty_room.gd` is mission 5: Dr. Clara (`clara.gd`) talks, heals and gives the key, the mirror (`mirror.gd`) shows who she is, the lights go out, and Brian (`brian.gd`, `scenes/characters/brian.tscn`) chases Harry to the south stairs. He is blind behind him, a shut door holds him 4.6 s, and shots only daze him. `tools/build_clara.py` builds her and Fiona, `tools/build_brian.py` him.
+- `scripts/craben/power.gd` switches the power of the floor off and on. The lamplight is painted into the building, so the shaders ask the global `craben_power`. It stays dark until mission 7.
+- `tools/craben/build_stairs.gd` makes the south stairs down to the basement door, `scenes/craben/stairs_c.scn`. Run it after `build_floor.gd` and before `bake_navigation.gd`.
 - `scripts/craben/craben_goals.gd` is the goal line with its hints, `craben_steps.gd` the tips of the first minutes. `scripts/goal_keeper.gd` is what they share with Waipu.
 - `godot --headless --path . -s tools/craben/build_props.gd` makes the flashlight, the book, the bandage, the key, the films, the light box, the lock, the revolver and the bullets, `tools/craben/bake_navigation.gd -- 1F` where the monsters can walk. Run that one again after `build_floor.gd`.
-- `tests/craben.gd` walks into every room, uses every door from both sides, runs against the walls, and plays missions 1 to 4 on foot, with saving and dying. Run it again after each change of the plan.
+- `tests/craben.gd` walks into every room, uses every door from both sides, runs against the walls, and plays missions 1 to 5 on foot, with saving and dying. Run it again after each change of the plan.
 
 ## The quarantine shift
 

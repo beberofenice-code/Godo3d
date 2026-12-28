@@ -8,6 +8,8 @@ const LOOK := "res://assets/craben/"
 ## On its own layer, so that a failing tube in the corridor does not shine through the walls of the rooms.
 const WAYS := 1 << 9
 const HANDS := 1 << 1
+## No floor here: the stairs down, tools/craben/build_stairs.gd.
+const HOLES := {"1F": Rect2(16, -6, 4, 6)}
 
 var _data: PackedByteArray
 var _root := Node3D.new()
@@ -156,12 +158,24 @@ func _solid(boxes: PackedFloat32Array, head: Dictionary) -> void:
 		solid.shape = shape
 		solid.position = Vector3(boxes[i], boxes[i + 1], boxes[i + 2])
 		area = area.expand(Vector2(boxes[i], boxes[i + 2]))
-	for y: float in [-0.5, head.high + 0.5]:
-		var slab := BoxShape3D.new()
-		slab.size = Vector3(area.size.x + 2.0, 1, area.size.y + 2.0)
-		var solid: CollisionShape3D = _add(CollisionShape3D.new(), "Floor" if y < 0.0 else "Ceiling", body)
-		solid.shape = slab
-		solid.position = Vector3(area.get_center().x, y, area.get_center().y)
+	area = area.grow(1.0)
+	_slab(area, head.high + 0.5, "Ceiling", body)
+	var hole: Rect2 = HOLES.get(OS.get_cmdline_user_args()[0], Rect2())
+	if hole.has_area():
+		_slab(Rect2(area.position, Vector2(area.size.x, hole.position.y - area.position.y)), -0.5, "Floor", body)
+		_slab(Rect2(area.position.x, hole.end.y, area.size.x, area.end.y - hole.end.y), -0.5, "Floor", body)
+		_slab(Rect2(area.position.x, hole.position.y, hole.position.x - area.position.x, hole.size.y), -0.5, "Floor", body)
+		_slab(Rect2(hole.end.x, hole.position.y, area.end.x - hole.end.x, hole.size.y), -0.5, "Floor", body)
+	else:
+		_slab(area, -0.5, "Floor", body)
+
+
+func _slab(area: Rect2, y: float, its_name: String, body: Node) -> void:
+	var slab := BoxShape3D.new()
+	slab.size = Vector3(area.size.x, 1, area.size.y)
+	var solid: CollisionShape3D = _add(CollisionShape3D.new(), its_name, body)
+	solid.shape = slab
+	solid.position = Vector3(area.get_center().x, y, area.get_center().y)
 
 
 ## Walls, for the engine: it leaves out what is behind them.

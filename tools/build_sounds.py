@@ -836,11 +836,11 @@ save('splash', mix(1.3, (unit(band(halls.normal(size=int(RATE * .7)), 350, 5200)
 # The revolver of the guard: the shot and the hall after it, the empty click, and six new bullets.
 s = t(1.7)
 shot = unit(halls.normal(size=len(s)) * np.exp(-s * 60)) * 1.2 + unit(band(halls.normal(size=len(s)), 120, 1900) * np.exp(-s * 13)) + 1.1 * np.sin(2 * np.pi * (58 * s + 5 * (1 - np.exp(-s * 40)))) * np.exp(-s * 16)
-hall = np.zeros(len(s))
+rings = np.zeros(len(s))
 for late, size in ((.055, .34), (.095, .28), (.16, .22), (.25, .16), (.38, .11), (.55, .07)):
     k = int(RATE * late)
-    hall[k:] += size * band(shot, 150, 2600)[:-k]
-save('gunshot', np.tanh(1.6 * (shot + hall)) * np.minimum(1, (1.7 - s) * 6), .95, '')
+    rings[k:] += size * band(shot, 150, 2600)[:-k]
+save('gunshot', np.tanh(1.6 * (shot + rings)) * np.minimum(1, (1.7 - s) * 6), .95, '')
 tick = lambda f, long: unit((np.sin(2 * np.pi * f * t(long)) + .8 * np.sin(2 * np.pi * f * 1.73 * t(long)) + 1.2 * halls.normal(size=int(RATE * long))) * np.exp(-t(long) * 95))
 save('gun_click', mix(.25, (tick(2100, .06), .0, .6), (tick(1500, .08), .07, 1)), .6, '')
 save('gun_load', mix(2.0, (tick(1300, .09), 0, .9), *[(tick(1900 + 130 * (k % 3), .05), .34 + .19 * k, .5) for k in range(6)], (tick(1000, .12), 1.62, 1), (tick(2400, .05), 1.72, .6)), .6, '')
@@ -856,3 +856,16 @@ for k in range(26):
     one = sum(a * np.sin(2 * np.pi * f * q) * np.exp(-q * d) for f, a, d in ((1420, 1, 9), (2236, .7, 12), (3790, .5, 17), (5310, .3, 24)))
     bell[(at + np.arange(len(q))) % len(s)] += one * halls.uniform(.8, 1)
 save('alarm_bell', bell, .6, '')
+
+# Brian: hands and shoes on a hard floor, a voice through a throat that is bent the wrong way, and what he does to a door.
+slap = lambda f: unit(band(halls.normal(size=int(RATE * .09)), f, f * 5) * np.exp(-t(.09) * 60))
+save('step', mix(.2, (slap(420), 0, .9), (heard('footstep05', 1.25, 120), .012, .55), (slap(1500), .045, .22)), .7, 'characters/brian')
+save('roar', mix(2.3, (unit(fluid(cry(2.1, (96, 150, 235, 260, 210, 150, 92), ((430, 1), (980, .9), (2300, .5)), .9, .9, 1.0))), 0, 1), (unit(cry(1.8, (190, 300, 470, 520, 380, 240), ((900, 1), (2400, .7)), .8, 1.2, 1.3)), .10, .40), (bubbles(1.8, 36, 130, 560), .2, .3)), .9, 'characters/brian')
+save('lunge', mix(1.1, (unit(fluid(cry(.85, (150, 270, 330, 210, 120), ((560, 1), (1300, .9), (2700, .5)), .8, .9, 2.4))), 0, 1), (slap(300), .42, .9), (boom(.4, 66, 13), .42, .7)), .9, 'characters/brian')
+save('hurt', mix(1.0, (unit(fluid(cry(.8, (240, 380, 300, 180), ((700, 1), (1600, .9), (3000, .4)), .9, .8, 2.8))), 0, 1), (bubbles(.7, 12, 200, 700), .05, .3)), .85, 'characters/brian')
+save('door_bang', hall(mix(1.1, (boom(.5, 58, 9), 0, 1), (heard('impactMetal_heavy_000', .55, 60), 0, .85), (heard('doorClose_4', .55), .01, .8), (heard('metalLatch', .8), .09, .35), (heard('doorClose_2', .7), .14, .3)), .4), .95, '')
+save('door_burst', hall(mix(2.4, (boom(.8, 46, 6), 0, 1.1), (heard('impactMetal_heavy_002', .5, 50), 0, 1), (heard('doorClose_4', .5), .0, 1), (heard('impactMetal_heavy_000', .7, 60), .22, .7), (heard('creak1', .8), .25, .3), (heard('impactMetal_light_001', .8, 300), .5, .3), (heard('impactMetal_light_003', .9, 300), .72, .2)), .45), .97, '')
+# All the lamps of a floor go out: a clack far away, and the hum runs down.
+s = t(3.2)
+sinks = 2 * np.pi * np.cumsum(120 * np.exp(-s * .75)) / RATE
+save('power_down', hall(mix(3.2, (clank(1.2, .02, (96, 240, 610), 11, 1.2)[:int(RATE * 1.2)], 0, .8), (unit(np.sin(sinks) + .6 * np.sin(2 * sinks) + .35 * np.sin(4 * sinks)) * np.exp(-s * 1.1) * np.minimum(1, s * 30), .05, .6)), .3), .85, '')

@@ -212,6 +212,12 @@ func take_key() -> void:
 		_climb(i)
 
 
+## Without power the box is only glass.
+func go_dark() -> void:
+	_light.visible = false
+	(_glass.material_override as StandardMaterial3D).albedo_color = Color("20282e")
+
+
 ## Both doors stay unlocked from now on.
 func _show_taken() -> void:
 	_key.visible = false
