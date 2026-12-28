@@ -66,8 +66,12 @@ class WardBed extends AnimatableBody3D:
 		return "" if moves else "Pull the bed back" if blocks else "Push the bed against the door"
 
 	func interact(who: Player) -> void:
-		if not moves:
-			ward.pull(number) if blocks else ward.push(number, who)
+		if moves:
+			return
+		if blocks:
+			ward.pull(number)
+		else:
+			ward.push(number, who)
 
 
 func lay_out() -> void:
@@ -151,7 +155,7 @@ func _open_gates() -> void:
 		var way := mesh.create_tween()
 		way.tween_property(mesh, "position:y", 2.55, 1.6).set_trans(Tween.TRANS_SINE)
 		way.tween_callback(body.queue_free)
-	Sounds.at(self, "gate_slide", player.global_position + Vector3.UP * 2.0)
+	Sounds.at(self, "gate_squeal", player.global_position + Vector3.UP * 2.0)
 	_level.checkpoint("the stairs")
 
 

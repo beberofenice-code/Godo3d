@@ -240,6 +240,7 @@ func _on_doc_died() -> void:
 	await pause(3.6)
 	left = SECONDS
 	stage = Stage.FALLS
+	_free_way()
 	_show_stretcher(true)
 	player.wounds.heal_all()
 	save_now("the old cistern")
@@ -247,6 +248,14 @@ func _on_doc_died() -> void:
 
 
 # ---------------------------------------------------------------- the house comes down
+
+## He shut the south stairs behind him when Brian came. The bolt does not hold when the walls move.
+func _free_way() -> void:
+	var stairs := _level.door(DutyRoom.STAIRS)
+	stairs.required_item = ""
+	stairs.opens_by_hand = true
+	stairs.open()
+
 
 func _fall_in(delta: float) -> void:
 	if player.is_away():
@@ -352,6 +361,7 @@ func after_resume() -> void:
 			_doc.is_sunk = true
 			_doc.is_dead = true
 			_doc._lie_dead()
+			_free_way()
 			_show_stretcher(true)
 			left = SECONDS
 			player.hud.show_message(FALLS_SAYS)

@@ -53,6 +53,7 @@ func _last() -> LastRun:
 func _test_gates() -> void:
 	await _load(16, Vector3(-13, 4, -12.0))
 	var ward: FreeWard = level.part("FreeWard")
+	await _wait(30)
 	check(await _goal() == "gate", await _goal())
 	check(level.get_node_or_null("StairsA/Gate") != null and level.get_node_or_null("StairsC/Gate") != null, "both gates are down")
 	var map := player.get_world_3d().navigation_map
@@ -67,7 +68,7 @@ func _test_gates() -> void:
 	player.touch_move = Vector2.ZERO
 	Input.action_release("run")
 	check(player.global_position.y < 6.6, "the gate holds him at %s" % player.global_position)
-	_look_at(level.get_node("StairsA/Gate").global_position + Vector3.UP * 0.2 if level.get_node("StairsA/Gate") is Node3D else Vector3(-11.5, 5.6, -16))
+	_look_at(FreeWard.GATES[0][1])
 	await _wait(4)
 	check(player.interaction_target() != null and player.interaction_target().name == "GateStairsA", "he reaches the lock: %s" % player.interaction_target())
 	await _tap("interact")
@@ -136,7 +137,8 @@ func _test_beds16() -> void:
 	one.hear(player.global_position, 100.0)
 	var since := 0
 	while not door.is_open and since < 60 * 40:
-		one.hear(player.global_position, 100.0)
+		if since % 90 == 0:
+			one.hear(player.global_position, 100.0)
 		await physics_frame
 		since += 1
 	check(door.is_open and since > 60 * 12, "it held him for %.1f s" % (since / 60.0))
@@ -558,7 +560,10 @@ func _test_falls() -> void:
 				if Geometry3D.get_closest_point_to_segment(door.global_position, way[i], way[i + 1]).distance_to(door.global_position) < 0.9:
 					check(door.opens_by_hand and (not door.is_locked() or player.items.has(door.required_item)) or door.is_open, "%s/%s opens" % [floor, door.name])
 					door.open(true)
-	await _run_along(Array(way).slice(1))
+	# Round the open leaf of the stairs.
+	var points: Array = Array(way).slice(1).filter(func(at: Vector3) -> bool: return at.y < -0.2 or at.z > -5.6)
+	points.append_array([Vector3(18, 0, -6), Vector3(18, 0, -8.3), Vector3(21.5, 0, -8.0), Vector3(24, 0, -12), to])
+	await _run_along(points)
 	check(player.global_position.distance_to(to) < 1.0 and run.left > 25.0, "he is there with %.0f s left" % run.left)
 	await _use(run.get_node("Ambulance"), Vector3(28.6, 0, -15.4))
 	check(run.stage == LastRun.Stage.FALLS and _says() == LastRun.MAN_SAYS, _says())

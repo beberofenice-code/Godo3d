@@ -11,7 +11,7 @@ const LEVEL := "res://scenes/craben/craben.tscn"
 ## How fine the grid is that he walks on, in m.
 const STEP := 0.25
 ## Behind doors that say why not.
-const SHUT_ROOMS: Array[String] = ["B1004 ", "B1005 ", "B1006 ", "B1011 "]
+const SHUT_ROOMS: Array[String] = ["B1003 ", "B1004 ", "B1005 ", "B1006 ", "B1011 "]
 
 var level: Craben
 var player: Player

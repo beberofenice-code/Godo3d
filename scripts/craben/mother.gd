@@ -188,6 +188,10 @@ func set_part(what: Part) -> void:
 	is_dropping = false
 	_shadow.visible = false
 	_animations.speed_scale = 1.0
+	# From the ceiling she is in nobody's way, or he is caught between her and the wall.
+	var solid := what in [Part.BRAIDS, Part.BLANKET]
+	set_collision_layer_value(3, solid)
+	set_collision_mask_value(2, solid)
 	match what:
 		Part.BRAIDS:
 			_high = HIGH[braids_left]
@@ -208,8 +212,6 @@ func set_part(what: Part) -> void:
 			_play("Sit")
 			remove_from_group("threats")
 			remove_from_group("hunters")
-			set_collision_layer_value(3, false)
-			set_collision_mask_value(2, false)
 	if what in [Part.CEILING, Part.BLANKET, Part.RESTS]:
 		for i in FEET.size():
 			if not _cut[i]:
