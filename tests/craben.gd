@@ -1101,7 +1101,7 @@ func _test_death() -> void:
 ## Saved and loaded at each step. Waipu's own save stays as it is.
 func _test_saved() -> void:
 	var main := SaveGame.path
-	for stage: String in ["light", "dead", "films", "guard", "open", "clear", "key", "down"]:
+	for stage: String in ["light", "dead", "films", "guard", "open", "clear", "old", "key", "down"]:
 		if stage == "light":
 			_load(true)
 			level.give_light()
@@ -1112,12 +1112,12 @@ func _test_saved() -> void:
 		var guard: GuardRoom = level.get_node("GuardRoom")
 		if stage == "open":
 			guard.load_state({"stage": GuardRoom.Stage.OPEN, "read": true, "gun": []})
-		elif stage in ["clear", "key", "down"]:
+		elif stage in ["clear", "old", "key", "down"]:
 			guard.load_state({"stage": GuardRoom.Stage.CLEAR, "read": true, "gun": [2, 3]})
 			for i in 4:
 				guard.woken[i].load_state({"dead": true, "at": [i, 0.0, -5.0], "facing": 1.0})
 			level.get_node("Revolver").free()
-			if stage != "clear":
+			if stage in ["key", "down"]:
 				player.items.append(DutyRoom.KEY)
 				level.get_node("DutyRoom").load_state({"stage": DutyRoom.Stage.KEY if stage == "key" else DutyRoom.Stage.DONE})
 				if stage == "down":
@@ -1127,6 +1127,11 @@ func _test_saved() -> void:
 		level.checkpoint("here " + stage)
 		await _wait(5)
 		check(SaveGame.read().get("lantern") == "here " + stage, "saved: " + stage)
+		if stage == "old":
+			# From a version that ended with mission 4.
+			var data := SaveGame.read()
+			data.states.erase("DutyRoom")
+			SaveGame.write(data)
 		SaveGame.resuming = true
 		_load(true)
 		await _wait(30)
@@ -1142,7 +1147,7 @@ func _test_saved() -> void:
 				check(level.get_node("Films")._hung[0].visible and level.get_node("LightBoxScreen").is_solved, "they hang there")
 			"open":
 				check(level.door(GuardRoom.SECURITY).was_opened and level.door(GuardRoom.SECURITY).opens_by_hand and player.gun == null, "the code stays right")
-			"clear":
+			"clear", "old":
 				check(player.gun.loaded == 2 and player.gun.spare == 3 and guard.woken.all(func(one: Sleepless) -> bool: return one.dead and not one.away), "four lie there, and he has five bullets")
 				check(level.door(DutyRoom.DOOR).opens_by_hand and level.get_node("DutyRoom").clara != null, "she lets him in")
 			"key":
