@@ -19,9 +19,15 @@ The second map, before Waipu. The story is by the maker of the game. What was ad
 
 Fiona, who is also "Dr. Clara". Aliebel, her son. Harry. Doc, Brian and Doctor Bella: the doctors and staff of Craben who ignored Fiona when her son was dying.
 
-## The monster of Craben
+## The monsters of Craben
 
-Not the one of Waipu: a different monster, far stronger and creepier. Not designed yet. Like everything in the game it has to be a design of its own. The plan leaves room for one up to 1.9 m wide: corridors of 4 m, weak walls it can burst through, and narrow doors that hold it back for a while.
+Not the one of Waipu. The three who ignored Fiona drank the coffee, and each turned into what they did to her. Sheet: `docs/sketches/craben/05_monsters.svg`. Like everything in the game they are designs of their own.
+
+- **Doc**, the super strong one, 2.7 m tall. He did not listen, now he hears your heart: a stethoscope has grown into his palm, and he lays it on the walls. He bursts through weak walls. Narrow doors hold him back. Stand still and calm down, or throw something that makes a noise.
+- **Brian**, the fast one. He looked away, now he runs on his hands and feet with his belly up and his head turned over. He fits through every door, and sees only what is on the side of his head.
+- **Doctor Bella**. She said "please wait", now the mouths in her chest cry for help like a patient. When she sees you, she rings her bell and the other two come.
+
+Only one at a time hunts you. All powers and numbers are a proposal until they are tried in the game.
 
 ## How it leads to Waipu (proposal)
 
