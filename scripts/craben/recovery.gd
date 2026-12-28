@@ -30,6 +30,7 @@ var stage := Stage.SEARCH
 var bella: Bella
 var open: Array[bool] = [false, false, false]
 
+var _cloth: ShaderMaterial
 var _curtains: Array[StaticBody3D] = []
 var _until := 2.0
 var _turn := 0
@@ -45,6 +46,12 @@ func lay_out() -> void:
 		for shape in one.get_children():
 			if shape is CollisionShape3D:
 				shape.position.y = 1.15
+		var cloth: MeshInstance3D = one.get_node("Mesh")
+		if _cloth == null:
+			# The lamps of the room are painted into the building only. Without this it hangs there black.
+			_cloth = cloth.material_override.duplicate()
+			_cloth.set_shader_parameter("shines", 0.6)
+		cloth.material_override = _cloth
 		_curtains.append(one)
 		if i != HERS:
 			show_thing("speaker", CURTAINS[i][2], CURTAINS[i][1])

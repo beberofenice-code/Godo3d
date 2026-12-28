@@ -4,6 +4,9 @@ extends CPUParticles3D
 
 static var _round: GradientTexture2D
 
+## The first pictures of it would be a black disc: nothing of it has come yet. It shows itself after these.
+var _hides := 0
+
 
 static func make(color: Color, count: int, size: float, lives: float) -> Puffs:
 	if _round == null:
@@ -27,6 +30,8 @@ static func make(color: Color, count: int, size: float, lives: float) -> Puffs:
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	paint.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	# Without this the ones that have not come yet are not nothing, but a black disc in the middle.
+	paint.billboard_keep_scale = true
 	paint.vertex_color_use_as_albedo = true
 	paint.albedo_texture = _round
 	paint.disable_receive_shadows = true
@@ -34,8 +39,8 @@ static func make(color: Color, count: int, size: float, lives: float) -> Puffs:
 	one.mesh = quad
 	one.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	one.gravity = Vector3.ZERO
-	one.scale_amount_min = 0.5
-	one.scale_amount_max = 1.2
+	one.scale_amount_min = 0.8
+	one.scale_amount_max = 1.6
 	var grows := Curve.new()
 	grows.add_point(Vector2(0, 0.35))
 	grows.add_point(Vector2(1, 1))
@@ -45,6 +50,27 @@ static func make(color: Color, count: int, size: float, lives: float) -> Puffs:
 	fades.set_color(1, Color(color, 0.0))
 	one.color_ramp = fades
 	return one
+
+
+func _ready() -> void:
+	visibility_changed.connect(_hide_first)
+	_hide_first()
+
+
+## Also whenever its floor has been out of sight.
+func _hide_first() -> void:
+	_hides = 2
+	layers = 0
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+	if not emitting or not is_visible_in_tree():
+		return
+	_hides -= 1
+	if _hides <= 0:
+		layers = 1
+		set_process(false)
 
 
 ## Out along this way, so fast.
