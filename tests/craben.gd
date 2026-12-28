@@ -50,7 +50,8 @@ func _load(missions := false) -> void:
 	if missions:
 		return
 	level.give_light()
-	level._wants_save = ""
+	# These parts only look at the building. The level would ask the doctor before it saves.
+	level.set_physics_process(false)
 	player.items.append(Craben.KEY)
 	doctor.free()
 	for door: DoubleDoor in doors:
@@ -382,7 +383,7 @@ func _test_menu() -> void:
 	var menu: PauseMenu = player.get_node("PauseMenu")
 	menu.pause()
 	check(menu.get_node("%Room").text == "EMERGENCY WAITING", "the pause menu knows the room: " + menu.get_node("%Room").text)
-	check(menu.get_node("%Where").text.contains("NOT YET"), "and that nothing is saved")
+	check(menu.get_node("%Where").text == "NONE YET" and SaveGame.read().is_empty(), "and that nothing is saved: " + menu.get_node("%Where").text)
 	var map: MapScreen = menu.get_node("Map")
 	menu._on_map()
 	check(map.view.floor == 1 and (map.floors[2] as Button).disabled == false, "the map shows this floor")

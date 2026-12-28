@@ -140,7 +140,9 @@ func _write(place: String, on_floor: String) -> void:
 	var at := player.global_position
 	var states := {}
 	for path: String in _stateful:
-		states[path] = _stateful[path].save_state()
+		# Asking one that is gone would end the whole game.
+		if is_instance_valid(_stateful[path]):
+			states[path] = _stateful[path].save_state()
 	var result := SaveGame.write({
 		"map": map_id,
 		"character": GameSession.character_id(),
