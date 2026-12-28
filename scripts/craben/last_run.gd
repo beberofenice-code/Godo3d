@@ -1,6 +1,6 @@
 class_name LastRun
 extends CrabenPart
-## Mission 20 of Craben, "Doc, and the road to Waipu". Doc breaks into the sealed room. Harry gets out through the hole, rings
+## Mission 20 of Craben, "Doc, and the way out". Doc breaks into the sealed room. Harry gets out through the hole, rings
 ## Bella's bell in the sorting room, and Doc runs straight ahead, through the wall, into the pool of the old cistern. There the
 ## serum makes him weak. When he is dead the house comes down. Harry takes the man on the stretcher along, and drives.
 

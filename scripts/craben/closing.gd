@@ -1,10 +1,9 @@
 class_name CrabenClosing
 extends CanvasLayer
-## The end of Craben: the road through the night, and the doors of Waipu Hospital, where Harry leaves the man without a name.
-## That is where the first map begins. Then back to the main menu.
+## The end of Craben: the road through the night, and nothing about where it leads. How Waipu Hospital was infected and
+## abandoned is a story of its own, by the maker of the game. Then back to the main menu.
 
 const ROAD := preload("res://assets/craben/closing_road.jpg")
-const DOORS := preload("res://assets/craben/closing_waipu.jpg")
 const FONT := preload("res://assets/menu/fonts/barlow_condensed_600.woff2")
 const MENU := "res://scenes/ui/main_menu.tscn"
 
@@ -12,12 +11,11 @@ const MENU := "res://scenes/ui/main_menu.tscn"
 const LINES := [
 	[ROAD, "Craben Hospital comes down behind him. Nobody follows.", 4.6],
 	[null, "The man on the stretcher has no name on his card.\nHe has not slept for four weeks.", 5.0],
-	[null, "Harry: \"Hold on. There is another hospital, on the other side of the hill.\"", 5.0],
+	[null, "Harry: \"Hold on. You are out. We are both out.\"", 4.8],
 	[null, "Police on the road. Who would believe any of this?", 4.4],
-	[DOORS, "So he lays him before the doors, rings, and drives off.", 5.0],
-	[null, "WAIPU HOSPITAL\nFriday, October 14, 1988", 5.0],
-	[null, "They call him case 14.", 4.2],
-	[null, "Harry never knew what he had brought.", 5.2],
+	[null, "So he turns off the light, and drives on into the night.", 5.0],
+	[null, "Nobody at Craben was ever found.", 4.6],
+	[null, "And nobody ever asked where the ambulance went.", 5.2],
 ]
 const FADES := 0.9
 
@@ -93,9 +91,7 @@ func play(player: Player) -> void:
 			if move:
 				move.kill()
 			move = create_tween()
-			move.tween_property(_picture, "scale", Vector2.ONE * 1.13, 20.0)
-			if part[0] == DOORS:
-				create_tween().tween_property(_engine, "volume_db", -50.0, 3.0)
+			move.tween_property(_picture, "scale", Vector2.ONE * 1.2, 40.0)
 			_fade(_picture, 1.0, 1.2)
 		line = part[1]
 		_text.text = line

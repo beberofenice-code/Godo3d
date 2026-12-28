@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1860 1240" width="1860" height="1240" font-family="'DejaVu Sans Mono',Menlo,Consolas,monospace" role="img" aria-labelledby="t d">
 <title id="t">CRABEN HOSPITAL / WHERE IT BEGAN</title>
-<desc id="d">The four floors of Craben Hospital above each other, the places of its story and how it leads to Waipu Hospital.</desc>
+<desc id="d">The four floors of Craben Hospital above each other, the places of its story and its last days.</desc>
 <rect x="0.0" y="0.0" width="1860.0" height="1240.0" fill="#0d1114" stroke="none" stroke-width="1" />
 <text x="20.0" y="32.0" font-size="21" fill="#e4ecf3" text-anchor="start" font-weight="bold">CRABEN HOSPITAL / WHERE IT BEGAN</text>
-<text x="450.4" y="32.0" font-size="13" fill="#8fb2d1" text-anchor="start">MAP 2 / THE ORIGIN OF THE MONSTERS IN WAIPU / OCTOBER 1988</text>
+<text x="450.4" y="32.0" font-size="13" fill="#8fb2d1" text-anchor="start">MAP 2 / THE ORIGIN OF THE MONSTERS / OCTOBER 1988</text>
 <text x="1840.0" y="32.0" font-size="13" fill="#8fb2d1" text-anchor="end">GODOT 4.8 / 1 UNIT = 1 m / NORTH UP</text>
 <rect x="14.0" y="46.0" width="1010.0" height="1180.0" fill="#161b20" stroke="#59646d" stroke-width="1" />
 <text x="26.0" y="67.0" font-size="14.5" fill="#e4ecf3" text-anchor="start" font-weight="bold">A THE FOUR FLOORS</text>
@@ -2871,7 +2871,7 @@
 <text x="1062.0" y="554.8" font-size="14.399999999999999" fill="#ffe14d" text-anchor="middle" font-weight="bold">11</text>
 <text x="1086.0" y="546.0" font-size="14.5" fill="#e4ecf3" text-anchor="start" font-weight="bold">Ambulance doors</text>
 <text x="1230.0" y="546.0" font-size="12.5" fill="#8fb2d1" text-anchor="start">1F</text>
-<text x="1086.0" y="564.0" font-size="13.5" fill="#b8cbdc" text-anchor="start">One infected is driven to Waipu.</text>
+<text x="1086.0" y="564.0" font-size="13.5" fill="#b8cbdc" text-anchor="start">Harry drives off into the night.</text>
 <circle cx="1504.0" cy="78.0" r="9.0" fill="#11151a" stroke="#11151a" stroke-width="4" />
 <circle cx="1504.0" cy="78.0" r="9.0" fill="#ffe14d" stroke="#ffe14d" stroke-width="2" />
 <text x="1504.0" y="81.6" font-size="10.799999999999999" fill="#11151a" text-anchor="middle" font-weight="bold">1</text>
@@ -2900,8 +2900,8 @@
 <text x="1488.0" y="489.0" font-size="12.5" fill="#b8cbdc" text-anchor="start">Whoever drank the coffee. They turn</text>
 <text x="1488.0" y="507.0" font-size="12.5" fill="#b8cbdc" text-anchor="start">into different monsters.</text>
 <rect x="1034.0" y="622.0" width="812.0" height="262.0" fill="#161b20" stroke="#59646d" stroke-width="1" />
-<text x="1046.0" y="643.0" font-size="14.5" fill="#e4ecf3" text-anchor="start" font-weight="bold">C HOW IT LEADS TO WAIPU</text>
-<text x="1262.4" y="643.0" font-size="12" fill="#8fb2d1" text-anchor="start">dates are a proposal, they fit the clip in map 1</text>
+<text x="1046.0" y="643.0" font-size="14.5" fill="#e4ecf3" text-anchor="start" font-weight="bold">C THE LAST DAYS</text>
+<text x="1192.0" y="643.0" font-size="12" fill="#8fb2d1" text-anchor="start">dates are a proposal</text>
 <path d="M1182.0 672.0L1182.0 844.0" stroke="#ff4a3d" stroke-width="2" fill="none" />
 <circle cx="1182.0" cy="673.0" r="6.0" fill="#161b20" stroke="#ff4a3d" stroke-width="2" />
 <text x="1164.0" y="678.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold">TUE 11 OCT</text>
@@ -2914,11 +2914,11 @@
 <text x="1202.0" y="746.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">The doctors change. It spreads through the hospital.</text>
 <circle cx="1182.0" cy="775.0" r="6.0" fill="#ff4a3d" stroke="#ff4a3d" stroke-width="2" />
 <text x="1164.0" y="780.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold">FRI 14 OCT</text>
-<text x="1202.0" y="780.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">Somebody leaves an infected patient at Waipu. No name.</text>
+<text x="1202.0" y="780.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">Harry gets out with a man without a name. The house falls.</text>
 <text x="1164.0" y="814.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold"></text>
-<text x="1202.0" y="814.0" font-size="13.5" fill="#b8cbdc" text-anchor="start">There they write down: case 14. That is where map 1 begins:</text>
+<text x="1202.0" y="814.0" font-size="13.5" fill="#b8cbdc" text-anchor="start">This does not lead straight into Waipu. How Waipu got</text>
 <text x="1164.0" y="848.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold"></text>
-<text x="1202.0" y="848.0" font-size="13.5" fill="#b8cbdc" text-anchor="start">Dr. Jose operates, and what comes out grows into the stalker.</text>
+<text x="1202.0" y="848.0" font-size="13.5" fill="#b8cbdc" text-anchor="start">infected and abandoned is a story of its own.</text>
 <rect x="1034.0" y="894.0" width="372.0" height="332.0" fill="#161b20" stroke="#59646d" stroke-width="1" />
 <text x="1046.0" y="915.0" font-size="14.5" fill="#e4ecf3" text-anchor="start" font-weight="bold">D AROUND THE HOUSE</text>
 <rect x="1068.2" y="940.6" width="303.6" height="264.0" fill="#14201a" stroke="#8796a1" stroke-width="2" />
@@ -2939,7 +2939,7 @@
 <path d="M1432 941l4 5 8 -10" fill="none" stroke="#62e0a0" stroke-width="2.4" />
 <text x="1454.0" y="946.0" font-size="13" fill="#e4ecf3" text-anchor="start">88 rooms, no gap, no overlap</text>
 <path d="M1432 963.5l4 5 8 -10" fill="none" stroke="#62e0a0" stroke-width="2.4" />
-<text x="1454.0" y="968.5" font-size="13" fill="#e4ecf3" text-anchor="start">178 doors, none blocked or cut</text>
+<text x="1454.0" y="968.5" font-size="13" fill="#e4ecf3" text-anchor="start">179 doors, none blocked or cut</text>
 <path d="M1432 986.0l4 5 8 -10" fill="none" stroke="#62e0a0" stroke-width="2.4" />
 <text x="1454.0" y="991.0" font-size="13" fill="#e4ecf3" text-anchor="start">423 pieces of furniture, none in</text>
 <text x="1454.0" y="1013.5" font-size="13" fill="#e4ecf3" text-anchor="start">a wall or in each other</text>

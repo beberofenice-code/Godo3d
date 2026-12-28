@@ -313,14 +313,14 @@
 <rect x="1068.0" y="806.0" width="28.0" height="16.0" fill="#cfe0a0" stroke="#eef4f7" stroke-width="0.8" fill-opacity=".62" rx="2"/>
 <rect x="1069.5" y="807.5" width="7.6" height="13.0" fill="#ffffff" stroke="none" stroke-width="0" fill-opacity=".85" rx="2"/>
 <rect x="1138.0" y="842.0" width="48.0" height="32.0" fill="#d98a5a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".6" rx="5"/>
-<rect x="1198.0" y="556.0" width="48.0" height="36.0" fill="#b9703f" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
+<rect x="1210.0" y="588.0" width="48.0" height="36.0" fill="#b9703f" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <circle cx="1154.0" cy="606.0" r="13.0" fill="#0d1114" stroke="#c6d2da" stroke-width="1" fill-opacity=".55"/>
 <circle cx="1166.2" cy="618.6" r="4.0" fill="#0d1114" stroke="#c6d2da" stroke-width="0.7" />
 <circle cx="1141.4" cy="618.2" r="4.0" fill="#0d1114" stroke="#c6d2da" stroke-width="0.7" />
 <circle cx="1141.8" cy="593.4" r="4.0" fill="#0d1114" stroke="#c6d2da" stroke-width="0.7" />
 <circle cx="1166.6" cy="593.8" r="4.0" fill="#0d1114" stroke="#c6d2da" stroke-width="0.7" />
 <rect x="1084.0" y="546.0" width="36.0" height="24.0" fill="#d98a5a" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".6" rx="5"/>
-<rect x="1228.0" y="641.0" width="12.0" height="26.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
+<rect x="1228.0" y="657.0" width="12.0" height="26.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <rect x="1074.0" y="685.0" width="56.0" height="10.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <path d="M1092.7 685.0L1092.7 695.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
 <path d="M1111.3 685.0L1111.3 695.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
@@ -819,8 +819,8 @@
 <text x="800.0" y="178.2" font-size="11.5" fill="#62e0a0" text-anchor="middle" font-weight="bold">H</text>
 <rect x="1106.0" y="914.0" width="16.0" height="16.0" fill="#0f2a1d" stroke="#62e0a0" stroke-width="1.6" rx="4"/>
 <text x="1114.0" y="926.2" font-size="11.5" fill="#62e0a0" text-anchor="middle" font-weight="bold">H</text>
-<rect x="1214.0" y="596.0" width="16.0" height="16.0" fill="#0f2a1d" stroke="#62e0a0" stroke-width="1.6" rx="4"/>
-<text x="1222.0" y="608.2" font-size="11.5" fill="#62e0a0" text-anchor="middle" font-weight="bold">H</text>
+<rect x="1218.0" y="626.0" width="16.0" height="16.0" fill="#0f2a1d" stroke="#62e0a0" stroke-width="1.6" rx="4"/>
+<text x="1226.0" y="638.2" font-size="11.5" fill="#62e0a0" text-anchor="middle" font-weight="bold">H</text>
 <rect x="1226.0" y="168.0" width="16.0" height="16.0" fill="#0f2a1d" stroke="#62e0a0" stroke-width="1.6" rx="4"/>
 <text x="1234.0" y="180.2" font-size="11.5" fill="#62e0a0" text-anchor="middle" font-weight="bold">H</text>
 <rect x="880.0" y="438.0" width="16.0" height="16.0" fill="#0f2a1d" stroke="#62e0a0" stroke-width="1.6" rx="4"/>

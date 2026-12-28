@@ -94,7 +94,7 @@ def sheet():
                 heads = [('YOU LEARN', ['Hit, step back, aim at the light. Shut doors.', 'Monsters stay dead here. That is new.', 'Dr. Clara is kind. Look into the mirror.']),
                          ('IT GETS HARDER', ['The axe does not break: you always have a weapon.', 'From mission 10 on Doc walks through all floors.', 'He hears your heart, and walls do not stop him.']),
                          ('FIRE, SHOCKS, BULLETS', ['Every monster has something that works best.', "Bella's bell and the serum are for Doc, later.", 'Stairs C open up: a short way down.']),
-                         ('THE END OF MAP 2', ['The Mother is stopped, not killed. Doc is killed.', 'You take a man without a name along, to Waipu.', 'There he is case 14: map 1 begins.'])][a]
+                         ('THE END OF MAP 2', ['The Mother is stopped, not killed. Doc is killed.', 'You take a man without a name along.', 'Where the ambulance goes stays open.'])][a]
                 s.text(x + 14, y + 27, heads[0], 14.5, col, bold=True)
                 for j, l in enumerate(heads[1]): s.text(x + 14, y + 53 + j * 20, l, 12.8, INK)
                 g, q, n = SAFE[a]; r = next(r for r in ROOMS if r.floor == g and r.number == q)

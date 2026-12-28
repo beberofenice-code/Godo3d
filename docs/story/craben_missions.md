@@ -273,7 +273,7 @@ Missions 16 to 20, third floor and down.
 - Monsters: 4 draggers, THE MOTHER
 - Found: Aliebel's wristband, hole in the wall, 12 bullets, 4 shells, 4 bandages
 
-### 20. Doc, and the road to Waipu
+### 20. Doc, and the way out
 
 **Last boss.** Goal on the screen: *Kill Doc and get out*. Ring Bella's bell at the weak wall, step aside: he breaks into the old cistern and is stuck. Three syringes, then the axe.
 
@@ -282,7 +282,7 @@ Missions 16 to 20, third floor and down.
 3. Give him the serum, kill him (Sorting, B1)
 4. Drive the ambulance out (Emergency hall, 1F)
 
-- Story: On a stretcher in the Emergency hall lies a man, unconscious, without a name. He breathes. Harry does not leave anybody behind again. He takes him along and lays him at the doors of the next hospital, because police are on the road: Waipu, Friday, October 14, 1988. There they call him case 14. Harry never knew what he brought.
+- Story: On a stretcher in the Emergency hall lies a man, unconscious, without a name. He breathes. Harry does not leave anybody behind again. He takes him along and drives into the night. Where to stays open: how Waipu got infected is another story.
 - Fight: 100 points. On his feet he takes only a quarter. In the water of the cistern each syringe stops him for 10 seconds, and he takes everything. After that the house falls in: 90 seconds to the ambulance doors.
 - Hint: He runs straight ahead. Walls have two sides.
 - Monsters: DOC, 6 spills

@@ -237,6 +237,7 @@
 <rect x="641.0" y="841.0" width="10.0" height="18.0" fill="#4b7f63" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <rect x="641.0" y="817.0" width="10.0" height="18.0" fill="#4b7f63" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <rect x="600.0" y="912.0" width="28.0" height="20.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
+<rect x="450.0" y="918.0" width="20.0" height="16.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <rect x="566.0" y="908.0" width="24.0" height="24.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <circle cx="162.0" cy="846.0" r="44.0" fill="none" stroke="#ff5a7a" stroke-width="1.4" />
 <circle cx="162.0" cy="846.0" r="31.7" fill="none" stroke="#ff5a7a" stroke-width="1" />
@@ -312,8 +313,8 @@
 <rect x="620.0" y="140.0" width="132.0" height="12.0" fill="#2f6a55" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <circle cx="608.0" cy="298.0" r="16.0" fill="#0d1114" stroke="#c6d2da" stroke-width="1" fill-opacity=".55"/>
 <circle cx="608.0" cy="298.0" r="8.8" fill="none" stroke="#c6d2da" stroke-width="0.8" />
-<circle cx="842.0" cy="190.0" r="32.0" fill="#0d1114" stroke="#c6d2da" stroke-width="1" fill-opacity=".55"/>
-<circle cx="842.0" cy="190.0" r="17.6" fill="none" stroke="#c6d2da" stroke-width="0.8" />
+<circle cx="844.0" cy="190.0" r="30.0" fill="#0d1114" stroke="#c6d2da" stroke-width="1" fill-opacity=".55"/>
+<circle cx="844.0" cy="190.0" r="16.5" fill="none" stroke="#c6d2da" stroke-width="0.8" />
 <circle cx="926.0" cy="190.0" r="32.0" fill="#0d1114" stroke="#c6d2da" stroke-width="1" fill-opacity=".55"/>
 <circle cx="926.0" cy="190.0" r="17.6" fill="none" stroke="#c6d2da" stroke-width="0.8" />
 <rect x="822.0" y="243.0" width="120.0" height="14.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
@@ -381,9 +382,6 @@
 <path d="M917.2 421.0L917.2 431.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
 <path d="M934.8 421.0L934.8 431.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
 <path d="M952.4 421.0L952.4 431.0" stroke="#c6d2da" stroke-width="0.6" fill="none" />
-<rect x="785.0" y="592.0" width="10.0" height="52.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
-<path d="M785.0 609.3L795.0 609.3" stroke="#c6d2da" stroke-width="0.6" fill="none" />
-<path d="M785.0 626.7L795.0 626.7" stroke="#c6d2da" stroke-width="0.6" fill="none" />
 <rect x="878.0" y="602.0" width="20.0" height="32.0" fill="#59646d" stroke="#c6d2da" stroke-width="0.9" fill-opacity=".55" rx="1.5"/>
 <rect x="62.0" y="134.0" width="930.0" height="8.0" fill="#d3dde5" stroke="none" stroke-width="1" />
 <rect x="1052.0" y="134.0" width="210.0" height="8.0" fill="#d3dde5" stroke="none" stroke-width="1" />
@@ -518,6 +516,7 @@
 <path d="M102.0 738.0L102.0 718.0" stroke="#7fd4ff" stroke-width="1.6" fill="none" />
 <path d="M102.0 718.0A20.0 20.0 0 0 1 122.0 738.0" fill="none" stroke="#7fd4ff" stroke-width="0.8" stroke-opacity=".75"/>
 <path d="M262.0 816.0L262.0 860.0" stroke="#a0553f" stroke-width="6" fill="none" stroke-dasharray="7 1.6"/>
+<path d="M782.0 596.0L782.0 640.0" stroke="#a0553f" stroke-width="6" fill="none" stroke-dasharray="7 1.6"/>
 <path d="M262.0 356.0L240.0 356.0" stroke="#ffc46b" stroke-width="2.2" fill="none" />
 <path d="M240.0 356.0A22.0 22.0 0 0 0 262.0 378.0" fill="none" stroke="#ffc46b" stroke-width="0.8" stroke-opacity=".75"/>
 <path d="M262.0 400.0L240.0 400.0" stroke="#ffc46b" stroke-width="2.2" fill="none" />

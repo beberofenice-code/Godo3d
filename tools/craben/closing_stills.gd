@@ -1,13 +1,9 @@
 extends SceneTree
-## Takes the two pictures of the end of Craben, scripts/craben/closing.gd: the ambulance on the road at night, and the front of
-## Waipu Hospital. Needs a screen:
+## Takes the picture of the end of Craben, scripts/craben/closing.gd: the ambulance on the road at night. Needs a screen:
 ##   xvfb-run -s "-screen 0 1600x900x24" godot --path . --rendering-method gl_compatibility --resolution 1600x900 -s tools/craben/closing_stills.gd
 
 const SETS := "res://scenes/clip/october_sets.scn"
 const CAR := "res://scenes/props/rescue_ambulance.tscn"
-const FRONT := "res://scenes/rooms/00_exterior.tscn"
-const DARK := Color(0.045, 0.06, 0.075)
-const LIT := Color(1.0, 0.72, 0.36)
 const OUT := "res://assets/craben/closing_%s.jpg"
 
 var _stage: Node3D
@@ -32,21 +28,6 @@ func _initialize() -> void:
 		_glow(Vector3(x, 0.95, -12.9), Color(1.0, 0.86, 0.62), 2.6, 2.6)
 	_glow(Vector3(1.6, 3.5, -11.0), Color(1.0, 0.12, 0.08), 1.6, 9.0)
 	await _take("road", Vector3(0.9, 1.25, -21.5), Vector3(0.2, 1.75, -10.0), 46.0)
-	_night(0.008, Color(0.035, 0.05, 0.08), 0.7)
-	var front: Node3D = load(FRONT).instantiate()
-	var places: PackedVector3Array = front.window_places
-	front.set_script(null)
-	_stage.add_child(front)
-	# They still work there.
-	var panes: MultiMesh = (front.get_node("Windows") as MultiMeshInstance3D).multimesh
-	for i in panes.instance_count:
-		panes.set_instance_color(i, LIT if places[i].y < 9.0 and hash(i * 7) % 5 < 2 else DARK)
-	_car(Vector3(3.2, 0, 8.5), -145.0)
-	_shut(_stage.get_child(-1))
-	_glow(Vector3(3.2, 3.6, 8.5), Color(1.0, 0.12, 0.08), 3.0, 12.0)
-	_glow(Vector3(0, 2.6, 2.0), LIT, 2.4, 9.0)
-	front.show()
-	await _take("waipu", Vector3(-5.5, 1.8, 27.0), Vector3(1.0, 4.6, 0.0), 58.0)
 	quit()
 
 

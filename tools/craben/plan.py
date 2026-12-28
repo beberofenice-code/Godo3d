@@ -386,7 +386,7 @@ STORY = [
     (8, '2F', 5.8, -7.5, 'Newborn nursery', 'A baby is gone.', True),
     (9, '2F', -28.6, -37.6, "Doctors' lounge", 'She serves the coffee.', True),
     (10, 'B1', 4.6, -15.4, 'Old cistern', 'The monster makes its nest.', False),
-    (11, '1F', 28.9, -13.0, 'Ambulance doors', 'One infected is driven to Waipu.', False),
+    (11, '1F', 28.9, -13.0, 'Ambulance doors', 'Harry drives off into the night.', False),
 ]
 
 NO_WINDOW = {'117', '117b', '213', '215', '217', '104', '112', '211'}

@@ -1,6 +1,6 @@
 # Craben Hospital: where it began
 
-The second map, before Waipu. The story is by the maker of the game. What was added to join it to map 1 is marked as a proposal.
+The second map, before Waipu. The story is by the maker of the game. What was added is marked as a proposal.
 
 ## The story
 
@@ -48,23 +48,25 @@ The face that breaks, the hair, the blanket, the mirrors, the number of children
 
 All powers and numbers are a proposal until they are tried in the game.
 
-## How it leads to Waipu (proposal)
+## The last days, and Waipu
 
-The clip "October 1988" of map 1 says that somebody left a patient without a name at Waipu on Friday, October 14, 1988: case 14, with something alive inside. That patient comes from Craben.
+Craben does not lead straight into Waipu. Between the two lies a story of its own, how Waipu got infected and was abandoned. The maker of the game has a script for it, which is not in here yet. The proposal that Harry brings the infected patient to Waipu himself is dropped.
 
-| Day | At Craben |
+| Day (proposal) | At Craben |
 |---|---|
 | Tue 11 Oct 1988 | Dr. Clara's first day |
 | Wed 12 Oct | The newborn is gone. At night, the coffee |
 | Thu 13 Oct | The doctors change |
-| Fri 14 Oct | Somebody drives one of the infected to Waipu and leaves without a word |
+| Fri 14 Oct | Harry gets out, and the house comes down |
 
 Also proposed: the ritual took place in a walled-up room in the basement of Craben, and the monster has its nest in the old cistern under the courtyard.
 
-In the missions Harry himself drives to Waipu (proposal): he finds a man without a name in the Emergency hall, still breathing, and does not leave him behind. He never knew what he brought.
+In the missions Harry finds a man without a name in the Emergency hall, still breathing, and takes him along (proposal). Where the ambulance goes stays open.
+
+The clip "October 1988" of map 1 still says that somebody left a patient without a name at Waipu, case 14. It may change with the script.
 
 ## The maps in order
 
-1. Craben Hospital, map 2: the origin, before anything happens at Waipu.
+1. Craben Hospital, map 2: the origin. It does not lead straight into Waipu.
 2. Waipu Hospital, map 1.
 3. Map 3, not written yet: what becomes of the patient who sits in the ambulance at the end of map 1 with a black vein under the bandage. Map 2 does not touch this.
