@@ -18,8 +18,8 @@ FILE = {'B1': '01_basement', '1F': '02_first_floor', '2F': '03_second_floor', '3
 
 
 PEOPLE = [('Fiona', 'Aliebel\'s mother. Poor and alone,', 'so nobody helped her in time.'), ('Aliebel', 'Her son. He nearly drowned, and', 'died waiting in this hospital.'),
-          ('Harry', 'Pulled him out of the water.'), ('"Dr. Clara"', 'Fiona with a new face. She comes', 'back as a doctor, for revenge.'), ('The doctors', 'They drink the coffee, and turn', 'into different monsters.'),
-          ('Doc, Brian, Doctor Bella', 'On your list, but not in the story', 'yet. Their place here is open.')]
+          ('Harry', 'Pulled him out of the water.'), ('"Dr. Clara"', 'Fiona with a new face. She comes', 'back as a doctor, for revenge.'), ('Doc, Brian, Doctor Bella', 'The doctors and staff who ignored', 'Fiona when her son was dying.'),
+          ('The infected', 'Whoever drank the coffee. They turn', 'into different monsters.')]
 
 
 class Sheet:

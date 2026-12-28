@@ -17,7 +17,7 @@ The second map, before Waipu. The story is by the maker of the game. What was ad
 
 ## The people
 
-Fiona, who is also "Dr. Clara". Aliebel, her son. Harry. The doctors of Craben. Doc, Brian and Doctor Bella are on the list of characters, but not in the story yet.
+Fiona, who is also "Dr. Clara". Aliebel, her son. Harry. Doc, Brian and Doctor Bella: the doctors and staff of Craben who ignored Fiona when her son was dying.
 
 ## The monster of Craben
 
@@ -36,4 +36,10 @@ The clip "October 1988" of map 1 says that somebody left a patient without a nam
 
 Also proposed: the ritual took place in a walled-up room in the basement of Craben, and the monster has its nest in the old cistern under the courtyard.
 
-Open: who drove to Waipu, and who Doc, Brian and Doctor Bella are.
+Open: who drove to Waipu. It was not Doc, Brian or Doctor Bella.
+
+## The maps in order
+
+1. Craben Hospital, map 2: the origin, before anything happens at Waipu.
+2. Waipu Hospital, map 1.
+3. Map 3, not written yet: what becomes of the patient who sits in the ambulance at the end of map 1 with a black vein under the bandage. Map 2 does not touch this.

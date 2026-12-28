@@ -377,7 +377,7 @@ for f, along, x, z in [('B1', 'z', -20, -5), ('B1', 'z', -6, -23), ('B1', 'z', 6
 # number, floor, x, z, room, what happens, from the story of the maker (True) or proposed for the plan (False)
 STORY = [
     (1, '1F', 28.4, -7.6, 'Emergency waiting', 'Fiona calls for help. Nobody comes.', True),
-    (2, '1F', -25.2, -13.8, 'Private treatment', 'The doctors are here, with the rich.', True),
+    (2, '1F', -25.2, -13.8, 'Private treatment', 'Doc, Brian, Bella: the rich first.', True),
     (3, '1F', 21.4, -24.9, 'Resuscitation', 'Too late. Aliebel dies.', True),
     (4, '1F', 11.6, -1.9, 'Security', 'The guards take Fiona home.', True),
     (5, 'B1', 26.0, -14.8, 'Cold room', 'Her son stays behind.', True),
