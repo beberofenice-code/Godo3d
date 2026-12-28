@@ -8,6 +8,7 @@ const LEVEL := "res://scenes/craben/craben.tscn"
 const PARTS := ["stands", "steam", "valves", "kettle", "orderly", "brian", "cold", "doc", "held", "narrow", "visit", "cups", "fire", "nursery", "beds",
 		"icu", "paddles", "bar", "curtains", "bella", "serum", "spin", "saved", "old_save", "ways"]
 
+
 var level: Craben
 var player: Player
 var failures := 0
@@ -22,7 +23,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame
 	var args := OS.get_cmdline_user_args()
-	for part: String in args if args else PackedStringArray(PARTS):
+	for part: String in args if args else PackedStringArray(_all()):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.back_to_main()
@@ -31,6 +32,10 @@ func _run() -> void:
 		DirAccess.remove_absolute(SaveGame.path_of("craben_hospital"))
 	print("%d failed" % failures)
 	quit(1 if failures else 0)
+
+
+func _all() -> Array:
+	return PARTS
 
 
 func check(good: bool, what: String) -> void:

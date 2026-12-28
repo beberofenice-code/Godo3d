@@ -186,7 +186,7 @@ func _stop() -> void:
 
 func show_hand() -> void:
 	var one := in_hand()
-	_hands.hold(Revolver.KIND if _player.gun and _player.gun.is_out() else one.kind if one else "")
+	_hands.hold(_player.gun.kind() if _player.gun and _player.gun.is_out() else one.kind if one else "")
 
 
 # ---------------------------------------------------------------- near

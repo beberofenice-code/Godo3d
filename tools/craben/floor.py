@@ -25,7 +25,8 @@ TUBE_POWER, SHADE_POWER = 7.0, 7.5
 MOON = [.62, .60, .50, 1.1, 1.5, 2.1] + [.10, .14, .21] + [.26, .37, .56]
 SOLID = {'bed': .8, 'fine': .8, 'gurney': .95, 'exam': .8, 'optable': .9, 'desk': .78, 'bench': .5, 'sofa': .65, 'round': .76, 'counter': .92, 'reception': 1.1, 'panel': 1.8, 'cabinet': 1.95, 'locker': 1.9, 'basin': .85, 'cold': 1.9, 'plant': .5, 'safe': 1.1, 'monitor': 1.2,
          'cart': .9, 'xray': .85, 'stand': 1.75, 'hoist': 2.3, 'chute': 3.4, 'phone': 1.6, 'tree': .45, 'shelf': 2.0,
-         'gas': 1.4, 'crate': .8, 'stove': .95, 'boiler': 2.3, 'pipe': .9, 'engine': 1.6, 'tank': 2.3, 'bier': .85, 'cross': .9, 'drawer': 2.0, 'slab': .85, 'scale': 1.6, 'hearse': 1.5, 'coffin': .5, 'washer': 1.6, 'linen': .45, 'swing': 1.9, 'cot': .95, 'crib': 1.0, 'coffee': .92, 'bunk': 1.7, 'steamer': 1.9}
+         'gas': 1.4, 'crate': .8, 'stove': .95, 'boiler': 2.3, 'pipe': .9, 'engine': 1.6, 'tank': 2.3, 'bier': .85, 'cross': .9, 'drawer': 2.0, 'slab': .85, 'scale': 1.6, 'hearse': 1.5, 'coffin': .5, 'washer': 1.6, 'linen': .45, 'swing': 1.9, 'cot': .95, 'crib': 1.0, 'coffee': .92, 'bunk': 1.7, 'steamer': 1.9,
+         'table': .76, 'piano': 1.0, 'bathtub': .6, 'pew': .9, 'altar': 1.0, 'confess': 2.3, 'mattress': .2, 'glass': 2.1, 'toys': .35, 'house': 1.5, 'horse': .8}
 SKIP = {'stairs'}
 
 
@@ -36,7 +37,7 @@ class Floor:
         if self.level > 0: self.grid[np.isin(self.grid, [i for i, r in enumerate(ROOMS) if r.kind == 'yard'])] = -1
         self.atlas = Atlas(PER_METER); self.rooms = {}; self.solid, self.hides, self.doors, self.lamps, self.fails = [], [], [], [], []
         for i, r in enumerate(ROOMS):
-            if r.floor == f and r.kind not in SKIP and r.name != 'Air shaft' and r.kind != 'hidden' and not (r.kind == 'yard' and self.level > 0): self.rooms[i] = (r, Shell(self.atlas), Things(), Marks())
+            if r.floor == f and r.kind not in SKIP and r.name != 'Air shaft' and not (r.kind == 'yard' and self.level > 0): self.rooms[i] = (r, Shell(self.atlas), Things(), Marks())
 
     def at(self, x, z): return check.at(self.grid, x, z)
     def same(self, a, b): return a == b or check.is_way(a) and check.is_way(b)
@@ -47,7 +48,7 @@ class Floor:
         """from, to, bottom, top, what: every hole in this wall."""
         out = []
         for d in DOORS:
-            if d.floor == self.f and d.along == along and (d.z if along == 'x' else d.x) == line and d.kind not in ('crawl', 'bricked'):
+            if d.floor == self.f and d.along == along and (d.z if along == 'x' else d.x) == line and d.kind != 'crawl':
                 m, g = (d.x if along == 'x' else d.z), d.width / 2; out.append((m - g, m + g, *{'hatch': (1.05, 2.05), 'open': (0, 2.75)}.get(d.kind, (0, DOOR)), d))
         for a, x, z in windows_of(self.f):
             if a == along and (z if a == 'x' else x) == line: m = x if a == 'x' else z; out.append((m - .7, m + .7, WINDOW_FROM, WINDOW_TO, 'window'))
@@ -120,7 +121,7 @@ class Floor:
 
     # ------------------------------------------------------------ round doors and windows, one half on each side
     def trim(self, r, things, marks, put, o, t, along, line, side, look, face):
-        lo, hi, y0, y1, d = o; w, m = hi - lo, (lo + hi) / 2; p = put(m); wood = r.kind == 'private' or r.number == '101'; stuff = 'wood_dark' if wood else 'green' if r.kind in ('way', 'emergency') else 'cream' if r.kind != 'yard' else 'white'
+        lo, hi, y0, y1, d = o; w, m = hi - lo, (lo + hi) / 2; p = put(m); wood = r.kind == 'private' or r.number == '101'; stuff = 'concrete' if d != 'window' and d.kind == 'bricked' else 'wood_dark' if wood else 'green' if r.kind in ('way', 'emergency') else 'cream' if r.kind != 'yard' else 'white'
         if d == 'window':
             for x in (-1, 1): p.box(x * (w / 2 - .02), y0, -t / 2, .04, y1 - y0, t + .02, stuff, 'tb'); p.box(x * (w / 2 + .035), y0 - .06, .01, .07, y1 - y0 + .13, .02, stuff, 'k')
             p.box(0, y1 - .04, -t / 2, w, .04, t + .02, stuff, 't'); p.box(0, y1, .01, w + .14, .07, .02, stuff, 'k'); p.box(0, y0 - .05, .02 - t / 2, w + .2, .05, t + .10, stuff)
@@ -142,7 +143,7 @@ class Floor:
             p.box(0, y0 - .05, -t / 2 + .05, w + .1, .05, t + .22, 'wood_light'); drop = .62 if d.note == 'cashier' else .3; p.box(0, y1 - drop, -t + .02, w - .02, drop, .02, 'slats'); p.box(0, y1 - drop - .03, -t + .02, w - .02, .04, .035, 'steel'); p.box(0, y1, .09, w + .1, .24, .18, 'steel')
             if r.kind != 'staff' and r.number in ('101',): marks.on_wall('sign Cashier' if d.note == 'cashier' else 'sign Dispensary', *self.spot(along, m, face, side, .19, y1 + .12), .5, look)
             return
-        if d.kind == 'open': return
+        if d.kind in ('open', 'bricked'): return
         # Its name, for those who come along the corridor.
         other = self.at(*((m, line - side * .5) if along == 'x' else (line - side * .5, m)))
         if other >= 0 and ROOMS[other].kind not in ('way', 'yard') and (r.kind == 'way' or r.number == '101'): marks.on_wall('sign ' + sign_of(ROOMS[other]), *self.spot(along, m, face, side, .012, 2.46), .84, look, layers=1); p.box(0, 2.34, .006, .88, .24, .012, 'rubber', 'k')
@@ -173,11 +174,11 @@ class Floor:
     # ------------------------------------------------------------ furniture
     def furnish(self):
         for f, kind, x, z, w, d, turn in THINGS_OF_PLAN:
-            if f != self.f or kind == 'curtain' and False: continue
+            if f != self.f or kind == 'swing': continue          # the last locker is a door, scripts/craben/sealed_room.gd
             i = self.at(x, z)
             if i not in self.rooms: continue
             r, _, things, _ = self.rooms[i]; long, deep = max(w, d), min(w, d); side_on = w >= d
-            if kind in ('bed', 'fine', 'gurney', 'bunk', 'cot', 'crib', 'exam', 'optable'):
+            if kind in ('bed', 'fine', 'gurney', 'bunk', 'cot', 'crib', 'exam', 'optable', 'mattress', 'horse'):
                 yaw = {'N': 0, 'S': math.pi, 'W': math.pi / 2, 'E': -math.pi / 2}['NESW'[turn]] if kind in ('bed', 'fine') else 0 if d >= w else math.pi / 2; a, b = deep, long
             else:
                 front = FRONT.get((f, kind, r.number)); options = {'S': r.z0 - (z - d / 2), 'N': (z + d / 2) - r.z1, 'E': r.x0 - (x - w / 2), 'W': (x + w / 2) - r.x1}
@@ -193,7 +194,7 @@ class Floor:
                 models.files(p, a, b); letters = LETTERS[2 * [-7.6, -5.8, -4.0, -2.2].index(round(z, 1)) + (0 if x > 9 else 1)]; p.box(0, 2.0, 0, 1.0, .27, .03, 'wood_dark')
                 for s in (1, -1): self.rooms[self.at(x, z)][3].on_wall('sign ' + letters, x, 2.135, z + s * .015, .94, (0, s))
                 for s in (1, -1): self.rooms[self.at(x, z)][3].on_wall('sign ' + letters, x + s * (a / 2 + .006), 1.72, z, .5, (s, 0))
-            elif kind == 'shelf': models.shelf(p, a, b, {'104': 'medicine', '108': 'files', '102': 'files', '118': 'medicine', '211': 'medicine', '217': 'medicine', '001': 'files', '002': 'medicine', '012': 'medicine'}.get(r.number), both=r.number in ('104', '002'))
+            elif kind == 'shelf': models.shelf(p, a, b, {'104': 'medicine', '108': 'files', '102': 'files', '118': 'medicine', '211': 'medicine', '217': 'medicine', '001': 'files', '002': 'medicine', '012': 'medicine', '306': 'files', '313': 'toys'}.get(r.number), both=r.number in ('104', '002'))
             elif kind == 'cold' and r.number == '114': models.vending(p, a, b); self.lamp(p.P((0, 1.5, b / 2 + .12)), None, (1.0, .55, .35), .8); self.rooms[i][3].on_wall('sign Hot coffee', *p.P((0, 1.56, b / 2 + .014)), a - .16, (p.turn @ np.array([0, 0, 1.0]))[[0, 2]], glow=.8)
             elif kind == 'cold' and r.number == '006':
                 models.freezer(p, a, b); t, g = models.FREEZER_WALL, models.FREEZER_DOOR; self.lamp(p.P((-.4, 2.24, 0)), p.P((.4, 2.24, 0)), BLUE, 4.0); wall = (a - g) / 2
@@ -206,6 +207,9 @@ class Floor:
             if kind == 'monitor' and p.at[0] > 26: self.lamp(p.P((0, 1.05, .35)), None, GREEN, .4)
             if kind == 'slab': self.lamp(p.P((0, 2.18, 0)), None, (.9, 1.0, .95), 5.0 if x < 26 else 0, up=.02)
             if kind == 'optable': self.lamp(p.P((.42, 2.28, 0)), None, (1.0,  .97, .86), 9.0, up=.02)
+            if kind == 'ritual':
+                for q in range(5): self.lamp(p.P((1.75 * math.sin(q * 1.2566), .42, 1.75 * math.cos(q * 1.2566))), None, (.45, .72, 1.0), 1.7)
+            if kind == 'nest': self.lamp(p.P((0, .9, 0)), None, (1.0, .52, .16), 6.0); self.lamp(p.P((-3, 1.4, 3)), None, (1.0, .52, .16), 2.5); self.lamp(p.P((2.4, 1.6, -3.4)), None, (1.0, .52, .16), 2.0)
             if kind == 'wc':
                 for x1 in (-1, 1): c = p.P((x1 * (a / 2 + .02), 1.05, .14)); self.block(c[0], c[2], .06, b + .25, 2.0)
                 c = p.P((0, 0, -.2)); self.block(c[0], c[2], .4, .7, .8)
@@ -268,7 +272,7 @@ class Floor:
     # ------------------------------------------------------------ solid, and what cannot be seen through
     def walls_and_blocks(self):
         H = self.high
-        for along, line, lo, hi, outer in draw.walls(self.f, self.grid):
+        for along, line, lo, hi, outer in self.without_broken(draw.walls(self.f, self.grid)):
             if hi - lo < .01: continue
             t = .4 if outer else .2; e0 = 0 if any(abs(lo - o[1]) < .01 for o in self.openings(along, line)) else t / 2; e1 = 0 if any(abs(hi - o[0]) < .01 for o in self.openings(along, line)) else t / 2; m, w = (lo - e0 + hi + e1) / 2, hi - lo + e0 + e1
             self.solid.append((m, H / 2, line, w, H, t) if along == 'x' else (line, H / 2, m, t, H, w))
@@ -279,13 +283,21 @@ class Floor:
                 if o: self.hide(along, line, o[0], o[1], 0, o[2]); self.hide(along, line, o[0], o[1], o[3], H); at = o[1]
         seen = set()
         for d in DOORS:
-            if d.floor != self.f or d.kind in ('bricked', 'crawl'): continue
+            if d.floor != self.f or d.kind == 'crawl': continue
             line, m, g = (d.z, d.x, d.width / 2) if d.along == 'x' else (d.x, d.z, d.width / 2); top = {'hatch': 2.05, 'open': 2.75}.get(d.kind, DOOR); outer = -1 in (self.at(d.x, d.z - .5) if d.along == 'x' else self.at(d.x - .5, d.z), self.at(d.x, d.z + .5) if d.along == 'x' else self.at(d.x + .5, d.z)); t = .4 if outer else .2
             def wall(y0, y1): self.solid.append((m, (y0 + y1) / 2, line, 2 * g, y1 - y0, t) if d.along == 'x' else (line, (y0 + y1) / 2, m, t, y1 - y0, 2 * g))
             wall(top, H); self.hide(d.along, line, m - g, m + g, top, H)
             if d.kind == 'hatch': wall(0, 1.05); wall(1.05, 2.05); self.hide(d.along, line, m - g, m + g, 0, 1.05)
             if d.kind == 'single':
                 for s in (-1, 1): c = m + s * (g - .025); self.solid.append((c, DOOR / 2, line, .05, DOOR, t) if d.along == 'x' else (line, DOOR / 2, c, t, DOOR, .05))
+
+    def without_broken(self, walls):
+        """The bricks of these doorways come out in the game, scripts/craben/bricks.gd."""
+        for along, line, lo, hi, outer in walls:
+            for d in DOORS:
+                m = d.x if along == 'x' else d.z
+                if d.floor == self.f and d.kind == 'bricked' and d.along == along and (d.z if along == 'x' else d.x) == line and lo < m < hi: yield along, line, lo, m - d.width / 2, outer; lo = m + d.width / 2
+            yield along, line, lo, hi, outer
 
     def see_through(self, along, line, m): return -1 not in ((self.at(m, line - .5), self.at(m, line + .5)) if along == 'x' else (self.at(line - .5, m), self.at(line + .5, m)))
 

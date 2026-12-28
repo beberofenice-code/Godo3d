@@ -43,7 +43,7 @@ func lay_out() -> void:
 	add_child(doc)
 	doc.go_away()
 	doc.left.connect(_on_left)
-	for floor_name: String in ["Basement", "FirstFloor", "SecondFloor"]:
+	for floor_name: String in ["Basement", "FirstFloor", "SecondFloor", "ThirdFloor"]:
 		for door: DoubleDoor in _level.get_node(floor_name + "/Doors").get_children():
 			if door.get_node_or_null("LeafLeft") == null or door.get_node_or_null("LeafRight") == null:
 				doc.narrow.append(door)

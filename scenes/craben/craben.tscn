@@ -29,6 +29,12 @@
 [ext_resource type="Script" path="res://scripts/craben/icu.gd" id="35"]
 [ext_resource type="Script" path="res://scripts/craben/recovery.gd" id="36"]
 [ext_resource type="Script" path="res://scripts/craben/laboratory.gd" id="37"]
+[ext_resource type="PackedScene" path="res://scenes/craben/3F.scn" id="38"]
+[ext_resource type="Script" path="res://scripts/craben/free_ward.gd" id="39"]
+[ext_resource type="Script" path="res://scripts/craben/director.gd" id="40"]
+[ext_resource type="Script" path="res://scripts/craben/chapel.gd" id="41"]
+[ext_resource type="Script" path="res://scripts/craben/sealed_room.gd" id="42"]
+[ext_resource type="Script" path="res://scripts/craben/last_run.gd" id="43"]
 [ext_resource type="PackedScene" path="res://scenes/craben/light_box_screen.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/craben/keypad_screen.tscn" id="14"]
 
@@ -57,6 +63,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 
 [node name="SecondFloor" parent="." instance=ExtResource("23")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+
+[node name="ThirdFloor" parent="." instance=ExtResource("38")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
 
 [node name="StairsA" parent="." instance=ExtResource("22")]
 
@@ -155,6 +164,26 @@ player = NodePath("../Player")
 
 [node name="Laboratory" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("37")
+player = NodePath("../Player")
+
+[node name="FreeWard" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("39")
+player = NodePath("../Player")
+
+[node name="Director" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("40")
+player = NodePath("../Player")
+
+[node name="Chapel" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("41")
+player = NodePath("../Player")
+
+[node name="SealedRoom" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("42")
+player = NodePath("../Player")
+
+[node name="LastRun" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("43")
 player = NodePath("../Player")
 
 [node name="LightBoxScreen" parent="." instance=ExtResource("13")]

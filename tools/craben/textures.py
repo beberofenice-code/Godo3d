@@ -215,7 +215,7 @@ def things():
 
 
 # ---------------------------------------------------------------- signs, papers, stains
-MARK, TALL = 2048, 3456
+MARK, TALL = 2048, 3840
 SPOTS = {}          # name: (x, y, w, h) in pixels
 
 
@@ -315,13 +315,13 @@ def save(pictures, order, cols, size, name):
 if __name__ == '__main__':
     import json
     from multiprocessing import Process
-    from dress import SIGNS, BELOW, ABOVE
+    from dress import SIGNS, BELOW, ABOVE, TOP
     only = sys.argv[1:] or ['surfaces', 'things', 'marks']
     make = {'surfaces': lambda: save(surfaces(), [k for k, _ in SURFACES], 4, N, 'surfaces.png'), 'things': lambda: save(things(), THINGS, 8, T, 'things.png')}
     jobs = [Process(target=make[k]) for k in make if k in only]
     for j in jobs: j.start()
     if 'marks' in only:
-        marks(SIGNS, BELOW + ABOVE).save(os.path.join(OUT, 'marks.png'))
+        marks(SIGNS, BELOW + ABOVE + TOP).save(os.path.join(OUT, 'marks.png'))
         json.dump({'size': [MARK, TALL], 'spots': SPOTS}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'marks.json'), 'w'), indent=0)
     for j in jobs: j.join()
     print('pictures made')

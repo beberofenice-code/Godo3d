@@ -251,11 +251,12 @@ CLARA = {
 HOLD_L, HOLD_R = ((-14, 0, 6), (-98, -62, 0), (0, 0, 0)), ((-24, 0, -6), (-74, 52, 0), (0, 0, 0))
 FIONA = {'Idle': stand(4., 32, lambda p: (HOLD_L, HOLD_R, 6, (3, 0, 9 + 5 * w(p))))}
 
-os.makedirs(OUT, exist_ok=True)
-for who, takes in (('clara', CLARA), ('fiona', FIONA)):
-    m, sk = build(who), Skeleton(human.bones())
-    rest = skin(m, sk, {}, (0, 0, 0))
-    print(f'{who}: {m.count} triangles, height {rest[:, 1].max():.3f}, lowest {rest[:, 1].min():.3f}')
-    path = os.path.join(OUT, who + '.glb')
-    write_glb(path, who.capitalize(), m, sk, human.report(takes, m, sk), {'body': {'name': 'Body', 'doubleSided': True, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': .85}}})
-    print(f'{os.path.getsize(path) / 1024:.0f} KB')
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True)
+    for who, takes in (('clara', CLARA), ('fiona', FIONA)):
+        m, sk = build(who), Skeleton(human.bones())
+        rest = skin(m, sk, {}, (0, 0, 0))
+        print(f'{who}: {m.count} triangles, height {rest[:, 1].max():.3f}, lowest {rest[:, 1].min():.3f}')
+        path = os.path.join(OUT, who + '.glb')
+        write_glb(path, who.capitalize(), m, sk, human.report(takes, m, sk), {'body': {'name': 'Body', 'doubleSided': True, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': .85}}})
+        print(f'{os.path.getsize(path) / 1024:.0f} KB')

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Makes the stairwells of Craben: scenes/craben/stairs_a.scn, with the main stairs, and stairs_c.scn, with the south stairs.
 ## Both are built alike, seen from their doors: down on one side to the half landing, and back on the other side to the floor
-## below. Above the highest floor that is built, the way up is shut by an iron grille. Needs scenes/craben/1F.scn for the doors:
+## below. An iron grille shuts the way from the second floor to the third, see scripts/craben/free_ward.gd. Needs scenes/craben/1F.scn for the doors:
 ##     godot --headless --path . -s tools/craben/build_stairs.gd
 
 const LOOK := "res://assets/craben/"
@@ -24,8 +24,8 @@ const HAIRS := 230
 const LAYERS := 1 << 10
 ## name, where its corner is, turned, wide, the wall in its middle, the floors in m, the floor with hair on its way up, and the doors' middle.
 const WELLS := [
-	{"title": "stairs_a", "at": Vector3(-10.1, 0, -14.1), "turn": PI, "wide": 5.8, "middle": [2.8, 3.0], "levels": [-4.0, 0.0, 4.0], "hair": INF, "door": 2.9, "signs": ["B1  BASEMENT", "1F", "2F  WARDS"]},
-	{"title": "stairs_c", "at": Vector3(16.1, 0, -5.9), "turn": 0.0, "wide": 3.8, "middle": [1.8, 2.0], "levels": [-4.0, 0.0, 4.0], "hair": 0.0, "door": 1.9, "signs": ["B1  BASEMENT", "1F", "2F  WARDS"]},
+	{"title": "stairs_a", "at": Vector3(-10.1, 0, -14.1), "turn": PI, "wide": 5.8, "middle": [2.8, 3.0], "levels": [-4.0, 0.0, 4.0, 8.0], "gate": 4.0, "hair": INF, "door": 2.9, "signs": ["B1  BASEMENT", "1F", "2F  WARDS", "3F  FREE WARDS"]},
+	{"title": "stairs_c", "at": Vector3(16.1, 0, -5.9), "turn": 0.0, "wide": 3.8, "middle": [1.8, 2.0], "levels": [-4.0, 0.0, 4.0, 8.0], "gate": 4.0, "hair": 0.0, "door": 1.9, "signs": ["B1  BASEMENT", "1F", "2F  WARDS", "3F  FREE WARDS"]},
 ]
 
 var _root: Node3D
@@ -74,7 +74,7 @@ func _build(well: Dictionary) -> bool:
 		_lamp(levels[i], i)
 	_blocks()
 	_rails()
-	_grille(levels[-1])
+	_gate(well.gate)
 	if is_finite(well.hair):
 		_hair(well.hair)
 	var scene := PackedScene.new()
@@ -161,14 +161,14 @@ func _story(level: float, lowest: bool, highest: bool) -> void:
 	if lowest:
 		# Nothing goes down from here.
 		_wall_x(FIRST, _mid[1], _wide, level, level + 4.0 - THICK, -1.0)
-	_flight(0, _mid[0], LAST, FIRST, half, level)
-	_under(0, _mid[0], LAST, FIRST, half, level)
 	if highest:
-		_floor(0, _mid[1], LAST, DEEP, half)
-		_ceiling(0, _mid[1], LAST, DEEP, half - THICK)
-		_wall_z(_mid[1], LAST, DEEP, half - THICK, top, 1.0)
+		# Nothing goes up from here.
+		_wall_x(FIRST, 0, _mid[0], level, top, -1.0)
+		_wall_x(FIRST, 0, _mid[0], level - THICK, top, 1.0)
 		_ceiling(0, _wide, FIRST, DEEP, top)
 		return
+	_flight(0, _mid[0], LAST, FIRST, half, level)
+	_under(0, _mid[0], LAST, FIRST, half, level)
 	_floor(0, _wide, LAST, DEEP, half)
 	_ceiling(0, _wide, LAST, DEEP, half - THICK)
 	_flight(_mid[1], _wide, FIRST, LAST, level + 4.0, half)
@@ -235,7 +235,7 @@ func _blocks() -> void:
 		_from(x1, _wide, level, level + 4.0, -0.2, 0)
 		_from(x0, x1, level + DOOR[1], level + 4.0, -0.2, 0)
 		if highest:
-			_from(0, _mid[0], level, high, FIRST, FIRST + 0.2)
+			_from(0, _mid[0], level - 0.25, high, FIRST, FIRST + 0.1)
 			_from(0, _wide, high, high + 0.2, 0, DEEP)
 			continue
 		_from(0, _wide, level + 2.0 - 0.25, level + 2.0, LAST, DEEP)
@@ -279,8 +279,10 @@ func _rails() -> void:
 			_bar(Vector3(x, y + 4.92, FIRST - 0.1), Vector3(x, y + 2.92, LAST + 0.1), 0.024, paint, "Rail")
 
 
-## The way up from the highest floor.
-func _grille(level: float) -> void:
+## Over the way up from here. A node of its own: it opens with the key of Doctor Bella.
+func _gate(level: float) -> void:
+	var here: StaticBody3D = _add(StaticBody3D.new(), "Gate")
+	_from(0, _mid[0], level, level + CLEAR, FIRST - 0.06, FIRST + 0.06, here)
 	var bars := SurfaceTool.new()
 	bars.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var box := BoxMesh.new()
@@ -295,7 +297,7 @@ func _grille(level: float) -> void:
 	box = BoxMesh.new()
 	box.size = Vector3(0.16, 0.24, 0.09)
 	bars.append_from(box, 0, _place * Transform3D(Basis.IDENTITY, Vector3(_mid[0] - 0.25, level + 1.12, FIRST - 0.02)))
-	var shown: MeshInstance3D = _add(MeshInstance3D.new(), "Grille")
+	var shown: MeshInstance3D = _add(MeshInstance3D.new(), "Mesh", here)
 	shown.mesh = bars.commit()
 	shown.mesh.surface_set_material(0, _paint(Color("2d3236"), 0.5))
 

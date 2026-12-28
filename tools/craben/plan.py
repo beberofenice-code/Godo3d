@@ -101,7 +101,7 @@ room(f, '015', 'Laundry', 'service', 6, -26, 16, -18)
 room(f, '016', 'Sorting', 'service', 6, -18, 12, -14)
 door(f, 'x', 12, -10, 'double'); door(f, 'x', 3, -10, 'single'); door(f, 'x', -4, -10, 'double'); door(f, 'x', -13, -10, 'single')
 door(f, 'z', 0, -2, 'single')
-door(f, 'z', -20, -15, 'double'); door(f, 'x', -27.5, -10, 'hidden', 'behind the lockers'); door(f, 'z', -20, -5, 'bricked')
+door(f, 'z', -20, -15, 'double'); door(f, 'x', -27.5, -10, 'hidden', 'behind the lockers'); door(f, 'z', -20, -5, 'bricked'); door(f, 'z', 6, -16, 'bricked')
 door(f, 'z', -20, -28, 'double'); door(f, 'x', -25, -30, 'double'); door(f, 'z', -20, -32, 'single'); door(f, 'x', -22.2, -20, 'single')
 door(f, 'x', -10, -30, 'double'); door(f, 'x', 1, -30, 'double'); door(f, 'x', 11, -30, 'double')
 door(f, 'z', -4, -36.5, 'single'); door(f, 'z', 6, -36.5, 'single')
@@ -150,7 +150,7 @@ thing(f, 'nest', 0, -20, 6.4, 6.4)
 for x in (7.2, 11.4): thing(f, 'washer', x, -18.75, 1.3, 1.1)
 thing(f, 'washer', 6.8, -20.6, 1.1, 1.3); thing(f, 'washer', 6.8, -22.4, 1.1, 1.3); thing(f, 'linen', 13.6, -19.6, 1.8, 1.8) ; thing(f, 'counter', 11.6, -22.6, 3.0, 1.0); thing(f, 'shelf', 13.2, -25.6, 4.4, .5)
 hide(f, 14.9, -18.9, 'in the sheets under the chute')
-thing(f, 'shelf', 6.4, -16, .5, 2.6); thing(f, 'crate', 11.3, -16.0, 1.0, 1.6)
+thing(f, 'crate', 11.3, -16.0, 1.0, 1.6)
 
 # ------------------------------------------------------------------------------------------------ 1F
 f = '1F'

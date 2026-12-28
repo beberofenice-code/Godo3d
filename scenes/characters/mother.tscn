@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/mother/mother.glb" id="1"]
+[ext_resource type="Script" path="res://scripts/craben/mother.gd" id="2"]
+[ext_resource type="Material" path="res://assets/characters/clara/body.tres" id="3"]
+[ext_resource type="AudioStream" path="res://assets/characters/mother/sounds/step.wav" id="4"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.35
+height = 1.9
+
+[node name="Mother" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("2")
+surface_materials = Array[Material]([ExtResource("3")])
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+shape = SubResource("Capsule")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Agent" type="NavigationAgent3D" parent="."]
+
+[node name="DoorRay" type="RayCast3D" parent="."]
+enabled = false
+
+[node name="Steps" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("4")
+unit_size = 4.0
+max_distance = 22.0
+bus = &"SFX"

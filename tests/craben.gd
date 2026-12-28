@@ -1,11 +1,11 @@
 extends SceneTree
-## The second map, as far as it is built: three floors of Craben Hospital, to walk
-## through, and missions 1 to 7. Missions 8 to 15 are in tests/craben_late.gd.
+## The second map, the four floors of Craben Hospital, to walk through, and missions 1 to 7.
+## Missions 8 to 15 are in tests/craben_late.gd, and 16 to 20 in tests/craben_end.gd.
 ##   godot --headless --path . --fixed-fps 60 -s tests/craben.gd -- rooms
 ##   (parts: rooms, back, doors, shut, walls, menu, public, light, first, story, fight, step_back, asleep, wounds, room, card,
 ##   films, sink, bites, code, alarm, gun, death, saved, asks, looks, clara, chase, brian, late, stairs,
 ##   below, below_back, below_doors, below_shut, below_walls, axe, archive, leg, shelves, fuse, crank, hold, bolts, lights, below_saved,
-##   up, up_back, up_doors, up_shut, up_walls)
+##   up, up_back, up_doors, up_shut, up_walls, top, top_back, top_doors, top_shut, top_walls)
 
 const LEVEL := "res://scenes/craben/craben.tscn"
 ## How fine the grid is that he walks on, in m.
@@ -36,7 +36,8 @@ func _run() -> void:
 			"films", "sink", "bites", "code", "alarm", "gun", "death", "saved", "asks", "looks",
 			"clara", "chase", "brian", "late", "stairs",
 			"below", "below_back", "below_doors", "below_shut", "below_walls", "axe", "archive", "leg", "shelves", "fuse", "crank", "hold", "bolts", "lights", "below_saved",
-			"up", "up_back", "up_doors", "up_shut", "up_walls"]):
+			"up", "up_back", "up_doors", "up_shut", "up_walls",
+			"top", "top_back", "top_doors", "top_shut", "top_walls"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
 	SaveGame.back_to_main()
@@ -131,12 +132,12 @@ func _see_back() -> void:
 
 
 func _rooms() -> Array[Node]:
-	return level.get_node("%s/Rooms" % {0.0: "FirstFloor", 4.0: "SecondFloor", -4.0: "Basement"}[deep]).get_children()
+	return level.get_node("%s/Rooms" % {0.0: "FirstFloor", 4.0: "SecondFloor", 8.0: "ThirdFloor", -4.0: "Basement"}[deep]).get_children()
 
 
 ## So its name begins on the screen.
 func _number(room: Node) -> String:
-	return {0.0: "", 4.0: "2F", -4.0: "B1"}[deep] + str(room.get_meta("number")) + " "
+	return {0.0: "", 4.0: "2F", 8.0: "3F", -4.0: "B1"}[deep] + str(room.get_meta("number")) + " "
 
 
 ## Down there, with every door open to him, unless the missions are tried.
@@ -155,10 +156,11 @@ func _go_below(missions := false) -> void:
 	await _wait(10)
 
 
-## On the second floor, with every lock open and nobody about.
-func _go_up() -> void:
-	deep = 4.0
-	doors = level.get_node("SecondFloor/Doors").get_children()
+## On the second or the third floor, with every lock open and nobody about.
+func _go_up(high := 4.0) -> void:
+	deep = high
+	var here: Node3D = level.get_node("SecondFloor" if high < 5.0 else "ThirdFloor")
+	doors = here.get_node("Doors").get_children()
 	_known.clear()
 	for door: DoubleDoor in doors:
 		door.required_item = ""
@@ -168,7 +170,7 @@ func _go_up() -> void:
 			one.go_away()
 	level.part("Nursery")._nurse.free()
 	level.part("Nursery").set_physics_process(false)
-	level.get_node("SecondFloor").visible = true
+	here.visible = true
 	player.wake_at(Vector3(-13, deep, -12), 0.0, false)
 	await _wait(10)
 
@@ -395,6 +397,38 @@ func _test_up_doors() -> void:
 	_load()
 	await _go_up()
 	await _try_doors()
+
+
+func _test_top() -> void:
+	_load()
+	await _go_up(8.0)
+	check(player.is_on_floor() and absf(player.global_position.y - deep) < 0.05, "he stands on the third floor")
+	await _see_rooms()
+
+
+func _test_top_back() -> void:
+	_load()
+	await _go_up(8.0)
+	await _see_back()
+
+
+func _test_top_doors() -> void:
+	_load()
+	await _go_up(8.0)
+	await _try_doors()
+
+
+func _test_top_shut() -> void:
+	_load()
+	await _wait(130)
+	await _go_up(8.0)
+	print("%d doors stay shut" % await _try_shut())
+
+
+func _test_top_walls() -> void:
+	_load()
+	await _go_up(8.0)
+	await _run_at_walls()
 
 
 func _test_up_shut() -> void:

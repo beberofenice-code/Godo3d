@@ -953,3 +953,21 @@ spins = sum(a * np.sin(2 * np.pi * f * s) for f, a in ((92, 1), (184, .6), (276,
 save('spinner_loop', spins * (.85 + .15 * np.sin(2 * np.pi * 7 * s)) + .5 * unit(band(halls.normal(size=len(s)), 500, 3000)), .55, '')
 save('foams_over', mix(2.4, (air(2.3, 900, 6500, lambda s: np.minimum(1, s * 5) * np.exp(-s * .9)), 0, 1), (bubbles(2.0, 80, 300, 1100), 0, .6)), .7, '')
 save('crash_cot', hall(mix(1.2, (heard('impactMetal_light_002', .7, 200), 0, 1), (heard('impactMetal_light_000', .6, 200), .12, .6)), .4), .7, '')
+
+# Missions 16 to 20. The shotgun, a bed on its wheels, a match, and a house that comes down.
+blast = lambda long: unit(np.tanh(3 * (unit(band(halls.normal(size=int(RATE * long)), 40, 5200)) * np.exp(-t(long) * 15) + .9 * boom(long, 52, 6))))
+save('shotgun', hall(mix(2.4, (blast(1.6), 0, 1), (boom(1.2, 38, 5), 0, 1), (heard('doorClose_4', .5, 50), .01, .5)), .5), .96, '')
+save('bed_rolls', mix(1.4, (wheels(1.1), 0, .9), (unit(band(halls.normal(size=int(RATE * 1.1)), 80, 700)) * np.sin(np.pi * t(1.1) / 1.1), 0, .5), (heard('impactMetal_heavy_000', .8, 80), 1.02, 1), (heard('doorClose_4', .6), 1.02, .7)), .85, '')
+save('match', mix(1.2, (air(.5, 1500, 9000, lambda s: np.exp(-s * 7) * np.minimum(1, s * 40)), 0, 1), (air(1.0, 200, 1400, lambda s: np.sin(np.pi * s) * .6), .15, .35)), .55, '')
+save('house_falls', hall(mix(5.4, (boom(2.6, 31, 1.6), 0, 1.4), (air(4.6, 45, 420, lambda s: np.sin(np.pi * s / 4.6) ** .7), 0, 1), *[(heard(('impactMetal_heavy_000', 'impactMetal_heavy_002')[k % 2], .4 + .05 * k, 45), .5 + .55 * k, .5) for k in range(6)], *[(heard('doorClose_4', .4 + .04 * k), .3 + .7 * k, .6) for k in range(5)]), .5), .96, '')
+
+# The Mother: ropes of hair on stone, blades in them, a laugh that is also a sob, and a lullaby without a voice.
+rope = lambda long: unit(band(halls.normal(size=int(RATE * long)), 300, 2600) * np.abs(np.sin(2 * np.pi * 13 * t(long))) * np.sin(np.pi * t(long) / long))
+save('step', mix(.42, (rope(.34), 0, .6), (heard('footstep07', .7, 60), .08, .8), (boom(.25, 66, 15), .08, .5)), .7, 'characters/mother')
+save('scissors', mix(1.5, (air(.42, 900, 6500, lambda s: np.exp(-((s - .26) / .08) ** 2)), .34, 1), *[(tick(f, .4), at, v) for f, at, v in ((3100, .02, .35), (4200, .10, .3), (2700, .62, .8), (3900, .635, .6))], (heard('impactMetal_heavy_000', 1.2, 200), .63, .8)), .9, 'characters/mother')
+ha = lambda k, f: (unit(cry(.20, (f, f * 1.25, f * .8), ((820, 1), (1500, .8), (2900, .4)), .45, 1.3, 1.6)), .06 + .20 * k + .012 * k * k, .9 - .05 * k)
+save('laugh', hall(mix(3.0, *[ha(k, 330 + 60 * (k % 3) - 14 * k) for k in range(9)], (unit(cry(1.0, (300, 250, 190), ((700, 1), (1300, .7)), .6, 1.8, .7)), 1.9, .5)), .5), .9, 'characters/mother')
+save('hurt', hall(mix(1.8, (unit(cry(1.4, (420, 900, 760, 500, 300), ((900, 1), (1900, 1), (3300, .5)), .7, .9, 1.6)), 0, 1), (rope(.7), .1, .6), (unit(cry(1.2, (840, 1500, 900), ((1200, 1), (2600, .6)), .4, 1.2, 2.0)), .04, .3)), .4), .92, 'characters/mother')
+save('cry', hall(mix(3.6, *[(unit(cry(.75, (330 - 20 * k, 400 - 25 * k, 270 - 20 * k), ((600, 1), (1100, .7), (2600, .2)), .3, 2.0, 1.2)), .1 + .95 * k, .9 - .12 * k) for k in range(3)], (air(3.4, 700, 3000, lambda s: .5 + .5 * np.sin(2 * np.pi * s * 1.05)), 0, .12)), .6), .6, 'characters/mother')
+save('drops', mix(1.6, (air(.5, 200, 2400, lambda s: s ** 2 * 4), 0, .7), (boom(.8, 44, 7), .48, 1.3), (rope(.6), .45, .9), (heard('footstep07', .4, 40), .48, 1)), .95, 'characters/mother')
+save('hums', hall(mix(6.0, *[(hum(f / 2, .8), .1 + .72 * k, .8) for k, f in enumerate((587, 698, 698, 523, 587, 440, 440, 392))]), .7), .5, 'characters/mother')

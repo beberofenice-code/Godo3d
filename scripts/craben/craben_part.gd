@@ -1,8 +1,9 @@
 class_name CrabenPart
 extends Node3D
-## What missions 8 to 15 of Craben have in common: whom they bring in, and how those find Harry.
+## What missions 8 to 20 of Craben have in common: whom they bring in, and how those find Harry.
 
 const UP := 4.0
+const TOP := 8.0
 const DOWN := -4.0
 const CALLS_EVERY := 2.5
 const SLEEPLESS := preload("res://scenes/characters/sleepless.tscn")
@@ -73,13 +74,13 @@ func send(one: Hunter, from: Array) -> void:
 	one.hear(player.global_position, 120.0)
 
 
-## They do not lose him. Those who still drink are left out.
 ## From now on they come and go through these doors. Until then they stay locked for them as for Harry.
-func let_through(titles: Array[String]) -> void:
+func let_through(titles: Array[String], on_top := false) -> void:
 	for title in titles:
-		_level.door_up(title).unlock()
+		(_level.door_top(title) if on_top else _level.door_up(title)).unlock()
 
 
+## They do not lose him. Those who still drink are left out.
 func call_all(delta: float) -> void:
 	_until_call -= delta
 	if _until_call > 0.0:
@@ -129,6 +130,12 @@ func words(on: Node3D, text: String, at: Vector3, turned: Basis, size: float, co
 class Use extends StaticBody3D:
 	var ask := Callable()
 	var does := Callable()
+	## Where nothing is asked just now, something behind it may be used, see spot().
+	var gives_way := false
+
+	func _physics_process(_delta: float) -> void:
+		if gives_way and Engine.get_physics_frames() % 6 == get_instance_id() % 6:
+			collision_layer = LooseThings.REACH_LAYER if ask.call() else 0
 
 	func get_prompt(_who: Player) -> String:
 		return ask.call()
@@ -142,4 +149,37 @@ func use(model: String, at: Vector3, turn: float, reach: Vector3, title: String,
 	var one := Use.new()
 	one.ask = ask
 	one.does = does
+	one.set_physics_process(false)
 	return _level.thing(one, model, at, turn, reach, title, on_wall) as Use
+
+
+## Like use(), for something that stands there anyway: a box round this middle, so large.
+func spot(at: Vector3, size: Vector3, title: String, ask: Callable, does: Callable) -> Use:
+	var one := Use.new()
+	one.ask = ask
+	one.does = does
+	one.name = title
+	one.gives_way = true
+	one.collision_layer = LooseThings.REACH_LAYER
+	one.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	one.add_child(shape)
+	one.position = at
+	add_child(one)
+	return one
+
+
+## The lamps of the building do not light what a script puts there. Without this large things hang there black.
+func shine(one: Node, much := 0.6) -> void:
+	for mesh: MeshInstance3D in one.find_children("*", "MeshInstance3D", true, false) + ([one] if one is MeshInstance3D else []):
+		var paint: ShaderMaterial = mesh.material_override.duplicate()
+		paint.set_shader_parameter("shines", much)
+		mesh.material_override = paint
+
+
+## Written down now, and not only when nobody is after him: between two parts of a fight.
+func save_now(place: String) -> void:
+	_level.saving.save_at(place, _level.floor_name())

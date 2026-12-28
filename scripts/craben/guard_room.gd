@@ -130,7 +130,9 @@ func _on_read() -> void:
 	player.hud.show_subtitle(HARRY_SAYS)
 
 
-func _on_code() -> void:
+func _on_code(with: String) -> void:
+	if with != KeypadScreen.CODE:
+		return
 	stage = Stage.OPEN
 	_unlock()
 	Sounds.at(_level.door(SECURITY), "bolt", DoubleDoor.MIDDLE)
@@ -212,7 +214,7 @@ func _on_died() -> void:
 # ---------------------------------------------------------------- kept with the level
 
 func save_state() -> Dictionary:
-	return {"stage": stage, "read": has_read, "gun": [gun.loaded, gun.spare] if gun else []}
+	return {"stage": stage, "read": has_read, "gun": [gun.loaded, gun.spare, gun.has_shotgun, gun.shells, gun.spare_shells] if gun else []}
 
 
 func load_state(state: Dictionary) -> void:
@@ -222,6 +224,9 @@ func load_state(state: Dictionary) -> void:
 		_unlock()
 	if state.gun:
 		give_gun(int(state.gun[0]), int(state.gun[1]))
+		# From mission 17 on.
+		if state.gun.size() > 2 and state.gun[2]:
+			gun.give_shotgun(int(state.gun[3]), int(state.gun[4]))
 	# From a version without mission 5, too.
 	if stage == Stage.CLEAR and $"../DutyRoom".stage == DutyRoom.Stage.SHUT:
 		$"../DutyRoom".make_ready()

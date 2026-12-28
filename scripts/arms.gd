@@ -45,9 +45,10 @@ const KINDS := {
 }
 ## That one is no thing to hit with, and has a button of its own, see scripts/craben/revolver.gd.
 const GUN := preload("res://assets/craben/revolver.res")
+const SHOTGUN := preload("res://assets/craben/shotgun.res")
 ## The first of these that he has is in his hand. Thrown is the last of them first.
 const IN_HAND: Array[String] = ["axe", "pipe", "knife", "dish", "bottle", "fire"]
 
 
 static func mesh_of(kind: String) -> Mesh:
-	return GUN if kind == Revolver.KIND else KINDS[kind].mesh
+	return GUN if kind == Revolver.KIND else SHOTGUN if kind == Revolver.SHOTGUN else KINDS[kind].mesh

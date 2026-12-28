@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless --path . -s tools/craben/bake_navigation.gd
 
 ## The floors and how high they lie, and the stairs between them. One map for all, so that they can come after him.
-const FLOORS := {"B1": -4.0, "1F": 0.0, "2F": 4.0}
+const FLOORS := {"B1": -4.0, "1F": 0.0, "2F": 4.0, "3F": 8.0}
 const STAIRS: Array[String] = ["stairs_a", "stairs_c"]
 const OUT := "res://scenes/craben/navigation.res"
 const RADIUS := 0.3
@@ -23,8 +23,9 @@ func _initialize() -> void:
 	for title in STAIRS:
 		var stairs: Node3D = load("res://scenes/craben/%s.scn" % title).instantiate()
 		house.add_child(stairs)
-		if stairs.has_node("Hair"):
-			stairs.get_node("Hair").free()
+		for shut: String in ["Hair", "Gate"]:
+			if stairs.has_node(shut):
+				stairs.get_node(shut).free()
 	for i in 3:
 		await physics_frame
 	var map := NavigationMesh.new()

@@ -527,7 +527,127 @@ def steamer(p, w, d):
     p.box(w * .36, 1.62, d / 2 - .03, .26, .18, .02, 'keys', 'k'); p.tube((-w * .34, 1.7, d / 2 - .06), (-w * .34, 1.7, d / 2 - .02), .1, 'brass', 12); p.tube((-w * .34, 1.7, d / 2 - .02), (-w * .34, 1.7, d / 2 - .012), .08, 'paper', 12)
 
 
-KIND = {'cot': cot, 'crib': crib, 'coffee': coffee, 'bunk': bunk, 'steamer': steamer, 'lamp': lambda p, w, d: None, 'bed': bed, 'fine': lambda p, w, d: bed(p, w, d, 'fine'), 'gurney': gurney, 'exam': exam, 'optable': optable, 'desk': desk, 'bench': bench, 'sofa': sofa, 'round': table, 'counter': counter, 'reception': reception, 'panel': panel, 'cabinet': cabinet, 'locker': locker, 'basin': basin,
+def board_table(p, w, d):
+    """A long table of dark wood, with chairs on both sides. One of them fell over."""
+    p.box(0, .70, 0, w, .06, d, 'wood_dark'); p.box(0, .62, 0, w - .3, .08, d - .3, 'wood_dark')
+    for z in (-1, 1): p.box(0, .06, z * (d / 2 - .7), .5, .56, .22, 'wood_dark'); p.box(0, 0, z * (d / 2 - .7), 1.0, .06, .34, 'wood_dark')
+    n = max(2, int(d / 1.1))
+    for i in range(n):
+        for s in (-1, 1):
+            if (i, s) == (1, 1): chair(p.part(s * (w / 2 + .5), .22, (i + .5 - n / 2) * 1.05, rolled(1.52)), 'vinyl_red'); continue
+            chair(p.part(s * (w / 2 + .22), 0, (i + .5 - n / 2) * 1.05, turned(-s * math.pi / 2)), 'vinyl_red')
+    for x, z, t in ((.5, 1.6, .2), (-.5, .4, 1.4), (.45, -1.5, 2.9)): p.part(x, .76, z, turned(t)).box(0, 0, 0, .22, .006, .3, 'paper')
+
+
+def piano(p, w, d):
+    """A grand piano, its lid open. The keys look at whoever sits before it."""
+    p.box(0, .62, -.06, w - .1, .30, d - .34, 'rubber'); p.box(0, .62, d / 2 - .2, w - .1, .10, .30, 'rubber')
+    p.box(0, .721, d / 2 - .18, w - .34, .02, .17, 'porcelain')
+    n = 30
+    for k in range(n):
+        if k % 7 not in (2, 6): p.box(-(w - .34) / 2 + (k + 1) * (w - .34) / n, .74, d / 2 - .215, .018, .014, .10, 'rubber')
+    for x in (-1, 1): p.box(x * (w / 2 - .11), .62, d / 2 - .2, .12, .16, .32, 'rubber')
+    p.box(0, .90, -.08, w - .24, .012, d - .5, 'brass', 'b'); p.part(-w / 2 + .07, .93, -.06, rolled(.62)).box((w - .1) / 2, 0, 0, w - .1, .025, d - .36, 'rubber'); p.tube((w / 2 - .35, .92, -.3), (w / 2 - .55, 1.68, -.3), .012, 'brass', 5, '')
+    p.part(0, .93, d / 2 - .42, pitched(-.25)).box(0, 0, 0, .7, .26, .02, 'wood_dark'); p.part(.06, .96, d / 2 - .405, pitched(-.25)).box(0, 0, 0, .42, .24, .006, 'paper')
+    for x, z in ((-w / 2 + .3, d / 2 - .4), (w / 2 - .3, d / 2 - .4), (0, -d / 2 + .3)): p.tube((x, 0, z), (x, .64, z), .045, 'rubber', 8, '', .07)
+    p.box(0, .42, d / 2 + .3, .8, .07, .32, 'velvet')
+    for x in (-1, 1):
+        for z in (-1, 1): p.box(x * .34, 0, d / 2 + .3 + z * .12, .04, .42, .04, 'wood_dark')
+
+
+def bathtub(p, w, d):
+    for x, z, ww, dd in ((0, -d / 2 + .04, w, .08), (0, d / 2 - .04, w, .08), (-w / 2 + .05, 0, .10, d - .16), (w / 2 - .05, 0, .10, d - .16)): p.box(x, .12, z, ww, .46, dd, 'porcelain')
+    p.box(0, .10, 0, w - .1, .06, d - .1, 'porcelain'); p.box(0, .34, 0, w - .18, .008, d - .16, 'glass_dark'); p.path([(-w / 2 + .12, .58, 0), (-w / 2 + .12, .86, 0), (-w / 2 + .3, .86, 0), (-w / 2 + .3, .78, 0)], .016, 'chrome')
+    for x in (-1, 1):
+        for z in (-1, 1): p.can(x * (w / 2 - .16), 0, z * (d / 2 - .12), .035, .12, 'brass', 6)
+
+
+def pew(p, w, d):
+    p.box(0, .40, .02, w, .05, d - .06, 'wood_dark'); p.part(0, .44, -d / 2 + .06, pitched(-.10)).box(0, 0, 0, w, .48, .035, 'wood_dark')
+    for x in (-w / 2 + .03, 0, w / 2 - .03): p.box(x, 0, 0, .05, .42, d - .04, 'wood_dark')
+    for x in (-w / 2 + .03, w / 2 - .03): p.box(x, .42, -.02, .05, .3, d - .08, 'wood_dark')
+    p.box(0, .80, -d / 2 - .05, w, .03, .16, 'wood_dark')
+
+
+def altar(p, w, d):
+    """Two steps, a table with a white cloth, a cross on the wall, and flowers that died long ago."""
+    p.box(0, 0, .22, w + 1.2, .08, d + .5, 'wood_dark'); p.box(0, .08, 0, w - .2, .84, d - .2, 'wood_dark'); p.box(0, .92, 0, w, .05, d, 'linen'); p.box(0, .52, d / 2 - .02, w - .5, .40, .02, 'linen'); p.box(0, .56, d / 2 - .004, .34, .26, .006, 'curtain_wine', 'k')
+    p.box(0, 1.35, -d / 2 + .05, .09, 1.35, .06, 'wood_light'); p.box(0, 2.18, -d / 2 + .06, .72, .09, .06, 'wood_light')
+    for x in (-1, 1):
+        p.can(x * .92, .97, -.1, .07, .22, 'brass', 8, .04)
+        for k in range(4): p.tube((x * .92, 1.18, -.1), (x * .92 + .14 * math.cos(k * 1.7), 1.42 - .05 * k, -.1 + .1 * math.sin(k * 1.7)), .005, 'bark', 4, ''); p.part(x * .92 + .14 * math.cos(k * 1.7), 1.42 - .05 * k, -.1 + .1 * math.sin(k * 1.7)).ball(0, 0, 0, .03, 'bark', 5)
+
+
+def confess(p, w, d):
+    """Two doors with a curtain, side by side."""
+    h = 2.25; p.box(0, 0, -.06, w, h, d - .12, 'wood_dark'); p.box(0, h, 0, w + .12, .1, d + .06, 'wood_dark')
+    for x in (-1, 0, 1): p.box(x * (w / 2 - .04), 0, d / 2 - .05, .08, h, .1, 'wood_dark')
+    for x in (-1, 1): p.box(x * w / 4, .1, d / 2 - .08, w / 2 - .1, h - .3, .03, 'curtain_wine' if x < 0 else 'wood_light', 'k'); p.box(x * w / 4, h - .18, d / 2 - .05, w / 2 - .1, .16, .06, 'wood_dark', 'k')
+
+
+def mattress(p, w, d):
+    p.box(0, 0, 0, w, .14, d, 'linen'); p.box(.03, .14, d * .1, w - .06, .05, d * .55, 'blanket'); p.part(0, .14, -d / 2 + .28, turned(.15)).box(0, 0, 0, .5, .09, .34, 'linen')
+
+
+def glass(p, w, d):
+    """A wall of glass between two beds."""
+    p.box(0, 0, 0, w, .9, .06, 'cream'); p.box(0, .9, 0, w - .06, 1.1, .012, 'frosted', 'lrtb'); p.box(0, 2.0, 0, w, .05, .06, 'cream')
+    for x in (-w / 2 + .025, 0, w / 2 - .025): p.box(x, .9, 0, .05, 1.1, .06, 'cream')
+
+
+BLOCKS = ('vinyl_red', 'vinyl_green', 'brass', 'blanket', 'wood_light')
+def toys(p, w, d):
+    """A carpet, blocks, a ball, and a train that went off its rails."""
+    p.box(0, 0, 0, w, .012, d, 'curtain_wine'); p.box(0, .012, 0, w - .3, .004, d - .3, 'blanket')
+    for k in range(9): a = k * 2.4; r = .12 + .055 * k; p.part(r * math.cos(a) * 1.4, .016, r * math.sin(a), turned(a)).box(0, 0, 0, .11, .11, .11, BLOCKS[k % 5])
+    p.part(.06, .126, .02, turned(.5)).box(0, 0, 0, .11, .11, .11, 'vinyl_red'); p.part(-w * .32, .14, d * .22).ball(0, 0, 0, .13, 'vinyl_red', 10)
+    for k in range(3): c = p.part(w * .18 + k * .22, .02, -d * .28, turned(.25 * k)); c.box(0, .04, 0, .18, .10, .10, BLOCKS[k]); [c.tube((x, .035, -.06), (x, .035, .06), .035, 'rubber', 8) for x in (-.05, .05)]
+
+
+def house(p, w, d):
+    """Big enough for a child to go in. A door, two windows, a roof, a chimney."""
+    h = 1.05
+    for x in (-1, 1): p.box(x * (w / 2 - .02), 0, 0, .04, h, d, 'cream')
+    p.box(0, 0, -d / 2 + .02, w, h, .04, 'cream'); p.box(-w * .32, 0, d / 2 - .02, w * .36, h, .04, 'cream'); p.box(w * .32, 0, d / 2 - .02, w * .36, h, .04, 'cream'); p.box(0, .86, d / 2 - .02, w * .3, h - .86, .04, 'cream')
+    for x in (-1, 1): p.box(x * w * .33, .42, d / 2 + .004, .4, .36, .012, 'glass_dark', 'k'); p.box(x * w * .33, .40, d / 2 + .02, .48, .03, .05, 'vinyl_green'); p.part(0, h + .46, 0, rolled(-x * .366)).box(x * w * .27, -.03, 0, w * .57, .04, d + .2, 'vinyl_red')
+    for z in (-1, 1): p.quad(((-w / 2, h, z * (d / 2 - .02)), (w / 2, h, z * (d / 2 - .02)), (0, h + .45, z * (d / 2 - .02)), (-w / 4, h + .225, z * (d / 2 - .02))), 'cream', both=True)
+    p.box(w * .3, h + .2, -.2, .2, .5, .2, 'wood_light')
+
+
+def horse(p, w, d):
+    """On two bent runners."""
+    for x in (-1, 1): p.path([(x * .16, .13, -d / 2 + .02), (x * .16, .03, -d * .25), (x * .16, .012, 0), (x * .16, .03, d * .25), (x * .16, .13, d / 2 - .02)], .02, 'wood_light')
+    for x in (-1, 1):
+        for z in (-1, 1): p.tube((x * .15, .03, z * .25), (x * .08, .44, z * .2), .025, 'cream', 6)
+    p.box(0, .42, 0, .22, .22, .58, 'cream'); p.part(0, .56, .25, pitched(.55)).box(0, 0, 0, .13, .38, .17, 'cream'); p.part(0, .86, .42, pitched(.45)).box(0, 0, 0, .12, .13, .28, 'cream'); p.box(0, .62, .20, .03, .32, .10, 'vinyl_brown'); p.box(0, .64, -.06, .24, .05, .26, 'vinyl_red'); p.box(0, .30, -.32, .05, .3, .05, 'vinyl_brown')
+
+
+def ritual(p, w, d):
+    """A ring of salt, a star of ropes of hair, five small lights that nobody blows out, and seven little shoes."""
+    n = 28; r = w / 2 - .2
+    for k in range(n): a, b = (math.tau * q / n for q in (k, k + 1)); p.tube((r * math.sin(a), .008, r * math.cos(a)), (r * math.sin(b), .008, r * math.cos(b)), .03, 'linen', 4, '')
+    five = [(1.75 * math.sin(q * 1.2566), 1.75 * math.cos(q * 1.2566)) for q in range(5)]
+    for q in range(5): a, b = five[q], five[(q + 2) % 5]; p.tube((a[0], .02, a[1]), (b[0], .02, b[1]), .025, 'rubber', 5, '')
+    for x, z in five: p.can(x, 0, z, .05, .22, 'paper', 8, .045); p.box(x, .22, z, .02, .06, .02, 'lamp')
+    for q in range(7): a = q * .8976 + .4; s = p.part(1.1 * math.sin(a), 0, 1.1 * math.cos(a), turned(a + q)); s.box(0, .0, 0, .06, .045, .14, ('vinyl_red', 'blanket', 'brass', 'vinyl_green', 'porcelain', 'vinyl_brown', 'curtain_wine')[q]); s.box(0, .045, -.035, .055, .03, .06, 'linen')
+
+
+def nest(p, w, d):
+    """The old cistern: black water that glows from below, and what has grown out of it, up the walls."""
+    r = w / 2; n = 20
+    for k in range(n):
+        a, b = (math.tau * q / n for q in (k, k + 1)); m = (a + b) / 2; c = p.part(r * math.sin(m), 0, r * math.cos(m), turned(m)); c.box(0, 0, 0, math.tau * r / n + .06, .10, .34, 'concrete')
+        p.quad(((0, .035, 0), (r * math.sin(a), .035, r * math.cos(a)), (r * math.sin(m) * 1.01, .035, r * math.cos(m) * 1.01), (r * math.sin(b), .035, r * math.cos(b))), 'coffee')
+    rnd = np.random.default_rng(16)
+    for k in range(17):
+        a = k * 2.399; r0, r1 = rnd.uniform(1.6, 2.9), rnd.uniform(4.6, 5.6); x, z = math.sin(a), math.cos(a); m = max(abs(x), abs(z)); r1 = min(r1, 5.75 / m); q = [(r0 * x, .02, r0 * z), (r0 * x * 1.25, .5 + .5 * rnd.random(), r0 * z * 1.25), (r1 * x * .82, .34 * rnd.random() + .1, r1 * z * .82), (r1 * x, .9 + rnd.random(), r1 * z), (r1 * x * 1.0, 2.9, r1 * z)]
+        for (u, v), t in zip(zip(q, q[1:]), (.11, .09, .07, .045)): p.tube(u, v, t, 'bark', 6, '', t * .8)
+        if k % 3 == 0: p.part(*q[1]).ball(0, .04, 0, .10, 'lamp_red', 7)
+    for k in range(6): a = k * 1.05 + .3; p.part(2.2 * math.sin(a), .04, 2.2 * math.cos(a), turned(a)).box(0, 0, 0, .3, .03, .2, ('linen', 'blanket', 'green')[k % 3])
+
+
+KIND = {'ritual': ritual, 'nest': nest, 'table': board_table, 'piano': piano, 'bathtub': bathtub, 'pew': pew, 'altar': altar, 'confess': confess, 'mattress': mattress, 'glass': glass, 'toys': toys, 'house': house, 'horse': horse,
+        'cot': cot, 'crib': crib, 'coffee': coffee, 'bunk': bunk, 'steamer': steamer, 'lamp': lambda p, w, d: None, 'bed': bed, 'fine': lambda p, w, d: bed(p, w, d, 'fine'), 'gurney': gurney, 'exam': exam, 'optable': optable, 'desk': desk, 'bench': bench, 'sofa': sofa, 'round': table, 'counter': counter, 'reception': reception, 'panel': panel, 'cabinet': cabinet, 'locker': locker, 'basin': basin,
         'wc': wc, 'cold': cold, 'curtain': curtain, 'plant': plant, 'safe': safe, 'monitor': monitor, 'cart': cart, 'xray': xray, 'stand': stand, 'hoist': hoist, 'chute': chute, 'phone': phone, 'grate': grate, 'tree': tree, 'shelf': shelf,
         'gas': gas, 'crate': crate, 'stove': stove, 'boiler': boiler, 'pipe': pipe, 'engine': engine, 'tank': tank, 'bier': bier, 'cross': cross, 'drawer': drawer_of_dead, 'slab': slab, 'scale': scale, 'hearse': hearse, 'coffin': coffin, 'washer': washer, 'linen': linen, 'swing': locker}
 SMALL = {'wheelchair': wheelchair, 'wheelchair_over': lambda p: wheelchair(p, True), 'drip': drip, 'drip_over': lambda p: drip(p, True), 'cup': cup, 'cup_over': lambda p: cup(p, True), 'chair': chair, 'chair_over': lambda p: chair(p.part(0, .22, 0, rolled(1.52))),

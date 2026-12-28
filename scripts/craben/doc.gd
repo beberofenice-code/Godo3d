@@ -3,8 +3,13 @@ extends Hunter
 ## Doc of Craben, sheet 05_monsters: whoever he did not treat has become a part of him. 2.7 m tall and 1.9 m wide. Walls do not
 ## hold him, but a door with one leaf does: he does not fit through. Nothing here kills him. He is slower to turn than Harry,
 ## and he hears his heart: who runs is heard from far away.
+## In mission 20 he runs himself into the pool of the old cistern. There he can be killed, with the serum.
 
 signal left
+## Mission 20: a corner of his way, and how many are still to come. Awake again. Dead.
+signal reached(left: int)
+signal woke
+signal died
 
 const WALK := 1.6
 const HUNT := 5.0
@@ -28,6 +33,13 @@ const GIVES_UP := 6.0
 const COMES_OUT := 1.5
 const ROARS := 1.3
 
+## Straight ahead, in m/s. In the pool: how far he reaches, how often, and how little he feels without the serum.
+const CHARGES := 8.0
+const POOL_REACH := 3.1
+const SWINGS_EVERY := 2.6
+const THICK := 0.25
+const LIFE := 100.0
+
 const DUST := Color(0.62, 0.57, 0.50, 0.75)
 
 ## Doors with one leaf, on all floors.
@@ -44,6 +56,17 @@ var _through := false
 var _hunted := 0.0
 var _at_narrow := 0.0
 var _felt := 0.0
+
+var life := LIFE
+var is_sunk := false
+var is_dead := false
+var calms := 0.0
+var _charging := false
+var _way := PackedVector3Array()
+var _run_after := 0.0
+var _step_felt := 0.0
+var _since := 0.0
+var _said_thick := false
 
 @onready var _light: OmniLight3D = $Light
 @onready var _roar: AudioStreamPlayer3D = $Roar
@@ -98,12 +121,13 @@ func show_body(on: bool) -> void:
 # ---------------------------------------------------------------- through a wall
 
 ## The wall gives way here, and he comes out of it. facing: away from the wall.
-func break_through(at: Vector3, facing: float) -> void:
+func break_through(at: Vector3, facing: float, hole := true) -> void:
 	var out := Vector3(-sin(facing), 0, -cos(facing))
 	turn_up(at - out * 1.1, facing)
 	_through = true
 	_set_solid()
-	WallHole.make(get_parent(), at, facing + PI)
+	if hole:
+		WallHole.make(get_parent(), at, facing + PI)
 	Sounds.at(self, "wall_breaks", Vector3.UP, 5.0, 70.0)
 	Puffs.burst(get_parent(), at + Vector3.UP * 1.3 + out * 0.4, DUST, 34, 1.9, 2.6, 3.4)
 	player.jolt(Vector3(0.10, 0.04, 0.08))
@@ -133,13 +157,14 @@ func _is_out() -> void:
 
 func _set_solid() -> void:
 	super()
-	if _through:
+	if _through or _charging:
 		set_collision_layer_value(3, false)
 		set_collision_mask_value(2, false)
 
 
 func go_away() -> void:
 	_through = false
+	_charging = false
 	_beats_on = null
 	_hunted = 0.0
 	_lets_up = 0.0
@@ -199,6 +224,16 @@ func _physics_process(delta: float) -> void:
 		_animate_through()
 		_place_parts(delta)
 		return
+	if is_dead:
+		_place_parts(delta)
+		return
+	if _charging or is_sunk:
+		if _charging:
+			_charge(delta)
+		else:
+			_in_the_pool(delta)
+		_place_parts(delta)
+		return
 	if state in [State.HUNT, State.SWING]:
 		_hunted += delta
 		if not player.is_away() and global_position.distance_to(player.global_position) < hears_heart():
@@ -208,6 +243,129 @@ func _physics_process(delta: float) -> void:
 		_beat(delta)
 	super(delta)
 	_shake(delta)
+
+
+# ---------------------------------------------------------------- mission 20: he runs straight ahead, see last_run.gd
+
+## Straight ahead from where he stands, through everything. He sinks in where the way ends.
+func charge(along: PackedVector3Array) -> void:
+	_way = along
+	_charging = true
+	_threw = false
+	_step_felt = 0.0
+	roar()
+	_animations.speed_scale = 1.0
+	_animations.play("Idle", 0.2)
+	_run_after = ROARS
+	_set_solid()
+
+
+func is_charging() -> bool:
+	return _charging
+
+
+func _charge(delta: float) -> void:
+	_run_after -= delta
+	if _run_after > 0.0:
+		return
+	_animations.play("Hunt", 0.1)
+	_animations.speed_scale = CHARGES / hunt_pace
+	_step_felt -= delta
+	if _step_felt <= 0.0:
+		_step_felt = 0.24
+		_steps.play()
+		player.jolt(Vector3(0.012, 0.0, 0.012 if randf() < 0.5 else -0.012))
+	var to := _way[0] - global_position
+	var left := CHARGES * delta
+	if to.length() <= left:
+		global_position = _way[0]
+		_way.remove_at(0)
+		reached.emit(_way.size())
+		if _way.is_empty():
+			_charging = false
+		return
+	global_position += to.normalized() * left
+	if Vector2(to.x, to.z).length() > 0.1:
+		rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), 1.0 - exp(-12.0 * delta))
+	var him := player.global_position - global_position
+	if not _threw and not player.is_away() and Vector2(him.x, him.z).length() < 1.35 and absf(him.y) < 1.4:
+		_threw = true
+		# To the side, and not before his feet again.
+		var side := him - to.normalized() * him.dot(to.normalized())
+		player.throw_down(player.global_position - (side if side.length() > 0.1 else to.cross(Vector3.UP)).normalized())
+
+
+## In the pool, up to the knees. He cannot get out, but he reaches far.
+func sink_in() -> void:
+	is_sunk = true
+	_charging = false
+	_since = 0.0
+	velocity = Vector3.ZERO
+	_animations.speed_scale = 1.0
+	_animations.play("Idle", 0.2)
+	add_to_group("threats")
+	_set_solid()
+
+
+func calm(seconds: float) -> void:
+	calms = seconds
+	_animations.play("Idle", 0.4)
+	_animations.speed_scale = 0.35
+	_since = 0.0
+
+
+func _in_the_pool(delta: float) -> void:
+	state = State.SWING
+	if calms > 0.0:
+		calms -= delta
+		if calms <= 0.0:
+			roar()
+			_since = 0.0
+			woke.emit()
+		return
+	_animations.speed_scale = 1.0
+	_since += delta
+	var at := _animations.current_animation_position if _animations.current_animation == strike else INF
+	if at == INF:
+		_animations.play("Idle", 0.25)
+		_turn_to(player.global_position, delta)
+		if _since > SWINGS_EVERY and _flat_distance(player.global_position) < POOL_REACH + 0.4 and not player.is_floored():
+			_since = 0.0
+			_threw = false
+			_animations.play(strike, 0.1)
+			_sweep.play()
+	elif at < BLOW_START:
+		_turn_to(player.global_position, delta * 0.6)
+	elif at <= BLOW_END and not _threw and not player.is_away() and _flat_distance(player.global_position) < POOL_REACH and _angle_to(player.global_position) < 1.1:
+		_threw = true
+		player.throw_down(global_position)
+		Settings.buzz(600)
+
+
+func _fall() -> void:
+	is_dead = true
+	calms = 0.0
+	remove_from_group("threats")
+	remove_from_group("hunters")
+	set_collision_layer_value(3, false)
+	set_collision_mask_value(2, false)
+	_breath.stop()
+	roar()
+	_animations.speed_scale = 1.0
+	_animations.play("Fall", 0.2)
+	died.emit()
+
+
+## As he lies after that, when the level begins again.
+func _lie_dead() -> void:
+	_set_solid()
+	set_collision_layer_value(3, false)
+	remove_from_group("threats")
+	remove_from_group("hunters")
+	_breath.stop()
+	_animations.play("Fall")
+	_animations.seek(_animations.current_animation_length, true)
+	_animations.pause()
 
 
 func _animate_through() -> void:
@@ -346,6 +504,16 @@ func _reaches() -> bool:
 func hurt(_much: float, _from: Vector3) -> bool:
 	if not can_be_hurt():
 		return false
+	if is_sunk:
+		life -= _much * (1.0 if calms > 0.0 else THICK) / Difficulty.of("tough")
+		if not _cry_player.playing:
+			_cry_player.play()
+		if calms <= 0.0 and not _said_thick:
+			_said_thick = true
+			player.hud.show_message("He hardly feels it. The serum first: go near when he has swung.")
+		if life <= 0.0:
+			_fall()
+		return true
 	if not _cry_player.playing:
 		_cry_player.play()
 		player.hud.show_message("Nothing stops him. Run!")
@@ -354,7 +522,7 @@ func hurt(_much: float, _from: Vector3) -> bool:
 
 
 func can_be_hurt() -> bool:
-	return not _through and super()
+	return not _through and not _charging and not is_dead and super()
 
 
 func middle() -> Vector3:

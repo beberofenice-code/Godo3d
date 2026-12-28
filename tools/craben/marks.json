@@ -1,7 +1,7 @@
 {
 "size": [
 2048,
-3456
+3840
 ],
 "spots": {
 "sign Stairs A": [
@@ -655,6 +655,138 @@
 "sign Surgery": [
 788,
 2948,
+384,
+96
+],
+"sign Private suite 1": [
+1180,
+2948,
+384,
+96
+],
+"sign Bath": [
+1572,
+2948,
+384,
+96
+],
+"sign Private suite 2": [
+4,
+3052,
+384,
+96
+],
+"sign Private suite 3": [
+396,
+3052,
+384,
+96
+],
+"sign Private suite 4": [
+788,
+3052,
+384,
+96
+],
+"sign Lounge": [
+1180,
+3052,
+384,
+96
+],
+"sign Director": [
+1572,
+3052,
+384,
+96
+],
+"sign Board room": [
+4,
+3156,
+384,
+96
+],
+"sign Chapel": [
+396,
+3156,
+384,
+96
+],
+"sign Men, free ward": [
+788,
+3156,
+384,
+96
+],
+"sign Ward nurse": [
+1180,
+3156,
+384,
+96
+],
+"sign Isolation": [
+1572,
+3156,
+384,
+96
+],
+"sign Children": [
+4,
+3260,
+384,
+96
+],
+"sign Playroom": [
+396,
+3260,
+384,
+96
+],
+"sign Treatment": [
+788,
+3260,
+384,
+96
+],
+"sign Women, free ward": [
+1180,
+3260,
+384,
+96
+],
+"sign Ward kitchen": [
+1572,
+3260,
+384,
+96
+],
+"sign < Children": [
+4,
+3364,
+384,
+96
+],
+"sign Free wards >": [
+396,
+3364,
+384,
+96
+],
+"sign Private suites": [
+788,
+3364,
+384,
+96
+],
+"sign Women": [
+1180,
+3364,
+384,
+96
+],
+"sign Men": [
+1572,
+3364,
 384,
 96
 ]

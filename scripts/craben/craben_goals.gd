@@ -35,6 +35,20 @@ const BOOTH := Vector3(21.6, 0, -31.9)
 const BANK := Vector3(8.6, 0, -34)
 const LAB := Vector3(1, 0, -33)
 const SOUTH_STAIRS := Vector3(18, 0, -4)
+const GATES: Array[Vector3] = [Vector3(-11.5, 4, -16), Vector3(17, 4, -4)]
+const MENS_WARD := Vector3(-5, 8, -33)
+const WARD_NURSE := Vector3(8.0, 8, -36.4)
+const WOMENS_WARD := Vector3(24.4, 8, -31.8)
+const BOARD := Vector3(-24, 8, -22)
+const SAFE := Vector3(-28.0, 8, -10.8)
+const PLAYROOM := Vector3(24.6, 8, -15.4)
+const CHAPEL := Vector3(-25, 8, -37.9)
+const CRIB := Vector3(-27.6, 8, -38.2)
+const COLD_ROOM := Vector3(27.6, -4, -14.2)
+const LAST_LOCKER := Vector3(-27.5, -4, -11.4)
+const SORTING := Vector3(7.2, -4, -16)
+const CISTERN := Vector3(0, -4, -17.4)
+const AMBULANCE := Vector3(28.8, 0, -15)
 
 @onready var _level: Craben = get_parent()
 @onready var _films: CrabenFilms = $"../Films"
@@ -50,6 +64,11 @@ const SOUTH_STAIRS := Vector3(18, 0, -4)
 @onready var _icu: IntensiveCare = $"../IntensiveCare"
 @onready var _recovery: Recovery = $"../Recovery"
 @onready var _lab: Laboratory = $"../Laboratory"
+@onready var _ward: FreeWard = $"../FreeWard"
+@onready var _director: Director = $"../Director"
+@onready var _names: SevenNames = $"../Chapel"
+@onready var _sealed: SealedRoom = $"../SealedRoom"
+@onready var _run: LastRun = $"../LastRun"
 
 
 func next_step() -> Step:
@@ -278,7 +297,7 @@ func _lab_step() -> Step:
 	var ground := absf(_player.global_position.y) < 2.0
 	match _lab.stage:
 		Laboratory.Stage.DONE:
-			return Step.new("next", 16, "Mission 16 comes in the next test version", "You have the serum. What you have done is saved.")
+			return _ward_step()
 		Laboratory.Stage.STOPPED:
 			return Step.new("syringes", 15, "Take the three syringes", "They lie beside the machine in the laboratory.")
 		Laboratory.Stage.SPIN:
@@ -295,6 +314,112 @@ func _lab_step() -> Step:
 	if not _has(Laboratory.BLOOD):
 		return Step.new("blood", 15, "Get blood that everybody can take", "The blood bank is on the north corridor. Bella's key opens it.", "Group 0 is for everybody.")
 	return Step.new("lab", 15, "Put everything beside the machine", "The laboratory is next to the blood bank. The machine stands on the long bench in the middle.")
+
+
+func _is_top() -> bool:
+	return _player.global_position.y > 6.0
+
+
+func _to_third(mission: int) -> Step:
+	return Step.new("third", mission, "Go up to the third floor", "The main stairs or the south stairs. Both go on up from the second floor.")
+
+
+func _ward_step() -> Step:
+	match _ward.stage:
+		FreeWard.Stage.GATE:
+			if _player.global_position.y < 2.0:
+				return _to_second(16)
+			return Step.new("gate", 16, "Unlock the gate to the third floor", "Both stairs have a gate above the second floor. Bella's keys open it.")
+		FreeWard.Stage.SEARCH:
+			if not _is_top():
+				return _to_third(16)
+			return Step.new("ward", 16, "Clear the men's ward", "It is on the north corridor. Load everything, and stay near the doors.", "Eleven of them, in three waves. A pushed bed holds a door for a while.")
+		FreeWard.Stage.FIGHT:
+			return Step.new("ward_fight", 16, "Kill %d more" % _ward.guests.filter(func(one: Hunter) -> bool: return not one.dead).size(), "Beds have wheels: push one against each door. It holds them for a while, and they come one after the other then.").at_once()
+	if not _has(FreeWard.DIRECTOR_KEY) and _director.stage == Director.Stage.SHUT:
+		return Step.new("director_key", 16, "Take the key from the ward nurse's room", "The small door at the end of the men's ward.")
+	if _ward.stage == FreeWard.Stage.WALK:
+		if _ward.waiting() > 0:
+			return Step.new("people", 16, "Take the three patients with you", "They hide behind their beds in the men's ward: at both ends and in the middle.", "Talk to each of them. They follow you.")
+		return Step.new("women", 16, "Bring them to the women's ward", "Out to the north corridor, east, and then the door on the right hand of the east corridor.", "They know their beds. Go right into the room.")
+	return _director_step()
+
+
+func _director_step() -> Step:
+	match _director.stage:
+		Director.Stage.FIGHT:
+			return Step.new("director_fight", 17, "Kill the strong one", "Let him come near. The shotgun comes into your hands by itself. His back is soft.").at_once()
+		Director.Stage.OPEN:
+			return Step.new("safe_loot", 17, "Take what is in the safe", "Load the revolver first. Somebody may have heard the door.")
+		Director.Stage.SHUT:
+			if not _is_top():
+				return _to_third(17)
+			if _director.seen.has(false):
+				return Step.new("portraits", 17, "Look at the four portraits", "They hang in the board room, on the west corridor.", "Each has a year on its frame. Use a portrait to read who it is.")
+			return Step.new("safe", 17, "Open the director's safe", "Oldest first. The last number of each year.", "1921, 1938, 1956, 1974. The last numbers: 1, 8, 6, 4.")
+	return _names_step()
+
+
+func _names_step() -> Step:
+	match _names.stage:
+		SevenNames.Stage.CLARA:
+			return Step.new("she", 18, "Talk to Dr. Clara", "She stands at the door of the chapel. Look into the mirror beside her.").at_once()
+		SevenNames.Stage.KEY:
+			return Step.new("she_key", 18, "Take the key she left", "It lies on the floor at the door of the chapel.")
+		SevenNames.Stage.DONE:
+			return _sealed_step()
+	if not _is_top():
+		return _to_third(18)
+	if not _names.has_read:
+		return Step.new("newspaper", 18, "Find the names of the seven children", "A newspaper lies on the round table in the playroom, on the east corridor.")
+	return Step.new("candles", 18, "Light the seven candles", "From Monday to Sunday. The chapel is at the end of the west corridor.", "Rosa, Ben, Ines, Toto, Mina, Carlo, Lea.")
+
+
+func _sealed_step() -> Step:
+	var below := _player.global_position.y < -2.0
+	match _sealed.stage:
+		SealedRoom.Stage.DONE:
+			return _run_step()
+		SealedRoom.Stage.BRAIDS:
+			return Step.new("braids%d" % _sealed.mother.braids_left, 19, "Cut her braids: %d left" % _sealed.mother.braids_left, "Crouch when the scissors open, or be far away. The braid that struck sticks in the floor. Cut that one.").at_once()
+		SealedRoom.Stage.DARK:
+			return Step.new("four%d" % _sealed.lit.count(false), 19, "Light the candles: %d left" % _sealed.lit.count(false), "The small lights show you the next candle. When she laughs, run out of the ring on the floor.").at_once()
+		SealedRoom.Stage.BLANKET:
+			return Step.new("blanket", 19, "Give her her son", "She does not want to fight. She wants him back. Wait until she holds out the blanket, and lay the wristband in it.").at_once()
+		SealedRoom.Stage.OPEN:
+			if not below:
+				return _to_basement(19)
+			return Step.new("behind", 19, "Go through the door behind the locker", "Load everything, and heal yourself first. She is in there.")
+	if not below:
+		return _to_basement(19)
+	if _sealed.stage == SealedRoom.Stage.BAND and _has(SealedRoom.WRISTBAND):
+		return Step.new("last_locker", 19, "Find her old locker", "The old changing room is on the west corridor of the basement. Her small key opens it.", "It is the last locker of the long row, and another green than the others.")
+	return Step.new("drawer", 19, "Bring Aliebel's wristband", "The cold room is on the east corridor of the basement. His file names the drawer: 9.", "Something lies under the tables. Shoot it from far away, or be quick.")
+
+
+func _to_basement(mission: int) -> Step:
+	return Step.new("under", mission, "Go down to the basement", "The main stairs or the south stairs, all the way down.")
+
+
+func _run_step() -> Step:
+	match _run.stage:
+		LastRun.Stage.WAITS:
+			return Step.new("listen", 19, "Listen to her", "It is over. Load your guns.")
+		LastRun.Stage.CHASE:
+			if _player.global_position.x < -20.0:
+				return Step.new("hole", 20, "Get out through the hole", "Around him, along the wall. Or back through the lockers.").at_once()
+			return Step.new("ring", 20, "Ring Bella's bell in the sorting room", "He runs straight ahead. Walls have two sides. Stand at the bricks and ring.", "The sorting room is on the south corridor, below the lobby. Go to the walled door in it.").at_once()
+		LastRun.Stage.CHARGE:
+			return Step.new("aside", 20, "Get out of his way", "To the side, into a corner of the room.").at_once()
+		LastRun.Stage.POOL:
+			if _run._doc.calms > 0.0:
+				return Step.new("now", 20, "Hit him now", "The serum works for ten seconds. The shotgun, near, and then the axe.").at_once()
+			if _has("serum"):
+				return Step.new("serum", 20, "Give Doc the serum", "He cannot get out of the pool, but he reaches far. Wait until he has swung, then go to him.").at_once()
+			return Step.new("doc_end", 20, "Kill Doc", "From far away with the revolver. He cannot come out.").at_once()
+	if not _run.has_man:
+		return Step.new("ambulance", 20, "To the ambulance! %d seconds" % _round(_run.left), "Up the south stairs to the first floor, and through Emergency to the ambulance doors.").at_once()
+	return Step.new("drive", 20, "Drive the ambulance out", "The wide doors at the end of the hall.").at_once()
 
 
 func places() -> Array:
@@ -371,4 +496,34 @@ func places() -> Array:
 			return [BANK]
 		"lab", "mix", "spinner", "syringes":
 			return [LAB]
+		"gate":
+			return GATES
+		"third", "under":
+			return [MAIN_STAIRS, SOUTH_STAIRS]
+		"ward", "ward_fight", "people":
+			return [MENS_WARD]
+		"director_key":
+			return [WARD_NURSE]
+		"women":
+			return [WOMENS_WARD]
+		"portraits":
+			return [BOARD]
+		"safe", "safe_loot", "director_fight":
+			return [SAFE]
+		"newspaper":
+			return [PLAYROOM]
+		"candles":
+			return [CHAPEL]
+		"she", "she_key":
+			return [SevenNames.CLARA]
+		"drawer":
+			return [COLD_ROOM]
+		"last_locker", "behind":
+			return [LAST_LOCKER]
+		"ring", "aside":
+			return [SORTING]
+		"serum", "now", "doc_end":
+			return [CISTERN]
+		"ambulance", "drive":
+			return [AMBULANCE]
 	return []

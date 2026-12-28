@@ -11,7 +11,7 @@ const HANDS := 1 << 1
 ## No floor and no ceiling here: the stairs, tools/craben/build_stairs.gd.
 const HOLES := [Rect2(16, -6, 4, 6), Rect2(-16, -20, 6, 6)]
 const NO_FLOOR := "B1"
-const NO_CEILING := "2F"
+const NO_CEILING := "3F"
 ## So thick is what one bumps against up there. No thicker than the gap to the floor above.
 const CEILING := 0.4
 

@@ -17,6 +17,7 @@ const POSES := {
 	"armed": [Vector3(0.205, -0.225, -0.42), Vector3(28, 16, -72)],
 	"haul": [Vector3(0.200, -0.300, -0.50), Vector3(16, 6, -58)],
 	"gun": [Vector3(0.115, -0.150, -0.44), Vector3(3, 3, -88)],
+	"shotgun": [Vector3(0.110, -0.165, -0.40), Vector3(4, 4, -88)],
 	"aim": [Vector3(0.250, -0.060, -0.33), Vector3(62, 6, -52)],
 }
 ## What the right hand does: at so many seconds, moved and turned by so much.
@@ -158,7 +159,7 @@ func _process(delta: float) -> void:
 	var speed := Vector2(_player.velocity.x, _player.velocity.z).length()
 	var runs := speed > (_player.walk_speed + _player.run_speed) / 2.0
 	var armed := _held.mesh != null
-	var pose: Array = POSES["aim" if _aims else "haul" if _player.hauling else "gun" if _kind == Revolver.KIND else "armed" if armed else "run" if runs else "low" if _player.crouched else "walk"]
+	var pose: Array = POSES["aim" if _aims else "haul" if _player.hauling else "gun" if _kind == Revolver.KIND else "shotgun" if _kind == Revolver.SHOTGUN else "armed" if armed else "run" if runs else "low" if _player.crouched else "walk"]
 	var near := 1.0 - exp(-FOLLOWS * delta)
 	_at = _at.lerp(pose[0], near)
 	_turn = _turn.lerp(pose[1], near)
