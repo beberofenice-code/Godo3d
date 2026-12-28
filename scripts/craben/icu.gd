@@ -4,6 +4,7 @@ extends CrabenPart
 ## the front. The paddles stop everybody near them for four seconds, long enough to get behind them. They had the key of
 ## Surgery. Outside, a bar across the doors of the south stairs is lifted from this side.
 
+const DOORS: Array[String] = ["x 4 -30", "x 12 -30", "z 16 -35", "z 0 -37_5"]
 const ORDERLY := preload("res://scenes/characters/orderly.tscn")
 const KEY := "key_surgery"
 const CARTS: Array[Vector3] = [Vector3(5.75, UP, -32.75), Vector3(10.25, UP, -32.75)]
@@ -38,7 +39,7 @@ var _beam := OmniLight3D.new()
 
 
 func lay_out() -> void:
-	for title: String in ["x 4 -30", "x 12 -30", "z 16 -35", "z 0 -37_5"]:
+	for title in DOORS:
 		_level.lock(_level.door_up(title), Nursery.KEY, "Unlock Intensive care", LOCKED)
 	_level.lock(_level.door_up("x -2 -30"), Nursery.KEY, "Unlock the drug store", DRUGS)
 	for i in CARTS.size():
@@ -107,6 +108,7 @@ func _physics_process(delta: float) -> void:
 	if stage == Stage.SEARCH and (not guests[0].drinks or not guests[1].drinks):
 		stage = Stage.FIGHT
 		_since = 0.0
+		let_through(DOORS)
 		for i in 2:
 			guests[i].hear(player.global_position, 400.0)
 	if stage != Stage.FIGHT:
@@ -159,6 +161,7 @@ func _lift() -> void:
 
 func _free_stairs() -> void:
 	_bar.visible = false
+	(_bar.get_parent() as CollisionObject3D).collision_layer = 0
 	var door := _level.door_up(STAIRS)
 	door.opens_by_hand = true
 	door.unlock()

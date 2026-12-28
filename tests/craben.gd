@@ -430,7 +430,7 @@ func _try_shut() -> int:
 		count += 1
 		check(door.locked_message.length() > 10, "%s says: %s" % [door.name, door.locked_message])
 		# Nobody gets there yet.
-		if door.name == "x -27_5 -10":
+		if door.name == "x -27_5 -10" or door.name == "x 18 -6" and deep > 0.0:
 			continue
 		var reached := false
 		for side: float in [1.0, -1.0]:

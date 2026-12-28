@@ -3,6 +3,7 @@ extends CrabenPart
 ## Mission 14 of Craben, "Doctor Bella": three voices behind three curtains. Two come out of loudspeakers, and the third rings.
 ## A patient does not have a bell. She has the keys of the laboratory and of the stairs, and a drop of what is in all of them.
 
+const DOORS: Array[String] = ["z 20 -8", "x 24 -10", "z 20 -13", "x 24 -16", "z 20 -21", "x 28 -26", "z 20 -30", "x 26 -34", "z 20 -37"]
 const BELLA := preload("res://scenes/characters/bella.tscn")
 ## Where a curtain hangs, which way it looks, in degrees, and what stands behind it.
 const CURTAINS := [[Vector3(22.4, UP, -28.75), 180.0, Vector3(22.4, UP + 0.80, -27.6)], [Vector3(27.35, UP, -28.6), -90.0, Vector3(28.6, UP + 0.80, -28.6)], [Vector3(27.35, UP, -31.8), -90.0, Vector3(28.6, UP + 0.80, -31.8)]]
@@ -37,7 +38,7 @@ var _rang := 0
 
 
 func lay_out() -> void:
-	for title: String in ["z 20 -8", "x 24 -10", "z 20 -13", "x 24 -16", "z 20 -21", "x 28 -26", "z 20 -30", "x 26 -34", "z 20 -37"]:
+	for title in DOORS:
 		_level.lock(_level.door_up(title), IntensiveCare.KEY, "Unlock Surgery", LOCKED)
 	for i in CURTAINS.size():
 		var one := use("bed_curtain", CURTAINS[i][0], CURTAINS[i][1], Vector3(2.0, 2.1, 0.3), "Curtain%d" % (i + 1), func() -> String: return "Pull back the curtain", _pull.bind(i), true)
@@ -67,6 +68,7 @@ func in_room(at: Vector3) -> bool:
 
 
 func _pull(which: int) -> void:
+	let_through(DOORS)
 	open[which] = true
 	Sounds.on(player, "cloth")
 	_drop_curtain(which)

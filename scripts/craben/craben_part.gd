@@ -74,6 +74,12 @@ func send(one: Hunter, from: Array) -> void:
 
 
 ## They do not lose him. Those who still drink are left out.
+## From now on they come and go through these doors. Until then they stay locked for them as for Harry.
+func let_through(titles: Array[String]) -> void:
+	for title in titles:
+		_level.door_up(title).unlock()
+
+
 func call_all(delta: float) -> void:
 	_until_call -= delta
 	if _until_call > 0.0:

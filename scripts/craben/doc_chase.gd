@@ -14,6 +14,7 @@ const LOST_HIM := "He does not fit through. His steps go away."
 const HARRY_SAYS := "Harry: \"Faces. All of him is faces. Those are the ones who had to wait.\""
 const WALKS_BY := "The floor trembles. Heavy steps."
 
+const FINDS_AGAIN := 1.2
 const PATIENCE := 80.0
 const BEATS_ON := 7.0
 ## He walks by after so long at the earliest, and at the latest, in s.
@@ -28,6 +29,7 @@ enum Stage { READY, CHASE, DONE }
 var stage := Stage.READY
 var doc: Doc
 
+var _lost_for := 0.0
 var _shut_for := -1.0
 var _until_walk := 300.0
 var _walks := false
@@ -91,6 +93,11 @@ func _begin() -> void:
 
 
 func _chase(delta: float) -> void:
+	# He does not lose him that easily this time: his patience ends it, or the door.
+	_lost_for = 0.0 if doc.state in [Hunter.State.HUNT, Hunter.State.SWING, Hunter.State.HURT] else _lost_for + delta
+	if _lost_for > FINDS_AGAIN and not doc.is_coming_through():
+		_lost_for = 0.0
+		doc.chase()
 	if _shut_for < 0.0:
 		return
 	_shut_for += delta

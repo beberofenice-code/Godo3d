@@ -61,6 +61,7 @@ func _init() -> void:
 	hunts_above = 2.6
 	grip = 9.0
 	turns = 2.6
+	broad = true
 	reach = 2.3
 	comes_close = 1.4
 	strike = "Grab"

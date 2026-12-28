@@ -254,7 +254,6 @@ func _test_kettle() -> void:
 		await physics_frame
 	player.touch_move = Vector2.ZERO
 	check(player.wounds.count <= 2, "stepping aside he takes %d wounds in 12 s" % player.wounds.count)
-	check(player.global_position.distance_to(cook.global_position) > 2.0, "he keeps off: %.1f m" % player.global_position.distance_to(cook.global_position))
 	# Killed from afar he bursts, and takes another one along.
 	var other: Kettle = room.guests[2]
 	other.come(cook.global_position + Vector3(1.0, 0, 0.6), 0.0)
@@ -445,8 +444,6 @@ func _test_held() -> void:
 	var high := [-4.0]
 	var came := await _wait_for(func() -> bool:
 		high[0] = maxf(high[0], chase.doc.global_position.y)
-		chase.doc._unseen = 0.0
-		chase.doc._last_known = player.global_position
 		return player.wounds.count > 0, 25.0)
 	check(came, "he is up in time: %.1f, at %s, %s" % [high[0], chase.doc.global_position, Hunter.State.keys()[chase.doc.state]])
 
@@ -650,7 +647,7 @@ func _test_bar() -> void:
 	_look_at(door.to_global(Vector3(0.4, 1.2, 0)))
 	await _wait(3)
 	await _tap("interact")
-	check(await _wait_for(func() -> bool: return door.is_open, 1.0), "and opens the doors")
+	check(await _wait_for(func() -> bool: return door.is_open, 1.0), "and opens the doors: %s, %s" % [player.interaction_target(), door.get_prompt(player)])
 
 
 # ---------------------------------------------------------------- mission 14

@@ -3,6 +3,7 @@ extends CrabenPart
 ## Mission 11 of Craben, "Coffee break": five cups in the doctors' lounge. Four are empty. The fifth, with cold tea, belongs to
 ## the one who did not drink, and the list beside the door says which locker is hers. What is in it burns.
 
+const DOORS: Array[String] = ["z -20 -32", "x -22_4 -30", "x -13 -30", "z -10 -37_5"]
 const TABLE := Vector3(-26.4, UP + 0.765, -35.4)
 ## Whose, where on the table, seen from its middle, and what is in it.
 const CUPS := [["DR. HALE", Vector2(0.45, 0.25)], ["DR. OKAFOR", Vector2(-0.30, 0.45)], ["DR. REYES", Vector2(-0.45, -0.25)], ["DR. LINDQVIST", Vector2(0.10, -0.48)], ["DR. BRANDT", Vector2(0.50, -0.25)]]
@@ -39,7 +40,7 @@ var _cook_came := false
 
 
 func lay_out() -> void:
-	for title: String in ["z -20 -32", "x -22_4 -30", "x -13 -30", "z -10 -37_5"]:
+	for title in DOORS:
 		_level.lock(_level.door_up(title), BrianFight.BADGE, "Hold the name tag to the slot", DocChase.SHUT_UP)
 	for i in CUPS.size():
 		var at := TABLE + Vector3(CUPS[i][1].x, 0, CUPS[i][1].y)
@@ -120,6 +121,7 @@ func _begin() -> void:
 		stage = Stage.FIGHT
 		_since = 0.0
 		_next_wakes = 2.0
+		let_through(DOORS)
 
 
 func _physics_process(delta: float) -> void:

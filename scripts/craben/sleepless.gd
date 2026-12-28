@@ -167,10 +167,15 @@ func _wake_up() -> void:
 	_wake.play()
 
 
+## This is his floor from now on: he does not care for the others.
+func turn_up(at: Vector3, facing: float) -> void:
+	super(at, facing)
+	_start = global_transform
+
+
 ## The alarm has woken him, wherever he comes from.
 func come(at: Vector3, facing: float) -> void:
 	turn_up(at, facing)
-	_start = global_transform
 	if drinks:
 		_wake_up()
 

@@ -21,6 +21,7 @@ func _init() -> void:
 	hunt_pace = 1.92
 	hunts_above = 1.7
 	turns = 1.5
+	broad = true
 	reach = 1.9
 	comes_close = 1.2
 	life = 12.0

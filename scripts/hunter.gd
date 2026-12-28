@@ -97,6 +97,10 @@ var hunts_above := 1.5
 var grip := 12.0
 ## How fast it turns round, in rad per s.
 var turns := TURN_SPEED
+## The broad ones catch on corners that the ways pass closely. They step to the side then.
+var broad := false
+var _side := 1.0
+var _side_for := 0.0
 ## How near it must be to strike.
 var reach := 1.5
 ## How near it comes while it strikes, in m.
@@ -787,7 +791,15 @@ func _toward(target: Vector3, speed: float) -> Vector3:
 	to.y = 0.0
 	if to.length() < 0.02:
 		return Vector3.ZERO
-	return to.normalized() * speed
+	return (_past_corner(to.normalized()) if broad else to.normalized()) * speed
+
+
+func _past_corner(ahead: Vector3) -> Vector3:
+	_side_for -= get_physics_process_delta_time()
+	if _side_for <= 0.0 and _stuck > 0.25:
+		_side_for = 0.45
+		_side = -_side
+	return ahead.rotated(Vector3.UP, _side * 1.35) if _side_for > 0.0 else ahead
 
 
 func _check_door() -> void:
