@@ -74,6 +74,22 @@ const INFO := {
 		"name": "Emergency key", "does": "Unlocks the doors that lead out of Emergency.",
 		"icon": preload("res://assets/menu/icons/key.svg"),
 	},
+	"film_craben": {
+		"name": "X-ray", "does": "A doctor of this house, with a light in him. For the light box in the booth.",
+		"icon": preload("res://assets/menu/icons/film.svg"),
+	},
+	"key_plaster": {
+		"name": "Plaster room key", "does": "Unlocks the Plaster room, beside the X-ray room.",
+		"icon": preload("res://assets/menu/icons/key.svg"),
+	},
+	"key_craben_pharmacy": {
+		"name": "Pharmacy key", "does": "Unlocks the pharmacy, in the corridor behind the lobby.",
+		"icon": preload("res://assets/menu/icons/key.svg"),
+	},
+	"revolver": {
+		"name": "Revolver", "does": "Tap SHOOT, or press the right mouse button. The whole floor hears it.",
+		"icon": preload("res://assets/menu/icons/revolver.svg"),
+	},
 	"key_3f": {
 		"name": "Third floor key", "does": "Unlocks the gate on the second floor landing.",
 		"icon": preload("res://assets/menu/icons/key.svg"),

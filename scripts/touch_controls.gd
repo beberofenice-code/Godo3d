@@ -39,7 +39,11 @@ const BUTTONS := {
 ## Only in co-op, sheet UI 06. Its name stands above it.
 const PING := "ping"
 const PING_BUTTON := ["PING", Vector2(-156, -302), 27.0]
+## Only once he has the revolver, in Craben. There is no co-op there, so that this is the same place.
+const SHOOT := "shoot"
+const SHOOT_BUTTON := ["SHOOT", Vector2(-156, -305), 34.0]
 const ICONS := {
+	SHOOT: preload("res://assets/menu/icons/revolver.svg"),
 	PING: preload("res://assets/menu/icons/hud_ping.svg"),
 	USE: preload("res://assets/menu/icons/hud_use.svg"),
 	"crouch": preload("res://assets/menu/icons/hud_crouch.svg"),
@@ -117,8 +121,8 @@ func _input(event: InputEvent) -> void:
 		if event.index == _stick_finger:
 			_stick_at = event.position
 			_push_stick()
-		# The thumb that holds ATTACK aims with it, too.
-		elif event.index == _look_finger or _button_fingers.get(event.index) == ATTACK:
+		# The thumb that holds ATTACK or SHOOT aims with it, too.
+		elif event.index == _look_finger or _button_fingers.get(event.index) in [ATTACK, SHOOT]:
 			_look_by += event.relative
 
 
@@ -137,10 +141,15 @@ func _process(delta: float) -> void:
 	if not has(ATTACK):
 		_drop(ATTACK)
 	var state := [_hud.can_use, _player.crouched, _player.flashlight.visible, _player.winded, _player.fight.belt.hash(), _player.fight.aiming, _player.hauling,
-			_mic_is_on(), _mic_hears()]
+			_mic_is_on(), _mic_hears(), [_player.gun.loaded, _player.gun.spare, _player.gun.is_loading()] if _player.gun else []]
 	if state != _drawn:
 		_drawn = state
 		queue_redraw()
+
+
+func add_gun() -> void:
+	buttons = buttons.merged({SHOOT: SHOOT_BUTTON})
+	queue_redraw()
 
 
 ## Is this button there now?
@@ -353,6 +362,9 @@ func _draw_button(button: String) -> void:
 	if button == ATTACK:
 		_draw_attack(at, radius, held)
 		return
+	if button == SHOOT:
+		_draw_shoot(at, radius, held)
+		return
 	var hot: bool = button == USE and _hud.can_use
 	draw_circle(at, radius, HELD if held else GLASS, true, -1.0, true)
 	if hot:
@@ -385,3 +397,18 @@ func _draw_attack(at: Vector2, radius: float, held: bool) -> void:
 		draw_arc(spot, 11.0, 0.0, TAU, 32, EDGE, 1.2, true)
 		draw_string(FONT, spot + Vector2(-11, 5.5), str(fight.belt.size()), HORIZONTAL_ALIGNMENT_CENTER, 22, 16, INK)
 	draw_string(FONT, at + Vector2(-60, radius + 18.0), "LET GO: THROW" if fight.aiming else info.tap, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, INK)
+
+
+## The six chambers round it, and how many bullets he has besides.
+func _draw_shoot(at: Vector2, radius: float, held: bool) -> void:
+	var gun := _player.gun
+	var fade := 0.45 if gun.is_loading() or gun.loaded == 0 else 1.0
+	draw_circle(at, radius, HELD if held else GLASS, true, -1.0, true)
+	draw_arc(at, radius, 0.0, TAU, 64, Color.WHITE if held else EDGE, 1.7, true)
+	var icon := Vector2.ONE * radius * 1.3
+	draw_texture_rect(ICONS[SHOOT], Rect2(at - icon / 2.0, icon), false, Color(1, 1, 1, fade))
+	for i in Revolver.HOLDS:
+		var spot := at + Vector2.UP.rotated((i - 2.5) * 0.36) * (radius + 9.0)
+		draw_circle(spot, 4.4, LASTS if i < gun.loaded else Color("090c10"), true, -1.0, true)
+		draw_arc(spot, 4.4, 0.0, TAU, 20, EDGE, 1.0, true)
+	draw_string(FONT, at + Vector2(-60, radius + 18.0), "LOADING" if gun.is_loading() else "SHOOT +%d" % gun.spare if gun.spare else "SHOOT", HORIZONTAL_ALIGNMENT_CENTER, 120, 16, INK)

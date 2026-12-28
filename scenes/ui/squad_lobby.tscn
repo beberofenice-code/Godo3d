@@ -1,8 +1,11 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Resource" path="res://characters/lukas.tres" id="1"]
 [ext_resource type="Resource" path="res://characters/pedro.tres" id="2"]
 [ext_resource type="Resource" path="res://characters/jose.tres" id="3"]
+[ext_resource type="Resource" path="res://characters/erol.tres" id="erol"]
+[ext_resource type="Resource" path="res://characters/kent.tres" id="kent"]
+[ext_resource type="Script" path="res://scripts/ui/look_panel.gd" id="look"]
 [ext_resource type="Script" path="res://scripts/ui/character_data.gd" id="4"]
 [ext_resource type="Resource" path="res://maps/waipu_hospital.tres" id="5"]
 [ext_resource type="Script" path="res://scripts/ui/map_data.gd" id="6"]
@@ -21,7 +24,7 @@
 
 [node name="SquadLobby" type="CanvasLayer"]
 script = ExtResource("7")
-characters = Array[ExtResource("4")]([ExtResource("1"), ExtResource("2"), ExtResource("3")])
+characters = Array[ExtResource("4")]([ExtResource("1"), ExtResource("2"), ExtResource("3"), ExtResource("erol"), ExtResource("kent")])
 maps = Array[ExtResource("6")]([ExtResource("5")])
 loading_scene = "res://scenes/ui/loading_screen.tscn"
 map_select_scene = "res://scenes/ui/map_select.tscn"
@@ -392,6 +395,21 @@ slot = 1
 [node name="Bay3" parent="SafeArea64/Rows/Middle/Stage/Bays" instance=ExtResource("17")]
 slot = 2
 
+[node name="DressUp" type="Button" parent="SafeArea64/Rows/Middle/Stage"]
+unique_name_in_owner = true
+visible = false
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -164.0
+offset_right = 82.0
+offset_bottom = -96.0
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 18
+text = "LOOK"
+script = ExtResource("10")
+reach = 6.0
+
 [node name="Footer" type="HBoxContainer" parent="SafeArea64/Rows"]
 custom_minimum_size = Vector2(0, 85)
 mouse_filter = 2
@@ -412,21 +430,40 @@ theme_override_constants/separation = 8
 
 [node name="Pick1" type="Button" parent="SafeArea64/Rows/Footer/Picks"]
 toggle_mode = true
-custom_minimum_size = Vector2(148, 72)
+custom_minimum_size = Vector2(106, 72)
+theme_override_font_sizes/font_size = 18
 theme_type_variation = &"ChoiceButton"
 script = ExtResource("10")
 reach = 6.0
 
 [node name="Pick2" type="Button" parent="SafeArea64/Rows/Footer/Picks"]
 toggle_mode = true
-custom_minimum_size = Vector2(148, 72)
+custom_minimum_size = Vector2(106, 72)
+theme_override_font_sizes/font_size = 18
 theme_type_variation = &"ChoiceButton"
 script = ExtResource("10")
 reach = 6.0
 
 [node name="Pick3" type="Button" parent="SafeArea64/Rows/Footer/Picks"]
 toggle_mode = true
-custom_minimum_size = Vector2(148, 72)
+custom_minimum_size = Vector2(106, 72)
+theme_override_font_sizes/font_size = 18
+theme_type_variation = &"ChoiceButton"
+script = ExtResource("10")
+reach = 6.0
+
+[node name="Pick4" type="Button" parent="SafeArea64/Rows/Footer/Picks"]
+toggle_mode = true
+custom_minimum_size = Vector2(106, 72)
+theme_override_font_sizes/font_size = 18
+theme_type_variation = &"ChoiceButton"
+script = ExtResource("10")
+reach = 6.0
+
+[node name="Pick5" type="Button" parent="SafeArea64/Rows/Footer/Picks"]
+toggle_mode = true
+custom_minimum_size = Vector2(106, 72)
+theme_override_font_sizes/font_size = 18
 theme_type_variation = &"ChoiceButton"
 script = ExtResource("10")
 reach = 6.0
@@ -443,7 +480,7 @@ theme_override_font_sizes/font_size = 14
 
 [node name="Start" type="Button" parent="SafeArea64/Rows/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(352, 76)
+custom_minimum_size = Vector2(312, 76)
 size_flags_vertical = 4
 theme_type_variation = &"MainButton"
 script = ExtResource("10")
@@ -470,7 +507,7 @@ theme_override_constants/separation = -4
 unique_name_in_owner = true
 theme_type_variation = &"ItemName"
 text = "START CO-OP MATCH"
-theme_override_font_sizes/font_size = 27
+theme_override_font_sizes/font_size = 24
 
 [node name="Count" type="Label" parent="SafeArea64/Rows/Footer/Start/Lines"]
 unique_name_in_owner = true
@@ -554,3 +591,45 @@ text = "COPY"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(175, 85)
 text = "CLOSE"
+
+[node name="LookOver" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196, 0.0275, 0.0392, 0.35)
+theme = ExtResource("8")
+
+[node name="Panel" type="PanelContainer" parent="LookOver"]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_right = -40.0
+offset_top = -310.0
+offset_bottom = 310.0
+grow_vertical = 2
+theme_type_variation = &"PagePanel"
+
+[node name="Lines" type="VBoxContainer" parent="LookOver/Panel"]
+theme_override_constants/separation = 12
+
+[node name="Head" type="Label" parent="LookOver/Panel/Lines"]
+theme_type_variation = &"Title"
+text = "CHOOSE THE LOOK"
+theme_override_font_sizes/font_size = 28
+
+[node name="Look" type="VBoxContainer" parent="LookOver/Panel/Lines"]
+unique_name_in_owner = true
+script = ExtResource("look")
+
+[node name="CloseLook" type="Button" parent="LookOver/Panel/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(175, 85)
+size_flags_horizontal = 8
+size_flags_vertical = 10
+text = "DONE"

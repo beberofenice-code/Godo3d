@@ -8,6 +8,7 @@ const WALK_SPEED := 3.4
 const RUN_SPEED := 5.4
 const CROUCH_SPEED := 1.8
 const BLEND := 0.2
+const DYED := preload("res://assets/characters/dyed.gdshader")
 ## How far the body turns toward a sideways step.
 const MAX_TURN := deg_to_rad(50.0)
 ## How far his head goes up and down with his look.
@@ -26,6 +27,9 @@ const OTHERS_LAYER := 8
 @export var lamp_at := Vector3.ZERO
 ## Shines while the lamp is on, for one that is not part of the model.
 @export var lamp_glass: Node3D
+
+## Who it is, for those whom the player dresses, see scripts/looks.gd.
+@export var dressed_as := ""
 
 ## The parts of the model with a lamp in them.
 var _lamp: StandardMaterial3D
@@ -61,6 +65,8 @@ func _ready() -> void:
 						lamp.albedo_color = Color(0.2, 0.2, 0.2)
 					else:
 						_lamp = lamp
+	if dressed_as:
+		dress(Looks.of(dressed_as))
 	set_layer(OWN_LAYER)
 	for title in _player.get_animation_list():
 		_player.get_animation(title).loop_mode = Animation.LOOP_LINEAR
@@ -99,6 +105,26 @@ func move(velocity: Vector3, crouched: bool, delta: float) -> void:
 ## His head follows this from now on: how far up he looks. Straight ahead is 0.
 func look(up: float) -> void:
 	_look = clampf(up, -MOST_LOOK, MOST_LOOK)
+
+
+## Puts these colors on, one for each of Looks.PARTS.
+func dress(look: Array) -> void:
+	if look.is_empty():
+		return
+	for mesh in _meshes:
+		for surface in mesh.mesh.get_surface_count():
+			var title := mesh.mesh.surface_get_material(surface).resource_name
+			if not Looks.SURFACES.has(title):
+				continue
+			var cloth := mesh.get_surface_override_material(surface) as ShaderMaterial
+			if cloth == null:
+				cloth = ShaderMaterial.new()
+				cloth.shader = DYED
+				mesh.set_surface_override_material(surface, cloth)
+			var color := Looks.color(look, Looks.SURFACES[title])
+			cloth.set_shader_parameter("tint", Vector3(color.r, color.g, color.b))
+			# Under a cap there is no room for the top of his hair.
+			cloth.set_shader_parameter("worn", color.a > 0.0 and not (title == "Crown" and Looks.color(look, "cap").a > 0.0))
 
 
 ## Seen from his own eyes only his shadow is drawn.

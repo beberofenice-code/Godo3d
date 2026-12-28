@@ -825,3 +825,34 @@ save('knocked_down', mix(1.3, (unit(cry(.5, (170, 140, 110), ((560, 1), (1250, .
 # Four seconds with a bandage: it is torn off, and goes round and round.
 save('bandage', mix(3.9, (unit(band(halls.normal(size=int(RATE * .5)), 1200, 6000) * np.sin(np.pi * t(.5) / .5) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 46 * t(.5))))), 0, .5),
                          *[(unit(band(halls.normal(size=int(RATE * .42)), 500, 3000) * np.sin(np.pi * t(.42) / .42) ** 2), .75 + .52 * k, .5 + .08 * (k % 2)) for k in range(6)]), .4, '')
+
+# The spills: a drain that gives something back, feet of coffee, a bite of broken cups, and a splash.
+save('rise', mix(1.6, (bubbles(1.5, 70, 90, 520), 0, 1), (unit(band(halls.normal(size=int(RATE * 1.4)), 200, 1500) * np.sin(np.pi * t(1.4) / 1.4) * (.5 + .5 * np.sin(2 * np.pi * 11 * t(1.4)))), .05, .6)), .85, 'characters/spill')
+save('step', mix(.22, (bubbles(.2, 5, 240, 620, 0, .5), 0, .8), (unit(band(halls.normal(size=int(RATE * .12)), 600, 3600) * np.exp(-t(.12) * 34)), 0, .8)), .7, 'characters/spill')
+save('cry', mix(.8, (unit(fluid(cry(.6, (330, 480, 560, 390), ((900, 1), (2100, .9), (3600, .5)), .5, .8, 3.0))), 0, 1), (bubbles(.6, 16, 320, 900), 0, .5)), .8, 'characters/spill')
+save('bite', mix(.6, (unit(fluid(cry(.32, (420, 620, 500), ((1000, 1), (2300, .9)), .4, .9, 4.0))), 0, .7), *[(unit(band(halls.normal(size=int(RATE * .05)), 2600, 7800) * np.exp(-t(.05) * 90)), .27 + .035 * k, .9 - .2 * k) for k in range(3)]), .85, 'characters/spill')
+save('splash', mix(1.3, (unit(band(halls.normal(size=int(RATE * .7)), 350, 5200) * np.exp(-t(.7) * 8) * np.minimum(1, t(.7) * 120)), 0, 1), (bubbles(1.1, 40, 160, 900, .05, .9), .05, .8),
+                       *[(unit(band(halls.normal(size=int(RATE * .06)), 3000, 8000) * np.exp(-t(.06) * 70)), .10 + .07 * k, .35) for k in range(4)]), .9, 'characters/spill')
+# The revolver of the guard: the shot and the hall after it, the empty click, and six new bullets.
+s = t(1.7)
+shot = unit(halls.normal(size=len(s)) * np.exp(-s * 60)) * 1.2 + unit(band(halls.normal(size=len(s)), 120, 1900) * np.exp(-s * 13)) + 1.1 * np.sin(2 * np.pi * (58 * s + 5 * (1 - np.exp(-s * 40)))) * np.exp(-s * 16)
+hall = np.zeros(len(s))
+for late, size in ((.055, .34), (.095, .28), (.16, .22), (.25, .16), (.38, .11), (.55, .07)):
+    k = int(RATE * late)
+    hall[k:] += size * band(shot, 150, 2600)[:-k]
+save('gunshot', np.tanh(1.6 * (shot + hall)) * np.minimum(1, (1.7 - s) * 6), .95, '')
+tick = lambda f, long: unit((np.sin(2 * np.pi * f * t(long)) + .8 * np.sin(2 * np.pi * f * 1.73 * t(long)) + 1.2 * halls.normal(size=int(RATE * long))) * np.exp(-t(long) * 95))
+save('gun_click', mix(.25, (tick(2100, .06), .0, .6), (tick(1500, .08), .07, 1)), .6, '')
+save('gun_load', mix(2.0, (tick(1300, .09), 0, .9), *[(tick(1900 + 130 * (k % 3), .05), .34 + .19 * k, .5) for k in range(6)], (tick(1000, .12), 1.62, 1), (tick(2400, .05), 1.72, .6)), .6, '')
+# One key of the lock at the security room.
+s = t(.13)
+save('keypad', np.sin(2 * np.pi * 1180 * s) * np.minimum(1, s * 300) * np.minimum(1, (.13 - s) * 60) + .3 * tick(2600, .13), .45, '')
+# The alarm of the lobby: a bell with a clapper. Loops.
+s = t(2.0)
+bell = np.zeros(len(s))
+for k in range(26):
+    at = int(len(s) * k / 26)
+    q = t(.5)
+    one = sum(a * np.sin(2 * np.pi * f * q) * np.exp(-q * d) for f, a, d in ((1420, 1, 9), (2236, .7, 12), (3790, .5, 17), (5310, .3, 24)))
+    bell[(at + np.arange(len(q))) % len(s)] += one * halls.uniform(.8, 1)
+save('alarm_bell', bell, .6, '')

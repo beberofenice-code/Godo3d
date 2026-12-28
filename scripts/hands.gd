@@ -16,6 +16,7 @@ const POSES := {
 	"run": [Vector3(0.200, -0.235, -0.38), Vector3(48, 22, -62)],
 	"armed": [Vector3(0.205, -0.225, -0.42), Vector3(28, 16, -72)],
 	"haul": [Vector3(0.200, -0.300, -0.50), Vector3(16, 6, -58)],
+	"gun": [Vector3(0.115, -0.150, -0.44), Vector3(3, 3, -88)],
 	"aim": [Vector3(0.250, -0.060, -0.33), Vector3(62, 6, -52)],
 }
 ## What the right hand does: at so many seconds, moved and turned by so much.
@@ -28,6 +29,9 @@ const MOVES := {
 			[0.55, Vector3.ZERO, Vector3.ZERO]],
 	"reach": [[0.0, Vector3.ZERO, Vector3.ZERO], [0.15, Vector3(-0.08, 0.13, -0.20), Vector3(-8, 6, 14)], [0.24, Vector3(-0.08, 0.13, -0.20), Vector3(-8, 6, 14)],
 			[0.50, Vector3.ZERO, Vector3.ZERO]],
+	"shoot": [[0.0, Vector3.ZERO, Vector3.ZERO], [0.05, Vector3(0.0, 0.045, 0.06), Vector3(24, 0, 0)], [0.40, Vector3.ZERO, Vector3.ZERO]],
+	"load": [[0.0, Vector3(0.0, 0.045, 0.06), Vector3(24, 0, 0)], [0.35, Vector3(-0.04, -0.09, 0.05), Vector3(38, 26, 20)], [1.65, Vector3(-0.04, -0.08, 0.05), Vector3(34, 26, 24)],
+			[2.0, Vector3.ZERO, Vector3.ZERO]],
 	"draw": [[0.0, Vector3(0.05, -0.24, 0.08), Vector3(-30, 0, 0)], [0.26, Vector3.ZERO, Vector3.ZERO]],
 }
 ## The thing's grip in his fist: up is where his thumb is.
@@ -37,7 +41,9 @@ const LEANS := {"knife": 0.62, "pipe": 0.42, "bottle": 0.35, "dish": 0.2}
 ## The knife shows its side.
 const KNIFE_TURNS := 0.75
 ## Of each survivor.
-const SLEEVES := {"lukas": Color("4d5947"), "pedro": Color("3c4f63"), "jose": Color("7d8f8b"), "harry": Color("b5622f")}
+const SLEEVES := {"lukas": Color("4d5947"), "pedro": Color("3c4f63"), "jose": Color("7d8f8b"), "harry": Color("b5622f"),
+		# Short sleeves: that is their arms.
+		"erol": Color("92603f"), "kent": Color("a87350")}
 
 ## In a throw it leaves his hand after so many s.
 const LEAVES_AT := 0.2
@@ -147,7 +153,7 @@ func _process(delta: float) -> void:
 	var speed := Vector2(_player.velocity.x, _player.velocity.z).length()
 	var runs := speed > (_player.walk_speed + _player.run_speed) / 2.0
 	var armed := _held.mesh != null
-	var pose: Array = POSES["aim" if _aims else "haul" if _player.hauling else "armed" if armed else "run" if runs else "low" if _player.crouched else "walk"]
+	var pose: Array = POSES["aim" if _aims else "haul" if _player.hauling else "gun" if _kind == Revolver.KIND else "armed" if armed else "run" if runs else "low" if _player.crouched else "walk"]
 	var near := 1.0 - exp(-FOLLOWS * delta)
 	_at = _at.lerp(pose[0], near)
 	_turn = _turn.lerp(pose[1], near)

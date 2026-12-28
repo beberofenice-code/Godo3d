@@ -1,7 +1,8 @@
 extends SceneTree
-## The second map, as far as it is built: the first floor of Craben Hospital, to walk through, and missions 1 and 2.
+## The second map, as far as it is built: the first floor of Craben Hospital, to walk through, and missions 1 to 4.
 ##   godot --headless --path . --fixed-fps 60 -s tests/craben.gd -- rooms
-##   (parts: rooms, back, doors, shut, walls, menu, public, light, first, story, fight, step_back, asleep, wounds, room, card)
+##   (parts: rooms, back, doors, shut, walls, menu, public, light, first, story, fight, step_back, asleep, wounds, room, card,
+##   films, sink, bites, code, alarm, gun, death, saved, asks, looks)
 
 const LEVEL := "res://scenes/craben/craben.tscn"
 ## How fine the grid is that he walks on, in m.
@@ -24,10 +25,14 @@ func _run() -> void:
 	await process_frame
 	var args := OS.get_cmdline_user_args()
 	for part: String in args if args else PackedStringArray(["rooms", "back", "doors", "shut", "walls", "menu", "public",
-			"light", "first", "story", "fight", "step_back", "asleep", "wounds", "room", "card"]):
+			"light", "first", "story", "fight", "step_back", "asleep", "wounds", "room", "card",
+			"films", "sink", "bites", "code", "alarm", "gun", "death", "saved", "asks", "looks"]):
 		await call("_test_" + part)
 	check(true, "ran to the end")
+	SaveGame.back_to_main()
 	SaveGame.erase()
+	if FileAccess.file_exists(SaveGame.path_of("craben_hospital")):
+		DirAccess.remove_absolute(SaveGame.path_of("craben_hospital"))
 	print("%d failed" % failures)
 	quit(1 if failures else 0)
 
@@ -45,10 +50,15 @@ func _load(missions := false) -> void:
 	if missions:
 		return
 	level.give_light()
+	level._wants_save = ""
 	player.items.append(Craben.KEY)
 	doctor.free()
 	for door: DoubleDoor in doors:
 		door.required_item = ""
+	level.get_node("GuardRoom")._unlock()
+	level.door(GuardRoom.SECURITY).was_opened = false
+	for title in GuardRoom.DUTY_ROOM:
+		level.door(title).opens_by_hand = true
 
 
 ## Of his own steps, with every door shut at the start: into each room and up to each door that opens.
@@ -523,7 +533,7 @@ func _test_first() -> void:
 		await _wait(3)
 		await _use(door)
 		check(door.is_open, "it opens %s" % title)
-	check(_goal() == "look_round", "that was mission 2: " + _goal())
+	check(_goal() == "films", "that was mission 2: " + _goal())
 	await _wait(400)
 	check(doctor.dead and not doctor.is_physics_processing(), "he stays dead")
 
@@ -741,9 +751,9 @@ func _test_card() -> void:
 		await _wait(20)
 		var cards: Array[Node] = current_scene.get_node("%Cards").get_children()
 		var card: CharacterCard = cards[3]
-		check(cards.size() == 4 and card.character.character_id == "harry", "the fourth card")
-		var end := card.get_global_rect().end
-		check(end.y - cards[0].get_global_rect().position.y < 440.0, "all four fit: %.0f to %.0f" % [cards[0].get_global_rect().position.y, end.y])
+		check(cards.size() == 6 and card.character.character_id == "harry", "the fourth card")
+		var end: Vector2 = cards[5].get_global_rect().end
+		check(end.y - cards[0].get_global_rect().position.y < 570.0, "all six fit: %.0f to %.0f" % [cards[0].get_global_rect().position.y, end.y])
 		check(card.disabled == (test == 0), "locked" if test == 0 else "open")
 		if test == 0:
 			check(card.get_node("%Note").text == "Coming in a future update", card.get_node("%Note").text)
@@ -756,6 +766,453 @@ func _test_card() -> void:
 		await _wait(30)
 		check(current_scene is LoadingScreen and current_scene.map.map_id == "craben_hospital", "and loads Craben")
 	ProjectSettings.set_setting("application/config/test_build", before)
+	GameSession.selected_map = null
+	GameSession.selected_character = null
+
+
+## After mission 2: the first doctor lies there, and he has the lamp, the key and the pipe.
+func _load_later(stage := "") -> void:
+	_load(true)
+	level.give_light()
+	level.has_read = true
+	level._wants_save = ""
+	level.hall.open(true)
+	doctor.load_state({"dead": true, "at": [26.0, 0.0, -14.0], "facing": 0.0})
+	player.items.append(Craben.KEY)
+	player.fight.take("pipe", 8)
+	player.wounds.deadly = true
+	var films: CrabenFilms = level.get_node("Films")
+	if stage in ["films", "guard"]:
+		films.load_state({"stage": CrabenFilms.Stage.HUNG if stage == "films" else CrabenFilms.Stage.DONE})
+		player.items.append(CrabenFilms.PLASTER_KEY if stage == "films" else CrabenFilms.KEY)
+	for door: DoubleDoor in doors:
+		if door.required_item == Craben.KEY:
+			door.required_item = ""
+	_known.clear()
+	await _wait(10)
+
+
+## Mission 3 on foot: the three films and the light box, with two thumbs.
+func _test_films() -> void:
+	await _load_later()
+	var films: CrabenFilms = level.get_node("Films")
+	var screen: LightBoxScreen = level.get_node("LightBoxScreen")
+	player.wake_at(Vector3(18, 0, -28.5), -PI / 2.0, false)
+	await _wait(20)
+	check(_goal() == "films", _goal())
+	await _walk(_way_to(Vector2(21.5, -32.25)))
+	_look_at(CrabenFilms.BOX)
+	await _wait(3)
+	check(player.interaction_target() is CrabenFilms.Box, "he reaches the light box: %s" % player.interaction_target())
+	await _tap("interact")
+	check(not screen.is_open() and _says().contains("none yet"), _says())
+	for i in 3:
+		var film: Node3D = level.get_node("Film%d" % (i + 1))
+		await _go_and_use(film, _near(film.global_position) if i else Vector2(25.5, -28.75), Vector3.UP * 0.04)
+	check(player.items.count(CrabenFilms.FILM) == 3, "he has all three")
+	await _wait(30)
+	check(_goal() == "order", _goal())
+	await _walk(_way_to(Vector2(21.5, -32.25)))
+	_look_at(CrabenFilms.BOX)
+	await _wait(3)
+	await _tap("interact")
+	await _wait(20)
+	check(screen.is_open() and player.puzzle == screen, "the box is before him")
+	for button: Button in [screen._films[0], screen._films[1], screen._films[2], screen._switch]:
+		var area := button.get_global_rect()
+		check(area.size.x >= 84.0 and area.size.y >= 84.0 and root.get_visible_rect().encloses(area), "%s: %s" % [button.name, area])
+	screen._switch.pressed.emit()
+	check(not screen.is_solved and screen._says.text == LightBoxScreen.WRONG, "not in that order")
+	for i in [0, 1, 1, 2]:
+		screen._films[i].pressed.emit()
+	check(str(screen.order) == "[0, 1, 2]", "in order: %s" % [screen.order])
+	screen._switch.pressed.emit()
+	await _wait(240)
+	check(films.stage == CrabenFilms.Stage.HUNG and not screen.is_open() and not player.frozen, "solved, and he can go")
+	check(player.items.has(CrabenFilms.PLASTER_KEY) and not player.items.has(CrabenFilms.FILM), "a key was behind the last one")
+	check(Sleepless.is_known, "now he knows what the light is")
+	await _wait(270)
+	check(_says() == CrabenFilms.HARRY_SAYS, _says())
+	check(_goal() == "plaster", _goal())
+	check(SaveGame.read().get("lantern") == "the X-ray booth", "and it is saved")
+	player.wake_at(Vector3(27.5, 0, -32.8), 0.0, false)
+	await _wait(5)
+	await _use(level.door("x 27_5 -34"))
+	check(level.door("x 27_5 -34").is_open, "the Plaster room opens")
+
+
+## The key on the coat, and what comes out of the sink.
+func _test_sink() -> void:
+	await _load_later("films")
+	var films: CrabenFilms = level.get_node("Films")
+	level.door("x 27_5 -34").open(true)
+	player.wake_at(Vector3(27.5, 0, -34.8), 0.0, false)
+	await _wait(10)
+	await _walk(_way_to(Vector2(28.0, -35.0)))
+	var doc: Node3D = films.get_node("PlasterDoctor")
+	_look_at(doc.global_position + Vector3.UP * 1.2)
+	await _wait(3)
+	check(player.interaction_target() == doc, "he reaches him: %s" % player.interaction_target())
+	await _tap("interact")
+	check(player.items.has(CrabenFilms.KEY) and films.stage == CrabenFilms.Stage.SPILLS, "the pharmacy key")
+	await _wait(30)
+	check(_goal() == "spills", _goal())
+	await _walk(_way_to(Vector2(26.0, -35.25)))
+	check(await _wait_for(func() -> bool: return films.spills.all(func(one: Spill) -> bool: return not one.away), 8.0), "four climb out")
+	var bites := 0
+	var most := 0
+	var last := player.wounds.count
+	var killed := 0
+	for i in 3000:
+		var alive := films.spills.filter(func(one: Spill) -> bool: return not one.dead)
+		if alive.is_empty() or player.wounds.is_dead():
+			break
+		alive.sort_custom(func(a: Spill, b: Spill) -> bool: return a.global_position.distance_to(player.global_position) < b.global_position.distance_to(player.global_position))
+		most = maxi(most, alive.size())
+		var near: Spill = alive[0]
+		check_quiet(near.global_position.y > -1.2, "none falls through the floor")
+		if i > 40:
+			_look_at(near.middle())
+			# As slow as somebody with thumbs.
+			if near.global_position.distance_to(player.global_position) < 1.9 and i % 50 == 0:
+				await _tap("attack")
+		await physics_frame
+		if player.wounds.count > last:
+			bites += 1
+			print("bite at %.1f s, %d alive" % [i / 60.0, alive.size()])
+		last = player.wounds.count
+	killed = films.spills.filter(func(one: Spill) -> bool: return one.dead).size()
+	check(killed == 4, "%d killed, %d bites, %d at once" % [killed, bites, most])
+	check(films.stage == CrabenFilms.Stage.DONE, "that was all of them")
+	await _wait(100)
+	check(_goal() == "pharmacy", _goal())
+	check(SaveGame.read().get("lantern") == "the Plaster room", "saved")
+	check(films.spills.all(func(one: Spill) -> bool: return one._puddle.visible and not one._model.visible), "four puddles")
+	# On the way out again, bitten or not, he can leave.
+	player.wounds.count = 0
+	check(not _way_to(Vector2(21.0, -37.0)).is_empty(), "the other door can be reached")
+
+
+## Who only stands there is bitten, not too fast, and is dead in the end.
+func _test_bites() -> void:
+	await _load_later("films")
+	var films: CrabenFilms = level.get_node("Films")
+	player.wake_at(Vector3(26.0, 0, -36.0), 0.0, false)
+	await _wait(5)
+	films.take_key()
+	var at: Array[float] = []
+	var last := 0
+	for i in 1800:
+		await physics_frame
+		if player.wounds.count > last:
+			last = player.wounds.count
+			at.append(i / 60.0)
+		if player.wounds.is_dead():
+			break
+	check(at.size() == player.wounds.most(), "bitten at %s s" % [at])
+	for i in range(1, at.size()):
+		check_quiet(at[i] - at[i - 1] >= Spill.GRACE - 0.1, "with a pause: %s" % [at])
+
+
+func check_quiet(good: bool, what: String) -> void:
+	if not good:
+		check(false, what)
+
+
+## Mission 4 on foot: the pharmacy, the book, the code.
+func _test_code() -> void:
+	await _load_later("guard")
+	var guard: GuardRoom = level.get_node("GuardRoom")
+	var screen: KeypadScreen = level.get_node("KeypadScreen")
+	player.wake_at(Vector3(14.5, 0, -11.2), PI, false)
+	await _wait(20)
+	check(_goal() == "pharmacy", _goal())
+	await _use(level.door(GuardRoom.PHARMACY))
+	check(level.door(GuardRoom.PHARMACY).is_open, "the key opens it")
+	await _wait(60)
+	check(SaveGame.read().get("lantern") == "the pharmacy", "saved")
+	_known.clear()
+	for i in 2:
+		var roll: Node3D = level.get_node("PharmacyBandage%d" % (i + 1))
+		await _go_and_use(roll, Vector2(14.5, roll.global_position.z), Vector3.UP * 0.05)
+	check(player.items.count("bandage") == 2, "two bandages")
+	await _wait(20)
+	check(_goal() == "guards", _goal())
+	player.wake_at(Vector3(6.8, 0, -3.0), -PI / 2.0, false)
+	await _wait(10)
+	check(not level.door(GuardRoom.SECURITY).is_open, "shut")
+	_look_at(GuardRoom.LOCK)
+	await _wait(3)
+	check(player.interaction_target() is GuardRoom.Lock, "he reaches the lock: %s" % player.interaction_target())
+	await _tap("interact")
+	await _wait(20)
+	check(screen.is_open(), "the keys are before him")
+	for button: Button in screen.find_children("Key*", "Button", true, false):
+		var area := button.get_global_rect()
+		if area.size.x < 84.0 or area.size.y < 84.0 or not root.get_visible_rect().encloses(area):
+			check(false, "%s: %s" % [button.name, area])
+	for key in ["1", "2", "3", "4"]:
+		screen.press(key)
+	await _wait(60)
+	check(screen.is_open() and screen.typed == "" and guard.stage == GuardRoom.Stage.LOCKED, "1234 is wrong")
+	screen.step_back()
+	await _wait(20)
+	player.wake_at(Vector3(-10.5, 0, -3.2), PI, false)
+	await _wait(10)
+	await _go_and_use(level.get_node("GuardsBook"), Vector2(-12.5, -3.25), Vector3.UP * 0.05)
+	check(guard.has_read and _says().contains("09/08"), _says())
+	await _wait(30)
+	check(_goal() == "code", _goal())
+	player.wake_at(Vector3(6.8, 0, -3.0), -PI / 2.0, false)
+	await _wait(10)
+	_look_at(GuardRoom.LOCK)
+	await _wait(3)
+	await _tap("interact")
+	await _wait(10)
+	for key in ["0", "9", "0", "8"]:
+		screen.press(key)
+	await _wait(60)
+	check(guard.stage == GuardRoom.Stage.OPEN and not screen.is_open() and not player.frozen, "0908 is right")
+	check(SaveGame.read().get("lantern") == "the security room", "saved before the revolver")
+	check(_goal() == "gun", _goal())
+	await _use(level.door(GuardRoom.SECURITY))
+	check(level.door(GuardRoom.SECURITY).is_open, "the door opens")
+
+
+## The revolver, the alarm, and the four, two and two. He stays in the room and shoots who comes in.
+func _test_alarm() -> void:
+	await _load_later("guard")
+	var guard: GuardRoom = level.get_node("GuardRoom")
+	guard.load_state({"stage": GuardRoom.Stage.OPEN, "read": true, "gun": []})
+	level.door(GuardRoom.SECURITY).open(true)
+	player.wake_at(Vector3(12.5, 0, -1.8), PI, false)
+	await _wait(10)
+	check(guard.woken.all(func(one: Sleepless) -> bool: return one.away and not one._light.visible), "nobody is there yet")
+	await _go_and_use(level.get_node("Bullets"), Vector2(13.75, -1.75), Vector3.UP * 0.05)
+	check(player.items.count("") == 0 and _says() == "Six more bullets.", "bullets")
+	await _go_and_use(level.get_node("Revolver"), Vector2(12.75, -1.75), Vector3.UP * 0.05)
+	check(player.gun != null and player.gun.loaded == 6 and player.gun.spare == 6, "the revolver, and twelve bullets")
+	check(guard._bell.playing and guard.stage == GuardRoom.Stage.ALARM, "the alarm")
+	await _wait(120)
+	check(guard.woken[0].away == false and guard.woken[1].away == false and guard.woken[2].away, "two come first")
+	check(_goal() == "lobby", _goal())
+	await _walk(_way_to(Vector2(14.25, -2.0)))
+	var shots := 0
+	var downs := 0
+	for i in 5400:
+		if guard.stage == GuardRoom.Stage.CLEAR or player.wounds.is_dead():
+			break
+		downs += int(player._floored and i % 60 == 0)
+		var best: Sleepless = null
+		for one in guard.woken:
+			if not one.away and not one.dead and one.can_be_hurt() and player.gun._ray(player.head.global_position, one.middle()).is_empty():
+				if best == null or one.global_position.distance_to(player.global_position) < best.global_position.distance_to(player.global_position):
+					best = one
+		if best and not player.frozen and best.global_position.distance_to(player.global_position) < 5.5:
+			_look_at(best.middle() + Vector3(0.10, 0.12, 0))
+			if player.gun._rest == 0.0 and not player.gun.is_loading() and i % 30 == 0:
+				await _tap("shoot")
+				shots += 1
+		await physics_frame
+	check(guard.stage == GuardRoom.Stage.CLEAR, "all four are dead: %d shots, %d of 12 left, %d wounds, %.0f s" % [shots, player.gun.loaded + player.gun.spare, player.wounds.count, guard._since])
+	if guard.stage != GuardRoom.Stage.CLEAR:
+		for one in guard.woken:
+			print(one.name, " ", one.global_position, " away ", one.away, " dead ", one.dead, " state ", one.state)
+		return
+	check(not guard._bell.playing, "it is quiet")
+	await _wait(240)
+	check(SaveGame.read().get("lantern") == "the lobby", "saved: %s" % SaveGame.read().get("lantern"))
+	check(_says() == GuardRoom.SHE_SAYS[0], _says())
+	check(_goal() == "duty", _goal())
+
+
+## Six bullets, then he loads. The pipe is back in his hand when he hits.
+func _test_gun() -> void:
+	await _load_later("guard")
+	var guard: GuardRoom = level.get_node("GuardRoom")
+	check(not player.hud.touch.buttons.has("shoot"), "no button without it")
+	guard.give_gun(6, 6)
+	player.wake_at(Vector3(0, 0, -11.9), -PI / 2.0, false)
+	await _wait(10)
+	check(player.hud.touch.has("shoot") and player.hands._kind == Revolver.KIND, "it is in his hand")
+	var touch := player.hud.touch
+	for button: String in touch.buttons:
+		if button != "shoot":
+			var apart: float = touch.button_position("shoot").distance_to(touch.button_position(button))
+			check(apart > 84.0, "%.0f px from %s" % [apart, button])
+	var one: Sleepless = guard.woken[0]
+	one.come(Vector3(8.0, 0, -11.9), PI / 2.0)
+	await _wait(2)
+	_look_at(one.global_position + Vector3(0, 1.55, 0.3))
+	await _tap("shoot")
+	check(one.dead or one.wounds >= 5.0, "roughly aimed it hits: %.1f, dead %s" % [one.wounds, one.dead])
+	_look_at(Vector3(8, 3, -11))
+	for i in 5:
+		await _wait(36)
+		await _tap("shoot")
+	check(player.gun.loaded == 0 and player.gun.is_loading(), "empty, he loads")
+	await _tap("shoot")
+	check(player.gun.loaded == 0, "and cannot shoot meanwhile")
+	await _wait(130)
+	check(player.gun.loaded == 6 and player.gun.spare == 0, "six more")
+	await _tap("attack")
+	await _wait(3)
+	check(player.hands._kind == "pipe", "the pipe again: " + player.hands._kind)
+	await _wait(60)
+	for i in 6:
+		await _tap("shoot")
+		await _wait(36)
+	await _tap("shoot")
+	check(_says() == "No bullets.", _says())
+	await _wait(330)
+	check(player.hands._kind == "pipe", "after a while it is on his belt")
+
+
+## The last wound: black, and back to the last save.
+func _test_death() -> void:
+	await _load_later()
+	player.wake_at(Vector3(18, 0, -28), 0.0, false)
+	level.checkpoint("the X-ray booth")
+	await _wait(10)
+	check(SaveGame.read().get("lantern") == "the X-ray booth" and SaveGame.path.contains("craben_hospital"), SaveGame.path)
+	player.items.append("bandage")
+	player.wake_at(Vector3(18, 0, -14), 0.0, false)
+	await _wait(5)
+	for i in player.wounds.most() - 1:
+		player.bite(player.global_position + Vector3(0.5, 0, 0.5))
+	check(not player.frozen and not player.wounds.is_dead(), "bitten, he stays on his feet")
+	player.throw_down(player.global_position + Vector3.BACK)
+	check(player.wounds.is_dead(), "the last wound")
+	var first := level
+	await _wait(240)
+	check(not is_instance_valid(first), "the level starts again")
+	level = current_scene
+	player = level.get_node("Player")
+	doctor = level.doctor
+	check(player.global_position.distance_to(Vector3(18, 0, -28)) < 0.6 and not player.items.has("bandage") and player.wounds.count == 0, "from the save")
+	check(doctor.dead and not doctor._light.visible and doctor._puddle.visible, "the doctor lies where he fell")
+	check(_says().begins_with("You wake up at the X-ray booth"), _says())
+	check(player.items.has(Craben.KEY) and player.fight.count("pipe") == 1 and player.flashlight.visible, "with all that he had")
+	check(GameSession.character_id() == "harry", "as Harry")
+
+
+## Saved and loaded at each step. Waipu's own save stays as it is.
+func _test_saved() -> void:
+	var main := SaveGame.path
+	for stage: String in ["light", "dead", "films", "guard", "open", "clear"]:
+		if stage == "light":
+			_load(true)
+			level.give_light()
+		else:
+			await _load_later("films" if stage == "films" else "" if stage == "dead" else "guard")
+			if stage == "dead":
+				player.items.erase(Craben.KEY)
+		var guard: GuardRoom = level.get_node("GuardRoom")
+		if stage == "open":
+			guard.load_state({"stage": GuardRoom.Stage.OPEN, "read": true, "gun": []})
+		elif stage == "clear":
+			guard.load_state({"stage": GuardRoom.Stage.CLEAR, "read": true, "gun": [2, 3]})
+			for i in 4:
+				guard.woken[i].load_state({"dead": true, "at": [i, 0.0, -5.0], "facing": 1.0})
+			level.get_node("Revolver").free()
+		await _wait(30)
+		var goal := _goal()
+		level.checkpoint("here " + stage)
+		await _wait(5)
+		check(SaveGame.read().get("lantern") == "here " + stage, "saved: " + stage)
+		SaveGame.resuming = true
+		_load(true)
+		await _wait(30)
+		guard = level.get_node("GuardRoom")
+		check(_goal() == goal, "%s: %s again" % [stage, _goal()])
+		check(player.has_light and player.global_position.y > -0.1, "he stands there with his lamp")
+		match stage:
+			"light":
+				check(doctor.drinks and not player.wounds.deadly, "the doctor drinks")
+			"dead":
+				check(doctor.dead and level.has_node("Key"), "his key lies there")
+			"films":
+				check(level.get_node("Films")._hung[0].visible and level.get_node("LightBoxScreen").is_solved, "they hang there")
+			"open":
+				check(level.door(GuardRoom.SECURITY).was_opened and level.door(GuardRoom.SECURITY).opens_by_hand and player.gun == null, "the code stays right")
+			"clear":
+				check(player.gun.loaded == 2 and player.gun.spare == 3 and guard.woken.all(func(one: Sleepless) -> bool: return one.dead and not one.away), "four lie there, and he has five bullets")
+				check(level.door(GuardRoom.DUTY_ROOM[0]).locked_message == GuardRoom.DUTY_SOON, "somebody is behind the door")
+	level.free()
+	level = null
+	check(SaveGame.path == main and SaveGame.read().is_empty(), "nothing of it in the save of Waipu")
+	check(not SaveGame.read_of("craben_hospital").is_empty(), "but in its own")
+	DirAccess.remove_absolute(SaveGame.path_of("craben_hospital"))
+
+
+## The menu asks: go on, or start again.
+func _test_asks() -> void:
+	var before: int = ProjectSettings.get_setting("application/config/test_build")
+	ProjectSettings.set_setting("application/config/test_build", 51)
+	await _load_later()
+	level.checkpoint("the X-ray booth")
+	await _wait(10)
+	level.free()
+	level = null
+	for goes_on: bool in [true, false]:
+		change_scene_to_file("res://scenes/ui/main_menu.tscn")
+		await _wait(20)
+		check(current_scene.get_node("%Play").visible, "Waipu has no save of its own")
+		current_scene.get_node("%CrabenTest").pressed.emit()
+		await _wait(5)
+		var ask: AskContinue = current_scene.get_node("AskContinue")
+		current_scene.go_back()
+		await _wait(3)
+		check(not is_instance_valid(ask) and current_scene.name == "MainMenu", "back closes it")
+		current_scene.get_node("%CrabenTest").pressed.emit()
+		await _wait(5)
+		ask = current_scene.get_node("AskContinue")
+		var button: Button = ask.find_child("GoOn" if goes_on else "Again", true, false)
+		check(button.size.y >= 84.0, button.text)
+		button.pressed.emit()
+		await _wait(30)
+		check(current_scene is LoadingScreen and SaveGame.resuming == goes_on, "goes on: %s" % SaveGame.resuming)
+		SaveGame.resuming = false
+	DirAccess.remove_absolute(SaveGame.path_of("craben_hospital"))
+	ProjectSettings.set_setting("application/config/test_build", before)
+	GameSession.selected_map = null
+	GameSession.selected_character = null
+
+
+## Erol and Kent: kept in a file, never wrong, and worn on the stage and in the game.
+func _test_looks() -> void:
+	Looks.path = "user://looks_test_%d.cfg" % OS.get_process_id()
+	check(Looks.of("lukas").is_empty() and not Looks.can_dress("harry"), "nobody of the story can be dressed")
+	check(Looks.of("kent") == Looks.FIRST.kent, "as they come")
+	check(Looks.keep("kent", [3, 2, 1, 4, 5, 6]) == OK and Looks.of("kent") == [3, 2, 1, 4, 5, 6] and Looks.of("erol") == Looks.FIRST.erol, "kept, each his own")
+	for wrong: Variant in [null, "x", [1, 2], [99, -1, 2.5, "a", null, 3]]:
+		var good := Looks.clean("kent", wrong)
+		check(good.size() == 6 and good.all(func(one: Variant) -> bool: return one is int and one >= 0 and one < 8), "%s becomes %s" % [wrong, good])
+	GameSession.selected_map = load("res://maps/waipu_hospital.tres")
+	change_scene_to_file("res://scenes/ui/character_select.tscn")
+	await _wait(20)
+	for who: Array in [[4, "erol"], [5, "kent"]]:
+		var card: CharacterCard = current_scene.get_node("%Cards").get_child(who[0])
+		check(not card.disabled, "%s can be picked" % who[1])
+		card.button_pressed = true
+		card.pressed.emit()
+		await _wait(5)
+		var panel: LookPanel = current_scene.get_node("%Look")
+		check(panel.is_visible_in_tree() and panel.character_id == who[1], "with a look to choose")
+		panel._choose_part(1)
+		panel._choose_color(4)
+		check(Looks.of(who[1])[1] == 4, "a red shirt")
+	current_scene.get_node("%Start").pressed.emit()
+	await _wait(30)
+	check(GameSession.character_id() == "kent" and current_scene is LoadingScreen, "Kent goes to Waipu")
+	# In the game itself.
+	var body: SurvivorBody = load("res://scenes/characters/kent.tscn").instantiate()
+	root.add_child(body)
+	await _wait(3)
+	check(body.dressed_as == "kent", "his body wears it")
+	body.free()
+	DirAccess.remove_absolute(Looks.path)
+	Looks.path = "user://looks.cfg"
 	GameSession.selected_map = null
 	GameSession.selected_character = null
 

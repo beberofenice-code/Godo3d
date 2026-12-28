@@ -34,7 +34,7 @@ enum Phase { OFF, JOINING, LOBBY, LOADING, MATCH }
 
 const MOST := 3
 const NUMBERS: Array[String] = ["One", "Two", "Three"]
-const CHARACTERS: Array[String] = ["lukas", "pedro", "jose"]
+const CHARACTERS: Array[String] = ["lukas", "pedro", "jose", "erol", "kent"]
 ## Until a host must have answered, and until a guest must have said who he is, in ms.
 const PATIENCE := 6000
 ## Without a sign of life for so long, in ms, a phone counts as gone.
@@ -173,7 +173,7 @@ func host(map: MapData, online := false) -> String:
 	GameSession.selected_map = map
 	code = RoomCode.make(address, randi())
 	phase = Phase.LOBBY
-	_add(1, "lukas")
+	_add(1, "lukas", [])
 	return ""
 
 
@@ -235,8 +235,9 @@ func look_for_rooms() -> bool:
 	return finder.listen()
 
 
+## Again with the same one, once he has dressed him otherwise.
 func pick(character_id: String) -> void:
-	_pick.rpc_id(1, character_id)
+	_pick.rpc_id(1, character_id, Looks.of(character_id))
 
 
 func set_ready(on: bool) -> void:
@@ -372,13 +373,15 @@ func _measure() -> void:
 		_show_pings.rpc(pings)
 
 
-func _add(id: int, wish: String) -> void:
+func _add(id: int, wish: String, look: Array) -> void:
 	var slots := GameSession.players.values().map(func(one: Dictionary) -> int: return one.slot)
 	var slot := range(MOST).filter(func(i: int) -> bool: return i not in slots)[0] as int
 	var free := CHARACTERS.filter(func(one: String) -> bool: return not _is_taken(one))
+	var who: String = wish if wish in free else free[0]
 	GameSession.players[id] = {
 		"name": "Player_" + NUMBERS[slot],
-		"character_id": wish if wish in free else free[0],
+		"character_id": who,
+		"look": Looks.clean(who, look),
 		"slot": slot,
 		# There is nobody the host would have to wait for with it.
 		"ready": id == 1,
@@ -439,7 +442,7 @@ func _on_opened() -> void:
 		knocked.emit(FOUND)
 		return
 	phase = Phase.LOBBY
-	_add(1, "lukas")
+	_add(1, "lukas", [])
 	joined.emit()
 
 
@@ -478,12 +481,12 @@ func _on_peer_disconnected(id: int) -> void:
 
 
 func _on_connected() -> void:
-	_hello.rpc_id(1, version(), code, GameSession.character_id())
+	_hello.rpc_id(1, version(), code, GameSession.character_id(), Looks.of(GameSession.character_id()))
 
 
 ## A guest says who he is.
 @rpc("any_peer", "reliable")
-func _hello(his_version: String, his_code: String, wish: String) -> void:
+func _hello(his_version: String, his_code: String, wish: String, look: Array) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not is_host() or not _strangers.erase(id):
 		return
@@ -497,7 +500,7 @@ func _hello(his_version: String, his_code: String, wish: String) -> void:
 	elif GameSession.players.size() >= MOST:
 		why = FULL
 	if not why:
-		_add(id, wish)
+		_add(id, wish, look)
 		return
 	_refuse.rpc_id(id, why)
 	await get_tree().create_timer(1.0).timeout
@@ -555,10 +558,11 @@ func _show_pings(pings: Dictionary) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _pick(character_id: String) -> void:
+func _pick(character_id: String, look: Array) -> void:
 	var id := multiplayer.get_remote_sender_id()
-	if phase == Phase.LOBBY and GameSession.players.has(id) and character_id in CHARACTERS and not _is_taken(character_id):
+	if phase == Phase.LOBBY and GameSession.players.has(id) and character_id in CHARACTERS and (GameSession.players[id].character_id == character_id or not _is_taken(character_id)):
 		GameSession.players[id].character_id = character_id
+		GameSession.players[id].look = Looks.clean(character_id, look)
 		_share()
 
 

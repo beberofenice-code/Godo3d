@@ -103,6 +103,8 @@ var comes_close := 1.1
 var strike := ""
 ## What it gives of itself when it is hurt.
 var cry: AudioStream
+## So small that one swing of the pipe sweeps away all that stand together.
+var is_swept := false
 ## How badly it is hurt, see hurt(), and how badly it can be.
 var wounds := 0.0
 var enough := ENOUGH

@@ -146,14 +146,14 @@ class Mesh:
             for face in ([(s, a, b) for a, b in corners], [(a, s, b) for a, b in corners], [(a, b, s) for a, b in corners]):
                 self.quad([v[k] for k in face], color, weights, out_from=c, material=material)
 
-    def spike(self, base, tip, color, weights):
+    def spike(self, base, tip, color, weights, material='body'):
         """A tuft: triangle base points and a tip."""
         b = [np.asarray(p, float) for p in base]
         mid = (sum(b) + np.asarray(tip, float)) / 4
         for i in range(3):
-            self.tri((b[i], b[(i + 1) % 3], tip), color, weights, out_from=mid)
+            self.tri((b[i], b[(i + 1) % 3], tip), color, weights, out_from=mid, material=material)
 
-    def ribbon(self, points, width, color, weights, outward, lift=.006):
+    def ribbon(self, points, width, color, weights, outward, lift=.006, material='body'):
         """A strap along points. outward(point) gives the surface direction."""
         pts = [np.asarray(p, float) for p in points]
         rows = []
@@ -165,7 +165,7 @@ class Mesh:
             side *= width / 2 / np.linalg.norm(side)
             rows.append((p - side + o * lift, p + side + o * lift, o))
         for a, b in zip(rows, rows[1:]):
-            self.quad((a[0], a[1], b[1], b[0]), color, weights, out_dir=a[2] + b[2])
+            self.quad((a[0], a[1], b[1], b[0]), color, weights, out_dir=a[2] + b[2], material=material)
 
     def tube(self, points, radius, color, weights, n=5, sub=3, material='body'):
         """A round cord through points, thinner at both ends."""

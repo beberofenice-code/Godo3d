@@ -11,3 +11,4 @@ brief = "A woman called. She said: He is asking for you. Come to Craben."
 is_unlocked = false
 entry_scene_path = "res://scenes/craben/craben.tscn"
 pedro_calls = false
+own_save = true

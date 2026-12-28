@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/menu/icons/lock_small.svg" id="3"]
 
 [node name="CharacterCard" type="Button"]
-custom_minimum_size = Vector2(376, 95)
+custom_minimum_size = Vector2(376, 87)
 theme = ExtResource("1")
 theme_type_variation = &"SurvivorButton"
 toggle_mode = true

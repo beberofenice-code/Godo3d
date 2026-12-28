@@ -33,6 +33,11 @@ func show_character(character: CharacterData) -> void:
 	_beam.visible = model.has_shoulder_lamp()
 
 
+## He has other clothes on now.
+func dress() -> void:
+	model.dress(Looks.of(model.dressed_as))
+
+
 func turn(dragged: float) -> void:
 	turntable.rotation.y = wrapf(turntable.rotation.y + dragged * DRAG_TURN, -PI, PI)
 

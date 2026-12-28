@@ -12,7 +12,7 @@ const SAME_FLOOR := 1.6
 @export var map_id := ""
 @export var player: Player
 
-## Dr. Jose sent him back, rather than CONTINUE.
+## Whoever caught him sent him back, rather than CONTINUE.
 static var _was_caught := false
 
 ## The save belongs to this game: made in it, or continued from.
@@ -26,7 +26,21 @@ var _stateful := {}
 
 
 func _ready() -> void:
+	find_all()
+
+
+## Again, for a level that lays out things of its own.
+func find_all() -> void:
+	_lanterns.clear()
+	_doors.clear()
+	_things.clear()
+	_stateful.clear()
 	_find(owner)
+
+
+## Without a lantern: Craben saves by itself, see scripts/craben/craben.gd.
+func save_at(place: String, on_floor: String) -> void:
+	_write(place, on_floor)
 
 
 func _physics_process(_delta: float) -> void:
@@ -119,6 +133,10 @@ func _lantern_in_reach() -> Lantern:
 
 
 func _save(lantern: Lantern) -> void:
+	_write(lantern.save_name, lantern.save_floor)
+
+
+func _write(place: String, on_floor: String) -> void:
 	var at := player.global_position
 	var states := {}
 	for path: String in _stateful:
@@ -126,8 +144,8 @@ func _save(lantern: Lantern) -> void:
 	var result := SaveGame.write({
 		"map": map_id,
 		"character": GameSession.character_id(),
-		"lantern": lantern.save_name,
-		"floor": lantern.save_floor,
+		"lantern": place,
+		"floor": on_floor,
 		"position": [at.x, at.y, at.z],
 		"facing": player.rotation.y,
 		"crouched": player.crouched,

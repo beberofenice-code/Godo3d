@@ -36,6 +36,7 @@ func _ready() -> void:
 		first.button_pressed = true
 		_select(first.character)
 	_start.disabled = first == null
+	%Look.changed.connect(stage.dress)
 	%Turn.gui_input.connect(_on_turn_input)
 	%Back.pressed.connect(go_back)
 	_start.pressed.connect(_on_start)
@@ -52,6 +53,12 @@ func _select(character: CharacterData) -> void:
 	%JobTitle.text = character.job_title
 	%GearName.text = character.gear_name
 	%GearText.text = character.gear_text
+	var dressed := Looks.can_dress(character.character_id)
+	%Look.visible = dressed
+	%Gear.visible = not dressed
+	%Meters.visible = not dressed
+	if dressed:
+		%Look.show_look(character.character_id)
 	_show_meter(%Light, character.light)
 	_show_meter(%Repair, character.repair)
 	_show_meter(%Stealth, character.stealth)
@@ -75,5 +82,4 @@ func _on_turn_input(event: InputEvent) -> void:
 func _on_start() -> void:
 	GameSession.selected_character = selected
 	GameSession.selected_map = _map()
-	SaveGame.resuming = false
-	go_to(loading_scene)
+	start_level(loading_scene)

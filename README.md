@@ -14,6 +14,7 @@ They follow the sheets `docs/sketches/ui/00` to `04_pause_menu` and are in `scen
   Waipu Hospital opens the grey-box, until its own first scene is built. Change `entry_scene_path` in `maps/waipu_hospital.tres` then.
 - Character select: one card for each `.tres` in `characters/` that is listed in `characters` on `scenes/ui/character_select.tscn`.
   In the solo game Pedro and Jose are locked until it is finished as Lukas, and until they have a story: give them a `model_scene` then.
+- Erol and Kent belong to no story. The player chooses the color of their hair, shirt, pants and shoes, and whether they wear a cap and glasses: `scripts/looks.gd` keeps it, `scripts/ui/look_panel.gd` changes it, on the character screen and in the co-op lobby (LOOK), and teammates see it. `python3 tools/build_friends.py` builds both; `assets/characters/dyed.gdshader` colors them.
   Their stories are planned for an update after the release. Until then their cards say "Coming in a future update" once the game is finished.
   The ending calls `Progress.finish()` before its clip begins. That is kept in `user://progress.cfg`, which NEW GAME does not touch.
   The meters and the faster repair are words only so far. Who was picked is in `GameSession.selected_character`.
@@ -100,7 +101,7 @@ The test starts more copies of the game by itself (`tests/coop_friend.gd`) and l
 
 ## Craben Hospital, the second map
 
-The first floor stands and can be walked through, in test builds only: TEST: CRABEN HOSPITAL in the main menu, or Harry's card when a survivor is picked. Missions 1 and 2 can be played, with Harry and the first monster. No hiding places or saving yet. In the public version nothing of it can be reached. It is where the monsters of Waipu come from. The story is in `docs/story/craben_hospital.md`, the sheets are in `docs/sketches/craben/`: `00_overview`, one for each floor, `05_monsters` with Doc, Brian and Doctor Bella, `06_dr_clara` with the last boss, `07_missions` with the 20 missions, and `08_fighting` with Harry, the small monsters and the weapons.
+The first floor stands and can be walked through, in test builds only: TEST: CRABEN HOSPITAL in the main menu, or Harry's card when a survivor is picked. Missions 1 to 4 can be played, with Harry, the sleepless and the spills. No hiding places yet. In the public version nothing of it can be reached. It is where the monsters of Waipu come from. The story is in `docs/story/craben_hospital.md`, the sheets are in `docs/sketches/craben/`: `00_overview`, one for each floor, `05_monsters` with Doc, Brian and Doctor Bella, `06_dr_clara` with the last boss, `07_missions` with the 20 missions, and `08_fighting` with Harry, the small monsters and the weapons.
 
 - `tools/craben/plan.py` holds every room, door, thing, hiding place and weak wall in meters, with the axes of Waipu and the front doors at (0, 0). Change the hospital there, not on the sheets.
 - `python3 tools/craben/check.py` proves that it can be built and played: no gaps, no blocked doors, every hiding place within reach, a way round on every floor for the player and for a monster up to 1.9 m wide.
@@ -114,12 +115,14 @@ The building in the game, `scenes/craben/craben.tscn`, is made straight from the
 - `python3 tools/craben/textures.py` makes the pictures in `assets/craben` (about 40 s), `python3 tools/craben/map.py 1F` the map for the pause menu.
 - `python3 tools/craben/floor.py 1F 64` builds the floor and works out its lamplight with `light.c` (needs gcc; about 3 minutes on 4 cores, 30 s with 10 in place of 64 for a try). All lamps but the failing tubes are worked out beforehand, so they cost a phone next to nothing.
 - `godot --headless --path . --import`, then `godot --headless --path . -s tools/craben/build_floor.gd -- 1F` makes `scenes/craben/1F.scn` of it.
-- `scripts/craben/craben.gd` is the level. It tells the HUD, the pause menu and the map about its own rooms (`GameSession.building`) and never touches the save of Waipu.
+- `scripts/craben/craben.gd` is the level. It tells the HUD, the pause menu and the map about its own rooms (`GameSession.building`) and never touches the save of Waipu. It saves by itself after each step, as soon as nobody is after Harry, into a file of its own: `SaveGame.keep_apart()`. The menus ask whether to go on from there.
 - `scripts/craben/sleepless.gd` (`scenes/characters/sleepless.tscn`) is the doctor who drank. He is a `Hunter`, but he throws Harry down in place of catching him, and he can be killed: a blow into the light in his chest counts twice. `life` says how much he takes. His body comes from `tools/build_sleepless.py`, Harry's from `tools/build_harry.py`.
-- `scripts/craben/wounds.gd` counts Harry's wounds, draws the red edges and puts on bandages. Nothing kills him yet: the last wound never comes before there is saving in Craben.
+- `scripts/craben/wounds.gd` counts Harry's wounds, draws the red edges and puts on bandages. The first doctor cannot kill him. After that the last wound does, and he starts again from the last save.
+- `scripts/craben/films.gd` is mission 3: the three X-rays, `light_box_screen.gd` where they are put in order, the doctor in plaster and the four spills, `spill.gd` and `scenes/characters/spill.tscn`. `tools/build_spill.py` builds their model.
+- `scripts/craben/guard_room.gd` is mission 4: the pharmacy, the guards' book, the lock (`keypad_screen.gd`), the revolver (`revolver.gd`), the alarm and the four who come.
 - `scripts/craben/craben_goals.gd` is the goal line with its hints, `craben_steps.gd` the tips of the first minutes. `scripts/goal_keeper.gd` is what they share with Waipu.
-- `godot --headless --path . -s tools/craben/build_props.gd` makes the flashlight, the book, the bandage and the key, `tools/craben/bake_navigation.gd -- 1F` where the monsters can walk. Run that one again after `build_floor.gd`.
-- `tests/craben.gd` walks into every room, uses every door from both sides, runs against the walls, and plays missions 1 and 2 on foot. Run it again after each change of the plan.
+- `godot --headless --path . -s tools/craben/build_props.gd` makes the flashlight, the book, the bandage, the key, the films, the light box, the lock, the revolver and the bullets, `tools/craben/bake_navigation.gd -- 1F` where the monsters can walk. Run that one again after `build_floor.gd`.
+- `tests/craben.gd` walks into every room, uses every door from both sides, runs against the walls, and plays missions 1 to 4 on foot, with saving and dying. Run it again after each change of the plan.
 
 ## The quarantine shift
 

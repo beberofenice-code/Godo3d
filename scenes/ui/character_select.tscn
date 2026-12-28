@@ -1,9 +1,12 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Resource" path="res://characters/lukas.tres" id="1"]
 [ext_resource type="Resource" path="res://characters/pedro.tres" id="2"]
 [ext_resource type="Resource" path="res://characters/jose.tres" id="3"]
 [ext_resource type="Resource" path="res://characters/harry.tres" id="harry"]
+[ext_resource type="Resource" path="res://characters/erol.tres" id="erol"]
+[ext_resource type="Resource" path="res://characters/kent.tres" id="kent"]
+[ext_resource type="Script" path="res://scripts/ui/look_panel.gd" id="look"]
 [ext_resource type="Script" path="res://scripts/ui/character_data.gd" id="4"]
 [ext_resource type="Resource" path="res://maps/waipu_hospital.tres" id="5"]
 [ext_resource type="Script" path="res://scripts/ui/character_select.gd" id="6"]
@@ -28,7 +31,7 @@ spacing_glyph = 1
 
 [node name="CharacterSelect" type="CanvasLayer"]
 script = ExtResource("6")
-characters = Array[ExtResource("4")]([ExtResource("1"), ExtResource("2"), ExtResource("3"), ExtResource("harry")])
+characters = Array[ExtResource("4")]([ExtResource("1"), ExtResource("2"), ExtResource("3"), ExtResource("harry"), ExtResource("erol"), ExtResource("kent")])
 loading_scene = "res://scenes/ui/loading_screen.tscn"
 default_map = ExtResource("5")
 back_scene = "res://scenes/ui/map_select.tscn"
@@ -133,7 +136,7 @@ mouse_filter = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 394.0
 alignment = 1
-theme_override_constants/separation = 15
+theme_override_constants/separation = 8
 
 [node name="Middle" type="Control" parent="SafeArea64/Rows/Columns"]
 mouse_filter = 2
@@ -232,7 +235,14 @@ color = Color(0.1725, 0.2118, 0.2588, 1)
 custom_minimum_size = Vector2(0, 6)
 mouse_filter = 2
 
+[node name="Look" type="VBoxContainer" parent="SafeArea64/Rows/Columns/Side/Dossier/Lines"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+script = ExtResource("look")
+
 [node name="Gear" type="PanelContainer" parent="SafeArea64/Rows/Columns/Side/Dossier/Lines"]
+unique_name_in_owner = true
 mouse_filter = 2
 theme_type_variation = &"InsetPanel"
 
@@ -259,6 +269,7 @@ theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.7059, 0.7529, 0.7961, 1)
 
 [node name="Meters" type="VBoxContainer" parent="SafeArea64/Rows/Columns/Side/Dossier/Lines"]
+unique_name_in_owner = true
 mouse_filter = 2
 size_flags_vertical = 3
 alignment = 1

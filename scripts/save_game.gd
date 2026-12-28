@@ -1,5 +1,6 @@
 class_name SaveGame
-## The one save, in user://save.json. Only a lit lantern writes it, through LevelSave.
+## The save of Waipu Hospital, in user://save.json. Only a lit lantern writes it, through LevelSave. Craben Hospital has one
+## of its own beside it, see keep_apart().
 
 const VERSION := 1
 
@@ -9,6 +10,8 @@ static var resuming := false
 
 ## Where his own save lies while a try-out has the other one, see try_out(). Empty when none is on.
 static var _own_path := ""
+## Where the save of Waipu lies while the level of another map is there. Empty when none is.
+static var _main_path := ""
 
 
 ## Writes a second file first, so that a phone that dies halfway keeps the old save.
@@ -71,6 +74,32 @@ static func end_try_out() -> void:
 	erase()
 	path = _own_path
 	_own_path = ""
+
+
+## While the level of this map is there, all saving goes into a file of its own.
+static func keep_apart(map_id: String) -> void:
+	if _main_path.is_empty():
+		_main_path = path
+		path = path_of(map_id)
+
+
+static func back_to_main() -> void:
+	if not _main_path.is_empty():
+		path = _main_path
+		_main_path = ""
+
+
+static func path_of(map_id: String) -> String:
+	return (_main_path if _main_path else path).get_basename() + "_%s.json" % map_id
+
+
+## The save of another map, from outside of its level. Empty if there is none.
+static func read_of(map_id: String) -> Dictionary:
+	var before := path
+	path = path_of(map_id)
+	var data := read()
+	path = before
+	return data
 
 
 static func map_path(map_id: String) -> String:

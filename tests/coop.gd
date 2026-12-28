@@ -197,7 +197,7 @@ func _test_screen() -> void:
 	await _wait(0.1)
 	check(not bays[1].is_open and bays[1].get_node("%Who").text == "PEDRO" and bays[1].get_node("%State").text == "READY" and _text("Count") == "(2/2 READY)", "a friend shows up in the second bay")
 	var picks := current_scene.get_node("%Picks").get_children()
-	check(picks[1].disabled and picks[1].text == "PEDRO (TAKEN)" and not picks[0].disabled, "and PEDRO is taken")
+	check(picks[1].disabled and picks[1].text == "PEDRO\nTAKEN" and not picks[0].disabled, "and PEDRO is taken")
 	await until(func() -> bool: return _text("Ping") != "--", 4.0)
 	check(_text("Ping").ends_with(" ms") and current_scene.get_node("%PingBars").bars() == 4, "with his ping: %s" % _text("Ping"))
 

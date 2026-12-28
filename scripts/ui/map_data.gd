@@ -17,6 +17,8 @@ extends Resource
 @export_file("*.tscn") var entry_scene_path := ""
 ## Pedro calls while it loads.
 @export var pedro_calls := true
+## It is saved in a file of its own, see SaveGame.keep_apart().
+@export var own_save := false
 
 
 func can_enter() -> bool:

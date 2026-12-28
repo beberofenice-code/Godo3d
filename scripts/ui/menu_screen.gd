@@ -8,6 +8,8 @@ const FADE := 0.25
 @export_file("*.tscn") var back_scene := ""
 
 var _leaving := false
+var _asks: AskContinue
+var _was_quitting := false
 var _black := ColorRect.new()
 
 
@@ -40,7 +42,31 @@ func _unhandled_input(event: InputEvent) -> void:
 		go_back()
 
 
+## To the loading screen. Craben may have been saved: then he is asked first.
+func start_level(loading: String) -> void:
+	SaveGame.resuming = false
+	if GameSession.selected_map.own_save:
+		_asks = AskContinue.over(self, GameSession.selected_map.map_id)
+		if _asks:
+			_was_quitting = get_tree().quit_on_go_back
+			get_tree().quit_on_go_back = false
+			SaveGame.resuming = await _asks.answered
+	go_to(loading)
+
+
+## Back closes the question. False if there was none.
+func stop_asking() -> bool:
+	if not is_instance_valid(_asks):
+		return false
+	_asks.queue_free()
+	_asks = null
+	get_tree().quit_on_go_back = _was_quitting
+	return true
+
+
 func go_back() -> void:
+	if stop_asking():
+		return
 	if back_scene:
 		go_to(back_scene)
 

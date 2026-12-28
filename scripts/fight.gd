@@ -46,7 +46,7 @@ var _hit_once := false
 
 
 func _ready() -> void:
-	_show()
+	show_hand()
 
 
 func has_room() -> bool:
@@ -98,7 +98,7 @@ func to_break_free() -> Dictionary:
 func break_free(one: Dictionary) -> void:
 	may_break_free = false
 	belt.erase(one)
-	_show()
+	show_hand()
 
 
 func can_act() -> bool:
@@ -110,7 +110,7 @@ func take(kind: String, left: int) -> void:
 	_known[kind] = true
 	belt.append({"kind": kind, "left": left})
 	Sounds.on(_player, "take" if kind == "bottle" else "take_metal")
-	_show()
+	show_hand()
 	var info: Dictionary = Arms.KINDS[kind]
 	var says: String = info.does if DisplayServer.is_touchscreen_available() else info.does.replace("ATTACK", "the left mouse button")
 	_player.hud.show_message("%s. %s" % [info.name, says] if new else info.name + ".")
@@ -123,7 +123,7 @@ func carry(all: Array) -> void:
 		if Arms.KINDS.has(one.kind) and has_room():
 			belt.append({"kind": one.kind, "left": int(one.left)})
 	_stop()
-	_show()
+	show_hand()
 
 
 ## The player calls it while he is free to move.
@@ -136,6 +136,9 @@ func act(delta: float) -> void:
 	if not can_act():
 		_stop()
 		return
+	if _player.gun and (Input.is_action_just_pressed("throw") or Input.is_action_just_pressed("attack")):
+		_player.gun.put_away()
+		show_hand()
 	if Input.is_action_just_pressed("throw") and _rest == 0.0:
 		_throw()
 		return
@@ -174,12 +177,12 @@ func _stop() -> void:
 	if aiming:
 		aiming = false
 		_hands.aim(false)
-		_show()
+		show_hand()
 
 
-func _show() -> void:
+func show_hand() -> void:
 	var one := in_hand()
-	_hands.hold(one.kind if one else "")
+	_hands.hold(Revolver.KIND if _player.gun and _player.gun.is_out() else one.kind if one else "")
 
 
 # ---------------------------------------------------------------- near
@@ -211,6 +214,8 @@ func _land() -> void:
 			Settings.buzz(90)
 			LooseThings.it.heard(at, info.loud, hit)
 			has_hit(hit)
+			if info.move == "swing":
+				_sweep(info)
 			_wear(_with)
 		return
 	var ahead := -_player.head.global_basis.z
@@ -221,13 +226,22 @@ func _land() -> void:
 		Settings.buzz(40)
 
 
+## All the small ones at his feet go with it.
+func _sweep(info: Dictionary) -> void:
+	while true:
+		var other := _in_reach(info.near, true)
+		if other == null or not other.hurt(info.hurts, _player.global_position):
+			return
+		LooseThings.it.burst(other.middle(), false)
+
+
 ## The nearest of them before him that nothing stands in front of.
-func _in_reach(near: float) -> Hunter:
+func _in_reach(near: float, only_small := false) -> Hunter:
 	var eye := _player.head.global_position
 	var best: Hunter = null
 	var least := near
 	for one: Hunter in _player.get_tree().get_nodes_in_group("hunters"):
-		if not one.can_be_hurt():
+		if not one.can_be_hurt() or only_small and not one.is_swept:
 			continue
 		var to := one.middle() - eye
 		var flat := Vector2(to.x, to.z)
@@ -263,7 +277,7 @@ func _wear(one: Dictionary) -> void:
 	belt.erase(one)
 	_player.hud.show_message(info.breaks)
 	LooseThings.it.sound("clink", _player.head.global_position)
-	_show()
+	show_hand()
 
 
 # ---------------------------------------------------------------- far
@@ -273,7 +287,7 @@ func _throw() -> void:
 	belt.erase(one)
 	_rest = Arms.KINDS[one.kind].rest
 	_hands.hold(one.kind)
-	_hands.play("throw", _show)
+	_hands.play("throw", show_hand)
 	_whoosh.pitch_scale = randf_range(0.95, 1.1)
 	_whoosh.play()
 	Settings.buzz(25)

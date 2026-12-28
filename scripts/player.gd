@@ -73,6 +73,8 @@ var winded := false
 var has_light := true
 ## Only in Craben, see scripts/craben/wounds.gd. In Waipu whoever catches him has him.
 var wounds: Wounds
+## The revolver of the guard, once he has it. Only in Craben.
+var gun: Revolver
 ## Something holds on to him for so many seconds more: half as fast.
 var snagged := 0.0
 ## The heavy thing in his arms, in a quarantine shift.
@@ -217,6 +219,8 @@ func _physics_process(delta: float) -> void:
 		hands.play("reach")
 		target.interact(self)
 	if not frozen:
+		if gun:
+			gun.act(delta)
 		fight.act(delta)
 
 
@@ -466,6 +470,8 @@ func switch_light(on: bool) -> void:
 
 ## Somebody throws him on his back: a wound, a push away from there, and up again.
 func throw_down(from: Vector3) -> void:
+	if puzzle:
+		puzzle.step_back()
 	if frozen:
 		return
 	_floored = true
@@ -490,6 +496,8 @@ func throw_down(from: Vector3) -> void:
 	fall.parallel().tween_property(_eyes, "rotation:z", side * calm, THROWN_FOR)
 	fall.tween_property(head, "position:y", CRAWL_EYE + 0.05, 0.08)
 	fall.tween_property(head, "position:y", CRAWL_EYE, 0.10)
+	if wounds and wounds.is_dead():
+		return
 	fall.tween_interval(LIES_FOR)
 	fall.tween_property(head, "position:y", eye_height(), UP_AGAIN).set_trans(Tween.TRANS_SINE)
 	fall.parallel().tween_property(_eyes, "rotation:z", 0.0, UP_AGAIN).set_trans(Tween.TRANS_SINE)
@@ -497,6 +505,22 @@ func throw_down(from: Vector3) -> void:
 	await fall.finished
 	_floored = false
 	frozen = false
+
+
+## Something small has him by the leg: a wound, and he stays on his feet, unless it was the last one.
+func bite(from: Vector3) -> void:
+	if puzzle:
+		puzzle.step_back()
+	if frozen:
+		return
+	if wounds:
+		if wounds.count + 1 >= wounds.most() and wounds.deadly:
+			throw_down(from)
+			return
+		wounds.take()
+	Settings.buzz(160)
+	var side := signf(global_basis.x.dot(from - global_position))
+	jolt(Vector3(-0.09, 0.05 * side, 0.10 * side))
 
 
 ## On the floor, and not up again yet.

@@ -1,8 +1,13 @@
 class_name Craben
 extends Node3D
 ## Craben Hospital, the second map, on Friday 14 October 1988. Harry walks in through Emergency. So far the first floor and
-## missions 1 and 2 of docs/story/craben_missions.md: find a light, and kill the first of the sleepless. It has nothing to
-## do with the save of Waipu Hospital. tools/craben makes the building.
+## missions 1 to 4 of docs/story/craben_missions.md: find a light, and kill the first of the sleepless are here, the X-rays in
+## scripts/craben/films.gd, and the revolver in scripts/craben/guard_room.gd. tools/craben makes the building.
+##
+## It saves by itself after each step, into a file of its own, as soon as nobody is after him. There are no lanterns here.
+
+const MAP_ID := "craben_hospital"
+const FLOOR := "first floor"
 
 const NAME := "CRABEN HOSPITAL"
 const START := "the doors of Emergency"
@@ -28,6 +33,9 @@ const TOO_DARK := "It is pitch dark in there. Find a light first."
 ## solid up to 0.8 m, so this lies over its edges.
 const PLACES := [
 	["pipe", Vector3(25.0, 0.622, -18.45), 86.0, Vector3(1.86, 0.24, 1.08)],
+	["pipe", Vector3(23.2, 0.0, -36.4), 30.0, Vector3(0.9, 0.24, 0.9)],
+	["bottle", Vector3(-9.0, 0.925, -6.2), 0.0, Vector3(0.9, 0.4, 0.4)],
+	["bottle", Vector3(15.3, 0.925, -7.2), 0.0, Vector3(0.9, 0.4, 0.4)],
 ]
 const COFFEE := Color("2b1406")
 ## On the desk in the waiting room.
@@ -45,16 +53,25 @@ const HARRY_SAYS := "Harry: \"I pulled that boy out of the sea. He was still bre
 const HARRY_AFTER := 5.0
 ## The pipe scrapes on the bed. So long after it the doctor turns round, in s.
 const HEARS_PIPE := 2.4
+## Dead he lies so long, in s, until the level starts again from the save.
+const DEAD_FOR := 2.6
+const BLACK_AFTER := 1.7
 
 var has_read := false
 
+var _wants_save := ""
+
 @onready var _player: Player = $Player
 @onready var doctor: Sleepless = $Sleepless
-@onready var hall: DoubleDoor = _door(HALL)
+@onready var hall: DoubleDoor = door(HALL)
+@onready var saving: LevelSave = $Saving
 
 
 ## Before the player and the HUD wake up.
 func _enter_tree() -> void:
+	SaveGame.keep_apart(MAP_ID)
+	GameSession.selected_character = load(SaveGame.character_path("harry"))
+	Sleepless.is_known = false
 	var boxes: Dictionary[String, AABB] = {}
 	var names := {}
 	var all := $FirstFloor/Rooms.get_children()
@@ -72,6 +89,7 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	SaveGame.back_to_main()
 	GameSession.building = {}
 	GameSession.selected_character = null
 
@@ -85,13 +103,18 @@ func _ready() -> void:
 	hall.opens_by_hand = false
 	hall.locked_message = TOO_DARK
 	for title in WAYS_OUT:
-		var door := _door(title)
-		door.required_item = KEY
-		door.item_prompt = "Unlock the doors"
-		door.locked_message = LOCKED
+		lock(door(title), KEY, "Unlock the doors", LOCKED)
 	_lay_out()
+	$Films.lay_out()
+	$GuardRoom.lay_out()
 	doctor.died.connect(_drop_key)
 	$LooseThings.child_exiting_tree.connect(_on_taken)
+	_player.wounds.died.connect(_on_died)
+	saving.find_all()
+	if SaveGame.resuming:
+		saving.resume()
+		_after_resume()
+		return
 	await get_tree().create_timer(WELCOME_AFTER, false).timeout
 	_player.hud.show_message(WELCOME)
 	await get_tree().create_timer(WHY_AFTER - WELCOME_AFTER, false).timeout
@@ -99,24 +122,86 @@ func _ready() -> void:
 		_player.hud.show_message(WHY)
 
 
-func _door(title: String) -> DoubleDoor:
+func door(title: String) -> DoubleDoor:
 	return $FirstFloor/Doors.get_node(title)
+
+
+func lock(one: DoubleDoor, key: String, prompt: String, why: String) -> void:
+	one.required_item = key
+	one.item_prompt = prompt
+	one.locked_message = why
+
+
+# ---------------------------------------------------------------- saved
+
+## From here on. It waits until nobody is after him.
+func checkpoint(place: String) -> void:
+	_wants_save = place
+
+
+func _physics_process(_delta: float) -> void:
+	if _wants_save and is_quiet():
+		saving.save_at(_wants_save, FLOOR)
+		_wants_save = ""
+		_player.wounds.deadly = doctor.dead
+
+
+func is_quiet() -> bool:
+	return not _player.frozen and _player.is_on_floor() and $Films.stage != CrabenFilms.Stage.SPILLS \
+			and $GuardRoom.stage != GuardRoom.Stage.ALARM and get_tree().get_nodes_in_group("hunters").all(
+			func(one: Hunter) -> bool: return one.away or one.state == Hunter.State.PATROL)
+
+
+func save_state() -> Dictionary:
+	return {"light": _player.has_light, "lit": _player.flashlight.visible, "read": has_read}
+
+
+func load_state(state: Dictionary) -> void:
+	if state.light:
+		give_light()
+		_player.switch_light(state.lit)
+	has_read = state.read
+
+
+## Whoever is dead has left his key, if nobody took it yet.
+func _after_resume() -> void:
+	_wants_save = ""
+	_player.wounds.deadly = doctor.dead
+	if doctor.dead and not _player.items.has(KEY):
+		_drop_key()
+
+
+## Back to the last save, or to the start if there is none.
+func _on_died() -> void:
+	await get_tree().create_timer(BLACK_AFTER, false).timeout
+	_player.hud.show_black(true)
+	await get_tree().create_timer(DEAD_FOR - BLACK_AFTER, false).timeout
+	if not saving.go_back():
+		get_tree().reload_current_scene()
 
 
 ## The desk of the waiting room: the flashlight, the book, and a bandage.
 func _lay_out() -> void:
-	var lamp := _thing(Pickup.new(), "flashlight", Vector3(27.78, DESK, -9.22), 62.0, Vector3(0.36, 0.2, 0.3)) as Pickup
+	var lamp := thing(Pickup.new(), "flashlight", Vector3(27.78, DESK, -9.22), 62.0, Vector3(0.36, 0.2, 0.3)) as Pickup
 	lamp.item = LIGHT
 	lamp.prompt = "Take the flashlight"
 	lamp.taken_message = "A flashlight. It still works."
 	lamp.taken.connect(give_light)
-	var roll := _thing(Pickup.new(), "bandage", Vector3(28.22, DESK, -9.3), 0.0, Vector3(0.24, 0.22, 0.26)) as Pickup
+	var roll := thing(Pickup.new(), "bandage", Vector3(28.22, DESK, -9.3), 0.0, Vector3(0.24, 0.22, 0.26)) as Pickup
 	roll.item = Wounds.BANDAGE
 	roll.prompt = "Take the bandage"
 	roll.taken_message = "A bandage. It heals one wound."
+	var book := paper(PAGE)
+	thing(book, "register", Vector3(26.95, DESK, -9.2), 0.0, Vector3(0.6, 0.12, 0.4))
+	book.prompt = "Read the book"
+	book.says = PAGE_SAYS
+	book.read.connect(_on_read)
+
+
+## An open book, as the model register.res. The right page is written.
+func paper(text: String) -> CaseNote:
 	var book := CaseNote.new()
 	var page := Label3D.new()
-	page.name = "Text"
 	page.font = preload("res://assets/menu/fonts/barlow_condensed_600.woff2")
 	page.font_size = 40
 	page.outline_size = 0
@@ -130,29 +215,30 @@ func _lay_out() -> void:
 	page.visibility_range_end = 5.0
 	page.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.142, 0.034, 0.0))
 	book.add_child(page)
-	_thing(book, "register", Vector3(26.95, DESK, -9.2), 0.0, Vector3(0.6, 0.12, 0.4))
-	book.prompt = "Read the book"
-	book.text = PAGE
-	book.says = PAGE_SAYS
-	book.read.connect(_on_read)
+	# Its text goes on the page as soon as that has its name.
+	page.name = "Text"
+	book.text = text
+	return book
 
 
-## Something he can use, with a model of tools/craben/build_props.gd and a box for his hand.
-func _thing(body: StaticBody3D, model: String, at: Vector3, turn: float, reach: Vector3) -> StaticBody3D:
-	body.name = model.capitalize().replace(" ", "")
+## Something he can use, with a model of tools/craben/build_props.gd and a box for his hand. title: of its own, if there is
+## more than one of them, for the save. on_wall: the box is before it, not on top.
+func thing(body: StaticBody3D, model: String, at: Vector3, turn: float, reach: Vector3, title := "", on_wall := false) -> StaticBody3D:
+	body.name = title if title else model.capitalize().replace(" ", "")
 	body.collision_layer = LooseThings.REACH_LAYER
 	body.collision_mask = 0
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = reach
 	shape.shape = box
-	shape.position.y = reach.y / 2.0
+	shape.position = Vector3(0, 0, reach.z / 2.0) if on_wall else Vector3(0, reach.y / 2.0, 0)
 	body.add_child(shape)
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = load("res://assets/craben/%s.res" % model)
 	mesh.material_override = preload("res://assets/craben/loose.tres")
 	mesh.layers = LooseThings.LAYER
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh.name = "Mesh"
 	mesh.visibility_range_end = LooseThings.SEEN_TO
 	body.add_child(mesh)
 	body.position = at
@@ -166,6 +252,7 @@ func give_light() -> void:
 	_player.switch_light(true)
 	hall.opens_by_hand = true
 	hall.locked_message = ""
+	checkpoint("the waiting room")
 
 
 func _on_read() -> void:
@@ -187,8 +274,9 @@ func _on_taken(thing: Node) -> void:
 
 
 func _drop_key() -> void:
-	var key := _thing(Pickup.new(), "key", doctor.beside(), randf_range(0.0, 360.0), Vector3(0.5, 0.3, 0.5)) as Pickup
+	var key := thing(Pickup.new(), "key", doctor.beside(), randf_range(0.0, 360.0), Vector3(0.5, 0.3, 0.5)) as Pickup
 	key.item = KEY
 	key.prompt = "Take the doctor's key"
 	key.taken_message = MISSION_DONE
+	key.taken.connect(checkpoint.bind("the Emergency hall"))
 	Sounds.at(key, "take_key", Vector3.ZERO, 2.0)

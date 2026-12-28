@@ -32,6 +32,10 @@ const SHRUGS := 2.2
 ## Where the light sits on his chest, and how near to it he has to look, in m.
 const LIGHT_AT := Vector3(0, 0.045, 0.110)
 const LIGHT_WIDE := 0.24
+## After the three X-rays he knows what the light is, and hits it more easily. In his lamp it shines all the more.
+const KNOWN_WIDE := 1.5
+const KNOWN_SHINES := 0.9
+const LAMP_REACHES := 12.0
 
 ## In s, after his death: the light is out, he lies, the coffee has run out of him.
 const GOES_OUT := 1.7
@@ -45,6 +49,8 @@ const SHOULDERS := 0.28
 const SLIDES := 0.35
 
 const LIGHT_ENERGY := 1.1
+
+static var is_known := false
 
 ## On his round once he has noticed somebody. Until then he stands still.
 @export var walks: PackedVector3Array = []
@@ -129,6 +135,58 @@ func _wake_up() -> void:
 	_wake.play()
 
 
+## The alarm has woken him, wherever he comes from.
+func come(at: Vector3, facing: float) -> void:
+	turn_up(at, facing)
+	_start = global_transform
+	if drinks:
+		_wake_up()
+
+
+func show_body(on: bool) -> void:
+	super(on)
+	_light.visible = on
+	_halo.visible = on
+
+
+# ---------------------------------------------------------------- kept with the level
+
+func save_state() -> Dictionary:
+	return {"dead": dead, "at": [global_position.x, global_position.y, global_position.z], "facing": rotation.y}
+
+
+## Killed is killed. The others stand where they stood at first.
+func load_state(state: Dictionary) -> void:
+	if not state.dead:
+		return
+	if away:
+		_show_away(false)
+	global_position = Vector3(state.at[0], state.at[1], state.at[2])
+	rotation.y = state.facing
+	dead = true
+	drinks = false
+	_lie_at_once()
+	set_physics_process(false)
+
+
+func _lie_at_once() -> void:
+	remove_from_group("threats")
+	remove_from_group("hunters")
+	set_collision_layer_value(3, false)
+	set_collision_mask_value(2, false)
+	_gulp.stop()
+	_steps.stop()
+	_light.visible = false
+	_halo.visible = false
+	_glow.set_shader_parameter("bright", 0.0)
+	_animations.speed_scale = 1.0
+	_animations.play("Fall")
+	_animations.seek(_animations.current_animation_length, true)
+	_animations.pause()
+	_spill()
+	(_puddle.material_override as ShaderMaterial).set_shader_parameter("grown", 1.0)
+
+
 # ---------------------------------------------------------------- what he notices
 
 func hear(at: Vector3, carries: float) -> void:
@@ -199,7 +257,7 @@ func hits_home(from: Vector3, ahead: Vector3) -> bool:
 	var to := light.origin - from
 	if to.dot(light.basis.z) > 0.0:
 		return false
-	return to.length() < 0.1 or (to - ahead * maxf(to.dot(ahead), 0.0)).length() < LIGHT_WIDE
+	return to.length() < 0.1 or (to - ahead * maxf(to.dot(ahead), 0.0)).length() < LIGHT_WIDE * (KNOWN_WIDE if is_known else 1.0)
 
 
 func hurt(much: float, from: Vector3) -> bool:
@@ -292,7 +350,8 @@ func _spill() -> void:
 	var coffee: ShaderMaterial = _puddle.material_override.duplicate()
 	_puddle.material_override = coffee
 	coffee.set_shader_parameter("grown", 0.0)
-	create_tween().tween_property(coffee, "shader_parameter/grown", 1.0, RUNS_OUT).from(0.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if _dead_for > 0.0:
+		create_tween().tween_property(coffee, "shader_parameter/grown", 1.0, RUNS_OUT).from(0.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 ## Beside him, on the floor, on the side where there is more room: for what he drops.
@@ -321,9 +380,18 @@ func middle() -> Vector3:
 	return _light_place().origin
 
 
+func _in_his_lamp() -> bool:
+	if not player.flashlight.visible:
+		return false
+	var to := global_position + Vector3.UP * 1.2 - player.head.global_position
+	return to.length() < LAMP_REACHES and (-player.head.global_basis.z).angle_to(to) < 0.4
+
+
 func _place_parts(_delta: float) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	var bright := 0.86 + 0.14 * sin(now * 2.4) + 1.3 * _flare
+	if is_known and _in_his_lamp():
+		bright += KNOWN_SHINES
 	if dead:
 		# It stutters and goes out.
 		bright = maxf(0.0, 1.0 - _dead_for / GOES_OUT) * (1.0 if sin(now * 37.0) + sin(now * 23.0) > -0.4 else 0.25)

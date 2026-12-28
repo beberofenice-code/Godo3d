@@ -5,14 +5,22 @@ extends GoalKeeper
 const DESK := Vector3(27.6, 0, -9.0)
 const HALL := Vector3(22.5, 0, -10.4)
 const BED := Vector3(25.0, 0, -18.45)
+const XRAY := Vector3(25.5, 0, -29.0)
+const PHARMACY := Vector3(14.5, 0, -9.6)
+const CASHIER := Vector3(-11.0, 0, -3.9)
+const SECURITY := Vector3(8.0, 0, -2.6)
+const LOBBY := Vector3(0, 0, -4.6)
+const DUTY := Vector3(13, 0, -30)
 
 @onready var _level: Craben = get_parent()
+@onready var _films: CrabenFilms = $"../Films"
+@onready var _guard: GuardRoom = $"../GuardRoom"
 
 
 func next_step() -> Step:
 	var doctor := _level.doctor
 	if _has(Craben.KEY):
-		return Step.new("look_round", 2, "Look round the first floor", "The key opens the doors out of Emergency. Mission 3 comes in the next test version.")
+		return _films_step() if _films.stage != CrabenFilms.Stage.DONE else _guard_step()
 	if doctor.dead:
 		return Step.new("key", 2, "Take the doctor's key", "It fell on the floor beside him.").at_once()
 	if not doctor.drinks:
@@ -29,6 +37,37 @@ func next_step() -> Step:
 	return Step.new("hall", 1, "Open the doors to the Emergency hall", "The doors in the same wall as the desk, on its left.")
 
 
+func _films_step() -> Step:
+	match _films.stage:
+		CrabenFilms.Stage.SEARCH:
+			var have := _player.items.count(CrabenFilms.FILM)
+			if have < 3:
+				return Step.new("films", 3, "Find the three X-rays (%d of 3)" % have, "They lie in the X-ray room, off the east corridor.",
+						"One lies on the X-ray table, one on the floor left of it, and one on the floor near the cabinet.")
+			return Step.new("order", 3, "Put the X-rays in order", "The light box hangs in the small room beside them. Each film has a time in its corner.",
+					"From left to right: 08:10, 13:40, 19:05. Then switch the box on.")
+		CrabenFilms.Stage.HUNG:
+			return Step.new("plaster", 3, "Look in the Plaster room", "Its door is in the back wall of the X-ray room. Somebody stands in there, all in plaster.",
+					"The key is on his coat. Have the pipe ready, and look at the sink.")
+	return Step.new("spills", 3, "Kill what comes out of the sink", "One hit is enough. They bite and draw back: hit them then, or let them come to a door.").at_once()
+
+
+func _guard_step() -> Step:
+	match _guard.stage:
+		GuardRoom.Stage.CLEAR:
+			return Step.new("duty", 5, "Go to the duty room", "It is in the north corridor, near its east end.")
+		GuardRoom.Stage.ALARM:
+			return Step.new("lobby", 4, "Get out of the lobby alive", "Four of them, two and two. Keep the benches between you. One bullet into the light is worth two.").at_once()
+		GuardRoom.Stage.OPEN:
+			return Step.new("gun", 4, "Take the guard's revolver", "It lies on the desk in the security room, and six more bullets beside it. Take a breath first: the alarm will go off.")
+	if not _level.door(GuardRoom.PHARMACY).was_opened:
+		return Step.new("pharmacy", 4, "Get bandages from the pharmacy", "The pharmacy is off the south corridor, near its east end.")
+	if not _guard.has_read:
+		return Step.new("guards", 4, "Get the guard's revolver", "The security room, off the lobby, has a lock with a code. The guards write everything down: their book is at the cashier.",
+				"The book lies on a desk at the cashier, on the other side of the lobby.")
+	return Step.new("code", 4, "Open the security room", "When was she carried out? They write everything down.", "September 8: type 0908.")
+
+
 func places() -> Array:
 	if step == null or Difficulty.now() == "hard":
 		return []
@@ -41,4 +80,20 @@ func places() -> Array:
 			return [BED]
 		"fight", "key":
 			return [_level.doctor.global_position]
+		"films":
+			return [XRAY]
+		"order":
+			return [CrabenFilms.BOX]
+		"plaster", "spills":
+			return [CrabenFilms.DOCTOR]
+		"pharmacy":
+			return [PHARMACY]
+		"guards":
+			return [CASHIER, SECURITY]
+		"code", "gun":
+			return [SECURITY]
+		"lobby":
+			return [LOBBY]
+		"duty":
+			return [DUTY]
 	return []

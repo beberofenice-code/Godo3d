@@ -3,13 +3,18 @@ extends Node
 ## What Harry can take, sheet 08_fighting: three wounds, on EASY four and on HARD two. Red edges on the screen show how many
 ## he has. A bandage heals one: it takes four seconds, and he is slow and cannot fight meanwhile.
 ##
-## So far nothing kills him: in the first missions they only throw him down, and the last wound never comes.
+## The first doctor cannot kill him: he only throws him down, and the last wound never comes. After that the last one is the
+## last one, and he starts again where the level saved, see scripts/craben/craben.gd.
+
+signal died
 
 const BANDAGE := "bandage"
 const TAKES := 4.0
 const EDGES := preload("res://assets/craben/wounds.gdshader")
 
 var count := 0
+## The last wound counts.
+var deadly := false
 
 var _wraps := 0.0
 var _shown := 0.0
@@ -51,11 +56,20 @@ func is_wrapping() -> bool:
 	return _wraps > 0.0
 
 
+func is_dead() -> bool:
+	return count >= most()
+
+
 ## One more.
 func take() -> void:
-	count = mini(count + 1, most() - 1)
+	if is_dead():
+		return
+	count = mini(count + 1, most() if deadly else most() - 1)
 	_flash = 1.0
 	_stop()
+	if is_dead():
+		died.emit()
+		return
 	if not _told and _player.items.has(BANDAGE):
 		_told = true
 		_player.hud.show_message("You are hurt. " + ("Tap the bandage down there" if DisplayServer.is_touchscreen_available() else "Press H") + " to heal a wound.")

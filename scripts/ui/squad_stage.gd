@@ -12,8 +12,8 @@ const FILLS := 0.80
 @export var ghost: Material
 
 var _spots: Array[Node3D] = []
-## slot -> what stands there: [character_id, is a ghost]
-var _shown: Array[Array] = [["", false], ["", false], ["", false]]
+## slot -> what stands there: [character_id, is a ghost, his look]
+var _shown: Array[Array] = [["", false, []], ["", false, []], ["", false, []]]
 var _bodies: Array[SurvivorBody] = [null, null, null]
 
 @onready var _camera: Camera3D = $Camera
@@ -44,8 +44,8 @@ func fit(middles: PackedFloat32Array, height: float) -> void:
 		_spots[slot].position.x = middles[slot] / height * meters
 
 
-func show_survivor(slot: int, character: CharacterData, is_ghost: bool) -> void:
-	var now := [character.character_id, is_ghost]
+func show_survivor(slot: int, character: CharacterData, is_ghost: bool, look := []) -> void:
+	var now := [character.character_id, is_ghost, look]
 	if _shown[slot] == now:
 		return
 	_shown[slot] = now
@@ -54,6 +54,7 @@ func show_survivor(slot: int, character: CharacterData, is_ghost: bool) -> void:
 	var body: SurvivorBody = character.body_scene.instantiate()
 	_spots[slot].add_child(body)
 	body.rotation.y = PI
+	body.dress(look)
 	body.set_layer(1)
 	body.set_lamp(not is_ghost)
 	_bodies[slot] = body

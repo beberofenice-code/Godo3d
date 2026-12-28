@@ -50,6 +50,8 @@ func _ready() -> void:
 
 
 func go_back() -> void:
+	if stop_asking():
+		return
 	if _settings.visible:
 		_settings.go_back()
 	elif _ask.visible:
@@ -90,12 +92,11 @@ func _on_third_floor_test() -> void:
 	_resume(SaveGame.read())
 
 
-## Only in a test build: the second map, as far as it is built. Nothing of it is saved.
+## Only in a test build: the second map, as far as it is built. It has a save of its own.
 func _on_craben_test() -> void:
 	GameSession.selected_map = craben
 	GameSession.selected_character = harry
-	SaveGame.resuming = false
-	go_to(loading_scene)
+	start_level(loading_scene)
 
 
 func _resume(save: Dictionary) -> void:

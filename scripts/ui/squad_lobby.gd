@@ -46,6 +46,9 @@ func _ready() -> void:
 	%CloseInvite.pressed.connect(func() -> void: %InvitePanel.hide())
 	join_panel.chosen.connect(_on_code)
 	join_panel.cancelled.connect(_on_join_cancelled)
+	%DressUp.pressed.connect(_dress_up)
+	%CloseLook.pressed.connect(func() -> void: %LookOver.hide())
+	%Look.changed.connect(func() -> void: _net.pick(%Look.character_id))
 	for bay: SquadBay in _bays:
 		bay.invited.connect(_invite)
 	for character in characters:
@@ -74,6 +77,8 @@ func say(text: String) -> void:
 func go_back() -> void:
 	if %InvitePanel.visible:
 		%InvitePanel.hide()
+	elif %LookOver.visible:
+		%LookOver.hide()
 	elif join_panel.visible:
 		_on_join_cancelled()
 	elif not _leaving:
@@ -164,6 +169,12 @@ func _on_pick(character_id: String) -> void:
 	_show_team()
 
 
+## Whoever belongs to no story wears what he likes. The others see it at once.
+func _dress_up() -> void:
+	%Look.show_look(_net.me().character_id)
+	%LookOver.show()
+
+
 func _on_start() -> void:
 	if _net.is_host():
 		_net.start_match()
@@ -228,7 +239,7 @@ func _show_team() -> void:
 		if ids:
 			var who := _character(team[ids[0]].character_id)
 			bay.show_player(ids[0], who)
-			stage.show_survivor(slot, who, false)
+			stage.show_survivor(slot, who, false, team[ids[0]].look)
 		else:
 			var who: CharacterData = free.pop_front()
 			bay.show_open(who, hosting)
@@ -237,7 +248,10 @@ func _show_team() -> void:
 		var owner_id: int = taken.get(characters[i].character_id, 0)
 		_picks[i].button_pressed = here and owner_id == _net.my_id()
 		_picks[i].disabled = not here or owner_id != 0 and owner_id != _net.my_id()
-		_picks[i].text = characters[i].display_name.to_upper() + (" (TAKEN)" if here and _picks[i].disabled else "")
+		_picks[i].text = characters[i].display_name.to_upper() + ("\nTAKEN" if here and _picks[i].disabled else "")
+	%DressUp.visible = here and Looks.can_dress(_net.me().get("character_id", ""))
+	if not %DressUp.visible:
+		%LookOver.hide()
 	_show_start(here, hosting)
 
 

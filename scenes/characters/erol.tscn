@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/erol/erol.glb" id="1"]
+[ext_resource type="Script" path="res://scripts/survivor_body.gd" id="2"]
+[ext_resource type="Material" path="res://assets/characters/harry/body.tres" id="3"]
+
+[node name="Erol" type="Node3D"]
+script = ExtResource("2")
+body_material = ExtResource("3")
+lamp_bone = "LeftHand"
+lamp_at = Vector3(-0.028, -0.261, 0.01)
+dressed_as = "erol"
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)

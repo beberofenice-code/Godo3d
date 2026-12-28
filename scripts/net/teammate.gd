@@ -47,6 +47,7 @@ func setup(id: int, who: CharacterData) -> void:
 	body = who.body_scene.instantiate()
 	add_child(body)
 	body.set_layer(SurvivorBody.OTHERS_LAYER)
+	body.dress(Looks.clean(who.character_id, GameSession.players.get(id, {}).get("look")))
 	visible = false
 
 

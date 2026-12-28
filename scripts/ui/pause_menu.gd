@@ -159,8 +159,7 @@ func _fill() -> void:
 		%Where.text = "NOT IN CO-OP"
 		%AskText.text = "You are the host: the match ends for everybody." if Network.it.is_host() else "The others play on without you."
 	if GameSession.building:
-		%Where.text = "NOT YET IN THIS HOSPITAL"
-		%AskText.text = "You will start again at %s." % GameSession.building.start
+		%AskText.text = "CONTINUE brings you back to %s." % save.lantern if save else "You will start again at %s." % GameSession.building.start
 	%ItemName.text = "NOTHING"
 	%ItemDoes.text = "Your pockets are empty."
 	if all:
