@@ -74,6 +74,12 @@ func _test_credits() -> void:
 	current_scene.get_node("%Credits").pressed.emit()
 	await _frames(30)
 	check(_credits() == text, "opened again they are there once")
+	# Gone again before all of it is there.
+	await _open(MENU)
+	current_scene.get_node("%Credits").pressed.emit()
+	await _frames(5)
+	await _open(MENU)
+	check(current_scene.get_node("%Licenses").text == "", "leaving in the middle of it is fine")
 
 
 func _test_game() -> void:

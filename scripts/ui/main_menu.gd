@@ -136,17 +136,19 @@ func _list_licenses() -> void:
 				owners[whose] = true
 			licenses[files.license] = true
 		parts.append("%s: © %s. %s" % [part.name, ", ".join(owners.keys()), ", ".join(licenses.keys())])
-	await _add_license("PARTS OF THE ENGINE", parts)
+	var chapters := {"PARTS OF THE ENGINE": parts}
 	var texts := Engine.get_license_info()
 	for license: String in texts:
-		await _add_license(license.to_upper(), texts[license].split("\n\n"))
-
-
-func _add_license(title: String, paragraphs: PackedStringArray) -> void:
-	_add_text(&"Hot", title)
-	for i in range(0, paragraphs.size(), PARAGRAPHS):
-		_add_text(&"Note", "\n\n".join(paragraphs.slice(i, i + PARAGRAPHS)))
-		await get_tree().process_frame
+		chapters[license.to_upper()] = texts[license].split("\n\n")
+	for title: String in chapters:
+		_add_text(&"Hot", title)
+		var paragraphs: PackedStringArray = chapters[title]
+		for i in range(0, paragraphs.size(), PARAGRAPHS):
+			_add_text(&"Note", "\n\n".join(paragraphs.slice(i, i + PARAGRAPHS)))
+			await get_tree().process_frame
+			# He may be in another menu by now.
+			if not is_inside_tree():
+				return
 
 
 func _add_text(style: StringName, text: String) -> void:

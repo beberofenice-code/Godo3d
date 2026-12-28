@@ -374,24 +374,27 @@ func _test_sizes() -> void:
 	_make_save()
 	for shape: Vector2i in [Vector2i(960, 720), Vector2i(1280, 720), Vector2i(1559, 720), Vector2i(1680, 720)]:
 		root.size = shape
-		await _open(MENU)
-		for asking: bool in [false, true]:
-			current_scene.get_node("%AskNewGame").visible = asking
-			await _frames(3)
-			var under: Node = current_scene.get_node("%AskNewGame") if asking else current_scene.get_node("SafeArea")
-			var areas: Array[Rect2] = []
-			for button: Button in under.find_children("*", "Button", true, false):
-				if button.is_visible_in_tree():
-					var area := button.get_global_rect()
-					areas.append(area.grow_individual(0, 8, 0, 8) if button is TallTouchButton else area)
-			var good := areas.size() == (2 if asking else 6)
-			for i in areas.size():
-				good = good and areas[i].size.y >= TOUCH and root.get_visible_rect().encloses(areas[i])
-				for j in i:
-					good = good and not areas[i].grow(-0.5).intersects(areas[j])
-			for label: Label in under.find_children("*", "Label", true, false):
-				good = good and (not label.is_visible_in_tree() or root.get_visible_rect().encloses(label.get_global_rect()))
-			check(good, "%s fits %d x %d" % ["the question" if asking else "the menu with a save", shape.x, shape.y])
+		# As the players have it, and with the button of the test builds.
+		for test_build: int in [0, 1]:
+			ProjectSettings.set_setting("application/config/test_build", test_build)
+			await _open(MENU)
+			for asking: bool in [false, true]:
+				current_scene.get_node("%AskNewGame").visible = asking
+				await _frames(3)
+				var under: Node = current_scene.get_node("%AskNewGame") if asking else current_scene.get_node("SafeArea")
+				var areas: Array[Rect2] = []
+				for button: Button in under.find_children("*", "Button", true, false):
+					if button.is_visible_in_tree():
+						var area := button.get_global_rect()
+						areas.append(area.grow_individual(0, 8, 0, 8) if button is TallTouchButton else area)
+				var good := areas.size() == (2 if asking else 5 + test_build)
+				for i in areas.size():
+					good = good and areas[i].size.y >= TOUCH and root.get_visible_rect().encloses(areas[i])
+					for j in i:
+						good = good and not areas[i].grow(-0.5).intersects(areas[j])
+				for label: Label in under.find_children("*", "Label", true, false):
+					good = good and (not label.is_visible_in_tree() or root.get_visible_rect().encloses(label.get_global_rect()))
+				check(good, "%s fits %d x %d%s" % ["the question" if asking else "the menu with a save", shape.x, shape.y, ", test build" if test_build else ""])
 	_finished = true
 
 
