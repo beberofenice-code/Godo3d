@@ -11,7 +11,7 @@ const LEVEL := "res://scenes/craben/craben.tscn"
 ## How fine the grid is that he walks on, in m.
 const STEP := 0.25
 ## Behind doors that say why not.
-const SHUT_ROOMS: Array[String] = ["B1003 ", "B1004 ", "B1005 ", "B1006 ", "B1011 "]
+const SHUT_ROOMS: Array[String] = ["B1003 ", "B1004 ", "B1005 ", "B1006 ", "B1011 ", "B1014 "]
 
 var level: Craben
 var player: Player
@@ -151,6 +151,8 @@ func _go_below(missions := false) -> void:
 	level.get_node("Archive")._open_store()
 	for title in GeneratorRoom.BOLTED:
 		level.door_below(title).bolted = false
+	for title: String in SealedRoom.COLD + SealedRoom.CHANGING:
+		level.door_below(title).required_item = ""
 	level.get_node("Basement").visible = true
 	player.wake_at(Vector3(18, deep, -10), 0.0, false)
 	await _wait(10)
@@ -567,7 +569,7 @@ func _test_menu() -> void:
 	var map: MapScreen = menu.get_node("Map")
 	menu._on_map()
 	check(map.view.floor == 1 and (map.floors[2] as Button).disabled == false, "the map shows this floor")
-	check((map.floors[0] as Button).disabled and not (map.floors[3] as Button).disabled, "and the basement, but no other")
+	check(not (map.floors[0] as Button).disabled and not (map.floors[3] as Button).disabled, "and the third floor and the basement")
 	(map.floors[3] as Button).pressed.emit()
 	await _wait(3)
 	check(map.view.floor == 0, "the map of the basement")

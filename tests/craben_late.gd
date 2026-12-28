@@ -772,7 +772,7 @@ func _test_spin() -> void:
 	check(await _goal() == "syringes", await _goal())
 	await _use(level.get_node("Syringes"), Vector3(0.25, 0, -33.8), Vector3.UP * 0.03)
 	check(player.items.count(Laboratory.SERUM) == 3 and lab.stage == Laboratory.Stage.DONE, "three syringes")
-	check(await _saved("the laboratory") and await _goal() == "next", await _goal())
+	check(await _saved("the laboratory") and await _goal() == "second", await _goal())
 
 
 # ---------------------------------------------------------------- saving
