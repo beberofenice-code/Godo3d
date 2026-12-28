@@ -1,7 +1,8 @@
 class_name Satchel
 extends Control
 ## What Lukas carries, in tiles at the bottom: four, and more once he has more kinds of things. A red bar marks the thing that fits what he is looking at.
-## Tapping a tile says what it is for. Tapping the spare battery puts it in the lamp.
+## Tapping a tile says what it is for. Tapping the spare battery puts it in the lamp, and a
+## bandage goes round a wound.
 
 const TILES := 4
 const MOST := 7
@@ -35,7 +36,7 @@ func _process(_delta: float) -> void:
 	_kinds = Items.kinds(_player.items)
 	tiles = clampi(_kinds.size(), TILES, MOST)
 	# With the light nearly gone, the spare is what he needs.
-	var marked := wanted if wanted else Lamp.SPARE if _player.lamp.is_weak() else ""
+	var marked := wanted if wanted else Lamp.SPARE if _player.lamp.is_weak() else Wounds.BANDAGE if _player.wounds and _player.wounds.count else ""
 	var state := [_player.items.duplicate(), marked]
 	if state != _drawn:
 		_drawn = state
@@ -61,6 +62,8 @@ func tap(i: int) -> void:
 		return
 	if _kinds[i] == Lamp.SPARE:
 		_player.lamp.change()
+	elif _kinds[i] == Wounds.BANDAGE and _player.wounds:
+		_player.wounds.wrap_up()
 	else:
 		var info := Items.info(_kinds[i])
 		_hud.show_message("%s. %s" % [info.name, info.does])

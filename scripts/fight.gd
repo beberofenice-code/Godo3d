@@ -20,6 +20,8 @@ const HELPS := deg_to_rad(9.0)
 const HELPS_TO := 16.0
 ## Out of his hand, seen from his eyes.
 const LEAVES := Vector3(0.16, -0.06, -0.35)
+## A blow into the weak spot counts so many times, see Hunter.hits_home().
+const HOME := 2.0
 ## A blow against a wall is heard this far, in m.
 const WALL := 1.7
 const WALL_LOUD := 9.0
@@ -100,7 +102,7 @@ func break_free(one: Dictionary) -> void:
 
 
 func can_act() -> bool:
-	return not belt.is_empty() and _player.hauling == null
+	return not belt.is_empty() and _player.hauling == null and not (_player.wounds and _player.wounds.is_wrapping())
 
 
 func take(kind: String, left: int) -> void:
@@ -201,7 +203,8 @@ func _land() -> void:
 	var hit := _in_reach(info.near)
 	if hit:
 		var at := hit.middle()
-		if hit.hurt(info.hurts, _player.global_position):
+		var home := hit.hits_home(eye, -_player.head.global_basis.z)
+		if hit.hurt(info.hurts * (HOME if home else 1.0), _player.global_position):
 			LooseThings.it.burst(at + (eye - at).normalized() * 0.25, false)
 			LooseThings.it.sound("hit", at)
 			_player.jolt(Vector3(0.03, 0.0, -0.03))
@@ -245,7 +248,7 @@ func _ray(from: Vector3, to: Vector3) -> Dictionary:
 ## The first time he reads what it is good for.
 func has_hit(one: Hunter) -> void:
 	if not _hit_once and one.state == Hunter.State.HURT:
-		_player.hud.show_message("It staggers! Hit it again, or run.")
+		_player.hud.show_message(one.first_hit())
 	_hit_once = true
 
 

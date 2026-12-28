@@ -25,6 +25,8 @@ const LATER_NOTE := "Coming in a future update"
 @export_group("Story")
 ## Stands on the pedestal. Leave it empty until there is a story to play: the card stays locked.
 @export var model_scene: PackedScene
+## His story plays here, not on the map that was picked.
+@export var own_map: MapData
 
 @export_group("Co-op")
 ## His body in a match, where nobody is locked.
@@ -34,12 +36,17 @@ const LATER_NOTE := "Coming in a future update"
 
 
 func can_play() -> bool:
-	return model_scene != null and _is_unlocked()
+	return model_scene != null and _is_unlocked() and (own_map == null or _is_open(own_map))
 
 
 ## What the card says while it is locked.
 func locked_note() -> String:
 	return LATER_NOTE if _is_unlocked() else UNLOCK_NOTE % unlocked_by.capitalize()
+
+
+## In a test build also what is not finished yet.
+func _is_open(map: MapData) -> bool:
+	return map.can_enter() or ProjectSettings.get_setting("application/config/test_build", 0) > 0
 
 
 func _is_unlocked() -> bool:

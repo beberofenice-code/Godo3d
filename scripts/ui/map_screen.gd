@@ -28,7 +28,7 @@ func _ready() -> void:
 
 
 func open() -> void:
-	var known: Goals = get_tree().get_first_node_in_group("goals")
+	var known: GoalKeeper = get_tree().get_first_node_in_group("goals")
 	_goals = known.places() if known else []
 	view.goals = _goals
 	view.him = player.global_position

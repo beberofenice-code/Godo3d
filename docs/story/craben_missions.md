@@ -1,6 +1,6 @@
 # Craben Hospital: the 20 missions
 
-Written by `tools/craben/missions.py`, which also walks them on the floor plan and proves that every place can be reached and every key is found before its door. The fights have to be tried in the game. Change them there. Nothing of it is in the game yet. All of it is a proposal, made from the story in `craben_hospital.md`.
+Written by `tools/craben/missions.py`, which also walks them on the floor plan and proves that every place can be reached and every key is found before its door. The fights have to be tried in the game. Change them there. Missions 1 and 2 are in the game, in test builds. All of it is a proposal, made from the story in `craben_hospital.md`.
 
 The player is **Harry**, the man who pulled Aliebel out of the sea. It is Friday, October 14, 1988, seven in the evening.
 
@@ -22,7 +22,7 @@ Missions 1 to 5, first floor.
 
 - Story: The phone rang at Harry's house. A woman said: "He is asking for you. Come to Craben." Harry is the man who pulled Aliebel out of the sea.
 - How it goes: The tips of the first minute: walk, look, take, light. The name of everybody else in the book has a time behind it.
-- Hint: A flashlight stands on the desk under the window.
+- Hint: A flashlight lies on the desk, below the notice board.
 - Found: flashlight, 1 bandage
 
 ### 2. The first one
@@ -32,7 +32,7 @@ Missions 1 to 5, first floor.
 1. Take the iron pipe from the bed (Emergency hall, 1F)
 2. Kill the doctor, take his key (Emergency hall, 1F)
 
-- Fight: One sleepless. It cannot kill Harry in this mission, only throw him down.
+- Fight: One sleepless. This first one takes twice as much as the others: four blows, or two into the light. It cannot kill Harry in this mission, only throw him down.
 - Hint: The light in his chest is where it hurts him.
 - Monsters: 1 sleepless
 - Found: iron pipe, Emergency key

@@ -103,8 +103,10 @@ var comes_close := 1.1
 var strike := ""
 ## What it gives of itself when it is hurt.
 var cry: AudioStream
-## How badly it is hurt, see hurt().
+## How badly it is hurt, see hurt(), and how badly it can be.
 var wounds := 0.0
+var enough := ENOUGH
+var heals := HEALS
 
 var _staggers := 0.0
 var _lean := 0.0
@@ -373,6 +375,16 @@ func can_be_hurt() -> bool:
 	return not (asleep or away or still or holds)
 
 
+## A blow that goes home counts twice: into the light in the chest of those in Craben. from: his eye, ahead: where he looks.
+func hits_home(_from: Vector3, _ahead: Vector3) -> bool:
+	return false
+
+
+## What he reads when he has hit one of them for the first time.
+func first_hit() -> String:
+	return "It staggers! Hit it again, or run."
+
+
 ## The height of its chest, where he aims.
 func middle() -> Vector3:
 	return global_position + Vector3.UP * 1.25
@@ -400,7 +412,7 @@ func hurt(much: float, from: Vector3) -> bool:
 	_unseen = 0.0
 	var way := (global_position - from) * Vector3(1, 0, 1)
 	velocity = way.normalized() * KNOCKED
-	if wounds < ENOUGH * Difficulty.of("tough"):
+	if wounds < enough * Difficulty.of("tough"):
 		_enter(State.HURT)
 	elif may_go():
 		wounds = 0.0
@@ -543,7 +555,7 @@ func _physics_process(delta: float) -> void:
 		_place_parts(delta)
 		return
 	_ignoring = maxf(0.0, _ignoring - delta)
-	wounds = maxf(0.0, wounds - HEALS * delta)
+	wounds = maxf(0.0, wounds - heals * delta)
 	_door_wait = maxf(0.0, _door_wait - delta)
 	var sees := can_see_player()
 	if sees:

@@ -1,14 +1,11 @@
 class_name Goals
-extends Node
+extends GoalKeeper
 ## Tells the player what to do next, through all ten missions, on the line at the top of the screen.
 ##
 ## It saves nothing: a few times a second it works out the step from the state of the level, the last mission first. So it
 ## is also right after loading any save, in the third floor start, and when somebody does things in another order.
 ## A step that takes long gets a hint, and later the answer, if there is one.
 
-## The seconds on one step until the hint comes, and until the answer, are in scripts/difficulty.gd. They stand still while
-## he is hunted. On HARD there is neither.
-const LOOK_EVERY := 0.25
 const BASEMENT := -2.0
 const SECOND_FLOOR := 3.0
 const THIRD_FLOOR := 7.0
@@ -16,36 +13,6 @@ const THIRD_FLOOR := 7.0
 const MORGUE_FROM := 30.0
 const TAG_PLACES: Array[String] = ["first", "second", "third", "last"]
 
-## One thing to do. Kept short: the goal is one line on a phone, the hint three at most.
-class Step:
-	var id: String
-	var mission: int
-	var goal: String
-	var hint: String
-	var answer: String
-	## No time to lose: the hint is there from the start.
-	var urgent := false
-
-	func _init(an_id: String, a_mission: int, a_goal: String, a_hint: String, an_answer := "") -> void:
-		id = an_id
-		mission = a_mission
-		goal = a_goal
-		hint = a_hint
-		answer = an_answer
-
-	func at_once() -> Step:
-		urgent = true
-		return self
-
-
-## Seconds spent on each step, by its id. Kept when he is caught and the level starts again from the save.
-static var waited := {}
-
-var step: Step
-
-var _until_look := 0.0
-
-@onready var _player: Player = $"../Player"
 @onready var _lock: TimeLock = $"../Emergency/TriageBooth/Cabinet"
 @onready var _red_doors: DoubleDoor = $"../Emergency/Quarantine/Doors"
 @onready var _fuse_box: FuseBox = $"../Emergency/FuseBox"
@@ -78,24 +45,6 @@ var _until_look := 0.0
 @onready var _exterior: Exterior = $"../Exterior"
 ## Not there in a quarantine shift.
 @onready var _patients: Patients = $"../Patients"
-
-
-func _ready() -> void:
-	add_to_group("goals")
-	if not SaveGame.resuming:
-		waited.clear()
-
-
-func _physics_process(delta: float) -> void:
-	_until_look -= delta
-	if _until_look <= 0.0:
-		_until_look = LOOK_EVERY
-		_look()
-	if step == null:
-		return
-	if not _player.heart.hunted and (not _player.frozen or _player.puzzle):
-		waited[step.id] = waited.get(step.id, 0.0) + delta
-	_show_help()
 
 
 ## What there is to do now, or null once it is over.
@@ -392,38 +341,6 @@ func places() -> Array:
 	if step == null or Difficulty.now() == "hard":
 		return []
 	return GoalPlaces.of(step.id)
-
-
-func _look() -> void:
-	var now := next_step()
-	if now and step and now.id == step.id and now.goal == step.goal:
-		step = now
-		return
-	step = now
-	var line := _player.hud.goal
-	if step:
-		line.show_goal(step.mission, step.goal)
-	else:
-		line.clear()
-
-
-func _show_help() -> void:
-	var line := _player.hud.goal
-	var so_far: float = waited.get(step.id, 0.0)
-	if _player.heart.hunted and not step.urgent:
-		line.show_help("", "")
-	elif Difficulty.now() == "hard":
-		line.show_help("", "")
-	elif step.answer and so_far >= Difficulty.of("answer"):
-		line.show_help("ANSWER", step.answer)
-	elif step.urgent or so_far >= Difficulty.of("hint"):
-		line.show_help("HINT", step.hint)
-	else:
-		line.show_help("", "")
-
-
-func _has(item: String) -> bool:
-	return _player.items.has(item)
 
 
 func _is_in_pharmacy() -> bool:

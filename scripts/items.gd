@@ -62,6 +62,18 @@ const INFO := {
 		"name": "Override code", "does": "For the lock box beside the way out.",
 		"icon": preload("res://assets/menu/icons/padlock.svg"),
 	},
+	"flashlight": {
+		"name": "Flashlight", "does": "Tap LIGHT, or press F, for on and off.",
+		"icon": preload("res://assets/menu/icons/flashlight.svg"),
+	},
+	"bandage": {
+		"name": "Bandage", "does": "Heals one wound. Tap it in the game, or press H. It takes 4 seconds.",
+		"icon": preload("res://assets/menu/icons/bandage.svg"),
+	},
+	"key_emergency": {
+		"name": "Emergency key", "does": "Unlocks the doors that lead out of Emergency.",
+		"icon": preload("res://assets/menu/icons/key.svg"),
+	},
 	"key_3f": {
 		"name": "Third floor key", "does": "Unlocks the gate on the second floor landing.",
 		"icon": preload("res://assets/menu/icons/key.svg"),

@@ -1,11 +1,24 @@
-[gd_resource type="Resource" script_class="CharacterData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CharacterData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/character_data.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/characters/lukas.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/characters/harry.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/menu/icons/portrait_harry.svg" id="3"]
+[ext_resource type="Resource" path="res://maps/craben_hospital.tres" id="4"]
 
 [resource]
 script = ExtResource("1")
 character_id = "harry"
 display_name = "Harry"
 role = "AMBULANCE DRIVER"
+portrait = ExtResource("3")
+file_no = "88-04"
+job_title = "AMBULANCE DRIVER, CRABEN COAST"
+gear_name = "FLASHLIGHT & BANDAGES"
+gear_text = "Fights back: what he hits hard enough stays down. Bandages his own wounds."
+light = 3
+repair = 2
+stealth = 3
+model_scene = ExtResource("2")
+own_map = ExtResource("4")
 body_scene = ExtResource("2")
+good_at = "FIRST AID / FIGHT"

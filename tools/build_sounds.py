@@ -798,3 +798,30 @@ s = t(12)
 low = sum(size * np.sin(2 * np.pi * round(f * 12) / 12 * s + phase) for f, size, phase in ((41.2, 1, 0), (43.7, .8, 1), (61.7, .5, 2), (82.4, .5, .5), (87.3, .45, 1.7), (123.5, .3, 0), (174.6, .26, 1), (185.0, .24, 2.2), (261.6, .12, .3), (277.2, .12, 1.1)))
 air = band(halls.normal(size=len(s)), 180, 900)
 save('october', low * (.8 + .2 * np.sin(2 * np.pi * s / 6)) + 1.1 * air / np.abs(air).max() * np.sin(np.pi * s / 4) ** 4, .8, '')
+
+# The sleepless of Craben: doctors full of coffee. A throat with something thick in it.
+def bubbles(length, count, low, high, first=0., last=1.):
+    """Air going up through coffee: each a short tone that rises."""
+    s, out = t(length), np.zeros(int(RATE * length))
+    for _ in range(count):
+        at, f, size = halls.uniform(first, last) * length, halls.uniform(low, high), halls.uniform(.3, 1)
+        k = np.clip(s - at, 0, None)
+        out += (s >= at) * size * np.sin(2 * np.pi * (f * k + f * 3.2 * k ** 2)) * np.exp(-k * halls.uniform(28, 60))
+    return out / np.abs(out).max()
+
+
+unit = lambda x: x / np.abs(x).max()
+fluid = lambda x: x * (.55 + .45 * np.sin(2 * np.pi * 19 * np.arange(len(x)) / RATE + 2 * np.sin(2 * np.pi * 5 * np.arange(len(x)) / RATE)))
+scuff = band(halls.normal(size=int(RATE * .34)), 500, 3400) * np.exp(-((t(.34) - .13) / .07) ** 2)
+save('step', mix(.45, (heard('footstep05', .74, 70), 0, 1), (unit(scuff), .02, .30), (bubbles(.3, 5, 180, 420), .06, .10)), .75, 'characters/sleepless')
+save('gulp', mix(1.5, *[(unit(bubbles(.30, 3, 130 + 14 * k, 240, 0, .4)), .06 + .42 * k, 1 - .12 * k) for k in range(3)], (unit(band(halls.normal(size=int(RATE * 1.2)), 900, 3200) * np.sin(np.pi * t(1.2) / 1.2) ** 2), .15, .07)), .6, 'characters/sleepless')
+save('wake', mix(1.9, (unit(fluid(cry(1.7, (74, 82, 96, 118, 104, 80), ((390, 1), (840, .8), (2100, .25)), .7, .8, 1.0))), 0, 1), (bubbles(1.6, 26, 140, 520), .1, .35)), .85, 'characters/sleepless')
+save('grab', mix(1.2, (unit(fluid(cry(.95, (98, 150, 190, 150, 96), ((520, 1), (1150, .8), (2500, .35)), .7, .8, 2.4))), 0, 1), (unit(band(halls.normal(size=int(RATE * .5)), 350, 2400) * np.exp(-((t(.5) - .22) / .08) ** 2)), .36, .55)), .85, 'characters/sleepless')
+save('hurt', mix(1.0, (unit(fluid(cry(.8, (170, 236, 190, 130), ((610, 1), (1300, .9), (2700, .4)), .8, .7, 3.0))), 0, 1), (bubbles(.7, 14, 200, 700), .05, .4)), .85, 'characters/sleepless')
+save('die', mix(3.4, (unit(fluid(cry(2.1, (188, 210, 150, 112, 84, 58, 44), ((480, 1), (1000, .8), (2300, .3)), .8, .9, 1.1))), 0, 1), (boom(.5, 62, 10), 1.32, .8), (heard('footstep07', .6, 60), 1.34, .7),
+                     (bubbles(2.0, 60, 110, 460, 0, .9), 1.3, .5)), .9, 'characters/sleepless')
+# He is thrown on the floor: a body, and the air going out of it.
+save('knocked_down', mix(1.3, (unit(cry(.5, (170, 140, 110), ((560, 1), (1250, .6)), .3, 1.6, 6.0)), 0, .45), (boom(.5, 58, 12), .20, 1), (heard('footstep07', .62, 60), .20, .8), (heard('footstep05', .8, 60), .37, .45)), .9, '')
+# Four seconds with a bandage: it is torn off, and goes round and round.
+save('bandage', mix(3.9, (unit(band(halls.normal(size=int(RATE * .5)), 1200, 6000) * np.sin(np.pi * t(.5) / .5) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 46 * t(.5))))), 0, .5),
+                         *[(unit(band(halls.normal(size=int(RATE * .42)), 500, 3000) * np.sin(np.pi * t(.42) / .42) ** 2), .75 + .52 * k, .5 + .08 * (k % 2)) for k in range(6)]), .4, '')

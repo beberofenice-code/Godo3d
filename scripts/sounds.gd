@@ -26,6 +26,8 @@ const ALL: Dictionary[String, AudioStream] = {
 	"lamp_click": preload("res://assets/sounds/lamp_click.wav"),
 	"menu_click": preload("res://assets/sounds/menu_click.wav"),
 	"radio_call": preload("res://assets/sounds/radio_call.wav"),
+	"knocked_down": preload("res://assets/sounds/knocked_down.wav"),
+	"bandage": preload("res://assets/sounds/bandage.wav"),
 	"drawer_knock": preload("res://assets/sounds/drawer_knock.wav"),
 	"boot_1": preload("res://assets/sounds/boot_1.wav"),
 	"boot_2": preload("res://assets/sounds/boot_2.wav"),

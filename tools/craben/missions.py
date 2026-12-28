@@ -59,11 +59,11 @@ S = lambda f, x, z, text, needs='', gives='': (f, x, z, text, set(needs.split())
 # ---------------------------------------------------------------- 1F
 mission(1, 'The empty waiting room', 'FIND', 'Find a light', ['Harry comes in, the doors lock behind him.', 'On the desk: the page of the day Aliebel', 'died. Behind his name stands "wait".'],
         [S('1F', 28.6, -4, 'Come in from the street'), S('1F', 27.6, -8.0, 'Take the flashlight and read the book', '', 'lamp'), S('1F', 22.5, -11.2, 'Open the doors to the Emergency hall', 'lamp')], bandages=1,
-        way='The tips of the first minute: walk, look, take, light. The name of everybody else in the book has a time behind it.', hint='A flashlight stands on the desk under the window.',
+        way='The tips of the first minute: walk, look, take, light. The name of everybody else in the book has a time behind it.', hint='A flashlight lies on the desk, below the notice board.',
         story='The phone rang at Harry\'s house. A woman said: "He is asking for you. Come to Craben." Harry is the man who pulled Aliebel out of the sea.')
 mission(1, 'The first one', 'FIGHT', 'Defend yourself', ['A doctor stands with his back to you and', 'drinks from an empty cup. Learn to hit, to', 'step back, and to aim at the light.'],
         [S('1F', 24.6, -16.6, 'Take the iron pipe from the bed', '', 'pipe'), S('1F', 26.6, -14.5, 'Kill the doctor, take his key', 'pipe', 'key_emergency')], {'sleepless': 1},
-        fight='One sleepless. It cannot kill Harry in this mission, only throw him down.', hint='The light in his chest is where it hurts him.')
+        fight='One sleepless. This first one takes twice as much as the others: four blows, or two into the light. It cannot kill Harry in this mission, only throw him down.', hint='The light in his chest is where it hurts him.')
 mission(1, 'Three X-rays', 'PUZZLE', 'Put the X-rays in order', ['The films show one doctor: 1, 6 and 12', 'hours after his coffee. The light wanders', 'up. Then something climbs out of the sink.'],
         [S('1F', 22.4, -29.4, 'Find the three films', 'key_emergency'), S('1F', 21.6, -31.9, 'Hang them up in the order of their times'), S('1F', 28.5, -36.2, "Take the key from the plaster doctor's coat", '', 'key_pharmacy')], {'spill': 4}, bandages=1,
         way='The times stand on the edge of each film: 08:10, 13:40, 19:05. The light sits in the stomach, then in the chest, then in the head. From now on the weak spot of everybody you light with the lamp glows.',
@@ -251,7 +251,7 @@ def gets(m): return [NAMES[g] for s in m.steps for g in s[5]]
 
 
 def write(walks, bullets):
-    o = ['# Craben Hospital: the 20 missions', '', 'Written by `tools/craben/missions.py`, which also walks them on the floor plan and proves that every place can be reached and every key is found before its door. The fights have to be tried in the game. Change them there. Nothing of it is in the game yet. All of it is a proposal, made from the story in `craben_hospital.md`.', '',
+    o = ['# Craben Hospital: the 20 missions', '', 'Written by `tools/craben/missions.py`, which also walks them on the floor plan and proves that every place can be reached and every key is found before its door. The fights have to be tried in the game. Change them there. Missions 1 and 2 are in the game, in test builds. All of it is a proposal, made from the story in `craben_hospital.md`.', '',
          'The player is **Harry**, the man who pulled Aliebel out of the sea. It is Friday, October 14, 1988, seven in the evening.', '',
          f'{sum(n for m in M for n in m.foes.values())} monsters, {bullets} bullets, {sum(w[0] for w in walks):.0f} m to walk at least.', '',
          'Safe rooms, where Doc does not fit in and no wall is weak: ' + ', '.join(f'{next(r.name for r in ROOMS if r.floor == f and r.number == q)} ({f}, from mission {n})' for f, q, n in SAFE) + '. Before every boss it saves, too.', '']

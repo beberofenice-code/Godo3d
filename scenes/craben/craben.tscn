@@ -1,9 +1,14 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/craben/craben.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/craben/1F.scn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3"]
 [ext_resource type="Script" path="res://scripts/smooth_frames.gd" id="4"]
+[ext_resource type="NavigationMesh" path="res://scenes/craben/1F_navigation.res" id="5"]
+[ext_resource type="Script" path="res://scripts/loose_things.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/characters/sleepless.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/craben/craben_goals.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/craben/craben_steps.gd" id="9"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -30,3 +35,22 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.6, 0, -4)
 
 [node name="SmoothFrames" type="Node" parent="."]
 script = ExtResource("4")
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("5")
+
+[node name="LooseThings" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("6")
+player = NodePath("../Player")
+
+[node name="Sleepless" parent="." node_paths=PackedStringArray("player") instance=ExtResource("7")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26.6, 0, -14.5)
+walks = PackedVector3Array(28.4, 0, -17.2, 23.4, 0, -17, 22.4, 0, -12.6, 27.6, 0, -13.4)
+life = 10.0
+player = NodePath("../Player")
+
+[node name="Goals" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="FirstSteps" type="Node" parent="."]
+script = ExtResource("9")

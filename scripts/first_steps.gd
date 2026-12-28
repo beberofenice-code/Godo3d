@@ -15,7 +15,8 @@ const READS := 7.0
 const LOOKS := 0.9
 const WALKS := 2.5
 
-enum Tip { LOOK, WALK, LIGHT, CROUCH, HIDE }
+## The first five are those of Waipu. The others are for Craben, see scripts/craben/craben_steps.gd.
+enum Tip { LOOK, WALK, LIGHT, CROUCH, HIDE, TAKE, HIT, BACK }
 
 const TOUCH: Array[String] = [
 	"Slide your right thumb across the screen to look around.",
@@ -23,6 +24,9 @@ const TOUCH: Array[String] = [
 	"Tap LIGHT to turn your lamp off, and tap it again for on. They see the light from far away.",
 	"Tap CROUCH to get low. Slow and low, you are hardly heard or seen.",
 	"You are not alone in here. When you hear somebody come, hide: under a bed, or in a locker.",
+	"Look at a thing and tap INTERACT to take it or read it.",
+	"Tap ATTACK to hit. Look down at the light in his chest: that hurts him twice as much.",
+	"When he lifts his arm, step back. Then hit him again.",
 ]
 const KEYS: Array[String] = [
 	"Move the mouse to look around.",
@@ -30,14 +34,19 @@ const KEYS: Array[String] = [
 	"Press F to turn your lamp off, and again for on. They see the light from far away.",
 	"Press C to get low. Slow and low, you are hardly heard or seen.",
 	"You are not alone in here. When you hear somebody come, hide: under a bed, or in a locker.",
+	"Look at a thing and press E to take it or read it.",
+	"Click to hit. Look down at the light in his chest: that hurts him twice as much.",
+	"When he lifts his arm, step back. Then hit him again.",
 ]
-const POINTS_AT: Array[String] = [TouchControls.LOOK, TouchControls.STICK, TouchControls.LIGHT, "crouch", ""]
+const POINTS_AT: Array[String] = [TouchControls.LOOK, TouchControls.STICK, TouchControls.LIGHT, "crouch", "", TouchControls.USE, TouchControls.ATTACK, ""]
 
 ## The tests start without it, and set this if they want it.
 static var for_tests := false
 ## No monster comes meanwhile.
 static var is_on := false
 
+## The tips of this level, one after another.
+var order: Array[Tip] = [Tip.LOOK, Tip.WALK, Tip.LIGHT, Tip.CROUCH, Tip.HIDE]
 var tip := Tip.LOOK
 
 var _since := 0.0
@@ -68,7 +77,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if _pause > 0.0:
 		_pause -= delta
-		if _pause <= 0.0:
+		if _pause <= 0.0 and not _is_time():
+			_pause = BREATH
+		elif _pause <= 0.0:
 			_begin()
 		return
 	_show(true)
@@ -89,11 +100,16 @@ func _begin() -> void:
 func _next() -> void:
 	_show(false)
 	_pause = BREATH
-	if tip == Tip.HIDE:
+	if tip == order[-1]:
 		is_on = false
 		set_physics_process(false)
 		return
-	tip = (tip + 1) as Tip
+	tip = order[order.find(tip) + 1]
+
+
+## May the next one come? Else it waits.
+func _is_time() -> bool:
+	return true
 
 
 func _show(on: bool) -> void:

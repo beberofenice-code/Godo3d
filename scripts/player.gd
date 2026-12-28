@@ -36,6 +36,11 @@ const EYE_BELOW_TOP := 0.12
 ## Flat on the floor, in a crawl gap: how high the eyes are, and how long getting down or up takes.
 const CRAWL_EYE := 0.34
 const CRAWL_DOWN := 0.35
+## Thrown on his back: how far, in m, how long that takes, how long he lies there, and how long until he stands, in s.
+const THROWN := 1.3
+const THROWN_FOR := 0.34
+const LIES_FOR := 0.75
+const UP_AGAIN := 0.7
 ## Head bob at full walking speed: how far the eyes sway sideways and dip, in m, and steps per meter.
 const BOB := Vector2(0.014, 0.028)
 const STEPS_PER_METER := 1.18
@@ -64,6 +69,10 @@ var puzzle: WorkScreen
 ## He helps a teammate up, see scripts/net/rescue.gd. He is frozen too, but can be seen, heard and caught.
 var is_helping := false
 var winded := false
+## In Craben he has to find one first.
+var has_light := true
+## Only in Craben, see scripts/craben/wounds.gd. In Waipu whoever catches him has him.
+var wounds: Wounds
 ## Something holds on to him for so many seconds more: half as fast.
 var snagged := 0.0
 ## The heavy thing in his arms, in a quarantine shift.
@@ -73,6 +82,7 @@ var view := View.EYES
 var touch_move := Vector2.ZERO
 
 var _lamp_was_on := false
+var _floored := false
 var _turning: Tween
 var _jolt: Tween
 var _stride := 0.0
@@ -160,9 +170,10 @@ func _physics_process(delta: float) -> void:
 	if crouched != was_low:
 		Sounds.on(self, "cloth", -4.0)
 	if Input.is_action_just_pressed("flashlight"):
-		flashlight.visible = not flashlight.visible
-		Sounds.on(self, "lamp_click")
-		body.set_lamp(flashlight.visible)
+		if has_light:
+			switch_light(not flashlight.visible)
+		else:
+			hud.show_message("You have no light yet.")
 	if Input.is_action_just_pressed("change_view"):
 		view = ((view + 1) % View.size()) as View
 		_show_view()
@@ -445,6 +456,52 @@ func is_down() -> bool:
 ## Somebody else has him, or he is hidden: nobody can see or catch him now.
 func is_away() -> bool:
 	return frozen and puzzle == null and not is_helping
+
+
+func switch_light(on: bool) -> void:
+	flashlight.visible = on
+	Sounds.on(self, "lamp_click")
+	body.set_lamp(on)
+
+
+## Somebody throws him on his back: a wound, a push away from there, and up again.
+func throw_down(from: Vector3) -> void:
+	if frozen:
+		return
+	_floored = true
+	frozen = true
+	fight.drop_aim()
+	if wounds:
+		wounds.take()
+	Settings.buzz(320)
+	Sounds.on(self, "knocked_down")
+	velocity = Vector3.ZERO
+	var way := (global_position - from) * Vector3(1, 0, 1)
+	way = way.normalized() if way.length() > 0.05 else global_basis.z
+	# As far as there is room, a hand's breadth from the wall.
+	var push := KinematicCollision3D.new()
+	var free := THROWN if not test_move(global_transform.translated(Vector3.UP * 0.05), way * THROWN, push) else maxf(0.0, push.get_travel().length() - 0.1)
+	var calm: float = 1.0 - 0.75 * Settings.value("less_bob")
+	var side := 0.42 if randf() < 0.5 else -0.42
+	var fall := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	fall.tween_property(self, "global_position", global_position + way * free, THROWN_FOR).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	fall.parallel().tween_property(head, "position:y", CRAWL_EYE, THROWN_FOR).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fall.parallel().tween_property(head, "rotation:x", 0.42 * calm, THROWN_FOR)
+	fall.parallel().tween_property(_eyes, "rotation:z", side * calm, THROWN_FOR)
+	fall.tween_property(head, "position:y", CRAWL_EYE + 0.05, 0.08)
+	fall.tween_property(head, "position:y", CRAWL_EYE, 0.10)
+	fall.tween_interval(LIES_FOR)
+	fall.tween_property(head, "position:y", eye_height(), UP_AGAIN).set_trans(Tween.TRANS_SINE)
+	fall.parallel().tween_property(_eyes, "rotation:z", 0.0, UP_AGAIN).set_trans(Tween.TRANS_SINE)
+	fall.parallel().tween_property(head, "rotation:x", 0.0, UP_AGAIN).set_trans(Tween.TRANS_SINE)
+	await fall.finished
+	_floored = false
+	frozen = false
+
+
+## On the floor, and not up again yet.
+func is_floored() -> bool:
+	return _floored
 
 
 ## A step out of the way of a door that opens toward him.

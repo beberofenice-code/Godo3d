@@ -69,6 +69,11 @@ const PLACES := [
 
 static var it: LooseThings
 
+## Set by a level with other places, before this node wakes up.
+var places := PLACES
+## What splashes when one of them is hit.
+var drops := Color("2a0606")
+
 @export var player: Player
 
 ## Lying about: id -> Lying
@@ -127,11 +132,11 @@ func _ready() -> void:
 		one.max_distance = 40.0
 		add_child(one)
 		_players.append(one)
-	_drops = _sprinkle(Color("2a0606"), Vector3(0.028, 0.028, 0.028), 10, 1.9)
+	_drops = _sprinkle(drops, Vector3(0.028, 0.028, 0.028), 10, 1.9)
 	_shards = _sprinkle(Color("7a5a30"), Vector3(0.03, 0.006, 0.02), 14, 3.2)
-	for i in PLACES.size():
-		var place: Array = PLACES[i]
-		_lay("p%d" % i, place[0], Arms.KINDS[place[0]].left, place[1], deg_to_rad(place[2]))
+	for i in places.size():
+		var place: Array = places[i]
+		_lay("p%d" % i, place[0], Arms.KINDS[place[0]].left, place[1], deg_to_rad(place[2]), place[3] if place.size() > 3 else REACH)
 
 
 ## What WarmUp shows once.
@@ -144,7 +149,7 @@ func pieces() -> Array[GeometryInstance3D]:
 
 # ---------------------------------------------------------------- lying about
 
-func _lay(id: String, kind: String, left: int, at: Vector3, turn: float) -> void:
+func _lay(id: String, kind: String, left: int, at: Vector3, turn: float, reach := REACH) -> void:
 	var one := Lying.new()
 	one.id = id
 	one.kind = kind
@@ -155,9 +160,9 @@ func _lay(id: String, kind: String, left: int, at: Vector3, turn: float) -> void
 	one.rotation.y = turn
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = REACH
+	box.size = reach
 	shape.shape = box
-	shape.position.y = REACH.y / 2.0
+	shape.position.y = reach.y / 2.0
 	one.add_child(shape)
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = Arms.mesh_of(kind)
@@ -268,7 +273,8 @@ func _move(one: Flying, delta: float) -> void:
 func _hit(one: Flying, hunter: Hunter) -> void:
 	var at := one.global_position
 	var info: Dictionary = Arms.KINDS[one.kind]
-	hunter.hurt(info.thrown_hurts, at - one.speed)
+	var way := one.speed.normalized()
+	hunter.hurt(info.thrown_hurts * (Fight.HOME if hunter.hits_home(at - way, way) else 1.0), at - one.speed)
 	burst(at, false)
 	sound("hit", at)
 	Settings.buzz(60)

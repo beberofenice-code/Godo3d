@@ -16,9 +16,9 @@ var selected: CharacterData
 
 func _ready() -> void:
 	super()
-	if not GameSession.selected_map:
+	# Back from the story of somebody who has his own map.
+	if not GameSession.selected_map or characters.any(func(one: CharacterData) -> bool: return one.own_map == GameSession.selected_map):
 		GameSession.selected_map = default_map
-	%Eyebrow.text = "BETTER TO BE OUT // MAP: " + GameSession.selected_map.display_name.to_upper()
 	var group := ButtonGroup.new()
 	var first: CharacterCard
 	for character in characters:
@@ -47,6 +47,7 @@ func _select(character: CharacterData) -> void:
 		return
 	selected = character
 	stage.show_character(character)
+	%Eyebrow.text = "BETTER TO BE OUT // MAP: " + _map().display_name.to_upper()
 	%File.text = "%s // PERSONNEL FILE #%s" % [character.display_name.to_upper(), character.file_no]
 	%JobTitle.text = character.job_title
 	%GearName.text = character.gear_name
@@ -54,6 +55,10 @@ func _select(character: CharacterData) -> void:
 	_show_meter(%Light, character.light)
 	_show_meter(%Repair, character.repair)
 	_show_meter(%Stealth, character.stealth)
+
+
+func _map() -> MapData:
+	return selected.own_map if selected.own_map else GameSession.selected_map
 
 
 func _show_meter(row: Control, value: int) -> void:
@@ -69,5 +74,6 @@ func _on_turn_input(event: InputEvent) -> void:
 
 func _on_start() -> void:
 	GameSession.selected_character = selected
+	GameSession.selected_map = _map()
 	SaveGame.resuming = false
 	go_to(loading_scene)

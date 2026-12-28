@@ -127,7 +127,7 @@ func _test_back() -> void:
 func _test_survivors() -> void:
 	await _open(SURVIVOR)
 	var cards: Array[Node] = current_scene.get_node("%Cards").get_children()
-	check(cards.size() == 3 and cards[0].button_pressed and cards[0].get_node("%SelectedBadge").visible, "three cards, and Lukas is picked")
+	check(cards.size() == 4 and cards[0].button_pressed and cards[0].get_node("%SelectedBadge").visible, "four cards, and Lukas is picked")
 	for card: CharacterCard in [cards[1], cards[2]]:
 		await _tap(card)
 		check(not card.button_pressed and cards[0].button_pressed and current_scene.selected.character_id == "lukas"
