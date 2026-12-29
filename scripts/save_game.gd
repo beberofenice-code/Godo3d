@@ -95,8 +95,35 @@ static func path_of(map_id: String) -> String:
 
 ## The save of another map, from outside of its level. Empty if there is none.
 static func read_of(map_id: String) -> Dictionary:
+	return _read_from(path_of(map_id))
+
+
+## How far the squad of this phone's host has come on this map, on this phone alone. See scripts/craben/craben.gd.
+static func squad_path(map_id: String) -> String:
+	return path_of(map_id).get_basename() + "_squad.json"
+
+
+static func read_squad(map_id: String) -> Dictionary:
+	var data := _read_from(squad_path(map_id))
+	return data if data.get("map") == map_id and data.get("own") is Dictionary else {}
+
+
+static func write_squad(map_id: String, data: Dictionary) -> Error:
 	var before := path
-	path = path_of(map_id)
+	path = squad_path(map_id)
+	var result := write(data)
+	path = before
+	return result
+
+
+static func erase_squad(map_id: String) -> void:
+	if FileAccess.file_exists(squad_path(map_id)):
+		DirAccess.remove_absolute(squad_path(map_id))
+
+
+static func _read_from(file: String) -> Dictionary:
+	var before := path
+	path = file
 	var data := read()
 	path = before
 	return data

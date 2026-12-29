@@ -42,6 +42,9 @@ func play(player: Player) -> void:
 	Progress.finish(Craben.MAP_ID)
 	if Network.in_match():
 		Team.it.is_over = true
+		if Network.it.is_host():
+			# There is nothing left to go on with.
+			SaveGame.erase_squad(Craben.MAP_ID)
 		_leave_match()
 	player.hud.show_working(true)
 	Sounds.on(player, "engine_start")

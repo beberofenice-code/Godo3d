@@ -29,5 +29,9 @@ func can_enter() -> bool:
 	return is_unlocked and ResourceLoader.exists(entry_scene_path)
 
 
+## Co-op: the host's phone keeps how far the squad has come.
+@export var keeps_squad := false
+
+
 func has_shifts() -> bool:
 	return shifts

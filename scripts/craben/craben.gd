@@ -28,7 +28,7 @@ const SEES_DOWN := 3.0
 ## Missions 8 to 20.
 const PARTS: Array[String] = ["SteamRoom", "BrianFight", "DocChase", "Lounge", "Nursery", "IntensiveCare", "Recovery", "Laboratory", "FreeWard", "Director", "Chapel", "SealedRoom", "LastRun", "Hiding"]
 
-const ORDERS := ["reach", "wake_all", "was_read", "send_to", "take_away"]
+const ORDERS := ["reach", "wake_all", "was_read", "send_to", "take_away", "keep_own"]
 const OPENING := "res://scenes/clip/craben_opening.tscn"
 const NAME := "CRABEN HOSPITAL"
 const START := "the doors of Emergency"
@@ -111,8 +111,9 @@ func _enter_tree() -> void:
 	SaveGame.keep_apart(MAP_ID)
 	GameSession.selected_character = load(SaveGame.character_path(Network.it.me().character_id if Network.in_match() else "harry"))
 	if Network.in_match() and Network.it.world_age == 0:
-		LevelSave.of_squad = {}
-		_own = {}
+		# What the host still has from another day, or nothing.
+		LevelSave.of_squad = Network.it.squad.duplicate(true)
+		_own = _own_of(GameSession.character_id())
 	Sleepless.is_known = false
 	Power.set_on(true, self)
 	var boxes: Dictionary[String, AABB] = {}
@@ -168,9 +169,17 @@ func _ready() -> void:
 	_player.wounds.died.connect(_on_died)
 	saving.find_all()
 	if SaveGame.resuming:
+		if Network.in_match():
+			_give_own()
+		var goes_on := Network.in_match() and Network.it.world_age == 0
 		saving.resume()
 		_after_resume()
 		_begin_together()
+		if goes_on:
+			var place: String = LevelSave.of_squad.lantern
+			var at: Array = LevelSave.of_squad.position
+			Rescue.it.lantern = {"name": place, "at": Vector3(at[0], at[1], at[2]), "facing": LevelSave.of_squad.facing, "crouched": LevelSave.of_squad.crouched}
+			_player.hud.show_message("The squad goes on from %s." % place)
 		return
 	_begin_together()
 	var told := CrabenOpening.is_due
@@ -277,8 +286,53 @@ func reach(place: String, state: Dictionary) -> void:
 	var gun: Revolver = $GuardRoom.gun
 	_own = {"belt": _player.fight.to_save(), "gun": $GuardRoom.save_gun() if gun else [], "lit": _player.flashlight.visible}
 	_player.wounds.deadly = doctor.dead and is_deadly
+	if SharedWorld.leads():
+		# Whoever is not here today keeps what he had.
+		var kept: Dictionary = Network.it.squad.get("own", {})
+		Network.it.squad = LevelSave.of_squad.duplicate()
+		Network.it.squad.own = kept
+	SharedWorld.order(self, "keep_own", [GameSession.character_id(), _own])
 	var at: Array = state.position
 	Rescue.it.reach_lantern(place, Vector3(at[0], at[1], at[2]), state.facing, state.crouched)
+
+
+## The host's phone writes down how far the squad is, with what everybody has of his own, to go on another day.
+func keep_own(who: String, own: Dictionary) -> void:
+	if not SharedWorld.leads() or not Network.in_match() or Network.it.squad.is_empty() or who not in Network.cast():
+		return
+	Network.it.squad.own[who] = own
+	_player.hud.show_saved(SaveGame.write_squad(MAP_ID, Network.it.squad) == OK)
+
+
+## What this survivor had of his own when the squad was last here. Who was not here then has a gun like the host's, if the
+## squad had found them. There is only one axe: if whoever had it stays away today, the host has it.
+static func _own_of(who: String) -> Dictionary:
+	var squad := Network.it.squad
+	if squad.is_empty():
+		return {}
+	var all: Dictionary = squad.get("own", {})
+	var mine: Dictionary = all[who].duplicate(true) if all.get(who) is Dictionary else {}
+	mine.get_or_add("belt", [])
+	mine.get_or_add("gun", squad.states.get("GuardRoom", {}).get("gun", []))
+	mine.get_or_add("lit", true)
+	if Network.it.is_host():
+		var here := GameSession.players.values().map(func(one: Dictionary) -> String: return one.character_id)
+		for other: String in all:
+			if other in here:
+				continue
+			var is_axe := func(one: Dictionary) -> bool: return one.kind == "axe"
+			var his: Array = all[other].get("belt", [])
+			mine.belt.append_array(his.filter(is_axe))
+			all[other].belt = his.filter(func(one: Dictionary) -> bool: return not is_axe.call(one))
+	return mine
+
+
+## Everybody begins again with his own things, not with those of the host.
+func _give_own() -> void:
+	var states: Dictionary = LevelSave.of_squad.states
+	states.LooseThings.belt = _own.belt
+	states.GuardRoom.gun = _own.gun
+	states["."].lit = _own.lit
 
 
 ## Nobody stands any more: all start again where the squad has been last.
@@ -293,10 +347,6 @@ func wake_all() -> void:
 	if LevelSave.of_squad:
 		SaveGame.resuming = true
 		LevelSave._was_caught = true
-		var states: Dictionary = LevelSave.of_squad.states
-		states.LooseThings.belt = _own.belt
-		states.GuardRoom.gun = _own.gun
-		states["."].lit = _own.lit
 	get_tree().reload_current_scene()
 
 

@@ -183,6 +183,7 @@ func _on_start() -> void:
 func _change_map() -> void:
 	var open := maps.filter(func(map: MapData) -> bool: return map.can_enter())
 	_net.change_map(open[(open.find(GameSession.selected_map) + 1) % open.size()])
+	say(_how_far() if _net.goes_on_from else "")
 	_show_team()
 
 
@@ -193,12 +194,31 @@ func _cast() -> Array[CharacterData]:
 
 ## Sheet SYS 07: with a shift, every match has other locks, other hiding places and another way out.
 func _choose_shift(on: bool) -> void:
-	if _net.is_host():
+	if _map().keeps_squad:
+		_choose_to_go_on(on)
+	elif _net.is_host():
 		_net.choose_shift(on)
 		say("Each shift has other locks, hiding places and exits." if on else "")
 	elif _net.phase == Network.Phase.LOBBY:
 		say("The host chooses the story or a shift.")
 	_show_team()
+
+
+## Craben has no shifts. There the same two buttons are NEW GAME and CONTINUE.
+func _choose_to_go_on(on: bool) -> void:
+	if _net.is_host():
+		_net.choose_to_go_on(on)
+		say(_how_far() if on else "A new game. Your squad's old progress stays until you reach the first safe place." if Network.saved_place() else "")
+	elif _net.phase == Network.Phase.LOBBY:
+		say("The host chooses a new game or CONTINUE.")
+
+
+func _how_far() -> String:
+	return "Your squad goes on from %s." % _net.goes_on_from
+
+
+func _map() -> MapData:
+	return GameSession.selected_map if GameSession.selected_map else maps[0]
 
 
 func _copy_code() -> void:
@@ -279,19 +299,22 @@ func _show_start(here: bool, hosting: bool) -> void:
 
 
 func _show_map(hosting: bool) -> void:
-	var map := GameSession.selected_map if GameSession.selected_map else maps[0]
+	var map := _map()
 	var more := maps.filter(func(one: MapData) -> bool: return one.can_enter()).size() > 1
 	%Banner.texture = map.banner
 	%MapName.text = "MAP: " + map.display_name.to_upper()
 	%MapFacts.text = "%d FLOORS · %s" % [map.levels.split("·").size(), map.sectors]
-	%Story.button_pressed = not _net.wants_shift
-	%Shift.button_pressed = _net.wants_shift
+	var goes_on := not _net.goes_on_from.is_empty()
+	%Story.text = "NEW GAME" if map.keeps_squad else "STORY"
+	%Shift.text = "CONTINUE" if map.keeps_squad else "QUARANTINE SHIFT"
+	%Story.button_pressed = not (_net.wants_shift or goes_on)
+	%Shift.button_pressed = _net.wants_shift or goes_on
 	# There is only room for one of them.
 	%ChangeMap.visible = more
 	%Banner.visible = not more
 	%MapFacts.visible = not more
 	%ChangeMap.disabled = not hosting
-	%Shift.disabled = not map.has_shifts()
+	%Shift.disabled = not goes_on and Network.saved_place().is_empty() if map.keeps_squad and hosting else not map.has_shifts() and not goes_on
 
 
 ## A guest sees his own way to the host, the host the slowest of his guests.

@@ -20,3 +20,4 @@ pedro_calls = false
 own_save = true
 squad = Array[String](["harry", "erol", "kent"])
 shifts = false
+keeps_squad = true

@@ -44,7 +44,7 @@ Escape or the phone's back button goes one screen back.
 
 Up to three phones, on the same Wi-Fi or hotspot or over the internet, sheet `docs/sketches/ui/05_multiplayer_lobby_screen.svg`. CO-OP in the main menu opens the lobby and with it a room on this Wi-Fi. ONLINE moves the room to the internet, see below.
 
-**The squad shares one hospital: doors, items, puzzles, machines, everything that hunts, and the ending are the same on every phone.** A match is never saved, and never touches the save of the solo game or what is unlocked.
+**The squad shares one hospital: doors, items, puzzles, machines, everything that hunts, and the ending are the same on every phone.** A match in Waipu is never saved, one in Craben is kept on the host's phone, see there. Neither touches the save of the solo game or what is unlocked.
 
 - `scripts/net/network.gd` is the autoload `NetworkManager`: who is in, who plays whom, who is ready, and where everybody is. The host is peer 1 and decides. On the Wi-Fi it uses UDP port 8841.
   All calls go through this one node, because it is there on every phone while the hospital still loads. So there is no MultiplayerSpawner or MultiplayerSynchronizer as on the sheet.
@@ -136,7 +136,7 @@ The building in the game, `scenes/craben/craben.tscn`, is made straight from the
   - What a player does goes to all with `SharedWorld.order(node, "method", args)`. What happens by itself, such as a timer or the last of them falling, only the host says, with `SharedWorld.agree(...)`. Both call it on every phone in the same order, so each such method begins with a look at the stage. What it changes in the bag counts once, so nothing in the bag may change after an `await`.
   - `CrabenPart.use()` and `spot()` do that by themselves: the host decides whether it can be used just now, then `by` says whose hand it was. What concerns only him, like a lock on the screen, is `alone`.
   - `scripts/net/shared_hunters.gd`, `scripted`: each of them runs on the phone of whoever he is after. `Craben.bring()` sends one after somebody, `hand()` gives one to somebody within an order, `act()` shows on the other phones what he does. Shots at somebody whom another phone has are passed on to it.
-  - The places where the game saves are where the squad wakes when all are down (`LevelSave.of_squad`). It is only kept as long as the match lasts.
+  - The places where the game saves are where the squad wakes when all are down (`LevelSave.of_squad`). The host's phone also writes it into `user://save_craben_hospital_squad.json`, with the belt, the gun and the lamp of each survivor (`Craben.keep_own`), so in the lobby CONTINUE goes on from there another day. `Network.start_match()` sends it to the friends. Whoever is new gets a gun like the host's, and if whoever had the axe stays away, the host has it. The ending deletes it.
   - The doors that shut out Brian and Doc, the sealed room and the ambulance wait for everybody who can walk.
   - `tests/coop_craben.gd` plays each mission with two copies of the game, `m6` to `m20` from a level where the ones before are done (`tests/craben_until.gd`).
 - `tests/craben_late.gd` plays missions 8 to 15, each from a level where the ones before are done, and saves and loads after each.

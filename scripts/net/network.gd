@@ -85,6 +85,10 @@ var difficulty := "normal"
 var shift := 0
 ## What the host has chosen in the lobby.
 var wants_shift := false
+## The place from which the squad goes on, "" for a new game. The host chooses, see choose_to_go_on().
+var goes_on_from := ""
+## Everything the host has written down there, on every phone. Empty in a new game.
+var squad := {}
 ## His rooms are on the internet, until the game is closed. Never without having chosen it.
 var wants_online := false
 ## Told before this phone had its hospital: [from, what]
@@ -176,6 +180,7 @@ func host(map: MapData, online := false) -> String:
 	GameSession.selected_map = map
 	code = RoomCode.make(address, randi())
 	phase = Phase.LOBBY
+	goes_on_from = saved_place()
 	_add(1, "lukas", [])
 	return ""
 
@@ -220,9 +225,14 @@ func _call_server(room_code: String, as_host: bool) -> String:
 func leave() -> void:
 	finder.stop()
 	voice.hush()
+	if phase == Phase.LOADING:
+		# He never got in. What he plays next is another game.
+		SaveGame.resuming = false
 	phase = Phase.OFF
 	code = ""
 	wants_shift = false
+	goes_on_from = ""
+	squad = {}
 	GameSession.players = {}
 	loaded.clear()
 	mail.clear()
@@ -254,7 +264,8 @@ func all_ready() -> bool:
 ## The host only: into the hospital with everyone who is here.
 func start_match() -> void:
 	if is_host() and phase == Phase.LOBBY and all_ready():
-		_call_in.rpc(GameSession.selected_map.map_id, randi_range(1, 99999), randi_range(100000, 999999) if wants_shift else 0, Settings.value("difficulty"))
+		var so_far := SaveGame.read_squad(GameSession.selected_map.map_id) if goes_on_from else {}
+		_call_in.rpc(GameSession.selected_map.map_id, randi_range(1, 99999), randi_range(100000, 999999) if wants_shift else 0, Settings.value("difficulty"), so_far)
 
 
 ## The host only: another hospital. Whoever is not in its story plays somebody who is.
@@ -263,6 +274,7 @@ func change_map(map: MapData) -> void:
 		return
 	GameSession.selected_map = map
 	wants_shift = wants_shift and map.has_shifts()
+	goes_on_from = saved_place()
 	for id: int in GameSession.players:
 		var one: Dictionary = GameSession.players[id]
 		if one.character_id not in cast():
@@ -281,6 +293,22 @@ static func cast() -> Array[String]:
 func choose_shift(on: bool) -> void:
 	if is_host() and phase == Phase.LOBBY:
 		wants_shift = on
+		_share()
+
+
+## How far the squad of this phone has come on the map that is chosen. "" if there is nothing to go on with.
+static func saved_place() -> String:
+	var map := GameSession.selected_map
+	if map == null or not map.keeps_squad:
+		return ""
+	var data := SaveGame.read_squad(map.map_id)
+	return "%s, %s" % [data.lantern, data.floor] if data else ""
+
+
+## The host only.
+func choose_to_go_on(on: bool) -> void:
+	if is_host() and phase == Phase.LOBBY:
+		goes_on_from = saved_place() if on else ""
 		_share()
 
 
@@ -426,7 +454,7 @@ func _is_taken(character_id: String) -> bool:
 
 ## The host tells everybody who is in, and the network that there is room.
 func _share() -> void:
-	_show_team.rpc(GameSession.players, GameSession.selected_map.map_id, wants_shift)
+	_show_team.rpc(GameSession.players, GameSession.selected_map.map_id, wants_shift, goes_on_from)
 	if phase == Phase.LOBBY and not line():
 		finder.call_out({
 			"game": RoomFinder.GAME, "version": version(), "code": code, "name": GameSession.players[1].name,
@@ -472,6 +500,7 @@ func _on_opened() -> void:
 		knocked.emit(FOUND)
 		return
 	phase = Phase.LOBBY
+	goes_on_from = saved_place()
 	_add(1, "lukas", [])
 	joined.emit()
 
@@ -544,9 +573,10 @@ func _refuse(why: String) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _show_team(players: Dictionary, map_id: String, with_shift: bool) -> void:
+func _show_team(players: Dictionary, map_id: String, with_shift: bool, from_place: String) -> void:
 	GameSession.players = players
 	wants_shift = with_shift
+	goes_on_from = from_place
 	if not multiplayer.is_server():
 		_take_map(map_id)
 	if phase == Phase.JOINING:
@@ -605,7 +635,7 @@ func _set_ready(on: bool) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _call_in(map_id: String, of_night: int, of_shift: int, as_hard_as: String) -> void:
+func _call_in(map_id: String, of_night: int, of_shift: int, as_hard_as: String, so_far := {}) -> void:
 	phase = Phase.LOADING
 	loaded.clear()
 	mail.clear()
@@ -616,7 +646,8 @@ func _call_in(map_id: String, of_night: int, of_shift: int, as_hard_as: String) 
 	finder.stop()
 	_take_map(map_id)
 	GameSession.selected_character = load(SaveGame.character_path(me().character_id))
-	SaveGame.resuming = false
+	squad = so_far
+	SaveGame.resuming = not squad.is_empty()
 	called.emit()
 
 
