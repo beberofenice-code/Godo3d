@@ -1255,6 +1255,14 @@ func _test_gun() -> void:
 	check(player.gun.loaded == 0, "and cannot shoot meanwhile")
 	await _wait(130)
 	check(player.gun.loaded == 6 and player.gun.spare == 0, "six more")
+	await _tap("shoot")
+	await _wait(15)
+	await _tap("shoot")
+	check(player.gun.loaded == 5, "a quick second tap waits")
+	await _wait(30)
+	check(player.gun.loaded == 4, "and is not lost: %d" % player.gun.loaded)
+	await _wait(40)
+	player.gun.loaded = 6
 	await _tap("attack")
 	await _wait(3)
 	check(player.hands._kind == "pipe", "the pipe again: " + player.hands._kind)
@@ -1266,6 +1274,25 @@ func _test_gun() -> void:
 	check(_says() == "No bullets.", _says())
 	await _wait(330)
 	check(player.hands._kind == "pipe", "after a while it is on his belt")
+	player.gun.loaded = 6
+	touch.switch_on(true)
+	for i in 10:
+		await process_frame
+	# With a real finger, and so quick that it is up again in the same frame.
+	for button: String in touch.buttons:
+		for other: String in touch.buttons:
+			if button < other:
+				var apart := touch.button_position(button).distance_to(touch.button_position(other))
+				check(apart > 84.0, "%s and %s are %.0f px apart" % [button, other, apart])
+	var had: int = player.gun.loaded
+	for down: bool in [true, false]:
+		var finger := InputEventScreenTouch.new()
+		finger.index = 3
+		finger.position = root.get_final_transform() * touch.button_position("shoot")
+		finger.pressed = down
+		Input.parse_input_event(finger)
+	await _wait(10)
+	check(player.gun.loaded == had - 1, "one quick tap on the button, one shot: %d of %d left" % [player.gun.loaded, had])
 
 
 ## The last wound: black, and back to the last save.

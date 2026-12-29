@@ -28,7 +28,7 @@ Nobody there."""
 const PAGE_SAYS := "\"09/08, 21:30. Woman carried out. Would not leave her son.\""
 const HARRY_SAYS := "Harry: \"Fiona. They carried her out, and her boy was still in there.\""
 const GUN_SAYS := "The guard's revolver, six bullets. The alarm goes off!"
-const GUN_HOW := "Look at them and tap SHOOT. Aim at the light in the chest."
+const GUN_HOW := "Look at them and tap the red gun button. Aim at the light in the chest."
 const GUN_HOW_MOUSE := "Look at them and press the right mouse button. Aim at the light in the chest."
 const SHE_SAYS: Array[String] = ["A woman on the speaker: \"You with the gun. Are you still alive?\"",
 		"\"Come to the duty room, by the north corridor. Quickly. Before Brian hears it.\""]

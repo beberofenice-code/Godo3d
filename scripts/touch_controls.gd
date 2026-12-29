@@ -39,12 +39,14 @@ const BUTTONS := {
 ## Only in co-op, sheet UI 06. Its name stands above it.
 const PING := "ping"
 const PING_BUTTON := ["PING", Vector2(-156, -302), 27.0]
-## Only once he has the revolver, in Craben. There is no co-op there, so that this is the same place.
+## In Craben that place is for the gun.
+const PING_BY_GUN := ["PING", Vector2(-58, -348), 27.0]
+## Only once he has the revolver, in Craben: a red button with a gun on it, and no word. A tap fires.
 const SHOOT := "shoot"
-const SHOOT_BUTTON := ["SHOOT", Vector2(-156, -305), 34.0]
+const SHOOT_BUTTON := ["", Vector2(-154, -311), 42.0]
 const ICONS := {
-	SHOOT: preload("res://assets/menu/icons/revolver.svg"),
-	Revolver.SHOTGUN: preload("res://assets/menu/icons/shotgun.svg"),
+	SHOOT: preload("res://assets/menu/icons/hud_fire.svg"),
+	Revolver.SHOTGUN: preload("res://assets/menu/icons/hud_fire_shotgun.svg"),
 	PING: preload("res://assets/menu/icons/hud_ping.svg"),
 	USE: preload("res://assets/menu/icons/hud_use.svg"),
 	"crouch": preload("res://assets/menu/icons/hud_crouch.svg"),
@@ -67,6 +69,8 @@ const HELD := Color("2a3541e0")
 const EDGE := Color("5b6a78")
 const RED := Color("d93829")
 const INK := Color("eef3f8")
+## The button of the gun.
+const FIRES := Color("a8281d")
 const WARM := Color("fff1cf")
 const TIP := Color("ffd27a")
 
@@ -96,7 +100,7 @@ var _drawn := []
 func _ready() -> void:
 	add_to_group("settings")
 	if Network.in_match():
-		buttons = BUTTONS.merged({PING: PING_BUTTON})
+		buttons = BUTTONS.merged({PING: PING_BY_GUN if GameSession.building else PING_BUTTON})
 	switch_on(DisplayServer.is_touchscreen_available())
 
 
@@ -142,7 +146,7 @@ func _process(delta: float) -> void:
 	if not has(ATTACK):
 		_drop(ATTACK)
 	var state := [_hud.can_use, _player.crouched, _player.flashlight.visible, _player.winded, _player.fight.belt.hash(), _player.fight.aiming, _player.hauling,
-			_mic_is_on(), _mic_hears(), [_player.gun.loaded, _player.gun.spare, _player.gun.is_loading(), _player.gun.shells, _player.gun.spare_shells, _player.gun.is_near] if _player.gun else []]
+			_mic_is_on(), _mic_hears(), [_player.gun.loaded, _player.gun.spare, snappedf(_player.gun.loaded_part(), 0.05), _player.gun.shells, _player.gun.spare_shells, _player.gun.is_near] if _player.gun else []]
 	if state != _drawn:
 		_drawn = state
 		queue_redraw()
@@ -400,26 +404,30 @@ func _draw_attack(at: Vector2, radius: float, held: bool) -> void:
 	draw_string(FONT, at + Vector2(-60, radius + 18.0), "LET GO: THROW" if fight.aiming else info.tap, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, INK)
 
 
-## The six chambers round it, and how many bullets he has besides.
+## The gun he would fire, on red. Round it the six chambers, and how many bullets he has besides in the corner. While he
+## loads it is dark, and a ring goes round.
 func _draw_shoot(at: Vector2, radius: float, held: bool) -> void:
 	var gun := _player.gun
 	var near := gun.is_near
-	var fade := 0.45 if gun.is_loading() or not near and gun.loaded == 0 else 1.0
-	draw_circle(at, radius, HELD if held else GLASS, true, -1.0, true)
-	draw_arc(at, radius, 0.0, TAU, 64, Color.WHITE if held else EDGE, 1.7, true)
-	var icon := Vector2.ONE * radius * 1.3
-	draw_texture_rect(ICONS[Revolver.SHOTGUN if near else SHOOT], Rect2(at - icon / 2.0, icon), false, Color(1, 1, 1, fade))
+	var part := gun.loaded_part()
+	var ready := part >= 1.0 and (near or gun.loaded > 0)
+	draw_circle(at, radius, Color(FIRES.lightened(0.25) if held else FIRES, 0.95) if ready else GLASS, true, -1.0, true)
+	draw_arc(at, radius, 0.0, TAU, 64, Color.WHITE if ready else EDGE, 3.0 if held else 2.0, true)
+	if part < 1.0:
+		draw_arc(at, radius - 4.0, -PI / 2.0, -PI / 2.0 + TAU * part, 48, LASTS, 4.0, true)
+	var icon := Vector2.ONE * radius * (1.35 if held else 1.45)
+	draw_texture_rect(ICONS[Revolver.SHOTGUN if near else SHOOT], Rect2(at - icon / 2.0, icon), false, Color(1, 1, 1, 1.0 if ready else 0.45))
 	for i in Revolver.HOLDS:
-		var spot := at + Vector2.UP.rotated((i - 2.5) * 0.36) * (radius + 9.0)
+		var spot := at + Vector2.UP.rotated((i - 2.5) * 0.30) * (radius + 9.0)
 		draw_circle(spot, 4.4, LASTS if i < gun.loaded else Color("090c10"), true, -1.0, true)
 		draw_arc(spot, 4.4, 0.0, TAU, 20, EDGE, 1.0, true)
 	if gun.has_shotgun:
 		# His shells, in red under the bullets.
 		for i in Revolver.BARRELS:
-			var spot := at + Vector2.DOWN.rotated(-1.15 - 0.36 * i) * (radius + 9.0)
+			var spot := at + Vector2.DOWN.rotated(-1.15 - 0.30 * i) * (radius + 9.0)
 			draw_circle(spot, 4.4, RED if i < gun.shells else Color("090c10"), true, -1.0, true)
 			draw_arc(spot, 4.4, 0.0, TAU, 20, EDGE, 1.0, true)
-	if near:
-		draw_string(FONT, at + Vector2(-60, radius + 18.0), "SHOOT +%d" % gun.spare_shells if gun.spare_shells else "SHOOT", HORIZONTAL_ALIGNMENT_CENTER, 120, 16, INK)
-		return
-	draw_string(FONT, at + Vector2(-60, radius + 18.0), "LOADING" if gun.is_loading() else "SHOOT +%d" % gun.spare if gun.spare else "SHOOT", HORIZONTAL_ALIGNMENT_CENTER, 120, 16, INK)
+	var spare := at + Vector2(0, radius + 3.0)
+	draw_circle(spare, 13.0, Color("090c10"), true, -1.0, true)
+	draw_arc(spare, 13.0, 0.0, TAU, 32, EDGE, 1.2, true)
+	draw_string(FONT, spare + Vector2(-15, 5.5), str(gun.spare_shells if near else gun.spare), HORIZONTAL_ALIGNMENT_CENTER, 30, 16, INK)

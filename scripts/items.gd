@@ -95,7 +95,7 @@ const INFO := {
 		"icon": preload("res://assets/menu/icons/key.svg"),
 	},
 	"revolver": {
-		"name": "Revolver", "does": "Tap SHOOT, or press the right mouse button. The whole floor hears it.",
+		"name": "Revolver", "does": "Tap the red gun button, or press the right mouse button. The whole floor hears it.",
 		"icon": preload("res://assets/menu/icons/revolver.svg"),
 	},
 	"key_3f": {

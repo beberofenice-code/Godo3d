@@ -971,6 +971,27 @@ func _test_hide() -> void:
 	await ask("SharedWorld.tell(LooseThings.it, \"shot_there\", [\"gunshot\", player.global_position + Vector3.UP * 1.4])")
 	await until(func() -> bool: return LooseThings.it.get_child_count() > before, 1.0)
 	check(LooseThings.it.get_child_count() > before, "a shot of the friend bangs and flashes here")
+	one.hurt(200.0, player.global_position)
+	await until(func() -> bool: return one.dead and not player.frozen, 5.0)
+	check(one.dead and not player.frozen, "nobody holds him")
+	var touch := player.hud.touch
+	check(touch.buttons.has("ping") and touch.buttons.has("shoot"), "he can point and shoot")
+	# With a real finger, and so quick that it is up again in the same frame.
+	touch.switch_on(true)
+	for button: String in touch.buttons:
+		for other: String in touch.buttons:
+			if button < other:
+				var apart := touch.button_position(button).distance_to(touch.button_position(other))
+				check(apart > 84.0, "%s and %s are %.0f px apart" % [button, other, apart])
+	var had: int = player.gun.loaded
+	for down: bool in [true, false]:
+		var finger := InputEventScreenTouch.new()
+		finger.index = 3
+		finger.position = root.get_final_transform() * touch.button_position("shoot")
+		finger.pressed = down
+		Input.parse_input_event(finger)
+	await _wait(0.3)
+	check(player.gun.loaded == had - 1, "one quick tap on the button, one shot: %d of %d left" % [player.gun.loaded, had])
 
 
 ## Another day: the host's phone still knows how far the squad was, and what everybody had.

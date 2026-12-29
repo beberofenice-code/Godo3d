@@ -12,6 +12,8 @@ const HURTS := 5.0
 const FAR := 40.0
 const LOUD := 45.0
 const REST := 0.55
+## A tap that comes too early fires as soon as he can, if it is not older than this, in s.
+const REMEMBERS := 0.4
 const LOADS := 2.0
 ## Out of his hand again after so many s.
 const STAYS_OUT := 5.0
@@ -40,6 +42,7 @@ var spare_shells := 0
 var is_near := false
 
 var _rest := 0.0
+var _asked := 0.0
 var _loads := 0.0
 var _loads_shells := false
 var _out := STAYS_OUT
@@ -83,6 +86,11 @@ func is_loading() -> bool:
 	return _loads > 0.0
 
 
+## From 0 to 1 while he loads, and 1 when he can fire.
+func loaded_part() -> float:
+	return 1.0 - clampf(_loads / (BLAST_LOADS if _loads_shells else LOADS), 0.0, 1.0)
+
+
 func can_act() -> bool:
 	return _player.hauling == null and not _player.wounds.is_wrapping()
 
@@ -109,13 +117,19 @@ func act(delta: float) -> void:
 			loaded += more
 			spare -= more
 	_choose()
-	if not can_act() or not Input.is_action_just_pressed("shoot"):
+	_asked -= delta
+	if not can_act():
+		_asked = 0.0
 		return
-	_player.fight.drop_aim()
-	_out = STAYS_OUT
-	_player.fight.show_hand()
-	if is_loading() or _rest > 0.0:
+	if Input.is_action_just_pressed("shoot"):
+		_player.fight.drop_aim()
+		_out = STAYS_OUT
+		_player.fight.show_hand()
+		# A quick second tap is not lost.
+		_asked = REMEMBERS
+	if _asked <= 0.0 or is_loading() or _rest > 0.0:
 		return
+	_asked = 0.0
 	if is_near:
 		_blast()
 		return
