@@ -2,8 +2,10 @@ class_name MapCard
 extends Button
 ## A map on the select screen, filled from its MapData. A locked one hides everything it knows.
 
-const OPEN_WIDTH := 938.0
+## Two of them fit on the narrowest phone, 16:9.
+const OPEN_WIDTH := 562.0
 const LOCKED_WIDTH := 397.0
+const NOT_PICKED := Color(0.62, 0.66, 0.72)
 const HATCH := Color(1, 1, 1, 0.022)
 const DASH := Color("26303b")
 
@@ -23,10 +25,17 @@ func setup(data: MapData) -> void:
 	%CaseTag.text = map.case_tag
 	%Title.text = map.display_name.to_upper()
 	%Subtitle.text = map.subtitle
-	%Levels.text = "LEVELS: " + map.levels
-	%Sectors.text = "SECTORS: " + map.sectors
+	%Levels.text = map.levels
+	%Sectors.text = map.sectors
 	%Threat.text = "THREAT: " + map.threat
 	%Brief.text = map.brief
+	toggled.connect(_show_picked)
+	_show_picked(button_pressed)
+
+
+func _show_picked(picked: bool) -> void:
+	%Edge.visible = picked
+	%Open.modulate = Color.WHITE if picked else NOT_PICKED
 
 
 func _draw() -> void:

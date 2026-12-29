@@ -534,13 +534,13 @@ func _run_at_walls() -> void:
 	check(most < 0.1, "he stays on the floor: %.3f" % most)
 
 
-## The button of a test build, the loading screen, the level, the pause menu and its map, and out again.
+## The button of the main menu, the loading screen, the level, the pause menu and its map, and out again.
 func _test_menu() -> void:
 	var before: int = ProjectSettings.get_setting("application/config/test_build")
-	ProjectSettings.set_setting("application/config/test_build", 49)
+	ProjectSettings.set_setting("application/config/test_build", 0)
 	change_scene_to_file("res://scenes/ui/main_menu.tscn")
 	await _wait(40)
-	var button: Button = current_scene.get_node("%CrabenTest")
+	var button: Button = current_scene.get_node("%Craben")
 	check(button.is_visible_in_tree() and button.size.y >= 84, "the button is there")
 	button.pressed.emit()
 	await _wait(60)
@@ -589,18 +589,31 @@ func _test_menu() -> void:
 	ProjectSettings.set_setting("application/config/test_build", before)
 
 
-## In the public version there is no way in.
+## The public version: a button in the main menu, also for whoever has a save of Waipu, and a card among the maps. Harry goes there, nobody else.
 func _test_public() -> void:
 	var before: int = ProjectSettings.get_setting("application/config/test_build")
 	ProjectSettings.set_setting("application/config/test_build", 0)
 	change_scene_to_file("res://scenes/ui/main_menu.tscn")
 	await _wait(20)
-	check(not current_scene.get_node("%CrabenTest").visible, "no button")
-	check(not (load("res://maps/craben_hospital.tres") as MapData).can_enter(), "the map is locked")
+	check(current_scene.get_node("%Craben").is_visible_in_tree() and current_scene.get_node("%Craben").text == "CRABEN HOSPITAL", "a button in the main menu")
+	check(not current_scene.get_node("%ThirdFloorTest").visible, "and none of the test builds")
 	change_scene_to_file("res://scenes/ui/map_select.tscn")
 	await _wait(20)
-	for card: MapData in current_scene.maps:
-		check(card.map_id != "craben_hospital" or not card.can_enter(), "%s: %s" % [card.map_id, "open" if card.can_enter() else "locked"])
+	var card: MapCard = current_scene.get_node("%CardRow").get_child(1)
+	check(card.map.map_id == "craben_hospital" and card.map.can_enter() and not card.disabled and card.map.banner != null, "a card among the maps")
+	card.button_pressed = true
+	card.pressed.emit()
+	current_scene.get_node("%Enter").pressed.emit()
+	await _wait(60)
+	check(current_scene.name == "CharacterSelect" and current_scene.selected.character_id == "harry", "Harry stands there")
+	for one: CharacterCard in current_scene.get_node("%Cards").get_children():
+		var is_harry := one.character.character_id == "harry"
+		check(one.disabled != is_harry and (is_harry or one.get_node("%Note").text == "Not in this hospital"), "%s: %s" % [one.character.character_id, one.get_node("%Note").text])
+	current_scene.get_node("%Start").pressed.emit()
+	await _wait(60)
+	check(current_scene is LoadingScreen and current_scene.map.map_id == "craben_hospital" and GameSession.character_id() == "harry", "and it loads Craben, as Harry")
+	GameSession.selected_map = null
+	GameSession.selected_character = null
 	ProjectSettings.set_setting("application/config/test_build", before)
 
 
@@ -931,7 +944,7 @@ func _test_room() -> void:
 		check(player.interaction_target() == key, "and reach it: %s" % player.interaction_target())
 
 
-## Harry's card: open in a test build, and then it leads to Craben. Locked in the public version.
+## Harry's card is open in every version, also when Waipu was picked, and leads to Craben.
 func _test_card() -> void:
 	var before: int = ProjectSettings.get_setting("application/config/test_build")
 	for test in [0, 50]:
@@ -944,10 +957,7 @@ func _test_card() -> void:
 		check(cards.size() == 6 and card.character.character_id == "harry", "the fourth card")
 		var end: Vector2 = cards[5].get_global_rect().end
 		check(end.y - cards[0].get_global_rect().position.y < 570.0, "all six fit: %.0f to %.0f" % [cards[0].get_global_rect().position.y, end.y])
-		check(card.disabled == (test == 0), "locked" if test == 0 else "open")
-		if test == 0:
-			check(card.get_node("%Note").text == "Coming in a future update", card.get_node("%Note").text)
-			continue
+		check(not card.disabled, "open")
 		card.button_pressed = true
 		card.pressed.emit()
 		check("CRABEN" in current_scene.get_node("%Eyebrow").text, current_scene.get_node("%Eyebrow").text)
@@ -1362,13 +1372,13 @@ func _test_asks() -> void:
 		change_scene_to_file("res://scenes/ui/main_menu.tscn")
 		await _wait(20)
 		check(current_scene.get_node("%Play").visible, "Waipu has no save of its own")
-		current_scene.get_node("%CrabenTest").pressed.emit()
+		current_scene.get_node("%Craben").pressed.emit()
 		await _wait(5)
 		var ask: AskContinue = current_scene.get_node("AskContinue")
 		current_scene.go_back()
 		await _wait(3)
 		check(not is_instance_valid(ask) and current_scene.name == "MainMenu", "back closes it")
-		current_scene.get_node("%CrabenTest").pressed.emit()
+		current_scene.get_node("%Craben").pressed.emit()
 		await _wait(5)
 		ask = current_scene.get_node("AskContinue")
 		var button: Button = ask.find_child("GoOn" if goes_on else "Again", true, false)

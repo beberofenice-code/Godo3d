@@ -5,6 +5,7 @@ extends Resource
 
 const UNLOCK_NOTE := "Finish the game as %s to unlock"
 const LATER_NOTE := "Coming in a future update"
+const ELSEWHERE_NOTE := "Not in this hospital"
 
 @export var character_id := ""
 @export var display_name := ""
@@ -36,17 +37,12 @@ const LATER_NOTE := "Coming in a future update"
 
 
 func can_play() -> bool:
-	return model_scene != null and _is_unlocked() and (own_map == null or _is_open(own_map))
+	return model_scene != null and _is_unlocked() and (own_map == null or own_map.can_enter())
 
 
 ## What the card says while it is locked.
 func locked_note() -> String:
 	return LATER_NOTE if _is_unlocked() else UNLOCK_NOTE % unlocked_by.capitalize()
-
-
-## In a test build also what is not finished yet.
-func _is_open(map: MapData) -> bool:
-	return map.can_enter() or ProjectSettings.get_setting("application/config/test_build", 0) > 0
 
 
 func _is_unlocked() -> bool:

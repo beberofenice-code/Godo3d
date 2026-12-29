@@ -30,8 +30,7 @@ func _ready() -> void:
 	var test_build: int = ProjectSettings.get_setting("application/config/test_build", 0)
 	%ThirdFloorTest.visible = test_build > 0
 	%ThirdFloorTest.pressed.connect(_on_third_floor_test)
-	%CrabenTest.visible = test_build > 0
-	%CrabenTest.pressed.connect(_on_craben_test)
+	%Craben.pressed.connect(_on_craben)
 	%Version.text = "v%s%s · GODOT %d.%d" % [
 		ProjectSettings.get_setting("application/config/version"), " · TEST %d" % test_build if test_build > 0 else "",
 		Engine.get_version_info().major, Engine.get_version_info().minor]
@@ -92,8 +91,8 @@ func _on_third_floor_test() -> void:
 	_resume(SaveGame.read())
 
 
-## Only in a test build: the second map, as far as it is built. It has a save of its own.
-func _on_craben_test() -> void:
+## Straight to the second map. It has a save of its own, and with a save of Waipu there is no PLAY that leads to the maps.
+func _on_craben() -> void:
 	GameSession.selected_map = craben
 	GameSession.selected_character = harry
 	start_level(loading_scene)

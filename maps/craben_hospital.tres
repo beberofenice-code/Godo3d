@@ -1,14 +1,20 @@
-[gd_resource type="Resource" script_class="MapData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MapData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/map_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/menu/craben_hospital_banner.webp" id="2"]
 
 [resource]
 script = ExtResource("1")
 map_id = "craben_hospital"
 display_name = "Craben Hospital"
 subtitle = "MONDAY 14 OCTOBER 1985"
+banner = ExtResource("2")
+case_tag = "CASE 00 · THREE YEARS BEFORE WAIPU"
+levels = "1F · 2F · 3F · B1"
+sectors = "20 MISSIONS"
+threat = "EXTREME"
 brief = "A woman called. She said: He is asking for you. Come to Craben."
-is_unlocked = false
+is_unlocked = true
 entry_scene_path = "res://scenes/craben/craben.tscn"
 pedro_calls = false
 own_save = true

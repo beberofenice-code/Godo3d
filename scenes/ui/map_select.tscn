@@ -1,7 +1,8 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Resource" path="res://maps/waipu_hospital.tres" id="1"]
 [ext_resource type="Resource" path="res://maps/sector_02.tres" id="2"]
+[ext_resource type="Resource" path="res://maps/craben_hospital.tres" id="12"]
 [ext_resource type="Script" path="res://scripts/ui/map_data.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/map_select.gd" id="4"]
 [ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="5"]
@@ -14,7 +15,7 @@
 
 [node name="MapSelect" type="CanvasLayer"]
 script = ExtResource("4")
-maps = Array[ExtResource("3")]([ExtResource("1"), ExtResource("2")])
+maps = Array[ExtResource("3")]([ExtResource("1"), ExtResource("12"), ExtResource("2")])
 character_scene = "res://scenes/ui/character_select.tscn"
 back_scene = "res://scenes/ui/main_menu.tscn"
 

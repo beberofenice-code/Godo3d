@@ -41,7 +41,9 @@ func _ready() -> void:
 func _select(map: MapData) -> void:
 	selected = map
 	_enter.disabled = not map.can_enter()
-	_selected.text = "SELECTED: %s (EST. PLAYTIME %s)" % [map.display_name.to_upper(), map.playtime]
+	_selected.text = "SELECTED: " + map.display_name.to_upper()
+	if map.playtime:
+		_selected.text += " (EST. PLAYTIME %s)" % map.playtime
 
 
 func _on_enter() -> void:

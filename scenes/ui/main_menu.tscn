@@ -238,12 +238,12 @@ mouse_filter = 2
 size_flags_vertical = 8
 theme_override_constants/separation = 5
 
-[node name="CrabenTest" type="Button" parent="SafeArea/Row/Footer"]
+[node name="Craben" type="Button" parent="SafeArea/Row/Footer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 85)
 size_flags_horizontal = 8
 theme_type_variation = &"QuietButton"
-text = "TEST: CRABEN HOSPITAL"
+text = "CRABEN HOSPITAL"
 alignment = 2
 
 [node name="ThirdFloorTest" type="Button" parent="SafeArea/Row/Footer"]
@@ -407,7 +407,7 @@ text = "Made with Godot Engine.\n\nLettering: Barlow Condensed, Copyright 2017 T
 
 Music: Derelict Wards, Deserted Wards, Shrouded Breath, Terrifying Pursuit and Dawn After, made with Google Gemini.
 
-Pedro's voice, the voices in the clips of Craben and on the tapes, and the stalker's sounds: made with ElevenLabs, elevenlabs.io."
+Pedro's voice, the voices in the clips and on the tapes, and the stalker's sounds: made with ElevenLabs, elevenlabs.io."
 
 [node name="EngineTitle" type="Label" parent="CreditsPanel/Center/Panel/Lines/Scroll/Text"]
 theme_type_variation = &"Hot"

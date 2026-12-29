@@ -38,12 +38,14 @@ func _test_enter() -> void:
 	check(_at("MapSelect"), "PLAY opens the map select")
 
 	var cards := current_scene.get_node("%CardRow").get_children()
-	check(cards.size() == 2 and cards[0].button_pressed, "two cards, and Waipu Hospital is picked")
-	check(current_scene.get_node("%Count").text == "MAPS AVAILABLE: 01", "only the unlocked map is counted")
+	check(cards.size() == 3 and cards[0].button_pressed, "three cards, and Waipu Hospital is picked")
+	check(current_scene.get_node("%Count").text == "MAPS AVAILABLE: 02", "only the unlocked maps are counted")
 	check("WAIPU HOSPITAL" in current_scene.get_node("%Selected").text, "the footer names the map")
+	check(cards[2].disabled and cards[2].focus_mode == Control.FOCUS_NONE, "the locked card cannot be picked")
+	check(cards[1].get_global_rect().end.x <= 1280.0, "both hospitals are in sight at once: up to %.0f" % cards[1].get_global_rect().end.x)
 	await _tap(cards[1])
-	check(cards[0].button_pressed and not cards[1].button_pressed and current_scene.selected.map_id == "waipu_hospital",
-			"the locked card cannot be picked")
+	check(cards[1].button_pressed and not cards[0].button_pressed and current_scene.selected.map_id == "craben_hospital"
+			and "CRABEN" in current_scene.get_node("%Selected").text and not "PLAYTIME" in current_scene.get_node("%Selected").text, "Craben Hospital can be picked")
 	await _tap(cards[0])
 	check(cards[0].button_pressed, "tapping the picked card keeps it picked")
 

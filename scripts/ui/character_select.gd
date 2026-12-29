@@ -16,16 +16,17 @@ var selected: CharacterData
 
 func _ready() -> void:
 	super()
-	# Back from the story of somebody who has his own map.
-	if not GameSession.selected_map or characters.any(func(one: CharacterData) -> bool: return one.own_map == GameSession.selected_map):
+	if not GameSession.selected_map:
 		GameSession.selected_map = default_map
+	# A map that belongs to somebody is only played as him. On the others he can be picked too, and leads to his own.
+	var is_owned := characters.any(func(one: CharacterData) -> bool: return one.own_map == GameSession.selected_map)
 	var group := ButtonGroup.new()
 	var first: CharacterCard
 	for character in characters:
 		var card: CharacterCard = CARD.instantiate()
 		%Cards.add_child(card)
-		card.setup(character)
-		if not character.can_play():
+		card.setup(character, not is_owned or character.own_map == GameSession.selected_map)
+		if card.disabled:
 			continue
 		card.button_group = group
 		card.pressed.connect(_select.bind(character))
