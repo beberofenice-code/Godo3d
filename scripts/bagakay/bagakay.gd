@@ -79,7 +79,7 @@ func _enter_tree() -> void:
 	for title: String in ROOMS:
 		var box: Rect2 = ROOMS[title]
 		boxes[title] = AABB(Vector3(box.position.x, -1.0, box.position.y), Vector3(box.size.x, 12.0, box.size.y))
-	GameSession.building = {"name": NAME, "rooms": boxes, "start": START, "area": AREA, "floors": {1: MAP}, "names": {1: NAMES}}
+	GameSession.building = {"name": NAME, "is_town": true, "rooms": boxes, "start": START, "area": AREA, "floors": {1: MAP}, "names": {1: NAMES}}
 
 
 func _exit_tree() -> void:

@@ -37,7 +37,7 @@ func _ready() -> void:
 		%Title.text = "MENU"
 		%Still.text = "The others play on. You stand still."
 	elif GameSession.building:
-		%Still.text = "Everything in the hospital stands still."
+		%Still.text = "Everything in the %s stands still." % ("town" if GameSession.building.get("is_town", false) else "hospital")
 	_map.player = _player
 	_map.closed.connect(_on_map_closed)
 	_settings.closed.connect(_on_settings_closed)
@@ -139,7 +139,7 @@ func _fill() -> void:
 	# "01b LANDING" on the sheets is LANDING here.
 	var room := Hud.room_at(at)
 	%Room.text = room.substr(room.find(" ") + 1) if " " in room else GameSession.building.get("name", "WAIPU HOSPITAL")
-	%Floor.text = "THIRD FLOOR" if at.y > THIRD_FLOOR_Y else "SECOND FLOOR" if at.y > SECOND_FLOOR_Y else "BASEMENT" if at.y < BASEMENT_Y else "FIRST FLOOR"
+	%Floor.text = "BAGAKAY" if GameSession.building.get("is_town", false) else "THIRD FLOOR" if at.y > THIRD_FLOOR_Y else "SECOND FLOOR" if at.y > SECOND_FLOOR_Y else "BASEMENT" if at.y < BASEMENT_Y else "FIRST FLOOR"
 	for slot in _slots.get_children():
 		_slots.remove_child(slot)
 		slot.queue_free()

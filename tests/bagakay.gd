@@ -163,6 +163,16 @@ func _test_start() -> void:
 			stands += int(not one.away)
 	check(stands == 17, "%d stand in the town" % stands)
 	check(level.is_quiet(), "nobody is after him")
+	var pause: PauseMenu = root.find_children("*", "PauseMenu", true, false)[0]
+	pause.pause()
+	await process_frame
+	check(pause.get_node("%Floor").text == "BAGAKAY" and pause.get_node("%Room").text == "MAIN STREET" and "town" in pause.get_node("%Still").text, "the pause menu knows the town: " + pause.get_node("%Still").text)
+	var map: MapScreen = pause.get_node("Map")
+	map.open()
+	check(map.get_node("%Floor").text == Bagakay.NAME and not (map.floors[0] as Button).visible and map.view.goals.size() == 1, "and its map has one floor, with the goal on it")
+	map.go_back()
+	pause.resume()
+	await _wait(5)
 
 
 func _test_things() -> void:

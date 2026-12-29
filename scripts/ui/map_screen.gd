@@ -42,23 +42,29 @@ func open() -> void:
 	if _goals and not _goals.any(func(at: Vector3) -> bool: return GoalPlaces.floor_at(at.y) == here):
 		there = GoalPlaces.floor_at(_goals[0].y)
 	%Where.text = "NOT MARKED ON HARD" if step and Difficulty.now() == "hard" else "NOT ON THE MAP" if step and _goals.is_empty() else \
-			"" if step == null else "ON THIS FLOOR" if there == here else "ON THE " + TITLES[there] if there else "IN THE BASEMENT"
+			"" if step == null or _is_town() else "ON THIS FLOOR" if there == here else "ON THE " + TITLES[there] if there else "IN THE BASEMENT"
 	for i in floors.size():
 		var at := 3 - i
+		(floors[i] as Button).visible = not _is_town()
 		(floors[i] as Button).disabled = not MapView.has_floor(at)
 		(floors[i].get_node("You") as Control).visible = at == here
 		(floors[i].get_node("Goal") as Control).visible = _goals.any(func(goal: Vector3) -> bool: return GoalPlaces.floor_at(goal.y) == at)
 	show_floor(here)
 	show()
-	if not DisplayServer.is_touchscreen_available():
+	if not DisplayServer.is_touchscreen_available() and not _is_town():
 		(floors[3 - here] as Button).grab_focus()
 
 
 func show_floor(floor: int) -> void:
 	view.floor = floor
-	%Floor.text = TITLES[floor]
+	%Floor.text = GameSession.building.name if _is_town() else TITLES[floor]
 	for i in floors.size():
 		(floors[i] as Button).set_pressed_no_signal(3 - i == floor)
+
+
+## A town has no floors.
+func _is_town() -> bool:
+	return GameSession.building.get("is_town", false)
 
 
 func go_back() -> void:
