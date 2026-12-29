@@ -183,6 +183,7 @@ func _blast() -> void:
 	_rest = BLAST_REST
 	_flash_up()
 	Sounds.on(_player, "shotgun")
+	SharedWorld.tell(LooseThings.it, "shot_there", ["shotgun", _light.global_position])
 	Settings.buzz(260)
 	_player.hands.play("shoot")
 	_player.jolt(Vector3(0.12, 0.0, 0.0))
@@ -212,6 +213,7 @@ func _shoot() -> void:
 	_rest = REST
 	_flash_up()
 	Sounds.on(_player, "gunshot")
+	SharedWorld.tell(LooseThings.it, "shot_there", ["gunshot", _light.global_position])
 	Settings.buzz(120)
 	_player.hands.play("shoot")
 	_player.jolt(Vector3(0.05, 0.0, 0.0))

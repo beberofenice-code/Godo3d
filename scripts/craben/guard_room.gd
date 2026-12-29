@@ -3,6 +3,8 @@ extends Node3D
 ## Mission 4 of Craben, "Six bullets": bandages from the pharmacy, the code out of the guards' book, and their revolver. The
 ## alarm goes off, and four of the sleepless come for him, two and two.
 
+const ORDERS := ["open_up", "two_more", "fall_silent"]
+
 const PHARMACY := "x 14_5 -10"
 const SECURITY := "z 8 -2"
 const LOCK := Vector3(7.9, 1.32, -3.0)
@@ -131,8 +133,15 @@ func _on_read() -> void:
 
 
 func _on_code(with: String) -> void:
-	if with != KeypadScreen.CODE:
+	if with == KeypadScreen.CODE:
+		SharedWorld.order(self, "open_up")
+
+
+func open_up() -> void:
+	if stage != Stage.LOCKED:
 		return
+	if _screen.code == KeypadScreen.CODE:
+		_screen.step_back()
 	stage = Stage.OPEN
 	_unlock()
 	Sounds.at(_level.door(SECURITY), "bolt", DoubleDoor.MIDDLE)
@@ -175,31 +184,42 @@ func _physics_process(delta: float) -> void:
 	if stage != Stage.ALARM:
 		return
 	_since += delta
-	if _called == 0 and _since > FIRST_AFTER or _called == 2 and (_since > SECOND_AFTER or woken[0].dead and woken[1].dead):
+	if SharedWorld.leads() and (_called == 0 and _since > FIRST_AFTER or _called == 2 and (_since > SECOND_AFTER or woken[0].dead and woken[1].dead)):
 		_send(_called)
 		_called += 2
 	_until_call -= delta
 	if _until_call <= 0.0:
 		_until_call = CALLS_EVERY
 		for one in woken:
-			if not one.away and not one.dead:
-				one.hear(player.global_position, CALLS)
+			if not one.away and not one.dead and not one.puppet:
+				one.hear(_level.nearest(one.global_position).global_position, CALLS)
 
 
 ## Two of them, from the two places farthest from him.
 func _send(from: int) -> void:
 	var places: Array[Vector3] = FROM.duplicate()
-	places.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(player.global_position) > b.distance_to(player.global_position))
+	var him := _level.nearest(GUN)
+	places.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(him.global_position) > b.distance_to(him.global_position))
 	# Not where one of the others is just now.
 	places = places.filter(func(at: Vector3) -> bool: return woken.all(func(one: Sleepless) -> bool: return one.away or one.dead or one.global_position.distance_to(at) > 1.2))
+	SharedWorld.agree(self, "two_more", [from, places.slice(0, 2), him.global_position, Craben.id_of(him)])
+
+
+func two_more(from: int, places: Array, him: Vector3, who: int) -> void:
 	for i in 2:
-		var way: Vector3 = player.global_position - places[i]
+		var way: Vector3 = him - places[i]
+		SharedHunters.hand(woken[from + i], who)
 		woken[from + i].come(places[i], atan2(-way.x, -way.z))
 	_until_call = 0.0
 
 
 func _on_died() -> void:
-	if stage != Stage.ALARM or not woken.all(func(one: Sleepless) -> bool: return one.dead):
+	if stage == Stage.ALARM and woken.all(func(one: Sleepless) -> bool: return one.dead):
+		SharedWorld.agree(self, "fall_silent")
+
+
+func fall_silent() -> void:
+	if stage != Stage.ALARM:
 		return
 	stage = Stage.CLEAR
 	_bell.stop()
@@ -213,8 +233,12 @@ func _on_died() -> void:
 
 # ---------------------------------------------------------------- kept with the level
 
+func save_gun() -> Array:
+	return [gun.loaded, gun.spare, gun.has_shotgun, gun.shells, gun.spare_shells]
+
+
 func save_state() -> Dictionary:
-	return {"stage": stage, "read": has_read, "gun": [gun.loaded, gun.spare, gun.has_shotgun, gun.shells, gun.spare_shells] if gun else []}
+	return {"stage": stage, "read": has_read, "gun": save_gun() if gun else []}
 
 
 func load_state(state: Dictionary) -> void:

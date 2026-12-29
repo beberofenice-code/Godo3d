@@ -5,11 +5,16 @@ extends Hunter
 ## other blow. Without braids she hangs under the ceiling in the dark. In the end she stands before him with the empty
 ## blanket. scripts/craben/sealed_room.gd says when.
 
+## In co-op she goes for whoever is nearest, and is on that phone. It tells the others each thing that she begins to do, and
+## every phone sees for itself whether that hits its own player.
+const ORDERS := ["cut_off"]
+
 signal braid_cut(left: int)
 signal laughed
 
 enum Part { WAITS, BRAIDS, CEILING, BLANKET, RESTS }
 
+const NOT_THAT := "She screams. That is not what she wants."
 const HAIR := Color("241c28")
 const KNOTS := 17
 const BRAID_LIFE := 12.0
@@ -220,6 +225,98 @@ func set_part(what: Part) -> void:
 				_fallen[i] = []
 
 
+# ---------------------------------------------------------------- co-op
+
+func shows() -> Array[String]:
+	return ["does_now"]
+
+
+## She begins something, here and on the other phones.
+func _do(what: String, which := -1, there := Vector3.ZERO) -> void:
+	does_now(what, which, there)
+	SharedHunters.act(self, "does_now", [what, which, there])
+
+
+func does_now(what: String, which: int, there: Vector3) -> void:
+	_does = what
+	_at = 0.0
+	var him := player.global_position
+	match what:
+		"":
+			_sticks = -1
+		"winds":
+			_hit = false
+			_strikes = which
+			_play("Laugh")
+			Sounds.at(self, "mother_scissors", Vector3.UP * 1.6, 2.0, 40.0)
+		"sticks":
+			_sticks = which
+			_strikes = -1
+			_tips[which] = there
+			_hit = _flat_distance(him) < REACH and _angle_to(him) < WIDE and not player.is_away() and not player.crouched
+			if _hit:
+				player.throw_down(global_position)
+			Sounds.at(self, "blade_clink", to_local(there), 4.0, 40.0)
+			Puffs.burst(get_parent(), there + Vector3.UP * 0.1, Bricks.DUST, 8, 0.5, 0.8, 1.4)
+			player.jolt(Vector3(0.03, 0.0, 0.02))
+			_play("Idle")
+		"tells":
+			is_dropping = true
+			target = there
+			Sounds.at(self, "mother_laugh", Vector3.UP * 2.4, 0.0, 40.0)
+			_shadow.global_position = target + Vector3.UP * 0.03
+			_shadow.visible = true
+		"lies":
+			is_dropping = false
+			_high = 0.02
+			($Model as Node3D).position.y = 0.1
+			Sounds.at(self, "mother_drops", Vector3.UP * 0.3, 4.0, 45.0)
+			Puffs.burst(get_parent(), target + Vector3.UP * 0.1, Bricks.DUST, 16, 0.9, 1.1, 2.0)
+			player.jolt(Vector3(0.05, 0.0, 0.03))
+			if Vector2(him.x - target.x, him.z - target.z).length() < DROP_WIDE and not player.is_away():
+				player.throw_down(global_position)
+		"runs":
+			_play("Laugh")
+			Sounds.at(self, "mother_laugh", Vector3.UP * 1.6, 3.0, 45.0)
+			laughed.emit()
+		"offers":
+			_play("Show")
+			Sounds.at(self, "mother_cries", Vector3.UP * 1.6, 0.0, 30.0)
+		"back":
+			_play("Idle")
+	is_offering = what == "offers"
+
+
+func lets_go(_far: float) -> bool:
+	return false
+
+
+func hand_over() -> Dictionary:
+	return super().merged({"life": _life})
+
+
+func take_over(from: Dictionary) -> void:
+	puppet = false
+	if from.has("life"):
+		_life.assign(from.life)
+
+
+## A friend is nearer to her: then she is on his phone from now on.
+func _goes_over() -> bool:
+	if not Network.in_match():
+		return false
+	var least := INF if player.is_down() else _flat_distance(player.global_position) - 0.5
+	var to: Teammate = null
+	for mate in Team.others():
+		var far := _flat_distance(mate.global_position)
+		if not mate.is_down() and not mate.is_out() and far < least:
+			least = far
+			to = mate
+	if to:
+		SharedHunters.it.pass_to(self, to.peer)
+	return to != null
+
+
 func _play(title: String) -> void:
 	_animations.play(title, 0.3)
 
@@ -272,44 +369,26 @@ func _on_braids(delta: float) -> void:
 	global_position.y = DOWN_THERE
 	match _does:
 		"":
+			if puppet or _at > 0.4 and _goes_over():
+				return
 			_turn_to(him, delta)
 			if player.is_away():
 				return
 			if far > 1.9:
 				_go(him, WALKS * (1.0 + 0.12 * (4 - braids_left)), delta)
 			if far < FROM_FAR and _at > RESTS_FOR and not player.is_floored():
-				_does = "winds"
-				_at = 0.0
-				_hit = false
-				_strikes = _next_braid()
-				_play("Laugh")
-				Sounds.at(self, "mother_scissors", Vector3.UP * 1.6, 2.0, 40.0)
+				_do("winds", _next_braid())
 		"winds":
+			if puppet:
+				return
 			_turn_to(him, delta)
 			if _at >= WIND_UP:
-				_does = "sticks"
-				_at = 0.0
-				_sticks = _strikes
-				_strikes = -1
 				var way := (him - global_position) * Vector3(1, 0, 1)
 				way = way.normalized() * clampf(way.length(), 1.4, REACH - 0.4)
-				_tips[_sticks] = Vector3(global_position.x + way.x, DOWN_THERE, global_position.z + way.z)
-				_hit = far < REACH and _angle_to(him) < WIDE and not player.is_away() and not player.crouched
-				if _hit:
-					player.throw_down(global_position)
-				Sounds.at(self, "blade_clink", to_local(_tips[_sticks]), 4.0, 40.0)
-				Puffs.burst(get_parent(), _tips[_sticks] + Vector3.UP * 0.1, Bricks.DUST, 8, 0.5, 0.8, 1.4)
-				player.jolt(Vector3(0.03, 0.0, 0.02))
-				_play("Idle")
+				_do("sticks", _strikes, Vector3(global_position.x + way.x, DOWN_THERE, global_position.z + way.z))
 		"sticks":
-			if _at > (STICKS_AFTER_HIT if _hit else STICKS):
-				_pull_loose()
-
-
-func _pull_loose() -> void:
-	_does = ""
-	_at = 0.0
-	_sticks = -1
+			if not puppet and _at > (STICKS_AFTER_HIT if _hit else STICKS):
+				_do("")
 
 
 ## The braid on his side, so that he sees it come.
@@ -331,81 +410,54 @@ func _on_ceiling(delta: float) -> void:
 		"climbs":
 			_shadow.visible = false
 			_high = 0.95
+			if puppet or _at < 0.5 and _goes_over():
+				return
 			global_position.y = DOWN_THERE
 			_go(him, CEILING_SPEED, delta)
 			_turn_to(him, delta)
 			if _at > EVERY - TELLS:
-				_does = "tells"
-				_at = 0.0
-				is_dropping = true
-				target = Vector3(clampf(him.x, ROOM.position.x, ROOM.end.x), DOWN_THERE, clampf(him.z, ROOM.position.y, ROOM.end.y))
-				Sounds.at(self, "mother_laugh", Vector3.UP * 2.4, 0.0, 40.0)
-				_shadow.global_position = target + Vector3.UP * 0.03
-				_shadow.visible = true
+				_do("tells", -1, Vector3(clampf(him.x, ROOM.position.x, ROOM.end.x), DOWN_THERE, clampf(him.z, ROOM.position.y, ROOM.end.y)))
 		"tells":
-			_go(target, 6.0, delta)
+			if not puppet:
+				_go(target, 6.0, delta)
 			(_shadow.material_override as ShaderMaterial).set_shader_parameter("near", clampf(_at / TELLS, 0.0, 1.0))
-			if _at > TELLS:
-				_does = "lies"
-				_at = 0.0
-				is_dropping = false
-				_high = 0.02
-				($Model as Node3D).position.y = 0.1
-				Sounds.at(self, "mother_drops", Vector3.UP * 0.3, 4.0, 45.0)
-				Puffs.burst(get_parent(), target + Vector3.UP * 0.1, Bricks.DUST, 16, 0.9, 1.1, 2.0)
-				player.jolt(Vector3(0.05, 0.0, 0.03))
-				if _flat_distance(him) < DROP_WIDE and not player.is_away():
-					player.throw_down(global_position)
+			if _at > TELLS and not puppet:
+				_do("lies")
 		"lies":
 			_shadow.visible = false
-			if _at > LIES:
-				_does = "climbs"
-				_at = 0.0
+			if _at > LIES and not puppet:
+				_do("climbs")
 
 
 func _with_blanket(delta: float) -> void:
 	var him := player.global_position
 	var far := _flat_distance(him)
+	if puppet:
+		return
 	global_position.y = DOWN_THERE
 	_turn_to(him, delta)
 	match _does:
 		"waits":
-			is_offering = false
+			if _at < 2.0 and _goes_over():
+				return
 			if _at > 2.2 and not player.is_floored():
-				_does = "runs"
-				_at = 0.0
-				_play("Laugh")
-				Sounds.at(self, "mother_laugh", Vector3.UP * 1.6, 3.0, 45.0)
-				laughed.emit()
+				_do("runs")
 		"runs":
 			_go(him, RUSH if far > STOPS_AT + 0.05 else 0.0, delta)
 			if far <= STOPS_AT + 0.1:
-				_does = "offers"
-				_at = 0.0
-				is_offering = true
-				_play("Show")
-				Sounds.at(self, "mother_cries", Vector3.UP * 1.6, 0.0, 30.0)
+				_do("offers")
 		"offers":
 			if far > 3.0:
 				# He ran from her.
-				_does = "waits"
+				_do("waits")
 				_at = 1.0
-				is_offering = false
 			elif _at > HOLDS_OUT:
-				_draw_back()
+				_do("back")
 		"back":
 			var corner := Vector3(-25.0, DOWN_THERE, -2.6)
 			_go(corner, 3.0, delta)
 			if _flat_distance(corner) < 0.4 or _at > 3.0:
-				_does = "waits"
-				_at = 0.0
-
-
-func _draw_back() -> void:
-	is_offering = false
-	_does = "back"
-	_at = 0.0
-	_play("Idle")
+				_do("waits")
 
 
 # ---------------------------------------------------------------- hurt
@@ -428,17 +480,26 @@ func passes_by(from: Vector3, to: Vector3) -> float:
 	return super(from, to)
 
 
-func hurt(much: float, _from: Vector3) -> bool:
+func hurt(much: float, from: Vector3) -> bool:
 	if not can_be_hurt():
 		return false
+	if puppet and (part == Part.BLANKET or part == Part.BRAIDS and _sticks >= 0):
+		if part == Part.BLANKET and _does in ["offers", "runs"]:
+			if _flat_distance(player.global_position) < 3.4:
+				player.throw_down(global_position)
+			player.hud.show_message(NOT_THAT)
+		SharedHunters.it.pass_on(self, "hurt", [much, from])
+		_flinch = 0.5
+		return true
 	if part == Part.BLANKET:
 		# She did not want that. She knocks him down and draws back.
 		if _does in ["offers", "runs"]:
 			_cry_player.play()
-			if _flat_distance(player.global_position) < 3.4:
-				player.throw_down(global_position)
-			_draw_back()
-			player.hud.show_message("She screams. That is not what she wants.")
+			if from.distance_to(player.global_position) < 0.6:
+				if _flat_distance(player.global_position) < 3.4:
+					player.throw_down(global_position)
+				player.hud.show_message(NOT_THAT)
+			_do("back")
 		return true
 	if part == Part.CEILING or _sticks < 0:
 		if _told <= 0.0:
@@ -449,11 +510,14 @@ func hurt(much: float, _from: Vector3) -> bool:
 	_flinch = 0.5
 	if _life[_sticks] > 0.0:
 		return true
-	_cut_off(_sticks)
+	_life[_sticks] = 0.1
+	SharedWorld.order(self, "cut_off", [_sticks])
 	return true
 
 
-func _cut_off(which: int) -> void:
+func cut_off(which: int) -> void:
+	if _cut[which]:
+		return
 	_cry_player.play()
 	var lies := PackedVector3Array()
 	for k in KNOTS:
@@ -464,7 +528,9 @@ func _cut_off(which: int) -> void:
 	_lies_since[which] = 0.0
 	braids_left -= 1
 	_high = HIGH[braids_left]
-	_pull_loose()
+	_does = ""
+	_sticks = -1
+	_strikes = -1
 	_at = -0.8
 	braid_cut.emit(braids_left)
 

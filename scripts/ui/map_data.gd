@@ -19,7 +19,15 @@ extends Resource
 @export var pedro_calls := true
 ## It is saved in a file of its own, see SaveGame.keep_apart().
 @export var own_save := false
+## In co-op: who can be played there. Empty: all the survivors of Waipu.
+@export var squad: Array[String] = []
+## The night shift can be played there, see scripts/shift.
+@export var shifts := true
 
 
 func can_enter() -> bool:
 	return is_unlocked and ResourceLoader.exists(entry_scene_path)
+
+
+func has_shifts() -> bool:
+	return shifts

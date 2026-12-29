@@ -101,6 +101,12 @@ func _physics_process(delta: float) -> void:
 	_ring.visible = is_wrapping()
 
 
+## Co-op: on his feet again, and one more blow does not throw him down for good yet.
+func helped_up() -> void:
+	_stop()
+	count = mini(count, maxi(0, most() - 2))
+
+
 ## Somebody has taken care of all of them.
 func heal_all() -> void:
 	_stop()

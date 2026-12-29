@@ -4,6 +4,7 @@ extends Node3D
 ## stand by the first letter of the name. Three patients without legs lie under the shelves, and one of them has his leg as
 ## soon as he holds the file. See scripts/craben/dragger.gd.
 
+const ORDERS := ["use_box", "look_under", "wake", "be_clear"]
 const FLOOR := -4.0
 const DOORS: Array[String] = ["x 12 -10", "x 3 -10"]
 ## To the medical store.
@@ -32,6 +33,7 @@ const HARRY_SAYS := "Harry: \"Three hours and forty minutes. And I went home.\""
 
 const BREAK := "Break the glass"
 const TAKE := "Take the fire axe"
+const HAS_IT := "Your friend has the fire axe. The archive in the basement can be opened now."
 const JAMMED := "Shelves have fallen against it from inside. With an axe it would give way."
 const BREAK_DOOR := "Break the doors open"
 const STICKS := "It sticks. And something scratches on the floor behind you."
@@ -64,8 +66,8 @@ class Box extends StaticBody3D:
 	func get_prompt(_player: Player) -> String:
 		return "" if archive.stage != Stage.SHUT else TAKE if archive.broken else BREAK
 
-	func interact(_player: Player) -> void:
-		archive.use_box()
+	func interact(who: Player) -> void:
+		SharedWorld.order(archive, "use_box", [archive.broken, Craben.id_of(who)])
 
 
 class Shelf extends StaticBody3D:
@@ -75,8 +77,8 @@ class Shelf extends StaticBody3D:
 	func get_prompt(_player: Player) -> String:
 		return "Look under " + ROWS[which][3] if archive.stage == Stage.SEARCH else ""
 
-	func interact(_player: Player) -> void:
-		archive.look_under(which)
+	func interact(who: Player) -> void:
+		SharedWorld.order(archive, "look_under", [which, Craben.id_of(who)])
 
 
 func lay_out() -> void:
@@ -139,21 +141,27 @@ func lay_out() -> void:
 
 # ---------------------------------------------------------------- the axe
 
-func use_box() -> void:
-	if stage != Stage.SHUT:
+## was: whether the glass was broken for him. who: there is only one axe.
+func use_box(was: bool, who: int) -> void:
+	if stage != Stage.SHUT or was != broken:
 		return
+	var mine := who == Craben.id_of(player)
 	if not broken:
 		broken = true
 		_pane.visible = false
 		Sounds.at(self, "glass_break", BOX, 2.0)
 		LooseThings.it.burst(BOX + Vector3(0.15, 0, 0), true)
-		player.jolt(Vector3(0.03, 0, -0.02))
-		Settings.buzz(90)
+		if mine:
+			player.jolt(Vector3(0.03, 0, -0.02))
+			Settings.buzz(90)
 		return
 	_axe.visible = false
-	if player.gun:
-		player.gun.put_away()
-	player.fight.take("axe", 0)
+	if mine:
+		if player.gun:
+			player.gun.put_away()
+		player.fight.take("axe", 0)
+	else:
+		player.hud.show_message(HAS_IT)
 	stage = Stage.SEARCH
 	_give_way()
 	_level.checkpoint("the fire axe")
@@ -181,12 +189,14 @@ func _plain(door: DoubleDoor) -> void:
 
 # ---------------------------------------------------------------- the file
 
-func look_under(which: int) -> void:
+func look_under(which: int, who: int) -> void:
 	if stage != Stage.SEARCH:
 		return
-	Sounds.on(player, "paper")
+	if who == Craben.id_of(player):
+		Sounds.on(player, "paper")
+		if which > 0:
+			player.hud.show_message(WRONG[which])
 	if which > 0:
-		player.hud.show_message(WRONG[which])
 		return
 	_file.visible = false
 	player.hud.show_message(FOUND)
@@ -204,18 +214,29 @@ func _physics_process(delta: float) -> void:
 		var one := draggers[i]
 		# The next one, too, when all before it are dead.
 		if one.is_lurking() and (_since > LIE[i][2] or i > 0 and alive.size() == draggers.size() - i and _since > LIE[0][2] + 2.0):
-			one.come_out()
+			SharedWorld.agree(self, "wake", [i, Craben.id_of(_level.next_one())])
 			break
 	_until_call -= delta
 	if _until_call <= 0.0:
 		_until_call = CALLS_EVERY
 		for one: Dragger in alive:
 			if not one.is_lurking():
-				one.hear(player.global_position, 120.0)
+				_level.tell_of(one, 120.0)
+
+
+func wake(which: int, who: int) -> void:
+	if draggers[which].is_lurking():
+		SharedHunters.hand(draggers[which], who)
+		draggers[which].come_out()
 
 
 func _on_died() -> void:
-	if stage != Stage.FIGHT or not draggers.all(func(one: Dragger) -> bool: return one.dead):
+	if stage == Stage.FIGHT and draggers.all(func(one: Dragger) -> bool: return one.dead):
+		SharedWorld.agree(self, "be_clear")
+
+
+func be_clear() -> void:
+	if stage != Stage.FIGHT:
 		return
 	stage = Stage.CLEAR
 	_open_store()

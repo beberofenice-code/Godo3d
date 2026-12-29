@@ -7,6 +7,10 @@ extends Node3D
 ## chapel.gd, sealed_room.gd, last_run.gd. hiding.gd is for all of them.
 ## tools/craben makes the building.
 ##
+## In co-op every phone runs the missions by itself. What a player does goes to all of them as an order, and what happens by
+## itself is said by the host: see SharedWorld.order() and agree(). Harry has Erol and Kent with him then. Where a game
+## alone would be saved the squad has reached a place: with everybody down all start again from there.
+##
 ## It saves by itself after each step, into a file of its own, as soon as nobody is after him. There are no lanterns here.
 
 const MAP_ID := "craben_hospital"
@@ -24,6 +28,7 @@ const SEES_DOWN := 3.0
 ## Missions 8 to 20.
 const PARTS: Array[String] = ["SteamRoom", "BrianFight", "DocChase", "Lounge", "Nursery", "IntensiveCare", "Recovery", "Laboratory", "FreeWard", "Director", "Chapel", "SealedRoom", "LastRun", "Hiding"]
 
+const ORDERS := ["reach", "wake_all", "was_read", "send_to", "take_away"]
 const OPENING := "res://scenes/clip/craben_opening.tscn"
 const NAME := "CRABEN HOSPITAL"
 const START := "the doors of Emergency"
@@ -78,6 +83,11 @@ const HEARS_PIPE := 2.4
 ## Dead he lies so long, in s, until the level starts again from the save.
 const DEAD_FOR := 2.6
 const BLACK_AFTER := 1.7
+## In a match he falls so long, in s, and then waits for help.
+const FALLS_FOR := 0.7
+## So high are the eyes of a friend, in m.
+const EYES := 1.55
+const DOWN := "You are down. Somebody has to help you up."
 
 var has_read := false
 var is_hair_gone := false
@@ -85,7 +95,10 @@ var is_hair_gone := false
 var is_deadly := true
 
 var _wants_save := ""
+## What everybody has of his own at the last place, to have it again after a new start.
+static var _own := {}
 var _hair: Array[Hair] = []
+var _turn := -1
 
 @onready var _player: Player = $Player
 @onready var doctor: Sleepless = $Sleepless
@@ -96,7 +109,10 @@ var _hair: Array[Hair] = []
 ## Before the player and the HUD wake up.
 func _enter_tree() -> void:
 	SaveGame.keep_apart(MAP_ID)
-	GameSession.selected_character = load(SaveGame.character_path("harry"))
+	GameSession.selected_character = load(SaveGame.character_path(Network.it.me().character_id if Network.in_match() else "harry"))
+	if Network.in_match() and Network.it.world_age == 0:
+		LevelSave.of_squad = {}
+		_own = {}
 	Sleepless.is_known = false
 	Power.set_on(true, self)
 	var boxes: Dictionary[String, AABB] = {}
@@ -154,7 +170,9 @@ func _ready() -> void:
 	if SaveGame.resuming:
 		saving.resume()
 		_after_resume()
+		_begin_together()
 		return
+	_begin_together()
 	var told := CrabenOpening.is_due
 	if told:
 		await _tell()
@@ -163,6 +181,16 @@ func _ready() -> void:
 	await get_tree().create_timer(WHY_AFTER - WELCOME_AFTER, false).timeout
 	if _player.hud.is_silent() and not told:
 		_player.hud.show_message(WHY)
+
+
+## In a match: from here on the phones tell each other what happens.
+func _begin_together() -> void:
+	if not Network.in_match():
+		return
+	if LevelSave.of_squad:
+		_player.move_and_collide(_player.global_basis * Team.PLACES[Network.it.me().slot])
+	($Hunters as SharedHunters).begin()
+	($Shared as SharedWorld).begin()
 
 
 ## How it all began, before he takes his first step.
@@ -226,16 +254,178 @@ func _physics_process(_delta: float) -> void:
 		var over := _player.global_position.y - floor.position.y
 		floor.visible = over > -SEES_UP and over < SEES_DOWN
 	if _wants_save and is_quiet():
-		saving.save_at(_wants_save, floor_name())
-		_wants_save = ""
+		write_down(_wants_save)
+
+
+## Alone into the save, in a match for the squad.
+func write_down(place: String) -> void:
+	_wants_save = ""
+	if not Network.in_match():
+		saving.save_at(place, floor_name())
 		_player.wounds.deadly = doctor.dead and is_deadly
+	elif SharedWorld.leads():
+		var by := standing()[0]
+		SharedWorld.order(self, "reach", [place, saving.collect(place, floor_name(), by, by.crouched if by is Player else by.is_crouched())])
+
+
+# ---------------------------------------------------------------- co-op
+
+## The squad has got so far.
+func reach(place: String, state: Dictionary) -> void:
+	_wants_save = ""
+	LevelSave.of_squad = SharedWorld._plain(state)
+	var gun: Revolver = $GuardRoom.gun
+	_own = {"belt": _player.fight.to_save(), "gun": $GuardRoom.save_gun() if gun else [], "lit": _player.flashlight.visible}
+	_player.wounds.deadly = doctor.dead and is_deadly
+	var at: Array = state.position
+	Rescue.it.reach_lantern(place, Vector3(at[0], at[1], at[2]), state.facing, state.crouched)
+
+
+## Nobody stands any more: all start again where the squad has been last.
+func wake_all() -> void:
+	Network.it.start_again()
+	($Shared as SharedWorld).stop()
+	($Hunters as SharedHunters).stop()
+	_player.frozen = true
+	await get_tree().create_timer(BLACK_AFTER, false, true).timeout
+	_player.hud.show_black(true)
+	await get_tree().create_timer(DEAD_FOR - BLACK_AFTER, false, true).timeout
+	if LevelSave.of_squad:
+		SaveGame.resuming = true
+		LevelSave._was_caught = true
+		var states: Dictionary = LevelSave.of_squad.states
+		states.LooseThings.belt = _own.belt
+		states.GuardRoom.gun = _own.gun
+		states["."].lit = _own.lit
+	get_tree().reload_current_scene()
+
+
+## Who is on his feet: the player of this phone and his friends, whoever is nearest to this place first. Never empty.
+func standing(at := Vector3.INF) -> Array[Node3D]:
+	var all: Array[Node3D] = []
+	if not _player.is_down():
+		all.append(_player)
+	for mate in Team.others():
+		if not mate.is_down() and not mate.is_out():
+			all.append(mate)
+	if all.is_empty():
+		all.append(_player)
+	if at != Vector3.INF:
+		all.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(at) < b.global_position.distance_squared_to(at))
+	return all
+
+
+## Whom something at this place goes for.
+func nearest(at: Vector3) -> Node3D:
+	return standing(at)[0]
+
+
+## Everybody who is still in the game is where this says so. Whoever is out comes along by himself.
+func all_in(inside: Callable) -> bool:
+	if not _player.is_down() or Rescue.it.state != Rescue.State.OUT:
+		if not inside.call(_player.global_position):
+			return false
+	return Team.others().all(func(mate: Teammate) -> bool: return mate.is_out() or inside.call(mate.global_position))
+
+
+## Somebody is.
+func any_in(inside: Callable) -> bool:
+	return standing().any(func(one: Node3D) -> bool: return inside.call(one.global_position))
+
+
+static func id_of(one: Node3D) -> int:
+	return (one as Teammate).peer if one is Teammate else Network.it.my_id() if Network.in_match() else 1
+
+
+## He comes, or it does, on every phone, and is after this one. The host says so, or a player alone.
+func bring(one: Hunter, at: Vector3, facing: float, after: Node3D, knows := true) -> void:
+	SharedWorld.agree(self, "send_to", [str(get_path_to(one)), at, facing, id_of(after), knows])
+
+
+func send_to(who: String, at: Vector3, facing: float, after: int, knows: bool) -> void:
+	var one: Hunter = get_node(who)
+	SharedHunters.hand(one, after)
+	one.come(at, facing)
+	if knows and not one.puppet:
+		one.hear(_player.global_position, 120.0)
+
+
+## He goes, on every phone.
+func take_away(who: String) -> void:
+	get_node(who).go_away()
+
+
+func send_away(one: Hunter) -> void:
+	SharedWorld.agree(self, "take_away", [str(get_path_to(one))])
+
+
+## Somebody who is to be hunted next, by turns.
+func next_one() -> Node3D:
+	_turn += 1
+	var all := standing()
+	return all[_turn % all.size()]
+
+
+## A sound from whoever is nearest to him. Only the phone that has him says so.
+func tell_of(one: Hunter, carries: float) -> void:
+	if not one.puppet:
+		one.hear(nearest(one.global_position).global_position, carries)
+
+
+## He goes on after whoever is nearest. That may be a friend: then he goes over to that phone.
+func chase(one: Hunter) -> void:
+	if one.puppet:
+		return
+	var him := nearest(one.global_position)
+	if him is Player:
+		one.chase()
+	else:
+		SharedHunters.it.pass_to(one, id_of(him))
+
+
+static func is_low(one: Node3D) -> bool:
+	return one.crouched if one is Player else (one as Teammate).is_crouched()
+
+
+static func eye_of(one: Node3D) -> Vector3:
+	return one.head.global_position if one is Player else one.global_position + Vector3.UP * (0.8 if is_low(one) else EYES)
+
+
+## One of them could see somebody who stands there.
+func sees(at: Vector3) -> bool:
+	return standing().any(func(one: Node3D) -> bool:
+		return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye_of(one), at + Vector3.UP, 1)).is_empty())
+
+
+## And he looks there, roughly.
+func is_looked_at(at: Vector3, wide: float) -> bool:
+	return standing().any(func(one: Node3D) -> bool:
+		var ahead: Vector3 = -(one.head as Node3D).global_basis.z if one is Player else -one.global_basis.z
+		return ahead.angle_to(at - one.global_position) < wide \
+				and get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye_of(one), at + Vector3.UP, 1)).is_empty())
+
+
+## Somebody has read this aloud.
+func was_read(title: String) -> void:
+	var note: CaseNote = get_node(title)
+	_player.hud.show_message(note.says if note.says else "\"%s\"" % note.text.replace("\n", " "))
+	note.read.emit()
+
+
+# ---------------------------------------------------------------- when nobody is after him
 
 
 func is_quiet() -> bool:
-	return not _player.frozen and _player.is_on_floor() and $Films.stage != CrabenFilms.Stage.SPILLS \
+	return _stands_free() and $Films.stage != CrabenFilms.Stage.SPILLS \
 			and $GuardRoom.stage != GuardRoom.Stage.ALARM and $DutyRoom.stage != DutyRoom.Stage.CHASE \
 			and $Archive.stage != Archive.Stage.FIGHT and $GeneratorRoom.stage != GeneratorRoom.Stage.HOLD and not is_busy() and get_tree().get_nodes_in_group("hunters").all(
 			func(one: Hunter) -> bool: return one.away or one.state == Hunter.State.PATROL)
+
+
+func _stands_free() -> bool:
+	if Network.in_match():
+		return not standing()[0] is Player or not _player.is_down() and _player.is_on_floor() and not _player.is_floored()
+	return not _player.frozen and _player.is_on_floor()
 
 
 ## A fight of missions 8 to 20 goes on.
@@ -329,6 +519,10 @@ func _after_resume() -> void:
 
 ## Back to the last save, or to the start if there is none.
 func _on_died() -> void:
+	if Network.in_match():
+		await get_tree().create_timer(FALLS_FOR, false, true).timeout
+		Rescue.it.fall(DOWN)
+		return
 	await get_tree().create_timer(BLACK_AFTER, false).timeout
 	_player.hud.show_black(true)
 	await get_tree().create_timer(DEAD_FOR - BLACK_AFTER, false).timeout
@@ -400,6 +594,11 @@ func thing(body: StaticBody3D, model: String, at: Vector3, turn: float, reach: V
 	body.position = at
 	body.rotation.y = deg_to_rad(turn)
 	add_child(body)
+	if body is CaseNote:
+		# One reads, and all know it.
+		body.read.connect(func() -> void: SharedWorld.tell(self, "was_read", [str(get_path_to(body))]))
+	if SharedWorld.it:
+		SharedWorld.it.add(body)
 	return body
 
 

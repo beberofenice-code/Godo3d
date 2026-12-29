@@ -3,6 +3,7 @@ extends CrabenPart
 ## Mission 11 of Craben, "Coffee break": five cups in the doctors' lounge. Four are empty. The fifth, with cold tea, belongs to
 ## the one who did not drink, and the list beside the door says which locker is hers. What is in it burns.
 
+const ORDERS := ["begin", "be_done"]
 const DOORS: Array[String] = ["z -20 -32", "x -22_4 -30", "x -13 -30", "z -10 -37_5"]
 const TABLE := Vector3(-26.4, UP + 0.765, -35.4)
 ## Whose, where on the table, seen from its middle, and what is in it.
@@ -80,7 +81,7 @@ func _look_into(which: int) -> void:
 		knows_name = true
 		player.hud.show_message(FULL_SAYS)
 	else:
-		player.hud.show_message(EMPTY_SAYS % CUPS[which][0])
+		say_to_him(EMPTY_SAYS % CUPS[which][0])
 
 
 func _ask_list() -> String:
@@ -99,7 +100,7 @@ func _ask_locker() -> String:
 
 func _open_locker() -> void:
 	if not knows_name or not knows_list:
-		player.hud.show_message(WHICH if knows_name else WHOSE)
+		say_to_him(WHICH if knows_name else WHOSE)
 		return
 	opened = true
 	Sounds.at(self, "gate_squeal", LOCKER + Vector3.UP, 0.0, 45.0)
@@ -107,7 +108,7 @@ func _open_locker() -> void:
 	Sounds.on(player, "take_key")
 	_give_fire()
 	player.hud.show_message(OPENS)
-	_begin()
+	begin()
 	await pause(5.0)
 	player.hud.show_message(HOW)
 	await pause(6.0)
@@ -120,7 +121,7 @@ func _give_fire() -> void:
 		LooseThings.it._lay("fire%d" % (i + 1), "fire", 1, Vector3(-13.1, UP + 0.51, -34.5 - 0.42 * i), 0.0, Vector3(0.5, 0.5, 0.42))
 
 
-func _begin() -> void:
+func begin() -> void:
 	if stage == Stage.SEARCH:
 		stage = Stage.FIGHT
 		_since = 0.0
@@ -130,7 +131,7 @@ func _begin() -> void:
 
 func _physics_process(delta: float) -> void:
 	if stage == Stage.SEARCH and guests.any(func(one: Hunter) -> bool: return one is Sleepless and not one is Kettle and not one.away and not one.drinks):
-		_begin()
+		SharedWorld.agree(self, "begin")
 	if stage != Stage.FIGHT:
 		return
 	_since += delta
@@ -139,7 +140,7 @@ func _physics_process(delta: float) -> void:
 		_next_wakes = WAKES_EVERY
 		for one: Sleepless in guests:
 			if one.drinks and not one.away and not one.dead:
-				one.hear(player.global_position, 400.0)
+				_level.tell_of(one, 400.0)
 				break
 	if not _cook_came and _since > COOK_AFTER:
 		_cook_came = true
@@ -149,6 +150,12 @@ func _physics_process(delta: float) -> void:
 
 func _on_guest_died() -> void:
 	if stage != Stage.FIGHT or not guests.all(func(one: Hunter) -> bool: return one.dead or one is Kettle and one.away and _since > COOK_AFTER * 4.0):
+		return
+	SharedWorld.agree(self, "be_done")
+
+
+func be_done() -> void:
+	if stage != Stage.FIGHT:
 		return
 	stage = Stage.DONE
 	_level.checkpoint("the doctors' lounge")

@@ -4,6 +4,7 @@ extends CrabenPart
 ## second floor by the main stairs. Brian's name tag opens the staff doors up there, and shut, they hold. Now and then Doc
 ## walks through a corridor later on.
 
+const ORDERS := ["begin", "is_shut", "end_it", "walk_by"]
 const DOC := preload("res://scenes/characters/doc.tscn")
 const HOLE := Vector3(-14.0, DOWN, -29.86)
 const STAIRS := "x -13 -14"
@@ -75,8 +76,8 @@ func is_up(at: Vector3) -> bool:
 func _physics_process(delta: float) -> void:
 	match stage:
 		Stage.READY:
-			if player.items.has(BrianFight.BADGE) and _in_corridor(player.global_position) and not player.frozen:
-				_begin()
+			if player.items.has(BrianFight.BADGE) and _level.any_in(_in_corridor) and not player.frozen:
+				SharedWorld.agree(self, "begin", [Craben.id_of(_level.nearest(HOLE))])
 		Stage.CHASE:
 			_chase(delta)
 		Stage.DONE:
@@ -84,9 +85,13 @@ func _physics_process(delta: float) -> void:
 				_walk_by(delta)
 
 
-func _begin() -> void:
+func begin(who: int) -> void:
+	if stage != Stage.READY:
+		return
 	stage = Stage.CHASE
 	_shut_for = -1.0
+	doc.go_away()
+	SharedHunters.hand(doc, who)
 	doc.patience = PATIENCE
 	doc.break_through(HOLE, PI)
 	player.hud.show_message(COMES_SAYS)
@@ -97,17 +102,26 @@ func _chase(delta: float) -> void:
 	_lost_for = 0.0 if doc.state in [Hunter.State.HUNT, Hunter.State.SWING, Hunter.State.HURT] else _lost_for + delta
 	if _lost_for > FINDS_AGAIN and not doc.is_coming_through():
 		_lost_for = 0.0
-		doc.chase()
+		_level.chase(doc)
 	if _shut_for < 0.0:
 		return
 	_shut_for += delta
 	if _shut_for > BEATS_ON:
-		_end(LOCK_HOLDS)
+		SharedWorld.agree(self, "end_it", [LOCK_HOLDS])
 
 
 ## Behind him, and Doc is still on the stairs.
 func _on_shut() -> void:
-	if stage != Stage.CHASE or not is_up(player.global_position) or is_up(doc.global_position):
+	if stage != Stage.CHASE or not _level.any_in(is_up) or is_up(doc.global_position):
+		return
+	if _level.all_in(is_up):
+		SharedWorld.agree(self, "is_shut")
+	else:
+		player.hud.show_message(DutyRoom.NOT_ALL)
+
+
+func is_shut() -> void:
+	if stage != Stage.CHASE:
 		return
 	_level.door_up(STAIRS).holds_them = true
 	_shut_for = 0.0
@@ -115,12 +129,14 @@ func _on_shut() -> void:
 
 func _on_left() -> void:
 	if stage == Stage.CHASE:
-		_end(LOST_HIM)
+		SharedWorld.order(self, "end_it", [LOST_HIM])
 	elif stage == Stage.DONE and _walks:
 		doc.patience = INF
 
 
-func _end(says: String) -> void:
+func end_it(says: String) -> void:
+	if stage != Stage.CHASE:
+		return
 	stage = Stage.DONE
 	_shut_for = -1.0
 	if _level.door_up(STAIRS).holds_them:
@@ -139,9 +155,9 @@ func _end(says: String) -> void:
 
 func _walk_by(delta: float) -> void:
 	if not doc.away:
-		if _walks and doc.state == Hunter.State.PATROL and (doc.has_strolled() or not _seen_now() and doc.global_position.distance_to(player.global_position) > 24.0) and not _seen_now():
+		if _walks and SharedWorld.leads() and doc.state == Hunter.State.PATROL and (doc.has_strolled() or not _seen_now() and doc.global_position.distance_to(_level.nearest(doc.global_position).global_position) > 24.0) and not _seen_now():
 			_walks = false
-			doc.go_away()
+			_level.send_away(doc)
 			_until_walk = randf_range(EVERY.x, EVERY.y)
 		return
 	_walks = false
@@ -149,19 +165,24 @@ func _walk_by(delta: float) -> void:
 	if _until_walk > 0.0:
 		return
 	_until_walk = 20.0
-	var floor_at := 0.0 if absf(player.global_position.y) < 0.6 else UP if absf(player.global_position.y - UP) < 0.6 else INF
+	if not SharedWorld.leads():
+		return
+	var him := _level.next_one()
+	var high := him.global_position.y
+	var floor_at := 0.0 if absf(high) < 0.6 else UP if absf(high - UP) < 0.6 else INF
 	if floor_at == INF or not _level.is_quiet() or _level.is_busy():
 		return
 	var ways := WALKS.duplicate()
 	ways.shuffle()
 	for way: Array in ways:
 		var from: Vector3 = way[0] + Vector3.UP * floor_at
-		if from.distance_to(player.global_position) > NOT_NEARER and not sees(from):
-			walk_by(from, way[1] + Vector3.UP * floor_at)
+		if from.distance_to(_level.nearest(from).global_position) > NOT_NEARER and not sees(from):
+			SharedWorld.agree(self, "walk_by", [from, way[1] + Vector3.UP * floor_at, Craben.id_of(him)])
 			return
 
 
-func walk_by(from: Vector3, to: Vector3) -> void:
+func walk_by(from: Vector3, to: Vector3, who := 1) -> void:
+	SharedHunters.hand(doc, who)
 	_walks = true
 	doc.patience = 22.0
 	doc.stroll(from, PackedVector3Array([to]))
@@ -169,8 +190,7 @@ func walk_by(from: Vector3, to: Vector3) -> void:
 
 
 func _seen_now() -> bool:
-	var to := doc.global_position - player.global_position
-	return sees(doc.global_position) and (-player.head.global_basis.z).angle_to(to) < 1.2
+	return _level.is_looked_at(doc.global_position, 1.2)
 
 
 # ---------------------------------------------------------------- kept with the level

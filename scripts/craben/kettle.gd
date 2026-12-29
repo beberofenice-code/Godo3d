@@ -18,6 +18,8 @@ const FROM_AFAR := 2.7
 
 var _loads := 0.0
 var _bursts := -1.0
+## The last hit came from afar, or was fire.
+var _from_afar := false
 
 @onready var _bone_head := _skeleton.find_bone("Head")
 
@@ -77,15 +79,37 @@ func _strike(delta: float) -> Vector3:
 func _spit() -> void:
 	var tip := _bone(_bone_head).orthonormalized() * TIP
 	var to := player.global_position + Vector3.UP * (0.55 if player.crouched else 1.0)
+	spit_there(tip, to)
+	SharedHunters.act(self, "spit_there", [tip, to])
+
+
+func shows() -> Array[String]:
+	return ["spit_there"]
+
+
+## On each phone it scalds only the player of that phone.
+func spit_there(tip: Vector3, to: Vector3) -> void:
 	HotCoffee.spit(get_parent(), player, tip, to)
 
 
 ## Close by he only falls over.
 func hurt(much: float, from: Vector3) -> bool:
+	_from_afar = from.distance_to(global_position) > FROM_AFAR or _near_flames(from)
 	var did := super(much, from)
-	if did and dead and _bursts < 0.0 and (from.distance_to(global_position) > FROM_AFAR or _near_flames(from)):
+	if did and dead and _bursts < 0.0 and _from_afar and not scripted:
 		_bursts = BURSTS_AFTER
 	return did
+
+
+func how_it_falls() -> int:
+	return int(_from_afar)
+
+
+func fall_at(at: Vector3, facing: float, how := 0) -> void:
+	var before := dead
+	super(at, facing, how)
+	if how and not before:
+		_bursts = BURSTS_AFTER
 
 
 func _near_flames(from: Vector3) -> bool:
@@ -98,7 +122,7 @@ func _burst() -> void:
 	Puffs.burst(get_parent(), at, Color(0.85, 0.80, 0.72, 0.7), 26, 1.1, 1.3, 3.2)
 	LooseThings.it.burst(at, false)
 	for one: Hunter in get_tree().get_nodes_in_group("hunters"):
-		if one != self and one.can_be_hurt() and one.global_position.distance_to(global_position) < BURST_WIDE:
+		if one != self and not one.puppet and one.can_be_hurt() and one.global_position.distance_to(global_position) < BURST_WIDE:
 			one.hurt(BURST_HURTS, global_position)
 	if player.global_position.distance_to(global_position) < BURST_WIDE:
 		player.bite(global_position)

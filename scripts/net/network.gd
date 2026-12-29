@@ -89,6 +89,9 @@ var wants_shift := false
 var wants_online := false
 ## Told before this phone had its hospital: [from, what]
 var mail: Array[Array] = []
+## How often the squad of this match has started the hospital again, see start_again(). What was told before does not count
+## after it.
+var world_age := 0
 
 ## Times of the real clock, in ms. A phone that stutters must not give up early.
 var _asked_at := 0
@@ -254,6 +257,26 @@ func start_match() -> void:
 		_call_in.rpc(GameSession.selected_map.map_id, randi_range(1, 99999), randi_range(100000, 999999) if wants_shift else 0, Settings.value("difficulty"))
 
 
+## The host only: another hospital. Whoever is not in its story plays somebody who is.
+func change_map(map: MapData) -> void:
+	if not is_host() or phase != Phase.LOBBY:
+		return
+	GameSession.selected_map = map
+	wants_shift = wants_shift and map.has_shifts()
+	for id: int in GameSession.players:
+		var one: Dictionary = GameSession.players[id]
+		if one.character_id not in cast():
+			one.character_id = cast().filter(func(who: String) -> bool: return not _is_taken(who))[0]
+			one.look = Looks.clean(one.character_id, [])
+	_share()
+
+
+## Who can be played in the hospital that is chosen.
+static func cast() -> Array[String]:
+	var map := GameSession.selected_map
+	return map.squad if map and map.squad else CHARACTERS
+
+
 ## The host only.
 func choose_shift(on: bool) -> void:
 	if is_host() and phase == Phase.LOBBY:
@@ -280,7 +303,14 @@ func send_hunter(hunter: int, turn: int, says: Array) -> void:
 ## To everybody, this phone too. The host puts it in line, so all phones hear everything in the same order.
 func tell_world(what: Array) -> void:
 	if phase == Phase.MATCH:
-		_to_host.rpc_id(1, what)
+		_to_host.rpc_id(1, what, world_age)
+
+
+## Called in the order of the host on every phone: the hospital starts again, from the last place the squad has reached.
+## Whatever somebody has told before it is about the one that is gone.
+func start_again() -> void:
+	world_age += 1
+	mail.clear()
 
 
 ## What this microphone hears, see scripts/net/voice.gd. Only to those who are in the room, not to somebody who knocks.
@@ -376,7 +406,7 @@ func _measure() -> void:
 func _add(id: int, wish: String, look: Array) -> void:
 	var slots := GameSession.players.values().map(func(one: Dictionary) -> int: return one.slot)
 	var slot := range(MOST).filter(func(i: int) -> bool: return i not in slots)[0] as int
-	var free := CHARACTERS.filter(func(one: String) -> bool: return not _is_taken(one))
+	var free := cast().filter(func(one: String) -> bool: return not _is_taken(one))
 	var who: String = wish if wish in free else free[0]
 	GameSession.players[id] = {
 		"name": "Player_" + NUMBERS[slot],
@@ -560,7 +590,7 @@ func _show_pings(pings: Dictionary) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _pick(character_id: String, look: Array) -> void:
 	var id := multiplayer.get_remote_sender_id()
-	if phase == Phase.LOBBY and GameSession.players.has(id) and character_id in CHARACTERS and (GameSession.players[id].character_id == character_id or not _is_taken(character_id)):
+	if phase == Phase.LOBBY and GameSession.players.has(id) and character_id in cast() and (GameSession.players[id].character_id == character_id or not _is_taken(character_id)):
 		GameSession.players[id].character_id = character_id
 		GameSession.players[id].look = Looks.clean(character_id, look)
 		_share()
@@ -579,6 +609,7 @@ func _call_in(map_id: String, of_night: int, of_shift: int, as_hard_as: String) 
 	phase = Phase.LOADING
 	loaded.clear()
 	mail.clear()
+	world_age = 0
 	night = of_night
 	shift = of_shift
 	difficulty = as_hard_as if as_hard_as in Settings.CHOICES.difficulty else "normal"
@@ -639,15 +670,15 @@ func _spoke(message: PackedByteArray) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable", 2)
-func _to_host(what: Array) -> void:
+func _to_host(what: Array, age: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if is_host() and phase == Phase.MATCH and GameSession.players.has(id):
-		_from_host.rpc(id, what)
+		_from_host.rpc(id, what, age)
 
 
 @rpc("authority", "call_local", "reliable", 2)
-func _from_host(from: int, what: Array) -> void:
-	if phase != Phase.MATCH:
+func _from_host(from: int, what: Array, age: int) -> void:
+	if phase != Phase.MATCH or age != world_age:
 		return
 	if world_told.get_connections():
 		world_told.emit(from, what)

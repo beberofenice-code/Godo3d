@@ -88,6 +88,7 @@ var touch_move := Vector2.ZERO
 
 var _lamp_was_on := false
 var _floored := false
+var _fall: Tween
 var _turning: Tween
 var _jolt: Tween
 var _stride := 0.0
@@ -497,6 +498,7 @@ func throw_down(from: Vector3) -> void:
 	var calm: float = 1.0 - 0.75 * Settings.value("less_bob")
 	var side := 0.42 if randf() < 0.5 else -0.42
 	var fall := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_fall = fall
 	fall.tween_property(self, "global_position", global_position + way * free, THROWN_FOR).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	fall.parallel().tween_property(head, "position:y", CRAWL_EYE, THROWN_FOR).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	fall.parallel().tween_property(head, "rotation:x", 0.42 * calm, THROWN_FOR)
@@ -512,6 +514,15 @@ func throw_down(from: Vector3) -> void:
 	await fall.finished
 	_floored = false
 	frozen = false
+
+
+## Somebody has to help him up now, see scripts/net/rescue.gd.
+func end_fall() -> void:
+	if _fall:
+		_fall.kill()
+	_floored = false
+	head.rotation.x = 0.0
+	_eyes.rotation.z = 0.0
 
 
 ## Something small has him by the leg: a wound, and he stays on his feet, unless it was the last one.

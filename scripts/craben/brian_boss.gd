@@ -7,6 +7,8 @@ extends Brian
 signal died
 signal got_cold
 
+## In co-op the phone that has him says what becomes of him, and all of them do it.
+const ORDERS := ["lock_in", "come_out", "warm_up", "go_down"]
 const LIFE := 40.0
 const TIMES := 3
 const COLD_FOR := 12.0
@@ -36,6 +38,7 @@ var _sniffs := 0.0
 var _shut_in := 0.0
 var _beat_in := 0.0
 var _told := false
+var _said_so := false
 
 
 func _other_floor(at: Vector3) -> bool:
@@ -57,7 +60,11 @@ func most() -> float:
 func hear(at: Vector3, carries: float) -> void:
 	if dead or away or cold > 0.0 or is_shut_in():
 		return
-	if freezer and freezer.is_open and Freezer.INSIDE.grow(0.5).has_point(Vector2(at.x, at.z)) and carries > 7.0 and not Freezer.holds(player.global_position):
+	if puppet:
+		if global_position.distance_to(at) < carries:
+			SharedHunters.it.pass_on(self, "hear", [at, carries])
+		return
+	if freezer and freezer.is_open and Freezer.INSIDE.grow(0.5).has_point(Vector2(at.x, at.z)) and carries > 7.0 and not Freezer.has_somebody(player):
 		waits = false
 		_lure = Vector3(clampf(at.x, -25.0, -21.8), global_position.y, -38.1)
 		_lured_for = 0.0
@@ -82,9 +89,9 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		return
 	if cold > 0.0:
-		cold -= delta
-		if cold <= 0.0:
-			_warm_up()
+		cold = maxf(cold - delta, 0.001)
+		if cold <= 0.001:
+			_say("warm_up")
 	if is_shut_in():
 		_beat_the_door(delta)
 		return
@@ -114,10 +121,37 @@ func _hunt(delta: float) -> Vector3:
 	return super(delta)
 
 
+## Once.
+func _say(what: String, args := []) -> void:
+	if not puppet and not _said_so:
+		_said_so = true
+		SharedWorld.order(self, what, args)
+
+
+func lets_go(far: float) -> bool:
+	return not dead and not is_lured() and not is_shut_in() and super(far)
+
+
+func hand_over() -> Dictionary:
+	return super().merged({"lost": lost})
+
+
+func take_over(from: Dictionary) -> void:
+	super(from)
+	waits = false
+	lost = from.get("lost", lost)
+
+
 ## Freezer was shut. Is he in there?
 func shut_in() -> void:
-	if dead or away or not Freezer.holds(global_position):
+	if not (puppet or dead or away) and Freezer.holds(global_position):
+		SharedWorld.order(self, "lock_in")
+
+
+func lock_in() -> void:
+	if dead or is_shut_in():
 		return
+	_said_so = false
 	_lure = Vector3.ZERO
 	_sniffs = 0.0
 	_shut_in = BREAKS_OUT
@@ -140,10 +174,14 @@ func _beat_the_door(delta: float) -> void:
 		_beat_in = BEATS
 		Sounds.at(freezer, "door_bang", Vector3(0.9, 1.0, 0), 0.0, 45.0)
 	if _shut_in <= 0.0:
-		_come_out()
+		_shut_in = 0.001
+		_say("come_out")
 
 
-func _come_out() -> void:
+func come_out() -> void:
+	if not is_shut_in():
+		return
+	_said_so = false
 	_shut_in = 0.0
 	freezer.open()
 	Sounds.at(freezer, "door_burst", Vector3(0.9, 1.0, 0), 0.0, 50.0)
@@ -160,7 +198,10 @@ func _come_out() -> void:
 	_enter(State.HUNT)
 
 
-func _warm_up() -> void:
+func warm_up() -> void:
+	if cold == 0.0:
+		return
+	_said_so = false
 	cold = 0.0
 	hunt_speed = HUNT
 	search_speed = SEARCHES
@@ -184,18 +225,25 @@ func _bottom() -> float:
 func hurt(much: float, from: Vector3) -> bool:
 	if dead or not can_be_hurt() or is_shut_in():
 		return false
+	if puppet:
+		SharedHunters.it.pass_on(self, "hurt", [much, from])
+		if cold <= 0.0 and not _told:
+			_told = true
+			player.hud.show_message(DODGE_SAYS)
+		return cold > 0.0
 	waits = false
 	if cold <= 0.0:
 		_dodge(from)
 		return false
 	lost = minf(lost + much * COLD_HURTS, _bottom())
 	if lost >= most() - 0.01:
-		_die()
+		_said_so = false
+		_say("go_down", [global_position, rotation.y])
 		return true
 	super(0.01, from)
 	wounds = 0.0
 	if lost >= _bottom() - 0.01:
-		_warm_up()
+		_say("warm_up")
 	return true
 
 
@@ -217,7 +265,11 @@ func first_hit() -> String:
 	return "It hurts him! Go on, as long as he is stiff."
 
 
-func _die() -> void:
+func go_down(at: Vector3, facing: float) -> void:
+	if dead:
+		return
+	global_position = at
+	rotation.y = facing
 	dead = true
 	state = State.PATROL
 	cold = 0.0

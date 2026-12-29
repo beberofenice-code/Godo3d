@@ -5,6 +5,9 @@ extends Hunter
 ## and he hears his heart: who runs is heard from far away.
 ## In mission 20 he runs himself into the pool of the old cistern. There he can be killed, with the serum.
 
+## In co-op every phone sees him run and break through walls by itself, and he falls for all at once.
+const ORDERS := ["go_down"]
+
 signal left
 ## Mission 20: a corner of his way, and how many are still to come. Awake again. Dead.
 signal reached(left: int)
@@ -39,6 +42,7 @@ const POOL_REACH := 3.1
 const SWINGS_EVERY := 2.6
 const THICK := 0.25
 const LIFE := 100.0
+const THICK_SAYS := "He hardly feels it. The serum first: go near when he has swung."
 
 const DUST := Color(0.62, 0.57, 0.50, 0.75)
 
@@ -53,6 +57,7 @@ var _beats_on: DoubleDoor
 var _holds := 0.0
 var _next_beat := 0.0
 var _through := false
+var _comes: Tween
 var _hunted := 0.0
 var _at_narrow := 0.0
 var _felt := 0.0
@@ -135,6 +140,7 @@ func break_through(at: Vector3, facing: float, hole := true) -> void:
 	_animations.speed_scale = 1.0
 	_animations.play("Smash")
 	var way := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_comes = way
 	way.tween_interval(0.35)
 	way.tween_property(self, "global_position", at + out * 1.1, COMES_OUT).set_trans(Tween.TRANS_SINE)
 	way.tween_callback(roar)
@@ -173,7 +179,7 @@ func go_away() -> void:
 
 
 func chase() -> void:
-	if away or _through or state in [State.HUNT, State.SWING, State.HURT]:
+	if away or puppet or _through or state in [State.HUNT, State.SWING, State.HURT]:
 		return
 	_last_known = player.global_position
 	_unseen = 0.0
@@ -200,6 +206,45 @@ func has_strolled() -> bool:
 
 func _other_floor(at: Vector3) -> bool:
 	return absf(at.y - global_position.y) > 5.5
+
+
+func shows() -> Array[String]:
+	return ["beat_there", "sweep", "has_life"]
+
+
+func beat_there(door: String) -> void:
+	_beats_on = get_node(door)
+	_holds = DOOR_HOLDS
+	_next_beat = 0.1
+
+
+func sweep() -> void:
+	_since = 0.0
+	_threw = false
+	_animations.play(strike, 0.1)
+	_sweep.play()
+
+
+func has_life(now: float) -> void:
+	life = now
+
+
+## What every phone does by itself does not come from the one that has him.
+func follow(from: Array, to: Array, part: float, delta: float) -> void:
+	if _through or _charging or is_dead:
+		return
+	if is_sunk:
+		rotation.y = lerp_angle(from[1], to[1], part)
+		return
+	super(from, to, part, delta)
+
+
+func lets_go(far: float) -> bool:
+	return not (_through or _charging or is_sunk or is_dead) and super(far)
+
+
+func is_gone_for_good() -> bool:
+	return is_dead
 
 
 ## How far off he hears a heart: it beats loudest when Harry runs, or has run.
@@ -234,7 +279,7 @@ func _physics_process(delta: float) -> void:
 			_in_the_pool(delta)
 		_place_parts(delta)
 		return
-	if state in [State.HUNT, State.SWING]:
+	if not puppet and state in [State.HUNT, State.SWING]:
 		_hunted += delta
 		if not player.is_away() and global_position.distance_to(player.global_position) < hears_heart():
 			_unseen = minf(_unseen, 0.5)
@@ -295,9 +340,23 @@ func _charge(delta: float) -> void:
 		player.throw_down(player.global_position - (side if side.length() > 0.1 else to.cross(Vector3.UP)).normalized())
 
 
+## The host's Doc is in there already, and this phone is a little behind.
+func be_in_pool(at: Vector3) -> void:
+	if is_sunk or is_dead:
+		return
+	if _comes:
+		_comes.kill()
+	_through = false
+	away = false
+	visible = true
+	global_position = at
+	sink_in()
+
+
 ## In the pool, up to the knees. He cannot get out, but he reaches far.
 func sink_in() -> void:
 	is_sunk = true
+	state = State.SWING
 	_charging = false
 	_since = 0.0
 	velocity = Vector3.ZERO
@@ -328,21 +387,39 @@ func _in_the_pool(delta: float) -> void:
 	var at := _animations.current_animation_position if _animations.current_animation == strike else INF
 	if at == INF:
 		_animations.play("Idle", 0.25)
+		if puppet:
+			return
 		_turn_to(player.global_position, delta)
+		if _since > 0.8:
+			_go_for_the_nearest()
 		if _since > SWINGS_EVERY and _flat_distance(player.global_position) < POOL_REACH + 0.4 and not player.is_floored():
-			_since = 0.0
-			_threw = false
-			_animations.play(strike, 0.1)
-			_sweep.play()
+			sweep()
+			SharedHunters.act(self, "sweep")
 	elif at < BLOW_START:
-		_turn_to(player.global_position, delta * 0.6)
+		if not puppet:
+			_turn_to(player.global_position, delta * 0.6)
 	elif at <= BLOW_END and not _threw and not player.is_away() and _flat_distance(player.global_position) < POOL_REACH and _angle_to(player.global_position) < 1.1:
 		_threw = true
 		player.throw_down(global_position)
 		Settings.buzz(600)
 
 
-func _fall() -> void:
+## In the pool he turns to whoever stands nearest to him.
+func _go_for_the_nearest() -> void:
+	var least := INF if player.is_down() else global_position.distance_to(player.global_position) - 0.5
+	var to: Teammate = null
+	for mate in Team.others():
+		var far := mate.global_position.distance_to(global_position)
+		if not mate.is_down() and not mate.is_out() and far < least:
+			least = far
+			to = mate
+	if to:
+		SharedHunters.it.pass_to(self, to.peer)
+
+
+func go_down() -> void:
+	if is_dead:
+		return
 	is_dead = true
 	calms = 0.0
 	remove_from_group("threats")
@@ -397,6 +474,7 @@ func _check_door() -> void:
 	_beats_on = door
 	_holds = DOOR_HOLDS
 	_next_beat = 0.1
+	SharedHunters.act(self, "beat_there", [str(get_path_to(door))])
 
 
 func _beat(delta: float) -> void:
@@ -409,7 +487,7 @@ func _beat(delta: float) -> void:
 		_next_beat = BEATS
 		Sounds.at(_beats_on, "door_bang", DoubleDoor.MIDDLE, 3.0, 55.0)
 	_holds -= delta
-	if _holds <= 0.0:
+	if _holds <= 0.0 and not puppet:
 		var door := _beats_on
 		_beats_on = null
 		_door_wait = 0.2
@@ -504,15 +582,22 @@ func _reaches() -> bool:
 func hurt(_much: float, _from: Vector3) -> bool:
 	if not can_be_hurt():
 		return false
+	if puppet:
+		SharedHunters.it.pass_on(self, "hurt", [_much, _from])
+		if is_sunk and calms <= 0.0 and not _said_thick:
+			_said_thick = true
+			player.hud.show_message(THICK_SAYS)
+		return true
 	if is_sunk:
 		life -= _much * (1.0 if calms > 0.0 else THICK) / Difficulty.of("tough")
 		if not _cry_player.playing:
 			_cry_player.play()
 		if calms <= 0.0 and not _said_thick:
 			_said_thick = true
-			player.hud.show_message("He hardly feels it. The serum first: go near when he has swung.")
+			player.hud.show_message(THICK_SAYS)
+		SharedHunters.act(self, "has_life", [life])
 		if life <= 0.0:
-			_fall()
+			SharedWorld.order(self, "go_down")
 		return true
 	if not _cry_player.playing:
 		_cry_player.play()

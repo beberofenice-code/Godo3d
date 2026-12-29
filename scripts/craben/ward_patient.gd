@@ -16,7 +16,10 @@ const BLEND := 0.35
 const SEAT := 0.0
 const SKIN := preload("res://assets/characters/patient/body.tres")
 
+## The player of this phone.
 var player: Player
+## Behind whom he walks: his phone.
+var leads_him := 1
 ## So far behind him, in m: one after the other.
 var keeps := 1.4
 var state := State.HIDES
@@ -76,7 +79,8 @@ func hide_again() -> void:
 	_moves.seek(fmod(absf(position.x), 2.0), true)
 
 
-func follow() -> void:
+func follow(who := 1) -> void:
+	leads_him = who
 	state = State.FOLLOWS
 	goes_to_seat = false
 	_trail.clear()
@@ -100,13 +104,25 @@ func _physics_process(delta: float) -> void:
 	if goes_to_seat:
 		_go_and_sit(delta)
 		return
-	if not player.is_on_floor() and not _trail.is_empty():
+	var him := _leader()
+	if him is Player and not player.is_on_floor() and not _trail.is_empty():
 		_step(delta)
 		return
-	var his := player.global_position
+	var his := him.global_position
 	if _trail.is_empty() or _trail[-1].distance_to(his) > TRAIL:
 		_trail.append(his)
 	_step(delta)
+
+
+## If he has left the match, the others look after him.
+func _leader() -> Node3D:
+	if not Network.in_match():
+		return player
+	var him := SharedWorld.who(leads_him)
+	if him == null or him is Teammate and him.is_out():
+		var all := Team.others().filter(func(mate: Teammate) -> bool: return not mate.is_out())
+		return all[0] if all and player.is_down() else player
+	return him
 
 
 func _step(delta: float) -> void:

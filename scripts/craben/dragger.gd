@@ -106,8 +106,28 @@ func come_out() -> void:
 	if not _lurks:
 		return
 	_lurks = false
+	if puppet:
+		# The phone that has him says where he crawls.
+		goes_flat()
+		return
 	var side := 1.0 if player.global_position.z > global_position.z else -1.0
 	_slip(global_position + Vector3(0, 0, side * OUT))
+
+
+func is_resting() -> bool:
+	return _lurks
+
+
+func shows() -> Array[String]:
+	return ["goes_flat"]
+
+
+func goes_flat() -> void:
+	_set_solid()
+	var flat := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	flat.tween_property(_model(), "scale:y", 0.72, TURNS)
+	flat.tween_interval(SLIPS - TURNS)
+	flat.tween_property(_model(), "scale:y", 1.0, 0.05)
 
 
 ## Through a door, wherever he comes from.
@@ -119,6 +139,7 @@ func come(at: Vector3, facing: float) -> void:
 ## Under something, to this place on the floor.
 func _slip(to: Vector3) -> void:
 	_slides = true
+	SharedHunters.act(self, "goes_flat")
 	velocity = Vector3.ZERO
 	_set_solid()
 	_animations.play("Hunt", 0.1)

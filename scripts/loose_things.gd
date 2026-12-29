@@ -6,7 +6,7 @@ extends Node3D
 ## In co-op everybody carries his own, but what lies there is there for all: who takes it first has it. The phone of the one
 ## who throws says where it ends.
 
-const ORDERS := ["fly", "land", "shatter", "hand_out"]
+const ORDERS := ["fly", "land", "shatter", "hand_out", "shot_there"]
 
 const FALLS := 11.0
 ## Off a wall or the floor, a part of the speed is left. Slower than this, in m/s, it lies still.
@@ -398,3 +398,18 @@ func load_state(state: Dictionary) -> void:
 ## Orders keep it the same for everybody in co-op.
 func shared_state() -> Dictionary:
 	return {}
+
+
+## A friend has fired there: it bangs and flashes for a moment.
+func shot_there(sound: String, at: Vector3) -> void:
+	if not sound in ["gunshot", "shotgun"]:
+		return
+	Sounds.at(self, sound, to_local(at), 2.0, 60.0)
+	var flash := OmniLight3D.new()
+	flash.light_color = Color(1.0, 0.8, 0.5)
+	flash.light_energy = 3.0
+	flash.omni_range = 7.0
+	add_child(flash)
+	flash.global_position = at
+	create_tween().tween_property(flash, "light_energy", 0.0, 0.12)
+	get_tree().create_timer(0.15).timeout.connect(flash.queue_free)

@@ -54,7 +54,7 @@ func _on_closed(why: String) -> void:
 		quit()
 		return
 	# From the hospital the lobby takes over.
-	if at("Greybox"):
+	if inside():
 		await until(func() -> bool: return at("SquadLobby"))
 		say("is back in the lobby: " + current_scene.get_node("%Say").text)
 	quit()
@@ -98,8 +98,8 @@ func _in_directly() -> void:
 	net.called.connect(net.report_loaded, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 	await _join()
 	await until(func() -> bool: return net.phase == Network.Phase.MATCH, 60.0)
-	change_scene_to_file("res://scenes/greybox.tscn")
-	await until(func() -> bool: return at("Greybox"), 60.0)
+	change_scene_to_file(GameSession.selected_map.entry_scene_path)
+	await until(func() -> bool: return inside(), 60.0)
 	say("is inside")
 
 
@@ -151,7 +151,7 @@ func _enter() -> void:
 	say("has loaded")
 	await _wait(1.0)
 	net.report_loaded()
-	await until(func() -> bool: return at("Greybox"), 60.0)
+	await until(func() -> bool: return inside(), 60.0)
 	say("is inside as %s, wearing %s" % [GameSession.character_id(), player().body.scene_file_path.get_file()])
 
 
@@ -169,9 +169,14 @@ func _walk() -> void:
 	await _wait(0.6)
 	say("stops at %.2v" % player().global_position)
 	await _wait(2.5)
-	if at("Greybox"):
+	if inside():
 		for mate: Teammate in current_scene.get_node("Team").mates.values():
 			say("sees %s at %.2v" % [mate.character.character_id, mate.global_position])
+
+
+## In the hospital, whichever it is.
+func inside() -> bool:
+	return at("Greybox") or at("Craben")
 
 
 func player() -> Player:

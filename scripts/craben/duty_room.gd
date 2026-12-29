@@ -4,6 +4,8 @@ extends Node3D
 ## In the mirror behind her stands somebody else. Then the lights go out, and Brian beats on the other door. Harry runs down
 ## the east corridor to the south stairs and shuts the doors behind him.
 
+const ORDERS := ["talk", "go_dark", "shut_out", "leave"]
+
 const DOOR := "x 13 -30"
 const OTHER_DOOR := "z 16 -37"
 const STAIRS := "x 18 -6"
@@ -43,6 +45,7 @@ const TAKEN := "The key of the basement stairs, and six bullets."
 const WHISPERS: Array[String] = ["Dr. Clara: \"That is Brian. He heard your gun.\"", "Dr. Clara: \"Behind him he sees nothing. A shut door holds him for a while.\"",
 		"Dr. Clara: \"The south stairs. Run, Harry.\""]
 const SHUT_IT := "Shut the doors behind you!"
+const NOT_ALL := "Somebody is still out there. All of you have to be in here."
 const HARRY_SAYS := "Harry: \"I never told her my name.\""
 
 ## In s: from the key to the dark, from the dark to the first blow, between her words, and how long the door holds.
@@ -148,7 +151,7 @@ func _stand_clara() -> void:
 	clara.position = CLARA
 	clara.rotation.y = PI
 	clara.prompt = "Talk to the doctor"
-	clara.used.connect(_on_talk)
+	clara.used.connect(func() -> void: SharedWorld.order(self, "talk", [_line + 1]))
 	add_child(clara)
 	mirror.is_on = true
 	_lamp.visible = true
@@ -158,10 +161,11 @@ func talks() -> bool:
 	return stage == Stage.READY and _line >= 0
 
 
-func _on_talk() -> void:
-	if stage != Stage.READY:
+## next: two at once hear the same line.
+func talk(next: int) -> void:
+	if stage != Stage.READY or next != _line + 1:
 		return
-	_line += 1
+	_line = next
 	if _line >= TALK.size():
 		_give()
 		return
@@ -201,7 +205,8 @@ func _physics_process(delta: float) -> void:
 					clara.prompt = "Go on"
 		Stage.KEY:
 			if _since > DARK_AFTER:
-				_go_dark()
+				_since = -INF
+				SharedWorld.agree(self, "go_dark")
 		Stage.CHASE:
 			_chase(delta)
 		Stage.DONE:
@@ -210,7 +215,9 @@ func _physics_process(delta: float) -> void:
 
 # ---------------------------------------------------------------- in the dark
 
-func _go_dark() -> void:
+func go_dark() -> void:
+	if stage != Stage.KEY:
+		return
 	stage = Stage.CHASE
 	_since = 0.0
 	_burst = false
@@ -223,6 +230,7 @@ func _go_dark() -> void:
 	if stage != Stage.CHASE:
 		return
 	mirror.is_on = false
+	SharedHunters.hand(brian, 1)
 	brian.come(BRIAN, PI / 2.0)
 	brian.beat_on(_level.door(OTHER_DOOR), HOLDS)
 	for line in WHISPERS:
@@ -274,7 +282,16 @@ static func in_stairwell(at: Vector3) -> bool:
 
 
 func _on_stairs_shut() -> void:
-	if stage != Stage.CHASE or not in_stairwell(player.global_position) or not brian.away and in_stairwell(brian.global_position):
+	if stage != Stage.CHASE or not brian.away and in_stairwell(brian.global_position) or not _level.any_in(in_stairwell):
+		return
+	if _level.all_in(in_stairwell):
+		SharedWorld.agree(self, "shut_out")
+	else:
+		player.hud.show_message(NOT_ALL)
+
+
+func shut_out() -> void:
+	if stage != Stage.CHASE:
 		return
 	stage = Stage.DONE
 	_since = 0.0
@@ -303,10 +320,18 @@ func _leave_him(delta: float) -> void:
 	if brian.is_beating() and brian.global_position.distance_to(_level.door(STAIRS).global_position) < 3.0:
 		_beaten += delta
 	if _beaten > BEATS_LAST or _since > GIVES_UP:
-		brian.go_away()
-		_level.checkpoint("the south stairs")
-		await _pause(2.2)
-		player.hud.show_subtitle(HARRY_SAYS)
+		_since = 0.0
+		_beaten = 0.0
+		SharedWorld.agree(self, "leave")
+
+
+func leave() -> void:
+	if brian.away:
+		return
+	brian.go_away()
+	_level.checkpoint("the south stairs")
+	await _pause(2.2)
+	player.hud.show_subtitle(HARRY_SAYS)
 
 
 # ---------------------------------------------------------------- kept with the level

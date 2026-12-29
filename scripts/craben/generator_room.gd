@@ -4,6 +4,7 @@ extends Node3D
 ## generator needs a minute and a half, and the whole floor hears it. Eight of them come through three doors, but the two
 ## small ones have a bolt on this side. Then the lamps come on, on both floors.
 
+const ORDERS := ["put_fuse", "open_tap", "start_up", "light_up"]
 const FLOOR := -4.0
 const FUSE := "fuse_craben"
 const FUSE_AT := Vector3(-9.80, FLOOR + 0.80, -0.82)
@@ -159,15 +160,26 @@ func use_holder(who: Player) -> void:
 	if not who.items.has(FUSE):
 		who.hud.show_message(NO_FUSE)
 		return
-	who.items.erase(FUSE)
+	SharedWorld.order(self, "put_fuse")
+
+
+func put_fuse() -> void:
+	if fused:
+		return
+	player.items.erase(FUSE)
 	fused = true
 	_fuse.visible = true
-	Sounds.on(who, "breaker")
-	who.hud.show_message(FUSE_SITS if tap.done else NO_FUEL.trim_prefix("It coughs once. "))
+	Sounds.at(self, "breaker", HOLDER)
+	player.hud.show_message(FUSE_SITS if tap.done else NO_FUEL.trim_prefix("It coughs once. "))
 	_level.checkpoint("the generator")
 
 
 func _on_tap() -> void:
+	SharedWorld.order(self, "open_tap")
+
+
+func open_tap() -> void:
+	tap.done = true
 	player.hud.show_message(FLOWS)
 	_level.checkpoint("the pump room")
 
@@ -177,6 +189,13 @@ func _why_not() -> String:
 
 
 func _on_crank() -> void:
+	SharedWorld.order(self, "start_up")
+
+
+func start_up() -> void:
+	if stage != Stage.COLD:
+		return
+	crank.done = true
 	stage = Stage.HOLD
 	since = 0.0
 	_came = 0
@@ -219,11 +238,11 @@ func _physics_process(delta: float) -> void:
 	if _until_call <= 0.0:
 		_until_call = CALLS_EVERY
 		for one in alive():
-			one.hear(player.global_position, 120.0)
+			_level.tell_of(one, 120.0)
 	for one in alive():
 		_go_round(one, delta)
 	if since >= HOLDS_OUT:
-		_light_up()
+		SharedWorld.agree(self, "light_up")
 
 
 func alive() -> Array[Hunter]:
@@ -239,23 +258,25 @@ func _send(which: int) -> void:
 
 
 func _place(one: Hunter, door: int) -> void:
+	if not SharedWorld.leads():
+		return
+	var him := _level.next_one()
 	var best: Vector3 = FROM[door][0]
 	var most := -INF
 	for at: Vector3 in FROM[door]:
-		var worth := at.distance_to(player.global_position) - (100.0 if _sees(at) else 0.0)
+		var worth := at.distance_to(him.global_position) - (100.0 if _sees(at) else 0.0)
 		# Not into somebody who is still there.
 		if alive().any(func(other: Hunter) -> bool: return other != one and other.global_position.distance_to(at) < 1.3):
 			worth -= 50.0
 		if worth > most:
 			most = worth
 			best = at
-	var way := player.global_position - best
-	one.come(best, atan2(-way.x, -way.z))
-	one.hear(player.global_position, 120.0)
+	var way := him.global_position - best
+	_level.bring(one, best, atan2(-way.x, -way.z), him)
 
 
 func _sees(at: Vector3) -> bool:
-	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(player.head.global_position, at + Vector3.UP, 1)).is_empty()
+	return _level.sees(at)
 
 
 ## He stands before a bolted door: he beats on it, and after a while he comes by the corridor.
@@ -285,7 +306,9 @@ func _bang() -> void:
 	player.hud.show_message(BANG_SAYS)
 
 
-func _light_up() -> void:
+func light_up() -> void:
+	if stage != Stage.HOLD:
+		return
 	stage = Stage.ON
 	_lit_for = 0.0
 	_engine.pitch_scale = 1.0
@@ -294,7 +317,8 @@ func _light_up() -> void:
 	_power_on()
 	player.hud.show_message(LIGHTS_SAY)
 	for one in alive():
-		one.shy_away(AWAY_TO)
+		if not one.puppet:
+			one.shy_away(AWAY_TO)
 	_level.checkpoint("the generator room")
 	await get_tree().create_timer(7.0, false).timeout
 	player.hud.show_subtitle(HARRY_SAYS)
@@ -308,9 +332,8 @@ func _power_on() -> void:
 func _see_them_off(delta: float) -> void:
 	_lit_for += delta
 	for one in alive():
-		var seen := _sees(one.global_position) and (-player.head.global_basis.z).angle_to(one.global_position - player.global_position) < 1.1
-		if _lit_for > GONE_AFTER or _lit_for > 1.0 and not seen:
-			one.go_away()
+		if _lit_for > GONE_AFTER or _lit_for > 1.0 and not _level.is_looked_at(one.global_position, 1.1):
+			_level.send_away(one)
 
 
 # ---------------------------------------------------------------- kept with the level

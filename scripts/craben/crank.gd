@@ -53,7 +53,7 @@ func interact(player: Player) -> void:
 	await player.bend(at, global_rotation.y, LOOK_DOWN, EYE, BEND)
 	var held := 0.0
 	var next_sound := 0.0
-	while held < seconds and Input.is_action_pressed("interact"):
+	while held < seconds and not done and Input.is_action_pressed("interact"):
 		player.hud.show_prompt(works + " .".repeat(1 + int(held)))
 		await get_tree().physics_frame
 		var delta := get_physics_process_delta_time()
@@ -64,10 +64,12 @@ func interact(player: Player) -> void:
 			_player_of_sound.pitch_scale = lerpf(0.75, 1.15, held / seconds) if every else 1.0
 			_player_of_sound.play()
 			Settings.buzz(25)
-	done = held >= seconds
+	# Meanwhile a friend may have done it at the same time.
+	var did := held >= seconds and not done
+	done = done or did
 	if not done and not every:
 		_player_of_sound.stop()
-	if done:
+	if did:
 		turned.emit()
 		Settings.buzz(300)
 	await player.straighten(BEND)

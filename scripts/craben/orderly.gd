@@ -59,7 +59,9 @@ func hurt(much: float, from: Vector3) -> bool:
 		return super(much, from)
 	_clang.pitch_scale = randf_range(0.9, 1.1)
 	_clang.play()
-	if drinks:
+	if drinks and puppet:
+		SharedHunters.it.pass_on(self, "hear", [player.global_position, 100.0])
+	elif drinks:
 		_last_known = player.global_position
 		_enter(State.HUNT)
 	if not _told:

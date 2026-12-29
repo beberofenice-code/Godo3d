@@ -13,13 +13,15 @@ const ASKS_EVERY := 0.25
 ## So many metres may lie between what the one who asks sees and what is so.
 const TRUSTS := 3.0
 
-const ORDERS := ["give", "wants", "call_on"]
+const ORDERS := ["give", "wants", "call_on", "fall", "show"]
 ## What a phone may ask of a hunter that it does not keep.
-const CALLS := ["hear", "lure", "guard", "guard_no_longer_than", "add_to_round", "sleep", "wake", "call_to", "peel_off", "hurt"]
+const CALLS := ["listen_there", "hear", "lure", "guard", "guard_no_longer_than", "add_to_round", "sleep", "wake", "call_to", "peel_off", "hurt", "shock"]
 
 static var it: SharedHunters
 
 @export var hunters: Array[Hunter] = []
+## Craben: all of them in the level, and orders bring them and take them away, see hand().
+@export var scripted := false
 
 ## Of each hunter, in the order above: whose phone keeps it, and how often it has been given away.
 var keepers: Array[int] = []
@@ -51,16 +53,76 @@ func _ready() -> void:
 func begin() -> void:
 	if not Network.in_match():
 		return
-	for i in hunters.size():
-		keepers.append(1)
-		turns.append(0)
-		_tracks.append(Track.new())
-		_giving.append(false)
-		_said.append([])
-		_said_at.append(0.0)
-		hunters[i].puppet = not Network.it.is_host()
+	if scripted:
+		hunters.assign(owner.find_children("*", "Hunter", true, false))
+	for one in hunters:
+		_add(one)
 	Network.it.hunter_moved.connect(_on_moved)
 	set_physics_process(true)
+
+
+func _add(hunter: Hunter) -> void:
+	keepers.append(1)
+	# Nothing that was told before the hospital has started again may count.
+	turns.append(Network.it.world_age * 100000)
+	_tracks.append(Track.new())
+	_giving.append(false)
+	_said.append([])
+	_said_at.append(0.0)
+	hunter.puppet = not Network.it.is_host()
+	hunter.scripted = scripted
+
+
+## One that was not there at first, on every phone in the same order.
+func enroll(hunter: Hunter) -> void:
+	if is_physics_processing():
+		hunters.append(hunter)
+		_add(hunter)
+
+
+## Scripted, within an order: from now on it is on the phone of this one, whom it is after.
+static func hand(hunter: Hunter, to: int) -> void:
+	if it == null or it.keepers.is_empty():
+		return
+	var i := it.hunters.find(hunter)
+	it.give(i, to if to else 1, it.turns[i] + 1, {})
+
+
+## Scripted: it has had enough, on every phone.
+func has_fallen(hunter: Hunter) -> void:
+	SharedWorld.order(self, "fall", [hunters.find(hunter), hunter.global_position, hunter.rotation.y, hunter.how_it_falls()])
+
+
+func fall(i: int, at: Vector3, facing: float, how: int) -> void:
+	hunters[i].fall_at(at, facing, how)
+
+
+## Its keeper has no use for it any more: it is after somebody else from now on.
+func pass_to(hunter: Hunter, to: int) -> void:
+	var i := hunters.find(hunter)
+	if i < 0 or keepers.is_empty() or _giving[i] or keepers[i] == to:
+		return
+	_giving[i] = true
+	SharedWorld.order(self, "give", [i, to, turns[i] + 1, hunter.hand_over()])
+
+
+## Something its keeper does, for all who only see it.
+static func act(hunter: Hunter, method: String, args := []) -> void:
+	if it and not it.keepers.is_empty() and it.is_mine(hunter):
+		SharedWorld.tell(it, "show", [it.hunters.find(hunter), method, args])
+
+
+func show(i: int, method: String, args: Array) -> void:
+	if hunters[i].puppet and method in hunters[i].shows():
+		hunters[i].callv(method, args)
+
+
+## The level starts again.
+func stop() -> void:
+	if is_physics_processing():
+		set_physics_process(false)
+		Network.it.hunter_moved.disconnect(_on_moved)
+		keepers.clear()
 
 
 func is_mine(hunter: Hunter) -> bool:
@@ -102,7 +164,11 @@ func _may_ask(what: Array) -> bool:
 
 func call_on(i: int, method: String, args: Array) -> void:
 	if method in CALLS and not hunters[i].puppet and hunters[i].has_method(method):
+		# Nobody else knows of it yet.
+		var was := SharedWorld.applying
+		SharedWorld.applying = false
 		hunters[i].callv(method, args)
+		SharedWorld.applying = was
 
 
 func wants(i: int, turn: int, who: int, far: float) -> void:
@@ -137,6 +203,8 @@ func give(i: int, to: int, turn: int, state: Dictionary) -> void:
 func tell() -> void:
 	for i in keepers.size():
 		if keepers[i] != Network.it.my_id() or GameSession.players.size() < 2:
+			continue
+		if scripted and (hunters[i].away or hunters[i].is_gone_for_good() or hunters[i].is_resting()):
 			continue
 		var says := hunters[i].tell()
 		if says != _said[i] or _said_at[i] > 1.0 / REPEATS:

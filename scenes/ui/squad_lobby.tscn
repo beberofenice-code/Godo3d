@@ -5,6 +5,8 @@
 [ext_resource type="Resource" path="res://characters/jose.tres" id="3"]
 [ext_resource type="Resource" path="res://characters/erol.tres" id="erol"]
 [ext_resource type="Resource" path="res://characters/kent.tres" id="kent"]
+[ext_resource type="Resource" path="res://characters/harry.tres" id="harry"]
+[ext_resource type="Resource" path="res://maps/craben_hospital.tres" id="craben"]
 [ext_resource type="Script" path="res://scripts/ui/look_panel.gd" id="look"]
 [ext_resource type="Script" path="res://scripts/ui/character_data.gd" id="4"]
 [ext_resource type="Resource" path="res://maps/waipu_hospital.tres" id="5"]
@@ -24,8 +26,8 @@
 
 [node name="SquadLobby" type="CanvasLayer"]
 script = ExtResource("7")
-characters = Array[ExtResource("4")]([ExtResource("1"), ExtResource("2"), ExtResource("3"), ExtResource("erol"), ExtResource("kent")])
-maps = Array[ExtResource("6")]([ExtResource("5")])
+characters = Array[ExtResource("4")]([ExtResource("1"), ExtResource("2"), ExtResource("3"), ExtResource("erol"), ExtResource("kent"), ExtResource("harry")])
+maps = Array[ExtResource("6")]([ExtResource("5"), ExtResource("craben")])
 loading_scene = "res://scenes/ui/loading_screen.tscn"
 map_select_scene = "res://scenes/ui/map_select.tscn"
 back_scene = "res://scenes/ui/main_menu.tscn"

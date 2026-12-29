@@ -28,6 +28,8 @@ const ORDERS := ["help", "lift", "reach_lantern"]
 static var it: Rescue
 
 @export var player: Player
+## What wakes them, for his eyes: Craben has no lanterns.
+@export var place := "lantern"
 
 var state := State.UP
 ## Until he is out, in s.
@@ -76,6 +78,7 @@ func fall(how: String) -> void:
 	left = BLEEDS
 	_helpers.clear()
 	player.frozen = true
+	player.end_fall()
 	player.velocity = Vector3.ZERO
 	player.hud.show_target("", "", false)
 	player.hud.show_message(how)
@@ -173,6 +176,8 @@ func lift(whom: int, by: int) -> void:
 func _stand_up() -> void:
 	state = State.UP
 	_helpers.clear()
+	if player.wounds:
+		player.wounds.helped_up()
 	_lay(false)
 	await _tween.finished
 	if state == State.UP:
@@ -189,7 +194,7 @@ func _give_up() -> void:
 		_tween.kill()
 	player.head.rotation.z = 0.0
 	player.watch_from_behind(true)
-	player.hud.show_message("You bled out. The next lantern your squad reaches brings you back.")
+	player.hud.show_message("You bled out. The next %s your squad reaches brings you back." % place)
 	changed.emit()
 
 
@@ -244,6 +249,8 @@ func come_back(start := Transform3D.IDENTITY) -> void:
 		player.wake_at(start.origin, start.basis.get_euler().y, false)
 	player.move_and_collide(player.global_basis * Team.PLACES[Network.it.me().slot])
 	player.rest()
+	if player.wounds:
+		player.wounds.heal_all()
 	player.frozen = false
 	changed.emit()
 

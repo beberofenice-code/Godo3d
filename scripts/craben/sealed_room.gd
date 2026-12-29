@@ -4,6 +4,7 @@ extends CrabenPart
 ## the old changing room, and behind that is the room where Fiona lives. The Mother is not killed. He cuts her braids, lights
 ## four candles while she hangs under the ceiling, and lays the wristband in the empty blanket.
 
+const ORDERS := ["begin"]
 const MOTHER := preload("res://scenes/characters/mother.tscn")
 const COLD: Array[String] = ["x 25 -10", "z 20 -15", "x 28 -20"]
 const COLD_LOCKED := "COLD ROOM. Locked, and the handle is ice."
@@ -58,6 +59,7 @@ var _sent := false
 var _was_cold := false
 var _home := 0.0
 var _begins := false
+var _said_all := false
 
 
 func lay_out() -> void:
@@ -182,7 +184,7 @@ func _ask_drawer(number: int) -> String:
 func _on_drawer(number: int) -> void:
 	Sounds.at(self, "cold_drawer", Vector3(DRAWER_X, DOWN + 1.0, DRAWER_Z[int((number - 1) / 2.0)]))
 	if number != HIS:
-		player.hud.show_message(EMPTY[number % EMPTY.size()] % number)
+		say_to_him(EMPTY[number % EMPTY.size()] % number)
 		return
 	stage = Stage.BAND
 	player.hud.show_message("Number 9. The sheet is very small. A blue band lies on it.")
@@ -201,8 +203,8 @@ func _show_band(on: bool) -> void:
 
 func _on_band() -> void:
 	_sent = true
-	for one in _under:
-		one.come_out()
+	for i in _under.size():
+		call_out(i)
 	for i in [2, 3]:
 		send(guests[i], DRAGGERS_FROM)
 	let_in()
@@ -226,7 +228,7 @@ func _ask_locker() -> String:
 
 func _on_locker() -> void:
 	if not player.items.has(WRISTBAND):
-		player.hud.show_message(LOCKER_SAYS)
+		say_to_him(LOCKER_SAYS)
 		return
 	stage = Stage.OPEN
 	Sounds.at(self, "gate_squeal", LOCKER + Vector3.UP, 0.0, 45.0)
@@ -253,13 +255,24 @@ func _physics_process(delta: float) -> void:
 		player.hud.show_message(COLD_SAYS)
 	if _sent:
 		call_all(delta)
-	if stage == Stage.OPEN and in_room(player.global_position) and player.global_position.z > -8.6 and not _begins:
-		_begin()
+	if stage == Stage.OPEN and not _begins and _level.any_in(_far_in):
+		if _level.all_in(_far_in):
+			SharedWorld.agree(self, "begin")
+		elif _far_in(player.global_position) and not _said_all:
+			# Her hair would shut the others out.
+			_said_all = true
+			player.hud.show_message(NOT_ALL)
 	if absf(player.global_position.y - DOWN) < 2.0:
 		_move_lights(delta)
 
 
-func _begin() -> void:
+func _far_in(at: Vector3) -> bool:
+	return in_room(at) and at.z > -8.6
+
+
+func begin() -> void:
+	if _begins:
+		return
 	_begins = true
 	stage = Stage.BRAIDS
 	_shut_in(true)
@@ -388,7 +401,7 @@ func _move_lights(delta: float) -> void:
 
 
 func _give() -> void:
-	if not mother.is_offering:
+	if stage != Stage.BLANKET:
 		return
 	stage = Stage.DONE
 	player.items.erase(WRISTBAND)

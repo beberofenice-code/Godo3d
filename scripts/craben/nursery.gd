@@ -3,6 +3,7 @@ extends CrabenPart
 ## Mission 12 of Craben, "Twelve cots": nobody hurts anybody in here. One cot has no card any more. The music box plays when
 ## its keys are pressed in the order of the pictures above the cots, and the nurse next door opens. She got the babies out.
 
+const ORDERS := ["talk"]
 const COTS_X: Array[float] = [0.0, 1.5, 3.0, 4.5]
 const COTS_Z: Array[float] = [-1.6, -3.7, -5.8]
 const NO_CARD := Vector2(0.0, -5.8)
@@ -50,8 +51,11 @@ class Nurse extends StaticBody3D:
 	func get_prompt(_who: Player) -> String:
 		return "Talk to the nurse"
 
-	func interact(_who: Player) -> void:
-		room.talk()
+	func interact(who: Player) -> void:
+		if room.stage == Stage.DONE:
+			who.hud.show_message(AGAIN)
+		else:
+			SharedWorld.order(room, "talk", [room._line])
 
 
 func lay_out() -> void:
@@ -154,11 +158,8 @@ func _open(at_once: bool) -> void:
 		_level.door_up(DOOR).open()
 
 
-func talk() -> void:
-	if stage == Stage.DONE:
-		player.hud.show_message(AGAIN)
-		return
-	if stage != Stage.PLAYED:
+func talk(next: int) -> void:
+	if stage != Stage.PLAYED or next != _line:
 		return
 	if _line < TALK.size():
 		player.hud.show_message(TALK[_line])
@@ -173,11 +174,14 @@ func talk() -> void:
 
 ## Those under the beds of the ward wake up only when somebody comes near.
 func _physics_process(delta: float) -> void:
-	for one: Dragger in guests:
-		if one.is_lurking() and absf(player.global_position.y - UP) < 1.0 and not player.is_away():
-			var far := one.global_position.distance_to(player.global_position)
-			if far < (WAKES_CROUCHED if player.crouched else WAKES_WITHIN):
-				one.come_out()
+	for i in guests.size():
+		var one: Dragger = guests[i]
+		if not one.is_lurking():
+			continue
+		var him := _level.nearest(one.global_position)
+		if absf(him.global_position.y - UP) < 1.0 and not (him is Player and player.is_away()) \
+				and one.global_position.distance_to(him.global_position) < (WAKES_CROUCHED if Craben.is_low(him) else WAKES_WITHIN):
+			call_out(i)
 	if player.global_position.distance_to(NURSE) < 6.0:
 		var to := player.global_position - _nurse.global_position
 		_nurse.rotation.y = lerp_angle(_nurse.rotation.y, atan2(-to.x, -to.z), 1.0 - exp(-2.4 * delta))

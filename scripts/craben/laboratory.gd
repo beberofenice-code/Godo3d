@@ -4,6 +4,7 @@ extends CrabenPart
 ## carried, in the order of the poster. The machine spins for two minutes, and they come for it. In the middle of it Doc comes
 ## through the wall, but the door to the blood bank is too narrow for him.
 
+const ORDERS := ["doc_comes", "doc_goes", "stop_it"]
 const SILVER := "silver"
 const BLOOD := "blood_0"
 const SERUM := "serum"
@@ -70,6 +71,7 @@ func lay_out() -> void:
 		var one := use("blood_bag", at, -90.0, Vector3(0.31, 0.4, 0.5), "Blood" + bag[0], _ask_bag.bind(bag[0]), _take_bag.bind(bag[0]))
 		words(one, bag[0], Vector3(0, 0.0545, 0.013), Basis(Vector3.RIGHT, -PI / 2.0), 0.075, Color("a32318"))
 	var poster := use("notice", POSTER, -90.0, Vector3(1.3, 1.4, 0.5), "Poster", func() -> String: return "Read the poster", _read, true)
+	poster.alone = true
 	(poster.get_node("Mesh") as MeshInstance3D).scale = Vector3(2.6, 1.7, 1.0)
 	words(poster, POSTER_SAYS, Vector3(0, 0, 0.026), Basis.IDENTITY, 0.085)
 	use("spinner", COUNTER, 0.0, Vector3(0.75, 0.6, 0.7), "Machine", _ask_machine, _on_machine)
@@ -123,7 +125,7 @@ func _ask_bag(group: String) -> String:
 
 func _take_bag(group: String) -> void:
 	if group != "0":
-		player.hud.show_message(WRONG_BAG % group)
+		say_to_him(WRONG_BAG % group)
 		return
 	player.items.append(BLOOD)
 	Sounds.on(player, "take")
@@ -163,7 +165,7 @@ func _on_machine() -> void:
 		return
 	var missing := _missing()
 	if missing:
-		player.hud.show_message(MISSING % ", ".join(missing))
+		say_to_him(MISSING % ", ".join(missing))
 		return
 	for one: String in [BLOOD, SILVER, Recovery.VIRUS]:
 		player.items.erase(one)
@@ -223,35 +225,44 @@ func _physics_process(delta: float) -> void:
 	while _came < COMES.size() and since > COMES[_came][0]:
 		var one := guests[COMES[_came][1]]
 		if one is Dragger:
-			(one as Dragger).come_out()
+			call_out(COMES[_came][1])
 		else:
 			send(one, FROM)
 		_came += 1
 	if not _doc_came and since > DOC_COMES:
-		_doc_came = true
-		_chase.doc.go_away()
-		_chase.doc.patience = DOC_STAYS
-		_chase.lend(true)
-		_chase.doc.break_through(HOLE, -PI / 2.0)
-		player.hud.show_message(DOC_SAYS)
+		SharedWorld.agree(self, "doc_comes", [Craben.id_of(_level.nearest(HOLE))])
 	if _doc_came and not _chase.doc.away and since > DOC_COMES + DOC_STAYS + 6.0:
-		if _chase.doc.state == Hunter.State.HUNT:
+		if _chase.doc.state == Hunter.State.HUNT and not _chase.doc.puppet:
 			_chase.doc.give_up()
 		if not sees(_chase.doc.global_position) or since > DOC_COMES + DOC_STAYS + 16.0:
-			_send_doc_off()
+			SharedWorld.agree(self, "doc_goes")
 	call_all(delta)
 	if since >= LASTS:
-		_stop()
+		SharedWorld.agree(self, "stop_it")
 
 
-func _send_doc_off() -> void:
+func doc_comes(who: int) -> void:
+	if stage != Stage.SPIN or _doc_came:
+		return
+	_doc_came = true
+	_chase.doc.go_away()
+	SharedHunters.hand(_chase.doc, who)
+	_chase.doc.patience = DOC_STAYS
+	_chase.lend(true)
+	_chase.doc.break_through(HOLE, -PI / 2.0)
+	player.hud.show_message(DOC_SAYS)
+
+
+func doc_goes() -> void:
 	_chase.doc.go_away()
 	_chase.lend(false)
 
 
-func _stop() -> void:
+func stop_it() -> void:
+	if stage != Stage.SPIN:
+		return
 	stage = Stage.STOPPED
-	_send_doc_off()
+	doc_goes()
 	_hum.stop()
 	Sounds.at(self, "monitors_on", COUNTER)
 	_syringes.visible = true

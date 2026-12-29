@@ -7,6 +7,7 @@ const CLIP := "res://scenes/clip/craben_ending.tscn"
 const MENU := "res://scenes/ui/main_menu.tscn"
 
 const FADES := 0.9
+const HOST_GOES_AFTER := 3.0
 
 var over := false
 var clip: CrabenClip
@@ -39,6 +40,9 @@ func _ready() -> void:
 
 func play(player: Player) -> void:
 	Progress.finish(Craben.MAP_ID)
+	if Network.in_match():
+		Team.it.is_over = true
+		_leave_match()
 	player.hud.show_working(true)
 	Sounds.on(player, "engine_start")
 	await create_tween().tween_property(_black, "modulate:a", 1.0, FADES).finished
@@ -60,6 +64,16 @@ func play(player: Player) -> void:
 	await _fade(_title, 1.0, 1.4)
 	await get_tree().create_timer(9.0).timeout
 	_leave()
+
+
+## The rest everybody sees on his own phone. The host goes last, or it would end the match for them before they know.
+func _leave_match() -> void:
+	if not Network.it.is_host():
+		Network.it.leave.call_deferred()
+		return
+	await get_tree().create_timer(HOST_GOES_AFTER).timeout
+	if Network.in_match():
+		Network.it.leave()
 
 
 func _fade(what: CanvasItem, to: float, seconds: float) -> void:

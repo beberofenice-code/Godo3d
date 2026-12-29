@@ -3,6 +3,7 @@ extends CrabenPart
 ## Mission 9 of Craben, "Brian": he waits between the stores behind the kitchen. The freezer makes him slow, see
 ## scripts/craben/brian_boss.gd. His name tag opens the staff doors on the second floor.
 
+const ORDERS := ["he_waits", "begin"]
 const BRIAN := Vector3(-25.6, DOWN, -32.0)
 const LOOKS := -0.6
 const FREEZER := Vector3(-24.28, DOWN, -36.62)
@@ -34,7 +35,7 @@ func lay_out() -> void:
 	brian.go_away()
 	brian.died.connect(_on_died)
 	freezer.was_shut.connect(brian.shut_in)
-	use("bottle_crate", CRATE, 90.0, Vector3(0.7, 0.45, 0.6), "BottleCrate", _ask_crate, _take_bottle)
+	use("bottle_crate", CRATE, 90.0, Vector3(0.7, 0.45, 0.6), "BottleCrate", _ask_crate, _take_bottle).alone = true
 	_level.bullets(Vector3(-25.0, DOWN + 0.92, -25.1), 30.0, 6, "KitchenBullets")
 	_level.bandage(Vector3(-26.4, DOWN + 0.92, -25.0), 0.0, "KitchenBandage1")
 	_level.bandage(Vector3(-26.8, DOWN + 0.92, -25.15), 70.0, "KitchenBandage2")
@@ -60,13 +61,24 @@ func _take_bottle() -> void:
 func _physics_process(_delta: float) -> void:
 	if stage == Stage.WAIT:
 		if brian.away and _level.is_hair_gone:
-			brian.settle(BRIAN, LOOKS)
+			SharedWorld.agree(self, "he_waits")
 		elif not brian.away and not brian.waits or not brian.away and brian.state != Hunter.State.PATROL:
-			stage = Stage.FIGHT
-			brian.waits = false
+			SharedWorld.agree(self, "begin")
 	elif stage == Stage.FIGHT and not _seen and brian.global_position.distance_to(player.global_position) < 9.0 and sees(brian.global_position):
 		_seen = true
 		player.hud.show_message(SMELLS)
+
+
+func he_waits() -> void:
+	if stage == Stage.WAIT and brian.away:
+		SharedHunters.hand(brian, 1)
+		brian.settle(BRIAN, LOOKS)
+
+
+func begin() -> void:
+	if stage == Stage.WAIT:
+		stage = Stage.FIGHT
+		brian.waits = false
 
 
 func _on_died() -> void:

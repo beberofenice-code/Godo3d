@@ -88,7 +88,7 @@ func come(at: Vector3, facing: float) -> void:
 
 
 func chase() -> void:
-	if away or state in [State.HUNT, State.SWING, State.HURT]:
+	if away or puppet or state in [State.HUNT, State.SWING, State.HURT]:
 		return
 	_last_known = player.global_position
 	_unseen = 0.0
@@ -157,6 +157,7 @@ func _check_door() -> void:
 		_door_blocked = true
 		return
 	beat_on(door)
+	SharedHunters.act(self, "beat_there", [str(get_path_to(door)), DOOR_HOLDS])
 
 
 ## He stands before it, and it is shut.
@@ -164,6 +165,14 @@ func beat_on(door: DoubleDoor, holds := DOOR_HOLDS) -> void:
 	_beats_on = door
 	_holds = holds
 	_next_beat = 0.15
+
+
+func shows() -> Array[String]:
+	return ["beat_there"]
+
+
+func beat_there(door: String, holds: float) -> void:
+	beat_on(get_node(door), holds)
 
 
 func _physics_process(delta: float) -> void:

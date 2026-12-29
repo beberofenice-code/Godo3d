@@ -4,6 +4,7 @@ extends CrabenPart
 ## the front. The paddles stop everybody near them for four seconds, long enough to get behind them. They had the key of
 ## Surgery. Outside, a bar across the doors of the south stairs is lifted from this side.
 
+const ORDERS := ["begin", "leave_key"]
 const DOORS: Array[String] = ["x 4 -30", "x 12 -30", "z 16 -35", "z 0 -37_5"]
 const ORDERLY := preload("res://scenes/characters/orderly.tscn")
 const KEY := "key_surgery"
@@ -80,15 +81,17 @@ func _ask_cart(_which: int) -> String:
 
 func _shock(which: int) -> void:
 	if _loads[which] > 0.0:
-		player.hud.show_message(NOT_LOADED)
+		say_to_him(NOT_LOADED)
 		return
+	var mine := is_me()
 	_loads[which] = WHINES + LOADS
 	Sounds.at(self, "paddles_load", CARTS[which] + Vector3.UP, 0.0, 40.0)
-	player.hud.show_message(LOADS_SAYS)
+	say_to_him(LOADS_SAYS)
 	await pause(WHINES)
 	Sounds.at(self, "paddles_shock", CARTS[which] + Vector3.UP, 3.0, 45.0)
-	player.jolt(Vector3(0.05, 0.0, 0.03))
-	Settings.buzz(300)
+	if player.global_position.distance_to(CARTS[which]) < 9.0:
+		player.jolt(Vector3(0.05, 0.0, 0.03))
+		Settings.buzz(300)
 	_beam.position = CARTS[which] + Vector3.UP
 	_beam.visible = true
 	_beam.light_energy = 6.0
@@ -100,7 +103,7 @@ func _shock(which: int) -> void:
 		if one is Sleepless and not one.dead and not one.away and one.global_position.distance_to(CARTS[which]) < REACH:
 			one.shock(HOLDS)
 			any = true
-	if not any and stage == Stage.FIGHT:
+	if not any and mine and stage == Stage.FIGHT:
 		player.hud.show_message(NOBODY)
 
 
@@ -110,11 +113,7 @@ func _physics_process(delta: float) -> void:
 	for i in 2:
 		_loads[i] = maxf(0.0, _loads[i] - delta)
 	if stage == Stage.SEARCH and (not guests[0].drinks or not guests[1].drinks):
-		stage = Stage.FIGHT
-		_since = 0.0
-		let_through(DOORS)
-		for i in 2:
-			guests[i].hear(player.global_position, 400.0)
+		SharedWorld.agree(self, "begin")
 	if stage != Stage.FIGHT:
 		return
 	_since += delta
@@ -124,16 +123,39 @@ func _physics_process(delta: float) -> void:
 	call_all(delta)
 
 
+func begin() -> void:
+	if stage != Stage.SEARCH:
+		return
+	stage = Stage.FIGHT
+	_since = 0.0
+	let_through(DOORS)
+	for i in 2:
+		_level.tell_of(guests[i], 400.0)
+
+
 func _on_guest_died() -> void:
-	if stage != Stage.FIGHT or not guests[0].dead or not guests[1].dead:
+	if stage == Stage.FIGHT and guests[0].dead and guests[1].dead:
+		SharedWorld.agree(self, "leave_key", [_nearer()])
+
+
+## Which of the two lies nearer to him.
+func _nearer() -> int:
+	var far: Array[float] = []
+	for i in 2:
+		far.append(_level.nearest(guests[i].global_position).global_position.distance_to(guests[i].global_position))
+	return 0 if far[0] < far[1] else 1
+
+
+func leave_key(which: int) -> void:
+	if stage != Stage.FIGHT:
 		return
 	stage = Stage.KEY_LIES
-	_drop_key()
+	_drop_key(which)
 	_level.checkpoint("Intensive care")
 
 
-func _drop_key() -> void:
-	var last: Orderly = guests[0] if guests[0].global_position.distance_to(player.global_position) < guests[1].global_position.distance_to(player.global_position) else guests[1]
+func _drop_key(which: int) -> void:
+	var last: Orderly = guests[which]
 	var key := _level.thing(Pickup.new(), "key", last.beside(), randf_range(0.0, 360.0), Vector3(0.6, 0.35, 0.6), "SurgeryKey") as Pickup
 	key.item = KEY
 	key.prompt = "Take the key"
@@ -184,4 +206,4 @@ func load_state(state: Dictionary) -> void:
 
 func after_resume() -> void:
 	if stage == Stage.KEY_LIES:
-		_drop_key()
+		_drop_key(0 if Network.in_match() else _nearer())

@@ -5,6 +5,7 @@ extends Node3D
 
 signal was_shut
 
+const ORDERS := ["shut", "open"]
 const INSIDE := Rect2(-26.05, -39.55, 5.3, 2.75)
 const OPENS := deg_to_rad(-104.0)
 const SECONDS := 0.55
@@ -69,19 +70,26 @@ static func holds(at: Vector3) -> bool:
 	return INSIDE.has_point(Vector2(at.x, at.z)) and at.y < -1.0
 
 
+## Is one of them in there?
+static func has_somebody(player: Player) -> bool:
+	return holds(player.global_position) or Team.others().any(func(mate: Teammate) -> bool: return not mate.is_out() and holds(mate.global_position))
+
+
 func use(who: Player) -> void:
-	if holds(who.global_position):
-		who.hud.show_message("Not with yourself in it.")
+	if is_open and has_somebody(who):
+		who.hud.show_message("Not with yourself in it." if holds(who.global_position) else "Not with your friend in it.")
 		return
 	if is_open:
 		if to_local(who.global_position).z < 1.0:
 			await who.step_back(to_global(Vector3(0.88, 0.0, 1.35)), 0.35)
-		shut()
+		SharedWorld.order(self, "shut")
 	else:
-		open()
+		SharedWorld.order(self, "open")
 
 
 func shut() -> void:
+	if not is_open:
+		return
 	is_open = false
 	_swing(0.0, SECONDS, Tween.EASE_IN)
 	Sounds.at(self, "freezer_shut", Vector3(0.9, 1.0, 0), 2.0, 45.0)
@@ -92,6 +100,8 @@ func shut() -> void:
 
 
 func open() -> void:
+	if is_open:
+		return
 	is_open = true
 	_swing(OPENS, 0.45, Tween.EASE_OUT)
 	Sounds.at(self, "door_open", Vector3(0.9, 1.0, 0))

@@ -130,7 +130,7 @@ func _test_beds16() -> void:
 	await _wait(70)
 	check(bed.blocks and bed.global_position.distance_to(FreeWard.AT_DOOR[0]) < 0.1, "the bed is before the door")
 	check(not bed.shape.disabled, "and solid")
-	ward.push(1, player) # Not waited for.
+	ward.push(1) # Not waited for.
 	await _wait(70)
 	var one: Sleepless = ward.guests[4]
 	one.come(Vector3(-13, 8, -26.5), 0.0)

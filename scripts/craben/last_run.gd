@@ -4,6 +4,7 @@ extends CrabenPart
 ## Bella's bell in the sorting room, and Doc runs straight ahead, through the wall, into the pool of the old cistern. There the
 ## serum makes him weak. When he is dead the house comes down. Harry takes the man on the stretcher along, and drives.
 
+const ORDERS := ["start", "come_in", "he_runs", "is_stuck", "falls_down", "drive"]
 const BRICKS_IN := Vector3(-20, DOWN, -5)
 const BRICKS_OUT := Vector3(6, DOWN, -16)
 const RUN_SPEED := 4.4
@@ -22,6 +23,8 @@ const SECONDS := 95.0
 const STRETCHER := Vector3(27.6, 0, -13.1)
 const AT_DOORS := Vector3(28.7, 0, -14.9)
 const DOORS := Vector3(29.75, 1.2, -15)
+## Nobody is left behind: so near to them everybody has to be, in m.
+const WAITS_FOR := 8.0
 
 const COMES_SAYS := "The wall! Doc has found you. Get out through the hole he made."
 const RUN_SAYS := "He is as fast as you walk. Run to the sorting room, and take the bell in your hand."
@@ -69,7 +72,7 @@ func lay_out() -> void:
 	_level.bandage(Vector3(4.6, DOWN + 0.03, -25.0), 80.0, "CisternBandage2")
 	_level.bullets(Vector3(-4.8, DOWN + 0.03, -15.0), 40.0, 6, "CisternBullets")
 	_make_stretcher()
-	spot(DOORS, Vector3(0.6, 2.2, 2.6), "Ambulance", _ask_doors, _on_doors)
+	spot(DOORS, Vector3(0.6, 2.2, 2.6), "Ambulance", _ask_doors, _on_doors).alone = true
 
 
 func _wall(at: Vector3) -> Bricks:
@@ -122,14 +125,19 @@ func get_ready() -> void:
 
 
 func begin() -> void:
+	SharedWorld.agree(self, "start")
+
+
+func start() -> void:
 	if stage != Stage.WAITS:
 		return
 	stage = Stage.CHASE
 	save_now("the sealed room")
-	_come_in()
+	SharedWorld.agree(self, "come_in", [Craben.id_of(_level.nearest(BRICKS_IN))])
 
 
-func _come_in() -> void:
+func come_in(who: int) -> void:
+	SharedHunters.hand(_doc, who)
 	_doc.hunt_speed = RUN_SPEED
 	_doc.patience = INF
 	_told_run = false
@@ -156,7 +164,7 @@ func _chase(delta: float) -> void:
 	_lost_for = 0.0 if _doc.state in [Hunter.State.HUNT, Hunter.State.SWING, Hunter.State.HURT] else _lost_for + delta
 	if _lost_for > FINDS_AGAIN:
 		_lost_for = 0.0
-		_doc.chase()
+		_level.chase(_doc)
 
 
 # ---------------------------------------------------------------- straight ahead
@@ -169,24 +177,33 @@ func _ring() -> void:
 	if stage != Stage.CHASE:
 		return
 	stage = Stage.CHARGE
-	Sounds.on(player, "bella_bell", 2.0)
-	Settings.buzz(120)
+	Sounds.at(self, "bella_bell", BELL_AT, 2.0, 60.0)
+	if is_me():
+		Settings.buzz(120)
 	player.hud.show_message(RING_SAYS)
 	save_now("the sorting room")
 	_set_him_running()
 
 
+## Every phone lets him run by itself, but from the same place.
 func _set_him_running() -> void:
+	SharedWorld.agree(self, "he_runs", [_in_sorting(_doc.global_position) and not _doc.away])
+
+
+func he_runs(is_here: bool) -> void:
 	_doc.is_sunk = false
-	if _in_sorting(_doc.global_position) and not _doc.away:
+	if is_here:
 		# He is in here already: a step back for the run.
 		_doc.charge(PackedVector3Array(RUNS))
 		_doc._run_after = 1.9
 		var way := _doc.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 		way.tween_property(_doc, "global_position", RUNS_FROM, 1.0).set_trans(Tween.TRANS_SINE)
 		way.parallel().tween_property(_doc, "rotation:y", PI / 2.0, 0.6)
+		_doc._comes = way
 		return
 	await pause(1.0)
+	if stage != Stage.CHARGE:
+		return
 	_doc.go_away()
 	_doc.break_through(EAST_WALL, PI / 2.0)
 	await pause(1.7)
@@ -204,10 +221,19 @@ func _on_reached(to_come: int) -> void:
 	elif to_come == 0:
 		_doc.sink_in()
 		Sounds.at(_doc, "splash", Vector3.ZERO, 4.0, 45.0)
-		stage = Stage.POOL
-		_given = 0
-		player.hud.show_message(SUNK_SAYS)
-		save_now("the sorting room")
+		SharedWorld.agree(self, "is_stuck")
+
+
+func is_stuck() -> void:
+	if stage != Stage.CHARGE:
+		return
+	stage = Stage.POOL
+	_given = 0
+	if not _out.is_down:
+		_out.break_down(true)
+	_doc.be_in_pool(RUNS[-1])
+	player.hud.show_message(SUNK_SAYS)
+	save_now("the sorting room")
 
 
 # ---------------------------------------------------------------- in the pool
@@ -219,13 +245,15 @@ func _ask_serum() -> String:
 func _give_serum() -> void:
 	player.items.erase("serum")
 	_doc.calm(SERUM_FOR)
-	Sounds.on(player, "take", 0.0)
-	Settings.buzz(150)
+	if is_me():
+		Sounds.on(player, "take", 0.0)
+		Settings.buzz(150)
 	player.hud.show_message(SERUM_SAYS[mini(_given, 2)])
 	for k in 2:
 		var one: Spill = guests[(_given * 2 + k) % guests.size()]
 		if one.away and not one.dead:
 			var side := 1.0 if k else -1.0
+			SharedHunters.hand(one, by)
 			one.climb_out(POOL + Vector3(1.6 * side, 0.15, 1.2), POOL + Vector3(3.6 * side, 0, 2.6))
 	_given += 1
 
@@ -234,10 +262,16 @@ func _on_doc_died() -> void:
 	if stage != Stage.POOL:
 		return
 	for one in guests:
-		if not one.away and not one.dead:
+		if not one.away and not one.dead and not one.puppet:
 			one.hurt(5.0, POOL)
 	player.hud.show_message(DEAD_SAYS)
 	await pause(3.6)
+	SharedWorld.agree(self, "falls_down")
+
+
+func falls_down() -> void:
+	if stage != Stage.POOL:
+		return
 	left = SECONDS
 	stage = Stage.FALLS
 	_free_way()
@@ -258,7 +292,7 @@ func _free_way() -> void:
 
 
 func _fall_in(delta: float) -> void:
-	if player.is_away():
+	if player.is_away() and not Network.in_match():
 		return
 	left -= delta
 	_next_crack -= delta
@@ -266,6 +300,8 @@ func _fall_in(delta: float) -> void:
 		_crack()
 	if left <= 0.0:
 		left = 20.0
+		if player.is_down():
+			return
 		player.hud.show_message(TOO_LATE)
 		player.throw_down(player.global_position + player.global_basis.z)
 		while player.wounds.deadly and not player.wounds.is_dead():
@@ -291,7 +327,7 @@ func _crack() -> void:
 
 func _take_man() -> void:
 	has_man = true
-	Sounds.on(player, "cloth")
+	Sounds.at(_stretcher, "cloth", Vector3.UP)
 	Sounds.at(_stretcher, "gurney", Vector3.UP * 0.4)
 	player.hud.show_subtitle(TAKES_SAYS)
 	_stretcher.create_tween().tween_property(_stretcher, "position", AT_DOORS, 1.6).set_trans(Tween.TRANS_SINE)
@@ -304,6 +340,14 @@ func _ask_doors() -> String:
 func _on_doors() -> void:
 	if not has_man:
 		player.hud.show_message(MAN_SAYS)
+	elif not _level.all_in(func(at: Vector3) -> bool: return at.distance_to(DOORS) < WAITS_FOR):
+		player.hud.show_message(NOT_ALL)
+	else:
+		SharedWorld.order(self, "drive")
+
+
+func drive() -> void:
+	if stage != Stage.FALLS:
 		return
 	stage = Stage.RIDE
 	player.frozen = true
@@ -346,7 +390,7 @@ func after_resume() -> void:
 	match stage:
 		Stage.CHASE:
 			await pause(2.5)
-			_come_in()
+			SharedWorld.agree(self, "come_in", [Craben.id_of(_level.nearest(BRICKS_IN))])
 		Stage.CHARGE:
 			await pause(1.2)
 			player.hud.show_message(RING_SAYS)

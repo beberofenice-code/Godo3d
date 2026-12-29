@@ -4,6 +4,7 @@ extends CrabenPart
 ## plate STAIRS A. Its steam makes the hair let go of the stairs and of the kitchen. The other two valves blow steam into the
 ## room, at him or at whoever comes for him.
 
+const ORDERS := ["begin", "cook_waits", "climb", "be_clear", "let_go"]
 const VALVES: Array[Vector3] = [Vector3(-13.6, DOWN + 1.15, -35.20), Vector3(-10.2, DOWN + 1.15, -35.20), Vector3(-6.8, DOWN + 1.15, -35.20)]
 const PLATES := [["LAUNDRY", Vector3(-7.4, DOWN + 1.81, -30.426)], ["STAIRS A", Vector3(-13.0, DOWN + 1.81, -30.426)], ["WARD HEATING", Vector3(-5.2, DOWN + 1.81, -30.426)]]
 const DRAIN := Vector3(-10.2, DOWN, -32.6)
@@ -93,7 +94,7 @@ func _ask() -> String:
 func _why_not() -> String:
 	match stage:
 		Stage.SEARCH:
-			_begin()
+			SharedWorld.order(self, "begin")
 			return BANGS
 		Stage.FIGHT:
 			return NOT_NOW
@@ -102,33 +103,41 @@ func _why_not() -> String:
 
 func _on_wrong(which: int) -> void:
 	if _loads[which] > 0.0:
-		player.hud.show_message(LOADING)
+		say_to_him(LOADING)
 		return
 	_loads[which] = WARNS + BLOWS + LOADS
 	_warns[which] = WARNS
 	Sounds.at(self, "tap_turns", VALVES[which])
 	player.hud.show_message(HISSES)
-	if stage == Stage.SEARCH:
-		_begin()
+	begin()
 
 
 ## They come: one of them stands in here already.
-func _begin() -> void:
+func begin() -> void:
+	if stage != Stage.SEARCH:
+		return
 	stage = Stage.FIGHT
 	_since = 0.0
 	_sent = 0
 	_climbed = 0
-	_cook.hear(player.global_position, 400.0)
+	if _cook.away:
+		send(_cook, FROM)
+	_level.tell_of(_cook, 400.0)
+
+
+func cook_waits() -> void:
+	if _cook.away and not _cook.dead:
+		_cook.turn_up(COOK, COOK_LOOKS)
 
 
 func _physics_process(delta: float) -> void:
 	_steam(delta)
 	if stage == Stage.SEARCH:
 		# He comes in here only once the generator runs.
-		if _cook.away and _level.part("GeneratorRoom").stage == GeneratorRoom.Stage.ON and player.global_position.distance_to(COOK) > 9.0:
-			_cook.turn_up(COOK, COOK_LOOKS)
+		if _cook.away and _level.part("GeneratorRoom").stage == GeneratorRoom.Stage.ON and _level.nearest(COOK).global_position.distance_to(COOK) > 9.0:
+			SharedWorld.agree(self, "cook_waits")
 		if not _cook.away and not _cook.drinks:
-			_begin()
+			SharedWorld.agree(self, "begin")
 		return
 	if stage != Stage.FIGHT:
 		return
@@ -137,19 +146,27 @@ func _physics_process(delta: float) -> void:
 		send(guests[1 + _sent], FROM)
 		_sent += 1
 	while _climbed < SPILLS and _since > SPILLS_AFTER[_climbed]:
-		_climb(_climbed)
+		SharedWorld.agree(self, "climb", [_climbed, Craben.id_of(_level.next_one())])
 		_climbed += 1
 	call_all(delta)
 
 
-func _climb(which: int) -> void:
+func climb(which: int, who: int) -> void:
 	var spill: Spill = guests[3 + which]
+	if not spill.away or spill.dead:
+		return
+	SharedHunters.hand(spill, who)
 	var way := Vector2.from_angle(0.6 + which * 1.7) * 0.9
 	spill.climb_out(DRAIN + Vector3(way.x * 0.12, 0.05, way.y * 0.12), DRAIN + Vector3(way.x, 0, way.y))
 
 
 func _on_guest_died() -> void:
-	if stage != Stage.FIGHT or not all_dead():
+	if stage == Stage.FIGHT and all_dead():
+		SharedWorld.agree(self, "be_clear")
+
+
+func be_clear() -> void:
+	if stage != Stage.FIGHT:
 		return
 	stage = Stage.CLEAR
 	player.hud.show_message(QUIET)
@@ -187,11 +204,18 @@ func _scald(x: float) -> void:
 	if _burns > 0.0:
 		return
 	for one: Hunter in get_tree().get_nodes_in_group("hunters"):
-		if one.can_be_hurt() and is_in_jet(one.global_position, x):
+		if not one.puppet and one.can_be_hurt() and is_in_jet(one.global_position, x):
 			one.hurt(JET_HURTS, Vector3(x, one.global_position.y, JET.x))
 
 
 func _on_right() -> void:
+	SharedWorld.order(self, "let_go")
+
+
+func let_go() -> void:
+	if stage != Stage.CLEAR:
+		return
+	right.done = true
 	stage = Stage.DONE
 	Sounds.at(self, "steam", VALVES[1], -4.0)
 	Settings.buzz(400)

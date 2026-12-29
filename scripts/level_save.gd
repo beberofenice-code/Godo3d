@@ -14,6 +14,8 @@ const SAME_FLOOR := 1.6
 
 ## Whoever caught him sent him back, rather than CONTINUE.
 static var _was_caught := false
+## Co-op in Craben: what the host has written down at the last place the squad reached, see scripts/craben/craben.gd.
+static var of_squad := {}
 
 ## The save belongs to this game: made in it, or continued from.
 var _is_ours := false
@@ -73,7 +75,7 @@ func resume() -> void:
 	SaveGame.resuming = false
 	var caught := _was_caught
 	_was_caught = false
-	var data := SaveGame.read()
+	var data := of_squad if Network.in_match() else SaveGame.read()
 	if data.is_empty():
 		return
 	_is_ours = true
@@ -136,28 +138,33 @@ func _save(lantern: Lantern) -> void:
 	_write(lantern.save_name, lantern.save_floor)
 
 
-func _write(place: String, on_floor: String) -> void:
-	var at := player.global_position
+## The whole level as it is now, with whoever stands there. In a match that may be a teammate.
+func collect(place: String, on_floor: String, by: Node3D, crouched: bool) -> Dictionary:
+	var at := by.global_position
 	var states := {}
 	for path: String in _stateful:
 		# Asking one that is gone would end the whole game.
 		if is_instance_valid(_stateful[path]):
 			states[path] = _stateful[path].save_state()
-	var result := SaveGame.write({
+	return {
 		"map": map_id,
 		"character": GameSession.character_id(),
 		"lantern": place,
 		"floor": on_floor,
 		"position": [at.x, at.y, at.z],
-		"facing": player.rotation.y,
-		"crouched": player.crouched,
+		"facing": by.rotation.y,
+		"crouched": crouched,
 		"items": player.items,
 		"open": _doors.keys().filter(func(path: String) -> bool: return _doors[path].is_open),
 		# Shut again, but no lock holds them any more.
 		"unlocked": _doors.keys().filter(func(path: String) -> bool: return _doors[path].was_opened and not _doors[path].is_open),
 		"taken": _things.keys().filter(func(path: String) -> bool: return not is_instance_valid(_things[path]) or _things[path].is_queued_for_deletion()),
 		"states": states,
-	})
+	}
+
+
+func _write(place: String, on_floor: String) -> void:
+	var result := SaveGame.write(collect(place, on_floor, player, player.crouched))
 	if result == OK:
 		_is_ours = true
 		player.fight.may_break_free = true

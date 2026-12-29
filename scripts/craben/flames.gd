@@ -92,7 +92,7 @@ func _tongue(which: int) -> Node3D:
 
 func _burn(much: float) -> void:
 	for one: Hunter in get_tree().get_nodes_in_group("hunters"):
-		if one.can_be_hurt() and _near(one.global_position):
+		if not one.puppet and one.can_be_hurt() and _near(one.global_position):
 			one.hurt(much, global_position + Vector3(0, 0, 0.01))
 	if _near(player.global_position) and (_next == 0.0 or fmod(_next, 2.0) == 0.0):
 		player.bite(global_position)

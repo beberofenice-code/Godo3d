@@ -77,6 +77,8 @@ var state := State.PATROL
 var asleep := false
 ## Co-op: another phone keeps it, see scripts/net/shared_hunters.gd. This one only shows what it does there.
 var puppet := false
+## Craben: only orders bring it and take it away, and who has had enough falls on every phone at once.
+var scripted := false
 ## It is not there at all: nobody sees, hears or meets it. See scripts/visit_director.gd.
 var away := false
 ## It only stands there, for a fright.
@@ -288,12 +290,19 @@ func look_round(near: Array[Vector3]) -> void:
 
 ## He hides in there. It walks up to it, stands still and listens, and goes on. It does not find him.
 func listen_at(place: HidingPlace) -> void:
+	if puppet and scripted:
+		SharedHunters.it.pass_on(self, "listen_there", [str(get_path_to(place))])
+		return
 	if asleep or away or still or puppet or state != State.PATROL and state != State.SEARCH:
 		return
 	_enter(State.SEARCH)
 	_listens_to = place
 	_lured = true
 	_last_known = place.outside.global_position
+
+
+func listen_there(place: String) -> void:
+	listen_at(get_node(place))
 
 
 ## The sound it makes there.
@@ -425,12 +434,45 @@ func hurt(much: float, from: Vector3) -> bool:
 		_enter(State.HURT)
 	elif may_go():
 		wounds = 0.0
-		_run_off()
+		if scripted:
+			_enter(State.HURT)
+			SharedHunters.it.has_fallen(self)
+		else:
+			_run_off()
 	else:
 		wounds = 0.0
 		_staggers = DAZED
 		_enter(State.HURT)
 	return true
+
+
+## Co-op: on every phone, where its keeper has it.
+func fall_at(at: Vector3, facing: float, _how := 0) -> void:
+	if is_gone_for_good():
+		return
+	global_position = at
+	rotation.y = facing
+	_run_off()
+
+
+## Told with it, for whoever can fall in more than one way.
+func how_it_falls() -> int:
+	return 0
+
+
+## It is there, and does nothing until something wakes it: nothing to tell of it either.
+func is_resting() -> bool:
+	return false
+
+
+## What its keeper may have the others show, see SharedHunters.act().
+func shows() -> Array[String]:
+	return []
+
+
+## Dead: nothing more to tell of it.
+func is_gone_for_good() -> bool:
+	return get("dead") == true
 
 
 ## It has had enough.

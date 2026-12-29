@@ -179,6 +179,10 @@ func turn_up(at: Vector3, facing: float) -> void:
 	_start = global_transform
 
 
+func is_resting() -> bool:
+	return drinks and state == State.PATROL
+
+
 ## The alarm has woken him, wherever he comes from.
 func come(at: Vector3, facing: float) -> void:
 	turn_up(at, facing)

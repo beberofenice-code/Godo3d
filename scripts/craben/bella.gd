@@ -73,6 +73,16 @@ func left() -> int:
 	return clampi(MOUTHS - int((wounds + 0.01) / (EACH * Difficulty.of("tough"))), 0, MOUTHS)
 
 
+## In co-op: how many the phone that has her still counts.
+func show_left(now: int) -> void:
+	if puppet:
+		wounds = (MOUTHS - now) * EACH * Difficulty.of("tough")
+
+
+func shows() -> Array[String]:
+	return ["_open_up"]
+
+
 func ring() -> void:
 	_bell.play()
 
@@ -84,9 +94,10 @@ func _physics_process(delta: float) -> void:
 			if _opens <= 0.0:
 				_shut_up()
 		elif state != State.SWING:
-			_until -= delta
-			if _until <= 0.0 and _flat_distance(player.global_position) < NEAR:
+			_until = maxf(_until - delta, 0.0)
+			if not puppet and _until <= 0.0 and _flat_distance(player.global_position) < NEAR:
 				_open_up()
+				SharedHunters.act(self, "_open_up")
 	super(delta)
 
 
@@ -95,8 +106,9 @@ func _open_up() -> void:
 	_opens = SCREAMS_FOR
 	_of_this = 0.0
 	_scream.play()
-	player.startle(0.7)
-	Settings.buzz(400)
+	if _flat_distance(player.global_position) < NEAR * 1.6 and not _other_floor(player.global_position):
+		player.startle(0.7)
+		Settings.buzz(400)
 	screams.emit()
 
 
@@ -130,11 +142,15 @@ func _animate() -> void:
 func hurt(much: float, from: Vector3) -> bool:
 	if not can_be_hurt():
 		return false
+	if not is_open and not _told:
+		_told = true
+		player.hud.show_message(SHUT_SAYS)
+	if puppet:
+		SharedHunters.it.pass_on(self, "hurt", [much, from])
+		_flare = 1.0
+		return true
 	if not is_open:
 		much *= SHUT_FEELS
-		if not _told:
-			_told = true
-			player.hud.show_message(SHUT_SAYS)
 	var each := EACH * Difficulty.of("tough")
 	var before := left()
 	# Two mouths at a time at most, or one shotgun of bullets ends it.

@@ -4,6 +4,7 @@ extends CrabenPart
 ## has two doors and two beds on wheels, and a bed before a door holds it for a while. Three patients are alive behind the
 ## beds. Harry takes them to the women's ward, and each of them gives him something.
 
+const ORDERS := ["talk_to", "move_bed", "gives_way", "begin", "next_wave", "fall_quiet", "sit", "has_arrived"]
 const DIRECTOR_KEY := "key_director"
 const GATE_LOCKED := "THIRD FLOOR. A gate over the whole stair, and it is locked."
 const GATES := [["StairsA", Vector3(-11.5, 5.6, -16.0), Vector3(2.8, 3.2, 0.5)], ["StairsC", Vector3(17.0, 5.6, -4.0), Vector3(1.8, 3.2, 0.5)]]
@@ -65,13 +66,9 @@ class WardBed extends AnimatableBody3D:
 	func get_prompt(_who: Player) -> String:
 		return "" if moves else "Pull the bed back" if blocks else "Push the bed against the door"
 
-	func interact(who: Player) -> void:
-		if moves:
-			return
-		if blocks:
-			ward.pull(number)
-		else:
-			ward.push(number, who)
+	func interact(_who: Player) -> void:
+		if not moves and (blocks or ward.may_push(number)):
+			SharedWorld.order(ward, "move_bed", [number, blocks])
 
 
 func lay_out() -> void:
@@ -110,7 +107,7 @@ func lay_out() -> void:
 		one.player = player
 		one.seat = Transform3D(Basis(Vector3.UP, PI / 2.0), SEATS[i])
 		one.ask = _ask_patient.bind(i)
-		one.does = _on_patient.bind(i)
+		one.does = _reach_out.bind(i)
 		one.arrived.connect(_on_arrived.bind(i))
 		add_child(one)
 		people.append(one)
@@ -144,11 +141,12 @@ func _ask_gate() -> String:
 
 func _open_gates() -> void:
 	if not player.items.has(Recovery.KEY_UP):
-		player.hud.show_message(GATE_LOCKED)
-		Sounds.on(player, "gate_locked")
+		say_to_him(GATE_LOCKED)
+		if is_me():
+			Sounds.on(player, "gate_locked")
 		return
 	if _level.part("Laboratory").stage != Laboratory.Stage.DONE:
-		player.hud.show_message("Not without the serum. Whatever is up there, it was a doctor or a patient.")
+		say_to_him("Not without the serum. Whatever is up there, it was a doctor or a patient.")
 		return
 	stage = Stage.SEARCH
 	Sounds.on(player, "key_turn")
@@ -159,7 +157,8 @@ func _open_gates() -> void:
 		var way := mesh.create_tween()
 		way.tween_property(mesh, "position:y", 2.55, 1.6).set_trans(Tween.TRANS_SINE)
 		way.tween_callback(body.queue_free)
-	Sounds.at(self, "gate_squeal", player.global_position + Vector3.UP * 2.0)
+	for gate: Array in GATES:
+		Sounds.at(self, "gate_squeal", gate[1])
 	_level.checkpoint("the stairs")
 
 
@@ -172,21 +171,35 @@ func _drop_gates() -> void:
 
 # ---------------------------------------------------------------- beds before doors
 
-func push(which: int, who: Player) -> void:
+func may_push(which: int) -> bool:
+	var door := _level.door_top(DOORS[which])
+	if door.is_open and alive().any(func(one: Hunter) -> bool: return one.global_position.distance_to(door.global_position) < DoubleDoor.TOO_NEAR):
+		player.hud.show_message("Too late to shut the doors.")
+		return false
+	return true
+
+
+func move_bed(which: int, back: bool) -> void:
+	if beds[which].moves or beds[which].blocks != back:
+		return
+	if back:
+		pull(which)
+	else:
+		push(which)
+
+
+func push(which: int) -> void:
 	var bed := beds[which]
 	var door := _level.door_top(DOORS[which])
 	if door.is_open:
-		if alive().any(func(one: Hunter) -> bool: return one.global_position.distance_to(door.global_position) < DoubleDoor.TOO_NEAR):
-			player.hud.show_message("Too late to shut the doors.")
-			return
 		door.shut(0.3)
 	bed.moves = true
 	bed.shape.disabled = true
 	door.holds_them = true
 	Sounds.at(bed, "bed_rolls", Vector3.UP * 0.5, 2.0, 30.0)
-	Settings.buzz(120)
 	if _over(AT_DOOR[which]):
-		who.step_back(Vector3(AT_DOOR[which].x, who.global_position.y, AT_DOOR[which].z - 1.2), 0.4)
+		Settings.buzz(120)
+		player.step_back(Vector3(AT_DOOR[which].x, player.global_position.y, AT_DOOR[which].z - 1.2), 0.4)
 	await _roll(bed, AT_DOOR[which], PUSHES)
 	bed.blocks = true
 	bed.held = 0.0
@@ -226,8 +239,9 @@ func _hold(bed: WardBed, delta: float) -> void:
 		var off := one.global_position - door.global_position
 		if off.z > 0.0 and off.z < 2.2 and absf(off.x) < 1.6:
 			beating += 1
-			one._stuck = 0.0
-			one._ignoring = 0.0
+			if not one.puppet:
+				one._stuck = 0.0
+				one._ignoring = 0.0
 	if beating == 0:
 		return
 	bed.held += delta * (1.0 if beating < 3 else 1.3)
@@ -237,15 +251,24 @@ func _hold(bed: WardBed, delta: float) -> void:
 		Sounds.at(door, "door_bang", DoubleDoor.MIDDLE, 0.0, 34.0)
 		bed.global_position.z = AT_DOOR[bed.number].z - 0.04 - 0.10 * bed.held / HOLDS
 	if bed.held > HOLDS:
-		bed.blocks = false
-		bed.moves = true
-		bed.shape.disabled = true
-		door.holds_them = false
-		door._way = 1.0
-		door.open()
-		Sounds.at(door, "door_burst", DoubleDoor.MIDDLE, 2.0, 50.0)
-		player.hud.show_message(BREAKS)
-		_roll(bed, AT_REST[bed.number], 0.45)
+		bed.held = HOLDS
+		SharedWorld.agree(self, "gives_way", [bed.number])
+
+
+func gives_way(which: int) -> void:
+	var bed := beds[which]
+	var door := _level.door_top(DOORS[which])
+	if not bed.blocks:
+		return
+	bed.blocks = false
+	bed.moves = true
+	bed.shape.disabled = true
+	door.holds_them = false
+	door._way = 1.0
+	door.open()
+	Sounds.at(door, "door_burst", DoubleDoor.MIDDLE, 2.0, 50.0)
+	player.hud.show_message(BREAKS)
+	_roll(bed, AT_REST[which], 0.45)
 
 
 # ---------------------------------------------------------------- three waves
@@ -258,21 +281,27 @@ func _physics_process(delta: float) -> void:
 			if not _told and player.global_position.y > 7.6 and player.is_on_floor():
 				_told = true
 				player.hud.show_message(UP_SAYS)
-			if in_ward(player.global_position) or alive().any(func(one: Sleepless) -> bool: return not one.drinks):
-				_begin()
+			if _level.any_in(in_ward) or alive().any(func(one: Sleepless) -> bool: return not one.drinks):
+				SharedWorld.agree(self, "begin")
 		Stage.FIGHT:
 			_fight(delta)
 		Stage.WALK:
 			for i in 3:
 				if people[i].state == WardPatient.State.FOLLOWS and not people[i].goes_to_seat and _in_womens(people[i].global_position):
-					people[i].goes_to_seat = true
+					SharedWorld.agree(self, "sit", [i])
+
+
+func sit(which: int) -> void:
+	people[which].goes_to_seat = true
 
 
 func _in_womens(at: Vector3) -> bool:
 	return at.y > 7.0 and WOMEN.grow(-0.7).has_point(Vector2(at.x, at.z))
 
 
-func _begin() -> void:
+func begin() -> void:
+	if stage != Stage.SEARCH:
+		return
 	stage = Stage.FIGHT
 	_wave = 0
 	_level.door_top(NURSES_DOOR).holds_them = true
@@ -289,11 +318,17 @@ func _fight(delta: float) -> void:
 		return
 	var left := alive().size()
 	if _wave < 2 and left <= (1 if _wave == 1 else 0):
-		_wave += 1
-		_until = REST
-		player.hud.show_message(MORE_SAYS if _wave == 1 else STRONG_SAYS)
+		SharedWorld.agree(self, "next_wave", [_wave + 1])
 	elif _wave == 2 and left == 0 and all_dead():
-		_is_quiet()
+		SharedWorld.agree(self, "fall_quiet")
+
+
+func next_wave(which: int) -> void:
+	if stage != Stage.FIGHT or which != _wave + 1:
+		return
+	_wave = which
+	_until = REST
+	player.hud.show_message(MORE_SAYS if _wave == 1 else STRONG_SAYS)
 
 
 func _send_wave() -> void:
@@ -301,7 +336,9 @@ func _send_wave() -> void:
 		send(guests[i], FROM)
 
 
-func _is_quiet() -> void:
+func fall_quiet() -> void:
+	if stage != Stage.FIGHT:
+		return
 	stage = Stage.WALK
 	_level.door_top(NURSES_DOOR).holds_them = false
 	for bed in beds:
@@ -325,18 +362,30 @@ func _ask_patient(which: int) -> String:
 	return ""
 
 
+func _reach_out(which: int) -> void:
+	SharedWorld.order(self, "talk_to", [which, Craben.id_of(player)])
+
+
+func talk_to(which: int, who: int) -> void:
+	by = who
+	if _ask_patient(which):
+		_on_patient(which)
+
+
 func _on_patient(which: int) -> void:
 	var one := people[which]
 	if one.state == WardPatient.State.SAFE:
-		player.hud.show_subtitle(THANKS[which])
+		if is_me():
+			player.hud.show_subtitle(THANKS[which])
 		return
 	if stage != Stage.WALK:
-		player.hud.show_subtitle(HIDES_SAYS[which])
+		if is_me():
+			player.hud.show_subtitle(HIDES_SAYS[which])
 		return
 	var before := people.filter(func(other: WardPatient) -> bool: return other.state == WardPatient.State.FOLLOWS and not other.goes_to_seat).size()
 	one.keeps = 1.4 + 1.1 * before
-	one.follow()
-	Sounds.on(player, "cloth")
+	one.follow(by)
+	Sounds.at(one, "cloth", Vector3.UP)
 	player.hud.show_subtitle(COMES_SAYS[which])
 
 
@@ -345,19 +394,31 @@ func waiting() -> int:
 
 
 func _on_arrived(which: int) -> void:
+	SharedWorld.agree(self, "has_arrived", [which, people[which].leads_him])
+
+
+## who: he brought them here.
+func has_arrived(which: int, who: int) -> void:
+	if safe[which]:
+		return
 	safe[which] = true
+	var mine := who == Craben.id_of(player)
+	if people[which].state != WardPatient.State.SAFE:
+		people[which].sit_down()
 	match which:
 		0:
 			_level._on_bullets(6)
 		1:
 			player.items.append_array([Wounds.BANDAGE, Wounds.BANDAGE])
 		2:
-			if player.fight.has_room():
+			if not mine:
+				pass
+			elif player.fight.has_room():
 				player.fight.take("knife", Arms.KINDS.knife.left)
 			else:
 				_level._on_bullets(6)
 	Sounds.on(player, "take")
-	player.hud.show_message(GIVES[which] if which != 2 or player.fight.count("knife") else "Gabriel gives you six bullets. \"I found them. I do not want them.\"")
+	player.hud.show_message(GIVES[which] if which != 2 or not mine or player.fight.count("knife") else "Gabriel gives you six bullets. \"I found them. I do not want them.\"")
 	if safe.has(false):
 		return
 	stage = Stage.DONE

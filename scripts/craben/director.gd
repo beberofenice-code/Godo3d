@@ -4,6 +4,7 @@ extends CrabenPart
 ## wants the last number of each year, the oldest first. In it lies the shotgun, and a letter that nobody answered. Fiona wrote
 ## it, with the hand of Dr. Clara.
 
+const ORDERS := ["open_safe", "comes_in", "be_done"]
 const CODE := "1864"
 const NOTE := "SAFE\n\nFour of us.\nOldest first.\nThe last number\nof each year."
 const GOAL := "Open the director's safe"
@@ -45,7 +46,7 @@ func lay_out() -> void:
 		var one := use("portrait_" + PORTRAITS[i][0], PORTRAITS[i][1], 180.0, Vector3(0.9, 1.3, 0.35), "Portrait" + PORTRAITS[i][0], func() -> String: return "Look at the portrait", _look.bind(i), true)
 		shine(one, 0.5)
 		words(one, PORTRAITS[i][0], Vector3(0, -0.512, 0.034), Basis.IDENTITY, 0.055, Color("1c1208"))
-	spot(FRONT + Vector3(0.10, 0.6, 0), Vector3(0.42, 1.1, 0.95), "Safe", _ask_safe, _on_safe)
+	spot(FRONT + Vector3(0.10, 0.6, 0), Vector3(0.42, 1.1, 0.95), "Safe", _ask_safe, _on_safe).alone = true
 	var pad := show_thing("keypad", FRONT + Vector3(0.035, 0.86, 0.26), TURN)
 	pad.scale = Vector3.ONE * 0.7
 	pad.name = "SafePad"
@@ -74,7 +75,7 @@ func _show_open(on: bool) -> void:
 
 func _look(which: int) -> void:
 	seen[which] = true
-	player.hud.show_message(PORTRAITS[which][2])
+	say_to_him(PORTRAITS[which][2])
 
 
 func _ask_safe() -> String:
@@ -86,8 +87,15 @@ func _on_safe() -> void:
 
 
 func _on_code(with: String) -> void:
-	if with != CODE or stage != Stage.SHUT:
+	if with == CODE:
+		SharedWorld.order(self, "open_safe")
+
+
+func open_safe() -> void:
+	if stage != Stage.SHUT:
 		return
+	if _screen.code == CODE:
+		_screen.step_back()
 	stage = Stage.OPEN
 	_show_open(true)
 	Sounds.at(self, "freezer_shut", FRONT + Vector3.UP * 0.6)
@@ -111,12 +119,17 @@ func _take() -> void:
 	player.hud.show_message(BACK)
 	await pause(3.6)
 	has_read = true
-	if stage != Stage.FIGHT:
+	SharedWorld.agree(self, "comes_in", [Craben.id_of(_level.nearest(FRONT))])
+
+
+func comes_in(who: int) -> void:
+	if stage != Stage.FIGHT or not _strong.away or _strong.dead:
 		return
 	var door := _level.door_top(DOOR)
 	door.unlock()
+	SharedHunters.hand(_strong, who)
 	_strong.come(COMES_FROM, PI / 2.0)
-	_strong.hear(player.global_position, 60.0)
+	_level.tell_of(_strong, 60.0)
 	player.hud.show_message(ORDERLY_SAYS)
 
 
@@ -126,6 +139,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_guest_died() -> void:
+	SharedWorld.agree(self, "be_done")
+
+
+func be_done() -> void:
 	if stage != Stage.FIGHT:
 		return
 	stage = Stage.DONE

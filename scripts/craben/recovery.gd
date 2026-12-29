@@ -3,6 +3,7 @@ extends CrabenPart
 ## Mission 14 of Craben, "Doctor Bella": three voices behind three curtains. Two come out of loudspeakers, and the third rings.
 ## A patient does not have a bell. She has the keys of the laboratory and of the stairs, and a drop of what is in all of them.
 
+const ORDERS := ["mouth_closes", "lies_there"]
 const DOORS: Array[String] = ["z 20 -8", "x 24 -10", "z 20 -13", "x 24 -16", "z 20 -21", "x 28 -26", "z 20 -30", "x 26 -34", "z 20 -37"]
 const BELLA := preload("res://scenes/characters/bella.tscn")
 ## Where a curtain hangs, which way it looks, in degrees, and what stands behind it.
@@ -56,7 +57,9 @@ func lay_out() -> void:
 		if i != HERS:
 			show_thing("speaker", CURTAINS[i][2], CURTAINS[i][1])
 	bella = guest(BELLA, "DoctorBella")
-	bella.mouth_shut.connect(_on_mouth)
+	bella.mouth_shut.connect(func(left: int) -> void:
+		if left:
+			SharedWorld.order(self, "mouth_closes", [left]))
 	for i in 6:
 		guest(SLEEPLESS, "Called%d" % (i + 1))
 	_level.bullets(Vector3(24.2, UP + 0.94, -39.4), 10.0, 6, "SterileBullets")
@@ -86,13 +89,17 @@ func _pull(which: int) -> void:
 		return
 	stage = Stage.FIGHT
 	var at: Vector3 = CURTAINS[HERS][0] + Vector3(-0.15, 0, 0)
-	var way := player.global_position - at
+	var him := SharedWorld.who(by) if Network.in_match() else player
+	var way := (him if him else player).global_position - at
+	SharedHunters.hand(bella, by)
 	bella.come(at, atan2(-way.x, -way.z))
 	bella.fights = true
 	bella.ring()
-	player.startle(0.8)
-	player.step_back(player.global_position + Vector3(-1.2, 0, 0), 0.5)
-	bella.hear(player.global_position, 120.0)
+	if in_room(player.global_position):
+		player.startle(0.8)
+	if player.global_position.distance_to(at) < 2.2:
+		player.step_back(player.global_position + Vector3(-1.2, 0, 0), 0.5)
+	_level.tell_of(bella, 120.0)
 	player.hud.show_message(SHE_COMES)
 	await pause(4.0)
 	if stage == Stage.FIGHT:
@@ -136,9 +143,8 @@ func _speak() -> void:
 		player.hud.show_message(SAY[_turn])
 
 
-func _on_mouth(left: int) -> void:
-	if left == 0:
-		return
+func mouth_closes(left: int) -> void:
+	bella.show_left(left)
 	if _rang == 0 and left <= 4 or _rang == 1 and left <= 2:
 		_rang += 1
 		bella.ring()
@@ -150,17 +156,22 @@ func _on_mouth(left: int) -> void:
 
 
 func _on_guest_died() -> void:
-	if stage != Stage.FIGHT or not bella.dead:
+	if stage == Stage.FIGHT and bella.dead:
+		SharedWorld.agree(self, "lies_there", [bella.beside()])
+
+
+func lies_there(at: Vector3) -> void:
+	if stage != Stage.FIGHT:
 		return
 	stage = Stage.LIES
-	_drop_bell()
+	_drop_bell(at)
 	_level.checkpoint("the recovery room")
 	await pause(3.0)
 	player.hud.show_subtitle(HARRY_SAYS)
 
 
-func _drop_bell() -> void:
-	var one := _level.thing(Pickup.new(), "bell", bella.beside(), 30.0, Vector3(0.7, 0.45, 0.7), "BellasBell") as Pickup
+func _drop_bell(at: Vector3) -> void:
+	var one := _level.thing(Pickup.new(), "bell", at, 30.0, Vector3(0.7, 0.45, 0.7), "BellasBell") as Pickup
 	one.item = "bell"
 	one.prompt = "Take what she carried"
 	one.taken_message = TAKES
@@ -170,7 +181,9 @@ func _drop_bell() -> void:
 
 func _on_bell() -> void:
 	stage = Stage.DONE
-	player.items.append_array([KEY_UP, KEY_LAB, VIRUS])
+	# If a friend has taken it, he says so.
+	if not SharedWorld.applying:
+		player.items.append_array([KEY_UP, KEY_LAB, VIRUS])
 	_level.checkpoint("the recovery room")
 
 
@@ -191,4 +204,4 @@ func load_state(state: Dictionary) -> void:
 
 func after_resume() -> void:
 	if stage == Stage.LIES:
-		_drop_bell()
+		_drop_bell(bella.beside())

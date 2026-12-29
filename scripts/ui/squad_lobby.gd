@@ -51,10 +51,8 @@ func _ready() -> void:
 	%Look.changed.connect(func() -> void: _net.pick(%Look.character_id))
 	for bay: SquadBay in _bays:
 		bay.invited.connect(_invite)
-	for character in characters:
-		var button: Button = %Picks.get_child(_picks.size())
-		button.text = character.display_name.to_upper()
-		button.pressed.connect(_on_pick.bind(character.character_id))
+	for button: Button in %Picks.get_children():
+		button.pressed.connect(func() -> void: _on_pick(_cast()[_picks.find(button)].character_id))
 		_picks.append(button)
 	%Bays.resized.connect(_fit_stage)
 	_fit_stage.call_deferred()
@@ -184,8 +182,13 @@ func _on_start() -> void:
 
 func _change_map() -> void:
 	var open := maps.filter(func(map: MapData) -> bool: return map.can_enter())
-	GameSession.selected_map = open[(open.find(GameSession.selected_map) + 1) % open.size()]
+	_net.change_map(open[(open.find(GameSession.selected_map) + 1) % open.size()])
 	_show_team()
+
+
+## Who can be played on this map.
+func _cast() -> Array[CharacterData]:
+	return characters.filter(func(one: CharacterData) -> bool: return one.character_id in Network.cast())
 
 
 ## Sheet SYS 07: with a shift, every match has other locks, other hiding places and another way out.
@@ -232,7 +235,8 @@ func _show_team() -> void:
 	var taken := {}
 	for id: int in team:
 		taken[team[id].character_id] = id
-	var free := characters.filter(func(one: CharacterData) -> bool: return not taken.has(one.character_id))
+	var cast := _cast()
+	var free := cast.filter(func(one: CharacterData) -> bool: return not taken.has(one.character_id))
 	for slot in _bays.size():
 		var bay: SquadBay = _bays[slot]
 		var ids := team.keys().filter(func(id: int) -> bool: return team[id].slot == slot)
@@ -245,10 +249,13 @@ func _show_team() -> void:
 			bay.show_open(who, hosting)
 			stage.show_survivor(slot, who, true)
 	for i in _picks.size():
-		var owner_id: int = taken.get(characters[i].character_id, 0)
+		_picks[i].visible = i < cast.size()
+		if i >= cast.size():
+			continue
+		var owner_id: int = taken.get(cast[i].character_id, 0)
 		_picks[i].button_pressed = here and owner_id == _net.my_id()
 		_picks[i].disabled = not here or owner_id != 0 and owner_id != _net.my_id()
-		_picks[i].text = characters[i].display_name.to_upper() + ("\nTAKEN" if here and _picks[i].disabled else "")
+		_picks[i].text = cast[i].display_name.to_upper() + ("\nTAKEN" if here and _picks[i].disabled else "")
 	%DressUp.visible = here and Looks.can_dress(_net.me().get("character_id", ""))
 	if not %DressUp.visible:
 		%LookOver.hide()
@@ -284,6 +291,7 @@ func _show_map(hosting: bool) -> void:
 	%Banner.visible = not more
 	%MapFacts.visible = not more
 	%ChangeMap.disabled = not hosting
+	%Shift.disabled = not map.has_shifts()
 
 
 ## A guest sees his own way to the host, the host the slowest of his guests.

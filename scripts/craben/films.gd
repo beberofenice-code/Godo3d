@@ -3,6 +3,8 @@ extends Node3D
 ## Mission 3 of Craben, "Three X-rays": find the films, hang them in the order of their times, and take the key from the coat
 ## of the doctor in plaster. Then the sink gives back what was poured into it.
 
+const ORDERS := ["hang", "take_key", "calm_down"]
+
 const FILM := "film_craben"
 const PLASTER_KEY := "key_plaster"
 const KEY := "key_craben_pharmacy"
@@ -63,7 +65,7 @@ class PlasterDoctor extends StaticBody3D:
 
 	func interact(_player: Player) -> void:
 		if films.stage == Stage.HUNG:
-			films.take_key()
+			SharedWorld.order(films, "take_key", [Craben.id_of(_player)])
 
 
 func lay_out() -> void:
@@ -84,7 +86,7 @@ func lay_out() -> void:
 	for title in PLASTER_DOORS:
 		_level.lock(_level.door(title), PLASTER_KEY, "Unlock the Plaster room", "Locked. PLASTER ROOM. Somebody must have the key.")
 	_stand_doctor()
-	_screen.solved.connect(_on_solved)
+	_screen.solved.connect(func() -> void: SharedWorld.order(self, "hang"))
 
 
 ## What shines in it, and the films, once they hang there.
@@ -178,7 +180,12 @@ func use_box() -> void:
 	_screen.open(player, BOX)
 
 
-func _on_solved() -> void:
+func hang() -> void:
+	if stage != Stage.SEARCH:
+		return
+	# Somebody else was at it, too.
+	_screen.step_back()
+	_screen.put_right()
 	while player.items.has(FILM):
 		player.items.erase(FILM)
 	player.items.append(PLASTER_KEY)
@@ -199,7 +206,10 @@ func _show_hung() -> void:
 		film.visible = true
 
 
-func take_key() -> void:
+## who: whose hand was in his coat. They go for him.
+func take_key(who := 1) -> void:
+	if stage != Stage.HUNG:
+		return
 	player.items.append(KEY)
 	player.items.erase(PLASTER_KEY)
 	stage = Stage.SPILLS
@@ -209,7 +219,7 @@ func take_key() -> void:
 	Sounds.on(player, "take_key")
 	player.hud.show_message(DOCTOR_SAYS)
 	for i in SPILLS:
-		_climb(i)
+		_climb(i, who)
 
 
 ## Without power the box is only glass.
@@ -230,7 +240,7 @@ func _show_taken() -> void:
 		_level.door(title).required_item = ""
 
 
-func _climb(i: int) -> void:
+func _climb(i: int, who: int) -> void:
 	var spill: Spill = preload("res://scenes/characters/spill.tscn").instantiate()
 	spill.name = "Spill%d" % (i + 1)
 	spill.player = player
@@ -239,14 +249,20 @@ func _climb(i: int) -> void:
 	spill.go_away()
 	spill.died.connect(_on_spill_died)
 	spills.append(spill)
+	if SharedHunters.it:
+		SharedHunters.it.enroll(spill)
+		SharedHunters.hand(spill, who)
 	await get_tree().create_timer(FIRST_AFTER + NEXT_AFTER * i, false).timeout
 	var x := SINK.x + (i - 1.5) * 0.6
 	spill.climb_out(Vector3(x, SINK.y, SINK.z), Vector3(x + (i - 1.5) * 0.25, 0.0, -38.55))
 
 
 func _on_spill_died() -> void:
-	if stage != Stage.SPILLS or not spills.all(func(one: Spill) -> bool: return one.dead):
-		return
+	if stage == Stage.SPILLS and spills.all(func(one: Spill) -> bool: return one.dead):
+		SharedWorld.agree(self, "calm_down")
+
+
+func calm_down() -> void:
 	stage = Stage.DONE
 	player.hud.show_message(DONE_SAYS)
 	_level.checkpoint("the Plaster room")

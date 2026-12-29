@@ -4,6 +4,7 @@ extends CrabenPart
 ## day of a week. Seven candles stand on the altar of the chapel, each with a name. In the right order they stay lit, and Dr.
 ## Clara stands at the door. In the mirror beside her is Fiona. By the altar sleeps the twelfth baby.
 
+const ORDERS := ["blow_out", "talk", "she_goes"]
 const NAMES := {"Rosa": "Monday", "Ben": "Tuesday", "Ines": "Wednesday", "Toto": "Thursday", "Mina": "Friday", "Carlo": "Saturday", "Lea": "Sunday"}
 ## As they stand on the altar, from the left.
 const STAND: Array[String] = ["Toto", "Lea", "Ben", "Carlo", "Rosa", "Mina", "Ines"]
@@ -48,6 +49,8 @@ var _baby: Use
 var _nurse: Node3D
 var _was_in := false
 var _talks := false
+## The last one was the wrong one: they go out in a moment.
+var _wrong := false
 
 
 func lay_out() -> void:
@@ -59,7 +62,7 @@ func lay_out() -> void:
 	for i in STAND.size():
 		var who := STAND[i]
 		var at := ALTAR + Vector3(APART * (i - 3), 0, 0.02)
-		var one := use("candle", at, 0.0, Vector3(APART - 0.01, 0.5, 0.5), "Candle" + who, func() -> String: return "" if stage != Stage.DARK or lit.has(who) else "Light the candle of %s" % who, _light.bind(who))
+		var one := use("candle", at, 0.0, Vector3(APART - 0.01, 0.5, 0.5), "Candle" + who, func() -> String: return "" if stage != Stage.DARK or _wrong or lit.has(who) else "Light the candle of %s" % who, _light.bind(who))
 		shine(one, 0.4)
 		var card := Label3D.new()
 		card.text = who
@@ -83,7 +86,7 @@ func lay_out() -> void:
 	_glow.position = ALTAR + Vector3(0, 0.75, 0.45)
 	add_child(_glow)
 	show_thing("crib", CRIB, 90.0)
-	_baby = use("baby", CRIB + Vector3(0, 0.62, 0), 90.0, Vector3(0.9, 0.5, 0.9), "Baby", func() -> String: return "" if baby_safe else "Look into the crib", func() -> void: player.hud.show_message(BABY_SAYS))
+	_baby = use("baby", CRIB + Vector3(0, 0.62, 0), 90.0, Vector3(0.9, 0.5, 0.9), "Baby", func() -> String: return "" if baby_safe else "Look into the crib", func() -> void: say_to_him(BABY_SAYS))
 	for one: Node in [get_child(-1), get_child(-2)]:
 		shine(one, 0.45)
 	mirror = CrabenMirror.new()
@@ -152,20 +155,26 @@ func _show_flames() -> void:
 
 
 func _light(who: String) -> void:
-	Sounds.on(player, "match", -4.0)
+	Sounds.at(self, "match", ALTAR, -4.0)
 	lit.append(who)
 	_show_flames()
 	if who != NAMES.keys()[lit.size() - 1]:
+		_wrong = true
 		await pause(0.9)
-		if stage != Stage.DARK or lit.is_empty():
-			return
-		lit.clear()
-		_show_flames()
-		Sounds.at(self, "swish", ALTAR, -4.0)
-		player.hud.show_message(WRONG)
+		SharedWorld.agree(self, "blow_out")
 		return
 	if lit.size() == NAMES.size():
 		_all_lit()
+
+
+func blow_out() -> void:
+	if not _wrong:
+		return
+	_wrong = false
+	lit.clear()
+	_show_flames()
+	Sounds.at(self, "swish", ALTAR, -4.0)
+	player.hud.show_message(WRONG)
 
 
 func _all_lit() -> void:
@@ -178,15 +187,15 @@ func _all_lit() -> void:
 	add_child(clara)
 	clara.play("Idle")
 	clara.prompt = "Talk to Dr. Clara"
-	clara.used.connect(_talk)
+	clara.used.connect(func() -> void: SharedWorld.order(self, "talk"))
 	player.see_layers(0xFFFFF & ~CrabenMirror.LAYER)
 	mirror.is_on = true
 	Sounds.at(_level.door_top(DOOR), "door_shut", DoubleDoor.MIDDLE)
 	player.hud.show_message(LIT_SAYS)
 
 
-func _talk() -> void:
-	if _talks:
+func talk() -> void:
+	if _talks or clara == null:
 		return
 	_talks = true
 	clara.prompt = ""
@@ -194,16 +203,28 @@ func _talk() -> void:
 	for line in SHE_SAYS:
 		player.hud.show_subtitle(line)
 		await pause(4.6)
+		if stage != Stage.CLARA:
+			return
+	SharedWorld.agree(self, "she_goes")
+
+
+## A phone that is behind with her words does not wait for the last ones.
+func she_goes() -> void:
+	if stage != Stage.CLARA or clara == null:
+		return
+	stage = Stage.KEY
 	clara.play("Idle")
 	Sounds.at(self, "swish", CLARA + Vector3.UP, 0.0)
-	player.hud.show_black(true)
+	var there := in_chapel(player.global_position)
+	if there:
+		player.hud.show_black(true)
 	await pause(0.45)
 	mirror.is_on = false
 	clara.queue_free()
 	clara = null
-	stage = Stage.KEY
-	_show_key(true)
-	player.hud.show_black(false)
+	_show_key(stage == Stage.KEY)
+	if there:
+		player.hud.show_black(false)
 	player.hud.show_message(GONE_SAYS)
 	_talks = false
 
