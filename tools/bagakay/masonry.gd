@@ -14,6 +14,8 @@ const SUN := Vector3(0.45, 0.62, -0.60)
 const SUN_SHARE := 0.22
 ## What comes back from walls and ground.
 const BOUNCE := 0.10
+## In the darkest corner of a room there is still so much more, so that a phone shows its walls.
+const GLOOM := 0.26
 ## Where the light of a door is taken from, seen from it.
 const WHITE := Color.WHITE
 
@@ -321,6 +323,7 @@ func _light(at: Vector3, n: Vector3, space: PhysicsDirectSpaceState3D) -> Vector
 	sky += BOUNCE + 0.24 * sqrt(open / 24.0)
 	if n.y < -0.5:
 		sky = BOUNCE + 0.5 * sqrt(open / 24.0)
+	sky += GLOOM * exp(-4.0 * sky)
 	var warm := 0.0
 	for one: Array in candles:
 		var to: Vector3 = one[0] - from
