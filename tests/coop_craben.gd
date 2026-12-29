@@ -905,3 +905,68 @@ func _test_ride() -> void:
 	await until(func() -> bool: return not Network.in_match(), 6.0)
 	check(not Network.in_match() and _at("Craben") and level.get_node("Closing").clip != null, "and so does the host")
 	Progress.erase()
+
+
+## All of them down late in the story: it goes on where the squad was last, on every phone, with what the squad had then.
+func _test_late_down() -> void:
+	await _begin(19, Vector3(-25, -4, -7.4), Vector3(-24, -4, -7.0))
+	var room: SealedRoom = level.get_node("SealedRoom")
+	await ask("load(\"res://tests/craben_until.gd\").bury(level, \"SealedRoom\")\nlevel.get_node(\"SealedRoom\").load_state({\"stage\": SealedRoom.Stage.OPEN, \"lit\": [false, false, false, false], \"sent\": true, \"tray\": true})")
+	UNTIL.bury(craben, "SealedRoom")
+	player.items.append(SealedRoom.WRISTBAND)
+	room.load_state({"stage": SealedRoom.Stage.OPEN, "lit": [false, false, false, false], "sent": true, "tray": true})
+	await _stage("SealedRoom", SealedRoom.Stage.BRAIDS, "she begins")
+	await until(func() -> bool: return LevelSave.of_squad.get("lantern", "") == "the sealed room", 6.0)
+	await _same("LevelSave.of_squad.get(\"lantern\", \"\")", "the sealed room", "the squad is written down before the fight")
+	var items: Array = player.items.duplicate()
+	items.sort()
+	await _wait(2.0)
+	await _fall()
+	await _fall(0)
+	await until(func() -> bool: return Network.it.world_age == 1, 12.0)
+	await until(func() -> bool: return current_scene and current_scene != level and _at("Craben") and current_scene.is_node_ready(), 20.0)
+	await _wait(1.5)
+	_look()
+	await _same("not player.frozen and Rescue.it.state == 0", true, "all are on their feet again")
+	await _stage("SealedRoom", SealedRoom.Stage.BRAIDS, "where they were")
+	var again: Array = player.items.duplicate()
+	again.sort()
+	check(again == items, "the host has what the squad had")
+	again = (await ask("return player.items")) as Array
+	again.sort()
+	check(again == items, "and so has the friend")
+	await _same("level.get_node(\"IntensiveCare\").stage == IntensiveCare.Stage.DONE and level.get_node(\"SteamRoom\").stage == SteamRoom.Stage.DONE", true, "what is done stays done")
+	await until(func() -> bool: return level.get_node("SealedRoom").mother.part == Mother.Part.BRAIDS, 8.0)
+	await _same("level.get_node(\"SealedRoom\").mother.part == Mother.Part.BRAIDS", true, "and she comes again")
+
+
+## Hidden from whom the other phone has, and shots that everybody hears.
+func _test_hide() -> void:
+	await _begin(12, Vector3(-18, 4, -26.0), Vector3(8.0, 4, -28.0))
+	var places := get_nodes_in_group("hiding") if get_nodes_in_group("hiding") else level.find_children("*", "HidingPlace", true, false)
+	check(places.size() > 5, "%d places to hide in" % places.size())
+	var place: HidingPlace = places[0]
+	for one: HidingPlace in places:
+		if absf(one.global_position.y - 4.0) < 1.6:
+			place = one
+			break
+	place.interact(player)
+	await _wait(1.6)
+	check(await ask("return Team.others()[0].is_hidden()") == true, "the friend knows that he is hidden")
+	var one: Sleepless = level.get_node("IntensiveCare").guests[2]
+	SharedHunters.it.enroll(one)
+	craben.bring(one, NavigationServer3D.map_get_closest_point(player.get_world_3d().navigation_map, place.global_position + Vector3(3, 0, 2)), 0.0, Team.others()[0], false)
+	await _wait(0.6)
+	check(one.puppet, "somebody walks there who is after the friend")
+	one.listen_at(place)
+	await _wait(0.6)
+	check(player.wounds.count == 0, "he may listen, and does not find him")
+	await player._come_out() if player.has_method("_come_out") else null
+	await _wait(1.0)
+	check(await ask("return Team.others()[0].is_hidden()") == false, "he comes out")
+	# A shot.
+	await ask("level.get_node(\"GuardRoom\").gun.set_physics_process(true)")
+	var before := LooseThings.it.get_child_count()
+	await ask("SharedWorld.tell(LooseThings.it, \"shot_there\", [\"gunshot\", player.global_position + Vector3.UP * 1.4])")
+	await until(func() -> bool: return LooseThings.it.get_child_count() > before, 1.0)
+	check(LooseThings.it.get_child_count() > before, "a shot of the friend bangs and flashes here")
