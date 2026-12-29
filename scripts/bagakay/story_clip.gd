@@ -77,7 +77,7 @@ func _init() -> void:
 		[41.4, "cloth", -14.0], [44.2, "heartbeat", -4.0], [45.2, "heartbeat", 0.0], [46.6, "veins_slither", -14.0], [51.2, "door_open", -8.0], [54.6, "drip", -8.0], [56.4, "drip", -10.0], [57.9, "growth", -4.0], [58.6, "veins_slither", -6.0], [60.0, "breath", -4.0], [61.4, "heartbeat", 0.0], [62.2, "heartbeat", 2.0],
 		[65.2, "lamp_click", -14.0], [66.2, "lamp_click", -14.0], [67.2, "lamp_click", -14.0], [69.4, "cut_to_black", -4.0], [73.0, SOUNDS % "knock", -2.0], [76.4, "growth", -8.0],
 		[79.2, "door_open", -2.0], [79.8, HERS % "nicole_wake", -2.0], [82.4, "veins_slither", 0.0], [84.0, HERS % "nicole_scream", 2.0], [86.6, "cut_to_black", -8.0],
-		[96.0, "breath", -8.0], [98.2, HERS % "step", -10.0], [102.2, SOUNDS % "doorbell_far", 2.0], [106.2, SOUNDS % "doorbell_far", 4.0], [109.4, SOUNDS % "doorbell", 0.0],
+		[96.0, "breath", -8.0], [98.2, HERS % "step", -10.0], [102.2, SOUNDS % "doorbell_far", 2.0], [106.2, SOUNDS % "doorbell_far", 2.0], [109.4, SOUNDS % "doorbell", 0.0],
 	]
 	beds = [
 		["night_wind", 0.0, 7.0, -24.0], ["tube_hum", 7.0, 17.4, -22.0], ["october", 13.0, 32.0, -13.0], ["night_wind", 63.0, 69.4, -26.0], ["october", 53.0, 63.0, -13.0], ["october", 72.4, 86.6, -11.0],
@@ -232,7 +232,7 @@ func _leaves(since: float, t: float) -> void:
 	var gone := clampf(since / 3.4, 0.0, 1.0)
 	_leaf("HerBath", 1.5 * smoothstep(2.3, 3.0, since))
 	_stand(_who("Nicole"), Vector3(lerpf(-6.6, -7.2, gone), 0, lerpf(24.3, 20.6, gone)), PI, "Walk", t)
-	_stand(_who("Friend"), SOFA - Vector3(0, 0, 0.46), PI / 2.0, "Listens", 7.9)
+	_stand(_who("Friend"), SOFA - Vector3(0, 0, 0.46), PI / 2.0, "Listens", 6.6 + since * 0.3)
 	_stained("Nicole", false)
 
 

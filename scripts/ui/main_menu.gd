@@ -10,6 +10,7 @@ const PARAGRAPHS := 4
 ## Made by tools/build_third_floor_start.gd.
 @export_file("*.json") var third_floor_start := ""
 @export var craben: MapData
+@export var bagakay: MapData
 @export var harry: CharacterData
 
 @onready var _play: Button = %Play
@@ -30,7 +31,9 @@ func _ready() -> void:
 	var test_build: int = ProjectSettings.get_setting("application/config/test_build", 0)
 	%ThirdFloorTest.visible = test_build > 0
 	%ThirdFloorTest.pressed.connect(_on_third_floor_test)
-	%Craben.pressed.connect(_on_craben)
+	%Craben.pressed.connect(_play_harry.bind(craben))
+	%Bagakay.pressed.connect(_play_harry.bind(bagakay))
+	%Bagakay.visible = bagakay.can_enter()
 	%Version.text = "v%s%s · GODOT %d.%d" % [
 		ProjectSettings.get_setting("application/config/version"), " · TEST %d" % test_build if test_build > 0 else "",
 		Engine.get_version_info().major, Engine.get_version_info().minor]
@@ -91,9 +94,9 @@ func _on_third_floor_test() -> void:
 	_resume(SaveGame.read())
 
 
-## Straight to the second map. It has a save of its own, and with a save of Waipu there is no PLAY that leads to the maps.
-func _on_craben() -> void:
-	GameSession.selected_map = craben
+## Straight to one of the maps of Harry. They have saves of their own, and with a save of Waipu there is no PLAY that leads to the maps.
+func _play_harry(map: MapData) -> void:
+	GameSession.selected_map = map
 	GameSession.selected_character = harry
 	start_level(loading_scene)
 

@@ -147,6 +147,18 @@ The building in the game, `scenes/craben/craben.tscn`, is made straight from the
 - `godot --headless --path . -s tools/craben/build_props.gd` makes the flashlight, the book, the bandage, the key, the films, the light box, the lock, the revolver, the bullets and what the basement needs, `tools/craben/bake_navigation.gd -- 1F` where the monsters can walk. Run that one again after `build_floor.gd`.
 - `tests/craben.gd` walks into every room, uses every door from both sides and runs against the walls, on all four floors, and plays missions 1 to 7 on foot, with saving and dying. Run it again after each change of the plan.
 
+## Bagakay, the third map
+
+The town where Nicole lives, several years after Waipu: `docs/story/bagakay.md` has the story, the eight missions and what in them is only a proposal. A card among the maps and TOWN OF BAGAKAY in the main menu. It is played alone, as Harry, and saves in a file of its own.
+
+- `python3 tools/bagakay/textures.py` paints the surfaces and the signs. `godot --headless --path . -s tools/bagakay/build_town.gd` builds the whole town, `scenes/bagakay/town.scn`, with the light worked out beforehand (about 20 s). `masonry.gd` holds the walls, roofs, doors and the light.
+- `tools/bagakay/bake_navigation.gd` after that: one map of ways for the infected, and one for Nicole, who is too tall for the doors of houses. `python3 tools/bagakay/map.py` draws the map for the pause menu.
+- `tools/bagakay/build_props.gd` makes the things, `sounds.py` the sounds, `tools/build_bagakay_foes.py` and `tools/build_bagakay_people.py` the bodies.
+- `scripts/bagakay/bagakay.gd` is the level. Every mission is a `TownPart` with a node of its own: `streets.gd`, `store.gd`, `hardware.gd`, `school.gd`, `houses.gd`, `park.gd`, `church.gd`, and `bagakay_hiding.gd` for the hiding places. Each says itself what comes next (`next_step()`), `bagakay_goals.gd` shows the first that has something to say.
+- `infected.gd` and `nicole.gd` are both a `Sleepless` of Craben. `doorbell.gd` rings behind him every 34 to 72 seconds, and the infected go there. Never more than four of them come at once.
+- `story_clip.gd` is the story in two clips. Nicole's house as it was that evening comes from `tools/bagakay/build_clip_sets.gd`.
+- `tests/bagakay.gd` checks the things, the ways, the hiding places and the doorbell, and plays all the missions to the end.
+
 ## The quarantine shift
 
 Sheet `docs/sketches/systems/07_acoustic_chute_shift_director.svg`, folder `scripts/shift/`. In the co-op lobby the host chooses between STORY and QUARANTINE SHIFT. A shift is a separate way to play: the locks of the story stand open, its things are gone, its puzzles are done, and nothing is saved. The story, alone or in co-op, does not change.

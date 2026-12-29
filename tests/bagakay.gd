@@ -4,7 +4,7 @@ extends SceneTree
 ##   (parts: start, things, ways, hides, bell, fight, store, code, school, houses, her_ways, park, church, end, saved, death, few, cards, clip)
 
 const LEVEL := "res://scenes/bagakay/bagakay.tscn"
-const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "end", "saved", "death", "few"]
+const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "end", "saved", "death", "few", "cards", "clip"]
 const EYE := 1.6
 
 var level: Bagakay
@@ -570,3 +570,52 @@ func _test_few() -> void:
 		for one: Infected in level.part(title).guests:
 			near += int(not one.away and not one._is_far)
 	check(near <= 11, "%d of them are awake at the gate" % near)
+
+
+## A button in the main menu and a card among the maps. Harry goes there, nobody else.
+func _test_cards() -> void:
+	change_scene_to_file("res://scenes/ui/main_menu.tscn")
+	await _wait(30)
+	check(current_scene.get_node("%Bagakay").is_visible_in_tree(), "a button in the main menu")
+	change_scene_to_file("res://scenes/ui/map_select.tscn")
+	await _wait(30)
+	var card: MapCard = current_scene.get_node("%CardRow").get_child(2)
+	check(card.map.map_id == Bagakay.MAP_ID and not card.disabled and card.map.banner != null, "a card among the maps")
+	card.button_pressed = true
+	card.pressed.emit()
+	current_scene.get_node("%Enter").pressed.emit()
+	await _wait(70)
+	check(current_scene.name == "CharacterSelect" and current_scene.selected.character_id == "harry", "Harry stands there")
+	check("BAGAKAY" in current_scene.get_node("%Eyebrow").text, current_scene.get_node("%Eyebrow").text)
+	for one: CharacterCard in current_scene.get_node("%Cards").get_children():
+		check(one.disabled == (one.character.character_id != "harry"), one.character.character_id)
+	current_scene.get_node("%Start").pressed.emit()
+	await _wait(70)
+	check(current_scene is LoadingScreen and current_scene.map.map_id == Bagakay.MAP_ID, "and it loads Bagakay")
+	check(await _wait_for(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 60.0), "all of it")
+	current_scene._enter()
+	check(await _wait_for(func() -> bool: return current_scene is Bagakay, 10.0), "he is there")
+	level = current_scene
+	player = level.get_node("Player")
+	check(await _wait_for(func() -> bool: return level.has_node("BagakayStory") and level.get_node("BagakayStory").running, 10.0), "the clips play first")
+	check(player.frozen, "and he waits")
+	await _wait(200)
+	level.get_node("BagakayStory").skip()
+	await _wait(20)
+	check(not player.frozen and player.hud.visible, "then he can walk")
+	check(not Bagakay.is_due, "only once")
+
+
+## A phone: the thing it draws in the worst places.
+func _test_clip() -> void:
+	await _load()
+	Bagakay.is_due = true
+	level._tell()
+	await _wait_for(func() -> bool: return level.has_node("BagakayStory") and level.get_node("BagakayStory").running, 10.0)
+	var clip: BagakayStory = level.get_node("BagakayStory")
+	clip._show(90.0)
+	check(clip._camera.global_position.y < 12.0, "the last pictures are down in the town")
+	clip._process(0.1)
+	clip.skip()
+	await _wait(10)
+	check(not level.has_node("BagakayStory") and not player.frozen and player.hud.visible, "skipped, and the game goes on")

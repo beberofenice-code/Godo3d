@@ -1,5 +1,6 @@
 [gd_scene load_steps=16 format=3]
 
+[ext_resource type="Resource" path="res://maps/bagakay.tres" id="bagakay"]
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_corridor.tscn" id="2"]
 [ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="3"]
@@ -38,6 +39,7 @@ loading_scene = "res://scenes/ui/loading_screen.tscn"
 map_select_scene = "res://scenes/ui/map_select.tscn"
 lobby_scene = "res://scenes/ui/squad_lobby.tscn"
 third_floor_start = "res://maps/third_floor_start.json"
+bagakay = ExtResource("bagakay")
 craben = ExtResource("10")
 harry = ExtResource("11")
 
@@ -237,6 +239,14 @@ size_flags_horizontal = 3
 mouse_filter = 2
 size_flags_vertical = 8
 theme_override_constants/separation = 5
+
+[node name="Bagakay" type="Button" parent="SafeArea/Row/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 85)
+size_flags_horizontal = 8
+theme_type_variation = &"QuietButton"
+text = "TOWN OF BAGAKAY"
+alignment = 2
 
 [node name="Craben" type="Button" parent="SafeArea/Row/Footer"]
 unique_name_in_owner = true
