@@ -63,7 +63,7 @@ var _had_touch := false
 @onready var _prompt_need: Label = $Prompt/Row/Need
 @onready var _message: Label = $Message
 @onready var _readout: Label = $Readout
-@onready var _crosshair: Reticle = $Crosshair
+@onready var crosshair: Reticle = $Crosshair
 @onready var _black: ColorRect = $Black
 @onready var _saved: Label = $Saved
 @onready var _timer: Timer = $MessageTimer
@@ -93,7 +93,7 @@ func _line_now() -> String:
 ## What he looks at, and the item it takes, if any. Marks that item, or says that it is missing.
 func show_target(text: String, item: String, carried: bool) -> void:
 	can_use = text != ""
-	_crosshair.open = can_use
+	crosshair.open = can_use
 	satchel.wanted = item if can_use and carried else ""
 	show_prompt(text, "[%s REQUIRED]" % Items.info(item).name if can_use and item and not carried else "")
 
@@ -145,14 +145,14 @@ func _write(text: String, font_size: int) -> void:
 func show_working(on: bool) -> void:
 	if on:
 		show_target("", "", false)
-		_had_crosshair = _crosshair.visible
+		_had_crosshair = crosshair.visible
 		_had_touch = touch.visible
 		touch.let_go()
 		touch.switch_on(false)
 		_write("", MESSAGE_SIZE)
 	else:
 		touch.switch_on(_had_touch)
-	_crosshair.visible = _had_crosshair and not on
+	crosshair.visible = _had_crosshair and not on
 	for part: Control in [satchel, _vitals, goal, squad]:
 		part.visible = not on
 	_readout.visible = is_processing() and not on
@@ -170,7 +170,7 @@ func show_saved(worked: bool) -> void:
 
 
 func show_crosshair(shown: bool) -> void:
-	_crosshair.visible = shown
+	crosshair.visible = shown
 
 
 func show_black(shown: bool) -> void:

@@ -39,15 +39,30 @@ const BUTTONS := {
 ## Only in co-op, sheet UI 06. Its name stands above it.
 const PING := "ping"
 const PING_BUTTON := ["PING", Vector2(-156, -302), 27.0]
-## In Craben that place is for the gun.
-const PING_BY_GUN := ["PING", Vector2(-58, -348), 27.0]
-## Only once he has the revolver, in Craben: a red button with a gun on it, and no word. A tap fires.
+## Only once he has a gun, by the sketch of the maker of the game: FIRE with the scope beside it and the reload button below,
+## and three boxes on the right to choose what FIRE does. ATTACK goes, and JUMP and LIGHT make room.
 const SHOOT := "shoot"
-const SHOOT_BUTTON := ["", Vector2(-154, -311), 42.0]
+const SCOPE := "scope"
+const RELOAD := "reload"
+const BOXES := {"box_gun": Fight.GUN, "box_blade": Fight.BLADE, "box_throw": Fight.THROW}
+const BOX := Vector2(114, 70)
+const WITH_GUN := {
+	SHOOT: ["", Vector2(-208, -416), 52.0],
+	SCOPE: ["SCOPE", Vector2(-72, -460), 34.0],
+	RELOAD: ["RELOAD", Vector2(-180, -316), 30.0],
+	"box_gun": ["", Vector2(-72, -375), 35.0],
+	"box_blade": ["", Vector2(-72, -290), 35.0],
+	"box_throw": ["", Vector2(-72, -205), 35.0],
+	JUMP: ["JUMP", Vector2(-264, -195), 30.0],
+	LIGHT: ["LIGHT / GEAR", Vector2(-278, -306), 32.5],
+}
+const PING_BY_GUN := ["PING", Vector2(-312, -408), 27.0]
 const ICONS := {
 	SHOOT: preload("res://assets/menu/icons/hud_fire.svg"),
 	Revolver.SHOTGUN: preload("res://assets/menu/icons/hud_fire_shotgun.svg"),
 	"stormglass": preload("res://assets/menu/icons/hud_fire_storm.svg"),
+	SCOPE: preload("res://assets/menu/icons/hud_scope.svg"),
+	RELOAD: preload("res://assets/menu/icons/hud_reload.svg"),
 	PING: preload("res://assets/menu/icons/hud_ping.svg"),
 	USE: preload("res://assets/menu/icons/hud_use.svg"),
 	"crouch": preload("res://assets/menu/icons/hud_crouch.svg"),
@@ -92,6 +107,8 @@ var _look_finger := -1
 var _look_by := Vector2.ZERO
 var _mic_finger := -1
 var _button_fingers := {}
+## What FIRE has pressed: "shoot", or "attack" for what he strikes with or throws.
+var _fires := ""
 var _light_since := 0.0
 var _light_done := false
 var _drawn := []
@@ -103,7 +120,7 @@ var _drawn := []
 func _ready() -> void:
 	add_to_group("settings")
 	if Network.in_match():
-		buttons = BUTTONS.merged({PING: PING_BY_GUN if GameSession.building else PING_BUTTON})
+		buttons = BUTTONS.merged({PING: PING_BUTTON})
 	switch_on(DisplayServer.is_touchscreen_available())
 
 
@@ -149,20 +166,26 @@ func _process(delta: float) -> void:
 	if not has(ATTACK):
 		_drop(ATTACK)
 	var state := [_hud.can_use, _player.crouched, _player.flashlight.visible, _player.winded, _player.fight.belt.hash(), _player.fight.aiming, _player.hauling,
-			_mic_is_on(), _mic_hears(), [_player.gun.loaded, _player.gun.spare, snappedf(_player.gun.loaded_part(), 0.05), _player.gun.shells, _player.gun.spare_shells, _player.gun.is_near, snappedf(_player.gun.charged_part(), 0.05)] if _player.gun else []]
+			_mic_is_on(), _mic_hears(), [_player.gun.loaded, _player.gun.spare, snappedf(_player.gun.loaded_part(), 0.05), _player.gun.shells, _player.gun.spare_shells, _player.gun.is_near, snappedf(_player.gun.charged_part(), 0.05), _player.gun.scoped, _player.gun.can_reload(), _player.fight.weapon] if _player.gun else []]
 	if state != _drawn:
 		_drawn = state
 		queue_redraw()
 
 
 func add_gun() -> void:
-	buttons = buttons.merged({SHOOT: SHOOT_BUTTON})
+	let_go()
+	buttons = buttons.merged(WITH_GUN, true)
+	buttons.erase(ATTACK)
+	if buttons.has(PING):
+		buttons[PING] = PING_BY_GUN
 	queue_redraw()
 
 
 ## Is this button there now?
 func has(button: String) -> bool:
-	return button != ATTACK or _player.fight.can_act()
+	if button in [SCOPE, RELOAD]:
+		return _player.fight.weapon == Fight.GUN
+	return button != ATTACK or not _player.gun and _player.fight.can_act()
 
 
 ## Its finger has nothing to hold on to any more.
@@ -170,14 +193,22 @@ func _drop(button: String) -> void:
 	for finger: int in _button_fingers.keys():
 		if _button_fingers[finger] == button:
 			_button_fingers.erase(finger)
-			Input.action_release(button)
+			_let_up(button)
+
+
+func _let_up(button: String) -> void:
+	if button == SHOOT:
+		if _fires:
+			Input.action_release(_fires)
+		_fires = ""
+	elif button != LIGHT and not BOXES.has(button):
+		Input.action_release(button)
 
 
 ## Drops every finger, or Lukas would keep walking through a pause.
 func let_go() -> void:
-	for action: String in _button_fingers.values():
-		if action != LIGHT:
-			Input.action_release(action)
+	for button: String in _button_fingers.values():
+		_let_up(button)
 	_button_fingers.clear()
 	_stick_finger = -1
 	_look_finger = -1
@@ -211,7 +242,11 @@ func stick_home() -> Vector2:
 ## Width in the middle of the screen, down there, that neither the resting stick nor a button takes.
 func room_between_thumbs() -> float:
 	var middle := size.x / 2.0
-	return 2.0 * minf(middle - stick_home().x - RING, button_position(ATTACK).x - TOUCH / 2.0 - middle)
+	return 2.0 * minf(middle - stick_home().x - RING, _first_button() - TOUCH / 2.0 - middle)
+
+
+func _first_button() -> float:
+	return buttons.keys().map(func(button: String) -> float: return button_position(button).x).min()
 
 
 func _pause_square() -> Rect2:
@@ -241,7 +276,7 @@ func _press(finger: int, at: Vector2) -> void:
 		_mic_finger = finger
 		return
 	for button: String in buttons:
-		if has(button) and at.distance_to(button_position(button)) <= maxf(buttons[button][2], TOUCH / 2.0):
+		if has(button) and _is_on(button, at):
 			_press_button(finger, button)
 			return
 	var tile := _hud.satchel.tile_at(at)
@@ -260,8 +295,23 @@ func _press(finger: int, at: Vector2) -> void:
 		_push_stick()
 
 
+func _is_on(button: String, at: Vector2) -> bool:
+	if BOXES.has(button):
+		return Rect2(button_position(button) - BOX / 2.0, BOX).grow_individual(0, 7, 14, 7).has_point(at)
+	return at.distance_to(button_position(button)) <= maxf(buttons[button][2], TOUCH / 2.0)
+
+
 func _press_button(finger: int, button: String) -> void:
 	_button_fingers[finger] = button
+	if BOXES.has(button):
+		_player.fight.choose(BOXES[button])
+		Settings.buzz(15)
+		return
+	if button == SHOOT:
+		_let_up(SHOOT)
+		_fires = SHOOT if _player.fight.weapon == Fight.GUN else ATTACK
+		Input.action_press(_fires)
+		return
 	if button == LIGHT:
 		_light_since = 0.0
 		_light_done = false
@@ -277,7 +327,7 @@ func _release(finger: int, at: Vector2) -> void:
 			if not _light_done:
 				_tap_action("flashlight")
 		elif not _button_fingers.values().has(button):
-			Input.action_release(button)
+			_let_up(button)
 	elif finger == _stick_finger:
 		_stick_finger = -1
 		_player.touch_move = Vector2.ZERO
@@ -373,19 +423,25 @@ func _draw_button(button: String) -> void:
 	if button == SHOOT:
 		_draw_shoot(at, radius, held)
 		return
+	if BOXES.has(button):
+		_draw_box(button)
+		return
+	if button == RELOAD and not _player.gun.can_reload():
+		fade = 0.35
 	var hot: bool = button == USE and _hud.can_use
-	draw_circle(at, radius, HELD if held else GLASS, true, -1.0, true)
+	var is_up := button == SCOPE and _player.gun.scoped
+	draw_circle(at, radius, STORM_DARK if is_up else HELD if held else GLASS, true, -1.0, true)
 	if hot:
 		for i in 4:
 			draw_arc(at, radius + 2.0 + i * 3.0, 0.0, TAU, 64, Color(RED, 0.22 - i * 0.05), 4.0, true)
-	draw_arc(at, radius, 0.0, TAU, 64, RED if hot else Color.WHITE if held and fade == 1.0 else EDGE, 3.7 if hot else 1.7, true)
+	draw_arc(at, radius, 0.0, TAU, 64, RED if hot else STORM if is_up else Color.WHITE if held and fade == 1.0 else EDGE, 3.7 if hot else 1.7, true)
 	var icon := Vector2.ONE * radius * 1.45
 	var tint := WARM if button == LIGHT and _player.flashlight.visible else Color(INK, fade)
 	draw_texture_rect(ICONS[button], Rect2(at - icon / 2.0, icon), false, tint)
 	if button == "crouch" and _player.crouched:
 		draw_circle(at + Vector2(23, -23), 6.5, Color("090c10"), true, -1.0, true)
 		draw_circle(at + Vector2(23, -23), 4.6, RED, true, -1.0, true)
-	draw_string(FONT, at + Vector2(-60, -radius - 9.0 if button == PING else radius + 20.0), buttons[button][0], HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color.WHITE if hot else Color(INK, 0.85 * fade))
+	draw_string(FONT, at + Vector2(-60, -radius - 9.0 if button in [PING, SCOPE] else radius + 20.0), buttons[button][0], HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color.WHITE if hot else Color(INK, 0.85 * fade))
 
 
 ## What he has in his hand, how long it still lasts, and how many things he has to throw.
@@ -407,54 +463,67 @@ func _draw_attack(at: Vector2, radius: float, held: bool) -> void:
 	draw_string(FONT, at + Vector2(-60, radius + 18.0), "LET GO: THROW" if fight.aiming else info.tap, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, INK)
 
 
-## The gun he would fire, on red. Round it the six chambers, and how many bullets he has besides in the corner. While he
-## loads it is dark, and a ring goes round.
+## What FIRE does now: the gun with what is left in it, or what he strikes with or throws.
 func _draw_shoot(at: Vector2, radius: float, held: bool) -> void:
 	var gun := _player.gun
-	if gun.rounds() > Revolver.HOLDS:
-		_draw_storm(at, radius, held)
+	var fight := _player.fight
+	var has_gun := fight.weapon == Fight.GUN
+	var is_storm := gun.rounds() > Revolver.HOLDS
+	var part := gun.loaded_part() if has_gun else 1.0
+	var left := gun.shells if gun.is_near else gun.loaded
+	var ready := part >= 1.0 and (not has_gun or left > 0)
+	var back := STORM_DARK if is_storm else FIRES
+	draw_circle(at, radius, Color(back.lightened(0.15) if held else back, 0.95) if ready else GLASS, true, -1.0, true)
+	draw_arc(at, radius, 0.0, TAU, 64, Color.WHITE if held and ready else EDGE, 3.0 if held else 2.0, true)
+	var icon := Vector2.ONE * radius * (1.2 if held else 1.3)
+	var pale := Color(1, 1, 1, 1.0 if ready else 0.45)
+	if not has_gun:
+		var one := fight.in_box(fight.weapon)
+		if one:
+			var info: Dictionary = Arms.KINDS[one.kind]
+			draw_texture_rect(info.icon, Rect2(at - icon / 2.0, icon), false)
+			if info.left > 1:
+				draw_arc(at, radius, -PI / 2.0, -PI / 2.0 + TAU * one.left / info.left, 64, LASTS, 4.0, true)
+		draw_string(FONT, at + Vector2(-60, radius + 18.0), "LET GO: THROW" if fight.aiming else "THROW" if fight.weapon == Fight.THROW else "HIT", HORIZONTAL_ALIGNMENT_CENTER, 120, 16, INK)
 		return
-	var near := gun.is_near
-	var part := gun.loaded_part()
-	var ready := part >= 1.0 and (near or gun.loaded > 0)
-	draw_circle(at, radius, Color(FIRES.lightened(0.25) if held else FIRES, 0.95) if ready else GLASS, true, -1.0, true)
-	draw_arc(at, radius, 0.0, TAU, 64, Color.WHITE if ready else EDGE, 3.0 if held else 2.0, true)
-	if part < 1.0:
-		draw_arc(at, radius - 4.0, -PI / 2.0, -PI / 2.0 + TAU * part, 48, LASTS, 4.0, true)
-	var icon := Vector2.ONE * radius * (1.35 if held else 1.45)
-	draw_texture_rect(ICONS[Revolver.SHOTGUN if near else SHOOT], Rect2(at - icon / 2.0, icon), false, Color(1, 1, 1, 1.0 if ready else 0.45))
-	for i in Revolver.HOLDS:
-		var spot := at + Vector2.UP.rotated((i - 2.5) * 0.30) * (radius + 9.0)
-		draw_circle(spot, 4.4, LASTS if i < gun.loaded else Color("090c10"), true, -1.0, true)
-		draw_arc(spot, 4.4, 0.0, TAU, 20, EDGE, 1.0, true)
-	if gun.has_shotgun:
-		# His shells, in red under the bullets.
-		for i in Revolver.BARRELS:
-			var spot := at + Vector2.DOWN.rotated(-1.15 - 0.30 * i) * (radius + 9.0)
-			draw_circle(spot, 4.4, RED if i < gun.shells else Color("090c10"), true, -1.0, true)
-			draw_arc(spot, 4.4, 0.0, TAU, 20, EDGE, 1.0, true)
-	var spare := at + Vector2(0, radius + 3.0)
-	draw_circle(spare, 13.0, Color("090c10"), true, -1.0, true)
-	draw_arc(spare, 13.0, 0.0, TAU, 32, EDGE, 1.2, true)
-	draw_string(FONT, spare + Vector2(-15, 5.5), str(gun.spare_shells if near else gun.spare), HORIZONTAL_ALIGNMENT_CENTER, 30, 16, INK)
-
-
-## The Stormglass: a ring for what is left in the cell, the number under the gun, and a white ring while the big shot grows.
-func _draw_storm(at: Vector2, radius: float, held: bool) -> void:
-	var gun := _player.gun
-	var part := gun.loaded_part()
-	var ready := part >= 1.0 and gun.loaded > 0
-	draw_circle(at, radius, Color(STORM_DARK.lightened(0.12) if held else STORM_DARK, 0.95) if ready else GLASS, true, -1.0, true)
-	draw_arc(at, radius, 0.0, TAU, 64, EDGE, 2.0, true)
-	var left := part if part < 1.0 else float(gun.loaded) / gun.rounds()
-	if left > 0.0:
-		draw_arc(at, radius, -PI / 2.0, -PI / 2.0 + TAU * left, 64, LASTS if part < 1.0 else STORM, 4.0, true)
+	var full := part if part < 1.0 else float(left) / (Revolver.BARRELS if gun.is_near else gun.rounds())
+	if full > 0.0:
+		draw_arc(at, radius, -PI / 2.0, -PI / 2.0 + TAU * full, 64, LASTS if part < 1.0 or not is_storm else STORM, 4.0, true)
 	if gun.charged_part() > 0.0:
 		draw_arc(at, radius + 8.0, -PI / 2.0, -PI / 2.0 + TAU * gun.charged_part(), 64, Color.WHITE, 5.0, true)
-	var icon := Vector2.ONE * radius * (1.3 if held else 1.4)
-	draw_texture_rect(ICONS["stormglass"], Rect2(at - icon / 2.0 - Vector2(0, 7), icon), false, Color(1, 1, 1, 1.0 if ready else 0.45))
-	draw_string(FONT, at + Vector2(-30, 29), str(gun.loaded), HORIZONTAL_ALIGNMENT_CENTER, 60, 22, INK)
-	var spare := at + Vector2(-radius * 0.80, -radius * 0.80)
-	draw_circle(spare, 14.0, Color("090c10"), true, -1.0, true)
-	draw_arc(spare, 14.0, 0.0, TAU, 32, EDGE, 1.2, true)
-	draw_string(FONT, spare + Vector2(-15, 5.5), str(gun.spare), HORIZONTAL_ALIGNMENT_CENTER, 30, 16, INK)
+	draw_texture_rect(_gun_icon(), Rect2(at - icon / 2.0 - Vector2(0, 8), icon), false, pale)
+	draw_string(FONT, at + Vector2(-30, 36), str(left), HORIZONTAL_ALIGNMENT_CENTER, 60, 26, INK)
+
+
+func _gun_icon() -> Texture2D:
+	var gun := _player.gun
+	return ICONS["stormglass"] if gun.rounds() > Revolver.HOLDS else ICONS[Revolver.SHOTGUN if gun.is_near else SHOOT]
+
+
+## One of the three boxes: what is in it, how many, and a bright frame round the one FIRE uses.
+func _draw_box(button: String) -> void:
+	var box := Rect2(button_position(button) - BOX / 2.0, BOX)
+	var fight := _player.fight
+	var which: String = BOXES[button]
+	var is_on := fight.weapon == which
+	var has_it := fight.can_choose(which)
+	draw_rect(box, HELD if is_on or _button_fingers.values().has(button) else GLASS)
+	draw_rect(box, STORM if is_on else EDGE if has_it else LINE, false, 3.0 if is_on else 1.4)
+	if not has_it:
+		# Empty: only a line where something could be.
+		draw_line(box.get_center() - Vector2(12, 0), box.get_center() + Vector2(12, 0), LINE, 2.0)
+		return
+	var icon := Vector2.ONE * BOX.y * 0.92
+	var at := box.get_center() - Vector2(18, 0)
+	var says := ""
+	if which == Fight.GUN:
+		draw_texture_rect(_gun_icon(), Rect2(at - icon / 2.0, icon), false)
+		says = str(_player.gun.spare_shells if _player.gun.is_near else _player.gun.spare)
+	else:
+		var one := fight.in_box(which)
+		draw_texture_rect(Arms.KINDS[one.kind].icon, Rect2(at - icon / 2.0, icon), false)
+		if which == Fight.THROW:
+			says = "x%d" % fight.count(one.kind)
+		elif Arms.KINDS[one.kind].left:
+			says = str(one.left)
+	draw_string(FONT, Vector2(box.end.x - 42.0, box.get_center().y + 7.0), says, HORIZONTAL_ALIGNMENT_CENTER, 38, 20, INK)

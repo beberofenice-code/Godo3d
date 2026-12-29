@@ -15,12 +15,27 @@ const REST := 0.55
 ## A tap that comes too early fires as soon as he can, if it is not older than this, in s.
 const REMEMBERS := 0.4
 const LOADS := 2.0
-## Out of his hand again after so many s.
-const STAYS_OUT := 5.0
-## He looks this near to one of them: then the bullet goes there, up to so far, in m.
+## He looks this near to one of them: then the bullet goes there, up to so far, in m. Through the scope he must be more exact.
 const HELPS := deg_to_rad(6.0)
+const HELPS_SCOPED := deg_to_rad(3.0)
 const HELPS_TO := 20.0
+## Thumbs are slow. While he fires or looks through the scope, his eyes follow whoever he looks at so nearly, so fast.
+const FOLLOWS := deg_to_rad(8.0)
+const FOLLOWS_BY := 3.5
+## The moment he raises it, they find one that is farther off, for so long, in s.
+const FINDS := deg_to_rad(14.0)
+const FINDS_BY := 11.0
+const FINDS_FOR := 0.32
+## So near to the middle they leave him alone, sideways and up and down: he may want the head.
+const FREE := Vector2(0.012, 0.075)
+## Over one of them his thumb turns him so much slower.
+const SLOWS := 0.55
+## Through the scope: how much of the view is left, how fast it is up, and how fast he walks.
+const ZOOM := 0.48
+const RAISES := 6.0
+const WALKS := 0.6
 const FLASH := 0.07
+const NO_MORE := "You have no more bullets."
 
 const BARRELS := 2
 ## All of it at once, but only so near, in m, and into all who stand so near together before him.
@@ -40,21 +55,30 @@ var shells := 0
 var spare_shells := 0
 ## The shotgun is in his hands now, or would be.
 var is_near := false
+## He has raised it to his eye.
+var scoped := false
+## From 0 to 1, how far it is up.
+var raised := 0.0
+## Whoever he would hit now.
+var target: Hunter
 
 var _rest := 0.0
 var _asked := 0.0
 var _loads := 0.0
 var _loads_shells := false
-var _out := STAYS_OUT
 var _flashes := 0.0
+var _finds := 0.0
+var _wide_view := 70.0
 var _light := OmniLight3D.new()
 var _shine := MeshInstance3D.new()
 
 @onready var _player: Player = get_parent()
+@onready var _eyes: Camera3D = _player.get_node("Head/Camera")
 
 
 func _ready() -> void:
 	name = "Revolver"
+	_wide_view = _eyes.fov
 	_light.light_color = Color(1.0, 0.78, 0.45)
 	_light.light_energy = 3.5
 	_light.omni_range = 9.0
@@ -67,11 +91,10 @@ func _ready() -> void:
 	paint.set_shader_parameter("bright", 3.0)
 	_shine.material_override = paint
 	_shine.layers = SurvivorBody.OWN_LAYER
-	var eyes := _player.get_node("Head/Camera")
 	for part: Node3D in [_light, _shine]:
 		part.visible = false
 		part.position = MUZZLE
-		eyes.add_child(part)
+		_eyes.add_child(part)
 	_player.gun = self
 	_player.hud.touch.add_gun()
 	_player.fight.show_hand()
@@ -79,7 +102,31 @@ func _ready() -> void:
 
 ## Is it in his hand, and not on his belt?
 func is_out() -> bool:
-	return _out > 0.0 or _player.fight.in_hand().is_empty()
+	return _player.fight.weapon == Fight.GUN
+
+
+## Up, and not in the middle of loading.
+func is_scoped() -> bool:
+	return scoped and is_out() and not is_loading() and not _player.frozen and _player.view == Player.View.EYES
+
+
+## How far his thumb turns him now, for scripts/player.gd.
+func turns() -> float:
+	return lerpf(1.0, ZOOM, raised) * (SLOWS if target else 1.0)
+
+
+func can_reload() -> bool:
+	return not is_loading() and (shells < BARRELS and spare_shells > 0 if is_near else loaded < rounds() and spare > 0)
+
+
+func reload() -> void:
+	if can_reload():
+		if is_near:
+			_load_shells()
+		else:
+			_load()
+	elif not is_loading() and loaded < rounds():
+		_player.hud.show_message(NO_MORE)
 
 
 ## How many it holds.
@@ -106,16 +153,13 @@ func can_act() -> bool:
 
 
 func put_away() -> void:
-	_out = 0.0
+	scoped = false
+	_player.fight.choose(Fight.BLADE if _player.fight.can_choose(Fight.BLADE) else Fight.THROW if _player.fight.can_choose(Fight.THROW) else Fight.GUN)
 
 
 ## The player calls it while he is free to move.
 func act(delta: float) -> void:
 	_rest = maxf(0.0, _rest - delta)
-	if _out > 0.0 and not is_loading():
-		_out -= delta
-		if _out <= 0.0:
-			_player.fight.show_hand()
 	if is_loading():
 		_loads -= delta
 		if _loads <= 0.0 and _loads_shells:
@@ -127,14 +171,13 @@ func act(delta: float) -> void:
 			loaded += more
 			spare -= more
 	_choose()
+	_aim(delta)
 	_asked -= delta
 	if not can_act():
 		_asked = 0.0
 		return
 	if Input.is_action_just_pressed("shoot"):
-		_player.fight.drop_aim()
-		_out = STAYS_OUT
-		_player.fight.show_hand()
+		take_out()
 		# A quick second tap is not lost.
 		_asked = REMEMBERS
 	if _asked <= 0.0 or is_loading() or _rest > 0.0:
@@ -158,6 +201,52 @@ func _choose() -> void:
 		is_near = near
 		if is_out():
 			_player.fight.show_hand()
+
+
+func take_out() -> void:
+	_player.fight.drop_aim()
+	if not is_out():
+		_player.fight.choose(Fight.GUN)
+
+
+## The scope, the reload button, and what helps his thumbs.
+func _aim(delta: float) -> void:
+	target = null
+	if not can_act():
+		scoped = false
+		return
+	if Input.is_action_just_pressed("reload") and is_out():
+		reload()
+	if Input.is_action_just_pressed("scope"):
+		if not is_out():
+			take_out()
+			scoped = false
+		scoped = not scoped
+		_finds = FINDS_FOR if scoped else 0.0
+	if not is_out() or Input.is_action_pressed("run") and _player.touch_move.length() + Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.3:
+		scoped = false
+	if not is_out():
+		return
+	var eye := _player.head.global_position
+	var ahead := -_player.head.global_basis.z
+	target = _aimed_at(eye, ahead, _helps())
+	_finds = maxf(0.0, _finds - delta)
+	if not (is_scoped() or Input.is_action_pressed("shoot")):
+		return
+	var one := _aimed_at(eye, ahead, FINDS if _finds > 0.0 else FOLLOWS)
+	if one == null:
+		return
+	var to := one.middle() - eye
+	var off := Vector2(angle_difference(_player.head.global_rotation.y, atan2(-to.x, -to.z)), atan2(to.y, Vector2(to.x, to.z).length()) - _player.head.global_rotation.x)
+	var by := 1.0 - exp(-(FINDS_BY if _finds > 0.0 else FOLLOWS_BY) * delta)
+	if absf(off.x) > FREE.x:
+		_player.rotate_y((off.x - signf(off.x) * FREE.x) * by)
+	if absf(off.y) > FREE.y:
+		_player.head.rotation.x += (off.y - signf(off.y) * FREE.y) * by
+
+
+func _helps() -> float:
+	return HELPS_SCOPED if is_scoped() else HELPS
 
 
 func kind() -> String:
@@ -243,7 +332,7 @@ func _shoot() -> void:
 	_player.jolt(Vector3(0.05, 0.0, 0.0))
 	var eye := _player.head.global_position
 	var ahead := -_player.head.global_basis.z
-	var one := _aimed_at(eye, ahead)
+	var one := _aimed_at(eye, ahead, _helps())
 	if one:
 		var at := one.middle()
 		if one.hurt(HURTS * (Fight.HOME if one.hits_home(eye, ahead) else 1.0), _player.global_position):
@@ -256,14 +345,18 @@ func _shoot() -> void:
 			LooseThings.it.sound("clink", wall.position, -4.0)
 	LooseThings.it.heard(_player.global_position, LOUD, one)
 	if loaded == 0 and spare > 0:
-		_loads = LOADS
-		_loads_shells = false
-		Sounds.on(_player, "gun_load")
-		_player.hands.play("load")
+		_load()
+
+
+func _load() -> void:
+	_loads = LOADS
+	_loads_shells = false
+	Sounds.on(_player, "gun_load")
+	_player.hands.play("load")
 
 
 ## The one he looks at, roughly, with nothing in between.
-func _aimed_at(eye: Vector3, ahead: Vector3) -> Hunter:
+func _aimed_at(eye: Vector3, ahead: Vector3, helps: float) -> Hunter:
 	var best: Hunter = null
 	var least := INF
 	for one: Hunter in _player.get_tree().get_nodes_in_group("hunters"):
@@ -271,7 +364,7 @@ func _aimed_at(eye: Vector3, ahead: Vector3) -> Hunter:
 			continue
 		var to := one.middle() - eye
 		# Near ones are wide.
-		var wide := maxf(HELPS if to.length() < HELPS_TO else 0.0, atan(0.32 / maxf(to.length(), 0.3)))
+		var wide := maxf(helps if to.length() < HELPS_TO else 0.0, atan(0.32 / maxf(to.length(), 0.3)))
 		var off := ahead.angle_to(to)
 		if off < wide and to.length() < FAR and off * to.length() < least and _ray(eye, one.middle()).is_empty():
 			least = off * to.length()
@@ -284,6 +377,13 @@ func _ray(from: Vector3, to: Vector3) -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	var was := raised
+	raised = move_toward(raised, 1.0 if is_scoped() else 0.0, RAISES * delta)
+	if raised != was:
+		_eyes.fov = _wide_view * lerpf(1.0, ZOOM, smoothstep(0.0, 1.0, raised))
+	if _player.frozen:
+		scoped = false
+		target = null
 	if _flashes > 0.0:
 		_flashes -= delta
 		if _flashes <= 0.0:

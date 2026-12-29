@@ -4,7 +4,7 @@ extends SceneTree
 ##   (parts: start, things, ways, hides, bell, fight, store, code, school, houses, her_ways, park, church, end, saved, death, few, cards, clip)
 
 const LEVEL := "res://scenes/bagakay/bagakay.tscn"
-const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "end", "saved", "death", "few", "cards", "clip", "storm", "shots", "she_glass", "old_save"]
+const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "end", "saved", "death", "few", "cards", "clip", "storm", "shots", "she_glass", "old_save", "aim"]
 const EYE := 1.6
 
 var level: Bagakay
@@ -727,6 +727,9 @@ func _test_shots() -> void:
 	var beside := _one_at(Vector3(12, 0, 2.2), 2)
 	await _wait(40)
 	_look(near.middle())
+	await _tap("scope")
+	await _wait(20)
+	check(gun.is_scoped() and player.get_node("Head/Camera").fov < 45.0, "the scope is up, and brings them closer")
 	var left := gun.loaded
 	Input.action_press("shoot")
 	await _wait(30)
@@ -769,6 +772,106 @@ func _test_shots() -> void:
 		Input.parse_input_event(finger)
 		await _wait(6)
 	check(gun.loaded == 8, "his finger fires it too: %d" % gun.loaded)
+
+
+func _finger(button: String, on: bool, index := 3) -> void:
+	var finger := InputEventScreenTouch.new()
+	finger.index = index
+	finger.position = player.hud.touch.get_viewport().get_screen_transform() * player.hud.touch.button_position(button)
+	finger.pressed = on
+	Input.parse_input_event(finger)
+	await _wait(6)
+
+
+func _off(one: Infected) -> float:
+	return (-player.head.global_basis.z).angle_to(one.middle() - player.head.global_position)
+
+
+## The buttons of the gun, all with a finger: scope, fire, reload and the three boxes, and what helps him to aim.
+func _test_aim() -> void:
+	await _load()
+	var touch := player.hud.touch
+	touch.switch_on(true)
+	player.fight.take("pipe", 8)
+	check(touch.has("attack") and not touch.buttons.has("box_gun"), "without a gun there is only ATTACK")
+	_armed()
+	var gun := level.gun
+	var eyes: Camera3D = player.get_node("Head/Camera")
+	await _go(Vector3(20, 0, 0), PI / 2.0)
+	check(not touch.has("attack") and touch.has("scope") and touch.has("reload"), "with it there are the new ones")
+	for button: String in touch.buttons:
+		for other: String in touch.buttons:
+			if button < other:
+				var apart: float = touch.button_position(button).distance_to(touch.button_position(other))
+				check(apart > 84.0, "%s and %s are %.0f px apart" % [button, other, apart])
+	# A stream of bolts, without the scope.
+	_look(Vector3(0, 4, 0))
+	await _finger("shoot", true)
+	await _wait(60)
+	await _finger("shoot", false)
+	check(gun.loaded <= 26 and gun.loaded >= 21 and gun.charged_part() == 0.0, "held, it goes on and on: %d left" % gun.loaded)
+	# Reload.
+	gun.spare = 0
+	await _finger("reload", true)
+	await _finger("reload", false)
+	check(not gun.is_loading() and player.hud._message.text == Stormglass.NO_CELLS, "no more cells")
+	gun.spare = 40
+	await _finger("reload", true)
+	await _finger("reload", false)
+	check(gun.is_loading(), "he loads when he wants to")
+	check(await _wait_for(func() -> bool: return gun.loaded == 30, 3.0) and gun.spare < 40, "full again, %d besides" % gun.spare)
+	# The scope finds him, and goes along with him.
+	var one := _one_at(Vector3(10, 0, 0.0), 0)
+	await _wait(40)
+	_look(one.middle())
+	player.rotate_y(deg_to_rad(11.0))
+	await _wait(20)
+	check(_off(one) > deg_to_rad(9.0) and gun.target == null, "he looks beside it")
+	await _finger("scope", true)
+	await _finger("scope", false)
+	await _wait(30)
+	check(gun.is_scoped() and eyes.fov < 40.0, "closer: %.0f degrees" % eyes.fov)
+	check(_off(one) < deg_to_rad(4.6) and gun.target == one, "the scope finds it: %.1f degrees off" % rad_to_deg(_off(one)))
+	var before := player.rotation.y
+	player.look(Vector2(0.1, 0))
+	var slow := absf(player.rotation.y - before)
+	player.rotation.y = before
+	check(slow < 0.1 * Settings.value("sensitivity") * 0.4, "his thumb turns him slowly now: %.3f" % slow)
+	player.touch_move = Vector2(0, -1)
+	await _finger("run", true, 4)
+	await _wait(20)
+	check(not gun.scoped and eyes.fov > 69.0, "running, he takes it down")
+	await _finger("run", false, 4)
+	player.touch_move = Vector2.ZERO
+	# The boxes.
+	await _finger("box_blade", true)
+	await _finger("box_blade", false)
+	check(player.fight.weapon == Fight.BLADE and player.hands._kind == "pipe" and not touch.has("scope"), "the pipe")
+	await _finger("box_throw", true)
+	await _finger("box_throw", false)
+	check(player.fight.weapon == Fight.BLADE and player.hud._message.text == Fight.EMPTY.throw, "nothing to throw: his only pipe stays")
+	var left := gun.loaded
+	one.come(player.global_position - player.global_basis.z * 1.4, 0.0)
+	await _wait(10)
+	_look(one.middle())
+	var had := one.wounds
+	await _finger("shoot", true)
+	await _wait(130)
+	await _finger("shoot", false)
+	check((one.wounds >= had + 4.0 or one.dead) and gun.loaded == left, "FIRE, held, strikes again and again: %.1f" % one.wounds)
+	check(player.fight.kinds().has("pipe"), "and he keeps the pipe")
+	player.fight.take("bottle", 1)
+	await _finger("box_throw", true)
+	await _finger("box_throw", false)
+	check(player.fight.weapon == Fight.THROW and player.hands._kind == "bottle", "the bottle")
+	await _finger("shoot", true)
+	check(player.fight.aiming and player.fight.count("bottle") == 1, "he raises it")
+	await _finger("shoot", false)
+	await _wait(40)
+	check(player.fight.count("bottle") == 0 and player.fight.weapon == Fight.GUN and player.hands._kind == "stormglass", "thrown, and the gun is back")
+	await _finger("shoot", true)
+	touch.let_go()
+	check(not Input.is_action_pressed("shoot") and not Input.is_action_pressed("attack"), "a pause lets go of all")
 
 
 func _test_she_glass() -> void:

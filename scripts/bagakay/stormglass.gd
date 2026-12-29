@@ -1,13 +1,15 @@
 class_name Stormglass
 extends Revolver
 ## The Stormglass SG-07, the lightning carbine of the user's video. It waits in a case in the park. A tap is one bolt, and
-## quick taps are quick bolts. Whoever keeps his finger on the button gets the big shot, which leaps from one of them to the
-## next. Whoever dies of it turns to glass, see scripts/bagakay/infected.gd. It has the button of the revolver.
+## whoever keeps his finger on the button gets a stream of them. Through the scope a held button is the big shot, which leaps
+## from one of them to the next. Whoever dies of it turns to glass, see scripts/bagakay/infected.gd. It has the button of the revolver.
 
 const STORM := "stormglass"
 const CELL := 30
 const BOLT := 1.4
 const BOLT_REST := 0.13
+## And while he holds the button.
+const STREAM := 0.17
 const BOLT_LOUD := 34.0
 const BIG := 8.0
 const BIG_TAKES := 5
@@ -30,6 +32,8 @@ const LOOK := preload("res://assets/bagakay/stormglass.gdshader")
 const BODY := preload("res://assets/bagakay/stormglass.res")
 const CELL_MESH := preload("res://assets/bagakay/stormglass_cell.res")
 const ARC := preload("res://assets/bagakay/lightning.gdshader")
+
+const NO_CELLS := "You have no more cells."
 
 var _held := false
 var _since := 0.0
@@ -111,14 +115,13 @@ func act(delta: float) -> void:
 			var more := mini(CELL - loaded, spare)
 			loaded += more
 			spare -= more
+	_aim(delta)
 	if not can_act():
 		_asked = 0.0
 		_let_go()
 		return
 	if Input.is_action_just_pressed("shoot"):
-		_player.fight.drop_aim()
-		_out = STAYS_OUT
-		_player.fight.show_hand()
+		take_out()
 		_asked = REMEMBERS
 		_held = true
 		_since = 0.0
@@ -138,10 +141,13 @@ func act(delta: float) -> void:
 	if not _held or loaded == 0:
 		return
 	_since += delta
-	if loaded < BIG_TAKES:
-		# Not enough for the big one: small ones, as long as he holds it.
+	if not is_scoped() or loaded < BIG_TAKES:
+		if _charge > 0.0:
+			_let_go()
+		# Small ones, as long as he holds it.
 		if _since > HOLD_FROM:
 			_fire()
+			_rest = STREAM
 	elif _since > HOLD_FROM:
 		if _charge == 0.0:
 			Sounds.on(_player, "storm_charge", -3.0)
@@ -162,6 +168,13 @@ func add(count: int) -> void:
 	spare += count
 	if loaded == 0:
 		_load()
+
+
+func reload() -> void:
+	if not can_reload() and not is_loading() and loaded < CELL:
+		_player.hud.show_message(NO_CELLS)
+	else:
+		super()
 
 
 func _load() -> void:
@@ -190,7 +203,7 @@ func _fire() -> void:
 	_player.jolt(Vector3(0.008, 0.004, 0.0))
 	var eye := _player.head.global_position
 	var ahead := -_player.head.global_basis.z
-	var one := _aimed_at(eye, ahead)
+	var one := _aimed_at(eye, ahead, _helps())
 	if one:
 		_hit(one, BOLT * (Fight.HOME if one.hits_home(eye, ahead) else 1.0), false)
 		_player.fight.has_hit(one)
@@ -220,7 +233,7 @@ func _fire_big() -> void:
 	_player.jolt(Vector3(0.07, 0.02, 0.0))
 	var eye := _player.head.global_position
 	var ahead := -_player.head.global_basis.z
-	var one := _aimed_at(eye, ahead)
+	var one := _aimed_at(eye, ahead, _helps())
 	if one:
 		var from := one.middle()
 		var near: Array[Hunter] = []

@@ -25,6 +25,11 @@ const HOME := 2.0
 ## A blow against a wall is heard this far, in m.
 const WALL := 1.7
 const WALL_LOUD := 9.0
+## With a gun he has three boxes to choose from: the gun, what he strikes with, and what he throws. FIRE does it.
+const GUN := "gun"
+const BLADE := "blade"
+const THROW := "throw"
+const EMPTY := {BLADE: "Nothing to strike with yet.", THROW: "Nothing to throw yet."}
 const KEEPS := "The axe stays in your hand. Nothing else to throw."
 
 ## Each: {"kind", "left"}
@@ -32,6 +37,8 @@ var belt: Array[Dictionary] = []
 var aiming := false
 ## Caught, he can tear himself loose with what he has in his hand, see scripts/catch_scene.gd. Once, until the next lantern.
 var may_break_free := true
+## Which of the three. It only counts once he has a gun.
+var weapon := GUN
 
 var _pressed := false
 var _held := 0.0
@@ -102,6 +109,30 @@ func break_free(one: Dictionary) -> void:
 	show_hand()
 
 
+## What lies in the box for throwing. His only pipe or blade stays in the box for striking.
+func in_box(which: String) -> Dictionary:
+	var hits := in_hand()
+	if which == BLADE:
+		return hits if hits and Arms.KINDS[hits.kind].near > 0.0 else {}
+	var one := to_throw()
+	return {} if one.is_empty() or is_same(one, hits) and Arms.KINDS[one.kind].near > 0.0 else one
+
+
+func can_choose(which: String) -> bool:
+	return _player.gun != null if which == GUN else not in_box(which).is_empty()
+
+
+func choose(which: String) -> void:
+	if not can_choose(which):
+		_player.hud.show_message(EMPTY.get(which, ""))
+		return
+	drop_aim()
+	weapon = which
+	# What he had before is down already.
+	_rest = minf(_rest, 0.12)
+	show_hand()
+
+
 func can_act() -> bool:
 	return not belt.is_empty() and _player.hauling == null and not (_player.wounds and _player.wounds.is_wrapping())
 
@@ -137,9 +168,8 @@ func act(delta: float) -> void:
 	if not can_act():
 		_stop()
 		return
-	if _player.gun and (Input.is_action_just_pressed("throw") or Input.is_action_just_pressed("attack")):
+	if _player.gun and weapon == GUN and (Input.is_action_just_pressed("throw") or Input.is_action_just_pressed("attack")):
 		_player.gun.put_away()
-		show_hand()
 	if Input.is_action_just_pressed("throw") and _rest == 0.0:
 		if to_throw():
 			_throw()
@@ -151,8 +181,14 @@ func act(delta: float) -> void:
 		_held = 0.0
 	if not _pressed:
 		return
+	if _player.gun and weapon == BLADE:
+		# As long as he holds it, blow after blow.
+		if _rest == 0.0 and in_box(BLADE):
+			_strike(Arms.KINDS[in_hand().kind])
+		_pressed = Input.is_action_pressed("attack")
+		return
 	if Input.is_action_pressed("attack"):
-		_held += delta
+		_held += delta if not _player.gun else HOLDS
 		if _held >= HOLDS and not aiming and _rest == 0.0 and to_throw():
 			aiming = true
 			_hands.hold(to_throw().kind)
@@ -164,7 +200,7 @@ func act(delta: float) -> void:
 		if _rest > 0.0:
 			return
 		var info: Dictionary = Arms.KINDS[in_hand().kind]
-		if aimed or info.near == 0.0:
+		if aimed or info.near == 0.0 or _player.gun and weapon == THROW:
 			_throw()
 		else:
 			_strike(info)
@@ -185,7 +221,11 @@ func _stop() -> void:
 
 
 func show_hand() -> void:
+	if _player.gun and not can_choose(weapon):
+		weapon = GUN
 	var one := in_hand()
+	if _player.gun and weapon == THROW:
+		one = in_box(THROW)
 	_hands.hold(_player.gun.kind() if _player.gun and _player.gun.is_out() else one.kind if one else "")
 
 
@@ -265,6 +305,7 @@ func _ray(from: Vector3, to: Vector3) -> Dictionary:
 
 ## The first time he reads what it is good for.
 func has_hit(one: Hunter) -> void:
+	_player.hud.crosshair.hit()
 	if not _hit_once and one.state == Hunter.State.HURT:
 		_player.hud.show_message(one.first_hit())
 	_hit_once = true

@@ -128,7 +128,7 @@ func first_step() -> GoalKeeper.Step:
 		return GoalKeeper.Step.new("storm", 1, "Get the weapon in the park", "Down Main Street, and in under the stone arch. It lies at the monument and shines blue.",
 				"An iron pipe lies beside the blue tricycle, ten steps from the gate. It helps until you are there.")
 	if not is_tried:
-		return GoalKeeper.Step.new("storm_try", 1, "Break those who come for you", "Tap the gun button for a bolt. Keep your finger on it for the big shot, which leaps from one to the next.").at_once()
+		return GoalKeeper.Step.new("storm_try", 1, "Break those who come for you", "Hold FIRE to shoot, and slide the same thumb to aim. Tap SCOPE to look closer: then FIRE, held, is the big shot, which leaps from one to the next.").at_once()
 	if not player.has_light:
 		return GoalKeeper.Step.new("light", 1, "Get the flashlight on the bandstand", "The small round roof in the park, near the arch. A light still shines on its floor.")
 	return null

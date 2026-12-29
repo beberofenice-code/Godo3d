@@ -23,6 +23,13 @@ const POSES := {
 }
 ## The other one, under the barrel of something long.
 const UNDER := {"stormglass": [Vector3(-0.055, -0.235, -0.58), Vector3(14, 34, -60)]}
+## Raised to his eye: the ring of the Stormglass, or the barrel, is in the middle of the view.
+const SCOPED := {
+	"revolver": [Vector3(0.024, -0.124, -0.46), Vector3(0, 0, -90)],
+	"shotgun": [Vector3(0.024, -0.118, -0.34), Vector3(0, 0, -90)],
+	"stormglass": [Vector3(0.024, -0.232, -0.137), Vector3(0, 0, -90)],
+}
+const SCOPED_UNDER := {"stormglass": [Vector3(0.045, -0.205, -0.40), Vector3(10, 22, -62)]}
 ## What the right hand does: at so many seconds, moved and turned by so much.
 const MOVES := {
 	"stab": [[0.0, Vector3.ZERO, Vector3.ZERO], [0.06, Vector3(0.04, 0.03, 0.08), Vector3(14, -6, 0)], [0.15, Vector3(-0.15, 0.12, -0.26), Vector3(-4, 10, 20)],
@@ -178,7 +185,10 @@ func _process(delta: float) -> void:
 	var runs := speed > (_player.walk_speed + _player.run_speed) / 2.0
 	var armed := _kind != ""
 	var pose: Array = POSES["aim" if _aims else "haul" if _player.hauling else "gun" if _kind == Revolver.KIND else "shotgun" if _kind == Revolver.SHOTGUN else _kind if _own.has(_kind) else "armed" if armed else "run" if runs else "low" if _player.crouched else "walk"]
-	var near := 1.0 - exp(-FOLLOWS * delta)
+	var raised := _player.gun.raised if _player.gun and SCOPED.has(_kind) else 0.0
+	if _player.gun and _player.gun.is_scoped() and SCOPED.has(_kind):
+		pose = SCOPED[_kind]
+	var near := 1.0 - exp(-FOLLOWS * (1.0 + raised) * delta)
 	_at = _at.lerp(pose[0], near)
 	_turn = _turn.lerp(pose[1], near)
 
@@ -188,7 +198,8 @@ func _process(delta: float) -> void:
 	_lag = _lag.lerp((turned * LAG).limit_length(LAG_MOST), 1.0 - exp(-9.0 * delta))
 	_fall = lerpf(_fall, clampf(-_player.velocity.y * 0.016, -0.05, 0.07) if not _player.is_on_floor() else 0.0, 1.0 - exp(-12.0 * delta))
 
-	var calm: float = 1.0 - Settings.value("less_bob")
+	var calm: float = (1.0 - Settings.value("less_bob")) * (1.0 - 0.92 * raised)
+	_lag *= 1.0 - 0.9 * raised
 	var stride := _player.stride() * PI
 	var sway := _player.sway() * calm
 	var both := Vector3(_lag.x, -_lag.y + _fall - HIDDEN_BELOW * (1.0 - smoothstep(0.0, 1.0, _shown)), 0.0)
@@ -199,6 +210,8 @@ func _process(delta: float) -> void:
 	_right.position = _at + both + Vector3(0, lift + breath + pump * 0.45, -pump)
 	_right.rotation_degrees = _turn + Vector3(pump * 130.0, 0, 0)
 	var left_pose: Array = UNDER[_kind] if UNDER.has(_kind) and not runs else POSES["haul" if _player.hauling else "run" if runs else "low" if _player.crouched or armed else "walk"]
+	if pose == SCOPED.get(_kind) and SCOPED_UNDER.has(_kind):
+		left_pose = SCOPED_UNDER[_kind]
 	_left_at = _left_at.lerp(left_pose[0] - Vector3(0, 0.035 if armed and not runs and not UNDER.has(_kind) else 0.0, 0), near)
 	_left_turn = _left_turn.lerp(left_pose[1], near)
 	_left.position = _left_at * Vector3(-1, 1, 1) + both + Vector3(0, lift + breath - pump * 0.45, pump)

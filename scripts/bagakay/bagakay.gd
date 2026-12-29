@@ -39,7 +39,7 @@ const NAMES := {"CHURCH": Vector2(-43, -23), "PARK": Vector2(0, -26), "SCHOOL": 
 ## Where somebody goes who is sent away.
 const CORNERS: Array[Vector3] = [Vector3(50, 0, 0), Vector3(30, 0, 2), Vector3(23, 0, 0), Vector3(23, 0, 16), Vector3(23, 0, -20), Vector3(5, 0, 0), Vector3(0, 0, -9), Vector3(-6, 0, -26), Vector3(6, 0, -26), Vector3(-23, 0, 0), Vector3(-23, 0, 14),
 	Vector3(-23, 0, -18), Vector3(-44, 0, 0), Vector3(5, 0, 32), Vector3(23, 0, 33), Vector3(44, 0, 33), Vector3(-14, 0, 33), Vector3(-40, 0, 32)]
-const STORM_SAYS := "The Stormglass. Tap the gun button for a bolt. Hold it for the big shot."
+const STORM_SAYS := "The Stormglass. Hold FIRE to shoot. With SCOPE, holding it is the big shot."
 const DEAD_FOR := 2.6
 const BLACK_AFTER := 1.7
 ## So long a line stays: for each letter, and at least, in s.

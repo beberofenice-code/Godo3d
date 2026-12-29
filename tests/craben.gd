@@ -1273,7 +1273,7 @@ func _test_gun() -> void:
 	await _tap("shoot")
 	check(_says() == "No bullets.", _says())
 	await _wait(330)
-	check(player.hands._kind == "pipe", "after a while it is on his belt")
+	check(player.hands._kind == Revolver.KIND, "it stays in his hand")
 	player.gun.loaded = 6
 	touch.switch_on(true)
 	for i in 10:

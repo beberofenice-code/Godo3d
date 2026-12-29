@@ -147,6 +147,8 @@ func look(amount: Vector2) -> void:
 	if frozen and not hidden_in and not (is_down() and view == View.EYES):
 		return
 	amount *= Settings.value("sensitivity")
+	if gun:
+		amount *= gun.turns()
 	if Settings.value("invert_y"):
 		amount.y = -amount.y
 	rotate_y(-amount.x)
@@ -194,6 +196,8 @@ func _physics_process(delta: float) -> void:
 		speed = run_speed
 	if hauling:
 		speed *= Haul.SLOWER
+	if gun and gun.is_scoped():
+		speed *= Revolver.WALKS
 	if snagged > 0.0:
 		snagged -= delta
 		speed *= 0.5

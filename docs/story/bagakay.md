@@ -105,7 +105,7 @@ They play before a new game, one after the other, 111 seconds, and can be skippe
 
 The lightning carbine SG-07, from the video by the maker of the game: the shape, the glowing cell, thirty shots, targets that turn to glass and shatter, the big shot, and the steam. "First we need to go to Luneta Park to get a weapon": that is mission 1.
 
-Proposals: one button for all of it (a tap is a bolt, holding it charges the big shot, which takes five and leaps to those who stand near). Nicole turns to glass for 1.8 seconds and breaks out of it, at most every 8 seconds. Nobody says yet who left the case at the monument.
+Proposals: FIRE, held, is a stream of bolts; through the scope it charges the big shot, which takes five and leaps to those who stand near. Nicole turns to glass for 1.8 seconds and breaks out of it, at most every 8 seconds. Nobody says yet who left the case at the monument.
 
 ## Thirty missions
 
