@@ -88,7 +88,7 @@ func _open_room() -> void:
 	join_panel.hide()
 	if not _net.is_host() or _net.phase != Network.Phase.LOBBY or _is_online() != _net.wants_online:
 		var why := _net.host(GameSession.selected_map if GameSession.selected_map else maps[0], _net.wants_online)
-		say(OPENING if _net.wants_online and not why else why)
+		say(OPENING if _net.wants_online and not why else why if why or not _net.goes_on_from else _how_far())
 	_show_team()
 
 
@@ -306,6 +306,10 @@ func _show_map(hosting: bool) -> void:
 	%MapFacts.text = "%d FLOORS · %s" % [map.levels.split("·").size(), map.sectors]
 	var goes_on := not _net.goes_on_from.is_empty()
 	%Story.text = "NEW GAME" if map.keeps_squad else "STORY"
+	if map.keeps_squad:
+		%Story.add_theme_font_size_override("font_size", 20)
+	else:
+		%Story.remove_theme_font_size_override("font_size")
 	%Shift.text = "CONTINUE" if map.keeps_squad else "QUARANTINE SHIFT"
 	%Story.button_pressed = not (_net.wants_shift or goes_on)
 	%Shift.button_pressed = _net.wants_shift or goes_on
