@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="BetterToBeOut"
-config/version="1.1.0"
+config/version="1.2.0"
 config/icon="res://icon.svg"
 config/test_build=0
 config/online_server="wss://bettertobeout-rooms.bettertobeout.workers.dev"
