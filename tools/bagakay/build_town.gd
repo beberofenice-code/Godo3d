@@ -147,7 +147,7 @@ func _church() -> void:
 		for i in 5:
 			candle(Vector3(-51.4 + 0.1 * (i % 2), 1.0, z - 0.45 + 0.22 * i), 0.08 + 0.03 * (i % 3))
 		candles.append([Vector3(-50.8, 1.9, z), 4.0, 15.0])
-	box(Vector3(-32.6, 0.45, -28.9), Vector3(0.6, 0.9, 0.6), "stone", stone, {"solid": true})
+	box(Vector3(-49.4, 0.45, -28.9), Vector3(0.6, 0.9, 0.6), "stone", stone, {"solid": true})
 	mark("masses", Vector3(-30.6, 1.75, -26.4), Vector3.LEFT, 0.62)
 	for i in 7:
 		mark("veins", Vector3(-31.0 - 2.7 * i, 0.03, -23.0 + 1.0 * sin(i * 2.2)), Vector3.UP, 1.7, 1.7, i * 1.3)

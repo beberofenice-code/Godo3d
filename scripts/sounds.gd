@@ -4,6 +4,9 @@ extends RefCounted
 ## is made the first time. tools/build_sounds.py mixes them, most from free recordings (tools/recordings/kenney).
 
 const ALL: Dictionary[String, AudioStream] = {
+	"doorbell": preload("res://assets/bagakay/sounds/doorbell.wav"),
+	"rope": preload("res://assets/bagakay/sounds/rope.wav"),
+	"knock": preload("res://assets/bagakay/sounds/knock.wav"),
 	"door_open": preload("res://assets/sounds/door_open.wav"),
 	"door_shut": preload("res://assets/sounds/door_shut.wav"),
 	"door_slam": preload("res://assets/sounds/door_slam.wav"),

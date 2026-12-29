@@ -19,13 +19,13 @@ func _ready() -> void:
 	if not GameSession.selected_map:
 		GameSession.selected_map = default_map
 	# A map that belongs to somebody is only played as him. On the others he can be picked too, and leads to his own.
-	var is_owned := characters.any(func(one: CharacterData) -> bool: return one.own_map == GameSession.selected_map)
+	var is_owned := characters.any(func(one: CharacterData) -> bool: return one.belongs_to(GameSession.selected_map))
 	var group := ButtonGroup.new()
 	var first: CharacterCard
 	for character in characters:
 		var card: CharacterCard = CARD.instantiate()
 		%Cards.add_child(card)
-		card.setup(character, not is_owned or character.own_map == GameSession.selected_map)
+		card.setup(character, not is_owned or character.belongs_to(GameSession.selected_map))
 		if card.disabled:
 			continue
 		card.button_group = group
@@ -66,7 +66,7 @@ func _select(character: CharacterData) -> void:
 
 
 func _map() -> MapData:
-	return selected.own_map if selected.own_map else GameSession.selected_map
+	return selected.own_map if selected.own_map and not selected.belongs_to(GameSession.selected_map) else GameSession.selected_map
 
 
 func _show_meter(row: Control, value: int) -> void:

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MapData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/map_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/menu/craben_hospital_banner.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+map_id = "bagakay"
+display_name = "Town of Bagakay"
+subtitle = "SEVERAL YEARS AFTER WAIPU"
+banner = ExtResource("2")
+case_tag = "CASE 02 · NICOLE"
+levels = "THE WHOLE TOWN"
+sectors = "8 MISSIONS"
+threat = "EXTREME"
+brief = "Nicole came home from Waipu Hospital. Nobody knew what came with her. Now a doorbell rings, and nobody finds the door."
+is_unlocked = true
+entry_scene_path = "res://scenes/bagakay/bagakay.tscn"
+pedro_calls = false
+own_save = true
+squad = Array[String](["harry"])
+shifts = false
+is_solo = true

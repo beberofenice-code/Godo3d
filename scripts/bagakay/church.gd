@@ -1,0 +1,434 @@
+class_name Church
+extends TownPart
+## Missions 7 and 8, the church. He shuts the doors on Nicole, bars the side door and rings the bell. Those who still live come
+## running, and what is left of the town comes with them. When all four are in he bars the front doors. She breaks them. The
+## bell is what she cannot stand: three times, and she hears her friend, and goes. Then it is quiet, and it rings at the door.
+
+signal over
+
+enum Stage { BEFORE, SHUT_IN, READY, HOLD, SHUTS, BARRED, NICOLE, QUIET, OVER }
+
+const INSIDE := Rect2(-54, -36, 23.6, 20.6)
+const ROPE := Vector3(-32.9, 0, -32.8)
+const FRONT := Vector3(-30.28, 0, -23.0)
+const SIDE := Vector3(-52.15, 0, -16.28)
+const NEEDS := 3
+const PULL_EVERY := 1.7
+## With all of them running it is not over at once: seconds after the bell, whom, from where, and on which seat.
+const COMING := [
+	["Keeper", 7.0, Vector3(-22, 0, 16), Vector3(-47.6, 0.02, -26.4)],
+	["Teacher", 21.0, Vector3(-4, 0, 0), Vector3(-47.6, 0.02, -19.6)],
+	["Carpenter", 36.0, Vector3(-30, 0, 3), Vector3(-49.3, 0.02, -26.0)],
+	["Friend", 50.0, Vector3(-14, 0, 0), Vector3(-49.3, 0.02, -20.0)],
+]
+const FROM: Array[Vector3] = [Vector3(-23, 0, -6), Vector3(-23, 0, -30), Vector3(-34, 0, -9.4), Vector3(-20, 0, 1), Vector3(-44, 0, 0)]
+## So many at once, and so many in all. A phone cannot draw more.
+const AT_ONCE := 4
+const IN_ALL := 9
+const EVERY := 6.5
+## The bell carries so far into her, in m.
+const BELL_REACHES := 26.0
+const BELL_RESTS := 5.5
+const ENDS := "THE END"
+
+var stage := Stage.BEFORE
+var side_barred := false
+var pulls := 0
+var is_in: Array[String] = []
+
+var _since := 0.0
+var _until_pull := 0.0
+var _until_next := 3.0
+var _sent := 0
+var _rope: MeshInstance3D
+var _bell := AudioStreamPlayer3D.new()
+var _beam: MeshInstance3D
+var _side_beam: MeshInstance3D
+
+
+func lay_out() -> void:
+	for i in AT_ONCE:
+		guest("Comes%d" % (i + 1), Vector3(-20 + i, 0, 40), 0.0, [Vector3(-34, 0, -23), Vector3(-46, 0, -23)], false)
+	_rope = _level.show_thing("bagakay/rope", ROPE)
+	_bell.stream = preload("res://assets/bagakay/sounds/church_bell.wav")
+	_bell.bus = &"SFX"
+	_bell.unit_size = 22.0
+	_bell.max_distance = 160.0
+	_bell.max_polyphony = 3
+	_bell.position = Vector3(-32.8, 9.0, -32.7)
+	add_child(_bell)
+	spot(ROPE + Vector3.UP * 1.3, Vector3(0.7, 1.6, 0.7), "Rope", _ask_rope, _pull)
+	spot(FRONT + Vector3(-0.35, 1.1, 0), Vector3(0.6, 1.2, 2.2), "FrontBar", _ask_front, _bar_front)
+	spot(SIDE + Vector3(0, 1.1, -0.35), Vector3(1.2, 1.2, 0.6), "SideBar", _ask_side, _bar_side)
+	_beam = _level.show_thing("bagakay/beam", FRONT + Vector3(-0.22, 1.15, 0), 90.0)
+	_side_beam = _level.show_thing("bagakay/beam", SIDE + Vector3(0, 1.15, -0.22))
+	_side_beam.scale = Vector3(0.62, 1, 1)
+	_beam.visible = false
+	_side_beam.visible = false
+	_level.door("Church").closed.connect(_on_shut)
+	var side := _level.door("ChurchSide")
+	side.bolted = true
+	side.bolt_side = -1.0
+	side.bolted_message = "It is bolted from inside."
+	_level.bandage(Vector3(-49.4, 0.905, -28.9), 15.0, "ChurchBandage")
+	_level.bandage(Vector3(-51.95, 1.13, -22.8), 70.0, "AltarBandage")
+	_level.bullets(Vector3(-52.0, 1.13, -23.4), 20.0, 6, "AltarBullets")
+
+
+static func is_inside(at: Vector3) -> bool:
+	return INSIDE.has_point(Vector2(at.x, at.z))
+
+
+func is_fighting() -> bool:
+	return stage in [Stage.HOLD, Stage.SHUTS, Stage.BARRED, Stage.NICOLE, Stage.QUIET]
+
+
+# ---------------------------------------------------------------- the doors
+
+## He has shut them, from inside, and she is not in here with him.
+func _on_shut() -> void:
+	if stage != Stage.BEFORE or not is_inside(player.global_position) or is_inside(_level.nicole.global_position) and not _level.nicole.away:
+		return
+	(_level.part("Park") as ParkChase).finish()
+	stage = Stage.SHUT_IN
+	var door := _level.door("Church")
+	door.holds_them = true
+	door.opens_by_hand = false
+	door.locked_message = "Not now. She is out there."
+	_until_pull = 0.0
+	await pause(2.2)
+	if not _level.nicole.away:
+		for i in 2:
+			_bang(door)
+			await pause(1.5)
+	_level.nicole.go_away()
+	_level.doorbell.is_silent = true
+	_level.talk(["Harry: \"She stops. As if she had time.\""])
+	if side_barred:
+		_get_ready()
+	_level.checkpoint("the church")
+
+
+func _bang(door: DoubleDoor) -> void:
+	Sounds.at(door, "door_bang", DoubleDoor.MIDDLE, 4.0, 50.0)
+	if player.global_position.distance_to(door.global_position) < 12.0:
+		player.jolt(Vector3(0.015, 0.01, 0.015))
+	var shakes := create_tween()
+	for leaf: String in ["LeafLeft", "LeafRight"]:
+		var one: Node3D = door.get_node_or_null(leaf)
+		if one:
+			shakes.parallel().tween_property(one, "rotation:y", 0.05 * (1.0 if leaf == "LeafLeft" else -1.0), 0.06)
+	shakes.chain()
+	for leaf: String in ["LeafLeft", "LeafRight"]:
+		var one: Node3D = door.get_node_or_null(leaf)
+		if one:
+			shakes.parallel().tween_property(one, "rotation:y", 0.0, 0.18)
+
+
+func _ask_side() -> String:
+	return "Bar the side door" if stage in [Stage.SHUT_IN, Stage.READY] and not side_barred else ""
+
+
+func _bar_side() -> void:
+	side_barred = true
+	Sounds.at(self, "bolt", SIDE + Vector3.UP)
+	_show_bars()
+	if stage == Stage.SHUT_IN:
+		_get_ready()
+
+
+func _get_ready() -> void:
+	stage = Stage.READY
+
+
+func _show_bars() -> void:
+	_side_beam.visible = side_barred
+	if side_barred:
+		var side := _level.door("ChurchSide")
+		side.opens_by_hand = false
+		side.locked_message = "You have barred it."
+
+
+func _ask_front() -> String:
+	if stage != Stage.SHUTS:
+		return ""
+	return "Bar the doors" if _level.door("Church").is_open or not _beam.visible else ""
+
+
+func _bar_front() -> void:
+	if not is_inside(player.global_position):
+		return
+	var door := _level.door("Church")
+	if get_tree().get_nodes_in_group("threats").any(func(one: Node3D) -> bool: return one.global_position.distance_to(FRONT) < 1.9):
+		player.hud.show_message("One of them is in the doorway.")
+		return
+	stage = Stage.BARRED
+	_since = 0.0
+	if door.is_open:
+		await door.shut(0.5)
+	door.holds_them = true
+	_beam.visible = true
+	Sounds.at(self, "bolt", FRONT + Vector3.UP, 2.0)
+	player.hud.show_message("Barred.")
+	# Whoever is still outside stays there.
+	for one in alive():
+		if not is_inside(one.global_position):
+			one.go_away()
+
+
+# ---------------------------------------------------------------- the bell
+
+func _ask_rope() -> String:
+	if _until_pull > 0.0:
+		return ""
+	match stage:
+		Stage.READY:
+			return "Ring the bell"
+		Stage.SHUT_IN:
+			return "Ring the bell"
+		Stage.NICOLE:
+			return "RING THE BELL"
+	return ""
+
+
+func _pull() -> void:
+	if stage == Stage.SHUT_IN:
+		player.hud.show_message("First bar the side door. Not only the good ones hear this bell.")
+		return
+	_until_pull = BELL_RESTS if stage == Stage.NICOLE else PULL_EVERY
+	_ring()
+	pulls += 1
+	if stage == Stage.READY:
+		if pulls >= NEEDS:
+			_begin()
+	elif stage == Stage.NICOLE:
+		_hurt_her()
+
+
+func _ring() -> void:
+	Sounds.at(self, "rope", ROPE + Vector3.UP * 2.0)
+	_bell.play()
+	var swing := create_tween().set_trans(Tween.TRANS_SINE)
+	swing.tween_property(_rope, "position:y", -0.45, 0.45)
+	swing.tween_property(_rope, "position:y", 0.12, 0.6)
+	swing.tween_property(_rope, "position:y", 0.0, 0.4)
+	Settings.buzz(60)
+
+
+func _begin() -> void:
+	stage = Stage.HOLD
+	_since = 0.0
+	_until_next = 9.0
+	_sent = 0
+	is_in.clear()
+	var door := _level.door("Church")
+	door.holds_them = false
+	door.open()
+	for one: Array in COMING:
+		_level.someone(one[0]).be_gone()
+	_level.talk(["Harry: \"The doors! They must be able to get in!\""])
+
+
+# ---------------------------------------------------------------- they come
+
+func _physics_process(delta: float) -> void:
+	_until_pull = maxf(0.0, _until_pull - delta)
+	if player.frozen and stage != Stage.OVER and stage != Stage.QUIET:
+		return
+	_since += delta
+	match stage:
+		Stage.HOLD:
+			_let_them_come(delta)
+		Stage.SHUTS:
+			_send_more(delta)
+			call_all(delta)
+		Stage.BARRED:
+			call_all(delta)
+			if _since > 5.0 and alive().is_empty():
+				_break_in()
+
+
+func _let_them_come(delta: float) -> void:
+	for one: Array in COMING:
+		var who := _level.someone(one[0])
+		if who.state == Survivor.State.GONE and _since > one[1]:
+			_call_in(one, who)
+	_send_more(delta)
+	call_all(delta)
+	if is_in.size() == COMING.size():
+		stage = Stage.SHUTS
+		_level.talk(["The teacher: \"That is all of us. Shut the doors! SHUT THEM!\""])
+
+
+func _call_in(one: Array, who: Survivor) -> void:
+	who.global_position = one[2]
+	who.seat = Transform3D(Basis(Vector3.UP, PI / 2.0), one[3])
+	var way := NavigationServer3D.map_get_path(get_world_3d().navigation_map, one[2], Vector3(-46.8, 0, -23), true)
+	way.append(Vector3(one[3].x, 0.02, -23.0 + signf(one[3].z + 23.0) * 1.0))
+	who.run_along(way)
+	if not who.arrived.is_connected(_on_arrived.bind(one[0])):
+		who.arrived.connect(_on_arrived.bind(one[0]), CONNECT_ONE_SHOT)
+
+
+func _on_arrived(who: String) -> void:
+	if who in is_in:
+		return
+	is_in.append(who)
+	var says: String = {"Keeper": "The storekeeper: \"I heard it! I heard the bell!\"", "Teacher": "The teacher: \"They are right behind me!\"",
+			"Carpenter": "The carpenter: \"I ran. I have not run in thirty years.\"", "Friend": "Nicole's friend: \"I saw her. She only looked at me.\""}[who]
+	if stage == Stage.HOLD:
+		_level.talk([says])
+
+
+func _send_more(delta: float) -> void:
+	_until_next -= delta
+	if _until_next > 0.0 or _sent >= IN_ALL or alive().size() >= AT_ONCE:
+		return
+	_until_next = EVERY
+	for one in guests:
+		if one.away or one.dead and one.global_position.distance_to(player.global_position) > 3.0 and not _in_sight(one):
+			_wake_again(one)
+			_sent += 1
+			send(one, FROM)
+			return
+
+
+func _in_sight(one: Infected) -> bool:
+	var to := one.global_position - player.head.global_position
+	return (-player.head.global_basis.z).angle_to(to) < 0.8
+
+
+## The same body, another neighbor.
+func _wake_again(one: Infected) -> void:
+	if one.dead:
+		one.stand_again()
+
+
+# ---------------------------------------------------------------- she comes
+
+func _break_in() -> void:
+	stage = Stage.NICOLE
+	pulls = 0
+	_until_pull = 0.0
+	var door := _level.door("Church")
+	_level.talk(["Nicole's friend: \"Quiet. Something is on the steps.\""])
+	await pause(3.0)
+	for i in 3:
+		if not is_inside_tree():
+			return
+		_bang(door)
+		await pause([1.6, 1.1, 0.7][i])
+	Sounds.at(door, "door_burst", DoubleDoor.MIDDLE, 4.0, 60.0)
+	_beam.visible = false
+	door.holds_them = false
+	door.open()
+	var her := _level.nicole
+	her.patrol = [Vector3(-34, 0, -23), Vector3(-46, 0, -23)]
+	her.turn_up(Vector3(-27.6, 0, -23), PI / 2.0)
+	her.scream()
+	her.hear(player.global_position, 200.0)
+	_level.talk(["The storekeeper: \"The bell! She stopped before, when it rang! RING THE BELL!\""])
+
+
+func _hurt_her() -> void:
+	var her := _level.nicole
+	if her.away or her.global_position.distance_to(ROPE) > BELL_REACHES or not is_inside(her.global_position):
+		pulls -= 1
+		player.hud.show_message("She is too far away. Let her come closer.")
+		return
+	her.shake()
+	if pulls < NEEDS:
+		_level.talk([["It goes right through her.", "Her limbs let go of the pews. Once more."][pulls - 1]])
+		return
+	_end()
+
+
+# ---------------------------------------------------------------- the end
+
+func _end() -> void:
+	stage = Stage.QUIET
+	player.wounds.deadly = false
+	var her := _level.nicole
+	Music.hush()
+	await pause(2.6)
+	player.frozen = true
+	her.shocked = 0.0
+	her.still = true
+	her._set_solid()
+	var friend := _level.someone("Friend")
+	friend.stand_up(her)
+	_look_at(her)
+	await _level.talk(["Nicole's friend: \"Nicole. It is me.\"", "Nicole's friend: \"We were on your sofa. You told me about the sea. Do you remember?\"", "She hears it. All of her stands still."])
+	_look_at(null)
+	her.leave([Vector3(-33.6, 0, -23), Vector3(-24.5, 0, -23)] as Array[Vector3])
+	await her.went
+	var door := _level.door("Church")
+	await door.shut(0.8)
+	_beam.visible = true
+	await _level.talk(["The teacher: \"Is it over?\"", "The storekeeper: \"Listen. No bell. For the first time in days, no bell.\""])
+	await pause(2.6)
+	_level.doorbell.ring(FRONT + Vector3(0.6, 1.4, 0), true, preload("res://assets/bagakay/sounds/doorbell_last.wav"))
+	_look_at(door)
+	for one: Array in COMING:
+		_level.someone(one[0]).stand_up(door)
+	await pause(4.2)
+	stage = Stage.OVER
+	over.emit()
+
+
+var _watches: Node3D
+
+
+## His head goes along with her.
+func _look_at(what: Node3D) -> void:
+	_watches = what
+
+
+func _process(delta: float) -> void:
+	if _watches == null or not is_instance_valid(_watches):
+		return
+	var to := _watches.global_position + Vector3.UP * 1.5 - player.head.global_position
+	player.rotation.y = lerp_angle(player.rotation.y, atan2(-to.x, -to.z), 1.0 - exp(-2.5 * delta))
+	player.head.rotation.x = lerp_angle(player.head.rotation.x, atan2(to.y, Vector2(to.x, to.z).length()), 1.0 - exp(-2.5 * delta))
+
+
+# ---------------------------------------------------------------- what comes next
+
+func next_step() -> GoalKeeper.Step:
+	match stage:
+		Stage.SHUT_IN:
+			return GoalKeeper.Step.new("side", 7, "Bar the side door", "In the long wall on the left of the altar, at its end.", "Go to the candles at the altar. The small door is in the wall on the left side.")
+		Stage.READY:
+			return GoalKeeper.Step.new("bell", 7, "Ring the church bell (%d of %d)" % [pulls, NEEDS], "The rope hangs in the small room of the tower, beside the front doors.",
+					"Whoever still lives comes when it rings. The others come too: be ready.")
+		Stage.HOLD:
+			return GoalKeeper.Step.new("hold", 7, "Hold out until all have come (%d of %d)" % [is_in.size(), COMING.size()], "Fight in the middle, between the pews. They come through the front doors.").at_once()
+		Stage.SHUTS:
+			return GoalKeeper.Step.new("shut", 7, "Bar the front doors", "From inside. Nobody may stand in the doorway.").at_once()
+		Stage.BARRED:
+			return GoalKeeper.Step.new("barred", 7, "Finish those that are inside", "Two more hits, and it is quiet.").at_once()
+		Stage.NICOLE:
+			return GoalKeeper.Step.new("her", 8, "Ring the bell when she is near (%d of %d)" % [pulls, NEEDS], "The rope is in the tower room. The bell stops her for a moment. Run round the pews until you can pull again.").at_once()
+	return null
+
+
+## The fight itself is not saved: he starts at the rope again.
+func save_state() -> Dictionary:
+	return {"stage": stage if stage <= Stage.READY else Stage.READY, "side": side_barred}
+
+
+func load_state(state: Dictionary) -> void:
+	stage = int(state.stage) as Stage
+	side_barred = state.side
+
+
+func after_resume() -> void:
+	_show_bars()
+	if stage != Stage.BEFORE:
+		var door := _level.door("Church")
+		if door.is_open:
+			door.shut(0.0)
+		door.holds_them = true
+		door.opens_by_hand = false
+		door.locked_message = "Not now. She is out there."
+		_level.doorbell.is_silent = true

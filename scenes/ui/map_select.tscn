@@ -1,7 +1,7 @@
 [gd_scene load_steps=13 format=3]
 
 [ext_resource type="Resource" path="res://maps/waipu_hospital.tres" id="1"]
-[ext_resource type="Resource" path="res://maps/sector_02.tres" id="2"]
+[ext_resource type="Resource" path="res://maps/bagakay.tres" id="2"]
 [ext_resource type="Resource" path="res://maps/craben_hospital.tres" id="12"]
 [ext_resource type="Script" path="res://scripts/ui/map_data.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/map_select.gd" id="4"]

@@ -181,7 +181,7 @@ func _on_start() -> void:
 
 
 func _change_map() -> void:
-	var open := maps.filter(func(map: MapData) -> bool: return map.can_enter())
+	var open := maps.filter(func(map: MapData) -> bool: return map.can_enter() and not map.is_solo)
 	_net.change_map(open[(open.find(GameSession.selected_map) + 1) % open.size()])
 	say(_how_far() if _net.goes_on_from else "")
 	_show_team()
@@ -300,7 +300,7 @@ func _show_start(here: bool, hosting: bool) -> void:
 
 func _show_map(hosting: bool) -> void:
 	var map := _map()
-	var more := maps.filter(func(one: MapData) -> bool: return one.can_enter()).size() > 1
+	var more := maps.filter(func(one: MapData) -> bool: return one.can_enter() and not one.is_solo).size() > 1
 	%Banner.texture = map.banner
 	%MapName.text = "MAP: " + map.display_name.to_upper()
 	%MapFacts.text = "%d FLOORS · %s" % [map.levels.split("·").size(), map.sectors]

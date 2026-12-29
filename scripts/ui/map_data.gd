@@ -21,6 +21,8 @@ extends Resource
 @export var own_save := false
 ## In co-op: who can be played there. Empty: all the survivors of Waipu.
 @export var squad: Array[String] = []
+## Nobody can come along there yet.
+@export var is_solo := false
 ## The night shift can be played there, see scripts/shift.
 @export var shifts := true
 

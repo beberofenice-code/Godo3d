@@ -20,5 +20,6 @@ repair = 2
 stealth = 3
 model_scene = ExtResource("2")
 own_map = ExtResource("4")
+also_on = Array[String](["bagakay"])
 body_scene = ExtResource("2")
 good_at = "FIRST AID / FIGHT"

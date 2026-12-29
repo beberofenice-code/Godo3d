@@ -2,6 +2,22 @@ class_name Items
 ## What the pause menu says about the things Lukas carries. The keys are the `item` of a Pickup.
 
 const INFO := {
+	"key_hardware": {
+		"name": "Hardware store key", "does": "Unlocks the hardware store in Bagakay, at the west end of Main Street.",
+		"icon": preload("res://assets/menu/icons/key.svg"),
+	},
+	"key_nicole": {
+		"name": "Nicole's key", "does": "Unlocks Nicole's house on the south street.",
+		"icon": preload("res://assets/menu/icons/key.svg"),
+	},
+	"key_church": {
+		"name": "Church key", "does": "Unlocks the church of Bagakay, west of the park.",
+		"icon": preload("res://assets/menu/icons/key.svg"),
+	},
+	"wristband": {
+		"name": "Wristband", "does": "WAIPU HOSPITAL. NICOLE. OCTOBER 14, 1988. She had kept it.",
+		"icon": preload("res://assets/menu/icons/film.svg"),
+	},
 	"bolt_cutters": {
 		"name": "Bolt cutters", "does": "Cuts one chain. The blades will not take a second.",
 		"icon": preload("res://assets/menu/icons/bolt_cutters.svg"),

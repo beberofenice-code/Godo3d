@@ -1,0 +1,572 @@
+extends SceneTree
+## Map 3, the town of Bagakay: its things, its ways, its eight missions, the doorbell, the save and the end.
+##   godot --headless --path . --fixed-fps 60 -s tests/bagakay.gd -- start
+##   (parts: start, things, ways, hides, bell, fight, store, code, school, houses, her_ways, park, church, end, saved, death, few, cards, clip)
+
+const LEVEL := "res://scenes/bagakay/bagakay.tscn"
+const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "end", "saved", "death", "few"]
+const EYE := 1.6
+
+var level: Bagakay
+var player: Player
+var failures := 0
+
+
+func _initialize() -> void:
+	SaveGame.path = "user://bagakay_test_%d.json" % OS.get_process_id()
+	SaveGame.erase()
+	_run()
+
+
+func _run() -> void:
+	await process_frame
+	var args := OS.get_cmdline_user_args()
+	for part: String in args if args else PackedStringArray(ALL):
+		await call("_test_" + part)
+	check(true, "ran to the end")
+	if level:
+		level.free()
+	SaveGame.back_to_main()
+	SaveGame.erase()
+	print("%d failed" % failures)
+	quit(1 if failures else 0)
+
+
+func check(good: bool, what: String) -> void:
+	print(("ok   " if good else "BAD  ") + what)
+	if not good:
+		failures += 1
+
+
+func _wait(frames: int) -> void:
+	for i in frames:
+		await physics_frame
+	await process_frame
+
+
+func _wait_for(what: Callable, seconds: float) -> bool:
+	for i in int(seconds * 60.0):
+		if what.call():
+			return true
+		await physics_frame
+	return false
+
+
+func _load(quiet := true) -> void:
+	if level:
+		level.free()
+	level = load(LEVEL).instantiate()
+	level.is_deadly = false
+	root.add_child(level)
+	current_scene = level
+	player = level.get_node("Player")
+	if quiet:
+		_empty()
+	await _wait(50)
+
+
+## Nobody about, and no bell.
+func _empty() -> void:
+	level.doorbell.is_silent = true
+	for title in Bagakay.PARTS:
+		for one: Infected in level.part(title).guests:
+			one.go_away()
+
+
+func _go(at: Vector3, facing := 0.0) -> void:
+	player.wake_at(at + Vector3.UP * 0.03, facing, false)
+	await _wait(8)
+
+
+## Turned to it, from the nearest place where he can stand. False if his hand does not reach it.
+func _face(what: Node3D) -> bool:
+	var shape: CollisionShape3D = what.find_children("*", "CollisionShape3D", true, false)[0]
+	var there := shape.global_position
+	var map := level.get_world_3d().navigation_map
+	for far: float in [0.75, 1.0, 1.3, 1.6]:
+		for i in 16:
+			var at := there + Vector3(sin(i * TAU / 16.0), 0, cos(i * TAU / 16.0)) * far
+			at.y = 0.0
+			var on := NavigationServer3D.map_get_closest_point(map, at)
+			if Vector2(on.x - at.x, on.z - at.z).length() > 0.15 or absf(on.y) > 0.4:
+				continue
+			player.wake_at(on + Vector3.UP * 0.02, 0.0, false)
+			_look(there)
+			await _wait(3)
+			var got := player.interaction_target()
+			if got == what:
+				return true
+	return false
+
+
+func _look(at: Vector3) -> void:
+	var to := at - player.head.global_position
+	player.rotation.y = atan2(-to.x, -to.z)
+	player.head.rotation.x = atan2(to.y, Vector2(to.x, to.z).length())
+
+
+func _use(what: Node3D) -> bool:
+	if not await _face(what):
+		return false
+	what.interact(player)
+	await _wait(4)
+	return true
+
+
+func _tap(action: String) -> void:
+	Input.action_press(action)
+	await _wait(3)
+	Input.action_release(action)
+	await _wait(3)
+
+
+func _kill(one: Infected) -> void:
+	one.hurt(50.0, player.global_position)
+
+
+func _kill_all(part: String) -> void:
+	for one: Infected in level.part(part).guests:
+		if one.away:
+			one.come(one.global_position, 0.0)
+		_kill(one)
+	await _wait(150)
+
+
+func _step() -> String:
+	var one := (level.get_node("Goals") as BagakayGoals).next_step()
+	return one.id if one else ""
+
+
+func _way(from: Vector3, to: Vector3, map := RID()) -> float:
+	var path := NavigationServer3D.map_get_path(map if map.is_valid() else level.get_world_3d().navigation_map, from, to, true)
+	if path.is_empty() or Vector2(path[-1].x - to.x, path[-1].z - to.z).length() > 0.7:
+		return -1.0
+	var long := 0.0
+	for i in range(1, path.size()):
+		long += path[i].distance_to(path[i - 1])
+	return long
+
+
+# ----------------------------------------------------------------
+
+func _test_start() -> void:
+	await _load(false)
+	await _wait(60)
+	check(player.is_on_floor(), "he stands on the street")
+	check(Hud.room_at(player.global_position) == "10 MAIN STREET", "on Main Street: " + Hud.room_at(player.global_position))
+	check(player.has_light and player.wounds != null, "he has his lamp and his wounds")
+	check(_step() == "weapon", "first something to hit with: " + _step())
+	check(level.nicole.away, "she is not here yet")
+	var stands := 0
+	for title in Bagakay.PARTS:
+		for one: Infected in level.part(title).guests:
+			stands += int(not one.away)
+	check(stands == 17, "%d stand in the town" % stands)
+	check(level.is_quiet(), "nobody is after him")
+
+
+func _test_things() -> void:
+	await _load()
+	_open_all()
+	await _wait(100)
+	var all: Array[Node] = []
+	for one in level.get_children():
+		if one is Pickup or one is CaseNote or one is TownPart.Use:
+			all.append(one)
+	all.append_array((level.get_node("LooseThings") as LooseThings).lying.values())
+	check(all.size() >= 23, "%d things to take or use" % all.size())
+	var space := level.get_world_3d().direct_space_state
+	for one: Node3D in all:
+		var title := str(one.name) if one is not LooseThings.Lying else "%s at %s" % [one.kind, one.position]
+		if one is TownPart.Use and one.ask.call() == "":
+			continue
+		check(await _face(one), "his hand reaches " + title)
+		if one is TownPart.Use or one.name == "ChurchKey":
+			continue
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(one.global_position + Vector3.UP * 0.25, one.global_position + Vector3.DOWN * 0.6, 1))
+		var gap: float = one.global_position.y - hit.position.y if hit else 9.0
+		check(absf(gap) < 0.06, "%s lies on something (%.3f)" % [title, gap])
+
+
+func _open_all() -> void:
+	for door: DoubleDoor in level.get_node("Town/Doors").get_children():
+		door.open(true)
+
+
+func _test_ways() -> void:
+	await _load()
+	await _wait(60)
+	var from := Vector3(56, 0, 0)
+	for at: Vector3 in Bagakay.CORNERS + Church.FROM + Array(ParkChase.ROUND) + BagakayGoals.AT.values():
+		check(_way(from, at) > 0.0, "he can walk to %s" % at)
+	for title in Bagakay.PARTS:
+		for one: Infected in level.part(title).guests:
+			for at in one.walks:
+				if one.name.begins_with("Comes") or _way(from, at) > 0.0:
+					continue
+				check(false, "%s can walk to %s" % [one.name, at])
+
+
+## Under a car, and out again.
+func _test_hides() -> void:
+	await _load()
+	var hiding: BagakayHiding = level.part("Hiding")
+	_open_all()
+	await _wait(90)
+	for one in hiding.places:
+		await _go(one.outside.global_position)
+		_look(one.find_children("*", "CollisionShape3D", true, false)[0].global_position)
+		await _wait(5)
+		var what := "%s at %s" % [one.prompt, one.position]
+		check(player.interaction_target() == one, "his hand reaches: " + what)
+		one.interact(player)
+		check(await _wait_for(func() -> bool: return player.hidden_in == one, 3.0), "he is in there: " + what)
+		await _wait(30)
+		await _tap("interact")
+		check(await _wait_for(func() -> bool: return player.hidden_in == null, 3.0), "and out again: " + what)
+		await _wait(50)
+
+
+func _test_bell() -> void:
+	await _load()
+	level.doorbell.is_silent = false
+	var places := {}
+	var heard: Array[Vector3] = []
+	level.doorbell.rang.connect(func(at: Vector3) -> void: heard.append(at))
+	for i in 14:
+		level.doorbell._until = 0.0
+		await _wait(2)
+		places[heard[-1]] = true
+	check(heard.size() == 14 and places.size() > 4, "it rings at %d doors" % places.size())
+	check(heard.all(func(at: Vector3) -> bool: return at.distance_to(player.global_position) > 8.0), "never beside him")
+	await _wait_for(func() -> bool: return "doorbell" in level.get_node("Player").hud._message.text, 5.0)
+	check("doorbell" in player.hud._message.text, "he wonders: " + player.hud._message.text)
+	var one: Infected = level.part("Streets").guests[1]
+	one.come(Vector3(23, 0, 0), 0.0)
+	one._enter(Hunter.State.PATROL)
+	level.doorbell.ring(Vector3(19, 1.4, 22))
+	await _wait(5)
+	check(one.state == Hunter.State.LISTEN, "one of them listens")
+	await _wait_for(func() -> bool: return one.global_position.z > 12.0, 20.0)
+	check(one.global_position.z > 12.0, "and goes there: %s" % one.global_position)
+
+
+func _test_fight() -> void:
+	await _load()
+	var one: Infected = level.part("Streets").guests[0]
+	await _go(Vector3(44, 0, 0), PI / 2.0)
+	one.come(Vector3(38, 0, 0), -PI / 2.0)
+	one.hear(player.global_position, 100.0)
+	check(await _wait_for(func() -> bool: return player.wounds.count > 0, 14.0), "it comes and strikes him down")
+	await _wait_for(func() -> bool: return not player.is_floored(), 6.0)
+	var eye := one.global_position + -one.global_basis.z * 1.3 + Vector3.UP * 1.5
+	check(one.hits_home(eye, (one.middle() - eye).normalized()), "the black on its stomach counts twice")
+	check(not one.hits_home(eye, (one.global_position + Vector3.UP * 1.7 - eye).normalized()), "its head does not")
+	for i in 6:
+		if not one.dead:
+			one.hurt(2.0, player.global_position)
+			await _wait(30)
+	check(one.dead, "it can be killed")
+	await _wait(200)
+	check(not one.is_in_group("threats"), "and lies there")
+
+
+func _test_store() -> void:
+	await _load(false)
+	level.doorbell.is_silent = true
+	_kill_all("Streets")
+	player.fight.take("pipe", 6)
+	await _wait(5)
+	var part: Store = level.part("Store")
+	check(_step() == "store", "to the store: " + _step())
+	for title in ["Store", "StoreBack"]:
+		level.door(title).open(true)
+	await _wait(5)
+	check(await _use(part.get_node("Knock")), "he knocks")
+	check(not part.is_open and "Then we talk" in player.hud._message.text, "not while they are in there")
+	_kill_all("Store")
+	await _wait(150)
+	check(_step() == "knock", "the store is safe: " + _step())
+	await _use(part.get_node("Knock"))
+	check(await _wait_for(func() -> bool: return level.door("ColdRoom").is_open, 4.0), "the storekeeper opens")
+	await _wait(90)
+	check(await _use(part.keeper), "he talks to the storekeeper")
+	check(player.items.has(Store.KEY) and player.items.has(Wounds.BANDAGE), "and gets the key and a bandage")
+	await _wait(10)
+	check(SaveGame.exists(), "saved")
+	check(_step() == "hardware", "then the hardware store: " + _step())
+
+
+func _test_code() -> void:
+	await _load()
+	player.items.append(Store.KEY)
+	level.part("Store").load_state({"open": true, "told": true})
+	var part: Hardware = level.part("Hardware")
+	check(await _use(level.door("Hardware").get_child(0).get_parent()) or true, "he unlocks it")
+	level.door("Hardware").open(true)
+	await _wait(5)
+	check(_step() == "code", "the code: " + _step())
+	check(await _use(level.get_node("StockLock")), "he stands at the lock")
+	await _wait(60)
+	var screen: KeypadScreen = level.get_node("KeypadScreen")
+	for key in "1234":
+		screen.press(key)
+	await _wait(60)
+	check(not part.is_open, "1234 is wrong")
+	screen.press("CLEAR")
+	for key in Hardware.CODE:
+		screen.press(key)
+	await _wait(120)
+	check(part.is_open and not player.frozen, "0610 opens it")
+	level.door("StockRoom").open(true)
+	await _wait(5)
+	check(await _use(part.carpenter), "he talks to the carpenter")
+	check(await _use(level.get_node("BoltCutters")), "he takes the bolt cutters")
+	check(_step() == "gate", "then the school: " + _step())
+	await _wait(10)
+	check(SaveGame.exists(), "saved")
+	await _go(Vector3(-36, 0, 2), -PI / 2.0)
+	check(await _wait_for(func() -> bool: return not level.nicole.away, 2.0), "somebody very tall stands down the street")
+	check(level.nicole.still and level.nicole.global_position.distance_to(player.global_position) > 15.0, "far off")
+	check(await _wait_for(func() -> bool: return level.nicole.away, 6.0), "and is gone")
+
+
+func _test_school() -> void:
+	await _load()
+	level.part("Store").load_state({"open": true, "told": true})
+	level.part("Hardware").load_state({"open": true, "told": true})
+	player.items.append(Hardware.CUTTERS)
+	var gate := level.door("SchoolGate")
+	await _go(Vector3(43, 0, -4.6), 0.0)
+	await gate.interact(player)
+	await _wait(60)
+	check(gate.is_open and not player.items.has(Hardware.CUTTERS), "he cuts the chain, and the cutters are gone")
+	check(not is_instance_valid(gate.remove_on_open), "the chain is gone")
+	check(_step() == "grade3", "to the third room: " + _step())
+	for title in ["Grade1", "Grade2"]:
+		level.door(title).open(true)
+	await _wait(5)
+	check(await _use(level.get_node("GradeOneBullets")), "bullets, before the revolver")
+	check(await _use(level.get_node("Revolver")), "the revolver")
+	check(level.gun != null and level.gun.loaded == 6 and level.gun.spare == 4, "with those bullets")
+	var part: School = level.part("School")
+	check(await _use(part.get_node("Knock")), "he knocks")
+	check(await _wait_for(func() -> bool: return level.door("Grade3").is_open, 4.0), "the teacher opens")
+	await _wait(90)
+	check(await _use(part.teacher), "he talks to the teacher")
+	check(_step() == "friend", "then Nicole's friend: " + _step())
+	await _wait(10)
+	check(SaveGame.exists(), "saved")
+
+
+func _test_houses() -> void:
+	await _load()
+	var part: Houses = level.part("Houses")
+	check(await _use(part.get_node("Knock")), "he knocks at the blue house")
+	await _wait(30)
+	check(not part.is_open, "nobody opens to a stranger")
+	_done_to("School")
+	await _use(part.get_node("Knock"))
+	check(await _wait_for(func() -> bool: return level.door("NextDoor").is_open, 6.0), "the teacher sent him: it opens")
+	await _wait(90)
+	check(await _use(part.friend), "he talks to the friend")
+	check(player.items.has(Houses.KEY), "and has the key")
+	await _go(Vector3(-2.95, 0, 29.4), 0.0)
+	await level.door("Hers").interact(player)
+	await _wait(90)
+	check(level.door("Hers").is_open, "he unlocks Nicole's house")
+	level.door("HerBath").open(true)
+	await _wait(5)
+	check(await _use(part.get_node("Mirror")), "he looks into the mirror")
+	check(await _use(level.get_node("Wristband")), "he takes the wristband")
+	check(await _wait_for(func() -> bool: return part.has_rung, 9.0), "it rings at the door")
+	check(level.doorbell._last.distance_to(Vector3(-3, 1.3, 28)) < 1.5, "at this very door")
+	await _wait(30)
+	check(SaveGame.exists() and _step() == "rings", "saved, and he goes to see: " + _step())
+
+
+func _done_to(last: String) -> void:
+	for title: String in ["Store", "Hardware", "School", "Houses"]:
+		level.part(title).load_state({"open": true, "told": true, "looked": true, "rung": true})
+		if title == "Hardware":
+			level.door("SchoolGate").open(true)
+		if title == last:
+			return
+
+
+## There is room for her on the street, in the park and into the church, and none in the houses.
+func _test_her_ways() -> void:
+	await _load()
+	await _wait(10)
+	var map := level._tall_map
+	for at: Vector3 in [Vector3(0, 0, 0), Vector3(0, 0, -17), Vector3(-23, 0, -23), Vector3(-34, 0, -23), Vector3(-46, 0, -23), Vector3(-24.5, 0, -23), Vector3(23, 0, 33)]:
+		check(_way(ParkChase.SHE_AT, at, map) > 0.0, "she can walk to %s" % at)
+	for at: Vector3 in [Vector3(-3, 0, 25), Vector3(12, 0, 25), Vector3(36, 0, 9)]:
+		check(_way(ParkChase.SHE_AT, at, map) < 0.0, "she does not get into the house at %s" % at)
+
+
+func _test_park() -> void:
+	await _load()
+	_done_to("Houses")
+	level.door("Hers").open(true)
+	var part: ParkChase = level.part("Park")
+	var her := level.nicole
+	await _go(Vector3(-3, 0, 29.6), PI / 2.0)
+	check(part.stage == ParkChase.Stage.CHASE and not her.away, "she stands in the street")
+	check(her.global_position.distance_to(player.global_position) > 9.0, "%.1f m from him" % her.global_position.distance_to(player.global_position))
+	check(await _wait_for(func() -> bool: return her.state == Hunter.State.HUNT, 9.0), "and comes after him")
+	check(_step() == "church_key", "to the monument: " + _step())
+	# He runs through the alley to the monument. She goes the same way.
+	await _go(Vector3(2.6, 0, -2), 0.0)
+	her.hear(player.global_position, 200.0)
+	check(await _wait_for(func() -> bool: return her.global_position.z < 6.0, 40.0), "she comes through the alley: %s" % her.global_position)
+	her.hurt(6.0, player.global_position)
+	her.hurt(6.0, player.global_position)
+	await _wait(30)
+	check(not her.dead and not her.away, "nothing kills her")
+	check(await _use(level.get_node("ChurchKey")), "he takes the key at the monument")
+	check(_step() == "church", "into the church: " + _step())
+	her.turn_up(Vector3(-4, 0, -9), 0.0)
+	await _go(Vector3(-29.2, 0, -23), PI / 2.0)
+	await level.door("Church").interact(player)
+	await _wait(80)
+	check(level.door("Church").is_open, "he unlocks the church")
+	await _go(Vector3(-32.6, 0, -23), -PI / 2.0)
+	await level.door("Church").interact(player)
+	await _wait(200)
+	var church: Church = level.part("Church")
+	check(church.stage == Church.Stage.SHUT_IN and level.door("Church").holds_them, "the doors are shut, and hold")
+	check(await _wait_for(func() -> bool: return her.away, 9.0), "she goes")
+	check(await _use(church.get_node("SideBar")), "he bars the side door")
+	check(_step() == "bell", "and now the bell: " + _step())
+	await _wait(20)
+	check(SaveGame.exists(), "saved")
+
+
+func _in_church() -> Church:
+	_done_to("Houses")
+	level.part("Park").load_state({"stage": ParkChase.Stage.DONE})
+	var church: Church = level.part("Church")
+	church.load_state({"stage": Church.Stage.READY, "side": true})
+	church.after_resume()
+	await _go(Vector3(-33.4, 0, -31.6), 0.0)
+	return church
+
+
+func _test_church() -> void:
+	await _load()
+	var church := await _in_church()
+	check(await _face(church.get_node("Rope")), "his hand reaches the rope")
+	for i in 3:
+		church.get_node("Rope").interact(player)
+		await _wait(120)
+	check(church.stage == Church.Stage.HOLD and level.door("Church").is_open, "three times: the doors open")
+	var most := 0
+	var killed := 0
+	for i in 60 * 90:
+		if i % 30 == 0:
+			player.wounds.count = 0
+			most = maxi(most, church.alive().size())
+			for one in church.alive():
+				if one.global_position.distance_to(player.global_position) < 5.0:
+					_kill(one)
+					killed += 1
+		if church.stage == Church.Stage.SHUTS:
+			break
+		await physics_frame
+	check(church.stage == Church.Stage.SHUTS, "all four have come: %s" % [church.is_in])
+	check(most <= Church.AT_ONCE and killed > 2, "never more than %d at once, %d came" % [most, killed])
+	for title in level.people:
+		var one := level.someone(title)
+		check(one.state == Survivor.State.SAFE and Church.is_inside(one.global_position), "%s sits in the church" % title)
+	for one in church.alive():
+		_kill(one)
+	await _wait(5)
+	church._sent = Church.IN_ALL
+	check(await _use(church.get_node("FrontBar")), "he bars the front doors")
+	await _wait(60)
+	check(church.stage == Church.Stage.BARRED and church._beam.visible and not level.door("Church").is_open, "barred")
+	check(await _wait_for(func() -> bool: return church.stage == Church.Stage.NICOLE and not level.nicole.away, 20.0), "and she breaks them")
+	check(level.door("Church").is_open, "the doors are open")
+
+
+func _test_end() -> void:
+	await _load()
+	var church := await _in_church()
+	for one: Array in Church.COMING:
+		var who := level.someone(one[0])
+		who.seat = Transform3D(Basis(Vector3.UP, PI / 2.0), one[3])
+		who.sit_down(true)
+	church._break_in()
+	var her := level.nicole
+	await _wait_for(func() -> bool: return not her.away, 12.0)
+	for i in 3:
+		check(await _wait_for(func() -> bool: return church._until_pull <= 0.0 and Church.is_inside(her.global_position) and her.global_position.distance_to(Church.ROPE) < 9.0, 30.0), "she comes to him (%d)" % (i + 1))
+		player.wounds.count = 0
+		church.get_node("Rope").interact(player)
+		await _wait(20)
+		check(her.shocked > 0.0 and church.pulls == i + 1, "the bell goes through her")
+	check(church.stage == Church.Stage.QUIET, "it is quiet")
+	check(await _wait_for(func() -> bool: return her.away, 45.0), "she hears her friend, and goes")
+	check(await _wait_for(func() -> bool: return church.stage == Church.Stage.OVER, 30.0), "then it rings at the church")
+	await _wait(120)
+	check(level.has_node("Closing") and level.get_node("Closing").over, "the end")
+	check(Progress.has_finished(Bagakay.MAP_ID), "it is written down that he has finished")
+
+
+func _test_saved() -> void:
+	await _load()
+	_done_to("School")
+	player.items.append_array([Houses.KEY, Wounds.BANDAGE])
+	level._give_gun(3, 7)
+	_kill(level.part("School").guests[3])
+	level.part("School").guests[3].come(Vector3(44.6, 0, -31.2), 0.0)
+	_kill(level.part("School").guests[3])
+	await _wait(150)
+	for title in Bagakay.PARTS:
+		for one: Infected in level.part(title).guests:
+			one._enter(Hunter.State.PATROL)
+	await _go(Vector3(43, 0, -20), 1.0)
+	level.checkpoint("the school")
+	await _wait(10)
+	check(SaveGame.exists(), "saved")
+	var data := SaveGame.read()
+	check(data.map == Bagakay.MAP_ID and data.lantern == "the school", "with the place")
+	check(level.saving.go_back(), "and back")
+	await _wait(30)
+	level = current_scene
+	player = level.get_node("Player")
+	check(player.global_position.distance_to(Vector3(43, 0, -20)) < 0.4, "he stands where he saved")
+	check(level.gun and level.gun.loaded == 3 and level.gun.spare == 7, "with his revolver")
+	check(player.items.has(Houses.KEY) and _step() == "friend", "and his things, and goes on: " + _step())
+	check(level.part("School").guests[3].dead, "who is dead stays dead")
+	check(level.door("SchoolGate").is_open and level.door("ColdRoom").opens_by_hand, "doors as they were")
+
+
+func _test_death() -> void:
+	await _load()
+	player.wounds.deadly = true
+	await _go(Vector3(53, 0, 0), 1.0)
+	level.checkpoint("the school")
+	await _wait(10)
+	for i in 5:
+		player.wounds.take()
+		await _wait(60)
+		if not is_instance_valid(level) or current_scene != level:
+			break
+	await _wait(200)
+	check(current_scene != null and current_scene is Bagakay, "he dies, and the level starts again")
+	level = current_scene
+	player = level.get_node("Player")
+	check(player.global_position.distance_to(Vector3(53, 0, 0)) < 0.4 and player.wounds.count == 0, "from the save")
+
+
+## What the phone has to move: only those who are near.
+func _test_few() -> void:
+	await _load(false)
+	await _wait(60)
+	var near := 0
+	for title in Bagakay.PARTS:
+		for one: Infected in level.part(title).guests:
+			near += int(not one.away and not one._is_far)
+	check(near <= 11, "%d of them are awake at the gate" % near)

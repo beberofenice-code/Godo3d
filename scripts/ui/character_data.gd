@@ -28,6 +28,8 @@ const ELSEWHERE_NOTE := "Not in this hospital"
 @export var model_scene: PackedScene
 ## His story plays here, not on the map that was picked.
 @export var own_map: MapData
+## The map_id of others he is the one for.
+@export var also_on: Array[String] = []
 
 @export_group("Co-op")
 ## His body in a match, where nobody is locked.
@@ -38,6 +40,11 @@ const ELSEWHERE_NOTE := "Not in this hospital"
 
 func can_play() -> bool:
 	return model_scene != null and _is_unlocked() and (own_map == null or own_map.can_enter())
+
+
+## That map is his.
+func belongs_to(map: MapData) -> bool:
+	return map != null and (own_map == map or map.map_id in also_on)
 
 
 ## What the card says while it is locked.

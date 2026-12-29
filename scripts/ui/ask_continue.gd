@@ -1,6 +1,6 @@
 class_name AskContinue
 extends ColorRect
-## Before Craben starts, if it has been saved there: go on, or start again. Starting again leaves the save alone until the
+## Before a map with a save of its own starts, like Craben, if it has been saved there: go on, or start again. Starting again leaves the save alone until the
 ## level saves the next time.
 
 signal answered(goes_on: bool)
@@ -14,14 +14,14 @@ static func over(menu: MenuScreen, map_id: String) -> AskContinue:
 	if save.is_empty():
 		return null
 	var one := AskContinue.new()
-	one._build(save.lantern)
+	one._build((load(SaveGame.map_path(map_id)) as MapData).display_name.to_upper(), save.lantern)
 	menu.add_child(one)
 	Sounds.wire(one)
 	menu.focus(one._go_on)
 	return one
 
 
-func _build(place: String) -> void:
+func _build(title: String, place: String) -> void:
 	name = "AskContinue"
 	color = Color(0.0196, 0.0275, 0.0392, 0.8)
 	theme = preload("res://assets/menu/menu_theme.tres")
@@ -35,7 +35,7 @@ func _build(place: String) -> void:
 	var lines := VBoxContainer.new()
 	lines.add_theme_constant_override("separation", 14)
 	panel.add_child(lines)
-	for text: Array in [[&"Title", "CRABEN HOSPITAL"], [&"Body", "Your last save is at %s." % place]]:
+	for text: Array in [[&"Title", title], [&"Body", "Your last save is at %s." % place]]:
 		var label := Label.new()
 		label.theme_type_variation = text[0]
 		label.text = text[1]

@@ -1,0 +1,151 @@
+class_name Nicole
+extends Sleepless
+## Nicole, an hour after she went into the bathroom: her eyes all black, far too tall, scratched all over, and four dark limbs
+## with hands on them out of her back. Nothing in Bagakay kills her. A blow makes her stagger, and only the bell of the church
+## makes her stop, see scripts/bagakay/church.gd. She is too tall for the doors of houses.
+
+signal went
+
+## She walks on a map of her own, tools/bagakay/bake_navigation.gd.
+const WAYS := preload("res://scenes/bagakay/navigation_tall.res")
+## Her limbs meet him from so far, in m.
+const LIMBS := 2.5
+const BELL_HURTS := 4.2
+## In a corner she would never come out of, in s.
+const GONE_AFTER := 20.0
+const SCREAMS_EVERY := 9.0
+
+## She goes there and cares for nobody.
+var leaves_to := Vector3.INF
+
+var _then: Array[Vector3] = []
+var _leaves_for := 0.0
+var _until_scream := 0.0
+
+@onready var _scream: AudioStreamPlayer3D = $Scream
+
+
+func _init() -> void:
+	super()
+	walk_speed = 1.05
+	search_speed = 1.7
+	hunt_speed = 2.85
+	walk_pace = 1.47
+	hunt_pace = 4.2
+	hunts_above = 1.9
+	turns = 3.4
+	broad = true
+	reach = 2.2
+	comes_close = 1.35
+	life = 9.0
+	blow_start = 0.58
+	blow_end = 0.96
+	blow_reach = LIMBS
+	blow_wide = 0.75
+	light_at = Vector3(0, -0.154, 0.196)
+	light_wide = 0.36
+	light_energy = 0.16
+	reels = 0.6
+	shrugs = 1.6
+	eyes = 2.3
+	length = 2.5
+	cry = load("res://assets/characters/bagakay/sounds/nicole_hurt.wav")
+
+
+func _ready() -> void:
+	super()
+	drinks = false
+
+
+## The level gives her the ways on which there is room for her.
+func walk_on(map: RID) -> void:
+	_agent.set_navigation_map(map)
+
+
+func may_go() -> bool:
+	return false
+
+
+func first_hit() -> String:
+	return "She hardly feels it. Run."
+
+
+func scream() -> void:
+	_scream.pitch_scale = randf_range(0.95, 1.05)
+	_scream.play()
+	if player.global_position.distance_to(global_position) < 14.0:
+		player.jolt(Vector3(0.025, 0.015, 0.03))
+
+
+func _enter(next: State) -> void:
+	super(next)
+	if next == State.HUNT and _until_scream <= 0.0:
+		_until_scream = SCREAMS_EVERY
+		scream()
+
+
+func _physics_process(delta: float) -> void:
+	_until_scream -= delta
+	if leaves_to != Vector3.INF and not away and shocked <= 0.0:
+		_leave(delta)
+		return
+	super(delta)
+
+
+## The bell goes through her.
+func shake(seconds := BELL_HURTS) -> void:
+	shock(seconds)
+	scream()
+
+
+## Along these places, and gone at the last one.
+func leave(along: Array[Vector3]) -> void:
+	still = false
+	shocked = 0.0
+	_then = along.duplicate()
+	leaves_to = _then.pop_front()
+	_leaves_for = 0.0
+	_enter(State.PATROL)
+	_set_solid()
+
+
+func _leave(delta: float) -> void:
+	_move(_toward(leaves_to, 1.3), delta)
+	_animate()
+	_place_parts(delta)
+	_leaves_for += delta
+	if _flat_distance(leaves_to) < 1.2 and _then:
+		leaves_to = _then.pop_front()
+	elif _flat_distance(leaves_to) < 1.2 or _stuck > 5.0 or _leaves_for > GONE_AFTER:
+		leaves_to = Vector3.INF
+		go_away()
+		went.emit()
+
+
+## Only seen, far off, and gone when he looks again.
+func stand_there(at: Vector3, facing: float) -> void:
+	turn_up(at, facing)
+	still = true
+	_set_solid()
+	_animations.play("Idle")
+
+
+## Bent over, and then all of it unfolds.
+func rise() -> void:
+	still = true
+	_set_solid()
+	_animations.speed_scale = 1.0
+	_animations.play("Rise")
+	_wake.play()
+
+
+func _still() -> String:
+	return "Rise" if _animations.current_animation == "Rise" and _animations.current_animation_position < 3.7 else "Idle"
+
+
+func save_state() -> Dictionary:
+	return {"dead": false}
+
+
+func load_state(_state: Dictionary) -> void:
+	pass
