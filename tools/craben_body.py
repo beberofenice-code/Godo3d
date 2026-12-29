@@ -12,9 +12,9 @@ only = lambda b: {b: 1.}
 
 
 class Body:
-    def __init__(self, seed, moved=None):
-        """moved: {bone: pivot}, for arms that are longer or sit elsewhere."""
-        self.bones = [(n, p, tuple((moved or {}).get(n, at))) for n, p, at in human.bones()]
+    def __init__(self, seed, moved=None, more=None):
+        """moved: {bone: pivot}, for arms that are longer or sit elsewhere. more: bones he has besides."""
+        self.bones = [(n, p, tuple((moved or {}).get(n, at))) for n, p, at in human.bones()] + (more or [])
         self.sk, self.m = Skeleton(self.bones), Mesh(seed=seed)
         self.feet = human.legs()
         self.moves = human.Moves(self.feet, .92)
@@ -110,7 +110,7 @@ class Body:
                     lambda p: blend(blend(only('UpperChest'), only('Neck'), smooth((p[1] - 1.45) / .06)), only('Head'), smooth((p[1] - 1.555) / .05 + .5)), n=9, caps=(False, False))
 
     def head(self, flesh=SKIN, where=(0, 0, 0), size=1., weights=None, eyes='open', mouth=True, brow=None):
-        """where: moved so far, seen from its place on the neck. eyes: open, wide, shut, frown."""
+        """where: moved so far, seen from its place on the neck. eyes: open, wide, shut, frown, black."""
         m, o, W = self.m, np.array(where, float), weights or only('Head'); c = np.array([0, 1.65, 0])
         P = lambda p: c + (np.asarray(p, float) - c) * size + o
         m.loft([(tuple(P(q)), w * size, f * size, b * size) for q, w, f, b in self.SKULL], lambda j, a: shade(flesh, (-.22 if j in (1, 2) and (30 < a < 80 or 280 < a < 330) else 0) - (.12 if 60 < a < 300 else 0)), W, n=14 if size > .8 else 9, power=2.4)
@@ -121,7 +121,10 @@ class Body:
         m.tri((P((-.013, 1.618, .078)), P((.013, 1.618, .078)), P((0, 1.622, .103))), shade(flesh, -.26), W, out_dir=(0, -1, .3))
         for s in (-1, 1):
             m.tri((P((s * .013, 1.618, .078)), P((0, 1.622, .103)), P((0, 1.676, .082))), shade(flesh, -.14 if s > 0 else .02), W, out_dir=(s, 0, .6)); x, y = s * .034, 1.664
-            if eyes == 'shut':
+            if eyes == 'black':
+                # Of Bagakay: black from lid to lid, and wet.
+                spot(x, y, .030, .027, .0020, shade(flesh, -.55)); spot(x, y, .0225, .0215, .0045, '#050406'); m.box(face(x + s * .006, y + .008, .0075), (.005 * size, .004 * size, .002 * size), '#8e8a94', W)
+            elif eyes == 'shut':
                 spot(x, y, .024, .018, .0025, shade(flesh, -.45)); m.box(face(x, y - .004, .006), (.036 * size, .005 * size, .005 * size), AMBER, W, euler(y=s * 14, z=s * 6), material='glow')
             else:
                 k = 1.2 if eyes == 'wide' else 1.; spot(x, y, .026 * k, .025 * k, .0020, shade(flesh, -.62)); spot(x, y, .0195 * k, .0195 * k, .0045, AMBER, 'glow'); spot(x, y, .0042, .0046, .0075, DARK)
