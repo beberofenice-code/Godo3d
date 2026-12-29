@@ -17,6 +17,8 @@ var shift: ShiftDirector
 
 
 func _initialize() -> void:
+	# Others play at the same time, and one of them may save.
+	SaveGame.path = "user://save_shift_%d.json" % OS.get_process_id()
 	await process_frame
 	await process_frame
 	var args := OS.get_cmdline_user_args()

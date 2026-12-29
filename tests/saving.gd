@@ -387,7 +387,7 @@ func _test_sizes() -> void:
 					if button.is_visible_in_tree():
 						var area := button.get_global_rect()
 						areas.append(area.grow_individual(0, 8, 0, 8) if button is TallTouchButton else area)
-				var good := areas.size() == (2 if asking else 5 + 2 * test_build)
+				var good := areas.size() == (2 if asking else 6 + test_build)
 				for i in areas.size():
 					good = good and areas[i].size.y >= TOUCH and root.get_visible_rect().encloses(areas[i])
 					for j in i:
