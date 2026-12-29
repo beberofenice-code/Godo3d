@@ -128,6 +128,10 @@ func is_fighting() -> bool:
 	return stage == Stage.FIGHT
 
 
+func lets_hide() -> bool:
+	return stage == Stage.FIGHT or not is_fighting()
+
+
 func in_ward(at: Vector3) -> bool:
 	return at.y > 7.0 and WARD.has_point(Vector2(at.x, at.z))
 

@@ -30,6 +30,7 @@ const DOOR_WAIT := 1.3
 const LISTENS_THERE := 5.0
 const BREATHES_IN: Array[float] = [0.9, 3.2]
 const LISTENS_FROM := 1.6
+const IN_THERE := 0.5
 ## Woken by the end of the tone, it needs this long to see and hear again.
 const COMES_ROUND := 3.0
 
@@ -509,6 +510,9 @@ func _bend_back() -> void:
 
 ## Something made a sound that carries this many metres.
 func hear(at: Vector3, carries: float) -> void:
+	# In there nobody hears him, not even whoever calls them all to him.
+	if player and player.hidden_in and at.distance_to(player.global_position) < IN_THERE:
+		return
 	if away or still:
 		if asleep or _other_floor(at) or not could_hear(at, carries):
 			return

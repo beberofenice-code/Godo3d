@@ -29,6 +29,11 @@ func is_fighting() -> bool:
 	return false
 
 
+## May he hide now? Not from a boss, and not while he has to hold out. Where many small ones are after him he may.
+func lets_hide() -> bool:
+	return not is_fighting()
+
+
 ## Somebody who is not here yet. His name is for the save.
 func guest(scene: PackedScene, title: String) -> Hunter:
 	var one: Hunter = scene.instantiate()

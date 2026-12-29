@@ -4,7 +4,7 @@ extends Node3D
 ## and the 20 missions of docs/story/craben_missions.md: find a light, and kill the first of the sleepless are here, the others
 ## in scripts/craben, in this order: films.gd, guard_room.gd, duty_room.gd, archive.gd, generator_room.gd, steam_room.gd,
 ## brian_fight.gd, doc_chase.gd, lounge.gd, nursery.gd, icu.gd, recovery.gd, laboratory.gd, free_ward.gd, director.gd,
-## chapel.gd, sealed_room.gd, last_run.gd.
+## chapel.gd, sealed_room.gd, last_run.gd. hiding.gd is for all of them.
 ## tools/craben makes the building.
 ##
 ## It saves by itself after each step, into a file of its own, as soon as nobody is after him. There are no lanterns here.
@@ -22,7 +22,7 @@ const TOP := 6.0
 const SEES_UP := 3.2
 const SEES_DOWN := 3.0
 ## Missions 8 to 20.
-const PARTS: Array[String] = ["SteamRoom", "BrianFight", "DocChase", "Lounge", "Nursery", "IntensiveCare", "Recovery", "Laboratory", "FreeWard", "Director", "Chapel", "SealedRoom", "LastRun"]
+const PARTS: Array[String] = ["SteamRoom", "BrianFight", "DocChase", "Lounge", "Nursery", "IntensiveCare", "Recovery", "Laboratory", "FreeWard", "Director", "Chapel", "SealedRoom", "LastRun", "Hiding"]
 
 const OPENING := "res://scenes/clip/craben_opening.tscn"
 const NAME := "CRABEN HOSPITAL"
@@ -241,6 +241,11 @@ func is_quiet() -> bool:
 ## A fight of missions 8 to 20 goes on.
 func is_busy() -> bool:
 	return PARTS.any(func(title: String) -> bool: return part(title).is_fighting())
+
+
+## A boss is after him, or he has to hold out: no time to hide. In the other fights the many small ones may lose him.
+func is_hunt() -> bool:
+	return $DutyRoom.stage == DutyRoom.Stage.CHASE or $GeneratorRoom.stage == GeneratorRoom.Stage.HOLD or PARTS.any(func(title: String) -> bool: return not part(title).lets_hide())
 
 
 func floor_name() -> String:

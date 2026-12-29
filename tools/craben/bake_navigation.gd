@@ -1,6 +1,6 @@
 extends SceneTree
 ## Bakes where the monsters of Craben can walk. Doors count as open: who comes to one opens it, or stops at a locked one.
-## Run it again after tools/craben/build_floor.gd:
+## Run it again after tools/craben/build_floor.gd and tools/craben/hiding.py:
 ##   godot --headless --path . -s tools/craben/bake_navigation.gd
 
 ## The floors and how high they lie, and the stairs between them. One map for all, so that they can come after him.
@@ -26,6 +26,9 @@ func _initialize() -> void:
 		for shut: String in ["Hair", "Gate"]:
 			if stairs.has_node(shut):
 				stairs.get_node(shut).free()
+	for place: Array in HidingPlaces.ALL:
+		if place[0] == "locker":
+			house.add_child(CrabenHiding.solid(place))
 	for i in 3:
 		await physics_frame
 	var map := NavigationMesh.new()

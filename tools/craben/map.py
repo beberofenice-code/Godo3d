@@ -5,7 +5,7 @@
 """
 import os, sys
 from PIL import Image, ImageDraw
-import check, draw
+import check, draw, hiding
 from plan import *
 
 AREA = (-34, -42, 34, 2); PER = 20
@@ -25,4 +25,8 @@ for q in DOORS:
     if q.floor != f or q.kind in ('bricked', 'crawl'): continue
     g = q.width / 2; box(*((q.x - g, q.z - .2, q.x + g, q.z + .2) if q.along == 'x' else (q.x - .2, q.z - g, q.x + .2, q.z + g)), GROUND)
     if q.kind != 'open': box(*((q.x - g, q.z - .08, q.x + g, q.z + .08) if q.along == 'x' else (q.x - .08, q.z - g, q.x + .08, q.z + g)), '#c08a4a')
+# Where he can hide, see hiding.py: a green mark.
+for h in hiding.places():
+    if h['floor'] == f:
+        w, e = max(h['w'], .8) / 2, max(h['d'], .8) / 2; box(h['x'] - w, h['z'] - e, h['x'] + w, h['z'] + e, '#0f2a1d'); box(h['x'] - w + .1, h['z'] - e + .1, h['x'] + w - .1, h['z'] + e - .1, '#62e0a0')
 im.save(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'craben', f'map_{f.lower()}.png'))

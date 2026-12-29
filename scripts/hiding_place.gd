@@ -20,6 +20,9 @@ const TOO_NEAR := 1.2
 @export var left_leaf: Node3D
 @export var right_leaf: Node3D
 
+## Returns why he may not hide now, or "". Craben has reasons of its own, see scripts/craben/hiding.gd.
+var why_not := Callable()
+
 const LEAF_OPENS := deg_to_rad(105.0)
 const LEAF_SECONDS := 0.28
 
@@ -30,6 +33,10 @@ func get_prompt(player: Player) -> String:
 
 func interact(player: Player) -> void:
 	if player.frozen:
+		return
+	var why: String = why_not.call() if why_not.is_valid() else ""
+	if why:
+		player.hud.show_message(why)
 		return
 	for threat in get_tree().get_nodes_in_group("threats"):
 		if threat.threat() >= 1.0:

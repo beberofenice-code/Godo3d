@@ -67,6 +67,10 @@ func is_fighting() -> bool:
 	return stage == Stage.FIGHT
 
 
+func lets_hide() -> bool:
+	return true
+
+
 func _ask_cup() -> String:
 	return "Look into the cup" if not opened else ""
 

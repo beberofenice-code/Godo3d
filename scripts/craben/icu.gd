@@ -68,6 +68,10 @@ func is_fighting() -> bool:
 	return stage == Stage.FIGHT
 
 
+func lets_hide() -> bool:
+	return true
+
+
 # ---------------------------------------------------------------- the paddles
 
 func _ask_cart(_which: int) -> String:

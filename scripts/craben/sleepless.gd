@@ -146,6 +146,12 @@ func _stand_stiff(delta: float) -> void:
 	_unseen = 0.0
 
 
+## In front of the place where Harry hides.
+func _breathe_in() -> void:
+	_wake.pitch_scale = randf_range(0.72, 0.84)
+	_wake.play()
+
+
 func _still() -> String:
 	return "Drink" if drinks else "Idle"
 

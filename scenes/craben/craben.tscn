@@ -35,6 +35,7 @@
 [ext_resource type="Script" path="res://scripts/craben/chapel.gd" id="41"]
 [ext_resource type="Script" path="res://scripts/craben/sealed_room.gd" id="42"]
 [ext_resource type="Script" path="res://scripts/craben/last_run.gd" id="43"]
+[ext_resource type="Script" path="res://scripts/craben/hiding.gd" id="44"]
 [ext_resource type="PackedScene" path="res://scenes/craben/light_box_screen.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/craben/keypad_screen.tscn" id="14"]
 
@@ -184,6 +185,10 @@ player = NodePath("../Player")
 
 [node name="LastRun" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("43")
+player = NodePath("../Player")
+
+[node name="Hiding" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("44")
 player = NodePath("../Player")
 
 [node name="LightBoxScreen" parent="." instance=ExtResource("13")]

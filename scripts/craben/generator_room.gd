@@ -17,8 +17,9 @@ const WIDE := "x 1 -30"
 const SMALL: Array[String] = ["z 6 -36_5", "z -4 -36_5"]
 const BOLTED_SAYS := "Bolted from inside."
 
-const DRAGGER := preload("res://scenes/characters/dragger.tscn")
-const SLEEPLESS := preload("res://scenes/characters/sleepless.tscn")
+## Paths: the scenes name this script again, by way of the level.
+const DRAGGER := "res://scenes/characters/dragger.tscn"
+const SLEEPLESS := "res://scenes/characters/sleepless.tscn"
 
 const NO_FUEL := "It coughs once. There is no fuel. The pipe comes from the pump room."
 const NO_FUSE := "The holder beside the crank is empty. It needs a fuse."
@@ -142,7 +143,7 @@ func lay_out() -> void:
 	_engine.position = ENGINE
 	add_child(_engine)
 	for i in COMES.size():
-		var one: Hunter = (DRAGGER if COMES[i][1] == "dragger" else SLEEPLESS).instantiate()
+		var one: Hunter = (load(DRAGGER if COMES[i][1] == "dragger" else SLEEPLESS) as PackedScene).instantiate()
 		one.name = "Guest%d" % (i + 1)
 		one.player = player
 		add_child(one)
