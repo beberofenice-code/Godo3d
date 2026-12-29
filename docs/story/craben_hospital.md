@@ -31,7 +31,7 @@ Only one at a time hunts you.
 
 ## You: Harry (proposal)
 
-The player is Harry, the man who pulled Aliebel out of the sea. On the evening of Friday, October 14, 1988 a woman calls him: "He is asking for you. Come to Craben." It is Fiona. She spares him, because he is the only one who helped. The 20 missions are in `craben_missions.md`.
+The player is Harry, the man who pulled Aliebel out of the sea. On the evening of Monday, October 14, 1985 a woman calls him: "He is asking for you. Come to Craben." It is Fiona. She spares him, because he is the only one who helped. The 20 missions are in `craben_missions.md`.
 
 Here one can fight, unlike in Waipu. Five kinds of infected can be killed: the sleepless, the draggers, the kettles, the orderlies and the spills. Sheet: `docs/sketches/craben/08_fighting.svg`.
 
@@ -50,23 +50,24 @@ All powers and numbers are a proposal until they are tried in the game.
 
 ## The last days, and Waipu
 
-Craben does not lead straight into Waipu. Between the two lies a story of its own, how Waipu got infected and was abandoned. The maker of the game has a script for it, which is not in here yet. The proposal that Harry brings the infected patient to Waipu himself is dropped.
+By the maker of the game: three years have passed since Craben, and only a few people survived. One of the survivors had been infected with the virus. For three years it lay dormant and caused him no problems. Now it begins to take over his body. He realizes what is happening, and at once seeks surgery at Waipu Hospital, under the care of Dr. Jose.
 
-| Day (proposal) | At Craben |
+So Craben does not lead straight into Waipu: three years lie between them.
+
+| Day (proposal) | What happens |
 |---|---|
-| Tue 11 Oct 1988 | Dr. Clara's first day |
-| Wed 12 Oct | The newborn is gone. At night, the coffee |
-| Thu 13 Oct | The doctors change |
-| Fri 14 Oct | Harry gets out, and the house comes down |
+| Sun 8 Sep 1985 | Aliebel dies at Craben |
+| Fri 11 Oct 1985 | Dr. Clara's first day |
+| Sat 12 Oct | The newborn is gone. At night, the coffee |
+| Sun 13 Oct | The doctors change |
+| Mon 14 Oct | Harry gets out, and the house comes down |
+| Fri 14 Oct 1988 | The survivor asks Dr. Jose for surgery at Waipu: case 14 |
+| December 1988 | Map 1 |
 
-Also proposed: the ritual took place in a walled-up room in the basement of Craben, and the monster has its nest in the old cistern under the courtyard.
+Also proposed: the ritual took place in a walled-up room in the basement of Craben, and the monster has its nest in the old cistern under the courtyard. The infected survivor can be the man without a name whom Harry takes along; the clip does not say it. At Waipu he gives no name, because the report on case 14 in map 1 has none.
 
-In the missions Harry finds a man without a name in the Emergency hall, still breathing, and takes him along (proposal). Where the ambulance goes stays open.
+## The clips
 
-The clip "October 1988" of map 1 still says that somebody left a patient without a name at Waipu, case 14. It may change with the script.
-
-## The maps in order
-
-1. Craben Hospital, map 2: the origin. It does not lead straight into Waipu.
-2. Waipu Hospital, map 1.
-3. Map 3, not written yet: what becomes of the patient who sits in the ambulance at the end of map 1 with a black vein under the bandage. Map 2 does not touch this.
+- **Before a new game of Craben** (`scripts/craben/opening_clip.gd`, 104 s, can be skipped): points 1 to 10 of the story, from the beach to the phone call. No harm to a child is shown. The new doctor is only seen from behind, so that Dr. Clara stays a surprise.
+- **After the escape** (`scripts/craben/ending_clip.gd`, 56 s): the ambulance on the road, "THREE YEARS LATER", the survivor before his mirror, the way to Waipu, Dr. Jose, and the operating table.
+- **"October 1988"** at the end of map 1 now says the same: a survivor of Craben comes and asks for Dr. Jose.

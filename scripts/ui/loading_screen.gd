@@ -144,6 +144,7 @@ func _enter() -> void:
 		return
 	var scene: PackedScene = ResourceLoader.load_threaded_get(map.entry_scene_path)
 	Input.emulate_mouse_from_touch = false
+	CrabenOpening.is_due = map.map_id == Craben.MAP_ID and not SaveGame.resuming
 	var level := scene.instantiate()
 	# Not by its name: scripts that start before the autoloads, like the tests, would not compile.
 	get_node("/root/StartDiary").begin(level)

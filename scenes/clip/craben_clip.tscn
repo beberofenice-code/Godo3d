@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/menu/fonts/barlow_condensed_700.woff2" id="3"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/jetbrains_mono_700.ttf" id="4"]
+[ext_resource type="Shader" path="res://assets/shaders/film_frame.gdshader" id="13"]
+
+[sub_resource type="Environment" id="Air"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0, 0, 0, 1)
+ambient_light_energy = 0.0
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0, 0, 0, 1)
+fog_density = 0.0
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="FilmSkin"]
+shader = ExtResource("13")
+
+[node name="CrabenClip" type="Node3D"]
+
+[node name="Camera" type="Camera3D" parent="."]
+environment = SubResource("Air")
+fov = 40.0
+near = 0.04
+far = 900.0
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="Sets" type="Node3D" parent="Places"]
+
+[node name="Cast" type="Node3D" parent="Places"]
+
+[node name="Lamps" type="Node3D" parent="Places"]
+
+[node name="Once" type="Node" parent="."]
+
+[node name="Sound0" type="AudioStreamPlayer" parent="Once"]
+bus = &"SFX"
+
+[node name="Sound1" type="AudioStreamPlayer" parent="Once"]
+bus = &"SFX"
+
+[node name="Sound2" type="AudioStreamPlayer" parent="Once"]
+bus = &"SFX"
+
+[node name="Sound3" type="AudioStreamPlayer" parent="Once"]
+bus = &"SFX"
+
+[node name="Sound4" type="AudioStreamPlayer" parent="Once"]
+bus = &"SFX"
+
+[node name="Sound5" type="AudioStreamPlayer" parent="Once"]
+bus = &"SFX"
+
+[node name="Beds" type="Node" parent="."]
+
+[node name="Screen" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Frame" type="ColorRect" parent="Screen"]
+unique_name_in_owner = true
+material = SubResource("FilmSkin")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Black" type="ColorRect" parent="Screen"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Card" type="VBoxContainer" parent="Screen"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+alignment = 1
+
+[node name="Title" type="Label" parent="Screen/Card"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.851, 0.2196, 0.1608, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 92
+text = "CRABEN HOSPITAL"
+horizontal_alignment = 1
+
+[node name="Where" type="Label" parent="Screen/Card"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4784, 0.5333, 0.5882, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 24
+text = "THE ORIGIN"
+horizontal_alignment = 1
+
+[node name="Stamp" type="Label" parent="Screen"]
+unique_name_in_owner = true
+offset_left = 48.0
+offset_top = 60.0
+offset_right = 800.0
+offset_bottom = 90.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93, 0.92, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 20
+
+[node name="Line" type="Label" parent="Screen"]
+unique_name_in_owner = true
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 140.0
+offset_top = -140.0
+offset_right = -140.0
+offset_bottom = -34.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.95, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 2
+
+[node name="Skip" type="Button" parent="Screen"]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -190.0
+offset_top = 40.0
+offset_right = -40.0
+offset_bottom = 126.0
+focus_mode = 0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 30
+text = "SKIP"

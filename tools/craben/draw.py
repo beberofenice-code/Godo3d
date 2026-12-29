@@ -342,7 +342,7 @@ def floor_sheet(f, facts):
 def overview(report):
     W, H = 1860, 1240
     total = sum(v['rooms'] for v in report.values())
-    s = Sheet(W, H, 'CRABEN HOSPITAL / WHERE IT BEGAN', 'MAP 2 / THE ORIGIN OF THE MONSTERS / OCTOBER 1988', 'The four floors of Craben Hospital above each other, the places of its story and its last days.')
+    s = Sheet(W, H, 'CRABEN HOSPITAL / WHERE IT BEGAN', 'MAP 2 / THE ORIGIN OF THE MONSTERS / OCTOBER 1985', 'The four floors of Craben Hospital above each other, the places of its story and its last days.')
     s.panel(14, 46, 1010, H - 60, 'A THE FOUR FLOORS', f'60 x 40 m each / {total} rooms / 3 stairs, 3 lifts / open courtyard in the middle')
     k, flat = 9.0, .305
     def P(x, z, h, n): return 14 + 505 + 92 + (x - z) * .866 * k - 170, 322 + (3 - n) * 271 + (x + z) * flat * k - h * k * .8
@@ -395,8 +395,8 @@ def overview(report):
 
     y = 622
     s.panel(x0, y, w, 262, 'C THE LAST DAYS', 'dates are a proposal')
-    steps = [('TUE 11 OCT', '"Dr. Clara" has her first day at Craben.'), ('WED 12 OCT', 'A newborn is gone. At night she serves the coffee.'), ('THU 13 OCT', 'The doctors change. It spreads through the hospital.'),
-             ('FRI 14 OCT', 'Harry gets out with a man without a name. The house falls.'), ('', 'This does not lead straight into Waipu. How Waipu got'), ('', 'infected and abandoned is a story of its own.')]
+    steps = [('FRI 11 OCT', '"Dr. Clara" has her first day at Craben.'), ('SAT 12 OCT', 'A newborn is gone. At night she serves the coffee.'), ('SUN 13 OCT', 'The doctors change. It spreads through the hospital.'),
+             ('MON 14 OCT', 'Harry gets out with a man without a name. The house falls.'), ('3 YEARS', 'The virus sleeps in one of the few survivors.'), ('OCT 1988', 'It wakes. He asks Dr. Jose at Waipu to cut it out.')]
     yy = y + 56
     s.line(x0 + 148, yy - 6, x0 + 148, yy + 5 * 34 - 4, WEAKC, 2)
     for i, (day, what) in enumerate(steps):

@@ -55,7 +55,7 @@ def sheet():
     missions.write(walks, bullets)
     W, RH = 1980, 446
     H = 88 + 4 * RH + 8
-    s = Sheet(W, H, 'CRABEN HOSPITAL / THE 20 MISSIONS', 'FRIDAY, OCTOBER 14, 1988 / YOU ARE HARRY, WHO PULLED ALIEBEL OUT OF THE SEA', 'The twenty missions of Craben Hospital with their ways on the four floor plans.')
+    s = Sheet(W, H, 'CRABEN HOSPITAL / THE 20 MISSIONS', 'MONDAY, OCTOBER 14, 1985 / YOU ARE HARRY, WHO PULLED ALIEBEL OUT OF THE SEA', 'The twenty missions of Craben Hospital with their ways on the four floor plans.')
     s.o[:] = [o.replace('GODOT 4.8 / 1 UNIT = 1 m / NORTH UP', 'NORTH UP') for o in s.o]
     # Key.
     x = 20; y = 62

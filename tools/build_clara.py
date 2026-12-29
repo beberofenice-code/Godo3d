@@ -36,8 +36,11 @@ def hair_weights(p):
     return blend(HD, UC, .85 * smooth((1.52 - p[1]) / .20))
 
 
-def build(who):
-    c, clara = WOMAN[who], who == 'clara'
+def build(who, well=None, hurt=None, blanket=None):
+    """well: neat, in a long coat, like Dr. Clara. hurt: with bandaged fingers. blanket: with the empty one in her arms. Without
+    them it goes by who."""
+    c, clara = WOMAN[who], who == 'clara' if well is None else well
+    hurt, blanket = clara if hurt is None else hurt, not clara if blanket is None else blanket
     m = Mesh(seed=1012 if clara else 908)
 
     # ------------------------------------------------------------ legs, shoes, skirt
@@ -172,13 +175,13 @@ def build(who):
                lambda j, a: shade(c['top'], (.05 if j < 2 else 0) - (.11 if 100 < a < 260 else 0) - (.05 if j == 5 else 0)), A, n=9)
         m.loft([((s * .306, .905, .043), .019, .022, .022), ((s * .314, .855, .048), .019, .033, .030), ((s * .318, .805, .050), .017, .035, .033), ((s * .319, .775, .050), .015, .033, .031)], shade(S, -.05), HA, n=8)
         for k, (z, end) in enumerate(((.078, .706), (.060, .695), (.041, .700), (.023, .717))):
-            wrapped = clara and (k in (0, 1, 3) if s > 0 else k in (1, 2))
+            wrapped = hurt and (k in (0, 1, 3) if s > 0 else k in (1, 2))
             m.loft([((s * .319, .790, z), .0080, .0080, .0080), ((s * .317, .748, z), .0086 if wrapped else .0074, .0086 if wrapped else .0074, .0086 if wrapped else .0074), ((s * .310, end, z), .0066 if wrapped else .0052, .0066 if wrapped else .0052, .0066 if wrapped else .0052)],
                    (lambda j, a: shade('#bdb5a2', -.10 * (int(a / 72) % 2))) if wrapped else shade(S, -.08), G, n=5)
         m.loft([((s * .309, .850, .074), .0090, .0090, .0090), ((s * .300, .777, .102), .0058, .0058, .0058)], shade(S, -.06), HA, n=5)
-    if clara:                                                                                                # and round her left palm
+    if hurt:                                                                                                 # and round her left palm
         m.loft([((.3155, .845, .048), .0205, .036, .034), ((.3180, .812, .050), .0195, .0375, .0355)], lambda j, a: shade('#bdb5a2', -.07 * (int(a / 45) % 2)), only('LeftHand'), n=8, caps=(False, False))
-    else:                                                                                                    # the blanket. It is flat: nobody is in it
+    if blanket:                                                                                              # the blanket. It is flat: nobody is in it
         at = np.array([.02, 1.175, .235])
         turn = euler(z=62)
         blue = lambda j, a: '#e9eef0' if j in (2, 5) else shade('#5f94bd', -.14 if 90 < a < 270 else .04 * (int(a / 40) % 2))

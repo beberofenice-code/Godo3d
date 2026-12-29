@@ -3,7 +3,7 @@
 <desc id="d">The four floors of Craben Hospital above each other, the places of its story and its last days.</desc>
 <rect x="0.0" y="0.0" width="1860.0" height="1240.0" fill="#0d1114" stroke="none" stroke-width="1" />
 <text x="20.0" y="32.0" font-size="21" fill="#e4ecf3" text-anchor="start" font-weight="bold">CRABEN HOSPITAL / WHERE IT BEGAN</text>
-<text x="450.4" y="32.0" font-size="13" fill="#8fb2d1" text-anchor="start">MAP 2 / THE ORIGIN OF THE MONSTERS / OCTOBER 1988</text>
+<text x="450.4" y="32.0" font-size="13" fill="#8fb2d1" text-anchor="start">MAP 2 / THE ORIGIN OF THE MONSTERS / OCTOBER 1985</text>
 <text x="1840.0" y="32.0" font-size="13" fill="#8fb2d1" text-anchor="end">GODOT 4.8 / 1 UNIT = 1 m / NORTH UP</text>
 <rect x="14.0" y="46.0" width="1010.0" height="1180.0" fill="#161b20" stroke="#59646d" stroke-width="1" />
 <text x="26.0" y="67.0" font-size="14.5" fill="#e4ecf3" text-anchor="start" font-weight="bold">A THE FOUR FLOORS</text>
@@ -2904,21 +2904,23 @@
 <text x="1192.0" y="643.0" font-size="12" fill="#8fb2d1" text-anchor="start">dates are a proposal</text>
 <path d="M1182.0 672.0L1182.0 844.0" stroke="#ff4a3d" stroke-width="2" fill="none" />
 <circle cx="1182.0" cy="673.0" r="6.0" fill="#161b20" stroke="#ff4a3d" stroke-width="2" />
-<text x="1164.0" y="678.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold">TUE 11 OCT</text>
+<text x="1164.0" y="678.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold">FRI 11 OCT</text>
 <text x="1202.0" y="678.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">&quot;Dr. Clara&quot; has her first day at Craben.</text>
 <circle cx="1182.0" cy="707.0" r="6.0" fill="#161b20" stroke="#ff4a3d" stroke-width="2" />
-<text x="1164.0" y="712.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold">WED 12 OCT</text>
+<text x="1164.0" y="712.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold">SAT 12 OCT</text>
 <text x="1202.0" y="712.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">A newborn is gone. At night she serves the coffee.</text>
 <circle cx="1182.0" cy="741.0" r="6.0" fill="#161b20" stroke="#ff4a3d" stroke-width="2" />
-<text x="1164.0" y="746.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold">THU 13 OCT</text>
+<text x="1164.0" y="746.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold">SUN 13 OCT</text>
 <text x="1202.0" y="746.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">The doctors change. It spreads through the hospital.</text>
 <circle cx="1182.0" cy="775.0" r="6.0" fill="#ff4a3d" stroke="#ff4a3d" stroke-width="2" />
-<text x="1164.0" y="780.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold">FRI 14 OCT</text>
+<text x="1164.0" y="780.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold">MON 14 OCT</text>
 <text x="1202.0" y="780.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">Harry gets out with a man without a name. The house falls.</text>
-<text x="1164.0" y="814.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold"></text>
-<text x="1202.0" y="814.0" font-size="13.5" fill="#b8cbdc" text-anchor="start">This does not lead straight into Waipu. How Waipu got</text>
-<text x="1164.0" y="848.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold"></text>
-<text x="1202.0" y="848.0" font-size="13.5" fill="#b8cbdc" text-anchor="start">infected and abandoned is a story of its own.</text>
+<circle cx="1182.0" cy="809.0" r="6.0" fill="#161b20" stroke="#ff4a3d" stroke-width="2" />
+<text x="1164.0" y="814.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold">3 YEARS</text>
+<text x="1202.0" y="814.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">The virus sleeps in one of the few survivors.</text>
+<circle cx="1182.0" cy="843.0" r="6.0" fill="#161b20" stroke="#ff4a3d" stroke-width="2" />
+<text x="1164.0" y="848.0" font-size="13.5" fill="#ffc46b" text-anchor="end" font-weight="bold">OCT 1988</text>
+<text x="1202.0" y="848.0" font-size="13.5" fill="#e4ecf3" text-anchor="start">It wakes. He asks Dr. Jose at Waipu to cut it out.</text>
 <rect x="1034.0" y="894.0" width="372.0" height="332.0" fill="#161b20" stroke="#59646d" stroke-width="1" />
 <text x="1046.0" y="915.0" font-size="14.5" fill="#e4ecf3" text-anchor="start" font-weight="bold">D AROUND THE HOUSE</text>
 <rect x="1068.2" y="940.6" width="303.6" height="264.0" fill="#14201a" stroke="#8796a1" stroke-width="2" />

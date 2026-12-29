@@ -1,32 +1,18 @@
 class_name CrabenClosing
 extends CanvasLayer
-## The end of Craben: the road through the night, and nothing about where it leads. How Waipu Hospital was infected and
-## abandoned is a story of its own, by the maker of the game. Then back to the main menu.
+## The end of Craben: the clip of the three years after it, ending_clip.gd, the title, and back to the main menu.
 
-const ROAD := preload("res://assets/craben/closing_road.jpg")
 const FONT := preload("res://assets/menu/fonts/barlow_condensed_600.woff2")
+const CLIP := "res://scenes/clip/craben_ending.tscn"
 const MENU := "res://scenes/ui/main_menu.tscn"
 
-## A picture that begins with this line, the line, and how long it stays, in s.
-const LINES := [
-	[ROAD, "Craben Hospital comes down behind him. Nobody follows.", 4.6],
-	[null, "The man on the stretcher has no name on his card.\nHe has not slept for four weeks.", 5.0],
-	[null, "Harry: \"Hold on. You are out. We are both out.\"", 4.8],
-	[null, "Police on the road. Who would believe any of this?", 4.4],
-	[null, "So he turns off the light, and drives on into the night.", 5.0],
-	[null, "Nobody at Craben was ever found.", 4.6],
-	[null, "And nobody ever asked where the ambulance went.", 5.2],
-]
 const FADES := 0.9
 
 var over := false
-var line := ""
+var clip: CrabenClip
 
-var _picture := TextureRect.new()
-var _text := Label.new()
 var _title := Label.new()
 var _black := ColorRect.new()
-var _engine := AudioStreamPlayer.new()
 var _can_leave := false
 
 
@@ -37,16 +23,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	_black.color = Color.BLACK
-	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_picture.modulate.a = 0.0
-	_text.add_theme_font_override("font", FONT)
-	_text.add_theme_font_size_override("font_size", 34)
-	_text.add_theme_color_override("font_outline_color", Color.BLACK)
-	_text.add_theme_constant_override("outline_size", 12)
-	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_text.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title.add_theme_font_override("font", FONT)
 	_title.add_theme_font_size_override("font_size", 64)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -54,21 +30,11 @@ func _ready() -> void:
 	_title.text = "CRABEN HOSPITAL\nTHE ORIGIN"
 	_title.modulate = Color("d93829")
 	_title.modulate.a = 0.0
-	for one: Control in [_black, _picture, _text, _title]:
+	for one: Control in [_black, _title]:
 		add_child(one)
 		one.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		one.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_text.offset_left = 120.0
-	_text.offset_right = -120.0
-	_text.offset_bottom = -54.0
 	_black.modulate.a = 0.0
-	var hum: AudioStreamWAV = preload("res://assets/sounds/engine_loop.wav").duplicate()
-	hum.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	hum.loop_end = int(hum.get_length() * hum.mix_rate)
-	_engine.stream = hum
-	_engine.volume_db = -14.0
-	_engine.bus = &"SFX"
-	add_child(_engine)
 
 
 func play(player: Player) -> void:
@@ -76,32 +42,16 @@ func play(player: Player) -> void:
 	player.hud.show_working(true)
 	Sounds.on(player, "engine_start")
 	await create_tween().tween_property(_black, "modulate:a", 1.0, FADES).finished
-	Sounds.on(player, "house_falls", 0.0)
 	player.hud.hide()
+	Music.fade_out()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	await get_tree().create_timer(2.4).timeout
-	_engine.play()
-	var move: Tween
-	for part: Array in LINES:
-		if part[0]:
-			await _fade(_picture, 0.0, 0.5)
-			_picture.texture = part[0]
-			_picture.pivot_offset = _picture.size / 2.0
-			_picture.scale = Vector2.ONE
-			if move:
-				move.kill()
-			move = create_tween()
-			move.tween_property(_picture, "scale", Vector2.ONE * 1.2, 40.0)
-			_fade(_picture, 1.0, 1.2)
-		line = part[1]
-		_text.text = line
-		_text.modulate.a = 0.0
-		await _fade(_text, 1.0, 0.5)
-		await get_tree().create_timer(part[2]).timeout
-		await _fade(_text, 0.0, 0.4)
-	_picture.hide()
-	_engine.stop()
-	Sounds.on(player, "cut_to_black")
+	clip = (load(CLIP) as PackedScene).instantiate()
+	get_parent().add_child(clip)
+	await clip.get_ready()
+	_black.hide()
+	clip.play()
+	await clip.finished
+	_black.show()
 	Settings.buzz(400)
 	over = true
 	await get_tree().create_timer(1.6).timeout

@@ -30,7 +30,7 @@ const TALK: Array[Array] = [
 	[Does.TEND, "The doctor: \"Come in. Hold still, and let me look at you.\""],
 	[Does.TALK, "Dr. Clara: \"There. My name is Clara. I am the doctor on duty tonight.\""],
 	[Does.IDLE, "Harry: \"What happened to them?\""],
-	[Does.TALK, "Dr. Clara: \"The coffee machine on the third floor. They all drank from it. They have not slept since September.\""],
+	[Does.TALK, "Dr. Clara: \"The coffee machine on the third floor. They all drank from it. They have not slept since.\""],
 	[Does.IDLE, "Harry: \"And you?\""],
 	[Does.TALK, "Dr. Clara: \"I sat in the waiting room. Nobody offered me a cup.\""],
 	[Does.IDLE, "Harry: \"I brought a boy here. Aliebel. Did he live?\""],

@@ -12,7 +12,7 @@ const BULLETS := Vector3(13.85, 0.785, -0.62)
 const BANDAGES: Array[Vector3] = [Vector3(15.3, 0.925, -6.2), Vector3(15.3, 0.925, -5.5)]
 const MORE := 6
 
-const PAGE := """GUARDS, SEPTEMBER 1988
+const PAGE := """GUARDS, SEPTEMBER 1985
 
 09/05  14:10
 Drunk man at the front doors. Sent home.

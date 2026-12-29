@@ -587,14 +587,16 @@ func _test_ride() -> void:
 	await _use(run.get_node("Ambulance"), Vector3(28.4, 0, -16.3))
 	var closing: CrabenClosing = level.get_node_or_null("Closing")
 	check(closing != null and Progress.has_finished(Craben.MAP_ID), "he drives, and it is written down")
-	var lines := []
+	for i in 60 * 5:
+		if closing.clip and closing.clip.running:
+			break
+		await physics_frame
+	check(closing.clip is CrabenEnding and closing.clip.running and not player.hud.visible, "the clip of the three years after it")
 	for i in 60 * 70:
-		if closing.line and not lines.has(closing.line):
-			lines.append(closing.line)
 		if closing.over:
 			break
 		await physics_frame
-	check(closing.over and lines.size() == CrabenClosing.LINES.size(), "%d lines" % lines.size())
+	check(closing.over and not closing.clip.skipped and not closing.clip.running, "it plays to its end")
 	await _wait(150)
 	check(closing._title.modulate.a > 0.1, "the title")
 	Progress.erase()

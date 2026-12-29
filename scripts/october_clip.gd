@@ -1,5 +1,5 @@
 class_name OctoberClip
-extends Node3D
+extends FilmClip
 ## "October 1988", between the ride out of the gate and the log of the ambulance: who Dr. Jose, the night nurse and the
 ## thing in the pipes were, as one of the rescued patients tells it. Then the ambulance on the road in the morning, and the
 ## last picture of all.
@@ -51,10 +51,10 @@ const DRIVES := 11.5
 const LINES: Array[Array] = [
 	[0.9, 5.2, "%s: %s He was kind."],
 	[5.7, 9.4, "He and the night nurse ran this ward together."],
-	[10.0, 13.0, "That was before October."],
-	[13.8, 17.9, "One night, somebody left a patient at the doors. No name."],
-	[18.2, 22.0, "They wrote down: case 14.\nSomething inside was still moving."],
-	[22.5, 27.0, "Dr. Jose operated all the same. He wanted to save a life."],
+	[10.0, 13.2, "Then a man came. A survivor of Craben Hospital."],
+	[13.6, 17.9, "It slept inside him for three years.\nNow it was taking his body."],
+	[18.2, 22.1, "No name. They wrote down: case 14.\nHe asked for Dr. Jose."],
+	[22.5, 27.0, "Dr. Jose operated the same night.\nHe wanted to save a life."],
 	[28.4, 31.0, "What came out was alive."],
 	[31.6, 34.9, "It went down the drain."],
 	[35.4, 39.1, "Everybody ran. He stayed with his patient."],
@@ -111,48 +111,25 @@ const TELLERS := {"cruz": ["CRUZ", "Dr. Jose operated on my arm."], "santos": ["
 ## Said in the ambulance, with Dr. Jose in the doors behind them.
 const FIRST_WORDS := "He was not always like that."
 
-const SKIN := preload("res://assets/characters/patient/body.tres")
 ## The skip button goes away after this many seconds, and comes back at any touch.
 const SKIP_SHOWS := 3.5
-const SKIP_WIDE := 150.0
 const WARMS_UP := 2
 const LONGEST_STEP := 0.2
 const WIND_WAITS_DB := -14.0
 
-## Seconds of the clip.
-var time := 0.0
-var running := false
-var skipped := false
 var teller := "cruz"
 var ambulance: RescueAmbulance
 var patients: Patients
-## The spoken line right now, for the tests.
-var said := ""
 
 var _shot: Dictionary = {}
 var _heard := -1.0
-## Its own ones, that end. The rooms let some of these files go round and round (scripts/vein_crawl.gd, scripts/circuit_lights.gd).
-var _sounds: Dictionary[String, AudioStreamWAV] = {}
-var _skip_for := 0.0
-var _players := {}
-var _skeletons := {}
 var _beats := 0
 var _is_morning := false
 var _seat := 0
 ## Where the ride ended.
 var _car_was := Transform3D()
 
-@onready var _air: Environment = $Camera.environment
-@onready var _camera: Camera3D = $Camera
-@onready var _places: Node3D = $Places
-@onready var _cast: Node3D = $Places/Cast
 @onready var _teller: Node3D = null
-@onready var _line: Label = %Line
-@onready var _stamp: Label = %Stamp
-@onready var _frame: ColorRect = %Frame
-@onready var _black: ColorRect = %Black
-@onready var _card: Control = %Card
-@onready var _skip: Button = %Skip
 
 
 func _ready() -> void:
@@ -323,37 +300,16 @@ func _end_of(shot: Dictionary) -> float:
 	return shot.at + HAND_LASTS
 
 
-func _look(from: Vector3, to: Vector3, wide: float) -> void:
-	if from.is_equal_approx(to):
-		return
-	_camera.look_at_from_position(_places.position + from, _places.position + to)
-	_camera.fov = wide
-
-
 func _write(t: float) -> void:
 	said = ""
 	for line in LINES:
 		if t >= line[0] and t < line[1]:
 			said = line[2] % TELLERS[teller] if line[2].contains("%s") else line[2]
-	if _line.text != said:
-		_line.text = said
-		_line.add_theme_font_size_override("font_size", Settings.subtitle_size(30))
 	var stamp := ""
 	for line in STAMPS:
 		if t >= line[0] and t < line[1]:
-			# It is typed.
-			stamp = (line[2] as String).left(int((t - line[0]) * 26.0))
-	_stamp.text = stamp
-	var screen := _frame.size
-	# As wide as in a movie, whatever the phone.
-	var bar := clampf(0.5 - 0.5 * screen.x / 2.39 / maxf(screen.y, 1.0), 0.02, 0.14)
-	var film: ShaderMaterial = _frame.material
-	film.set_shader_parameter("bar", bar)
-	film.set_shader_parameter("text_shade", 1.0 if said else 0.0)
-	var notch := SafeArea.insets(_frame, 48.0)
-	_stamp.position = Vector2(notch.x, bar * screen.y + 22.0)
-	_skip.offset_left = -notch.y - SKIP_WIDE
-	_skip.offset_right = -notch.y
+			stamp = _typed(line[2], t - line[0])
+	_print(stamp)
 
 
 func _hear(before: float) -> void:
@@ -392,25 +348,6 @@ func _hear(before: float) -> void:
 func _beat_count(t: float) -> int:
 	var on := t - BEATS_FROM
 	return int(on * 1.1 + 0.11 * on * on)
-
-
-func _get_sound(sound: String) -> AudioStreamWAV:
-	if not _sounds.has(sound):
-		var file: AudioStreamWAV = load(sound if sound.begins_with("res://") else "res://assets/sounds/%s.wav" % sound)
-		if file.loop_mode != AudioStreamWAV.LOOP_DISABLED:
-			file = file.duplicate()
-			file.loop_mode = AudioStreamWAV.LOOP_DISABLED
-		_sounds[sound] = file
-	return _sounds[sound]
-
-
-func _sound(sound: String, loud: float) -> void:
-	for player: AudioStreamPlayer in $Once.get_children():
-		if not player.playing:
-			player.stream = _get_sound(sound)
-			player.volume_db = loud
-			player.play()
-			return
 
 
 # ---------------------------------------------------------------- the shots
@@ -658,71 +595,14 @@ func _things() -> Array[Node3D]:
 	return all
 
 
-func _set_up(pieces: Array, lamps: Node3D) -> void:
-	for piece: String in pieces:
-		($Places/Sets.get_node(piece) as Node3D).visible = true
-	lamps.visible = true
-	for lamp: Light3D in lamps.find_children("*", "Light3D", true, false):
-		if lamp.is_in_group("throws_shadows") and lamp.shadow_enabled != Settings.shadows():
-			lamp.shadow_enabled = Settings.shadows()
-
-
-func _put(thing: Node3D, at: Vector3) -> void:
-	thing.visible = true
-	thing.transform = Transform3D(Basis(), at)
-
-
-## The bodies move only when they are told to.
-func _learn(one: Node3D) -> void:
-	var player: AnimationPlayer = one.find_children("*", "AnimationPlayer", true, false)[0]
-	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	_players[one] = player
-	_skeletons[one] = one.find_children("*", "Skeleton3D", true, false)[0]
-	for mesh: MeshInstance3D in one.find_children("*", "MeshInstance3D", true, false):
-		mesh.layers = 1
-		if one.has_meta("skins"):
-			for i in one.get_meta("skins").size():
-				mesh.set_surface_override_material(i, one.get_meta("skins")[i])
-		elif mesh.name == "Veins":
-			mesh.visible = false
-			mesh.material_override = $Places/Escape.get_meta("vein")
-		else:
-			mesh.set_surface_override_material(0, SKIN)
-
-
-func _stand(one: Node3D, at: Vector3, turn: float, take: String, when: float) -> void:
-	one.visible = true
-	one.transform = Transform3D(Basis(Vector3.UP, turn), at)
-	_act(one, take, when)
-
-
 func _lie(one: Node3D, at: Transform3D, when: float) -> void:
 	one.visible = true
 	one.transform = at
 	_act(one, "Lie", when)
 
 
-func _act(one: Node3D, take: String, when: float) -> void:
-	var player: AnimationPlayer = _players[one]
-	var long := player.get_animation(take).length
-	if player.assigned_animation != take:
-		player.play(take)
-	# The short ones go round and round.
-	player.seek(fposmod(when, long) if long < 7.0 else clampf(when, 0.0, long), true)
-
-
-func _bone(one: Node3D, bone: String) -> Transform3D:
-	var skeleton: Skeleton3D = _skeletons[one]
-	return _places.global_transform.affine_inverse() * skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone))
-
-
-func _turn_bone(one: Node3D, bone: String, by: Quaternion) -> void:
-	var skeleton: Skeleton3D = _skeletons[one]
-	skeleton.set_bone_pose_rotation(skeleton.find_bone(bone), by)
-
-
-func _part(one: Node3D, part: String) -> MeshInstance3D:
-	return one.find_children(part, "MeshInstance3D", true, false)[0]
+func _vein_skin() -> Material:
+	return $Places/Escape.get_meta("vein")
 
 
 func _teller_parts(on_the_ward: bool) -> void:
@@ -731,7 +611,3 @@ func _teller_parts(on_the_ward: bool) -> void:
 	_part(_teller, "Today").visible = not on_the_ward
 	_part(_teller, "Veins").visible = not on_the_ward
 	_part(_teller, "Lids").visible = not on_the_ward
-
-
-func _shade(thing: MeshInstance3D, what: String, value: float) -> void:
-	(thing.material_override as ShaderMaterial).set_shader_parameter(what, value)

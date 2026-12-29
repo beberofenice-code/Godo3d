@@ -1,6 +1,6 @@
 class_name Craben
 extends Node3D
-## Craben Hospital, the second map, on Friday 14 October 1988. Harry walks in through Emergency. Four floors,
+## Craben Hospital, the second map, on Monday 14 October 1985. Harry walks in through Emergency. Four floors,
 ## and the 20 missions of docs/story/craben_missions.md: find a light, and kill the first of the sleepless are here, the others
 ## in scripts/craben, in this order: films.gd, guard_room.gd, duty_room.gd, archive.gd, generator_room.gd, steam_room.gd,
 ## brian_fight.gd, doc_chase.gd, lounge.gd, nursery.gd, icu.gd, recovery.gd, laboratory.gd, free_ward.gd, director.gd,
@@ -24,6 +24,7 @@ const SEES_DOWN := 3.0
 ## Missions 8 to 20.
 const PARTS: Array[String] = ["SteamRoom", "BrianFight", "DocChase", "Lounge", "Nursery", "IntensiveCare", "Recovery", "Laboratory", "FreeWard", "Director", "Chapel", "SealedRoom", "LastRun"]
 
+const OPENING := "res://scenes/clip/craben_opening.tscn"
 const NAME := "CRABEN HOSPITAL"
 const START := "the doors of Emergency"
 const WELCOME := "The doors fall shut behind you. Nobody is at the desk."
@@ -61,7 +62,7 @@ const PLACES := [
 const COFFEE := Color("2b1406")
 ## On the desk in the waiting room.
 const DESK := 0.925
-const PAGE := """THURSDAY, SEPTEMBER 8, 1988
+const PAGE := """SUNDAY, SEPTEMBER 8, 1985
 
 16:50  R. Amato        cut hand      17:05
 17:20  L. Brandt        cough           17:30
@@ -69,7 +70,7 @@ const PAGE := """THURSDAY, SEPTEMBER 8, 1988
 18:10  J. Okafor        ankle            18:25
 19:00  Mrs. Hale        headache     19:10
 20:15  T. Lindqvist   splinter        20:20"""
-const PAGE_SAYS := "Thursday, September 8. Everybody has a time behind the name. Behind Aliebel it says: wait."
+const PAGE_SAYS := "Sunday, September 8. Everybody has a time behind the name. Behind Aliebel it says: wait."
 const HARRY_SAYS := "Harry: \"I pulled that boy out of the sea. He was still breathing.\""
 const HARRY_AFTER := 5.0
 ## The pipe scrapes on the bed. So long after it the doctor turns round, in s.
@@ -154,11 +155,33 @@ func _ready() -> void:
 		saving.resume()
 		_after_resume()
 		return
+	var told := CrabenOpening.is_due
+	if told:
+		await _tell()
 	await get_tree().create_timer(WELCOME_AFTER, false).timeout
 	_player.hud.show_message(WELCOME)
 	await get_tree().create_timer(WHY_AFTER - WELCOME_AFTER, false).timeout
-	if _player.hud.is_silent():
+	if _player.hud.is_silent() and not told:
 		_player.hud.show_message(WHY)
+
+
+## How it all began, before he takes his first step.
+func _tell() -> void:
+	CrabenOpening.is_due = false
+	var eyes := get_viewport().get_camera_3d()
+	_player.frozen = true
+	_player.hud.hide()
+	Music.hush()
+	var clip: CrabenClip = (load(OPENING) as PackedScene).instantiate()
+	add_child(clip)
+	await clip.get_ready()
+	clip.play()
+	await clip.finished
+	eyes.make_current()
+	clip.queue_free()
+	Music.speak_up()
+	_player.hud.show()
+	_player.frozen = false
 
 
 func door(title: String) -> DoubleDoor:

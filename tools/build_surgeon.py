@@ -30,9 +30,10 @@ def shirt(p):
 
 
 
-def body(before=False, coat=False, masked=False):
+def body(before=False, coat=False, masked=False, mirror=True, plain=False):
     """before: without the blood, for the clip of October 1988. coat: a white one over it, and no gloves. masked: at the
-    table, with a cap and a clean apron cut like the one the monster wears."""
+    table, with a cap and a clean apron cut like the one the monster wears. mirror: on his forehead. plain:
+    any man in a shirt, with nothing of a doctor on him."""
     m = Mesh(seed=188)
     over = .018 if coat else .030 if masked else 0.                                                        # how far the clothes lie over the scrubs
     # ---------------------------------------------------------------- legs and clogs
@@ -76,15 +77,16 @@ def body(before=False, coat=False, masked=False):
     z = on_top(.092, 1.275)[2]
     m.box((.092, 1.275, z - .002), (.090, .100, .012), shade(SCRUBS, .05), trunk, euler(y=16))                                                     # chest pocket
     m.box((.092, 1.322, z + .001), (.094, .012, .014), shade(SCRUBS, .15), trunk, euler(y=16))
-    for x, c in ((.074, '#2f4d8a'), (.090, DARK)):
-        m.box((x, 1.330, z + .006), (.007, .050, .007), c, trunk, euler(y=16))
-    B = on_top(-.094, 1.265) + (0, 0, .010)                                                                    # his badge, hangs a little askew
-    m.box(B, (.058, .078, .005), PAPER, trunk, euler(y=-16, z=5))
-    m.box(B + (0, .029, .003), (.058, .018, .004), '#9b2b23', trunk, euler(y=-16, z=5))
-    m.box(B + (-.013, -.004, .003), (.020, .026, .004), '#7c8a90', trunk, euler(y=-16, z=5))
-    for i in range(3):
-        m.box(B + (.013, .004 - i * .010, .003), (.022, .004, .004), '#6d6a60', trunk, euler(y=-16, z=5))
-    m.box(B + (0, .046, -.002), (.012, .022, .008), METAL, trunk, euler(y=-16, z=5))
+    if not plain:
+        for x, c in ((.074, '#2f4d8a'), (.090, DARK)):
+            m.box((x, 1.330, z + .006), (.007, .050, .007), c, trunk, euler(y=16))
+        B = on_top(-.094, 1.265) + (0, 0, .010)                                                                    # his badge, hangs a little askew
+        m.box(B, (.058, .078, .005), PAPER, trunk, euler(y=-16, z=5))
+        m.box(B + (0, .029, .003), (.058, .018, .004), '#9b2b23', trunk, euler(y=-16, z=5))
+        m.box(B + (-.013, -.004, .003), (.020, .026, .004), '#7c8a90', trunk, euler(y=-16, z=5))
+        for i in range(3):
+            m.box(B + (.013, .004 - i * .010, .003), (.022, .004, .004), '#6d6a60', trunk, euler(y=-16, z=5))
+        m.box(B + (0, .046, -.002), (.012, .022, .008), METAL, trunk, euler(y=-16, z=5))
     for x, y, w, h in () if before else ((-.050, 1.09, .10, .13), (.070, .955, .08, .11), (-.105, .90, .06, .08), (.020, 1.175, .05, .06)):    # not all of it is his
         pts = [on_top(x + u * w / 2, y + v * h / 2, .003) for u, v in ((-1, -.7), (.8, -1), (1, .6), (-.6, 1))]
         m.quad(pts, BLOOD, shirt, out_dir=(0, 0, 1))
@@ -145,7 +147,7 @@ def body(before=False, coat=False, masked=False):
         m.loft([((0, 1.668, -.030), .084, .02, .082), ((0, 1.706, -.006), .0845, .080, .106), ((0, 1.752, -.008), .086, .082, .108), ((0, 1.786, -.012), .064, .060, .084), ((0, 1.798, -.014), .030, .028, .040)],
                lambda j, a: shade(SCRUBS, .08 - .07 * (int(a / 26) % 2)), HD, n=14)
     # ---------------------------------------------------------------- stethoscope
-    if not masked:
+    if not masked and not plain:
         TUBE = '#22282c'
         left = [(.050, 1.505 + over / 2, -.055), (.082, 1.482 + over, -.006), on_top(.080, 1.42, .014 + over), on_top(.056, 1.34, .016 + over), on_top(.022, 1.25, .016 + over / 2), on_top(.002, 1.20, .016)]
         right = [(-q[0], q[1], q[2]) for q in left]
@@ -161,7 +163,7 @@ def body(before=False, coat=False, masked=False):
         for s in (-1, 1):
             for y in (1.575, 1.640):
                 m.ribbon([(s * .070, y, .012), (s * .083, 1.650, -.020), (s * .070, 1.665, -.070)], .006, PAPER, HD, lambda p, s=s: (s, 0, 0), .004)
-    else:
+    elif not plain:
         m.loft([((0, 1.500, .052), .034, .030, .030), ((0, 1.525, .050), .052, .036, .036), ((0, 1.548, .046), .058, .036, .034)], lambda j, a: shade(MASK, -.10 * (j % 2)), only('Neck'), n=9, arc=(-86, 86))
         for s in (-1, 1):
             m.ribbon([(s * .056, 1.545, .050), (s * .060, 1.535, .000), (s * .040, 1.530, -.050)], .006, PAPER, only('Neck'), lambda p, s=s: (s, 0, 0), .003)
@@ -196,14 +198,15 @@ def body(before=False, coat=False, masked=False):
         c = np.array([0, y, -.002])
         m.spike((c + d * (r + .005) - e * .018, c + d * (r + .005) + e * .018, c + d * (r - .014) + (0, .022, 0)), c + d * (r + .010) + e * .006 - (0, l * .7, 0), shade(HAIR, .10), HD)
     # the head mirror, with a small lamp in it
-    m.loft([((0, 1.700, -.002), .082, .086, .102), ((0, 1.722, -.004), .083, .085, .102)], BAND, HD, n=14, caps=(False, False), power=2.4)
-    MX, MY = -.012, 1.716
-    m.loft([((MX, MY, .080), .018, .018, .018), ((MX, MY, .092), .034, .034, .034), ((MX, MY, .104), .037, .037, .037)], METAL, HD, n=14, power=2, axis='z')
-    m.loft([((MX, MY, .1035), .031, .031, .031), ((MX, MY, .1050), .030, .030, .030)], '#dceeff', HD, n=14, power=2, axis='z', material='lamp')
-    m.box((MX, MY, .1055), (.012, .012, .003), DARK, HD)
+    if mirror:
+        m.loft([((0, 1.700, -.002), .082, .086, .102), ((0, 1.722, -.004), .083, .085, .102)], BAND, HD, n=14, caps=(False, False), power=2.4)
+        MX, MY = -.012, 1.716
+        m.loft([((MX, MY, .080), .018, .018, .018), ((MX, MY, .092), .034, .034, .034), ((MX, MY, .104), .037, .037, .037)], METAL, HD, n=14, power=2, axis='z')
+        m.loft([((MX, MY, .1035), .031, .031, .031), ((MX, MY, .1050), .030, .030, .030)], '#dceeff', HD, n=14, power=2, axis='z', material='lamp')
+        m.box((MX, MY, .1055), (.012, .012, .003), DARK, HD)
 
     # ---------------------------------------------------------------- bare arms, thin gloves
-    GLOVE = shade(SKIN, -.04) if coat else '#c9c6b4'
+    GLOVE = shade(SKIN, -.04) if coat or plain else '#c9c6b4'
     for side, s in (('Left', 1), ('Right', -1)):
         A, H, G = arm(side), only(side + 'Hand'), only(side + 'MiddleProximal')
         m.loft([((s * .146, 1.448, -.010), .030, .044, .054), ((s * .190, 1.428, -.008), .041, .058, .066), ((s * .222, 1.375, -.006), .050, .064, .070), ((s * .236, 1.28, -.005), .056, .066, .070), ((s * .243, 1.225, -.004), .060, .069, .071)],
