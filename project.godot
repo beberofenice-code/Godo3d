@@ -449,6 +449,10 @@ occlusion_culling/use_occlusion_culling=true
 
 [shader_globals]
 
+bagakay_day={
+"type": "float",
+"value": 1.0
+}
 craben_power={
 "type": "float",
 "value": 1.0
