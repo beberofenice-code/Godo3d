@@ -47,6 +47,7 @@ const SHOOT_BUTTON := ["", Vector2(-154, -311), 42.0]
 const ICONS := {
 	SHOOT: preload("res://assets/menu/icons/hud_fire.svg"),
 	Revolver.SHOTGUN: preload("res://assets/menu/icons/hud_fire_shotgun.svg"),
+	"stormglass": preload("res://assets/menu/icons/hud_fire_storm.svg"),
 	PING: preload("res://assets/menu/icons/hud_ping.svg"),
 	USE: preload("res://assets/menu/icons/hud_use.svg"),
 	"crouch": preload("res://assets/menu/icons/hud_crouch.svg"),
@@ -71,6 +72,8 @@ const RED := Color("d93829")
 const INK := Color("eef3f8")
 ## The button of the gun.
 const FIRES := Color("a8281d")
+const STORM := Color("62e3ff")
+const STORM_DARK := Color("0f3f4c")
 const WARM := Color("fff1cf")
 const TIP := Color("ffd27a")
 
@@ -146,7 +149,7 @@ func _process(delta: float) -> void:
 	if not has(ATTACK):
 		_drop(ATTACK)
 	var state := [_hud.can_use, _player.crouched, _player.flashlight.visible, _player.winded, _player.fight.belt.hash(), _player.fight.aiming, _player.hauling,
-			_mic_is_on(), _mic_hears(), [_player.gun.loaded, _player.gun.spare, snappedf(_player.gun.loaded_part(), 0.05), _player.gun.shells, _player.gun.spare_shells, _player.gun.is_near] if _player.gun else []]
+			_mic_is_on(), _mic_hears(), [_player.gun.loaded, _player.gun.spare, snappedf(_player.gun.loaded_part(), 0.05), _player.gun.shells, _player.gun.spare_shells, _player.gun.is_near, snappedf(_player.gun.charged_part(), 0.05)] if _player.gun else []]
 	if state != _drawn:
 		_drawn = state
 		queue_redraw()
@@ -408,6 +411,9 @@ func _draw_attack(at: Vector2, radius: float, held: bool) -> void:
 ## loads it is dark, and a ring goes round.
 func _draw_shoot(at: Vector2, radius: float, held: bool) -> void:
 	var gun := _player.gun
+	if gun.rounds() > Revolver.HOLDS:
+		_draw_storm(at, radius, held)
+		return
 	var near := gun.is_near
 	var part := gun.loaded_part()
 	var ready := part >= 1.0 and (near or gun.loaded > 0)
@@ -431,3 +437,24 @@ func _draw_shoot(at: Vector2, radius: float, held: bool) -> void:
 	draw_circle(spare, 13.0, Color("090c10"), true, -1.0, true)
 	draw_arc(spare, 13.0, 0.0, TAU, 32, EDGE, 1.2, true)
 	draw_string(FONT, spare + Vector2(-15, 5.5), str(gun.spare_shells if near else gun.spare), HORIZONTAL_ALIGNMENT_CENTER, 30, 16, INK)
+
+
+## The Stormglass: a ring for what is left in the cell, the number under the gun, and a white ring while the big shot grows.
+func _draw_storm(at: Vector2, radius: float, held: bool) -> void:
+	var gun := _player.gun
+	var part := gun.loaded_part()
+	var ready := part >= 1.0 and gun.loaded > 0
+	draw_circle(at, radius, Color(STORM_DARK.lightened(0.12) if held else STORM_DARK, 0.95) if ready else GLASS, true, -1.0, true)
+	draw_arc(at, radius, 0.0, TAU, 64, EDGE, 2.0, true)
+	var left := part if part < 1.0 else float(gun.loaded) / gun.rounds()
+	if left > 0.0:
+		draw_arc(at, radius, -PI / 2.0, -PI / 2.0 + TAU * left, 64, LASTS if part < 1.0 else STORM, 4.0, true)
+	if gun.charged_part() > 0.0:
+		draw_arc(at, radius + 8.0, -PI / 2.0, -PI / 2.0 + TAU * gun.charged_part(), 64, Color.WHITE, 5.0, true)
+	var icon := Vector2.ONE * radius * (1.3 if held else 1.4)
+	draw_texture_rect(ICONS["stormglass"], Rect2(at - icon / 2.0 - Vector2(0, 7), icon), false, Color(1, 1, 1, 1.0 if ready else 0.45))
+	draw_string(FONT, at + Vector2(-30, 29), str(gun.loaded), HORIZONTAL_ALIGNMENT_CENTER, 60, 22, INK)
+	var spare := at + Vector2(-radius * 0.80, -radius * 0.80)
+	draw_circle(spare, 14.0, Color("090c10"), true, -1.0, true)
+	draw_arc(spare, 14.0, 0.0, TAU, 32, EDGE, 1.2, true)
+	draw_string(FONT, spare + Vector2(-15, 5.5), str(gun.spare), HORIZONTAL_ALIGNMENT_CENTER, 30, 16, INK)

@@ -4,6 +4,11 @@ extends RefCounted
 ## is made the first time. tools/build_sounds.py mixes them, most from free recordings (tools/recordings/kenney).
 
 const ALL: Dictionary[String, AudioStream] = {
+	"storm_bolt": preload("res://assets/bagakay/sounds/storm_bolt.wav"),
+	"storm_charge": preload("res://assets/bagakay/sounds/storm_charge.wav"),
+	"storm_big": preload("res://assets/bagakay/sounds/storm_big.wav"),
+	"storm_cell": preload("res://assets/bagakay/sounds/storm_cell.wav"),
+	"storm_wake": preload("res://assets/bagakay/sounds/storm_wake.wav"),
 	"doorbell": preload("res://assets/bagakay/sounds/doorbell.wav"),
 	"rope": preload("res://assets/bagakay/sounds/rope.wav"),
 	"knock": preload("res://assets/bagakay/sounds/knock.wav"),
@@ -131,6 +136,12 @@ static func on(who: Node, sound: String, loud := 0.0) -> void:
 	one.volume_db = loud
 	one.pitch_scale = randf_range(1.0 - VARIES, 1.0 + VARIES)
 	one.play()
+
+
+static func off(who: Node, sound: String) -> void:
+	var one: AudioStreamPlayer = who.get_node_or_null(_name(sound))
+	if one:
+		one.stop()
 
 
 ## One of the boots, never the same twice in a row.

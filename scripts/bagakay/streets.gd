@@ -1,6 +1,7 @@
 class_name Streets
 extends TownPart
-## Mission 1, the way into the town: something to hit with, the first of them, and the first doorbell. The others in the
+## Mission 1, the way through the town to the park, where the weapon is, see scripts/bagakay/park.gd: the first of them, and
+## the first doorbell. The others in the
 ## streets stand there from the start, and go where it rings.
 
 const FIRST_BELL := Vector3(50, 1.4, 4.6)
@@ -61,9 +62,7 @@ func _physics_process(delta: float) -> void:
 
 
 func next_step() -> GoalKeeper.Step:
-	if not _level.door("Store").was_opened and not (_level.part("Store") as Store).has_told and player.fight.in_hand().is_empty() and not guests[0].dead and player.global_position.x > 30.0:
-		return GoalKeeper.Step.new("weapon", 1, "Find something to hit with", "Look on the street, beside the blue tricycle.", "The tricycle stands on the left, ten steps from the gate. An iron pipe lies on the ground beside it.")
-	return null
+	return (_level.part("Park") as ParkChase).first_step()
 
 
 func save_state() -> Dictionary:

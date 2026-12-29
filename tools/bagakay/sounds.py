@@ -103,3 +103,34 @@ save('nicole_wake', voice(1.8, (180, 210, 260, 230, 170), .5, 1.6), .7, 'charact
 hum = voice(4.8, (392, 392, 330, 330, 392, 440, 392, 330, 294, 294, 330, 262), .06, 1.2)
 save('nicole_hum', streets(band(hum, 200, 1500), .5, 2.), .55, 'characters/bagakay')
 x, r = load('characters/bagakay/sounds/step.wav'); save('nicole_step', mix(.7, (unit(x), 0, 1), (unit(k(.4, 58, 11)), 0, .8), *[(unit(band(dice.normal(size=600), 1500, 6000) * np.exp(-np.arange(600) / 90)), a, .2) for a in (.16, .24, .30, .41)]), .85, 'characters/bagakay')
+
+
+# ---- the Stormglass
+def crackle(seconds, many, high=7000):
+    out = np.zeros(int(RATE * seconds))
+    for _ in range(many):
+        a = dice.integers(0, len(out) - 400); n = dice.integers(20, 300)
+        out[a:a + n] += dice.normal(size=n) * np.exp(-np.arange(n) / (n * .25)) * dice.uniform(.2, 1)
+    return band(out, 900, high)
+
+
+def sweep(a, b, seconds, power=1.):
+    f = a + (b - a) * (t(seconds) / seconds) ** power
+    return np.sin(2 * np.pi * np.cumsum(f) / RATE)
+
+
+def zap(seconds, top, low, dies):
+    s = t(seconds); f = low + (top - low) * np.exp(-s * dies); p = 2 * np.pi * np.cumsum(f) / RATE
+    return np.sign(np.sin(p)) * .35 * np.exp(-s * 13) + band(dice.normal(size=len(s)), 700, 8000) * np.exp(-s * 26) + np.sin(2 * np.pi * 95 * s) * np.exp(-s * 18) * .8
+
+
+bits = lambda n, seconds: mix(seconds, *[(np.sin(2 * np.pi * f * t(.5)) * np.exp(-t(.5) * dice.uniform(9, 26)), dice.uniform(0, seconds - .7) ** 1.0, dice.uniform(.1, .5)) for f in dice.uniform(2200, 7600, n)])
+save('storm_bolt', mix(.42, (unit(zap(.3, 2600, 160, 24)), 0, 1), (unit(crackle(.4, 14)), .02, .4)), .8)
+grow = np.linspace(0, 1, int(RATE * .9)) ** 1.4
+save('storm_charge', (sweep(110, 1250, .9, 1.8) * .5 + sweep(166, 1880, .9, 1.8) * .3 + unit(crackle(.9, 60)) * .7) * grow, .6)
+save('storm_big', streets(mix(1.3, (unit(zap(.9, 3400, 60, 11)), 0, 1), (np.sin(2 * np.pi * (52 * t(1.1) + 14 * np.exp(-t(1.1) * 9))) * np.exp(-t(1.1) * 5), 0, 1), (unit(crackle(1.2, 70)), .05, .5)), .35, 1.4), .95)
+save('storm_shatter', streets(mix(1.7, (band(dice.normal(size=int(RATE * .4)), 1800, 9000) * np.exp(-t(.4) * 20), 0, 1.2), (np.sin(2 * np.pi * 60 * t(.5)) * np.exp(-t(.5) * 9), 0, .9), (unit(bits(90, 1.7)), .01, .9), (unit(crackle(.8, 30)), 0, .4)), .2, 1.0), .9)
+clack = lambda f, s=.12: unit(band(dice.normal(size=int(RATE * s)), f, f * 3) * np.exp(-t(s) * 55))
+wake = (sweep(90, 620, .42, .8) + .5 * sweep(180, 1240, .42, .8)) * np.sin(np.pi * t(.42) / .42) ** .6
+save('storm_cell', mix(1.8, (clack(700), .10, .8), (band(dice.normal(size=int(RATE * .3)), 400, 2200) * np.linspace(1, 0, int(RATE * .3)), .14, .12), (clack(500), 1.28, 1), (clack(1400), 1.34, .6), (unit(wake), 1.33, .45), (unit(crackle(.35, 12)), 1.40, .35)), .75)
+save('storm_wake', mix(1.6, (unit((sweep(60, 480, 1.3, 1.5) + .5 * sweep(121, 962, 1.3, 1.5)) * np.sin(np.pi * t(1.3) / 1.3)), 0, .8), (unit(crackle(1.0, 40)), .4, .5), (clack(900), 1.2, .7)), .7)

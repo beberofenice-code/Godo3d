@@ -8,8 +8,18 @@ const SOUNDS := "res://assets/characters/bagakay/sounds/%s.wav"
 const FAR := 46.0
 const LOOK_EVERY := 10
 
+## Struck by the Stormglass: the glass runs over the body, and then it breaks, in s.
+const GLASS := preload("res://assets/bagakay/glass.gdshader")
+const RUNS := 0.30
+const BREAKS_AT := 0.55
+
 @export var black_at := Vector3(0.0, -0.11, 0.15)
+## Broken: nothing of it lies there.
+var is_glass := false
 var _is_far := false
+var _glass: ShaderMaterial
+var _storm: StormEffects
+var _since_struck := 0.0
 
 
 func _init() -> void:
@@ -55,6 +65,9 @@ func first_hit() -> String:
 
 ## Another one of the town, in the same body: only while nobody looks, see scripts/bagakay/church.gd.
 func stand_again() -> void:
+	if is_glass:
+		is_glass = false
+		_wear(surface_materials)
 	dead = false
 	drinks = false
 	wounds = 0.0
@@ -66,3 +79,58 @@ func stand_again() -> void:
 	set_collision_mask_value(2, true)
 	set_physics_process(true)
 	go_away()
+
+
+func _wear(looks: Array[Material]) -> void:
+	var body: MeshInstance3D = $Model.find_children("*", "MeshInstance3D", true, false)[0]
+	for i in surface_materials.size():
+		body.set_surface_override_material(i, looks[i % looks.size()])
+
+
+## A bolt of the Stormglass has met it. If that was the last one, it turns to glass where it stands.
+func struck(storm: StormEffects, _big: bool) -> void:
+	if not dead or is_glass:
+		return
+	is_glass = true
+	_storm = storm
+	_since_struck = 0.0
+	_glass = ShaderMaterial.new()
+	_glass.shader = GLASS
+	_wear([_glass])
+	velocity = Vector3.ZERO
+	_animations.speed_scale = 0.0
+	_die_sound.stop()
+	_light.visible = false
+	_halo.visible = false
+
+
+func _lie(delta: float) -> void:
+	if not is_glass:
+		super(delta)
+		return
+	var before := _since_struck
+	_since_struck += delta
+	_dead_for += delta
+	_glass.set_shader_parameter("spread", clampf(_since_struck / RUNS, 0.0, 1.0))
+	_glass.set_shader_parameter("bright", 1.0 + 1.5 * smoothstep(RUNS, BREAKS_AT, _since_struck))
+	if before < BREAKS_AT and _since_struck >= BREAKS_AT:
+		show_body(false)
+		_storm.shatter(global_position, rotation.y)
+	if before < lies and _since_struck >= lies:
+		died.emit()
+		set_physics_process(false)
+
+
+func save_state() -> Dictionary:
+	var state := super()
+	state.glass = is_glass
+	return state
+
+
+func load_state(state: Dictionary) -> void:
+	super(state)
+	if dead and state.get("glass", false):
+		is_glass = true
+		_wear([ShaderMaterial.new()])
+		show_body(false)
+		_puddle.visible = false

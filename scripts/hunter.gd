@@ -560,7 +560,7 @@ func hear(at: Vector3, carries: float) -> void:
 			return
 		if puppet:
 			SharedHunters.it.pass_on(self, "hear", [at, carries])
-		else:
+		elif visits:
 			visits.noticed(at, carries)
 		return
 	if asleep or _ignoring > 0.0 or _door_wait > 0.0 or global_position.distance_to(at) > carries or _other_floor(at):

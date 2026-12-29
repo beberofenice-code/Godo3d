@@ -82,6 +82,16 @@ func is_out() -> bool:
 	return _out > 0.0 or _player.fight.in_hand().is_empty()
 
 
+## How many it holds.
+func rounds() -> int:
+	return HOLDS
+
+
+## Of the big shot, for those that have one.
+func charged_part() -> float:
+	return 0.0
+
+
 func is_loading() -> bool:
 	return _loads > 0.0
 

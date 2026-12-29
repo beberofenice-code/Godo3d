@@ -1,11 +1,18 @@
 class_name ParkChase
 extends TownPart
-## Mission 6: nobody stands at the door. She stands in the street. He needs the key of the church, which hangs at the monument
-## in the park, and she is behind him all the way. He can lose her: she is slower than he runs, and he can hide.
+## Mission 1: in the park, on the steps of the monument, stands an open case with the Stormglass in it. As soon as he has
+## it, it rings, and three of them come.
+## Mission 6: nobody stands at the door. She stands in the street. He needs the key of the church, which lies in that case, and she is behind him all the way. He can lose her: she is slower than he runs, and he can hide.
 
 const KEY := "key_church"
-const KEY_AT := Vector3(0.0, 1.25, -20.05)
+const CASE_AT := Vector3(0.0, 0.56, -19.22)
+const KEY_AT := CASE_AT + Vector3(-0.28, 0.115, 0.10)
+const RINGS_AT := Vector3(-17.0, 1.4, -21.5)
+## Those who come for him when he has it.
+const COME_FROM: Array[Vector3] = [Vector3(-16.6, 0, -21.5), Vector3(16.6, 0, -21.5), Vector3(-8, 0, -34.5)]
 const SHE_AT := Vector3(-13.5, 0.0, 33.2)
+## Whoever runs away from them may go on after so long, in s.
+const TRIES_FOR := 80.0
 const ROUND: PackedVector3Array = [Vector3(0, 0, 0), Vector3(-5, 0, -9), Vector3(-6, 0, -26), Vector3(6, 0, -26), Vector3(16, 0, -21), Vector3(5, 0, -9)]
 ## Out in the open she finds him again after so long, in s.
 const FINDS := 16.0
@@ -13,26 +20,99 @@ const FINDS := 16.0
 enum Stage { BEFORE, CHASE, DONE }
 
 var stage := Stage.BEFORE
+## He has the Stormglass, and all who came for it are broken.
+var is_tried := false
+var _tries_for := 0.0
 
 var _until_finds := FINDS
+var _key: Pickup
+var _gun: Pickup
 
 
 func lay_out() -> void:
 	guest("AtThePond", Vector3(-9.0, 0, -29.6), 0.3, [Vector3(-9, 0, -28), Vector3(-4, 0, -24)])
 	guest("AtTheSwings", Vector3(11.5, 0, -16.0), 2.0, [Vector3(11, 0, -17), Vector3(6, 0, -21)])
-	_level.lock(_level.door("Church"), KEY, "Unlock the church", "Locked. The key hangs at the monument in the park, somebody has written.")
-	var key := _level.thing(Pickup.new(), "church_key", KEY_AT, 90.0, Vector3(1.0, 0.8, 0.6), "ChurchKey") as Pickup
+	guest("ByTheHedge", Vector3(-15.5, 0, -36.0), 1.0, [Vector3(-14, 0, -34), Vector3(-8, 0, -34)], false)
+	_level.lock(_level.door("Church"), KEY, "Unlock the church", "Locked, and quiet inside.")
+	_lay_case()
+	_key = _level.thing(Pickup.new(), "church_key", KEY_AT, 20.0, Vector3(1.0, 0.8, 0.7), "ChurchKey") as Pickup
+	var key := _key
 	key.item = KEY
 	key.prompt = "Take the key of the church"
 	key.taken_message = "The key of the church. An old one, on a red string."
-	(key.get_node("Mesh") as Node3D).rotation.x = PI / 2.0
+	_show_key(false)
+
+
+
+## Open, with a light in it that is seen from the street.
+func _lay_case() -> void:
+	var case := _level.show_thing("storm_case", CASE_AT)
+	case.material_override = Stormglass.paint()
+	case.visibility_range_end = 60.0
+	_gun = _level.thing(Pickup.new(), "stormglass", CASE_AT + Vector3(0.10, 0.145, 0.03), 90.0, Vector3(0.7, 0.8, 1.2), "Stormglass") as Pickup
+	var lies: MeshInstance3D = _gun.get_node("Mesh")
+	lies.material_override = Stormglass.paint()
+	lies.visibility_range_end = 60.0
+	lies.rotation.z = 1.25
+	var shine := OmniLight3D.new()
+	shine.light_color = Color(0.40, 0.85, 1.0)
+	shine.light_energy = 1.6
+	shine.omni_range = 3.4
+	shine.shadow_enabled = false
+	shine.position = Vector3(0, 0.55, 0.25)
+	_gun.add_child(shine)
+	_gun.item = Stormglass.STORM
+	_gun.prompt = "Take the Stormglass"
+	_gun.taken_message = Bagakay.STORM_SAYS
+	_gun.taken.connect(_on_armed)
+
+
+func _show_key(on: bool) -> void:
+	if is_instance_valid(_key):
+		_key.visible = on
+		_key.collision_layer = LooseThings.REACH_LAYER if on else 0
+
+
+## Whoever brought it here is gone. And it rings.
+func _on_armed() -> void:
+	_level.take_gun()
+	Sounds.on(player, "storm_wake")
+	await pause(3.6)
+	_level.doorbell.ring(RINGS_AT, true)
+	for i in COME_FROM.size():
+		var one := guests[i]
+		if one.dead:
+			continue
+		if one.drinks or one.away or one.global_position.distance_to(player.global_position) > 9.0:
+			send(one, [COME_FROM[i]])
+		else:
+			one.hear(player.global_position, 60.0)
+	_level.talk(["Harry: \"They heard that. Come on, then.\""])
+
+
+## Mission 1, for scripts/bagakay/streets.gd.
+func first_step() -> GoalKeeper.Step:
+	if stage != Stage.BEFORE:
+		return null
+	if _level.gun == null:
+		return GoalKeeper.Step.new("storm", 1, "Get the weapon in the park", "Down Main Street, and in under the stone arch. It lies at the monument and shines blue.",
+				"An iron pipe lies beside the blue tricycle, ten steps from the gate. It helps until you are there.")
+	if not is_tried:
+		return GoalKeeper.Step.new("storm_try", 1, "Break those who come for you", "Tap the gun button for a bolt. Keep your finger on it for the big shot, which leaps from one to the next.").at_once()
+	return null
 
 
 func is_fighting() -> bool:
-	return stage == Stage.CHASE
+	return stage == Stage.CHASE or _level.gun != null and not is_tried
 
 
 func _physics_process(delta: float) -> void:
+	if _level.gun and not is_tried:
+		call_all(delta)
+		_tries_for += delta
+		if all_dead() or _tries_for > TRIES_FOR:
+			is_tried = true
+			_level.checkpoint("the park")
 	var houses := _level.part("Houses") as Houses
 	if stage == Stage.BEFORE and houses.has_rung and player.global_position.z > 28.3 and not player.frozen:
 		_begin()
@@ -46,13 +126,14 @@ func _physics_process(delta: float) -> void:
 
 func _begin() -> void:
 	stage = Stage.CHASE
+	_show_key(true)
 	player.wounds.count = mini(player.wounds.count, 1)
 	var her := _level.nicole
 	her.patrol = ROUND
 	her.walks = ROUND
 	her.turn_up(SHE_AT, atan2(SHE_AT.x - player.global_position.x, SHE_AT.z - player.global_position.z))
 	her.rise()
-	_level.talk(["Nicole's friend, from the window: \"The church! The key is at the monument in the park! RUN!\""])
+	_level.talk(["Nicole's friend, from the window: \"The church! The key is in the case where you found the gun! RUN!\""])
 	await pause(3.6)
 	if stage == Stage.CHASE and is_instance_valid(her):
 		her.still = false
@@ -73,13 +154,17 @@ func next_step() -> GoalKeeper.Step:
 	if stage == Stage.BEFORE:
 		return GoalKeeper.Step.new("rings", 6, "Go and see who rings", "Nicole's front door.")
 	if not player.items.has(KEY) and not _level.door("Church").was_opened:
-		return GoalKeeper.Step.new("church_key", 6, "Get the key at the monument", "The park is north of Main Street. She is slower than you when you run. Get out of her sight and hide under a car if you need breath.").at_once()
+		return GoalKeeper.Step.new("church_key", 6, "Get the key in the weapon case", "At the monument in the park, north of Main Street. She is slower than you when you run. Get out of her sight and hide under a car if you need breath.").at_once()
 	return GoalKeeper.Step.new("church", 6, "Run into the church and shut the doors", "West of the park, behind the wall with the opening on Main Street.").at_once()
 
 
 func save_state() -> Dictionary:
-	return {"stage": stage if stage != Stage.CHASE else Stage.BEFORE}
+	return {"stage": stage if stage != Stage.CHASE else Stage.BEFORE, "tried": is_tried}
 
 
 func load_state(state: Dictionary) -> void:
 	stage = int(state.stage) as Stage
+	# Saves from before the Stormglass.
+	is_tried = state.get("tried", true)
+	if _level.gun and is_instance_valid(_gun):
+		_gun.queue_free()

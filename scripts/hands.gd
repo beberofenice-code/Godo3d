@@ -18,8 +18,11 @@ const POSES := {
 	"haul": [Vector3(0.200, -0.300, -0.50), Vector3(16, 6, -58)],
 	"gun": [Vector3(0.115, -0.150, -0.44), Vector3(3, 3, -88)],
 	"shotgun": [Vector3(0.110, -0.165, -0.40), Vector3(4, 4, -88)],
+	"stormglass": [Vector3(0.190, -0.275, -0.36), Vector3(5, 13, -86)],
 	"aim": [Vector3(0.250, -0.060, -0.33), Vector3(62, 6, -52)],
 }
+## The other one, under the barrel of something long.
+const UNDER := {"stormglass": [Vector3(-0.055, -0.235, -0.58), Vector3(14, 34, -60)]}
 ## What the right hand does: at so many seconds, moved and turned by so much.
 const MOVES := {
 	"stab": [[0.0, Vector3.ZERO, Vector3.ZERO], [0.06, Vector3(0.04, 0.03, 0.08), Vector3(14, -6, 0)], [0.15, Vector3(-0.15, 0.12, -0.26), Vector3(-4, 10, 20)],
@@ -33,6 +36,10 @@ const MOVES := {
 	"shoot": [[0.0, Vector3.ZERO, Vector3.ZERO], [0.05, Vector3(0.0, 0.045, 0.06), Vector3(24, 0, 0)], [0.40, Vector3.ZERO, Vector3.ZERO]],
 	"load": [[0.0, Vector3(0.0, 0.045, 0.06), Vector3(24, 0, 0)], [0.35, Vector3(-0.04, -0.09, 0.05), Vector3(38, 26, 20)], [1.65, Vector3(-0.04, -0.08, 0.05), Vector3(34, 26, 24)],
 			[2.0, Vector3.ZERO, Vector3.ZERO]],
+	"buzz": [[0.0, Vector3.ZERO, Vector3.ZERO], [0.03, Vector3(0.0, 0.006, 0.030), Vector3(3.0, 0, 0)], [0.15, Vector3.ZERO, Vector3.ZERO]],
+	"boom": [[0.0, Vector3.ZERO, Vector3.ZERO], [0.05, Vector3(0.0, 0.035, 0.11), Vector3(13, 0, 0)], [0.55, Vector3.ZERO, Vector3.ZERO]],
+	"cell": [[0.0, Vector3.ZERO, Vector3.ZERO], [0.30, Vector3(-0.09, 0.075, -0.02), Vector3(12, 14, 24)], [1.30, Vector3(-0.09, 0.075, -0.02), Vector3(12, 14, 24)], [1.38, Vector3(-0.09, 0.095, -0.02), Vector3(15, 14, 24)],
+			[1.75, Vector3.ZERO, Vector3.ZERO]],
 	"draw": [[0.0, Vector3(0.05, -0.24, 0.08), Vector3(-30, 0, 0)], [0.26, Vector3.ZERO, Vector3.ZERO]],
 }
 ## The thing's grip in his fist: up is where his thumb is.
@@ -67,6 +74,8 @@ var _right_hand := MeshInstance3D.new()
 var _held := MeshInstance3D.new()
 var _material := ShaderMaterial.new()
 
+## What brings a look of its own: kind -> node, see scripts/bagakay/stormglass.gd.
+var _own := {}
 var _kind := ""
 var _aims := false
 var _then := Callable()
@@ -119,11 +128,20 @@ func hold(kind: String) -> void:
 		return
 	_kind = kind
 	_right_hand.mesh = GRIP if kind else OPEN
-	_held.mesh = Arms.mesh_of(kind) if kind else null
+	for title: String in _own:
+		_own[title].visible = title == kind
+	_held.mesh = Arms.mesh_of(kind) if kind and not _own.has(kind) else null
 	var lies := Basis(Vector3.BACK, -TILTS.get(kind, 0.0)) * Basis(Vector3.RIGHT, -LEANS.get(kind, 0.0)) * Basis(Vector3.UP, TURNS.get(kind, 0.0))
 	_held.transform = IN_FIST * Transform3D(lies, lies * Vector3(0, -HIGHER.get(kind, 0.0), 0))
 	if kind:
 		play("draw")
+
+
+func bring(kind: String, one: Node3D) -> void:
+	_own[kind] = one
+	one.transform = IN_FIST
+	one.visible = false
+	_right.add_child(one)
 
 
 ## then: what happens when it leaves his hand, in a throw.
@@ -158,8 +176,8 @@ func _process(delta: float) -> void:
 
 	var speed := Vector2(_player.velocity.x, _player.velocity.z).length()
 	var runs := speed > (_player.walk_speed + _player.run_speed) / 2.0
-	var armed := _held.mesh != null
-	var pose: Array = POSES["aim" if _aims else "haul" if _player.hauling else "gun" if _kind == Revolver.KIND else "shotgun" if _kind == Revolver.SHOTGUN else "armed" if armed else "run" if runs else "low" if _player.crouched else "walk"]
+	var armed := _kind != ""
+	var pose: Array = POSES["aim" if _aims else "haul" if _player.hauling else "gun" if _kind == Revolver.KIND else "shotgun" if _kind == Revolver.SHOTGUN else _kind if _own.has(_kind) else "armed" if armed else "run" if runs else "low" if _player.crouched else "walk"]
 	var near := 1.0 - exp(-FOLLOWS * delta)
 	_at = _at.lerp(pose[0], near)
 	_turn = _turn.lerp(pose[1], near)
@@ -180,8 +198,8 @@ func _process(delta: float) -> void:
 	var breath := sin(Time.get_ticks_msec() / 1000.0 * (4.5 if _player.winded else 1.7)) * (0.006 if _player.winded else 0.0025) * calm
 	_right.position = _at + both + Vector3(0, lift + breath + pump * 0.45, -pump)
 	_right.rotation_degrees = _turn + Vector3(pump * 130.0, 0, 0)
-	var left_pose: Array = POSES["haul" if _player.hauling else "run" if runs else "low" if _player.crouched or armed else "walk"]
-	_left_at = _left_at.lerp(left_pose[0] - Vector3(0, 0.035 if armed and not runs else 0.0, 0), near)
+	var left_pose: Array = UNDER[_kind] if UNDER.has(_kind) and not runs else POSES["haul" if _player.hauling else "run" if runs else "low" if _player.crouched or armed else "walk"]
+	_left_at = _left_at.lerp(left_pose[0] - Vector3(0, 0.035 if armed and not runs and not UNDER.has(_kind) else 0.0, 0), near)
 	_left_turn = _left_turn.lerp(left_pose[1], near)
 	_left.position = _left_at * Vector3(-1, 1, 1) + both + Vector3(0, lift + breath - pump * 0.45, pump)
 	_left.rotation_degrees = Vector3(_left_turn.x - pump * 130.0, -_left_turn.y, -_left_turn.z)

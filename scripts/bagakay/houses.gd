@@ -40,7 +40,7 @@ func lay_out() -> void:
 	band.taken_message = "A wristband, cut open: WAIPU HOSPITAL. NICOLE. OCTOBER 14, 1988. She had kept it."
 	band.taken.connect(_on_band)
 	_level.show_thing("bagakay/photo", Vector3(2.35, 0.705, 24.2), -100.0)
-	_level.bullets(Vector3(-4.8, 0.805, 20.5), 30.0, 6, "HerBullets")
+	_level.cell(Vector3(-4.8, 0.805, 20.5), 30.0, 15, "HerBullets")
 	_hum.stream = HUM
 	_hum.bus = &"SFX"
 	_hum.unit_size = 5.0

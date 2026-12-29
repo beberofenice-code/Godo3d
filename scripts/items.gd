@@ -114,6 +114,10 @@ const INFO := {
 		"name": "Revolver", "does": "Tap the red gun button, or press the right mouse button. The whole floor hears it.",
 		"icon": preload("res://assets/menu/icons/revolver.svg"),
 	},
+	"stormglass": {
+		"name": "Stormglass SG-07", "does": "Tap for a bolt. Hold for the big shot, it takes five. It turns them to glass, and glass breaks.",
+		"icon": preload("res://assets/menu/icons/stormglass.svg"),
+	},
 	"key_3f": {
 		"name": "Third floor key", "does": "Unlocks the gate on the second floor landing.",
 		"icon": preload("res://assets/menu/icons/key.svg"),

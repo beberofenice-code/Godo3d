@@ -1,6 +1,6 @@
 class_name School
 extends TownPart
-## Mission 4, the school: a chain at the gate, the revolver of the guard, and in the third room the teacher. There are no
+## Mission 4, the school: a chain at the gate, a cell for the Stormglass, and in the third room the teacher. There are no
 ## children here any more: all of them left with the last bus.
 
 const KNOCK_AT := Vector3(48.9, 1.1, -28.6)
@@ -29,10 +29,9 @@ func lay_out() -> void:
 	teacher = _level.person("teacher", "Teacher", Vector3(52.6, 0.02, -30.6), 2.2)
 	teacher.ask = func() -> String: return "Talk to the teacher" if is_open else ""
 	teacher.does = _tell
-	_level.pistol(Vector3(46.05, 0.77, -31.0), 70.0)
-	_level.bullets(Vector3(46.1, 0.77, -31.6), 10.0, 6, "GradeTwoBullets")
+	_level.cell(Vector3(46.1, 0.77, -31.3), 10.0, 30, "GradeTwoBullets")
 	_level.bandage(Vector3(37.35, 0.77, -31.2), 40.0, "SchoolBandage")
-	_level.bullets(Vector3(37.4, 0.77, -30.8), 50.0, 4, "GradeOneBullets")
+	_level.cell(Vector3(37.4, 0.77, -30.8), 50.0, 15, "GradeOneBullets")
 
 
 func _knock() -> void:
@@ -75,7 +74,7 @@ func next_step() -> GoalKeeper.Step:
 	if is_open:
 		return GoalKeeper.Step.new("teacher", 4, "Talk to the teacher", "In the third room, beside the candle.")
 	return GoalKeeper.Step.new("grade3", 4, "Knock at the third room", "The last door of the school building, on the right. It must be quiet in the yard first.",
-			"There is a revolver on the desk of the second room. One of them stands in there.")
+			"There is a cell for the Stormglass on the desk of the second room. One of them stands in there.")
 
 
 func save_state() -> Dictionary:

@@ -4,7 +4,7 @@ extends SceneTree
 ##   (parts: start, things, ways, hides, bell, fight, store, code, school, houses, her_ways, park, church, end, saved, death, few, cards, clip)
 
 const LEVEL := "res://scenes/bagakay/bagakay.tscn"
-const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "end", "saved", "death", "few", "cards", "clip"]
+const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "end", "saved", "death", "few", "cards", "clip", "storm", "shots", "she_glass", "old_save"]
 const EYE := 1.6
 
 var level: Bagakay
@@ -132,6 +132,13 @@ func _kill_all(part: String) -> void:
 	await _wait(150)
 
 
+## Mission 1 is behind him.
+func _armed() -> void:
+	level.take_gun()
+	level.part("Park").is_tried = true
+	level.get_node("Stormglass").queue_free()
+
+
 func _step() -> String:
 	var one := (level.get_node("Goals") as BagakayGoals).next_step()
 	return one.id if one else ""
@@ -155,7 +162,7 @@ func _test_start() -> void:
 	check(player.is_on_floor(), "he stands on the street")
 	check(Hud.room_at(player.global_position) == "10 MAIN STREET", "on Main Street: " + Hud.room_at(player.global_position))
 	check(player.has_light and player.wounds != null, "he has his lamp and his wounds")
-	check(_step() == "weapon", "first something to hit with: " + _step())
+	check(_step() == "storm" and level.gun == null, "first the weapon in the park: " + _step())
 	check(level.nicole.away, "she is not here yet")
 	var stands := 0
 	for title in Bagakay.PARTS:
@@ -283,6 +290,7 @@ func _test_fight() -> void:
 
 func _test_store() -> void:
 	await _load(false)
+	_armed()
 	level.doorbell.is_silent = true
 	_kill_all("Streets")
 	player.fight.take("pipe", 6)
@@ -309,6 +317,7 @@ func _test_store() -> void:
 
 func _test_code() -> void:
 	await _load()
+	_armed()
 	player.items.append(Store.KEY)
 	level.part("Store").load_state({"open": true, "told": true})
 	var part: Hardware = level.part("Hardware")
@@ -345,6 +354,7 @@ func _test_school() -> void:
 	await _load()
 	level.part("Store").load_state({"open": true, "told": true})
 	level.part("Hardware").load_state({"open": true, "told": true})
+	_armed()
 	player.items.append(Hardware.CUTTERS)
 	var gate := level.door("SchoolGate")
 	await _go(Vector3(43, 0, -4.6), 0.0)
@@ -356,9 +366,8 @@ func _test_school() -> void:
 	for title in ["Grade1", "Grade2"]:
 		level.door(title).open(true)
 	await _wait(5)
-	check(await _use(level.get_node("GradeOneBullets")), "bullets, before the revolver")
-	check(await _use(level.get_node("Revolver")), "the revolver")
-	check(level.gun != null and level.gun.loaded == 6 and level.gun.spare == 4, "with those bullets")
+	check(await _use(level.get_node("GradeOneBullets")) and await _use(level.get_node("GradeTwoBullets")), "two cells on the desks")
+	check(level.gun.loaded == 30 and level.gun.spare == 45, "45 more shots")
 	var part: School = level.part("School")
 	check(await _use(part.get_node("Knock")), "he knocks")
 	check(await _wait_for(func() -> bool: return level.door("Grade3").is_open, 4.0), "the teacher opens")
@@ -396,6 +405,8 @@ func _test_houses() -> void:
 
 
 func _done_to(last: String) -> void:
+	if level.gun == null:
+		_armed()
 	for title: String in ["Store", "Hardware", "School", "Houses"]:
 		level.part(title).load_state({"open": true, "told": true, "looked": true, "rung": true})
 		if title == "Hardware":
@@ -528,7 +539,8 @@ func _test_saved() -> void:
 	await _load()
 	_done_to("School")
 	player.items.append_array([Houses.KEY, Wounds.BANDAGE])
-	level._give_gun(3, 7)
+	level.gun.loaded = 3
+	level.gun.spare = 7
 	_kill(level.part("School").guests[3])
 	level.part("School").guests[3].come(Vector3(44.6, 0, -31.2), 0.0)
 	_kill(level.part("School").guests[3])
@@ -547,7 +559,7 @@ func _test_saved() -> void:
 	level = current_scene
 	player = level.get_node("Player")
 	check(player.global_position.distance_to(Vector3(43, 0, -20)) < 0.4, "he stands where he saved")
-	check(level.gun and level.gun.loaded == 3 and level.gun.spare == 7, "with his revolver")
+	check(level.gun and level.gun.loaded == 3 and level.gun.spare == 7, "with his Stormglass")
 	check(player.items.has(Houses.KEY) and _step() == "friend", "and his things, and goes on: " + _step())
 	check(level.part("School").guests[3].dead, "who is dead stays dead")
 	check(level.door("SchoolGate").is_open and level.door("ColdRoom").opens_by_hand, "doors as they were")
@@ -629,3 +641,160 @@ func _test_clip() -> void:
 	clip.skip()
 	await _wait(10)
 	check(not level.has_node("BagakayStory") and not player.frozen and player.hud.visible, "skipped, and the game goes on")
+
+
+## Mission 1 now: down the street, into the park, and the gun out of its case.
+func _test_storm() -> void:
+	await _load()
+	var part: ParkChase = level.part("Park")
+	var key: Pickup = level.get_node("ChurchKey")
+	await _go(Vector3(0.2, 0.3, -18.2), 0.0)
+	check(not key.visible and key.collision_layer == 0, "the key of the church is not there yet")
+	check(_way(Vector3(56, 0, 0), Vector3(0, 0, -17.2)) > 0.0, "a way from the gate")
+	var note := level.saving
+	for one: Infected in level.part("Streets").guests:
+		one.go_away()
+	check(await _use(level.get_node("Stormglass")), "he takes it")
+	await _wait(5)
+	check(level.gun is Stormglass and level.gun.loaded == 30 and player.items.has("stormglass"), "thirty shots")
+	check(player.hands._own["stormglass"].visible and player.hud.touch.buttons.has("shoot"), "it is in his hands, and has a button")
+	check(_step() == "storm_try" and not level.is_quiet(), "and now they come: " + _step())
+	check(await _wait_for(func() -> bool: return part.alive().size() == 3, 6.0), "three of them")
+	check(await _wait_for(func() -> bool: return part.guests.all(func(one: Infected) -> bool: return one.state != Hunter.State.PATROL), 25.0), "all after him")
+	for one in part.guests:
+		_kill(one)
+		one.struck(level.gun._storm, false)
+	check(await _wait_for(func() -> bool: return part.is_tried, 5.0), "all broken")
+	await _wait(150)
+	check(level.gun._storm.broken == 3, "%d heaps of glass" % level.gun._storm.broken)
+	check(SaveGame.exists() and SaveGame.read().lantern == "the park", "saved")
+	check(_step() == "store", "then the store: " + _step())
+	check(note.go_back(), "back")
+	await _wait(30)
+	level = current_scene
+	player = level.get_node("Player")
+	part = level.part("Park")
+	check(level.gun and part.is_tried and not level.has_node("Stormglass"), "the case is empty, and he has it")
+	check(part.guests.all(func(one: Infected) -> bool: return one.dead and one.is_glass and not one.get_node("Model").visible), "nobody lies there")
+
+
+func _one_at(at: Vector3, i: int) -> Infected:
+	var one: Infected = level.part("Park").guests[i]
+	one.come(at, 0.0)
+	one.walk_speed = 0.01
+	one.hunt_speed = 0.01
+	one.search_speed = 0.01
+	return one
+
+
+## The button, with a real key: taps, the big shot, the cell, and who is hit.
+func _test_shots() -> void:
+	await _load()
+	level.take_gun()
+	level.part("Park").is_tried = true
+	var gun := level.gun
+	await _go(Vector3(20, 0, 0), PI / 2.0)
+	var first := _one_at(Vector3(12, 0, 0), 0)
+	await _wait(40)
+	_look(first.middle() + Vector3(0, 0.45, 0))
+	var taps := 0
+	while not first.dead and taps < 6:
+		await _tap("shoot")
+		await _wait(8)
+		taps += 1
+	check(first.dead and first.is_glass, "%d bolts turn it to glass" % taps)
+	check(taps >= 2 and taps <= 4 and gun.loaded == 30 - taps, "each takes one: %d left" % gun.loaded)
+	check(await _wait_for(func() -> bool: return not first.get_node("Model").visible, 2.0), "and it breaks")
+	check(gun._storm._banner.visible, "SHATTERED")
+	await _wait(120)
+	check(gun._storm._runs.is_empty() and not gun._storm._light.visible, "nothing of it stays in the air")
+	# Two beside each other, and one farther off.
+	var near := _one_at(Vector3(12, 0, 0), 1)
+	var beside := _one_at(Vector3(12, 0, 2.2), 2)
+	await _wait(40)
+	_look(near.middle())
+	var left := gun.loaded
+	Input.action_press("shoot")
+	await _wait(30)
+	check(gun.loaded == left - 1 and gun.charged_part() > 0.05, "he holds it: one bolt, and it grows")
+	check(await _wait_for(func() -> bool: return gun.loaded == left - 6, 3.0), "then the big one, by itself")
+	Input.action_release("shoot")
+	await _wait(3)
+	check(gun.charged_part() == 0.0, "and it is over")
+	check(near.is_glass and beside.wounds > 2.0, "it leaps: %.1f" % beside.wounds)
+	await _wait(60)
+	Input.action_press("shoot")
+	await _wait(40)
+	Input.action_release("shoot")
+	left = gun.loaded
+	await _wait(80)
+	check(gun.loaded == left and gun.charged_part() == 0.0, "let go too early: no big shot")
+	# The last one, and a new cell.
+	_look(Vector3(0, 6, 0))
+	gun.loaded = 1
+	gun.spare = 12
+	await _tap("shoot")
+	check(gun.is_loading() and gun.loaded == 0, "empty, and he changes the cell")
+	await _tap("shoot")
+	check(gun.loaded == 0, "nothing meanwhile")
+	check(await _wait_for(func() -> bool: return gun.loaded == 12 and gun.spare == 0, 3.0), "twelve more")
+	gun.loaded = 0
+	await _tap("shoot")
+	check(player.hud._message.text == "The cell is empty.", "empty")
+	# With his finger.
+	gun.loaded = 9
+	await _wait(60)
+	player.hud.touch.switch_on(true)
+	await _wait(3)
+	var at := player.hud.touch.button_position("shoot")
+	for on: bool in [true, false]:
+		var finger := InputEventScreenTouch.new()
+		finger.index = 3
+		finger.position = player.hud.touch.get_viewport().get_screen_transform() * at
+		finger.pressed = on
+		Input.parse_input_event(finger)
+		await _wait(6)
+	check(gun.loaded == 8, "his finger fires it too: %d" % gun.loaded)
+
+
+func _test_she_glass() -> void:
+	await _load()
+	level.take_gun()
+	level.part("Park").is_tried = true
+	var her := level.nicole
+	await _go(Vector3(20, 0, 0), PI / 2.0)
+	her.turn_up(Vector3(12, 0, 0), -PI / 2.0)
+	her.hear(player.global_position, 100.0)
+	await _wait(30)
+	_look(her.middle())
+	level.gun._fire_big()
+	check(her.shocked > 1.0 and her._glass_for > 0.0, "the big shot holds her")
+	var at := her.global_position
+	await _wait(80)
+	check(her.global_position.distance_to(at) < 0.5, "she stands")
+	check(await _wait_for(func() -> bool: return her._glass_for <= 0.0 and her.shocked <= 0.0, 3.0), "and breaks out of it")
+	check(not her.dead and not her.away and her._body_mesh().get_surface_override_material(0) == her.surface_materials[0], "in her own skin")
+	_look(her.middle())
+	level.gun._fire_big()
+	check(her.shocked <= 0.0, "not again so soon")
+
+
+## Whoever has a save of test 65 had a revolver.
+func _test_old_save() -> void:
+	await _load()
+	_done_to("School")
+	player.items.append("stormglass")
+	await _go(Vector3(43, 0, -20), 1.0)
+	level.saving.save_at("the school", Bagakay.NAME)
+	var data := SaveGame.read()
+	data.states["."].gun = [3, 7]
+	data.states["Park"].erase("tried")
+	data["items"] = ["revolver"]
+	SaveGame.write(data)
+	check(level.saving.go_back(), "back")
+	await _wait(30)
+	level = current_scene
+	player = level.get_node("Player")
+	check(level.gun and level.gun.loaded == 30 and level.gun.spare == 7, "it is a Stormglass now")
+	check(player.items.has("stormglass") and not player.items.has("revolver"), "also in his bag")
+	check(_step() == "friend", "and he goes on: " + _step())

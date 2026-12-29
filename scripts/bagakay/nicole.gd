@@ -14,6 +14,10 @@ const BELL_HURTS := 4.2
 ## In a corner she would never come out of, in s.
 const GONE_AFTER := 20.0
 const SCREAMS_EVERY := 9.0
+## The big shot of the Stormglass holds her for so long, and the next one only so much later, in s.
+const GLASS_HOLDS := 1.8
+const GLASS_AGAIN := 8.0
+const GLASS := preload("res://assets/bagakay/glass.gdshader")
 
 ## She goes there and cares for nobody.
 var leaves_to := Vector3.INF
@@ -21,6 +25,10 @@ var leaves_to := Vector3.INF
 var _then: Array[Vector3] = []
 var _leaves_for := 0.0
 var _until_scream := 0.0
+var _until_glass := 0.0
+var _glass_for := 0.0
+var _glass: ShaderMaterial
+var _storm: StormEffects
 
 @onready var _scream: AudioStreamPlayer3D = $Scream
 
@@ -86,6 +94,9 @@ func _enter(next: State) -> void:
 
 func _physics_process(delta: float) -> void:
 	_until_scream -= delta
+	_until_glass -= delta
+	if _glass_for > 0.0:
+		_wear_glass(delta)
 	if leaves_to != Vector3.INF and not away and shocked <= 0.0:
 		_leave(delta)
 		return
@@ -96,6 +107,37 @@ func _physics_process(delta: float) -> void:
 func shake(seconds := BELL_HURTS) -> void:
 	shock(seconds)
 	scream()
+
+
+## Glass runs over her too, but she breaks out of it.
+func struck(storm: StormEffects, big: bool) -> void:
+	if not big or _until_glass > 0.0 or not can_be_hurt() or leaves_to != Vector3.INF:
+		return
+	_until_glass = GLASS_AGAIN
+	_glass_for = GLASS_HOLDS
+	_storm = storm
+	_glass = ShaderMaterial.new()
+	_glass.shader = GLASS
+	_glass.set_shader_parameter("from_y", 1.3)
+	for i in surface_materials.size():
+		_body_mesh().set_surface_override_material(i, _glass)
+	shock(GLASS_HOLDS)
+
+
+func _body_mesh() -> MeshInstance3D:
+	return $Model.find_children("*", "MeshInstance3D", true, false)[0]
+
+
+func _wear_glass(delta: float) -> void:
+	_glass_for -= delta
+	_glass.set_shader_parameter("spread", clampf((GLASS_HOLDS - _glass_for) / 0.35, 0.0, 1.0))
+	if _glass_for > 0.0:
+		return
+	for i in surface_materials.size():
+		_body_mesh().set_surface_override_material(i, surface_materials[i])
+	if not away:
+		_storm.crack(global_position, rotation.y)
+		scream()
 
 
 ## Along these places, and gone at the last one.

@@ -156,6 +156,7 @@ The town where Nicole lives, several years after Waipu: `docs/story/bagakay.md` 
 - `tools/bagakay/build_props.gd` makes the things, `sounds.py` the sounds, `tools/build_bagakay_foes.py` and `tools/build_bagakay_people.py` the bodies.
 - `scripts/bagakay/bagakay.gd` is the level. Every mission is a `TownPart` with a node of its own: `streets.gd`, `store.gd`, `hardware.gd`, `school.gd`, `houses.gd`, `park.gd`, `church.gd`, and `bagakay_hiding.gd` for the hiding places. Each says itself what comes next (`next_step()`), `bagakay_goals.gd` shows the first that has something to say.
 - `infected.gd` and `nicole.gd` are both a `Sleepless` of Craben. `doorbell.gd` rings behind him every 34 to 72 seconds, and the infected go there. Never more than four of them come at once.
+- `stormglass.gd` is the lightning carbine of mission 1, a `Revolver` with a cell of thirty. `storm_effects.gd` holds its bolts, rings and splinters, made once and used again; `Infected.struck()` and `Nicole.struck()` say what it does to them. `tools/bagakay/build_stormglass.gd` builds the gun, its cell and its case.
 - `story_clip.gd` is the story in two clips. Nicole's house as it was that evening comes from `tools/bagakay/build_clip_sets.gd`.
 - `tests/bagakay.gd` checks the things, the ways, the hiding places and the doorbell, and plays all the missions to the end.
 

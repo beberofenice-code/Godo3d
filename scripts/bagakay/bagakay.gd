@@ -13,7 +13,7 @@ const MAP := preload("res://assets/bagakay/map.png")
 const AREA := Rect2(-62, -44, 124, 84)
 const PARTS: Array[String] = ["Streets", "Store", "Hardware", "School", "Houses", "Park", "Church", "Hiding"]
 const TAR := Color("0c0a10")
-const WELCOME := "Nicole's friend had called you: \"Something is wrong with her. Come to Bagakay. Please.\""
+const WELCOME := "Nicole's friend had called you: \"Something is wrong with her. Go to the park first. There is a weapon at the monument.\""
 const COLD := "Harry: \"It is noon, and it is as cold and dark as a cellar.\""
 ## Kind, where it lies, its turn, and the box for his hand.
 const PLACES := [
@@ -39,7 +39,7 @@ const NAMES := {"CHURCH": Vector2(-43, -23), "PARK": Vector2(0, -26), "SCHOOL": 
 ## Where somebody goes who is sent away.
 const CORNERS: Array[Vector3] = [Vector3(50, 0, 0), Vector3(30, 0, 2), Vector3(23, 0, 0), Vector3(23, 0, 16), Vector3(23, 0, -20), Vector3(5, 0, 0), Vector3(0, 0, -9), Vector3(-6, 0, -26), Vector3(6, 0, -26), Vector3(-23, 0, 0), Vector3(-23, 0, 14),
 	Vector3(-23, 0, -18), Vector3(-44, 0, 0), Vector3(5, 0, 32), Vector3(23, 0, 33), Vector3(44, 0, 33), Vector3(-14, 0, 33), Vector3(-40, 0, 32)]
-const PISTOL_SAYS := "The guard's revolver, six bullets. Look at them and tap the red gun button. Aim at the black on the stomach."
+const STORM_SAYS := "The Stormglass. Tap the gun button for a bolt. Hold it for the big shot."
 const DEAD_FOR := 2.6
 const BLACK_AFTER := 1.7
 ## So long a line stays: for each letter, and at least, in s.
@@ -51,7 +51,7 @@ static var is_due := false
 
 ## Off in tests that look at something else.
 var is_deadly := true
-var gun: Revolver
+var gun: Stormglass
 var people: Dictionary[String, Survivor] = {}
 
 var _wants_save := ""
@@ -112,6 +112,9 @@ func _ready() -> void:
 	if SaveGame.resuming:
 		saving.resume()
 		_wants_save = ""
+		if _player.items.has(Revolver.KIND):
+			_player.items.erase(Revolver.KIND)
+			_player.items.append(Stormglass.STORM)
 		for title in PARTS:
 			(part(title) as TownPart).after_resume()
 		return
@@ -223,14 +226,15 @@ func is_held() -> bool:
 
 
 func save_state() -> Dictionary:
-	return {"lit": _player.flashlight.visible, "gun": [gun.loaded, gun.spare] if gun else [], "bullets": _in_pocket}
+	return {"lit": _player.flashlight.visible, "gun": [gun.loaded, gun.spare, Stormglass.STORM] if gun else [], "bullets": _in_pocket}
 
 
 func load_state(state: Dictionary) -> void:
 	_player.switch_light(state.lit)
 	_in_pocket = int(state.bullets)
 	if state.gun:
-		_give_gun(int(state.gun[0]), int(state.gun[1]))
+		# Before the Stormglass there was a revolver in the school.
+		give_gun(int(state.gun[0]) if state.gun.size() > 2 else Stormglass.CELL, int(state.gun[1]))
 
 
 func _on_died() -> void:
@@ -331,37 +335,34 @@ func bandage(at: Vector3, turn: float, title: String) -> void:
 	roll.taken_message = "A bandage. It heals one wound."
 
 
-## Bullets without a gun wait in his pocket.
+## Shots without the gun wait in his pocket.
 var _in_pocket := 0
 
 
-func bullets(at: Vector3, turn: float, count: int, title: String) -> void:
-	var box := thing(Pickup.new(), "bullets", at, turn, Vector3(0.5, 0.3, 0.5), title) as Pickup
-	box.prompt = "Take the bullets"
-	box.taken_message = "%d bullets." % count
+func cell(at: Vector3, turn: float, count: int, title: String) -> void:
+	var box := thing(Pickup.new(), "stormglass_cell", at + Vector3.UP * 0.017, turn, Vector3(0.5, 0.3, 0.5), title) as Pickup
+	var lies: MeshInstance3D = box.get_node("Mesh")
+	lies.rotation.z = PI / 2.0
+	lies.scale = Vector3.ONE * 1.25
+	lies.material_override = Stormglass.paint()
+	box.prompt = "Take the cell"
+	box.taken_message = "%d shots for the Stormglass." % count
 	box.taken.connect(func() -> void:
 		_player.items.erase("")
 		if gun:
-			gun.spare += count
+			gun.add(count)
 		else:
 			_in_pocket += count)
 
 
-func pistol(at: Vector3, turn: float) -> void:
-	var one := thing(Pickup.new(), "revolver", at, turn, Vector3(0.6, 0.3, 0.6), "Revolver") as Pickup
-	var lies: MeshInstance3D = one.get_node("Mesh")
-	lies.rotation.z = PI / 2.0
-	lies.position.y = 0.024
-	one.item = Revolver.KIND
-	one.prompt = "Take the revolver"
-	one.taken_message = PISTOL_SAYS
-	one.taken.connect(func() -> void:
-		_give_gun(Revolver.HOLDS, _in_pocket)
-		_in_pocket = 0)
-
-
-func _give_gun(loaded: int, spare: int) -> void:
-	gun = Revolver.new()
+func give_gun(loaded: int, spare: int) -> void:
+	gun = Stormglass.new()
 	gun.loaded = loaded
 	gun.spare = spare
 	_player.add_child(gun)
+
+
+## Out of its case. What he found before goes into it.
+func take_gun() -> void:
+	give_gun(Stormglass.CELL, _in_pocket)
+	_in_pocket = 0

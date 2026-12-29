@@ -72,7 +72,7 @@ func lay_out() -> void:
 	side.bolted_message = "It is bolted from inside."
 	_level.bandage(Vector3(-49.4, 0.905, -28.9), 15.0, "ChurchBandage")
 	_level.bandage(Vector3(-51.95, 1.13, -22.8), 70.0, "AltarBandage")
-	_level.bullets(Vector3(-52.0, 1.13, -23.4), 20.0, 6, "AltarBullets")
+	_level.cell(Vector3(-52.0, 1.13, -23.4), 20.0, 30, "AltarBullets")
 
 
 static func is_inside(at: Vector3) -> bool:
