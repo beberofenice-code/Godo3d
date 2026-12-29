@@ -10,6 +10,8 @@ const GAP := 14.0
 ## The readout of the test builds ends here.
 const LEFT_TAKEN := 410.0
 const WIDEST := 780.0
+## The hint stays between FIRE and SCOPE. On a screen that is hardly wide it may be so narrow, and no narrower.
+const NARROWEST := 320.0
 const FRESH := Color("ffd27a")
 const PLAIN := Color("eef3f8")
 const FRESH_FOR := 4.0
@@ -103,7 +105,11 @@ func _fit() -> void:
 		var text: Label = row[2]
 		var beside: float = (row[0] as Control).get_theme_stylebox("panel").get_minimum_size().x + (row[1] as Label).get_minimum_size().x + 10.0
 		var long := text.get_theme_font("font").get_string_size(text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, text.get_theme_font_size("font_size")).x
-		text.custom_minimum_size.x = minf(ceilf(long) + 1.0, widest - beside)
+		var most := widest
+		if row[0] == _help_box:
+			var between := _touch.between_the_top_ones()
+			most = minf(widest, maxf(NARROWEST, 2.0 * minf(_touch.size.x / 2.0 - between.x, between.y - _touch.size.x / 2.0) - GAP))
+		text.custom_minimum_size.x = minf(ceilf(long) + 1.0, most - beside)
 		if (row[0] as Control).visible:
 			width = maxf(width, beside + text.custom_minimum_size.x)
 	reset_size()

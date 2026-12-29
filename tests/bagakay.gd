@@ -1004,6 +1004,17 @@ func _test_aim() -> void:
 	await _finger("shoot", false)
 	await _wait(40)
 	check(player.fight.count("bottle") == 0 and player.fight.weapon == Fight.GUN and player.hands._kind == "stormglass", "thrown, and the gun is back")
+	# Where he drew them: FIRE and RELOAD on the left, SCOPE on the right, on every phone.
+	for shape: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(1680, 720)]:
+		root.size = shape
+		await _wait(4)
+		var middle := root.get_visible_rect().size.x / 2.0
+		var fire := touch.button_position("shoot")
+		var fills := touch.button_position("reload")
+		var vitals := player.hud.get_node("Vitals") as Vitals
+		check(fire.x < middle - 100.0 and fire.y < 200.0 and touch.button_position("scope").x > middle + 100.0 and touch.button_position("scope").y < 200.0, "at %d: FIRE and SCOPE at the top" % shape.x)
+		check(fills.x + touch.buttons["reload"][2] < middle - 40.0 and fire.x - touch.buttons["shoot"][2] > vitals.panel_rect().end.x, "beside the cross and the heart")
+		check(touch.button_position("scope").distance_to(touch.pause_rect().get_center()) > 120.0, "and away from the pause button")
 	await _finger("shoot", true)
 	touch.let_go()
 	check(not Input.is_action_pressed("shoot") and not Input.is_action_pressed("attack"), "a pause lets go of all")

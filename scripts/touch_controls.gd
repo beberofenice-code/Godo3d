@@ -39,24 +39,33 @@ const BUTTONS := {
 ## Only in co-op, sheet UI 06. Its name stands above it.
 const PING := "ping"
 const PING_BUTTON := ["PING", Vector2(-156, -302), 27.0]
-## Only once he has a gun, by the sketch of the maker of the game: FIRE with the scope beside it and the reload button below,
-## and three boxes on the right to choose what FIRE does. ATTACK goes, and JUMP and LIGHT make room.
+## Only once he has a gun, as the maker of the game drew it: FIRE on the top left and SCOPE on the top right for the
+## forefingers, RELOAD left of the middle, and three boxes on the right to choose what FIRE does. ATTACK goes, and the others
+## are larger there.
 const SHOOT := "shoot"
 const SCOPE := "scope"
 const RELOAD := "reload"
 const BOXES := {"box_gun": Fight.GUN, "box_blade": Fight.BLADE, "box_throw": Fight.THROW}
-const BOX := Vector2(114, 70)
+const BOX := Vector2(124, 78)
 const WITH_GUN := {
-	SHOOT: ["", Vector2(-208, -416), 52.0],
-	SCOPE: ["SCOPE", Vector2(-72, -460), 34.0],
-	RELOAD: ["RELOAD", Vector2(-180, -316), 30.0],
-	"box_gun": ["", Vector2(-72, -375), 35.0],
-	"box_blade": ["", Vector2(-72, -290), 35.0],
-	"box_throw": ["", Vector2(-72, -205), 35.0],
-	JUMP: ["JUMP", Vector2(-264, -195), 30.0],
-	LIGHT: ["LIGHT / GEAR", Vector2(-278, -306), 32.5],
+	SHOOT: ["", Vector2(409, 148), 78.0],
+	SCOPE: ["SCOPE", Vector2(-381, 148), 66.0],
+	RELOAD: ["RELOAD", Vector2(575, 370), 62.0],
+	"box_gun": ["", Vector2(-75, -415), 39.0],
+	"box_blade": ["", Vector2(-75, -325), 39.0],
+	"box_throw": ["", Vector2(-75, -235), 39.0],
+	USE: ["INTERACT", Vector2(-75, -118), 52.0],
+	"crouch": ["CROUCH", Vector2(-205, -97), 41.0],
+	"run": ["SPRINT", Vector2(-205, -218), 41.0],
+	JUMP: ["JUMP", Vector2(-310, -160), 40.0],
+	LIGHT: ["LIGHT / GEAR", Vector2(-310, -285), 40.0],
 }
-const PING_BY_GUN := ["PING", Vector2(-312, -408), 27.0]
+## These are measured from the top, and the ones in FROM_LEFT from the left.
+const FROM_TOP: Array[String] = [SHOOT, SCOPE, RELOAD]
+const FROM_LEFT: Array[String] = [SHOOT, RELOAD]
+## RELOAD stays so far left of the cross.
+const OFF_CROSS := 140.0
+const PING_BY_GUN := ["PING", Vector2(-205, -330), 34.0]
 const ICONS := {
 	SHOOT: preload("res://assets/menu/icons/hud_fire.svg"),
 	Revolver.SHOTGUN: preload("res://assets/menu/icons/hud_fire_shotgun.svg"),
@@ -79,10 +88,12 @@ const BLINKS := 1.1
 
 const FONT := preload("res://assets/menu/fonts/barlow_condensed_600.woff2")
 
-const GLASS := Color("141a22a8")
-const LINE := Color("3a4653")
-const HELD := Color("2a3541e0")
-const EDGE := Color("5b6a78")
+const GLASS := Color("1a232dd4")
+const LINE := Color("6d7d8c")
+const HELD := Color("3b4a59f0")
+const EDGE := Color("b4c1cd")
+## Behind every rim, for a bright sky.
+const RIM := Color("05080bb0")
 const RED := Color("d93829")
 const INK := Color("eef3f8")
 ## The button of the gun.
@@ -146,8 +157,8 @@ func _input(event: InputEvent) -> void:
 		if event.index == _stick_finger:
 			_stick_at = event.position
 			_push_stick()
-		# The thumb that holds ATTACK or SHOOT aims with it, too.
-		elif event.index == _look_finger or _button_fingers.get(event.index) in [ATTACK, SHOOT]:
+		# The finger that holds ATTACK or SHOOT aims with it, too, as long as no other one does.
+		elif event.index == _look_finger or _look_finger == -1 and _button_fingers.get(event.index) in [ATTACK, SHOOT]:
 			_look_by += event.relative
 
 
@@ -178,6 +189,8 @@ func add_gun() -> void:
 	buttons.erase(ATTACK)
 	if buttons.has(PING):
 		buttons[PING] = PING_BY_GUN
+	# The hint makes room.
+	resized.emit()
 	queue_redraw()
 
 
@@ -232,7 +245,21 @@ func mic_rect() -> Rect2:
 
 
 func button_position(button: String) -> Vector2:
-	return Vector2(size.x - SafeArea.insets(self).y, size.y) + buttons[button][1]
+	var at: Vector2 = buttons[button][1]
+	var insets := SafeArea.insets(self)
+	if button in FROM_LEFT:
+		at.x += insets.x
+		if button == RELOAD:
+			at.x = minf(at.x, size.x / 2.0 - OFF_CROSS)
+		return at
+	return Vector2(size.x - insets.y, 0.0 if button in FROM_TOP else size.y) + at
+
+
+## What is free at the top between FIRE and SCOPE, from and to. All of it without a gun.
+func between_the_top_ones() -> Vector2:
+	if not buttons.has(SHOOT):
+		return Vector2(0.0, size.x)
+	return Vector2(button_position(SHOOT).x + buttons[SHOOT][2], button_position(SCOPE).x - buttons[SCOPE][2])
 
 
 func stick_home() -> Vector2:
@@ -246,7 +273,7 @@ func room_between_thumbs() -> float:
 
 
 func _first_button() -> float:
-	return buttons.keys().map(func(button: String) -> float: return button_position(button).x).min()
+	return buttons.keys().filter(func(button: String) -> bool: return button not in FROM_TOP).map(func(button: String) -> float: return button_position(button).x).min()
 
 
 func _pause_square() -> Rect2:
@@ -398,9 +425,9 @@ func _point() -> void:
 func _draw_stick() -> void:
 	var held := _stick_finger != -1
 	var middle := _stick_origin if held else stick_home()
-	var shade := 1.0 if held else 0.55
-	draw_circle(middle, RING, Color(GLASS, 0.4 * shade), true, -1.0, true)
-	draw_arc(middle, RING, 0.0, TAU, 64, Color(INK, 0.4 * shade), 2.0, true)
+	var shade := 1.0 if held else 0.85
+	draw_circle(middle, RING, Color(GLASS, 0.5 * shade), true, -1.0, true)
+	draw_arc(middle, RING, 0.0, TAU, 64, Color(INK, 0.65 * shade), 2.6, true)
 	for i in 4:
 		var way := Vector2.UP.rotated(i * PI / 2.0)
 		var side := way.orthogonal() * 5.0
@@ -427,21 +454,25 @@ func _draw_button(button: String) -> void:
 		_draw_box(button)
 		return
 	if button == RELOAD and not _player.gun.can_reload():
-		fade = 0.35
+		fade = 0.55
 	var hot: bool = button == USE and _hud.can_use
 	var is_up := button == SCOPE and _player.gun.scoped
+	draw_arc(at, radius + 2.6, 0.0, TAU, 64, RIM, 3.0, true)
 	draw_circle(at, radius, STORM_DARK if is_up else HELD if held else GLASS, true, -1.0, true)
 	if hot:
 		for i in 4:
 			draw_arc(at, radius + 2.0 + i * 3.0, 0.0, TAU, 64, Color(RED, 0.22 - i * 0.05), 4.0, true)
-	draw_arc(at, radius, 0.0, TAU, 64, RED if hot else STORM if is_up else Color.WHITE if held and fade == 1.0 else EDGE, 3.7 if hot else 1.7, true)
+	draw_arc(at, radius, 0.0, TAU, 64, RED if hot else STORM if is_up else Color.WHITE if held and fade == 1.0 else EDGE, 3.7 if hot else 2.6, true)
 	var icon := Vector2.ONE * radius * 1.45
 	var tint := WARM if button == LIGHT and _player.flashlight.visible else Color(INK, fade)
 	draw_texture_rect(ICONS[button], Rect2(at - icon / 2.0, icon), false, tint)
 	if button == "crouch" and _player.crouched:
 		draw_circle(at + Vector2(23, -23), 6.5, Color("090c10"), true, -1.0, true)
 		draw_circle(at + Vector2(23, -23), 4.6, RED, true, -1.0, true)
-	draw_string(FONT, at + Vector2(-60, -radius - 9.0 if button in [PING, SCOPE] else radius + 20.0), buttons[button][0], HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color.WHITE if hot else Color(INK, 0.85 * fade))
+	var there := at + Vector2(-70, -radius - 9.0 if button == PING else radius + 21.0)
+	var large := 20 if _player.gun else 17
+	draw_string_outline(FONT, there, buttons[button][0], HORIZONTAL_ALIGNMENT_CENTER, 140, large, 6, RIM)
+	draw_string(FONT, there, buttons[button][0], HORIZONTAL_ALIGNMENT_CENTER, 140, large, Color.WHITE if hot else Color(INK, maxf(fade, 0.7)))
 
 
 ## What he has in his hand, how long it still lasts, and how many things he has to throw.
@@ -473,10 +504,11 @@ func _draw_shoot(at: Vector2, radius: float, held: bool) -> void:
 	var left := gun.shells if gun.is_near else gun.loaded
 	var ready := part >= 1.0 and (not has_gun or left > 0)
 	var back := STORM_DARK if is_storm else FIRES
+	draw_arc(at, radius + 3.0, 0.0, TAU, 64, RIM, 4.0, true)
 	draw_circle(at, radius, Color(back.lightened(0.15) if held else back, 0.95) if ready else GLASS, true, -1.0, true)
-	draw_arc(at, radius, 0.0, TAU, 64, Color.WHITE if held and ready else EDGE, 3.0 if held else 2.0, true)
+	draw_arc(at, radius, 0.0, TAU, 64, Color.WHITE if held and ready else EDGE, 4.0 if held else 3.0, true)
 	var icon := Vector2.ONE * radius * (1.2 if held else 1.3)
-	var pale := Color(1, 1, 1, 1.0 if ready else 0.45)
+	var pale := Color(1, 1, 1, 1.0 if ready else 0.7)
 	if not has_gun:
 		var one := fight.in_box(fight.weapon)
 		if one:
@@ -484,15 +516,15 @@ func _draw_shoot(at: Vector2, radius: float, held: bool) -> void:
 			draw_texture_rect(info.icon, Rect2(at - icon / 2.0, icon), false)
 			if info.left > 1:
 				draw_arc(at, radius, -PI / 2.0, -PI / 2.0 + TAU * one.left / info.left, 64, LASTS, 4.0, true)
-		draw_string(FONT, at + Vector2(-60, radius + 18.0), "LET GO: THROW" if fight.aiming else "THROW" if fight.weapon == Fight.THROW else "HIT", HORIZONTAL_ALIGNMENT_CENTER, 120, 16, INK)
+		draw_string(FONT, at + Vector2(-60, radius + 18.0), "LET GO: THROW" if fight.aiming else "THROW" if fight.weapon == Fight.THROW else "HIT", HORIZONTAL_ALIGNMENT_CENTER, 120, 20, INK)
 		return
 	var full := part if part < 1.0 else float(left) / (Revolver.BARRELS if gun.is_near else gun.rounds())
 	if full > 0.0:
-		draw_arc(at, radius, -PI / 2.0, -PI / 2.0 + TAU * full, 64, LASTS if part < 1.0 or not is_storm else STORM, 4.0, true)
+		draw_arc(at, radius, -PI / 2.0, -PI / 2.0 + TAU * full, 64, LASTS if part < 1.0 or not is_storm else STORM, 6.0, true)
 	if gun.charged_part() > 0.0:
 		draw_arc(at, radius + 8.0, -PI / 2.0, -PI / 2.0 + TAU * gun.charged_part(), 64, Color.WHITE, 5.0, true)
-	draw_texture_rect(_gun_icon(), Rect2(at - icon / 2.0 - Vector2(0, 8), icon), false, pale)
-	draw_string(FONT, at + Vector2(-30, 36), str(left), HORIZONTAL_ALIGNMENT_CENTER, 60, 26, INK)
+	draw_texture_rect(_gun_icon(), Rect2(at - icon / 2.0 - Vector2(0, 12), icon), false, pale)
+	draw_string(FONT, at + Vector2(-40, 54), str(left), HORIZONTAL_ALIGNMENT_CENTER, 80, 36, INK)
 
 
 func _gun_icon() -> Texture2D:
@@ -508,7 +540,7 @@ func _draw_box(button: String) -> void:
 	var is_on := fight.weapon == which
 	var has_it := fight.can_choose(which)
 	draw_rect(box, HELD if is_on or _button_fingers.values().has(button) else GLASS)
-	draw_rect(box, STORM if is_on else EDGE if has_it else LINE, false, 3.0 if is_on else 1.4)
+	draw_rect(box, STORM if is_on else EDGE if has_it else LINE, false, 4.0 if is_on else 2.2)
 	if not has_it:
 		# Empty: only a line where something could be.
 		draw_line(box.get_center() - Vector2(12, 0), box.get_center() + Vector2(12, 0), LINE, 2.0)
@@ -526,4 +558,4 @@ func _draw_box(button: String) -> void:
 			says = "x%d" % fight.count(one.kind)
 		elif Arms.KINDS[one.kind].left:
 			says = str(one.left)
-	draw_string(FONT, Vector2(box.end.x - 42.0, box.get_center().y + 7.0), says, HORIZONTAL_ALIGNMENT_CENTER, 38, 20, INK)
+	draw_string(FONT, Vector2(box.end.x - 42.0, box.get_center().y + 8.0), says, HORIZONTAL_ALIGNMENT_CENTER, 38, 24, INK)
