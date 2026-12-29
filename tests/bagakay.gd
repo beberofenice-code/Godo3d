@@ -254,11 +254,11 @@ func _test_bell() -> void:
 	var places := {}
 	var heard: Array[Vector3] = []
 	level.doorbell.rang.connect(func(at: Vector3) -> void: heard.append(at))
-	for i in 14:
+	for i in 40:
 		level.doorbell._until = 0.0
 		await _wait(2)
 		places[heard[-1]] = true
-	check(heard.size() == 14 and places.size() > 4, "it rings at %d doors" % places.size())
+	check(heard.size() == 40 and places.size() > 4, "it rings at %d doors" % places.size())
 	check(heard.all(func(at: Vector3) -> bool: return at.distance_to(player.global_position) > 8.0), "never beside him")
 	await _wait_for(func() -> bool: return "doorbell" in level.get_node("Player").hud._message.text, 5.0)
 	check("doorbell" in player.hud._message.text, "he wonders: " + player.hud._message.text)
@@ -618,7 +618,11 @@ func _test_cards() -> void:
 	current_scene.get_node("%Start").pressed.emit()
 	await _wait(70)
 	check(current_scene is LoadingScreen and current_scene.map.map_id == Bagakay.MAP_ID, "and it loads Bagakay")
-	check(await _wait_for(func() -> bool: return current_scene.state == LoadingScreen.State.READY, 60.0), "all of it")
+	# It loads beside the game, in real time. The frames of a test run faster than that.
+	var since := Time.get_ticks_msec()
+	while current_scene.state != LoadingScreen.State.READY and Time.get_ticks_msec() - since < 60000:
+		await _wait(10)
+	check(current_scene.state == LoadingScreen.State.READY, "all of it")
 	current_scene._enter()
 	check(await _wait_for(func() -> bool: return current_scene is Bagakay, 10.0), "he is there")
 	level = current_scene

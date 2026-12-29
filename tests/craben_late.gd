@@ -169,6 +169,10 @@ func _saved(place: String) -> bool:
 func _test_stands() -> void:
 	await _load(9, Vector3(-18, -4, -8))
 	await _wait(30)
+	# The ways are made beside the game, in real time. The frames of a test run faster than that.
+	var since := Time.get_ticks_msec()
+	while NavigationServer3D.map_get_iteration_id(player.get_world_3d().navigation_map) == 0 and Time.get_ticks_msec() - since < 20000:
+		await _wait(5)
 	for title in Craben.PARTS:
 		var part: CrabenPart = level.part(title)
 		for one: Hunter in part.guests:
