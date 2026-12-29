@@ -461,6 +461,10 @@ bagakay_day={
 "type": "float",
 "value": 1.0
 }
+bagakay_lamps={
+"type": "float",
+"value": 0.0
+}
 craben_power={
 "type": "float",
 "value": 1.0

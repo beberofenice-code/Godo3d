@@ -1,6 +1,6 @@
 class_name Hardware
 extends TownPart
-## Mission 3, the hardware store: the stock room has a lock with a code, and the carpenter sits behind it with the bolt cutters.
+## Missions 4 and 5, the hardware store: the stock room has a lock with a code, and the carpenter sits behind it with the bolt cutters.
 ## The code is the minute at which it rings every morning. The book in the store says when that is, and so does the school.
 
 const CUTTERS := "bolt_cutters"
@@ -59,6 +59,8 @@ func _open() -> void:
 
 
 func _tell() -> void:
+	if (_level.part("Arm") as CarpenterArm).tell():
+		return
 	if has_told:
 		_level.talk(["The carpenter: \"I will come when I hear the church bell. Not before.\""])
 		return
@@ -81,11 +83,11 @@ func next_step() -> GoalKeeper.Step:
 	if is_done():
 		return null
 	if not _level.door("Hardware").was_opened:
-		return GoalKeeper.Step.new("hardware", 3, "Go to the hardware store", "At the west end of Main Street, on the left.", "Follow Main Street past the park to the other end. The yellow store on the left, before the bus that blocks the road.")
+		return GoalKeeper.Step.new("hardware", 4, "Go to the hardware store", "At the west end of Main Street, on the left.", "Follow Main Street past the park to the other end. The yellow store on the left, before the bus that blocks the road.")
 	if not is_open:
-		return GoalKeeper.Step.new("code", 3, "Open the stock room", "The note on the lock says: the minute it rings, every morning. Somebody has written that down.",
+		return GoalKeeper.Step.new("code", 4, "Open the stock room", "The note on the lock says: the minute it rings, every morning. Somebody has written that down.",
 				"The storekeeper's book says 6:10. The code is 0610.")
-	return GoalKeeper.Step.new("cutters", 3, "Take the bolt cutters", "On the workbench in the stock room, beside the candle.")
+	return GoalKeeper.Step.new("cutters", 5, "Take the bolt cutters", "On the workbench in the stock room, beside the candle.")
 
 
 func save_state() -> Dictionary:

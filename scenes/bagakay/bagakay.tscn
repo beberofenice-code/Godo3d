@@ -18,6 +18,10 @@
 [ext_resource type="Script" path="res://scripts/bagakay/store.gd" id="p_store"]
 [ext_resource type="Script" path="res://scripts/bagakay/hardware.gd" id="p_hardware"]
 [ext_resource type="Script" path="res://scripts/bagakay/school.gd" id="p_school"]
+[ext_resource type="Script" path="res://scripts/bagakay/town_power.gd" id="p_generator"]
+[ext_resource type="Script" path="res://scripts/bagakay/eatery.gd" id="p_eatery"]
+[ext_resource type="Script" path="res://scripts/bagakay/carpenter_arm.gd" id="p_arm"]
+[ext_resource type="PackedScene" path="res://scenes/bagakay/wires_screen.tscn" id="p_wires"]
 [ext_resource type="Script" path="res://scripts/bagakay/houses.gd" id="p_houses"]
 [ext_resource type="Script" path="res://scripts/bagakay/park.gd" id="p_park"]
 [ext_resource type="Script" path="res://scripts/bagakay/church.gd" id="p_church"]
@@ -53,6 +57,8 @@ player = NodePath("../Player")
 
 [node name="KeypadScreen" parent="." instance=ExtResource("10")]
 
+[node name="WiresScreen" parent="." instance=ExtResource("p_wires")]
+
 [node name="Streets" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("p_streets")
 player = NodePath("../Player")
@@ -67,6 +73,18 @@ player = NodePath("../Player")
 
 [node name="School" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("p_school")
+player = NodePath("../Player")
+
+[node name="Generator" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("p_generator")
+player = NodePath("../Player")
+
+[node name="Eatery" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("p_eatery")
+player = NodePath("../Player")
+
+[node name="Arm" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("p_arm")
 player = NodePath("../Player")
 
 [node name="Houses" type="Node3D" parent="." node_paths=PackedStringArray("player")]

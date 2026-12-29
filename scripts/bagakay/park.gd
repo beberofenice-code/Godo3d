@@ -2,7 +2,7 @@ class_name ParkChase
 extends TownPart
 ## Mission 1: in the park, on the steps of the monument, stands an open case with the Stormglass in it. As soon as he has
 ## it, it rings, and three of them come. On the bandstand lies a flashlight, still lit: he has none when he comes.
-## Mission 6: nobody stands at the door. She stands in the street. He needs the key of the church, which lies in that case, and she is behind him all the way. He can lose her: she is slower than he runs, and he can hide.
+## Mission 22: nobody stands at the door. She stands in the street. He needs the key of the church, which lies in that case, and she is behind him all the way. He can lose her: she is slower than he runs, and he can hide.
 
 const KEY := "key_church"
 const LIGHT := "flashlight"
@@ -184,10 +184,10 @@ func next_step() -> GoalKeeper.Step:
 	if stage == Stage.DONE or not (_level.part("Houses") as Houses).has_rung:
 		return null
 	if stage == Stage.BEFORE:
-		return GoalKeeper.Step.new("rings", 6, "Go and see who rings", "Nicole's front door.")
+		return GoalKeeper.Step.new("rings", 22, "Go and see who rings", "Nicole's front door.")
 	if not player.items.has(KEY) and not _level.door("Church").was_opened:
-		return GoalKeeper.Step.new("church_key", 6, "Get the key in the weapon case", "At the monument in the park, north of Main Street. She is slower than you when you run. Get out of her sight and hide under a car if you need breath.").at_once()
-	return GoalKeeper.Step.new("church", 6, "Run into the church and shut the doors", "West of the park, behind the wall with the opening on Main Street.").at_once()
+		return GoalKeeper.Step.new("church_key", 22, "Get the key in the weapon case", "At the monument in the park, north of Main Street. She is slower than you when you run. Get out of her sight and hide under a car if you need breath.").at_once()
+	return GoalKeeper.Step.new("church", 22, "Run into the church and shut the doors", "West of the park, behind the wall with the opening on Main Street.").at_once()
 
 
 func save_state() -> Dictionary:

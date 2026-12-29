@@ -14,6 +14,7 @@ const STORE := Rect2(29, 6, 14, 12)
 const TOOLS := Rect2(-43, 6, 14, 11)
 const HERS := Rect2(-9, 16, 12, 12)
 const NEXT_DOOR := Rect2(8, 18, 9, 10)
+const EATERY := Rect2(4.5, 6, 7, 7.5)
 
 var doors: Node3D
 ## As it was before that night, for the clip: tools/bagakay/build_clip_sets.gd.
@@ -35,7 +36,9 @@ func _initialize() -> void:
 	_closed_fronts()
 	_edges()
 	_streets()
-	await put_up({"church": 24.0, "school": 20.0, "store": 18.0, "hardware": 18.0, "hers": 14.0, "nextdoor": 14.0})
+	_eatery()
+	_generator(Vector3(-15.6, 0, 14.1))
+	await put_up({"eatery": 16.0, "church": 24.0, "school": 20.0, "store": 18.0, "hardware": 18.0, "hers": 14.0, "nextdoor": 14.0})
 	_floor()
 	var made := PackedScene.new()
 	made.pack(scene)
@@ -672,6 +675,98 @@ func _house_next_door() -> void:
 	room = ""
 
 
+# ---------------------------------------------------------------- the carinderia
+## Tables in front, and the kitchen behind. Its door is nailed shut from this side: scripts/bagakay/eatery.gd.
+func _eatery() -> void:
+	var a := EATERY
+	var tint := Color(0.86, 0.72, 0.62)
+	var inside := Color(0.72, 0.84, 0.78)
+	walls(a, 3.2, 0.2, "brick", "plaster", WHITE, inside, {"n": [[1.2, 2.3, 0, 2.2], [3.3, 6.3, 1.0, 2.3]]})
+	flat(a.grow(-0.1), 0.02, "tiles", Color(0.86, 0.80, 0.70))
+	flat(a.grow(-0.1), 3.0, "boards", Color(0.6, 0.54, 0.48), true)
+	# Upstairs nobody gets.
+	box(Vector3(8, 4.4, 9.75), Vector3(7, 2.4, 7.5), "brick", WHITE, {"leave": "y-"})
+	box(Vector3(8, 5.72, 9.75), Vector3(7.5, 0.25, 8), "concrete")
+	for x: float in [6.2, 9.8]:
+		mark("window", Vector3(x, 4.4, 5.98), Vector3.FORWARD, 1.15, 1.3)
+	box(Vector3(8, 2.85, 5.92), Vector3(6.4, 0.72, 0.12), "wood", Color(0.5, 0.44, 0.4))
+	mark("eatery", Vector3(8, 2.85, 5.85), Vector3.FORWARD, 3.5)
+	box(Vector3(8, 2.44, 5.4), Vector3(6.7, 0.05, 1.3), "tin", tint.lightened(0.1), {"turn": Basis(Vector3.RIGHT, -0.22), "leave": ""})
+	# No door: whoever comes must get in, and an open leaf would be in their way. A shutter, pushed up.
+	box(Vector3(6.25, 2.12, 6.03), Vector3(1.14, 0.34, 0.06), "shutter", WHITE, {"leave": ""})
+	_grille(Vector3(9.3, 1.65, 6.1), 3.0, 1.3)
+	wall(Vector2(4.6, 10.0), Vector2(11.4, 10.0), 0, 3.2, 0.16, "plaster", "tiles", inside, Color(0.86, 0.9, 0.88), [[1.0, 3.0, 1.1, 1.95], [4.8, 5.9, 0, 2.2]])
+	_grille(Vector3(6.6, 1.525, 10.0), 2.0, 0.85)
+	door("Kitchen", Vector3(9.95, 0, 10.09), 0.0, 1.1, 1, "wood", Color(0.66, 0.56, 0.46), doors, Vector2(0.14, 0))
+	room = "eatery"
+	# The counter with the pots, where people pointed at what they wanted.
+	box(Vector3(6.5, 0.5, 9.55), Vector3(2.8, 1.0, 0.6), "wood", WOOD, {"solid": true})
+	for i in 4:
+		var x := 5.5 + 0.66 * i
+		bar([Vector3(x, 1.0, 9.55), Vector3(x, 1.2, 9.55)], 0.21, "paint", Color(0.62, 0.64, 0.66), 10)
+		if i != 2:
+			bar([Vector3(x, 1.2, 9.55), Vector3(x, 1.25, 9.55), Vector3(x, 1.29, 9.55)], [0.22, 0.05, 0.03], "paint", Color(0.54, 0.56, 0.58), 10)
+	for one: Array in [[Vector3(10.4, 0, 7.4), Color(0.42, 0.56, 0.62)], [Vector3(5.35, 0, 8.0), Color(0.70, 0.42, 0.34)]]:
+		var at: Vector3 = one[0]
+		box(at + Vector3.UP * 0.74, Vector3(0.8, 0.05, 1.2), "wood", one[1], {"leave": ""})
+		for x: float in [-0.32, 0.32]:
+			for z: float in [-0.5, 0.5]:
+				box(at + Vector3(x, 0.36, z), Vector3(0.05, 0.72, 0.05), "wood", WOOD)
+		solid(at + Vector3.UP * 0.4, Vector3(0.8, 0.8, 1.2))
+		bar([at + Vector3(0.1, 0.765, 0.2), at + Vector3(0.1, 0.80, 0.2)], [0.08, 0.13], "paint", WHITE, 9)
+		bar([at + Vector3(-0.15, 0.765, -0.2), at + Vector3(-0.15, 0.96, -0.2), at + Vector3(-0.15, 1.02, -0.2)], [0.035, 0.035, 0.012], "paint", Color(0.55, 0.22, 0.12), 7)
+	candle(Vector3(7.72, 1.0, 9.45), 0.12)
+	candles.append([Vector3(7.8, 1.6, 8.9), 0.8, 4.6])
+	# A stool that fell over, and one that did not.
+	bar([Vector3(8.4, 0.18, 7.6), Vector3(8.75, 0.18, 7.75)], 0.17, "paint", Color(0.72, 0.28, 0.24), 8)
+	bar([Vector3(9.5, 0.0, 7.0), Vector3(9.5, 0.44, 7.0)], 0.16, "paint", Color(0.72, 0.28, 0.24), 8)
+	for i in 3:
+		mark(["litter", "black1", "veins"][i], Vector3([8.2, 7.6, 9.9][i], 0.035, [8.6, 7.0, 9.3][i]), Vector3.UP, 1.5, 1.5, i * 1.7)
+	# The kitchen.
+	box(Vector3(6.0, 0.45, 13.1), Vector3(2.6, 0.9, 0.6), "block", WHITE, {"solid": true})
+	for i in 3:
+		bar([Vector3(5.2 + 0.8 * i, 0.9, 13.1), Vector3(5.2 + 0.8 * i, 1.02 + 0.12 * (i % 2), 13.1)], [0.24, 0.27], "paint", [DARK, Color(0.60, 0.62, 0.64), DARK][i], 10)
+	_shelf(Vector3(9.2, 0, 13.05), Vector3(1.8, 1.65, 0.6), "goods")
+	for i in 3:
+		lump(Vector3(4.95, 0.22, 10.7 + 0.5 * i), Vector3(0.5, 0.44, 0.44), "cloth", Color(0.84, 0.80, 0.68), 0.1)
+	solid(Vector3(4.95, 0.3, 11.2), Vector3(0.6, 0.6, 1.6))
+	box(Vector3(11.1, 0.4, 12.6), Vector3(0.5, 0.8, 1.2), "wood", WOOD, {"solid": true})
+	candle(Vector3(11.05, 0.8, 12.6), 0.12)
+	candles.append([Vector3(10.9, 1.35, 12.4), 1.6, 5.5])
+	room = ""
+
+
+# ---------------------------------------------------------------- behind the barangay hall
+## It makes the light for main street. at: on the ground, at the wall. Its panel looks south.
+func _generator(at: Vector3) -> void:
+	var red := Color(0.62, 0.26, 0.20)
+	box(at + Vector3(0, 0.07, 0), Vector3(2.5, 0.14, 1.1), "concrete", WHITE)
+	box(at + Vector3(-0.35, 0.50, 0), Vector3(1.3, 0.62, 0.72), "paint", red)
+	bar([at + Vector3(0.30, 0.48, 0), at + Vector3(0.72, 0.48, 0)], 0.27, "paint", Color(0.40, 0.42, 0.44), 10)
+	box(at + Vector3(-0.35, 1.0, 0), Vector3(1.0, 0.3, 0.6), "paint", Color(0.74, 0.62, 0.26))
+	bar([at + Vector3(-0.35, 1.15, 0.1), at + Vector3(-0.35, 1.21, 0.1)], 0.06, "rubber", WHITE, 8)
+	bar([at + Vector3(-0.85, 0.75, -0.2), at + Vector3(-0.85, 1.5, -0.2), at + Vector3(-1.0, 1.62, -0.2)], 0.05, "paint", RUST, 6)
+	for i in 6:
+		box(at + Vector3(-0.85 + 0.2 * i, 0.5, 0.365), Vector3(0.10, 0.44, 0.02), "rubber", WHITE, {"leave": "z-"})
+	# The box with the wires, on two legs, and what leads up the wall.
+	for x: float in [0.72, 1.08]:
+		box(at + Vector3(x, 0.55, 0.12), Vector3(0.05, 0.86, 0.05), "paint", DARK)
+	box(at + Vector3(0.9, 1.25, 0.12), Vector3(0.66, 0.70, 0.22), "paint", Color(0.46, 0.52, 0.50))
+	bar([at + Vector3(0.9, 1.6, 0.05), at + Vector3(0.9, 2.2, -0.4), at + Vector3(0.9, 5.4, -0.5)], 0.03, "rubber", WHITE, 5)
+	bar([at + Vector3(0.4, 0.6, 0.1), at + Vector3(0.6, 0.35, 0.2), at + Vector3(0.75, 0.95, 0.15)], 0.03, "rubber", WHITE, 5)
+	solid(at + Vector3(0, 0.75, 0), Vector3(2.5, 1.5, 1.0))
+	for i in 2:
+		bar([at + Vector3(-1.75 + 0.42 * i, 0, 0.1), at + Vector3(-1.75 + 0.42 * i, 0.5, 0.1)], 0.17, "paint", [Color(0.3, 0.42, 0.55), RUST][i], 9)
+	mark("oil", at + Vector3(-0.2, 0.02, 1.1), Vector3.UP, 1.6, 1.6)
+	mark("litter", at + Vector3(2.4, 0.02, 1.4), Vector3.UP, 1.6, 1.6, 0.8)
+	# A tin roof over it.
+	box(at + Vector3(0, 2.75, 0.55), Vector3(3.6, 0.05, 2.1), "tin", Color(0.8, 0.76, 0.7), {"turn": Basis(Vector3.RIGHT, 0.16), "leave": ""})
+	for x: float in [-1.7, 1.7]:
+		bar([at + Vector3(x, 0, 1.45), at + Vector3(x, 2.6, 1.45)], 0.05, "wood", WOOD, 5)
+	candle(at + Vector3(-1.1, 0.14, 0.42), 0.12)
+	candles.append([at + Vector3(-0.6, 1.1, 1.3), 0.9, 4.5])
+
+
 # ---------------------------------------------------------------- what is shut
 ## A row of houses nobody gets into. side: where its front looks. title: a sign, or "".
 func _shut(area: Rect2, high: float, side: String, title: String, kind := 0) -> void:
@@ -720,7 +815,6 @@ func _closed_fronts() -> void:
 	_shut(Rect2(-51, 6, 7.4, 8), 3.8, "n", "barber", 1)
 	_shut(Rect2(-18.5, 6, 11.5, 7.5), 5.8, "n", "hall", 2)
 	_shut(Rect2(-6.5, 6, 7.5, 7), 3.6, "n", "sari", 0)
-	_shut(Rect2(4.5, 6, 7, 7.5), 5.6, "n", "eatery", 3)
 	_shut(Rect2(11.8, 6, 6.7, 8), 3.8, "n", "pharmacy", 1)
 	_shut(Rect2(45, 6, 7.4, 9), 3.8, "n", "repair", 1)
 	_shut(Rect2(52.8, 6, 6.5, 10), 5.8, "n", "", 0)
@@ -940,6 +1034,9 @@ func _streets() -> void:
 		posts.append(Vector3(-52.0 + 13.0 * i + (0.0 if i != 5 else 0.6), 0, 4.8))
 	for i in posts.size():
 		_post(posts[i])
+		# A lamp over the street. They shine once the generator runs: assets/bagakay/daylight.gdshaderinc.
+		bar([posts[i] + Vector3(0, 5.5, 0), posts[i] + Vector3(0, 5.95, -0.8), posts[i] + Vector3(0, 5.95, -1.5)], 0.035, "paint", DARK, 5)
+		bar([posts[i] + Vector3(0, 6.02, -1.5), posts[i] + Vector3(0, 5.94, -1.5), posts[i] + Vector3(0, 5.78, -1.5)], [0.05, 0.10, 0.24], "paint", Color(0.40, 0.46, 0.44), 9, false)
 		if i == 0:
 			continue
 		for z: float in [-0.7, 0.0, 0.7]:

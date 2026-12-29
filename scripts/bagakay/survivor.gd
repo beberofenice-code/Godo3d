@@ -73,10 +73,19 @@ func _tall(high: float) -> void:
 
 ## Up, and turned to him.
 func stand_up(to: Node3D = null) -> void:
+	if state == State.SAFE:
+		# Out of the bench.
+		global_position = seat.origin - seat.basis.z * 0.42
 	state = State.STANDS
 	_faces = to
 	_tall(1.7)
 	_moves.play("Idle", BLEND)
+
+
+## The carpenter holds his arm out.
+func show_arm() -> void:
+	if state == State.STANDS and _moves.current_animation != "Shows":
+		_moves.play("Shows", BLEND)
 
 
 func run_along(way: PackedVector3Array) -> void:

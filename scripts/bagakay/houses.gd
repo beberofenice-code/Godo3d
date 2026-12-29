@@ -1,6 +1,6 @@
 class_name Houses
 extends TownPart
-## Mission 5, two houses on the south street. In one of them hides the friend who was with Nicole that night. In the other
+## Missions 11 and 12, two houses on the south street. In one of them hides the friend who was with Nicole that night. In the other
 ## one is the mirror, and what she had kept from Waipu Hospital. Then it rings at that very door.
 
 const KEY := "key_nicole"
@@ -52,8 +52,9 @@ func lay_out() -> void:
 
 func _knock() -> void:
 	Sounds.at(self, "knock", KNOCK_AT)
-	if not (_level.part("School") as School).has_told:
-		_level.talk(["A voice behind the door: \"Go away! Go away! I do not open!\""])
+	if not (_level.part("Arm") as CarpenterArm).is_done:
+		_level.talk(["A voice behind the door: \"Go away! Go away! I do not open!\"" if not (_level.part("School") as School).has_told
+				else "A voice behind the door: \"I open to nobody! Help those on Main Street first!\""])
 		return
 	if alive().any(func(one: Infected) -> bool: return not one.drinks and one.global_position.distance_to(KNOCK_AT) < 10.0):
 		_level.talk(["A voice behind the door: \"Not while they are there!\""])
@@ -128,12 +129,12 @@ func next_step() -> GoalKeeper.Step:
 	if has_rung:
 		return null
 	if not has_told:
-		return GoalKeeper.Step.new("friend", 5, "Find Nicole's friend", "The blue house on the south street. Knock, and say who sent you.", "Go through the alley across from the park, between the houses, to the south street. The blue house is the one on the left.")
+		return GoalKeeper.Step.new("friend", 11, "Find Nicole's friend", "The blue house on the south street. Knock, and say who sent you.", "Go through the alley across from the park, between the houses, to the south street. The blue house is the one on the left.")
 	if not _level.door("Hers").was_opened:
-		return GoalKeeper.Step.new("house", 5, "Go into Nicole's house", "It is right beside the friend's, with the open gate.")
+		return GoalKeeper.Step.new("house", 12, "Go into Nicole's house", "It is right beside the friend's, with the open gate.")
 	if not player.items.has(BAND):
-		return GoalKeeper.Step.new("mirror", 5, "Look at the bathroom", "The door on the left at the back. What she kept lies on the basin.")
-	return GoalKeeper.Step.new("wait", 5, "Listen", "Something is outside.")
+		return GoalKeeper.Step.new("mirror", 12, "Look at the bathroom", "The door on the left at the back. What she kept lies on the basin.")
+	return GoalKeeper.Step.new("wait", 12, "Listen", "Something is outside.")
 
 
 func save_state() -> Dictionary:

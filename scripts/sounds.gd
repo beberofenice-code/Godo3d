@@ -11,6 +11,7 @@ const ALL: Dictionary[String, AudioStream] = {
 	"storm_wake": preload("res://assets/bagakay/sounds/storm_wake.wav"),
 	"doorbell": preload("res://assets/bagakay/sounds/doorbell.wav"),
 	"rope": preload("res://assets/bagakay/sounds/rope.wav"),
+	"board_snap": preload("res://assets/sounds/board_snap.wav"),
 	"knock": preload("res://assets/bagakay/sounds/knock.wav"),
 	"door_open": preload("res://assets/sounds/door_open.wav"),
 	"door_shut": preload("res://assets/sounds/door_shut.wav"),

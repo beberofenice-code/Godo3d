@@ -1,7 +1,7 @@
 class_name Bagakay
 extends Node3D
 ## Map 3, the town of Bagakay, several years after Waipu Hospital: docs/story/bagakay.md. The town itself is one scene of
-## tools/bagakay/build_town.gd. Harry walks through it in eight missions, each a node of its own (PARTS). It saves by itself,
+## tools/bagakay/build_town.gd. Harry walks through it in its missions, each a node of its own (PARTS). It saves by itself,
 ## like Craben, at the places the missions name.
 
 const MAP_ID := "bagakay"
@@ -11,7 +11,7 @@ const OPENING := "res://scenes/clip/bagakay_story.tscn"
 const MAP := preload("res://assets/bagakay/map.png")
 ## The size of the map picture: x, z, wide, deep.
 const AREA := Rect2(-62, -44, 124, 84)
-const PARTS: Array[String] = ["Streets", "Store", "Hardware", "School", "Houses", "Park", "Church", "Hiding"]
+const PARTS: Array[String] = ["Streets", "Store", "Hardware", "School", "Generator", "Eatery", "Arm", "Houses", "Park", "Church", "Hiding"]
 const TAR := Color("0c0a10")
 const WELCOME := "Nicole's friend had called you: \"Something is wrong with her. Go to the park first. There is a weapon at the monument, and a light on the bandstand.\""
 const COLD := "Harry: \"It is noon, and it is as cold and dark as a cellar.\""
@@ -32,10 +32,11 @@ const ROOMS := {
 	"3 BAGAKAY PARK": Rect2(-18, -40, 36, 34), "4 BAGAKAY SCHOOL": Rect2(30, -38, 26, 9.6), "5 SCHOOL YARD": Rect2(28, -41, 31, 34.8),
 	"6 STORE": Rect2(29, 6, 14, 12), "7 HARDWARE STORE": Rect2(-43, 6, 14, 11), "8 NICOLE'S HOUSE": Rect2(-9, 16, 12, 12), "9 HOUSE NEXT DOOR": Rect2(8, 18, 9, 10),
 	"10 MAIN STREET": Rect2(-62, -6, 124, 12), "11 SOUTH STREET": Rect2(-62, 28, 124, 10), "12 WEST STREET": Rect2(-28, -44, 10, 84), "13 EAST STREET": Rect2(18, -44, 10, 84),
-	"14 ALLEY": Rect2(-9, 6, 28, 22),
+	"14 CARINDERIA": Rect2(4.5, 6, 7, 7.5), "15 BEHIND THE BARANGAY HALL": Rect2(-18.5, 13.5, 11.5, 3.6),
+	"16 ALLEY": Rect2(-9, 6, 28, 22),
 }
 const NAMES := {"CHURCH": Vector2(-43, -23), "PARK": Vector2(0, -26), "SCHOOL": Vector2(43, -33.4), "STORE": Vector2(36, 11), "HARDWARE\nSTORE": Vector2(-36, 11), "NICOLE'S\nHOUSE": Vector2(-3, 21.6),
-	"FRIEND": Vector2(12.6, 23), "MAIN STREET": Vector2(4, 0.4), "SOUTH STREET": Vector2(4, 33.2), "GATE": Vector2(56.6, 0.4)}
+	"CARINDERIA": Vector2(8, 8.2), "GENERATOR": Vector2(-14.4, 15.6), "FRIEND": Vector2(12.6, 23), "MAIN STREET": Vector2(4, 0.4), "SOUTH STREET": Vector2(4, 33.2), "GATE": Vector2(56.6, 0.4)}
 ## Where somebody goes who is sent away.
 const CORNERS: Array[Vector3] = [Vector3(50, 0, 0), Vector3(30, 0, 2), Vector3(23, 0, 0), Vector3(23, 0, 16), Vector3(23, 0, -20), Vector3(5, 0, 0), Vector3(0, 0, -9), Vector3(-6, 0, -26), Vector3(6, 0, -26), Vector3(-23, 0, 0), Vector3(-23, 0, 14),
 	Vector3(-23, 0, -18), Vector3(-44, 0, 0), Vector3(5, 0, 32), Vector3(23, 0, 33), Vector3(44, 0, 33), Vector3(-14, 0, 33), Vector3(-40, 0, 32)]

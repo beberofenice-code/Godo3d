@@ -86,16 +86,21 @@ Everything in this part is a **proposal**. The maker of the game has not decided
 - Nothing kills Nicole. Only the bell of the church stops her.
 - Nobody ever finds the doorbell. The last thing in the game is that it rings at the church.
 
-### The eight missions
+### The missions that can be played
 
-1. **The park.** Harry comes without a light. Through Main Street to the monument, where the Stormglass lies in an open case. It rings, and three of them come. On the bandstand lies a flashlight that still shines. An iron pipe lies beside the blue tricycle, for the way there.
-2. **The store.** Two between the shelves. The storekeeper behind the cold room door opens to a knock, never to a bell. The book on the counter says it rings every morning at 6:10. The storekeeper gives the key of the hardware store.
-3. **The hardware store.** The code of the stock room is the minute at which it rings: 0610. The carpenter, and the bolt cutters. On the way out she stands far down the street.
-4. **The school.** The chain at the gate, a cell for the Stormglass in the second room, and the teacher in the third.
-5. **Two houses.** Nicole's friend tells what happened. In her bathroom are the black mirror and her wristband from Waipu Hospital. Then it rings at that very door.
-6. **The park.** She stands in the street. The key of the church lies in the case of the Stormglass, and she comes after him. He can hide under cars and jeepneys.
-7. **The church.** He shuts the doors, bars the side door and rings the bell. The four who still live come running, and what is left of the town comes with them.
-8. **Nicole.** She breaks the doors. Three times the bell goes through her. Then her friend speaks to her, and she goes. It is quiet, until it rings at the church door.
+The numbers are those of the thirty below. Between them there are still gaps.
+
+- **1, the park.** Harry comes without a light. Through Main Street to the monument, where the Stormglass lies in an open case. It rings, and three of them come. On the bandstand lies a flashlight that still shines. An iron pipe lies beside the blue tricycle, for the way there.
+- **2 and 3, the store.** Two between the shelves. The storekeeper behind the cold room door opens to a knock, never to a bell. The book on the counter says it rings every morning at 6:10. The storekeeper gives the key of the hardware store.
+- **4 and 5, the hardware store.** The code of the stock room is the minute at which it rings: 0610. The carpenter, and the bolt cutters. On the way out she stands far down the street.
+- **6 and 7, the school.** The chain at the gate, a cell for the Stormglass in the second room, and the teacher in the third. The teacher wants light first.
+- **8, the generator.** It stands behind the barangay hall, and somebody tore its wires out. A note says how they belong: yellow, white, blue, red, black. Then the lamps over Main Street shine, all but one, and three who heard it come.
+- **9, the carinderia.** Somebody knocks in there. The cook and the driver of a jeepney sit in the kitchen, and the door is nailed shut from outside. Three boards, four pulls each, and five of them come meanwhile. It was the carpenter who nailed it: "Now I cannot get in to you."
+- **10, the carpenter.** He was scratched three days ago, and black lines climb up his arm. In the light of the flashlight they draw back to the hand. So it fears the light, but light alone does not make it leave. Nicole's friend was there when it began.
+- **11 and 12, two houses.** Nicole's friend tells what happened. In her bathroom are the black mirror and her wristband from Waipu Hospital. Then it rings at that very door.
+- **22, the park.** She stands in the street. The key of the church lies in the case of the Stormglass, and she comes after him. He can hide under cars and jeepneys.
+- **25 to 27, the church.** He shuts the doors, bars the side door and rings the bell. The six who still live come running, and what is left of the town comes with them.
+- **29, Nicole.** She breaks the doors. Three times the bell goes through her. Then her friend speaks to her, and she goes. It is quiet, until it rings at the church door.
 
 ### The two clips
 
@@ -123,10 +128,10 @@ That is what the maker of the game wants. **The list below is a proposal** that 
 | 5 | Get the carpenter and the bolt cutters | rescue | there |
 | 6 | Cut the chain and clear the schoolyard | fight | there |
 | 7 | Get the teacher out | rescue | there |
-| 8 | Start the generator: join the right wires, and Main Street has light | puzzle | new |
-| 9 | Two people are trapped in the kitchen of the carinderia: break the boards while they come | rescue, fight | new |
+| 8 | Start the generator: join the right wires, and Main Street has light | puzzle | there |
+| 9 | Two people are trapped in the kitchen of the carinderia: break the boards while they come | rescue, fight | there |
 | | **The sick** | | |
-| 10 | The carpenter was scratched, and black lines climb up the arm: find out what it is | story | new |
+| 10 | The carpenter was scratched, and black lines climb up the arm: find out what it is | story | there |
 | 11 | Find Nicole's friend | rescue | there |
 | 12 | Nicole's house: the mirror and her wristband from Waipu Hospital | puzzle | there |
 | 13 | Open the health center, and read how a vaccine is made there | puzzle | new |

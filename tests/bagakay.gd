@@ -1,10 +1,10 @@
 extends SceneTree
-## Map 3, the town of Bagakay: its things, its ways, its eight missions, the doorbell, the save and the end.
+## Map 3, the town of Bagakay: its things, its ways, its missions, the doorbell, the save and the end.
 ##   godot --headless --path . --fixed-fps 60 -s tests/bagakay.gd -- start
-##   (parts: start, things, ways, hides, bell, fight, store, code, school, houses, her_ways, park, church, end, saved, death, few, cards, clip)
+##   (parts: start, things, ways, hides, bell, fight, store, code, school, houses, her_ways, park, church, end, saved, death, few, cards, clip, storm, shots, she_glass, old_save, aim, generator, eatery, sick)
 
 const LEVEL := "res://scenes/bagakay/bagakay.tscn"
-const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "end", "saved", "death", "few", "cards", "clip", "storm", "shots", "she_glass", "old_save", "aim"]
+const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "end", "saved", "death", "few", "cards", "clip", "storm", "shots", "she_glass", "old_save", "aim", "generator", "eatery", "sick"]
 const EYE := 1.6
 
 var level: Bagakay
@@ -377,7 +377,7 @@ func _test_school() -> void:
 	check(await _wait_for(func() -> bool: return level.door("Grade3").is_open, 4.0), "the teacher opens")
 	await _wait(90)
 	check(await _use(part.teacher), "he talks to the teacher")
-	check(_step() == "friend", "then Nicole's friend: " + _step())
+	check(_step() == "generator", "then the generator: " + _step())
 	await _wait(10)
 	check(SaveGame.exists(), "saved")
 
@@ -389,6 +389,11 @@ func _test_houses() -> void:
 	await _wait(30)
 	check(not part.is_open, "nobody opens to a stranger")
 	_done_to("School")
+	await _use(part.get_node("Knock"))
+	await _wait(30)
+	check(not part.is_open, "nor while Main Street needs him")
+	_done_to("Arm")
+	check(_step() == "friend", "then Nicole's friend: " + _step())
 	await _use(part.get_node("Knock"))
 	check(await _wait_for(func() -> bool: return level.door("NextDoor").is_open, 6.0), "the teacher sent him: it opens")
 	await _wait(90)
@@ -411,12 +416,142 @@ func _test_houses() -> void:
 func _done_to(last: String) -> void:
 	if level.gun == null:
 		_armed()
-	for title: String in ["Store", "Hardware", "School", "Houses"]:
-		level.part(title).load_state({"open": true, "told": true, "looked": true, "rung": true})
+	for title: String in ["Store", "Hardware", "School", "Generator", "Eatery", "Arm", "Houses"]:
+		level.part(title).load_state({"open": true, "told": true, "looked": true, "rung": true, "on": true, "free": true, "shown": true, "done": true})
 		if title == "Hardware":
 			level.door("SchoolGate").open(true)
 		if title == last:
 			return
+
+
+func _finger_at(board: Control, at: Vector2, pressed: bool) -> void:
+	var touch := InputEventMouseButton.new()
+	touch.button_index = MOUSE_BUTTON_LEFT
+	touch.pressed = pressed
+	touch.position = board.get_global_transform_with_canvas() * at
+	touch.global_position = touch.position
+	root.push_input(touch, true)
+	await _wait(2)
+
+
+func _test_generator() -> void:
+	await _load()
+	var part: TownPower = level.part("Generator")
+	var screen: WiresScreen = level.get_node("WiresScreen")
+	check(await _use(part.get_node("Panel")), "his hand reaches the panel")
+	check(not screen.is_open(), "not before the teacher has sent him")
+	_done_to("School")
+	await _use(part.get_node("Panel"))
+	await _wait(20)
+	check(screen.is_open(), "the box is open")
+	var board := screen.board
+	var all := root.get_visible_rect()
+	check(screen.get_node("%Work").size.y < 640.0 or all.size.y > 720.0, "it is no higher than the screen")
+	check(all.encloses(board.get_global_rect()) and all.encloses(screen.start.get_global_rect()), "all of it is on the screen: %s %s" % [board.get_global_rect(), screen.start.get_global_rect()])
+	screen.start.pressed.emit()
+	check(screen.says.text.begins_with("5 wires"), screen.says.text)
+	# Every wire straight across: two of them are wrong or more.
+	for i in 5:
+		await _finger_at(board, WiresScreen.Board.wire_at(i), true)
+		await _finger_at(board, WiresScreen.Board.socket_at(i), false)
+	check(str(screen.joined) == "[0, 1, 2, 3, 4]", "he draws them over: %s" % [screen.joined])
+	screen.start.pressed.emit()
+	check(screen.is_open() and not part.is_on and screen.right() == 1, "wrong: " + screen.says.text)
+	# Now as the note says, with taps.
+	for i in 5:
+		var to := WiresScreen.RIGHT.find(WiresScreen.WIRES[i])
+		await _finger_at(board, WiresScreen.Board.wire_at(i), true)
+		await _finger_at(board, WiresScreen.Board.wire_at(i), false)
+		await _finger_at(board, WiresScreen.Board.socket_at(to), true)
+		await _finger_at(board, WiresScreen.Board.socket_at(to), false)
+	check(screen.right() == 5, "all five are right: %s" % [screen.joined])
+	screen.start.pressed.emit()
+	check(part.is_on and not screen.is_open(), "it runs")
+	check(await _wait_for(func() -> bool: return part._bulbs.visible, 4.0), "the lamps shine")
+	check(await _wait_for(func() -> bool: return part.alive().size() == TownPower.COME, 8.0), "three have heard it")
+	check(not level.is_quiet(), "and they come")
+	_kill_all("Generator")
+	check(_step() == "eatery", "somebody knocks: " + _step())
+	level.doorbell.is_silent = true
+	check(await _wait_for(func() -> bool: return SaveGame.exists(), 12.0), "saved")
+	level.free()
+	level = null
+	SaveGame.resuming = true
+	await _load()
+	check(level.part("Generator").is_on and level.part("Generator")._bulbs.visible, "the lamps shine after a save, too")
+
+
+func _test_eatery() -> void:
+	await _load()
+	var part: Eatery = level.part("Eatery")
+	var pull: Node3D = part.get_node("Boards")
+	_done_to("School")
+	await _wait(10)
+	check(await _use(pull), "his hand reaches the boards")
+	check(not part.is_on, "not in the dark")
+	_done_to("Generator")
+	var most := 0
+	var killed := 0
+	for i in 60 * 80:
+		if i % 20 == 0:
+			player.wounds.count = 0
+			most = maxi(most, part.alive().size())
+			for one in part.alive():
+				if one.global_position.distance_to(player.global_position) < 3.2:
+					_kill(one)
+					killed += 1
+		if i % 50 == 0 and part.boards > 0:
+			pull.interact(player)
+		if part.is_free:
+			break
+		await physics_frame
+	check(part.boards == 0 and part.is_free, "the boards are off and the door opens")
+	check(killed == Eatery.IN_ALL and most <= Eatery.AT_ONCE, "%d came, at most %d at once" % [killed, most])
+	check(await _wait_for(func() -> bool: return level.door("Kitchen").is_open, 4.0), "the kitchen is open")
+	await _wait(90)
+	check(_step() == "cook", "to the cook: " + _step())
+	check(await _use(part.get_parent().get_node("EateryBullets")), "a cell in the kitchen")
+	check(await _use(part.driver), "the driver talks")
+	check(await _use(part.cook), "and the cook")
+	check(_step() == "arm", "to the carpenter: " + _step())
+	check(await _wait_for(func() -> bool: return SaveGame.exists(), 12.0), "saved")
+
+
+func _test_sick() -> void:
+	await _load()
+	_done_to("Eatery")
+	for title in ["Hardware", "StockRoom"]:
+		level.door(title).open(true)
+	var part: CarpenterArm = level.part("Arm")
+	var he := level.someone("Carpenter")
+	he.stand_up(player)
+	await _wait(20)
+	check(_step() == "arm", "to the carpenter: " + _step())
+	check(await _use(he), "he talks to him")
+	check(part.has_shown and _step() == "arm_light", "he shows the arm: " + _step())
+	level.give_light()
+	player.switch_light(false)
+	await _wait(60)
+	var arm := part._arm.global_position
+	check(arm.y > 0.9 and arm.y < 1.5, "he holds it out: %s" % arm)
+	_look(arm)
+	await _wait(60)
+	check(part.lit == 0.0, "nothing without a light")
+	player.switch_light(true)
+	await _wait(90)
+	check(part.lit > 0.2, "the lines draw back: %.2f" % part.lit)
+	var was := part.lit
+	_look(arm + Vector3(0, 6, 0))
+	await _wait(30)
+	check(part.lit < was, "in the dark they come back")
+	for i in 60 * 8:
+		_look(part._arm.global_position)
+		await physics_frame
+		if part.is_done:
+			break
+	check(part.is_done and _step() == "friend", "now he knows: " + _step())
+	await _use(he)
+	check(he.state == Survivor.State.STANDS, "the carpenter stays")
 
 
 ## There is room for her on the street, in the park and into the church, and none in the houses.
@@ -564,7 +699,7 @@ func _test_saved() -> void:
 	player = level.get_node("Player")
 	check(player.global_position.distance_to(Vector3(43, 0, -20)) < 0.4, "he stands where he saved")
 	check(level.gun and level.gun.loaded == 3 and level.gun.spare == 7, "with his Stormglass")
-	check(player.items.has(Houses.KEY) and _step() == "friend", "and his things, and goes on: " + _step())
+	check(player.items.has(Houses.KEY) and _step() == "generator", "and his things, and goes on: " + _step())
 	check(level.part("School").guests[3].dead, "who is dead stays dead")
 	check(level.door("SchoolGate").is_open and level.door("ColdRoom").opens_by_hand, "doors as they were")
 
@@ -916,4 +1051,9 @@ func _test_old_save() -> void:
 	check(level.gun and level.gun.loaded == 30 and level.gun.spare == 7, "it is a Stormglass now")
 	check(player.items.has("stormglass") and not player.items.has("revolver"), "also in his bag")
 	check(player.has_light and not level.has_node("Flashlight"), "he still has his light")
-	check(_step() == "friend", "and he goes on: " + _step())
+	check(_step() == "generator", "and he goes on: " + _step())
+	# One from later on, before there was a generator.
+	level.part("Houses").load_state({"open": true, "told": true, "looked": false, "rung": false})
+	for title: String in ["Generator", "Eatery", "Arm"]:
+		level.part(title).after_resume()
+	check(level.part("Generator").is_on and level.part("Eatery").is_free and level.part("Arm").is_done and _step() == "house", "from later on nobody is sent back: " + _step())

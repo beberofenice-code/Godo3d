@@ -12,7 +12,8 @@ varying vec3 light;
 
 void vertex() {
 	layer = CUSTOM0.x;
-	light = daylight(CUSTOM0.z, CUSTOM0.w) + vec3(CUSTOM0.y);
+	light = daylight(CUSTOM0.z, CUSTOM0.w) + vec3(CUSTOM0.y)
+			+ lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, normalize(mat3(MODEL_MATRIX) * NORMAL));
 }
 
 void fragment() {

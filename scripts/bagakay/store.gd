@@ -1,6 +1,6 @@
 class_name Store
 extends TownPart
-## Mission 2, the store on the corner: two of them between the shelves, and behind the door of the cold room the storekeeper,
+## Missions 2 and 3, the store on the corner: two of them between the shelves, and behind the door of the cold room the storekeeper,
 ## who opens to a knock and to nothing else.
 
 const KEY := "key_hardware"
@@ -72,12 +72,12 @@ func next_step() -> GoalKeeper.Step:
 	if has_told:
 		return null
 	if is_open:
-		return GoalKeeper.Step.new("keeper", 2, "Talk to the storekeeper", "In the cold room, behind the store.")
+		return GoalKeeper.Step.new("keeper", 3, "Talk to the storekeeper", "In the cold room, behind the store.")
 	if not _level.door("Store").was_opened:
 		return GoalKeeper.Step.new("store", 2, "Look for people in the store", "BAGAKAY 24, on the left side of Main Street.", "Go down Main Street from the gate. The store with the green stripe is on the left, just before the first corner.")
 	if not all_dead():
 		return GoalKeeper.Step.new("store_two", 2, "Make the store safe", "Two of them stand between the shelves. Take them one at a time.").at_once()
-	return GoalKeeper.Step.new("knock", 2, "Knock at the cold room", "Go through the door at the back of the store. The cold room is on the right.", "The door at the back is beside the counter. Behind it turn right, and look at the white door.")
+	return GoalKeeper.Step.new("knock", 3, "Knock at the cold room", "Go through the door at the back of the store. The cold room is on the right.", "The door at the back is beside the counter. Behind it turn right, and look at the white door.")
 
 
 func save_state() -> Dictionary:

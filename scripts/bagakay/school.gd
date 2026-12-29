@@ -1,6 +1,6 @@
 class_name School
 extends TownPart
-## Mission 4, the school: a chain at the gate, a cell for the Stormglass, and in the third room the teacher. There are no
+## Missions 6 and 7, the school: a chain at the gate, a cell for the Stormglass, and in the third room the teacher. There are no
 ## children here any more: all of them left with the last bus.
 
 const KNOCK_AT := Vector3(48.9, 1.1, -28.6)
@@ -56,13 +56,15 @@ func _open() -> void:
 
 func _tell() -> void:
 	if has_told:
-		_level.talk(["The teacher: \"The house beside Nicole's, on the south street. Say that I sent you.\""])
+		_level.talk(["The teacher: \"The house beside Nicole's, on the south street. Say that I sent you.\"" if (_level.part("Generator") as TownPower).is_on
+				else "The teacher: \"The generator stands behind the barangay hall. Give us light.\""])
 		return
 	has_told = true
 	_level.talk(["The teacher: \"The children are gone. All of them, with the last bus. I counted twice.\"",
 		"The teacher: \"You look for Nicole? She came home from a hospital, years ago. She was so happy here.\"",
 		"The teacher: \"That night a friend was with her. They still hide in the house beside hers, on the south street.\"",
-		"The teacher: \"They open to nobody. Say that I sent you. And if it rings, do not open. Never.\""])
+		"The teacher: \"They open to nobody. Say that I sent you. But not in this dark: they would never open.\"",
+		"The teacher: \"First give us light. The generator stands behind the barangay hall. Somebody tore its wires out.\""])
 	_level.checkpoint("the school")
 
 
@@ -70,10 +72,10 @@ func next_step() -> GoalKeeper.Step:
 	if has_told:
 		return null
 	if not _level.door("SchoolGate").was_opened:
-		return GoalKeeper.Step.new("gate", 4, "Cut the chain at the school", "The green gate on Main Street, across from the store.")
+		return GoalKeeper.Step.new("gate", 6, "Cut the chain at the school", "The green gate on Main Street, across from the store.")
 	if is_open:
-		return GoalKeeper.Step.new("teacher", 4, "Talk to the teacher", "In the third room, beside the candle.")
-	return GoalKeeper.Step.new("grade3", 4, "Knock at the third room", "The last door of the school building, on the right. It must be quiet in the yard first.",
+		return GoalKeeper.Step.new("teacher", 7, "Talk to the teacher", "In the third room, beside the candle.")
+	return GoalKeeper.Step.new("grade3", 7, "Knock at the third room", "The last door of the school building, on the right. It must be quiet in the yard first.",
 			"There is a cell for the Stormglass on the desk of the second room. One of them stands in there.")
 
 

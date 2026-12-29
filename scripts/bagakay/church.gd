@@ -1,7 +1,7 @@
 class_name Church
 extends TownPart
-## Missions 7 and 8, the church. He shuts the doors on Nicole, bars the side door and rings the bell. Those who still live come
-## running, and what is left of the town comes with them. When all four are in he bars the front doors. She breaks them. The
+## Missions 25 to 29, the church. He shuts the doors on Nicole, bars the side door and rings the bell. Those who still live come
+## running, and what is left of the town comes with them. When all of them are in he bars the front doors. She breaks them. The
 ## bell is what she cannot stand: three times, and she hears her friend, and goes. Then it is quiet, and it rings at the door.
 
 signal over
@@ -16,10 +16,12 @@ const NEEDS := 3
 const PULL_EVERY := 1.7
 ## With all of them running it is not over at once: seconds after the bell, whom, from where, and on which seat.
 const COMING := [
-	["Keeper", 7.0, Vector3(-22, 0, 16), Vector3(-47.6, 0.02, -26.4)],
-	["Teacher", 21.0, Vector3(-4, 0, 0), Vector3(-47.6, 0.02, -19.6)],
-	["Carpenter", 36.0, Vector3(-30, 0, 3), Vector3(-49.3, 0.02, -26.0)],
-	["Friend", 50.0, Vector3(-14, 0, 0), Vector3(-49.3, 0.02, -20.0)],
+	["Keeper", 7.0, Vector3(-22, 0, 16), Vector3(-45.42, 0.02, -26.4)],
+	["Cook", 15.0, Vector3(-6, 0, 0), Vector3(-45.42, 0.02, -25.2)],
+	["Teacher", 24.0, Vector3(-4, 0, 0), Vector3(-45.42, 0.02, -19.6)],
+	["Driver", 33.0, Vector3(-6, 0, 0), Vector3(-45.42, 0.02, -20.8)],
+	["Carpenter", 42.0, Vector3(-30, 0, 3), Vector3(-43.87, 0.02, -26.0)],
+	["Friend", 52.0, Vector3(-14, 0, 0), Vector3(-43.87, 0.02, -20.0)],
 ]
 const FROM: Array[Vector3] = [Vector3(-23, 0, -6), Vector3(-23, 0, -30), Vector3(-34, 0, -9.4), Vector3(-20, 0, 1), Vector3(-44, 0, 0)]
 ## So many at once, and so many in all. A phone cannot draw more.
@@ -275,6 +277,7 @@ func _on_arrived(who: String) -> void:
 		return
 	is_in.append(who)
 	var says: String = {"Keeper": "The storekeeper: \"I heard it! I heard the bell!\"", "Teacher": "The teacher: \"They are right behind me!\"",
+			"Cook": "The cook: \"We left the lights on!\"", "Driver": "The driver: \"Leave the doors open! There are more of us!\"",
 			"Carpenter": "The carpenter: \"I ran. I have not run in thirty years.\"", "Friend": "Nicole's friend: \"I saw her. She only looked at me.\""}[who]
 	if stage == Stage.HOLD:
 		_level.talk([says])
@@ -397,18 +400,18 @@ func _process(delta: float) -> void:
 func next_step() -> GoalKeeper.Step:
 	match stage:
 		Stage.SHUT_IN:
-			return GoalKeeper.Step.new("side", 7, "Bar the side door", "In the long wall on the left of the altar, at its end.", "Go to the candles at the altar. The small door is in the wall on the left side.")
+			return GoalKeeper.Step.new("side", 25, "Bar the side door", "In the long wall on the left of the altar, at its end.", "Go to the candles at the altar. The small door is in the wall on the left side.")
 		Stage.READY:
-			return GoalKeeper.Step.new("bell", 7, "Ring the church bell (%d of %d)" % [pulls, NEEDS], "The rope hangs in the small room of the tower, beside the front doors.",
+			return GoalKeeper.Step.new("bell", 26, "Ring the church bell (%d of %d)" % [pulls, NEEDS], "The rope hangs in the small room of the tower, beside the front doors.",
 					"Whoever still lives comes when it rings. The others come too: be ready.")
 		Stage.HOLD:
-			return GoalKeeper.Step.new("hold", 7, "Hold out until all have come (%d of %d)" % [is_in.size(), COMING.size()], "Fight in the middle, between the pews. They come through the front doors.").at_once()
+			return GoalKeeper.Step.new("hold", 27, "Hold out until all have come (%d of %d)" % [is_in.size(), COMING.size()], "Fight in the middle, between the pews. They come through the front doors.").at_once()
 		Stage.SHUTS:
-			return GoalKeeper.Step.new("shut", 7, "Bar the front doors", "From inside. Nobody may stand in the doorway.").at_once()
+			return GoalKeeper.Step.new("shut", 27, "Bar the front doors", "From inside. Nobody may stand in the doorway.").at_once()
 		Stage.BARRED:
-			return GoalKeeper.Step.new("barred", 7, "Finish those that are inside", "Two more hits, and it is quiet.").at_once()
+			return GoalKeeper.Step.new("barred", 27, "Finish those that are inside", "Two more hits, and it is quiet.").at_once()
 		Stage.NICOLE:
-			return GoalKeeper.Step.new("her", 8, "Ring the bell when she is near (%d of %d)" % [pulls, NEEDS], "The rope is in the tower room. The bell stops her for a moment. Run round the pews until you can pull again.").at_once()
+			return GoalKeeper.Step.new("her", 29, "Ring the bell when she is near (%d of %d)" % [pulls, NEEDS], "The rope is in the tower room. The bell stops her for a moment. Run round the pews until you can pull again.").at_once()
 	return null
 
 

@@ -72,6 +72,11 @@ def sit(who):
     return who.take(4., [(0, SEAT), (4., {})], lambda t, k: k.update(turn=6 * wave(t, 4.), up=k['up'] + 3 * wave(t, 4., .3)))
 
 
+def shows(who):
+    """4 s: his left arm held out, so that one can look at it."""
+    return who.take(4., [(0, dict(lx=-.03, ly=1.24, lz=.40, lout=1.1, rx=-.26, ry=.94, rz=.12, up=-10, lean=3, turn=6, **STAND)), (4., {})], lambda t, k: k.update(ly=k['ly'] + .006 * wave(t, .5), turn=k['turn'] + 3 * wave(t, 4.)))
+
+
 GAME = {'Cower': cower, 'Idle': idle, 'Walk': hurry, 'Sit': sit}
 
 
@@ -122,8 +127,10 @@ CAST = {
                       {'Walk': walk, 'Sit': sit, 'Talks': talks, 'Sees': sees, 'Huddles': huddles}, 9),
     'friend': (lambda: {'Friend': dressed(man(False, plain=True, SCRUBS='#6f8f86', SKIN='#b88a6c', HAIR='#201613', CLOG='#4a3a30', SOLE='#2a221c', UNDER='#c9c2ae'), '#6f8f86', '#46505e')}, GAME | {'Listens': listens, 'Wonders': wonders, 'Knocks': knocks}, 9),
     'keeper': (lambda: {'Keeper': dressed(man(False, plain=True, SCRUBS='#8f5a4a', SKIN='#a87a5c', HAIR='#3a3532', CLOG='#2a2a2c', UNDER='#e0dccc'), '#8f5a4a', '#4a4a46')}, GAME, 0),
-    'carpenter': (lambda: {'Carpenter': dressed(man(False, plain=True, beard='#9c978c', SCRUBS='#6d6f58', SKIN='#9c6f52', HAIR='#8d887e', CLOG='#3a2a1e', UNDER='#b8b09a'), '#6d6f58', '#5a4c3e')}, GAME, 0),
+    'carpenter': (lambda: {'Carpenter': dressed(man(False, plain=True, beard='#9c978c', SCRUBS='#6d6f58', SKIN='#9c6f52', HAIR='#8d887e', CLOG='#3a2a1e', UNDER='#b8b09a'), '#6d6f58', '#5a4c3e')}, GAME | {'Shows': shows}, 0),
     'teacher': (lambda: {'Teacher': dressed(woman('teacher', True, skin='#bd957a', hair='#5b5450', top='#6a5a6c', skirt='#33323c', leg='#a07f69', shoe='#221c1c', inner='#ded6c2', lip='#8f4a44', brow='#4a4340', eye='#2c1d18'), coat='#6a5a6c')}, GAME, 0),
+    'cook': (lambda: {'Cook': dressed(woman('cook', True, skin='#b0805f', hair='#4a332a', top='#b8622e', skirt='#e0dac8', leg='#96694e', shoe='#3c3a38', inner='#e8e0cc', lip='#9a5048', brow='#241b18', eye='#2c1d18'), coat='#b8622e')}, GAME, 0),
+    'driver': (lambda: {'Driver': dressed(man(False, plain=True, SCRUBS='#c08a3a', SKIN='#946447', HAIR='#17120f', CLOG='#5a4632', UNDER='#d8d2c4'), '#c08a3a', '#3c4a60')}, GAME, 0),
 }
 
 if __name__ == '__main__':
