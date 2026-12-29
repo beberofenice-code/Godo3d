@@ -16,6 +16,8 @@ const HERS := Rect2(-9, 16, 12, 12)
 const NEXT_DOOR := Rect2(8, 18, 9, 10)
 
 var doors: Node3D
+## As it was before that night, for the clip: tools/bagakay/build_clip_sets.gd.
+var clean := false
 
 
 func _initialize() -> void:
@@ -554,7 +556,7 @@ func _her_house() -> void:
 	var a := HERS
 	var out := Color(0.90, 0.80, 0.66)
 	var inside := Color(0.80, 0.86, 0.80)
-	walls(a, 3.0, 0.18, "stucco", "plaster", out, inside, {"s": [[1.0, 3.2, 0.95, 2.2], [5.5, 6.6, 0, 2.2], [8.4, 10.6, 0.95, 2.2]], "n": [[1.3, 2.3, 1.6, 2.2], [6.8, 8.8, 1.0, 2.2]], "e": [[2.0, 3.6, 1.0, 2.2]]})
+	walls(a, 3.0, 0.18, "stucco", "plaster", out, inside, {"s": [[1.0, 3.2, 0.95, 2.2], [5.5, 6.6, 0, 2.2], [8.4, 10.6, 0.95, 2.2]], "n": [[1.52, 2.28, 1.09, 2.15] if clean else [1.3, 2.3, 1.6, 2.2], [6.8, 8.8, 1.0, 2.2]], "e": [[2.0, 3.6, 1.0, 2.2]]})
 	flat(a.grow(-0.09), 0.02, "boards", Color(0.9, 0.76, 0.62))
 	flat(Rect2(-8.9, 16.1, 3.5, 5.7), 0.025, "tiles", Color(0.9, 1.0, 1.0))
 	flat(a.grow(-0.09), 2.98, "plaster", Color(0.74, 0.72, 0.66), true)
@@ -589,18 +591,28 @@ func _her_house() -> void:
 	box(Vector3(-7.1, 0.82, 16.42), Vector3(0.62, 0.16, 0.46), "paint", Color(0.92, 0.93, 0.92))
 	box(Vector3(-7.1, 0.38, 16.36), Vector3(0.18, 0.76, 0.2), "paint", Color(0.92, 0.93, 0.92))
 	solid(Vector3(-7.1, 0.45, 16.42), Vector3(0.62, 0.9, 0.46))
-	box(Vector3(-7.1, 1.62, 16.20), Vector3(0.86, 1.16, 0.03), "wood", WOOD)
-	mark("mirror", Vector3(-7.1, 1.62, 16.22), Vector3.BACK, 0.76, 1.06)
-	mark("veins", Vector3(-7.05, 1.50, 16.235), Vector3.BACK, 0.7, 0.7, 0.6)
-	box(Vector3(-8.35, 0.3, 19.0), Vector3(0.75, 0.6, 1.8), "paint", Color(0.88, 0.90, 0.88), {"solid": true, "stuffs": {"y+": "black"}})
+	if clean:
+		# Only the frame. The clip shows what is in the glass.
+		for x: float in [-0.41, 0.41]:
+			box(Vector3(-7.1 + x, 1.62, 16.20), Vector3(0.05, 1.16, 0.05), "wood", WOOD, {"leave": ""})
+		for y: float in [-0.56, 0.56]:
+			box(Vector3(-7.1, 1.62 + y, 16.20), Vector3(0.86, 0.05, 0.05), "wood", WOOD, {"leave": ""})
+	else:
+		box(Vector3(-7.1, 1.62, 16.20), Vector3(0.86, 1.16, 0.03), "wood", WOOD)
+		mark("mirror", Vector3(-7.1, 1.62, 16.22), Vector3.BACK, 0.76, 1.06)
+		mark("veins", Vector3(-7.05, 1.50, 16.235), Vector3.BACK, 0.7, 0.7, 0.6)
+	box(Vector3(-8.35, 0.3, 19.0), Vector3(0.75, 0.6, 1.8), "paint", Color(0.88, 0.90, 0.88), {"solid": true, "stuffs": {"y+": "paint" if clean else "black"}})
 	box(Vector3(-5.9, 0.22, 17.4), Vector3(0.5, 0.44, 0.4), "paint", Color(0.92, 0.93, 0.92), {"solid": true})
 	box(Vector3(-5.62, 0.62, 17.4), Vector3(0.18, 0.5, 0.42), "paint", Color(0.92, 0.93, 0.92))
-	for spot: Array in [["black1", Vector3(-7.2, 0.035, 18.4), Vector3.UP, 1.9], ["veins", Vector3(-7.0, 0.036, 17.6), Vector3.UP, 2.2], ["veins", Vector3(-8.81, 1.5, 17.6), Vector3.RIGHT, 1.7], ["black1", Vector3(-7.3, 0.036, 20.6), Vector3.UP, 1.4], ["veins", Vector3(-7.4, 0.036, 23.0), Vector3.UP, 1.8]]:
+	for spot: Array in [] if clean else [["black1", Vector3(-7.2, 0.035, 18.4), Vector3.UP, 1.9], ["veins", Vector3(-7.0, 0.036, 17.6), Vector3.UP, 2.2], ["veins", Vector3(-8.81, 1.5, 17.6), Vector3.RIGHT, 1.7], ["black1", Vector3(-7.3, 0.036, 20.6), Vector3.UP, 1.4], ["veins", Vector3(-7.4, 0.036, 23.0), Vector3.UP, 1.8]]:
 		mark(spot[0], spot[1], spot[2], spot[3], spot[3], 1.2 * (spot[1] as Vector3).z)
 	# Her room.
 	_bed(Vector3(1.7, 0, 17.9), 0.0, Color(0.62, 0.48, 0.52))
 	box(Vector3(-4.7, 1.0, 18.6), Vector3(0.7, 2.0, 1.3), "wood", WOOD.darkened(0.15), {"solid": true})
 	box(Vector3(-4.8, 0.4, 20.6), Vector3(0.6, 0.8, 1.0), "wood", WOOD, {"solid": true})
+	if clean:
+		room = ""
+		return
 	candles.append([Vector3(-0.2, 1.2, 23.4), 0.8, 5.0])
 	candle(Vector3(-0.4, 0.77, 23.5), 0.05)
 	room = ""
