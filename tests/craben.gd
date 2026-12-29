@@ -608,7 +608,7 @@ func _test_public() -> void:
 	check(current_scene.name == "CharacterSelect" and current_scene.selected.character_id == "harry", "Harry stands there")
 	for one: CharacterCard in current_scene.get_node("%Cards").get_children():
 		var is_harry := one.character.character_id == "harry"
-		check(one.disabled != is_harry and (is_harry or one.get_node("%Note").text == "Not in this hospital"), "%s: %s" % [one.character.character_id, one.get_node("%Note").text])
+		check(one.disabled != is_harry and (is_harry or one.get_node("%Note").text == "Not on this map"), "%s: %s" % [one.character.character_id, one.get_node("%Note").text])
 	current_scene.get_node("%Start").pressed.emit()
 	await _wait(60)
 	check(current_scene is LoadingScreen and current_scene.map.map_id == "craben_hospital" and GameSession.character_id() == "harry", "and it loads Craben, as Harry")

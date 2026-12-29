@@ -7,13 +7,14 @@
 script = ExtResource("1")
 map_id = "bagakay"
 display_name = "Town of Bagakay"
+kind = "TOWN"
 subtitle = "SEVERAL YEARS AFTER WAIPU"
 banner = ExtResource("2")
 case_tag = "CASE 02 · NICOLE"
 levels = "THE WHOLE TOWN"
 sectors = "8 MISSIONS"
 threat = "EXTREME"
-brief = "Nicole came home from Waipu Hospital. Nobody knew what came with her. Now a doorbell rings, and nobody finds the door."
+brief = "Nicole came home from Waipu Hospital. Something came with her."
 is_unlocked = true
 entry_scene_path = "res://scenes/bagakay/bagakay.tscn"
 pedro_calls = false

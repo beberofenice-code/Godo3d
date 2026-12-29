@@ -5,7 +5,7 @@ extends Resource
 
 const UNLOCK_NOTE := "Finish the game as %s to unlock"
 const LATER_NOTE := "Coming in a future update"
-const ELSEWHERE_NOTE := "Not in this hospital"
+const ELSEWHERE_NOTE := "Not on this map"
 
 @export var character_id := ""
 @export var display_name := ""

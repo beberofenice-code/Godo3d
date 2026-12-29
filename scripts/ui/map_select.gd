@@ -40,7 +40,10 @@ func _ready() -> void:
 
 func _select(map: MapData) -> void:
 	selected = map
+	# The whole card, also if only its edge was in sight.
+	(_cards.get_parent() as ScrollContainer).ensure_control_visible.call_deferred(_cards.get_child(maps.find(map)))
 	_enter.disabled = not map.can_enter()
+	_enter.text = "ENTER " + map.kind
 	_selected.text = "SELECTED: " + map.display_name.to_upper()
 	if map.playtime:
 		_selected.text += " (EST. PLAYTIME %s)" % map.playtime

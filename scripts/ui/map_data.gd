@@ -4,6 +4,8 @@ extends Resource
 
 @export var map_id := ""
 @export var display_name := ""
+## What the button says: ENTER HOSPITAL.
+@export var kind := "HOSPITAL"
 @export var subtitle := ""
 @export var banner: Texture2D
 @export var case_tag := ""

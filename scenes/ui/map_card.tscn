@@ -17,7 +17,7 @@ base_font = ExtResource("3")
 spacing_glyph = 1
 
 [node name="MapCard" type="Button"]
-custom_minimum_size = Vector2(562, 502)
+custom_minimum_size = Vector2(525, 502)
 theme = ExtResource("1")
 theme_type_variation = &"CardButton"
 toggle_mode = true
