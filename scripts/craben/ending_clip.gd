@@ -33,12 +33,16 @@ func _init() -> void:
 		[23.6, 29.0, "Now it was awake.\nAnd it began to take over his body."],
 		[30.2, 33.6, "He knew what it was."],
 		[34.0, 37.6, "He went to Waipu Hospital, and asked for Dr. Jose."],
-		[38.8, 42.4, "\"Cut it out of me, Doctor. Please. Tonight.\""],
+		[38.8, 42.8, "\"Cut it out of me, Doctor. Please. Tonight.\""],
 		[43.2, 46.6, "Dr. Jose: \"Lie down. I will help you.\""],
 		[48.0, 52.6, "Dr. Jose did not know what was inside."],
 	]
 	stamps = [
 		[0.4, 6.0, "MON 14 OCT 1985  /  NIGHT"], [13.4, 18.0, "OCTOBER 1988"], [30.0, 36.0, "FRI 14 OCT 1988  /  WAIPU HOSPITAL"], [47.4, 52.4, "OPERATING THEATRE, 3F"],
+	]
+	voices = [
+		[0.8, "ending_000_8"], [5.2, "ending_005_2"], [13.8, "ending_013_8"], [18.2, "ending_018_2"], [23.6, "ending_023_6"], [30.2, "ending_030_2"],
+		[34.0, "ending_034_0"], [38.8, "survivor"], [43.2, "jose"], [48.0, "ending_048_0"],
 	]
 	cues = [
 		[0.0, "house_falls", -4.0], [9.6, "cut_to_black", -4.0], [14.0, "drip", -8.0], [16.4, "drip", -10.0], [19.4, "drip", -8.0], [21.4, "heartbeat", -6.0], [22.2, "heartbeat", -2.0],

@@ -407,7 +407,7 @@ text = "Made with Godot Engine.\n\nLettering: Barlow Condensed, Copyright 2017 T
 
 Music: Derelict Wards, Deserted Wards, Shrouded Breath, Terrifying Pursuit and Dawn After, made with Google Gemini.
 
-Pedro's voice, the voices on the tapes, and the stalker's sounds: made with ElevenLabs, elevenlabs.io."
+Pedro's voice, the voices in the clips of Craben and on the tapes, and the stalker's sounds: made with ElevenLabs, elevenlabs.io."
 
 [node name="EngineTitle" type="Label" parent="CreditsPanel/Center/Panel/Lines/Scroll/Text"]
 theme_type_variation = &"Hot"

@@ -54,13 +54,19 @@ func _init() -> void:
 		[60.9, 65.2, "She traded their souls to a demon."],
 		[66.0, 70.2, "What it gave her began as a virus."],
 		[71.0, 76.2, "The police looked for her everywhere.\nBut by then she looked like somebody else."],
-		[77.0, 82.6, "A new doctor came to Craben, kind and hardworking.\nThe next day, a newborn was gone."],
+		[77.0, 83.0, "A new doctor came to Craben, kind and hardworking.\nThe next day, a newborn was gone."],
 		[83.4, 87.0, "That night, the doctors asked her for coffee."],
 		[87.8, 93.4, "The same doctors who let Aliebel wait."],
 		[95.2, 100.0, "A voice on the phone:\n\"He is asking for you. Come to Craben.\""],
 	]
 	stamps = [
 		[0.4, 5.8, "SUN 8 SEP 1985  /  THE BEACH"], [17.0, 21.8, "CRABEN HOSPITAL  /  17:50"], [33.4, 38.0, "EMERGENCY  /  20:40"], [54.9, 60.0, "LUNETA PARK"], [76.9, 82.4, "FRI 11 OCT 1985  /  SECOND FLOOR"], [94.9, 100.0, "MON 14 OCT 1985  /  19:00"],
+	]
+	voices = [
+		[0.8, "opening_000_8"], [6.8, "opening_006_8"], [11.2, "opening_011_2"], [17.2, "opening_017_2"], [22.9, "fiona_help"], [28.4, "opening_028_4"],
+		[33.6, "opening_033_6"], [39.0, "opening_039_0"], [45.0, "opening_045_0"], [50.4, "opening_050_4"], [55.0, "opening_055_0"], [60.9, "opening_060_9"],
+		[66.0, "opening_066_0"], [71.0, "opening_071_0"], [77.0, "opening_077_0"], [83.4, "opening_083_4"], [87.8, "opening_087_8"], [94.9, "opening_095_2"],
+		[96.6, "caller"],
 	]
 	cues = [
 		[8.0, "splash", -14.0], [11.4, "splash", -10.0], [12.8, "splash", -14.0], [14.2, "splash", -12.0],

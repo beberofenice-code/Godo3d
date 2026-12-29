@@ -77,6 +77,18 @@ func _test_times() -> void:
 		for one in plays:
 			most = maxi(most, plays.filter(func(other: Vector2) -> bool: return other.x <= one.x and other.y > one.x).size())
 		check(most <= clip.get_node("Once").get_child_count(), "at most %d sounds at once" % most)
+		var until := 0.0
+		for one in clip.voices:
+			var path: String = CrabenClip.VOICES % one[1]
+			var long := (load(path) as AudioStream).get_length() if ResourceLoader.exists(path) else 99.0
+			if one[0] < until or one[0] + long > clip.lasts:
+				check(false, "%s at %.1f s, for %.1f s" % [one[1], one[0], long])
+			until = one[0] + long
+		for line in clip.lines:
+			var heard := clip.voices.filter(func(one: Array) -> bool: return one[0] >= line[0] - 0.4 and one[0] < line[1])
+			if heard.is_empty() or heard[-1][0] + (load(CrabenClip.VOICES % heard[-1][1]) as AudioStream).get_length() > line[1] + 0.8:
+				check(false, "nobody says in time: %s" % line[2])
+		check(until > 0.0, "%d voices, one after the other" % clip.voices.size())
 		for bed in clip.beds:
 			var path: String = bed[0] if bed[0].begins_with("res://") else "res://assets/sounds/%s.wav" % bed[0]
 			if not ResourceLoader.exists(path) or bed[2] <= bed[1]:
@@ -158,11 +170,14 @@ func _test_whole() -> void:
 		var clip := await _alone(scene)
 		check(clip._black.visible and not clip.running, "%s waits behind the black" % clip.name)
 		var seen := {}
+		var spoken := {}
 		var ended := [false]
 		clip.finished.connect(func() -> void: ended[0] = true)
 		clip.play()
 		for i in int(clip.lasts * 60.0) + 120:
 			await process_frame
+			if clip._voice.playing:
+				spoken[clip._voice.stream] = true
 			if clip.said:
 				seen[clip.said] = true
 				if clip._line.text != clip.said:
@@ -170,6 +185,7 @@ func _test_whole() -> void:
 			if ended[0]:
 				break
 		check(ended[0] and seen.size() == clip.lines.size() and not clip.skipped, "%d lines, and it ends by itself" % seen.size())
+		check(spoken.size() == clip.voices.size() and not clip._voice.playing, "%d voices were heard" % spoken.size())
 		check(clip._black.visible and is_equal_approx(clip._black.modulate.a, 1.0) and clip.said == "" and clip.get_node("Beds").get_children().all(func(one: AudioStreamPlayer) -> bool: return not one.playing), "black and silent")
 		clip.queue_free()
 		await _frames(3)
