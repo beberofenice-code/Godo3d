@@ -13,7 +13,7 @@ const MAP := preload("res://assets/bagakay/map.png")
 const AREA := Rect2(-62, -44, 124, 84)
 const PARTS: Array[String] = ["Streets", "Store", "Hardware", "School", "Houses", "Park", "Church", "Hiding"]
 const TAR := Color("0c0a10")
-const WELCOME := "Nicole's friend had called you: \"Something is wrong with her. Go to the park first. There is a weapon at the monument.\""
+const WELCOME := "Nicole's friend had called you: \"Something is wrong with her. Go to the park first. There is a weapon at the monument, and a light on the bandstand.\""
 const COLD := "Harry: \"It is noon, and it is as cold and dark as a cellar.\""
 ## Kind, where it lies, its turn, and the box for his hand.
 const PLACES := [
@@ -102,6 +102,8 @@ func _ready() -> void:
 	_player.wounds = Wounds.new()
 	_player.add_child(_player.wounds)
 	_player.wounds.deadly = is_deadly
+	_player.has_light = false
+	_player.flashlight.visible = false
 	_make_ways()
 	nicole.go_away()
 	for title in PARTS:
@@ -226,15 +228,25 @@ func is_held() -> bool:
 
 
 func save_state() -> Dictionary:
-	return {"lit": _player.flashlight.visible, "gun": [gun.loaded, gun.spare, Stormglass.STORM] if gun else [], "bullets": _in_pocket}
+	return {"light": _player.has_light, "lit": _player.flashlight.visible, "gun": [gun.loaded, gun.spare, Stormglass.STORM] if gun else [], "bullets": _in_pocket}
 
 
 func load_state(state: Dictionary) -> void:
-	_player.switch_light(state.lit)
+	# Before the light lay in the park, he had it from the start.
+	if state.get("light", true):
+		give_light()
+		_player.switch_light(state.lit)
 	_in_pocket = int(state.bullets)
 	if state.gun:
 		# Before the Stormglass there was a revolver in the school.
 		give_gun(int(state.gun[0]) if state.gun.size() > 2 else Stormglass.CELL, int(state.gun[1]))
+
+
+func give_light() -> void:
+	_player.has_light = true
+	_player.switch_light(true)
+	if not _player.items.has(ParkChase.LIGHT):
+		_player.items.append(ParkChase.LIGHT)
 
 
 func _on_died() -> void:

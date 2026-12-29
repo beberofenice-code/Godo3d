@@ -88,7 +88,7 @@ Everything in this part is a **proposal**. The maker of the game has not decided
 
 ### The eight missions
 
-1. **The park.** Through Main Street to the monument, where the Stormglass lies in an open case. It rings, and three of them come. An iron pipe lies beside the blue tricycle, for the way there.
+1. **The park.** Harry comes without a light. Through Main Street to the monument, where the Stormglass lies in an open case. It rings, and three of them come. On the bandstand lies a flashlight that still shines. An iron pipe lies beside the blue tricycle, for the way there.
 2. **The store.** Two between the shelves. The storekeeper behind the cold room door opens to a knock, never to a bell. The book on the counter says it rings every morning at 6:10. The storekeeper gives the key of the hardware store.
 3. **The hardware store.** The code of the stock room is the minute at which it rings: 0610. The carpenter, and the bolt cutters. On the way out she stands far down the street.
 4. **The school.** The chain at the gate, a cell for the Stormglass in the second room, and the teacher in the third.
@@ -109,37 +109,45 @@ Proposals: one button for all of it (a tap is a bolt, holding it charges the big
 
 ## Thirty missions
 
-The maker of the game wants thirty. **This list is a proposal.** Those marked "there" can be played now, inside the eight above.
+> The 30 mission is just slight puzzle, attacking monsters, rescue survivor that trap in town or kidnap then creating a vaccine for survivor who affected by virus. But the first mission is grab the gun in Luneta park and a light.
 
-| | Mission | |
-|---|---|---|
-| 1 | Go to the park and take the Stormglass | there |
-| 2 | Break the three whom the doorbell sends | there |
-| 3 | Clear the store | there |
-| 4 | Knock, and talk to the storekeeper | there |
-| 5 | Open the stock room with the minute at which it rings | there |
-| 6 | Find the carpenter and the bolt cutters | there |
-| 7 | Cut the chain and clear the schoolyard | there |
-| 8 | Get the teacher to open | there |
-| 9 | Start the generator, and light Main Street | new |
-| 10 | Fetch medicine from the botika for the teacher | new |
-| 11 | Free a family from the kitchen of the carinderia | new |
-| 12 | Repair a jeepney and close the road with it | new |
-| 13 | Call for help by radio from the barangay hall | new |
-| 14 | Talk to Nicole's friend | there |
-| 15 | Search Nicole's house | there |
-| 16 | The black mirror and the wristband | there |
-| 17 | See who rings at her door | there |
-| 18 | Run from Nicole, and get the key of the church | there |
-| 19 | Reach the church and shut its doors | there |
-| 20 | Ring the bell for those who still live | there |
-| 21 | Hold the church | there |
-| 22 | Follow the wire of the doorbell under the park | new |
-| 23 | Find the nest below the monument | new |
-| 24 | A second large one: the driver who has grown into his jeepney | new |
-| 25 | Charge the Stormglass at the power line | new |
-| 26 | Shatter the nest | new |
-| 27 | Bring the survivors to the jeepney | new |
-| 28 | Nicole breaks the doors | there |
-| 29 | Three bells, and the voice of her friend | there |
-| 30 | Out of Bagakay, and it rings once more | new |
+That is what the maker of the game wants. **The list below is a proposal** that follows it. "There" can be played now, "new" has yet to be built. Nicole stays the big one of this map. Nobody who is infected here is a child.
+
+| | Mission | Kind | |
+|---|---|---|---|
+| | **The town** | | |
+| 1 | Get the Stormglass and the flashlight in the park | fight | there |
+| 2 | Clear the store | fight | there |
+| 3 | Get the storekeeper out of the cold room | rescue | there |
+| 4 | Open the stock room of the hardware store with the minute at which it rings | puzzle | there |
+| 5 | Get the carpenter and the bolt cutters | rescue | there |
+| 6 | Cut the chain and clear the schoolyard | fight | there |
+| 7 | Get the teacher out | rescue | there |
+| 8 | Start the generator: join the right wires, and Main Street has light | puzzle | new |
+| 9 | Two people are trapped in the kitchen of the carinderia: break the boards while they come | rescue, fight | new |
+| | **The sick** | | |
+| 10 | The carpenter was scratched, and black lines climb up the arm: find out what it is | story | new |
+| 11 | Find Nicole's friend | rescue | there |
+| 12 | Nicole's house: the mirror and her wristband from Waipu Hospital | puzzle | there |
+| 13 | Open the health center, and read how a vaccine is made there | puzzle | new |
+| 14 | The nurse has been carried off: follow the drag marks to the nest behind the pond | fight | new |
+| 15 | Cut the nurse out of the nest, and bring her back | rescue | new |
+| | **The vaccine** | | |
+| 16 | First part: cold bottles out of the ice box of the store, before they get warm | puzzle | new |
+| 17 | Second part: a black splinter from a large one that the Stormglass has turned to glass | fight | new |
+| 18 | Third part: blood of Nicole's friend, who sat beside her that night and never fell ill | story | new |
+| 19 | Mix it: three glasses, the right amounts, the right heat | puzzle | new |
+| 20 | Hold the health center until it is ready | fight | new |
+| 21 | Give it to the carpenter. The lines go back | rescue | new |
+| | **Those who were taken** | | |
+| 22 | Nicole stands in the street: run | chase | there |
+| 23 | She has taken the storekeeper: find out where, by the doorbell | puzzle | new |
+| 24 | Get the storekeeper out of the jeepney, past the driver who has grown into it | fight, rescue | new |
+| 25 | Get into the church and shut its doors | chase | there |
+| 26 | Ring the bell, so that all who live come | puzzle | there |
+| 27 | Hold the church | fight | there |
+| 28 | Vaccinate those who are sick, before the black lines reach the heart | rescue, puzzle | new |
+| 29 | Nicole breaks the doors: the bell, the Stormglass, and the last dose | fight | half there |
+| 30 | Out of Bagakay with everybody. And it rings once more | end | new |
+
+Open question for the maker of the game: does the last dose heal Nicole, or is it too late for her? Now she only goes away.

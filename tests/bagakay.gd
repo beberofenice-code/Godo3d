@@ -137,6 +137,8 @@ func _armed() -> void:
 	level.take_gun()
 	level.part("Park").is_tried = true
 	level.get_node("Stormglass").queue_free()
+	level.give_light()
+	level.get_node("Flashlight").queue_free()
 
 
 func _step() -> String:
@@ -161,7 +163,7 @@ func _test_start() -> void:
 	await _wait(60)
 	check(player.is_on_floor(), "he stands on the street")
 	check(Hud.room_at(player.global_position) == "10 MAIN STREET", "on Main Street: " + Hud.room_at(player.global_position))
-	check(player.has_light and player.wounds != null, "he has his lamp and his wounds")
+	check(not player.has_light and not player.flashlight.visible and player.wounds != null, "he has no light yet")
 	check(_step() == "storm" and level.gun == null, "first the weapon in the park: " + _step())
 	check(level.nicole.away, "she is not here yet")
 	var stands := 0
@@ -193,12 +195,14 @@ func _test_things() -> void:
 	all.append_array((level.get_node("LooseThings") as LooseThings).lying.values())
 	check(all.size() >= 23, "%d things to take or use" % all.size())
 	var space := level.get_world_3d().direct_space_state
+	level.part("Park")._show_key(true)
 	for one: Node3D in all:
 		var title := str(one.name) if one is not LooseThings.Lying else "%s at %s" % [one.kind, one.position]
 		if one is TownPart.Use and one.ask.call() == "":
 			continue
 		check(await _face(one), "his hand reaches " + title)
-		if one is TownPart.Use or one.name == "ChurchKey":
+		if one is TownPart.Use or one.name in ["ChurchKey", "Stormglass", "Flashlight", "AltarBullets"]:
+			# In the case, on the boards of the bandstand and on the altar cloth: drawn, but not solid.
 			continue
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(one.global_position + Vector3.UP * 0.25, one.global_position + Vector3.DOWN * 0.6, 1))
 		var gap: float = one.global_position.y - hit.position.y if hit else 9.0
@@ -668,12 +672,18 @@ func _test_storm() -> void:
 	await _wait(150)
 	check(level.gun._storm.broken == 3, "%d heaps of glass" % level.gun._storm.broken)
 	check(SaveGame.exists() and SaveGame.read().lantern == "the park", "saved")
+	check(_step() == "light", "then the light: " + _step())
+	check(await _use(level.get_node("Flashlight")), "he takes the light")
+	await _wait(5)
+	check(player.has_light and player.flashlight.visible and not level.has_node("Flashlight"), "he has it, and it is on")
 	check(_step() == "store", "then the store: " + _step())
+	await _wait(150)
 	check(note.go_back(), "back")
 	await _wait(30)
 	level = current_scene
 	player = level.get_node("Player")
 	part = level.part("Park")
+	check(player.has_light and not level.has_node("Flashlight"), "and his light")
 	check(level.gun and part.is_tried and not level.has_node("Stormglass"), "the case is empty, and he has it")
 	check(part.guests.all(func(one: Infected) -> bool: return one.dead and one.is_glass and not one.get_node("Model").visible), "nobody lies there")
 
@@ -788,6 +798,7 @@ func _test_old_save() -> void:
 	level.saving.save_at("the school", Bagakay.NAME)
 	var data := SaveGame.read()
 	data.states["."].gun = [3, 7]
+	data.states["."].erase("light")
 	data.states["Park"].erase("tried")
 	data["items"] = ["revolver"]
 	SaveGame.write(data)
@@ -797,4 +808,5 @@ func _test_old_save() -> void:
 	player = level.get_node("Player")
 	check(level.gun and level.gun.loaded == 30 and level.gun.spare == 7, "it is a Stormglass now")
 	check(player.items.has("stormglass") and not player.items.has("revolver"), "also in his bag")
+	check(player.has_light and not level.has_node("Flashlight"), "he still has his light")
 	check(_step() == "friend", "and he goes on: " + _step())

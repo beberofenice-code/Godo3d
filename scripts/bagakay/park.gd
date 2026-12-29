@@ -1,15 +1,18 @@
 class_name ParkChase
 extends TownPart
 ## Mission 1: in the park, on the steps of the monument, stands an open case with the Stormglass in it. As soon as he has
-## it, it rings, and three of them come.
+## it, it rings, and three of them come. On the bandstand lies a flashlight, still lit: he has none when he comes.
 ## Mission 6: nobody stands at the door. She stands in the street. He needs the key of the church, which lies in that case, and she is behind him all the way. He can lose her: she is slower than he runs, and he can hide.
 
 const KEY := "key_church"
+const LIGHT := "flashlight"
+const LIGHT_AT := Vector3(-11.0, 0.21, -13.0)
 const CASE_AT := Vector3(0.0, 0.56, -19.22)
+const LAMP_TURN := 112.0
 const KEY_AT := CASE_AT + Vector3(-0.28, 0.115, 0.10)
 const RINGS_AT := Vector3(-17.0, 1.4, -21.5)
 ## Those who come for him when he has it.
-const COME_FROM: Array[Vector3] = [Vector3(-16.6, 0, -21.5), Vector3(16.6, 0, -21.5), Vector3(-8, 0, -34.5)]
+const COME_FROM: Array[Vector3] = [Vector3(-16.6, 0, -21.5), Vector3(16.6, 0, -21.5), Vector3(-8, 0, -29.6)]
 const SHE_AT := Vector3(-13.5, 0.0, 33.2)
 ## Whoever runs away from them may go on after so long, in s.
 const TRIES_FOR := 80.0
@@ -27,14 +30,16 @@ var _tries_for := 0.0
 var _until_finds := FINDS
 var _key: Pickup
 var _gun: Pickup
+var _lamp: Pickup
 
 
 func lay_out() -> void:
 	guest("AtThePond", Vector3(-9.0, 0, -29.6), 0.3, [Vector3(-9, 0, -28), Vector3(-4, 0, -24)])
 	guest("AtTheSwings", Vector3(11.5, 0, -16.0), 2.0, [Vector3(11, 0, -17), Vector3(6, 0, -21)])
-	guest("ByTheHedge", Vector3(-15.5, 0, -36.0), 1.0, [Vector3(-14, 0, -34), Vector3(-8, 0, -34)], false)
+	guest("ByTheHedge", Vector3(-15.5, 0, -36.0), 1.0, [Vector3(-14.8, 0, -34), Vector3(-9, 0, -29.6)], false)
 	_level.lock(_level.door("Church"), KEY, "Unlock the church", "Locked, and quiet inside.")
 	_lay_case()
+	_lay_lamp()
 	_key = _level.thing(Pickup.new(), "church_key", KEY_AT, 20.0, Vector3(1.0, 0.8, 0.7), "ChurchKey") as Pickup
 	var key := _key
 	key.item = KEY
@@ -65,6 +70,31 @@ func _lay_case() -> void:
 	_gun.prompt = "Take the Stormglass"
 	_gun.taken_message = Bagakay.STORM_SAYS
 	_gun.taken.connect(_on_armed)
+
+
+## Somebody dropped it there, and it still shines: against the roof and the boards, where it is seen from the path.
+func _lay_lamp() -> void:
+	_lamp = _level.thing(Pickup.new(), "flashlight", LIGHT_AT, LAMP_TURN, Vector3(0.6, 0.35, 0.6), "Flashlight") as Pickup
+	(_lamp.get_node("Mesh") as MeshInstance3D).visibility_range_end = 40.0
+	var beam := SpotLight3D.new()
+	beam.light_color = Color(1.0, 0.86, 0.62)
+	beam.light_energy = 9.0
+	beam.spot_range = 7.0
+	beam.spot_angle = 48.0
+	beam.shadow_enabled = false
+	beam.position = Vector3(0, 0.16, 0)
+	beam.rotation.x = 0.35
+	_lamp.add_child(beam)
+	_lamp.item = LIGHT
+	_lamp.prompt = "Take the flashlight"
+	_lamp.taken_message = "A flashlight. It still works."
+	_lamp.taken.connect(_on_light)
+
+
+func _on_light() -> void:
+	_level.give_light()
+	if is_tried:
+		_level.checkpoint("the park")
 
 
 func _show_key(on: bool) -> void:
@@ -99,6 +129,8 @@ func first_step() -> GoalKeeper.Step:
 				"An iron pipe lies beside the blue tricycle, ten steps from the gate. It helps until you are there.")
 	if not is_tried:
 		return GoalKeeper.Step.new("storm_try", 1, "Break those who come for you", "Tap the gun button for a bolt. Keep your finger on it for the big shot, which leaps from one to the next.").at_once()
+	if not player.has_light:
+		return GoalKeeper.Step.new("light", 1, "Get the flashlight on the bandstand", "The small round roof in the park, near the arch. A light still shines on its floor.")
 	return null
 
 
@@ -168,3 +200,9 @@ func load_state(state: Dictionary) -> void:
 	is_tried = state.get("tried", true)
 	if _level.gun and is_instance_valid(_gun):
 		_gun.queue_free()
+
+
+## Saves from before the light lay here.
+func after_resume() -> void:
+	if player.has_light and is_instance_valid(_lamp):
+		_lamp.queue_free()

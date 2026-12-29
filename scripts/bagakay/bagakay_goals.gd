@@ -5,7 +5,7 @@ extends GoalKeeper
 
 const ORDER: Array[String] = ["Streets", "Store", "Hardware", "School", "Houses", "Park", "Church"]
 ## Where the steps are, for the map.
-const AT := {"storm": Vector3(0, 0, -17.6), "storm_try": Vector3(0, 0, -17.6), "store": Vector3(36, 0, 6), "store_two": Vector3(36, 0, 10), "knock": Vector3(34.5, 0, 16), "keeper": Vector3(31.4, 0, 16),
+const AT := {"storm": Vector3(0, 0, -17.6), "storm_try": Vector3(0, 0, -17.6), "light": Vector3(-11, 0, -13), "store": Vector3(36, 0, 6), "store_two": Vector3(36, 0, 10), "knock": Vector3(34.5, 0, 16), "keeper": Vector3(31.4, 0, 16),
 	"hardware": Vector3(-36, 0, 6), "code": Vector3(-32, 0, 12), "cutters": Vector3(-38.5, 0, 14), "gate": Vector3(43, 0, -6.3), "grade3": Vector3(49, 0, -28.6), "teacher": Vector3(52.6, 0, -30.6),
 	"friend": Vector3(12.5, 0, 28), "house": Vector3(-3, 0, 28), "mirror": Vector3(-7, 0, 17), "wait": Vector3(-3, 0, 28), "rings": Vector3(-3, 0, 28), "church_key": Vector3(0, 0, -17.6), "church": Vector3(-30.3, 0, -23),
 	"side": Vector3(-52, 0, -16.6), "bell": Vector3(-33.6, 0, -32.4), "her": Vector3(-33.6, 0, -32.4), "hold": Vector3(-40, 0, -23), "shut": Vector3(-30.6, 0, -23), "barred": Vector3(-40, 0, -23)}
