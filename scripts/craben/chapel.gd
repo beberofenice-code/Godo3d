@@ -49,6 +49,7 @@ var _baby: Use
 var _nurse: Node3D
 var _was_in := false
 var _talks := false
+var _goes := false
 ## The last one was the wrong one: they go out in a moment.
 var _wrong := false
 
@@ -203,16 +204,16 @@ func talk() -> void:
 	for line in SHE_SAYS:
 		player.hud.show_subtitle(line)
 		await pause(4.6)
-		if stage != Stage.CLARA:
+		if _goes or stage != Stage.CLARA:
 			return
 	SharedWorld.agree(self, "she_goes")
 
 
 ## A phone that is behind with her words does not wait for the last ones.
 func she_goes() -> void:
-	if stage != Stage.CLARA or clara == null:
+	if _goes or stage != Stage.CLARA or clara == null:
 		return
-	stage = Stage.KEY
+	_goes = true
 	clara.play("Idle")
 	Sounds.at(self, "swish", CLARA + Vector3.UP, 0.0)
 	var there := in_chapel(player.global_position)
@@ -222,7 +223,8 @@ func she_goes() -> void:
 	mirror.is_on = false
 	clara.queue_free()
 	clara = null
-	_show_key(stage == Stage.KEY)
+	stage = Stage.KEY
+	_show_key(true)
 	if there:
 		player.hud.show_black(false)
 	player.hud.show_message(GONE_SAYS)

@@ -135,7 +135,7 @@ func begin() -> void:
 
 func _on_guest_died() -> void:
 	if stage == Stage.FIGHT and guests[0].dead and guests[1].dead:
-		SharedWorld.agree(self, "leave_key", [_nearer()])
+		SharedWorld.agree(self, "leave_key", [guests[_nearer()].beside()])
 
 
 ## Which of the two lies nearer to him.
@@ -146,17 +146,16 @@ func _nearer() -> int:
 	return 0 if far[0] < far[1] else 1
 
 
-func leave_key(which: int) -> void:
+func leave_key(at: Vector3) -> void:
 	if stage != Stage.FIGHT:
 		return
 	stage = Stage.KEY_LIES
-	_drop_key(which)
+	_drop_key(at)
 	_level.checkpoint("Intensive care")
 
 
-func _drop_key(which: int) -> void:
-	var last: Orderly = guests[which]
-	var key := _level.thing(Pickup.new(), "key", last.beside(), randf_range(0.0, 360.0), Vector3(0.6, 0.35, 0.6), "SurgeryKey") as Pickup
+func _drop_key(at: Vector3) -> void:
+	var key := _level.thing(Pickup.new(), "key", at, randf_range(0.0, 360.0), Vector3(0.6, 0.35, 0.6), "SurgeryKey") as Pickup
 	key.item = KEY
 	key.prompt = "Take the key"
 	key.taken_message = KEY_SAYS
@@ -206,4 +205,4 @@ func load_state(state: Dictionary) -> void:
 
 func after_resume() -> void:
 	if stage == Stage.KEY_LIES:
-		_drop_key(0 if Network.in_match() else _nearer())
+		_drop_key(guests[0 if Network.in_match() else _nearer()].beside())
