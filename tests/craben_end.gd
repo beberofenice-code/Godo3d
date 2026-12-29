@@ -472,8 +472,8 @@ func _test_doc_in() -> void:
 	player.wake_at(stand, 0.0, false)
 	var to := Vector3(7.4, -4, -15.0)
 	level.door_below("x 9 -14").open(true)
-	var path := NavigationServer3D.map_get_path(map, stand, to, true)
-	check(path[-1].distance_to(to) < 0.6, "a way to the sorting room")
+	var path := await _path(map, stand, to)
+	check(not path.is_empty() and path[-1].distance_to(to) < 0.6, "a way to the sorting room")
 	await _run_along([Vector3(-18, -4, -12), Vector3(9, -4, -12), Vector3(9, -4, -15.8)])
 	check(player.wounds.count <= 1, "%d wounds on the way" % player.wounds.count)
 	check(await _goal() == "ring", await _goal())
@@ -602,6 +602,17 @@ func _test_ride() -> void:
 	Progress.erase()
 
 
+## On a busy computer the map of the ways takes real time to come.
+func _path(map: RID, from: Vector3, to: Vector3) -> PackedVector3Array:
+	for i in 600:
+		var path := NavigationServer3D.map_get_path(map, from, to, true)
+		if not path.is_empty():
+			return path
+		OS.delay_msec(5)
+		await physics_frame
+	return PackedVector3Array()
+
+
 ## Each part of missions 16 to 20 begins again where he was.
 func _test_resume() -> void:
 	var states := [["FreeWard", FreeWard.Stage.WALK, 16, "director_key", Vector3(-13, 8, -34)], ["Director", Director.Stage.OPEN, 17, "safe_loot", Vector3(-27.5, 8, -12.6)], ["Chapel", SevenNames.Stage.KEY, 18, "she_key", Vector3(-25, 8, -37.8)],
@@ -665,7 +676,7 @@ func _test_ways20() -> void:
 	for way: Array in [[Vector3(-13, 4, -12.0), Vector3(-13, 8, -12.0)], [Vector3(-13, 8, -12.0), Vector3(-13, 4, -12.0)], [Vector3(18, 4, -8.0), Vector3(18, 8, -8.0)], [Vector3(18, 8, -8.0), Vector3(18, 4, -8.0)]]:
 		player.wake_at(way[0], 0.0, false)
 		await _wait(5)
-		var path := NavigationServer3D.map_get_path(map, way[0], way[1], true)
-		check(path[-1].distance_to(way[1]) < 0.6, "a way from %s to %s" % way)
+		var path := await _path(map, way[0], way[1])
+		check(not path.is_empty() and path[-1].distance_to(way[1]) < 0.6, "a way from %s to %s" % way)
 		await _run_along(Array(path).slice(1))
 		check(player.global_position.distance_to(way[1]) < 0.8, "he is at %s" % player.global_position)
