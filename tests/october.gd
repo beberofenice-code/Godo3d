@@ -116,6 +116,18 @@ func _test_times() -> void:
 				check(false, "\"%s\": %.1f letters a second" % [text, letters])
 		last = line[1]
 	check(true, "every line can be read")
+	for who: String in OctoberClip.TELLERS:
+		var one := OctoberClip.new()
+		one.teller = who
+		var until := 0.0
+		for line in OctoberClip.LINES:
+			var path := one.voice_of(line)
+			var long := (load(path) as AudioStream).get_length() if ResourceLoader.exists(path) else 99.0
+			if line[0] < until or line[0] + long > line[1] + 0.8 or line[0] < OctoberClip.MORNING and line[0] + long > OctoberClip.MORNING:
+				check(false, "%s at %.1f s, for %.1f s" % [path.get_file(), line[0], long])
+			until = line[0] + long
+		check(ResourceLoader.exists(OctoberClip.FIRST_VOICE % who), "%s says all of it, one line after the other" % who)
+		one.free()
 	for one: Array in OctoberClip.STAMPS:
 		check(one[1] - one[0] > one[2].length() / 26.0 + 1.5, "%s is typed and stays" % one[2])
 	var plays: Array[Vector2] = []
@@ -310,16 +322,21 @@ func _clip_runs() -> void:
 func _test_whole() -> void:
 	await _drive(["vidal", "ocampo", "santos", "cruz"])
 	await _until(func() -> bool: return "CRUZ: He was not" in _message(), 60 * 8)
+	check(exterior._voice.playing and "cruz_first" in exterior._voice.stream.resource_path, "said aloud")
 	check("CRUZ: He was not always like that." in _message() and player.frozen and not ending.visible, "on the way: " + _message())
 	await _clip_runs()
 	check(clip.teller == "cruz" and Progress.has_finished("lukas"), "%s tells it, and the game is kept as finished before that" % clip.teller)
 	check(not player.hud.visible and not exterior.get_node("Moonlight").visible and not ending._black.visible, "no HUD, no moon, and the picture is there")
 	check(exterior.ambulance.global_position.y < 1.0 and patients.of("cruz").global_position.y < 3.0, "the ambulance is not in the picture yet")
 	var up := 0
+	var spoken := {}
 	while clip.time < OctoberClip.MORNING - 0.1:
 		await process_frame
+		if clip._voice.playing:
+			spoken[clip._voice.stream] = true
 		if exterior.ambulance.global_position.y > 1.0 or patients.of("vidal").global_position.y > 5.0:
 			up += 1
+	check(spoken.size() == OctoberClip.LINES.size() - 1 and spoken.keys().all(func(one: AudioStreamWAV) -> bool: return "_cruz_" in one.resource_path), "%d voices, all of Cruz" % spoken.size())
 	check(up == 0 and not Music.it._song[Music.Mood.ENDING].playing, "and not for the whole of October, and there is no song")
 	await _until(func() -> bool: return clip.time > OctoberClip.MORNING + 0.3)
 	check(exterior.ambulance.global_position.y > 200.0 and patients.of("vidal").global_position.distance_to(exterior.ambulance.global_position) < 3.0, "in the morning it is on the road, with everybody in it")
@@ -369,6 +386,7 @@ func _test_skip() -> void:
 	check(clip.skipped and clip.time >= OctoberClip.MORNING and clip.time < OctoberClip.MORNING + 1.0, "the button leads to the morning")
 	await _frames(5)
 	check(clip.get_node("Beds").get_children().all(func(one: AudioStreamPlayer) -> bool: return not one.playing), "and October is silent")
+	check(not clip._voice.playing, "nobody goes on talking")
 	check(not clip._skip.visible, "nothing more to skip")
 	await _touch(button)
 	await _until(func() -> bool: return ending._page.visible, 60 * 8)

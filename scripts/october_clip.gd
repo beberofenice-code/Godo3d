@@ -6,7 +6,8 @@ extends FilmClip
 ##
 ## It plays with the models of the game, so it weighs little. Nothing in it moves by itself: _show() puts everything
 ## where it belongs at one second of the clip, so it can be skipped, tried and photographed at any time. It stands far
-## above the hospital and has its own lamps and its own camera. There are no voices, so the subtitles always show.
+## above the hospital and has its own lamps and its own camera. The one who tells it speaks
+## (assets/voices/clips), and the subtitles always show.
 
 ## The flashback is over or skipped, and the ambulance is on its way.
 signal morning_came
@@ -51,9 +52,9 @@ const DRIVES := 11.5
 const LINES: Array[Array] = [
 	[0.9, 5.2, "%s: %s He was kind."],
 	[5.7, 9.4, "He and the night nurse ran this ward together."],
-	[10.0, 13.2, "Then a man came. A survivor of Craben Hospital."],
-	[13.6, 17.9, "It slept inside him for three years.\nNow it was taking his body."],
-	[18.2, 22.1, "No name. They wrote down: case 14.\nHe asked for Dr. Jose."],
+	[10.0, 13.0, "Then came a survivor of Craben."],
+	[13.2, 17.6, "It had slept in him for three years.\nNow it took his body."],
+	[17.8, 22.2, "He asked for Dr. Jose.\nCase 14. No name."],
 	[22.5, 27.0, "Dr. Jose operated the same night.\nHe wanted to save a life."],
 	[28.4, 31.0, "What came out was alive."],
 	[31.6, 34.9, "It went down the drain."],
@@ -110,6 +111,7 @@ const AIRS := {
 const TELLERS := {"cruz": ["CRUZ", "Dr. Jose operated on my arm."], "santos": ["SANTOS", "Dr. Jose set my broken arm."]}
 ## Said in the ambulance, with Dr. Jose in the doors behind them.
 const FIRST_WORDS := "He was not always like that."
+const FIRST_VOICE := "res://assets/voices/clips/october_%s_first.wav"
 
 ## The skip button goes away after this many seconds, and comes back at any touch.
 const SKIP_SHOWS := 3.5
@@ -157,6 +159,8 @@ func get_ready(who: String) -> void:
 	for cue: Array in CUES:
 		_get_sound(cue[1])
 	_get_sound("heart_beep")
+	for line in LINES:
+		_get_sound(voice_of(line))
 	if ambulance:
 		_car_was = ambulance.global_transform
 		ambulance.sound_like_a_ride(false)
@@ -193,12 +197,17 @@ func play() -> void:
 	_show(0.0)
 
 
+## Cruz and Santos each say it in their own voice.
+func voice_of(line: Array) -> String:
+	return VOICES % ("october_%s_%05.1f" % [teller, line[0]]).replace(".", "_")
+
+
 ## Straight to the morning.
 func skip() -> void:
 	if not running or time >= MORNING:
 		return
 	skipped = true
-	for sound: AudioStreamPlayer in $Once.get_children():
+	for sound: AudioStreamPlayer in $Once.get_children() + [_voice]:
 		sound.stop()
 	time = MORNING
 	_heard = MORNING
@@ -211,7 +220,7 @@ func stop() -> void:
 		ambulance.sound_like_a_ride(false)
 	for thing in _things():
 		thing.visible = false
-	for sound: AudioStreamPlayer in $Once.get_children() + $Beds.get_children():
+	for sound: AudioStreamPlayer in $Once.get_children() + $Beds.get_children() + [_voice]:
 		sound.stop()
 	$Screen.hide()
 
@@ -316,17 +325,22 @@ func _hear(before: float) -> void:
 	for cue in CUES:
 		if cue[0] > maxf(before, _heard) and cue[0] <= time:
 			_sound(cue[1], cue[2])
+	for line in LINES:
+		if line[0] > maxf(before, _heard) and line[0] <= time:
+			_speak(voice_of(line))
+	_give_way(time - before)
 	for bed in BEDS:
 		var player: AudioStreamPlayer = $Beds.get_node(NodePath(bed[0]))
 		if time >= bed[1] and time < bed[2]:
 			if not player.playing:
-				player.volume_db = bed[3]
 				player.play()
+			if player != $Beds/Drone and absf(player.volume_db - (bed[3] - _way)) > 0.3:
+				player.volume_db = bed[3] - _way
 		elif player.playing and not BEDS.any(func(other: Array) -> bool: return other[0] == bed[0] and time >= other[1] and time < other[2]):
 			player.stop()
 	for i in DRONE.size() - 1:
 		if time >= DRONE[i].x and time < DRONE[i + 1].x:
-			var loud := remap(time, DRONE[i].x, DRONE[i + 1].x, DRONE[i].y, DRONE[i + 1].y)
+			var loud := remap(time, DRONE[i].x, DRONE[i + 1].x, DRONE[i].y, DRONE[i + 1].y) - _way
 			# Only when it changed. Each new value costs the sound thread something.
 			if absf($Beds/Drone.volume_db - loud) > 0.3:
 				$Beds/Drone.volume_db = loud
@@ -340,7 +354,7 @@ func _hear(before: float) -> void:
 	if time >= HEART_STOPS and time < TONE_ENDS:
 		if not tone.playing:
 			tone.play()
-		tone.volume_db = lerpf(-14.0, -26.0, smoothstep(HEART_STOPS, HEART_STOPS + 6.0, time))
+		tone.volume_db = lerpf(-14.0, -26.0, smoothstep(HEART_STOPS, HEART_STOPS + 6.0, time)) - _way
 	elif tone.playing:
 		tone.stop()
 

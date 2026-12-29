@@ -1,13 +1,14 @@
 """Makes assets/voices/clips/*.wav out of the recordings in tools/voices/clips: without the silence at both ends, all
 equally loud, and the voice on the phone as a phone sounds. Needs ffmpeg and numpy.
-The voices are from ElevenLabs (model eleven_v4): George tells, Sarah is Fiona, Lily calls, Harry is the survivor, Brian is Dr. Jose."""
+The voices are from ElevenLabs (model eleven_v4): George tells, Sarah is Fiona, Lily calls, Harry is the survivor, Brian is Dr. Jose.
+In October 1988 Matilda is Cruz and Bill is Santos."""
 import os, subprocess, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FROM, TO = os.path.join(HERE, 'voices/clips'), os.path.join(HERE, '../assets/voices/clips')
 RATE, LOUD, PEAK = 24000, .115, .92
-FASTER = {'opening_077_0': 1.10}
+FASTER = {'opening_077_0': 1.10, 'october_cruz_017_8': 1.13, 'october_santos_017_8': 1.13, 'october_santos_013_2': 1.06, 'october_santos_060_6': 1.05}
 PHONE = 'highpass=f=420,highpass=f=420,lowpass=f=3000,lowpass=f=3000,'
 
 os.makedirs(TO, exist_ok=True)

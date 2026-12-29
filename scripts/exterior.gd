@@ -61,6 +61,8 @@ var ended := false
 var hunted := false
 var windows_lit := 0
 
+## The first words of whoever tells the story of October 1988.
+var _voice: AudioStreamPlayer
 var _player: Player
 var _inside_for := 0.0
 var _told := false
@@ -251,6 +253,12 @@ func drive() -> void:
 	jose.look_after(to_global(LOOKS_AFTER))
 	await get_tree().create_timer(SPEAKS_AFTER - HE_COMES_AFTER, false, true).timeout
 	_player.hud.show_subtitle("%s: %s" % [OctoberClip.TELLERS[ending.teller()][0], OctoberClip.FIRST_WORDS])
+	_voice = AudioStreamPlayer.new()
+	_voice.stream = load(OctoberClip.FIRST_VOICE % ending.teller())
+	_voice.volume_db = OctoberClip.VOICE_LOUD
+	_voice.bus = &"SFX"
+	add_child(_voice)
+	_voice.play()
 	await get_tree().create_timer(DRIVES_FOR - SPEAKS_AFTER, false, true).timeout
 	ending.play(_player, _wind, ambulance, $Moonlight)
 

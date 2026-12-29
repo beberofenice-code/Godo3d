@@ -639,7 +639,7 @@ Mission 10, step 6, the ending (sheet 01d, `scripts/way_out.gd`, `scripts/front_
 Not on the sheets: who Dr. Jose, the night nurse and the thing in the pipes were (`scripts/october_clip.gd`, `scenes/clip/october_1988.tscn`). 67 seconds, played with models of the game, so it weighs little.
 
 - Dr. Jose and the night nurse look after a patient, September 1988. Friday, October 14: a survivor of Craben asks for Dr. Jose. For three years something has slept inside him, and now it takes over his body. He gives no name, so he is case 14. Dr. Jose operates, it comes out and runs into the drain. He stays with his patient, and it takes him, then the nurse, who does not leave her ward. In the pipes it grows into the stalker. The body of case 14 still lies in the morgue.
-- L. Cruz tells it, or R. Santos if Cruz is not in the ambulance. With three of the four, one of them is always there. There are no voices yet, so the subtitles always show, whatever the settings say.
+- L. Cruz tells it, or R. Santos if Cruz is not in the ambulance. With three of the four, one of them is always there. Each of them says it in their own voice, made like those of the Craben clips, and the subtitles always show, whatever the settings say.
 - SKIP, Escape or the back button of the phone lead to the morning. The button goes away after 3.5 s and comes back at any touch.
 - In the last picture whoever told it sleeps on the bench of the ambulance, and a black vein comes out from under the bandage.
 - The game counts as finished before the clip begins. In co-op everybody leaves the match then, and each phone plays and skips its own clip.

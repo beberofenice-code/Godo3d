@@ -11,10 +11,6 @@ const SKIP_SHOWS := 3.5
 const WARMS_UP := 2
 const LONGEST_STEP := 0.2
 const BODY_LAYER := 1
-const VOICES := "res://assets/voices/clips/%s.wav"
-const VOICE_LOUD := 2.0
-## While somebody speaks, everything that goes on is so much quieter, in dB.
-const GIVES_WAY := 6.0
 
 ## What a clip says about itself, in its _init().
 ## Each one: at, play, air, and eye, look, fov as from and to. A shot may shake.
@@ -37,16 +33,10 @@ var lasts := 60.0
 
 var _shot: Dictionary = {}
 var _beds: Dictionary[String, AudioStreamPlayer] = {}
-var _voice := AudioStreamPlayer.new()
-var _way := 0.0
 
 
 func _ready() -> void:
 	$Screen.hide()
-	_voice.name = "Voice"
-	_voice.bus = &"SFX"
-	_voice.volume_db = VOICE_LOUD
-	add_child(_voice)
 	_places.position.y = HIGH_UP
 	_black.show()
 
@@ -209,9 +199,8 @@ func _hear(before: float) -> void:
 			_sound(cue[1], cue[2])
 	for one in voices:
 		if one[0] > before and one[0] <= time:
-			_voice.stream = _get_sound(VOICES % one[1])
-			_voice.play()
-	_way = move_toward(_way, GIVES_WAY if _voice.playing else 0.0, (time - before) * 20.0)
+			_speak(VOICES % one[1])
+	_give_way(time - before)
 	for title in _beds:
 		var loud := -80.0
 		for bed in beds:

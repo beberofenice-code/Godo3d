@@ -4,6 +4,10 @@ extends Node3D
 ## A camera and models that stand still until they are told what they do at one second, a picture as wide as in a movie, a
 ## subtitle, a line that types itself, and sounds that are heard once.
 
+const VOICES := "res://assets/voices/clips/%s.wav"
+const VOICE_LOUD := 2.0
+## While somebody speaks, everything that goes on is so much quieter, in dB.
+const GIVES_WAY := 6.0
 const SKIN := preload("res://assets/characters/patient/body.tres")
 const SKIP_WIDE := 150.0
 
@@ -14,6 +18,8 @@ var skipped := false
 ## The spoken line right now, for the tests.
 var said := ""
 
+var _voice := AudioStreamPlayer.new()
+var _way := 0.0
 ## Its own ones, that end. The rooms let some of these files go round and round (scripts/vein_crawl.gd, scripts/circuit_lights.gd).
 var _sounds: Dictionary[String, AudioStreamWAV] = {}
 var _skip_for := 0.0
@@ -79,6 +85,21 @@ func _sound(sound: String, loud: float) -> void:
 			player.volume_db = loud
 			player.play()
 			return
+
+
+## The voices of the clips, never two at once.
+func _speak(voice: String) -> void:
+	if not _voice.is_inside_tree():
+		_voice.name = "Voice"
+		_voice.bus = &"SFX"
+		_voice.volume_db = VOICE_LOUD
+		add_child(_voice)
+	_voice.stream = _get_sound(voice)
+	_voice.play()
+
+
+func _give_way(delta: float) -> void:
+	_way = move_toward(_way, GIVES_WAY if _voice.playing else 0.0, delta * 20.0)
 
 
 func _set_up(pieces: Array, lamps: Node3D) -> void:
@@ -150,3 +171,8 @@ func _part(one: Node3D, part: String) -> MeshInstance3D:
 func _shade(thing: MeshInstance3D, what: String, value: float) -> void:
 	(thing.material_override as ShaderMaterial).set_shader_parameter(what, value)
 
+
+
+func _exit_tree() -> void:
+	if not _voice.is_inside_tree() and _voice.get_parent() == null:
+		_voice.free()
