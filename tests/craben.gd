@@ -560,7 +560,11 @@ func _test_menu() -> void:
 	check(level != null, "he is in")
 	player = level.get_node("Player")
 	check(GameSession.character_id() == "harry", "he is Harry")
-	await _wait(90)
+	# The clip of how it began, see tests/craben_clips.gd.
+	var told := level.find_children("*", "CrabenOpening", false, false)
+	check(told.size() == 1 and player.frozen, "the story comes first")
+	told[0].skip()
+	await _wait(150)
 	check((player.hud.get_node("Message") as Label).text == Craben.WELCOME, "the first words")
 	var menu: PauseMenu = player.get_node("PauseMenu")
 	menu.pause()

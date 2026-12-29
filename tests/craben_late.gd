@@ -827,10 +827,16 @@ func _test_ways() -> void:
 	level.part("IntensiveCare")._free_stairs()
 	await _wait(5)
 	var map := player.get_world_3d().navigation_map
+	# On a busy computer the map of the ways takes real time to come.
+	for i in 600:
+		if not NavigationServer3D.map_get_path(map, Vector3(-13, -4, -12.4), Vector3(-13, 4, -12.0), true).is_empty():
+			break
+		OS.delay_msec(5)
+		await physics_frame
 	for way: Array in [[Vector3(-13, -4, -12.4), Vector3(-13, 4, -12.0)], [Vector3(-13, 4, -12.0), Vector3(-13, -4, -12.4)], [Vector3(18, 0, -4.8), Vector3(18, 4, -8.0)], [Vector3(18, 4, -8.0), Vector3(18, 0, -4.8)]]:
 		player.wake_at(way[0], 0.0, false)
 		await _wait(5)
 		var path := NavigationServer3D.map_get_path(map, way[0], way[1], true)
-		check(path[-1].distance_to(way[1]) < 0.5, "a way from %s to %s" % way)
+		check(not path.is_empty() and path[-1].distance_to(way[1]) < 0.5, "a way from %s to %s" % way)
 		await _run_along(Array(path).slice(1))
 		check(player.global_position.distance_to(way[1]) < 0.8, "he is at %s" % player.global_position)
