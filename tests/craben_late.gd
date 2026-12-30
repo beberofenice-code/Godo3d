@@ -17,6 +17,10 @@ var failures := 0
 func _initialize() -> void:
 	SaveGame.path = "user://craben_late_%d.json" % OS.get_process_id()
 	SaveGame.erase()
+	# What a run that was stopped has left under the same number.
+	for map_id: String in ["craben_hospital", "bagakay"]:
+		if FileAccess.file_exists(SaveGame.path_of(map_id)):
+			DirAccess.remove_absolute(SaveGame.path_of(map_id))
 	_run()
 
 
