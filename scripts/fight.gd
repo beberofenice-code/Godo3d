@@ -29,6 +29,8 @@ const WALL_LOUD := 9.0
 const GUN := "gun"
 const BLADE := "blade"
 const THROW := "throw"
+## Or nothing at all: he has put it away, and its buttons are gone from the screen.
+const HIDDEN := "hidden"
 const EMPTY := {BLADE: "Nothing to strike with yet.", THROW: "Nothing to throw yet."}
 const KEEPS := "The axe stays in your hand. Nothing else to throw."
 
@@ -40,6 +42,8 @@ var may_break_free := true
 ## Which of the three. It only counts once he has a gun.
 var weapon := GUN
 
+## What he had in his hand before he put it away.
+var _before := GUN
 var _pressed := false
 var _held := 0.0
 var _rest := 0.0
@@ -119,7 +123,7 @@ func in_box(which: String) -> Dictionary:
 
 
 func can_choose(which: String) -> bool:
-	return _player.gun != null if which == GUN else not in_box(which).is_empty()
+	return _player.gun != null if which in [GUN, HIDDEN] else not in_box(which).is_empty()
 
 
 func choose(which: String) -> void:
@@ -131,6 +135,23 @@ func choose(which: String) -> void:
 	# What he had before is down already.
 	_rest = minf(_rest, 0.12)
 	show_hand()
+
+
+func is_hidden() -> bool:
+	return _player.gun != null and weapon == HIDDEN
+
+
+## The gun, the pipe and whatever he throws go away, and at the second time what he had comes back.
+func hide_or_show() -> void:
+	if _player.gun == null:
+		return
+	if is_hidden():
+		choose(_before if can_choose(_before) else GUN)
+	else:
+		_before = weapon
+		_player.gun.scoped = false
+		choose(HIDDEN)
+	_player.hud.touch.gun_was_hidden()
 
 
 func can_act() -> bool:
@@ -165,7 +186,9 @@ func act(delta: float) -> void:
 		_lands -= delta
 		if _lands <= 0.0:
 			_land()
-	if not can_act():
+	if Input.is_action_just_pressed("hide_gun"):
+		hide_or_show()
+	if not can_act() or is_hidden():
 		_stop()
 		return
 	if _player.gun and weapon == GUN and (Input.is_action_just_pressed("throw") or Input.is_action_just_pressed("attack")):
@@ -226,6 +249,8 @@ func show_hand() -> void:
 	var one := in_hand()
 	if _player.gun and weapon == THROW:
 		one = in_box(THROW)
+	if is_hidden():
+		one = {}
 	_hands.hold(_player.gun.kind() if _player.gun and _player.gun.is_out() else one.kind if one else "")
 
 

@@ -1004,6 +1004,28 @@ func _test_aim() -> void:
 	await _finger("shoot", false)
 	await _wait(40)
 	check(player.fight.count("bottle") == 0 and player.fight.weapon == Fight.GUN and player.hands._kind == "stormglass", "thrown, and the gun is back")
+	# Away with it, and back.
+	await _finger("box_blade", true)
+	await _finger("box_blade", false)
+	for had_it: String in [Fight.BLADE, Fight.GUN]:
+		player.fight.choose(had_it)
+		await _wait(20)
+		await _finger("hide", true)
+		await _finger("hide", false)
+		await _wait(4)
+		check(player.fight.is_hidden() and player.hands._kind == "" and not gun.is_out(), "%s: his hands are empty" % had_it)
+		for button: String in ["shoot", "scope", "reload", "box_gun", "box_blade", "box_throw"]:
+			check(not touch.has(button), "%s is gone" % button)
+		check(touch.has("hide") and touch.has("interact") and touch.has("run"), "the others stay")
+		left = gun.loaded
+		await _finger("shoot", true)
+		await _wait(30)
+		await _finger("shoot", false)
+		check(gun.loaded == left and player.fight.is_hidden(), "no shot where FIRE was")
+		await _finger("hide", true)
+		await _finger("hide", false)
+		await _wait(4)
+		check(player.fight.weapon == had_it and touch.has("shoot") and player.hands._kind == ("pipe" if had_it == Fight.BLADE else "stormglass"), "%s is back, with its buttons" % had_it)
 	# Where he drew them: FIRE and RELOAD on the left, SCOPE on the right, on every phone.
 	for shape: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(1680, 720)]:
 		root.size = shape

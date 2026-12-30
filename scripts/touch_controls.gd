@@ -45,12 +45,15 @@ const PING_BUTTON := ["PING", Vector2(-156, -302), 27.0]
 const SHOOT := "shoot"
 const SCOPE := "scope"
 const RELOAD := "reload"
+## On the left side: puts the gun and its buttons away, and takes them out again.
+const HIDE := "hide"
 const BOXES := {"box_gun": Fight.GUN, "box_blade": Fight.BLADE, "box_throw": Fight.THROW}
 const BOX := Vector2(124, 78)
 const WITH_GUN := {
 	SHOOT: ["", Vector2(409, 148), 78.0],
 	SCOPE: ["SCOPE", Vector2(-381, 148), 66.0],
 	RELOAD: ["RELOAD", Vector2(575, 370), 62.0],
+	HIDE: ["HIDE GUN", Vector2(60, 330), 38.0],
 	"box_gun": ["", Vector2(-75, -415), 39.0],
 	"box_blade": ["", Vector2(-75, -325), 39.0],
 	"box_throw": ["", Vector2(-75, -235), 39.0],
@@ -61,8 +64,8 @@ const WITH_GUN := {
 	LIGHT: ["LIGHT / GEAR", Vector2(-310, -285), 40.0],
 }
 ## These are measured from the top, and the ones in FROM_LEFT from the left.
-const FROM_TOP: Array[String] = [SHOOT, SCOPE, RELOAD]
-const FROM_LEFT: Array[String] = [SHOOT, RELOAD]
+const FROM_TOP: Array[String] = [SHOOT, SCOPE, RELOAD, HIDE]
+const FROM_LEFT: Array[String] = [SHOOT, RELOAD, HIDE]
 ## RELOAD stays so far left of the cross.
 const OFF_CROSS := 140.0
 const PING_BY_GUN := ["PING", Vector2(-205, -330), 34.0]
@@ -71,6 +74,8 @@ const ICONS := {
 	Revolver.SHOTGUN: preload("res://assets/menu/icons/hud_fire_shotgun.svg"),
 	"stormglass": preload("res://assets/menu/icons/hud_fire_storm.svg"),
 	SCOPE: preload("res://assets/menu/icons/hud_scope.svg"),
+	HIDE: preload("res://assets/menu/icons/hud_hide.svg"),
+	"show": preload("res://assets/menu/icons/hud_show.svg"),
 	RELOAD: preload("res://assets/menu/icons/hud_reload.svg"),
 	PING: preload("res://assets/menu/icons/hud_ping.svg"),
 	USE: preload("res://assets/menu/icons/hud_use.svg"),
@@ -194,8 +199,19 @@ func add_gun() -> void:
 	queue_redraw()
 
 
+## Fingers on what is gone let go, and the hint may take the room.
+func gun_was_hidden() -> void:
+	for button: String in buttons:
+		if not has(button):
+			_drop(button)
+	resized.emit()
+	queue_redraw()
+
+
 ## Is this button there now?
 func has(button: String) -> bool:
+	if _player.fight.is_hidden() and (button in [SHOOT, SCOPE, RELOAD] or BOXES.has(button)):
+		return false
 	if button in [SCOPE, RELOAD]:
 		return _player.fight.weapon == Fight.GUN
 	return button != ATTACK or not _player.gun and _player.fight.can_act()
@@ -214,7 +230,7 @@ func _let_up(button: String) -> void:
 		if _fires:
 			Input.action_release(_fires)
 		_fires = ""
-	elif button != LIGHT and not BOXES.has(button):
+	elif button not in [LIGHT, HIDE] and not BOXES.has(button):
 		Input.action_release(button)
 
 
@@ -257,7 +273,7 @@ func button_position(button: String) -> Vector2:
 
 ## What is free at the top between FIRE and SCOPE, from and to. All of it without a gun.
 func between_the_top_ones() -> Vector2:
-	if not buttons.has(SHOOT):
+	if not buttons.has(SHOOT) or not has(SHOOT):
 		return Vector2(0.0, size.x)
 	return Vector2(button_position(SHOOT).x + buttons[SHOOT][2], button_position(SCOPE).x - buttons[SCOPE][2])
 
@@ -333,6 +349,10 @@ func _press_button(finger: int, button: String) -> void:
 	if BOXES.has(button):
 		_player.fight.choose(BOXES[button])
 		Settings.buzz(15)
+		return
+	if button == HIDE:
+		_player.fight.hide_or_show()
+		Settings.buzz(20)
 		return
 	if button == SHOOT:
 		_let_up(SHOOT)
@@ -465,14 +485,15 @@ func _draw_button(button: String) -> void:
 	draw_arc(at, radius, 0.0, TAU, 64, RED if hot else STORM if is_up else Color.WHITE if held and fade == 1.0 else EDGE, 3.7 if hot else 2.6, true)
 	var icon := Vector2.ONE * radius * 1.45
 	var tint := WARM if button == LIGHT and _player.flashlight.visible else Color(INK, fade)
-	draw_texture_rect(ICONS[button], Rect2(at - icon / 2.0, icon), false, tint)
+	var hidden := button == HIDE and _player.fight.is_hidden()
+	draw_texture_rect(ICONS["show" if hidden else button], Rect2(at - icon / 2.0, icon), false, tint)
 	if button == "crouch" and _player.crouched:
 		draw_circle(at + Vector2(23, -23), 6.5, Color("090c10"), true, -1.0, true)
 		draw_circle(at + Vector2(23, -23), 4.6, RED, true, -1.0, true)
 	var there := at + Vector2(-70, -radius - 9.0 if button == PING else radius + 21.0)
 	var large := 20 if _player.gun else 17
-	draw_string_outline(FONT, there, buttons[button][0], HORIZONTAL_ALIGNMENT_CENTER, 140, large, 6, RIM)
-	draw_string(FONT, there, buttons[button][0], HORIZONTAL_ALIGNMENT_CENTER, 140, large, Color.WHITE if hot else Color(INK, maxf(fade, 0.7)))
+	draw_string_outline(FONT, there, "SHOW GUN" if hidden else buttons[button][0], HORIZONTAL_ALIGNMENT_CENTER, 140, large, 6, RIM)
+	draw_string(FONT, there, "SHOW GUN" if hidden else buttons[button][0], HORIZONTAL_ALIGNMENT_CENTER, 140, large, Color.WHITE if hot else Color(INK, maxf(fade, 0.7)))
 
 
 ## What he has in his hand, how long it still lasts, and how many things he has to throw.
