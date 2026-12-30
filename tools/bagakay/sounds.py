@@ -158,3 +158,13 @@ def horn(seconds, at=1.):
 save('jeep_horn', streets(horn(1.1), .3, 1.4), .8)
 save('jeep_calls', streets(mix(1.5, (horn(.28), 0, 1), (horn(.75), .45, 1)), .25, 1.4), .8)
 save('man_screams', band(streets(voice(1.7, (170, 330, 390, 350, 180), .35, 1.8), .6, 2.4), 150, 2600), .75)
+
+
+# ---- the tower in the park, and who comes there at the end
+s7 = t(7.0); way7 = np.interp(s7, (0, 1.6, 2.6, 3.6, 4.6, 7.0), (120, 560, 610, 520, 600, 90)); p7 = 2 * np.pi * np.cumsum(way7) / RATE
+save('tower_siren', streets(band(sum(np.sin(p7 * h) / h for h in (1, 2, 3, 5, 7)), 140, 3600) * np.interp(s7, (0, .5, 5.0, 7.0), (0, 1, 1, 0)), .45, 2.2), .85)
+save('giant_roars', streets(growl(3.0, (30, 44, 58, 62, 50, 26), .7) + .5 * np.pad(growl(2.4, (92, 140, 120, 70), .8), (0, int(RATE * 3.0) - int(RATE * 2.4))), .45, 2.6), .98)
+save('giant_step', mix(1.0, (np.sin(2 * np.pi * (31 * t(.8) + 7 * np.exp(-t(.8) * 9))) * np.exp(-t(.8) * 6), 0, 1), (clack(130, .3), 0, .5), (band(dice.normal(size=int(RATE * .6)), 200, 1400) * np.exp(-t(.6) * 9), .03, .12)), .95, 'characters/bagakay')
+save('giant_slams', streets(mix(1.2, (np.sin(2 * np.pi * (42 * t(.7) + 12 * np.exp(-t(.7) * 14))) * np.exp(-t(.7) * 8), 0, 1), (clack(420, .25), 0, .9), (clack(1200, .2), .03, .5), (band(dice.normal(size=int(RATE * .5)), 250, 2600) * np.exp(-t(.5) * 11), .02, .35)), .25, 1.2), .95)
+save('giant_reaches', mix(1.1, (unit(band(dice.normal(size=int(RATE * 1.0)), 180, 1500) * np.sin(np.pi * t(1.0)) ** 2), 0, .7), (unit(growl(1.0, (50, 74, 96), .9)), 0, .5)), .7)
+save('locker', mix(.8, (clack(500), 0, .8), (clack(1500), .07, .5), (unit(band(sweep(300, 900, .5), 200, 2000)) * np.exp(-t(.5) * 6), .12, .25)), .6)

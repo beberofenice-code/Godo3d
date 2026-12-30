@@ -362,11 +362,12 @@ func _aimed_at(eye: Vector3, ahead: Vector3, helps: float) -> Hunter:
 	for one: Hunter in _player.get_tree().get_nodes_in_group("hunters"):
 		if not one.can_be_hurt():
 			continue
-		var to := one.middle() - eye
+		var at := one.met_at(eye, ahead)
+		var to := at - eye
 		# Near ones are wide.
-		var wide := maxf(helps if to.length() < HELPS_TO else 0.0, atan(0.32 / maxf(to.length(), 0.3)))
+		var wide := maxf(helps if to.length() < HELPS_TO else 0.0, atan(one.half_wide() / maxf(to.length(), 0.3)))
 		var off := ahead.angle_to(to)
-		if off < wide and to.length() < FAR and off * to.length() < least and _ray(eye, one.middle()).is_empty():
+		if off < wide and to.length() < FAR and off * to.length() < least and _ray(eye, at).is_empty():
 			least = off * to.length()
 			best = one
 	return best

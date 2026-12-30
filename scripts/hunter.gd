@@ -408,6 +408,16 @@ func middle() -> Vector3:
 	return global_position + Vector3.UP * 1.25
 
 
+## Where a shot meets it that goes from there in this direction. Of somebody very large it may be any part.
+func met_at(_from: Vector3, _ahead: Vector3) -> Vector3:
+	return middle()
+
+
+## So wide it is there, to each side, in m.
+func half_wide() -> float:
+	return 0.32
+
+
 ## How near something passes it on its way, in m.
 func passes_by(from: Vector3, to: Vector3) -> float:
 	var ends := Geometry3D.get_closest_points_between_segments(from, to, global_position + Vector3.UP * 0.4, global_position + Vector3.UP * 1.85)

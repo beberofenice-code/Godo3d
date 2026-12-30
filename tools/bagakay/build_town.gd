@@ -16,6 +16,9 @@ const HERS := Rect2(-9, 16, 12, 12)
 const NEXT_DOOR := Rect2(8, 18, 9, 10)
 const EATERY := Rect2(4.5, 6, 7, 7.5)
 const HEALTH := Rect2(28.5, 20.5, 9, 7.6)
+## The watchtower: scripts/bagakay/tower.gd knows the same place and the same height.
+const TOWER := Vector3(10.5, 0, -13)
+const TOWER_HIGH := 4.5
 
 var doors: Node3D
 ## As it was before that night, for the clip: tools/bagakay/build_clip_sets.gd.
@@ -43,6 +46,7 @@ func _initialize() -> void:
 	await put_up({"eatery": 16.0, "health": 16.0, "church": 24.0, "school": 20.0, "store": 18.0, "hardware": 18.0, "hers": 14.0, "nextdoor": 14.0})
 	_floor()
 	_solid_jeepney()
+	_tower_rails()
 	var made := PackedScene.new()
 	made.pack(scene)
 	print(OUT, " ", error_string(ResourceSaver.save(made, OUT, ResourceSaver.FLAG_COMPRESS)))
@@ -246,13 +250,14 @@ func _park() -> void:
 	for i in 9:
 		mark("litter" if i % 3 else "black1", Vector3(dice.randf_range(-11, 11), 0.325, dice.randf_range(-35.4, -32.2)), Vector3.UP, 1.6, 1.6, i)
 	_bandstand(Vector3(-11, 0, -13))
-	_swings(Vector3(11.5, 0, -13.2))
+	_swings(Vector3(-11.2, 0, -26.4))
+	_tower(TOWER)
 	for x: float in [-3.6, 3.6]:
 		for z: float in [-9.0, -16.0, -27.6]:
 			_lamp_post(Vector3(x, 0, z))
 	for spot: Array in [[-3.2, -12.5, PI / 2.0], [3.2, -12.5, -PI / 2.0], [-7.5, -24.4, 0.0], [7.5, -24.4, 0.0], [-7.5, -18.5, PI], [7.5, -18.5, PI], [-3.2, -26.0, PI / 2.0], [3.2, -26.0, -PI / 2.0]]:
 		_bench(Vector3(spot[0], 0, spot[1]), spot[2])
-	for spot: Vector2 in [Vector2(-15, -8.6), Vector2(-15.6, -17.2), Vector2(-7, -9), Vector2(7, -9), Vector2(15.4, -8.6), Vector2(15.4, -17.4), Vector2(-15.4, -27), Vector2(15.4, -27), Vector2(-9, -27.6), Vector2(9, -27.6)]:
+	for spot: Vector2 in [Vector2(-15, -8.6), Vector2(-15.6, -17.2), Vector2(-7, -9), Vector2(5.6, -7.8), Vector2(16.4, -7.4), Vector2(16.6, -18.4), Vector2(-15.4, -27), Vector2(15.8, -27), Vector2(-6.2, -27.4), Vector2(6.0, -27.4)]:
 		_tree(Vector3(spot.x, 0, spot.y), dice.randf_range(4.6, 6.6))
 	for x: float in [-15.6, 15.6]:
 		_palm(Vector3(x, 0, -35), 7.5)
@@ -283,6 +288,106 @@ func _bandstand(at: Vector3) -> void:
 		var out := 3.5 / 2.75
 		three((q - at) * out + at + Vector3.UP * 2.8, (p - at) * out + at + Vector3.UP * 2.8, at + Vector3.UP * 4.3, "roof", ROOF_RED)
 		three((p - at) * out + at + Vector3.UP * 2.8, (q - at) * out + at + Vector3.UP * 2.8, at + Vector3.UP * 4.2, "boards", WOOD)
+
+
+## The watchtower of the park: a square of posts, three flights of stairs round its inside, and a floor at the height of a
+## giant's head. What stops him from falling, rails, is not in here: a shot goes between them, see _tower_rails().
+func _tower(at: Vector3) -> void:
+	const TIMBER := Color(0.50, 0.42, 0.34)
+	const FLOOR := Color(0.60, 0.52, 0.43)
+	var high := TOWER_HIGH
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-1.0, 1.0]:
+			box(at + Vector3(2.68 * x, 3.55, 2.68 * z), Vector3(0.22, 7.1, 0.22), "wood", TIMBER, {"solid": true})
+			box(at + Vector3(2.68 * x, 0.15, 2.68 * z), Vector3(0.46, 0.30, 0.46), "concrete")
+			# From the floor to the roof, and under the floor, slanting.
+			bar([at + Vector3(2.68 * x, 3.2, 2.68 * z), at + Vector3(1.5 * x, high - 0.16, 2.68 * z)], 0.055, "wood", TIMBER, 4)
+	for z: float in [-2.68, 2.68]:
+		bar([at + Vector3(-2.6, 0.5, z), at + Vector3(2.6, 3.9, z)], 0.045, "paint", RUST, 4)
+	bar([at + Vector3(2.72, 0.5, -2.6), at + Vector3(2.72, 3.9, 2.6)], 0.045, "paint", RUST, 4)
+	bar([at + Vector3(-2.72, 2.6, -2.6), at + Vector3(-2.72, 3.9, 2.6)], 0.045, "paint", RUST, 4)
+	# Three flights, each over 2.8 m, and what lies between them.
+	var rise := high / 3.0
+	for i in 3:
+		var turn := Basis(Vector3.UP, i * PI / 2.0)
+		var along := turn * Vector3.RIGHT
+		var out := turn * Vector3.BACK
+		var from := at + out * 1.95 - along * 1.4 + Vector3.UP * rise * i
+		var to := from + along * 2.8 + Vector3.UP * rise
+		var lean := turn * Basis(Vector3.BACK, atan2(rise, 2.8))
+		solid((from + to) / 2.0 - lean.y * 0.06, Vector3(from.distance_to(to), 0.12, 1.1), lean)
+		for k in 9:
+			box(from + along * (2.8 * (k + 0.5) / 9.0) + Vector3.UP * (rise * (k + 0.5) / 9.0 - 0.01), Vector3(0.33, 0.05, 1.06), "wood", FLOOR.darkened(0.08 * (k % 3)), {"turn": turn, "leave": ""})
+		for side: float in [-0.56, 0.56]:
+			bar([from + out * side - Vector3.UP * 0.02, to + out * side - Vector3.UP * 0.02], 0.06, "wood", TIMBER, 4)
+		if i < 2:
+			box(to + along * 0.55 - Vector3.UP * 0.06, Vector3(1.1, 0.12, 1.1), "wood", FLOOR, {"solid": true, "leave": ""})
+	for one: Rect2 in TOWER_FLOORS:
+		var c := one.get_center()
+		box(at + Vector3(c.x, high - 0.07, c.y), Vector3(one.size.x, 0.14, one.size.y), "wood", FLOOR, {"solid": true, "leave": ""})
+	# Boards, so that he sees how near the edge he is.
+	for i in 14:
+		box(at + Vector3(-2.79 + 0.43 * i, high + 0.004, 1.4 if i > 9 else 0.8), Vector3(0.025, 0.004, 3.1 if i > 9 else 4.3), "wood", TIMBER.darkened(0.45), {"leave": "y-"})
+	for one: Array in TOWER_RAILS:
+		var a: Vector3 = at + one[0]
+		var b: Vector3 = at + one[1]
+		for y: float in [0.55, 1.05]:
+			bar([a + Vector3.UP * y, b + Vector3.UP * y], 0.035, "wood", TIMBER, 4)
+		var many := maxi(1, roundi(a.distance_to(b) / 1.2))
+		for k in many + 1:
+			var p := a.lerp(b, float(k) / many)
+			bar([p, p + Vector3.UP * 1.08], 0.035, "wood", TIMBER, 4)
+	# The roof, on beams.
+	for s: float in [-1.0, 1.0]:
+		box(at + Vector3(0, 7.05, 2.68 * s), Vector3(6.2, 0.18, 0.18), "wood", TIMBER, {"leave": ""})
+		box(at + Vector3(2.68 * s, 7.05, 0), Vector3(0.18, 0.18, 6.2), "wood", TIMBER, {"leave": ""})
+	for k in 4:
+		var way := Basis(Vector3.UP, k * PI / 2.0)
+		var p := at + way * Vector3(-3.5, 6.95, 3.5)
+		var q := at + way * Vector3(3.5, 6.95, 3.5)
+		three(p, q, at + Vector3.UP * 8.7, "roof", ROOF_RED)
+		three(q, p, at + Vector3.UP * 8.6, "boards", WOOD)
+	# A panel on the west side, for the locker and the first aid, and the mast of the siren on the corner.
+	box(at + Vector3(-2.96, high + 1.05, 0.55), Vector3(0.05, 1.5, 2.1), "boards", Color(0.78, 0.74, 0.66), {"solid": true, "leave": ""})
+	box(at + Vector3(-2.5, high + 0.6, 2.55), Vector3(0.40, 1.2, 0.36), "paint", Color(0.70, 0.24, 0.16), {"solid": true})
+	bar([at + Vector3(-2.72, high + 1.2, 2.72), at + Vector3(-2.72, high + 4.9, 2.72)], 0.05, "paint", RUST, 6)
+	for s: float in [-1.0, 1.0]:
+		var horn := at + Vector3(-2.72, high + 4.75, 2.72)
+		var out := Vector3(s, 0, 1).normalized()
+		bar([horn, horn + out * 0.22, horn + out * 0.60], [0.05, 0.09, 0.26], "paint", Color(0.74, 0.74, 0.68), 9, false)
+
+
+## Seen from above, from its middle. There is no floor over the last stairs.
+const TOWER_FLOORS: Array[Rect2] = [Rect2(-3, -1.4, 4.3, 4.4), Rect2(1.3, -0.2, 1.7, 3.2), Rect2(-3, -3, 1.6, 1.6)]
+const TOWER_RAILS := [
+	[Vector3(-2.94, 4.5, -2.94), Vector3(-2.94, 4.5, 2.94)], [Vector3(-2.94, 4.5, 2.94), Vector3(2.94, 4.5, 2.94)], [Vector3(2.94, 4.5, 2.94), Vector3(2.94, 4.5, -0.16)],
+	[Vector3(2.94, 4.5, -0.16), Vector3(1.34, 4.5, -0.16)], [Vector3(1.34, 4.5, -0.16), Vector3(1.34, 4.5, -1.36)], [Vector3(1.34, 4.5, -1.36), Vector3(-1.36, 4.5, -1.36)],
+	[Vector3(-2.94, 4.5, -2.94), Vector3(-1.44, 4.5, -2.94)], [Vector3(-1.44, 4.5, -2.94), Vector3(-1.44, 4.5, -2.52)],
+	[Vector3(-1.4, 0, 2.53), Vector3(1.4, 1.5, 2.53)], [Vector3(1.4, 1.5, 2.53), Vector3(2.53, 1.5, 2.53)], [Vector3(2.53, 1.5, 2.53), Vector3(2.53, 1.5, 1.4)],
+	[Vector3(2.53, 1.5, 1.4), Vector3(2.53, 3.0, -1.4)], [Vector3(2.53, 3.0, -1.4), Vector3(2.53, 3.0, -2.53)], [Vector3(2.53, 3.0, -2.53), Vector3(1.4, 3.0, -2.53)], [Vector3(1.4, 3.0, -2.53), Vector3(-1.4, 4.5, -2.53)],
+	[Vector3(-0.2, 0.64, 1.37), Vector3(1.37, 1.5, 1.37)], [Vector3(1.37, 1.5, 1.37), Vector3(1.37, 3.0, -1.4)], [Vector3(1.37, 3.0, -1.4), Vector3(0.6, 3.43, -1.37)],
+]
+
+
+## Only he is stopped by them: neither a bolt nor the eyes of somebody below.
+func _tower_rails() -> void:
+	var body := add(StaticBody3D.new(), "TowerRails")
+	body.position = TOWER
+	body.collision_layer = 4
+	body.collision_mask = 0
+	for one: Array in TOWER_RAILS:
+		var a: Vector3 = one[0]
+		var b: Vector3 = one[1]
+		var shape := ConvexPolygonShape3D.new()
+		var side := (b - a).cross(Vector3.UP).normalized() * 0.04
+		var points := PackedVector3Array()
+		for p: Vector3 in [a, b]:
+			for s: float in [-1.0, 1.0]:
+				points.append(p + side * s)
+				points.append(p + side * s + Vector3.UP * 1.25)
+		shape.points = points
+		var part: CollisionShape3D = add(CollisionShape3D.new(), "Rail", body)
+		part.shape = shape
 
 
 ## Nobody sits on them.

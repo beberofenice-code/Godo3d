@@ -7,6 +7,7 @@ const TOWN := "res://scenes/bagakay/town.scn"
 ## Name, how wide, how high.
 const MAPS := [["navigation", 0.3, 1.8], ["navigation_tall", 0.5, 2.15]]
 
+const TOWER := Rect2(7.2, -16.3, 6.6, 6.6)
 const OPEN_TO_HER: Array[StringName] = [&"Church", &"SchoolGate"]
 
 
@@ -41,11 +42,30 @@ func _initialize() -> void:
 		map.agent_height = one[2]
 		map.agent_max_climb = 0.1
 		map.region_min_size = 20.0
-		map.filter_baking_aabb = AABB(Vector3(-62, -0.6, -48), Vector3(124, 3.0, 88))
+		map.filter_baking_aabb = AABB(Vector3(-62, -0.6, -48), Vector3(124, 3.0 if one[0] == "navigation_tall" else 7.2, 88))
 		var source := NavigationMeshSourceGeometryData3D.new()
 		NavigationServer3D.parse_source_geometry_data(map, source, town)
 		NavigationServer3D.bake_from_source_geometry_data(map, source)
-		# Only what one can walk to from the street.
+		if one[0] != "navigation_tall":
+			_only_tower_above(map)
 		print("%s: %d polygons" % [one[0], map.get_polygon_count()])
 		ResourceSaver.save(map, "res://scenes/bagakay/%s.res" % one[0])
 	quit()
+
+
+## Up there one can stand on the tower in the park, and on no roof.
+func _only_tower_above(map: NavigationMesh) -> void:
+	var points := map.get_vertices()
+	var kept: Array[PackedInt32Array] = []
+	for i in map.get_polygon_count():
+		var one := map.get_polygon(i)
+		var highest := -INF
+		var is_there := true
+		for k in one:
+			highest = maxf(highest, points[k].y)
+			is_there = is_there and TOWER.has_point(Vector2(points[k].x, points[k].z))
+		if highest < 1.6 or is_there and highest < 5.0:
+			kept.append(one)
+	map.clear_polygons()
+	for one in kept:
+		map.add_polygon(one)

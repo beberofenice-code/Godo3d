@@ -5,6 +5,8 @@ extends VBoxContainer
 
 signal changed
 
+## Not one of the missions: the tower of Bagakay.
+const TOWER := -1
 const TOP := 14.0
 const GAP := 14.0
 ## The readout of the test builds ends here.
@@ -84,7 +86,7 @@ func free_room() -> Rect2:
 
 func _show() -> void:
 	# A quarantine shift has no missions.
-	_mission.text = "M%02d" % mission if mission else "SHIFT"
+	_mission.text = "M%02d" % mission if mission > 0 else "TOWER" if mission == TOWER else "SHIFT"
 	_goal.text = goal
 	_tag.text = "TIP" if tip else tag
 	_help.text = tip if tip else help

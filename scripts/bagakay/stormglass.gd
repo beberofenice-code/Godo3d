@@ -33,7 +33,14 @@ const BODY := preload("res://assets/bagakay/stormglass.res")
 const CELL_MESH := preload("res://assets/bagakay/stormglass_cell.res")
 const ARC := preload("res://assets/bagakay/lightning.gdshader")
 
+## With the core from the giant at the tower, scripts/bagakay/tower.gd.
+const CORE_TAKES := 3
+const CORE_CHARGES := 0.55
+
 const NO_CELLS := "You have no more cells."
+
+## The big shot costs less, and comes sooner.
+var has_core := false
 
 var _held := false
 var _since := 0.0
@@ -98,6 +105,10 @@ func charged_part() -> float:
 	return _charge
 
 
+func big_takes() -> int:
+	return CORE_TAKES if has_core else BIG_TAKES
+
+
 func kind() -> String:
 	return STORM
 
@@ -141,7 +152,7 @@ func act(delta: float) -> void:
 	if not _held or loaded == 0:
 		return
 	_since += delta
-	if not is_scoped() or loaded < BIG_TAKES:
+	if not is_scoped() or loaded < big_takes():
 		if _charge > 0.0:
 			_let_go()
 		# Small ones, as long as he holds it.
@@ -151,7 +162,7 @@ func act(delta: float) -> void:
 	elif _since > HOLD_FROM:
 		if _charge == 0.0:
 			Sounds.on(_player, "storm_charge", -3.0)
-		_charge = minf(1.0, _charge + delta / CHARGES)
+		_charge = minf(1.0, _charge + delta / (CORE_CHARGES if has_core else CHARGES))
 		if _charge >= 1.0:
 			_fire_big()
 
@@ -218,7 +229,7 @@ func _fire() -> void:
 
 
 func _fire_big() -> void:
-	loaded -= BIG_TAKES
+	loaded -= big_takes()
 	_rest = BIG_REST
 	_charge = 0.0
 	_since = 0.0
@@ -257,10 +268,11 @@ func _fire_big() -> void:
 
 
 func _hit(one: Hunter, much: float, big: bool) -> void:
-	_storm.bolt(_muzzle(), one.middle(), 0.7 if big else 0.30)
-	_storm.spark(one.middle())
+	var at := one.met_at(_player.head.global_position, -_player.head.global_basis.z)
+	_storm.bolt(_muzzle(), at, 0.7 if big else 0.30)
+	_storm.spark(at)
 	if big:
-		_storm.ring(one.middle(), 0.8)
+		_storm.ring(at, 0.8)
 	if one.hurt(much, _player.global_position):
 		_strike(one, big)
 

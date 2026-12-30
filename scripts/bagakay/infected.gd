@@ -16,6 +16,8 @@ const BREAKS_AT := 0.55
 @export var black_at := Vector3(0.0, -0.11, 0.15)
 ## Broken: nothing of it lies there.
 var is_glass := false
+## At the tower: stairs do not stop it, and it always knows where he is, see scripts/bagakay/tower.gd.
+var climbs := false
 var _is_far := false
 var _glass: ShaderMaterial
 var _storm: StormEffects
@@ -50,8 +52,18 @@ func _physics_process(delta: float) -> void:
 			_is_far = far
 			show_body(not far)
 			_animations.active = not far
-	if not _is_far:
-		super(delta)
+	if _is_far:
+		return
+	if climbs and not dead and not away:
+		_unseen = minf(_unseen, 0.5)
+		_stuck = minf(_stuck, 5.0)
+		if state in [State.PATROL, State.LISTEN, State.SEARCH] and not drinks:
+			_enter(State.HUNT)
+	super(delta)
+
+
+func _other_floor(at: Vector3) -> bool:
+	return not climbs and super(at)
 
 
 func hear(at: Vector3, carries: float) -> void:

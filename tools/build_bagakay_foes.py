@@ -1,4 +1,4 @@
-"""Builds the infected of Bagakay: a man and a woman of the town, and Nicole after the change, in assets/characters/bagakay/.
+"""Builds the infected of Bagakay: a man and a woman of the town, Nicole after the change, and the large ones, in assets/characters/bagakay/.
 Black eyes, and a black mass on the stomach, where it began: that is where it hurts them. Two materials: Body, and Glow for
 what is black and moves.
 
@@ -14,8 +14,8 @@ from craben_body import *
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'characters', 'bagakay')
 TAR, WET, PALE = '#0b090d', '#1b1622', '#8f8a84'
-sin, cos, tau = math.sin, math.cos, math.tau
-SIZE = {'townsman': .97, 'townswoman': .92, 'nicole': 1.40, 'brute': 1.30}
+sin, cos, tau, pi = math.sin, math.cos, math.tau, math.pi
+SIZE = {'townsman': .97, 'townswoman': .92, 'nicole': 1.40, 'brute': 1.30, 'giant': 3.70}
 T = human.trunk
 
 
@@ -109,6 +109,20 @@ def hair(b, H, many, low, k=1.):
         b.m.ribbon([(x, 1.68, z), (x * 1.18, 1.56, z * 1.10), (x * 1.6 * k, 1.42, z * 1.25 - .012), (x * 1.65 * k, l, z * 1.2 - .03)], .034, shade(H, .10 * (i % 2)), w, lambda p: (p[0], 0, p[2] + .01), .004)
 
 
+def back_arm(b, n, s, root, knee, hand, k_=1.):
+    """One of those that grow out of a back: n + A, B and C are its bones. k_: how thick."""
+    m = b.m
+    A1, B1, C1 = only(n + 'A'), only(n + 'B'), only(n + 'C'); up, down = knee - root, hand - knee; bow = np.array([0, .05, -.04])
+    w = lambda p, r=root, k=knee, h=hand, A1=A1, B1=B1, C1=C1: blend(blend(T(p), A1, smooth(np.linalg.norm(p - r) / .10)), blend(B1, C1, smooth(np.dot(p - h, h - k) / np.linalg.norm(h - k) / .06 + .5)), smooth(np.dot(p - k, (h - r)) / np.linalg.norm(h - r) / .10 + .5)) if np.linalg.norm(p - r) > .05 else T(p)
+    m.tube([root + (0, 0, .05), root + up * .3 + bow * .5, root + up * .65 + bow, knee], .034 * k_, TAR, w, n=7, sub=3, material='glow'); m.loft([(tuple(knee + (0, -.045, 0)), .030 * k_, .030 * k_, .030 * k_), (tuple(knee), .044 * k_, .044 * k_, .044 * k_), (tuple(knee + (0, .045, 0)), .026 * k_, .026 * k_, .026 * k_)], WET, B1, n=7, material='glow')
+    m.tube([knee, knee + down * .35 + (s * .03, 0, 0), knee + down * .7 + (s * .02, 0, 0), hand], .024 * k_, TAR, w, n=6, sub=3, material='glow')
+    d = down / np.linalg.norm(down); side = np.cross(d, (s, 0, 0)); side /= np.linalg.norm(side); out = np.cross(side, d)
+    m.tube([hand - d * .02, hand + d * .055], .040 * k_, WET, C1, n=7, sub=1, material='glow')                   # a palm, four fingers and a thumb
+    for i in range(5):
+        f = (i - 1.5) / 1.5 if i < 4 else -1.7; a = hand + d * (.05 if i < 4 else .01) + side * .030 * f; k1 = a + d * (.085 if i < 4 else .05) + side * .022 * f + out * .020; e = k1 + d * .085 - out * .030 + side * .006 * f
+        m.tube([a, k1, e], .0115 * k_, TAR, C1, n=5, sub=1, material='glow'); m.spike([e + side * .009, e - side * .009, e + out * .011], e + d * .045 - out * .020, '#3a3440', C1, material='glow')
+
+
 # ---------------------------------------------------------------- Nicole
 def nicole():
     long = {}
@@ -142,16 +156,7 @@ def nicole():
     m.loft([((0, 1.60, -.02), .069, .02, .079), ((0, 1.68, -.012), .079, .063, .097), ((0, 1.735, -.012), .077, .077, .097), ((0, 1.775, -.015), .057, .051, .073), ((0, 1.79, -.016), .02, .02, .03)], lambda j, a: shade(H, .12 * (int(a / 24) % 2)), HD, n=14, arc=(48, 312))
     m.loft([((0, 1.715, .0), .078, .079, .091), ((0, 1.752, -.006), .071, .069, .089), ((0, 1.785, -.012), .041, .039, .051)], lambda j, a: shade(H, .12 * (int(a / 24) % 2)), HD, n=14)
     hair(b, H, 17, 1.16)
-    for n, s, root, knee, hand in back:
-        A1, B1, C1 = only(n + 'A'), only(n + 'B'), only(n + 'C'); up, down = knee - root, hand - knee; bow = np.array([0, .05, -.04])
-        w = lambda p, r=root, k=knee, h=hand, A1=A1, B1=B1, C1=C1: blend(blend(T(p), A1, smooth(np.linalg.norm(p - r) / .10)), blend(B1, C1, smooth(np.dot(p - h, h - k) / np.linalg.norm(h - k) / .06 + .5)), smooth(np.dot(p - k, (h - r)) / np.linalg.norm(h - r) / .10 + .5)) if np.linalg.norm(p - r) > .05 else T(p)
-        m.tube([root + (0, 0, .05), root + up * .3 + bow * .5, root + up * .65 + bow, knee], .034, TAR, w, n=7, sub=3, material='glow'); m.loft([(tuple(knee + (0, -.045, 0)), .030, .030, .030), (tuple(knee), .044, .044, .044), (tuple(knee + (0, .045, 0)), .026, .026, .026)], WET, B1, n=7, material='glow')
-        m.tube([knee, knee + down * .35 + (s * .03, 0, 0), knee + down * .7 + (s * .02, 0, 0), hand], .024, TAR, w, n=6, sub=3, material='glow')
-        d = down / np.linalg.norm(down); side = np.cross(d, (s, 0, 0)); side /= np.linalg.norm(side); out = np.cross(side, d)
-        m.tube([hand - d * .02, hand + d * .055], .040, WET, C1, n=7, sub=1, material='glow')                   # a palm, four fingers and a thumb
-        for i in range(5):
-            f = (i - 1.5) / 1.5 if i < 4 else -1.7; a = hand + d * (.05 if i < 4 else .01) + side * .030 * f; k1 = a + d * (.085 if i < 4 else .05) + side * .022 * f + out * .020; e = k1 + d * .085 - out * .030 + side * .006 * f
-            m.tube([a, k1, e], .0115, TAR, C1, n=5, sub=1, material='glow'); m.spike([e + side * .009, e - side * .009, e + out * .011], e + d * .045 - out * .020, '#3a3440', C1, material='glow')
+    for one in back: back_arm(b, *one)
     A = {'LeftUpperArm': (-10, 0, 10), 'LeftLowerArm': (-22, 0, 0), 'RightUpperArm': (-14, 0, -10), 'RightLowerArm': (-30, 0, 0), 'LeftMiddleProximal': (0, 0, -20), 'RightMiddleProximal': (0, 0, 20)}
     def limbs(r, p, much=1., cycle=1, lift=0.):
         for i, (n, s, *_) in enumerate(back):
@@ -223,6 +228,101 @@ def brute():
     takes['Ram'] = b.moving(4.6, .40, .40, .40, .850 - .92, .030, .15, -4, 34, 20, 0, 6, 4, wear=rams)
     takes['Warns'] = b.still(1.0, .880, 0, warns); takes['Dazed'] = b.still(1.6, .820, 0, dazed)
     return b, takes, np.array([0, 1.06, .20])
+
+
+# ---------------------------------------------------------------- the last one at the tower in the park
+BONE, OLD_BONE = '#cdbf9c', '#a8987a'
+
+
+def giant():
+    """As high as a house, with a head far too small. His right half is the black, and eight arms of it stand out of his back.
+    On the other side the skin is gone from his ribs, his forearm and his shin: there the bones are seen."""
+    long = {}
+    for side, s, out in (('Left', 1, 0.), ('Right', -1, .03)):
+        long |= {side + 'Shoulder': (s * .06, 1.43, 0), side + 'UpperArm': (s * (.285 + out), 1.40, -.005), side + 'LowerArm': (s * (.40 + out), 1.02, 0), side + 'Hand': (s * (.44 + out), .64, .05), side + 'MiddleProximal': (s * (.445 + out), .52, .06)}
+    more, back = [], []
+    for i, (s, root, knee, hand) in enumerate((
+            (1, (.10, 1.43, -.13), (.42, 1.86, -.42), (.74, 1.52, .02)), (-1, (-.12, 1.43, -.13), (-.50, 1.92, -.40), (-.86, 1.56, .06)), (1, (.13, 1.32, -.15), (.62, 1.62, -.50), (.96, 1.16, -.12)), (-1, (-.15, 1.32, -.15), (-.70, 1.60, -.48), (-1.04, 1.10, -.06)),
+            (1, (.10, 1.20, -.15), (.60, 1.30, -.58), (.92, .74, -.26)), (-1, (-.13, 1.20, -.15), (-.66, 1.22, -.60), (-.98, .66, -.22)), (-1, (-.04, 1.46, -.12), (-.16, 2.06, -.44), (-.40, 1.98, .06)), (1, (.03, 1.46, -.12), (.18, 2.02, -.50), (.42, 1.90, -.04)))):
+        n = f'Limb{i + 1}'; more += [(n + 'A', 'UpperChest', root), (n + 'B', n + 'A', knee), (n + 'C', n + 'B', hand)]; back.append((n, s, *map(np.array, (root, knee, hand))))
+    b = Body(4000, long, more); m = b.m; HD = only('Head'); F = '#6c625a'
+    dice = np.random.default_rng(12)
+    b.legs('#38332c', F, 1.55, toes=F)
+    B = [((0, .84, 0), .235, .185, .190), ((0, .93, .010), .265, .235, .195), ((0, 1.04, .016), .280, .255, .195), ((0, 1.16, .008), .285, .225, .205), ((0, 1.29, -.006), .315, .190, .225), ((0, 1.40, -.018), .285, .145, .195), ((0, 1.48, -.018), .150, .095, .120)]
+    m.loft(B, lambda j, a: shade('#38332c', -.05 * (j % 2)) if j < 1 else shade(F, (.04 if a < 60 or a > 300 else -.14) - .05 * ((j + int(a / 26)) % 2)), T, n=20)
+    # The black half: over all of it, from the middle to the right, thicker toward the shoulder.
+    wide = [((c[0], c[1], c[2]), w + .012 + .004 * i, f + .010 + .003 * i, k + .012 + .004 * i) for i, (c, w, f, k) in enumerate(B)]
+    m.loft(wide, lambda j, a: TAR if (j + int(a / 20)) % 2 else WET, T, n=16, arc=(176, 372), caps=(False, False), material='glow')
+    for i in range(13):                                                                                     # and it goes on over the skin
+        y = .90 + .56 * i / 12; l = .07 + .10 * ((i * 5) % 7) / 6
+        b.vein(B, [(-.01 + l * q / 4, y + .030 * sin(q * 1.6 + i * 2.1)) for q in range(5)], .017, T, TAR, lift=.011)
+        b.vein(B, [(-.01 + l * q / 4, y + .030 * sin(q * 1.9 + i)) for q in range(5)], .017, T, TAR, back=True, lift=.013)
+    # His ribs, with nothing over them, and what beats behind them.
+    hole = b.round(B, .135, 1.255, .125, .10, .004, 16, 1.25); b.fill(hole, '#1a0709', T)
+    rim = b.round(B, .135, 1.255, .142, .13, .002, 16, 1.25); b.between(rim, hole, lambda i: '#4a1c1a' if i % 2 else '#5e2a24', T)
+    core = b.round(B, .085, 1.235, .050, .14, .010, 12, 1.3); b.between(b.round(B, .085, 1.235, .070, .14, .007, 12, 1.3), core, WET, T, 'glow'); b.fill(core, '#8a6cc0', T, 'glow')
+    for i in range(6):
+        y = 1.385 - .052 * i; reach = .215 + .030 * sin(pi * (i + .6) / 6)
+        m.tube([b.on(B, .018 + (reach - .018) * q / 5, y - .034 * (q / 5) ** 1.6 + .008 * sin(pi * q / 5), .013 + .010 * sin(pi * q / 5)) for q in range(6)], .0125 - .0008 * i, BONE if i % 2 else OLD_BONE, T, n=5, sub=1)
+    m.tube([b.on(B, .014, 1.41, .016), b.on(B, .012, 1.27, .018), b.on(B, .016, 1.13, .014)], .017, OLD_BONE, T, n=6, sub=2)
+    m.tube([b.on(B, .02, 1.435, .012), b.on(B, .14, 1.445, .016), b.at('LeftUpperArm') + (-.02, .055, .035)], .014, BONE, T, n=5, sub=2)          # the collar bone
+    for i, (x, y) in enumerate(((-.10, 1.32), (-.15, 1.25), (-.12, 1.18), (-.17, 1.36), (-.08, 1.10))):                                          # broken ones that come through the black
+        p = b.on(wide, x, y, -.01); m.spike([p + (.014, .010, 0), p + (-.014, .008, 0), p + (0, -.016, 0)], p + (-.030 + .02 * (i % 2), .030 - .012 * i, .115), BONE, T)
+    mass(b, wide, -.05, 1.00, .085, T, 15, .20)
+    for x, y, l, a in ((.16, 1.02, .12, 26), (.10, .93, .10, -22), (.21, 1.12, .10, 12)): scratch(b, B, x, y, l, a, T)
+    # The left arm: flesh to the elbow, then the two bones of it, and a hand that still moves.
+    a, e, h, g = (b.at('Left' + n) for n in ('UpperArm', 'LowerArm', 'Hand', 'MiddleProximal')); U, L, H, G = (only('Left' + n) for n in ('UpperArm', 'LowerArm', 'Hand', 'MiddleProximal'))
+    w = lambda p: blend(blend({'UpperChest': .6, 'LeftShoulder': .4}, U, smooth((abs(p[0]) - .19) / .10)), L, smooth((e[1] - p[1]) / .10 + .5))
+    m.tube([a + (-.13, .03, 0), a + (-.01, .012, 0), (a + e) / 2 + (.014, 0, 0), e + (0, -.04, 0)], .102, shade(F, -.08), w, n=10, sub=3)
+    m.loft([(tuple(e + (0, -.05, 0)), .070, .078, .078), (tuple(e + (.004, -.10, .004)), .048, .052, .052)], '#4a1c1a', L, n=9)
+    d = h - e
+    for x, z, r in ((-.022, .016, .020), (.026, -.012, .024)): m.tube([e + (x * .6, -.03, z), e + d * .5 + (x * 1.7, 0, z), h + (x * .9, .02, z * .6)], r, BONE if x < 0 else OLD_BONE, L, n=6, sub=2)
+    b.hand('Left', h, g, F, 1.75, True)
+    # The right one: the black, as thick as a tree, with splinters of bone in it.
+    a, e, h, g = (b.at('Right' + n) for n in ('UpperArm', 'LowerArm', 'Hand', 'MiddleProximal')); U, L, H, G = (only('Right' + n) for n in ('UpperArm', 'LowerArm', 'Hand', 'MiddleProximal'))
+    w2 = lambda p: blend(blend({'UpperChest': .6, 'RightShoulder': .4}, U, smooth((abs(p[0]) - .19) / .10)), blend(L, H, smooth((h[1] + .03 - p[1]) / .06 + .5)), smooth((e[1] - p[1]) / .10 + .5))
+    m.tube([a + (.14, .03, 0), a + (.01, .018, 0), (a + e) / 2 + (-.016, 0, 0), e], .122, TAR, w2, n=10, sub=3, material='glow')
+    m.tube([e + (0, .03, 0), (e + h) / 2 + (-.024, 0, .01), h], .116, WET, w2, n=9, sub=3, material='glow')
+    m.loft([(tuple(h + (0, .07, 0)), .105, .105, .105), (tuple(h), .132, .145, .132), (tuple(g), .120, .150, .125), (tuple(g + (0, -.07, .01)), .080, .100, .080)], lambda j, q: TAR if int(q / 40) % 2 else WET, H, n=10, material='glow')
+    for i in range(4):                                                                                      # claws
+        p = g + ((-.02 + .01 * i), -.05, .075 - .05 * i); m.tube([p, p + (-.030, -.10, .01)], .027, TAR, G, n=6, sub=1, material='glow'); m.spike([p + (-.030 + .020, -.09, .01), p + (-.050, -.09, .01), p + (-.030, -.09, .032)], p + (-.010, -.22, .015), OLD_BONE, G)
+    for i in range(11):
+        t_ = (i + .5) / 11; q = i * 2.4; p = a + (h - a) * t_; out = np.array([-abs(cos(q)) - .2, .3 * sin(i * 1.7), sin(q) * .9]); out /= np.linalg.norm(out); side = np.cross(out, (0, 1, .3)); side /= np.linalg.norm(side); up = np.cross(side, out)
+        p = p + out * .085; m.spike([p + side * .024, p - side * .017 + up * .017, p - up * .024], p + (out + (0, .3, 0)) * (.09 + .10 * dice.random()), BONE if i % 3 == 0 else '#3d3550', w2, material='body' if i % 3 == 0 else 'glow')
+    # What the arms come out of: a hump of the black, and the bones of his back in it.
+    m.loft([((-.03, 1.10, -.17), .13, .05, .06), ((-.04, 1.24, -.19), .20, .06, .10), ((-.04, 1.38, -.15), .22, .08, .13), ((-.03, 1.49, -.09), .14, .08, .10), ((-.02, 1.54, -.06), .05, .05, .05)], lambda j, q: TAR if int(q / 36) % 2 else WET, T, n=12, material='glow')
+    for i in range(7): m.box((.035 - .004 * i, 1.46 - .075 * i, -.262 + .010 * abs(i - 3)), (.050, .034, .050), BONE if i % 2 else OLD_BONE, T, euler(x=20))
+    for one in back: back_arm(b, *one, 1.45)
+    # The shin on the left.
+    S = only('LeftLowerLeg'); m.tube([(.150, .46, .098), (.158, .32, .112), (.158, .16, .110)], .019, BONE, S, n=6, sub=2)
+    for s in (-1, 1): m.box((.156 + s * .026, .31, .088), (.016, .27, .03), '#4a1c1a', S)
+    for i in range(5): m.box((-.150 + .03 * (i % 3), .60 - .09 * i, .112 - .010 * (i == 0)), (.075, .10, .028), TAR if i % 2 else WET, only('RightUpperLeg' if i < 2 else 'RightLowerLeg'), euler(z=30 * (i % 2)), material='glow')
+    # The head: as small as a child's fist on all of that, and the black over half of it.
+    b.neck(F, 1.25); at = (.0, -.075, .045); P, face, spot = b.head(F, where=at, size=.72, eyes='black', mouth=False, brow='#1a1513')
+    spot(0, 1.572, .030, .044, .030, '#0a0508')
+    for i in range(5): m.box(face(-.018 + .009 * i, 1.606, .034), (.005, .012, .005), BONE, HD); m.box(face(-.016 + .008 * i, 1.540, .032), (.005, .011, .005), OLD_BONE, HD)
+    skull = [(tuple(P(q)), w_ * .72 + .005, f * .72 + .005, k * .72 + .006) for q, w_, f, k in b.SKULL[2:]]
+    m.loft(skull, lambda j, q: TAR if (j + int(q / 30)) % 2 else WET, HD, n=9, power=2.4, arc=(196, 338), caps=(False, False), material='glow')
+    A = {'LeftUpperArm': (-8, 0, 16), 'LeftLowerArm': (-26, 0, 0), 'RightUpperArm': (-6, 0, -16), 'RightLowerArm': (-20, 0, 0), 'LeftMiddleProximal': (0, 0, -20)}
+    def limbs(r, p, much=1., lift=0., front=0., spread=0.):
+        """lift: all of them up, front: over his shoulders to what is before him, spread: away from each other."""
+        for i, (n, s, *_) in enumerate(back):
+            q = tau * (p + i * .27); r[n + 'A'] = euler(x=9 * much * sin(q) - lift * .5 + front, y=s * 9 * much * cos(q), z=s * (6 * much * sin(q + 1) + lift * .35 + spread)); r[n + 'B'] = euler(x=14 * much * sin(q + 1.4) + front * .25 - lift * .3, z=s * (10 * much * cos(q + .6) + spread * .4)); r[n + 'C'] = euler(x=18 * much * sin(q + 2.2) + front * .3, z=s * 12 * much * sin(q))
+    def hangs(r, k=0.): r.update({n: euler(*v) for n, v in A.items()}); r['LeftUpperArm'] = euler(x=-8 + k, z=16); r['RightUpperArm'] = euler(x=-6 - k, z=-16)
+    def waits(r, p): r['Spine'] = euler(x=10 + 2 * sin(tau * p), z=2 * sin(tau * p)); hangs(r, 3 * sin(tau * p)); r['Head'] = euler(x=6, y=20 * sin(tau * p) ** 3, z=8 * sin(tau * p)); limbs(r, p, .8)
+    def goes(r, p): r['Spine'] = euler(x=13, y=6 * sin(tau * p), z=6 * sin(tau * p)); hangs(r, 16 * cos(tau * p)); r['Head'] = euler(x=0, z=7 * sin(tau * p + .8)); limbs(r, p, 1., 6)
+    def leans(r, p): r['Spine'] = euler(x=18 + 3 * sin(tau * p), z=3 * sin(tau * p)); r['Chest'] = euler(x=8); hangs(r, 4 * sin(tau * p)); r['LeftUpperArm'] = euler(x=-52, z=18); r['LeftLowerArm'] = euler(x=-46); r['Head'] = euler(x=-16, z=10 * sin(tau * p)); limbs(r, p, .7, 22, 26)
+    def opens(r, p):
+        k = smooth(p / .14) * smooth((1 - p) / .10); q = sin(tau * p * 9) * k
+        r['Spine'] = euler(x=10 - 24 * k, z=2.5 * q); r['Chest'] = euler(x=-14 * k); hangs(r); r['Head'] = euler(x=6 - 34 * k, z=7 * q); r['LeftUpperArm'] = euler(x=-8 - 14 * k, z=16 + 62 * k); r['RightUpperArm'] = euler(x=-6 - 14 * k, z=-16 - 62 * k); r['LeftLowerArm'] = euler(x=-26 - 34 * k); r['RightLowerArm'] = euler(x=-20 - 40 * k); limbs(r, p * 3, .5 + .5 * k, 34 * k, 0, 16 * k)
+    def dazed(r, p): r['Spine'] = euler(x=30, y=6 * sin(tau * p), z=7 * sin(tau * p)); hangs(r, 6 * sin(tau * p)); r['Head'] = euler(x=16, z=14 * sin(tau * p + .7)); limbs(r, p, .6, -24)
+    takes = moves(b, A, waits, goes, goes, .22)
+    for title in ('Grab', 'Fall'):
+        _, out, _ = takes[title]
+        for i, (r, _) in enumerate(out): p = i / (len(out) - 1); limbs(r, p, 1.6 * (1 - p) if title == 'Fall' else 1., 0 if title == 'Fall' else 20)
+    takes['Leans'] = b.still(2.0, .880, 0, leans); takes['Opens'] = b.still(4.5, .880, 0, opens, frames=90); takes['Dazed'] = b.still(1.6, .820, 0, dazed)
+    takes['Warns'] = takes['Ram'] = takes['Idle']
+    return b, takes, b.on(B, .085, 1.235, .02)
 
 
 MATERIALS = {'body': {'name': 'Body', 'doubleSided': True, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': .8}}, 'glow': {'name': 'Glow', 'doubleSided': True, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': .3}}}

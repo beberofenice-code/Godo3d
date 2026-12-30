@@ -4,7 +4,7 @@ extends SceneTree
 ##   (parts: start, things, ways, hides, bell, fight, store, code, school, houses, her_ways, park, church, end, saved, death, few, cards, clip, storm, shots, she_glass, old_save, aim, generator, eatery, sick, health, nest, nurse)
 
 const LEVEL := "res://scenes/bagakay/bagakay.tscn"
-const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "saved", "death", "few", "cards", "clip", "storm", "shots", "she_glass", "old_save", "aim", "generator", "eatery", "sick", "health", "nest", "nurse", "ice", "big", "blood", "mix", "boils", "dose", "knocks", "jeep", "last", "vaccines", "she_cracks", "ride", "old_cure", "refill"]
+const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "saved", "death", "few", "cards", "clip", "storm", "shots", "she_glass", "old_save", "aim", "generator", "eatery", "sick", "health", "nest", "nurse", "ice", "big", "blood", "mix", "boils", "dose", "knocks", "jeep", "last", "vaccines", "she_cracks", "ride", "old_cure", "refill", "tower", "tower_waves", "tower_breath", "tower_save", "giant", "giant_falls"]
 const EYE := 1.6
 
 var level: Bagakay
@@ -1862,3 +1862,274 @@ func _test_refill() -> void:
 ## What the HUD says to him just now.
 func _shown() -> String:
 	return player.hud._message.text
+
+
+# ---------------------------------------------------------------- the tower in the park
+
+func _up_there(at := Vector3(0, 0, 1.0)) -> Vector3:
+	return Tower.AT + Vector3(0, Tower.HIGH, 0) + at
+
+
+## On the tower, with all he needs for it.
+func _to_the_tower() -> Tower:
+	await _load()
+	_armed()
+	level.give_light()
+	(level.part("Streets") as Streets).has_heard = true
+	await _go(_up_there())
+	await _wait(20)
+	return level.part("Tower")
+
+
+func _test_tower() -> void:
+	var tower := await _to_the_tower()
+	check(absf(player.global_position.y - Tower.HIGH) < 0.1, "he stands %.2f m up" % player.global_position.y)
+	var map := level.get_world_3d().navigation_map
+	var from: float = Time.get_ticks_msec()
+	while NavigationServer3D.map_get_closest_point(map, Vector3(0, 0, -9)) == Vector3.ZERO and Time.get_ticks_msec() - from < 8000:
+		await process_frame
+	for at: Vector3 in Tower.FROM:
+		var way := NavigationServer3D.map_get_path(map, at, _up_there(), true)
+		var there := NavigationServer3D.map_get_closest_point(map, at)
+		check(way.size() > 3 and way[-1].distance_to(_up_there()) < 0.5 and Vector2(there.x - at.x, there.z - at.z).length() < 0.4, "a way up from %s: %d points, ends %.2f off" % [at, way.size(), way[-1].distance_to(_up_there()) if way else INF])
+	for at: Vector3 in [Vector3(-2.2, 0, 1), Vector3(2.4, 0, 2.4), Vector3(-2.3, 0, -2.2), Vector3(0, 0, 2.4)]:
+		check(NavigationServer3D.map_get_closest_point(map, _up_there(at)).distance_to(_up_there(at)) < 0.45, "they reach all of the floor: %s" % at)
+	# He walks up by himself: the four corners of the stairs.
+	await _go(Tower.AT + Vector3(-2.0, 0, 1.95))
+	for corner: Vector3 in [Vector3(1.95, 1.5, 1.95), Vector3(1.95, 3.0, -1.95), Vector3(-1.95, 4.5, -1.95), Vector3(-1.9, 4.5, 0.6)]:
+		await _walk_to(Tower.AT + corner, 6.0)
+	check(player.global_position.distance_to(Tower.AT + Vector3(-1.9, 4.5, 0.6)) < 0.8, "he walks up: %s" % (player.global_position - Tower.AT))
+	# And nothing lets him fall: along all the rails.
+	var lowest := INF
+	for way: Vector3 in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0.6, 0, -0.8)]:
+		await _go(_up_there())
+		await _walk_to(_up_there() + way * 9.0, 2.5)
+		lowest = minf(lowest, player.global_position.y)
+	check(lowest > Tower.HIGH - 0.2, "the rails hold him: %.2f" % lowest)
+	# What is up there.
+	await _go(_up_there(Vector3(-1.9, 0, 1.0)))
+	_look(Tower.AT + Vector3(-2.75, Tower.HIGH + 1.2, 1.05))
+	await _wait(10)
+	check(player.interaction_target() and player.interaction_target().name == "TowerLocker", "the locker is in reach")
+	tower._take_cell()
+	check("Locked" in _shown(), "but shut: " + _shown())
+	await _go(_up_there(Vector3(-1.7, 0, 1.8)))
+	_look(Tower.AT + Vector3(-2.45, Tower.HIGH + 1.2, 2.5))
+	await _wait(10)
+	check(player.interaction_target() and player.interaction_target().name == "Siren", "the siren is in reach")
+	check(level.gun != null and tower._why_not() == "", "he may sound it: " + tower._why_not())
+	(level.part("Park") as ParkChase).stage = ParkChase.Stage.CHASE
+	tower._sound()
+	check(not tower.is_on() and "Not now" in _shown(), "not while Nicole is after him")
+	(level.part("Park") as ParkChase).stage = ParkChase.Stage.BEFORE
+	var gun := level.gun
+	level.gun = null
+	tower._sound()
+	check(not tower.is_on() and "weapon" in _shown(), "nor without the gun")
+	level.gun = gun
+	tower._sound()
+	check(tower.is_on() and level.doorbell.is_silent, "it howls")
+	await _wait(30)
+	check("Hold the tower" in player.hud.goal.goal and player.hud.goal._mission.text == "TOWER", player.hud.goal._mission.text + " " + player.hud.goal.goal)
+	var had := gun.spare
+	tower._take_cell()
+	check(gun.spare == had + 30, "the locker gives thirty")
+	tower._take_cell()
+	check(gun.spare == had + 30 and "Ready in" in _shown(), "and not at once again")
+	player.items.erase(Wounds.BANDAGE)
+	tower._take_bandage()
+	check(player.items.has(Wounds.BANDAGE), "a bandage")
+	# He runs away.
+	await _go(Vector3(-21, 0, 0))
+	await _wait(20)
+	check(not tower.is_on() and tower.alive().is_empty() and level.doorbell.is_silent == tower._bells, "whoever leaves it has given up")
+
+
+func _walk_to(at: Vector3, seconds: float) -> void:
+	for i in int(seconds * 60.0):
+		var to := at - player.global_position
+		to.y = 0.0
+		if to.length() < 0.25:
+			break
+		player.rotation.y = atan2(-to.x, -to.z)
+		Input.action_press("move_forward")
+		await physics_frame
+	Input.action_release("move_forward")
+	await _wait(3)
+
+
+## He turns to whoever he can hit, and holds the button. Without a scope.
+var _shoots := 0
+
+
+func _shoot_all() -> void:
+	_shoots += 1
+	var best: Hunter = null
+	var near := INF
+	for one: Hunter in get_nodes_in_group("hunters"):
+		if one.can_be_hurt() and one.middle().distance_to(player.head.global_position) < minf(near, 22.0) and level.gun._ray(player.head.global_position, one.middle()).is_empty():
+			best = one
+			near = one.middle().distance_to(player.head.global_position)
+	if best and not player.frozen:
+		_look(best.middle())
+		Input.action_press("shoot")
+	else:
+		Input.action_release("shoot")
+
+
+func _test_tower_waves() -> void:
+	var tower := await _to_the_tower()
+	tower._sound()
+	tower.clock = 8 * 60.0
+	tower.kept = 6
+	# He does nothing. Do they get to him?
+	check(await _wait_for(func() -> bool: return player.wounds.count > 0, 45.0), "they come up the stairs and hit him, %.0f s after the siren" % (tower.clock - 480.0))
+	check(tower.alive().size() <= Tower.AT_ONCE[8], "%d at once" % tower.alive().size())
+	var counts := []
+	for i in Tower.MINUTES:
+		counts.append(Tower.quota(i))
+		check(i == 0 or Tower.quota(i) > Tower.quota(i - 1), "more in minute %d: %d" % [i + 1, Tower.quota(i)])
+	# Now he fights.
+	tower.clock = 9 * 60.0
+	player.wounds.count = 0
+	await _go(_up_there(Vector3(-0.5, 0, 1.4)))
+	var most := 0
+	var before := tower.broken
+	for i in 45 * 60:
+		most = maxi(most, tower.alive().size())
+		level.gun.loaded = 30
+		_shoot_all()
+		await physics_frame
+	Input.action_release("shoot")
+	check(most <= 5, "never more than %d" % most)
+	check(tower.broken - before >= 6, "%d broken in 45 s" % (tower.broken - before))
+
+
+func _test_tower_breath() -> void:
+	var tower := await _to_the_tower()
+	tower._sound()
+	await _wait(30)
+	tower.clock = 179.0
+	for i in 60 * 60:
+		level.gun.loaded = 30
+		_shoot_all()
+		await physics_frame
+		if tower.stage == Tower.Stage.BREATH:
+			break
+	Input.action_release("shoot")
+	check(tower.stage == Tower.Stage.BREATH and tower.kept == 3 and tower.alive().is_empty(), "after three minutes nobody comes for a moment")
+	check(await _wait_for(func() -> bool: return level._wants_save == "", 6.0), "and it saves")
+	await _wait(30)
+	check("Get ready" in player.hud.goal.goal, player.hud.goal.goal)
+	check(await _wait_for(func() -> bool: return tower.stage == Tower.Stage.WAVES, 13.0), "then it goes on")
+	check(is_equal_approx(tower.clock, 180.0) or tower.clock > 180.0 and tower.clock < 182.0, "from there: %.1f" % tower.clock)
+	tower.clock = 599.5
+	tower.kept = 6
+	tower._waiting = 0
+	for i in 60 * 60:
+		level.gun.loaded = 30
+		_shoot_all()
+		await physics_frame
+		if tower.stage == Tower.Stage.GIANT:
+			break
+	Input.action_release("shoot")
+	check(tower.stage == Tower.Stage.GIANT and tower.kept == 10 and not tower.giant.away, "after ten the giant comes")
+
+
+func _test_tower_save() -> void:
+	var tower := await _to_the_tower()
+	tower.kept = 6
+	tower.won = true
+	tower.guests[0].come(Tower.FROM[0], 0.0)
+	tower.guests[0].hurt(99.0, player.global_position)
+	await _wait(10)
+	level.saving.save_at("the tower", Bagakay.NAME)
+	SaveGame.resuming = true
+	level.free()
+	level = load(LEVEL).instantiate()
+	level.is_deadly = false
+	root.add_child(level)
+	current_scene = level
+	player = level.get_node("Player")
+	await _wait(60)
+	SaveGame.resuming = false
+	tower = level.part("Tower")
+	check(tower.kept == 6 and tower.won and not tower.is_on(), "the save knows of six minutes")
+	check(absf(player.global_position.y - Tower.HIGH) < 0.2, "he stands up there: %.2f" % player.global_position.y)
+	check(level.gun.has_core and level.gun.big_takes() == 3, "and the core is in the gun")
+	check(tower.guests.all(func(one: Infected) -> bool: return one.away) and tower.giant.away, "nobody lies there")
+	check("again (6" in player.hud.goal.goal, player.hud.goal.goal)
+	tower._sound()
+	check(tower.stage == Tower.Stage.WAVES and is_equal_approx(tower.clock, 360.0), "the siren goes on from there")
+	# An old save knows of no tower.
+	SaveGame.erase()
+
+
+func _giant_there() -> Tower:
+	var tower := await _to_the_tower()
+	tower.kept = 10
+	tower._sound()
+	return tower
+
+
+func _test_giant() -> void:
+	var tower := await _giant_there()
+	var giant := tower.giant
+	check(tower.stage == Tower.Stage.GIANT and giant.does == Giant.Does.RISES and giant.global_position.y < -5.0, "it climbs out of the pond")
+	check(not giant.hurt(8.0, player.global_position), "nothing meets it there")
+	check(await _wait_for(func() -> bool: return giant.does == Giant.Does.WALKS, 20.0), "it goes to the tower")
+	check(absf(giant._flat_distance(Tower.AT) - Giant.ROUND) < 0.2, "and round it")
+	check(await _wait_for(func() -> bool: return giant.blows.any(func(one: Giant.Blow) -> bool: return one.age > 0.1), 20.0), "it reaches for him")
+	var blow: Giant.Blow = giant.blows.filter(func(one: Giant.Blow) -> bool: return one.age > 0.1)[0]
+	check(blow.ring.visible and blow.at.distance_to(player.global_position) < 0.3, "there is a ring under his feet: %s" % blow.at.distance_to(player.global_position))
+	await _wait_for(func() -> bool: return player.is_floored(), 2.5)
+	check(player.wounds.count == 1, "who stays is hit")
+	check(await _wait_for(func() -> bool: return giant.is_open, 30.0), "it opens its ribs")
+	var was := giant.wounds
+	giant.hurt(8.0, player.global_position)
+	check(is_equal_approx(giant.wounds - was, 12.0), "then it counts: %.1f" % (giant.wounds - was))
+	check(await _wait_for(func() -> bool: return not giant.is_open, 6.0), "and shuts them")
+	was = giant.wounds
+	giant.hurt(8.0, player.global_position)
+	check(giant.wounds - was < 3.0, "now hardly: %.1f" % (giant.wounds - was))
+	# Whoever steps out is not hit.
+	player.wounds.count = 0
+	var steps := 0
+	for i in 40 * 60:
+		await physics_frame
+		for one in giant.blows:
+			if one.age > 0.25 and one.age < one.takes() and not one.has_hit and one.at.distance_to(player.global_position) < Giant.HITS + 0.2 and not player.frozen:
+				steps += 1
+				player.global_position = _up_there(Vector3(-2.0 if one.at.x > Tower.AT.x else 1.8, 0.03, 1.4))
+	check(steps > 2 and player.wounds.count == 0, "who leaves the ring is not: %d steps, %d wounds" % [steps, player.wounds.count])
+	# On the ground, far off: it throws.
+	await _go(Tower.AT + Vector3(-11, 0, 7))
+	check(await _wait_for(func() -> bool: return giant.blows.any(func(one: Giant.Blow) -> bool: return one.thrown and one.age > 0.1), 30.0), "and it throws at whoever stands below")
+
+
+func _test_giant_falls() -> void:
+	var tower := await _giant_there()
+	var giant := tower.giant
+	level.gun.has_core = false
+	await _wait_for(func() -> bool: return giant.does == Giant.Does.WALKS, 20.0)
+	check(giant.met_at(player.head.global_position, (giant.global_position + Vector3.UP * 2.0 - player.head.global_position).normalized()).y < 2.6, "his shots meet it where he aims")
+	_look(giant.middle())
+	await _wait(2)
+	check(level.gun._aimed_at(player.head.global_position, -player.head.global_basis.z, 0.0) == giant, "and he can aim at it from up here")
+	var cracked := 0
+	var began := Engine.get_physics_frames()
+	for i in 240 * 60:
+		level.gun.loaded = 30
+		player.wounds.count = 0
+		_shoot_all()
+		cracked = maxi(cracked, giant._cracked)
+		await physics_frame
+		if giant.dead:
+			break
+	Input.action_release("shoot")
+	check(giant.dead and cracked >= 2, "with small bolts alone it falls after %.0f s, %d cracks" % [(Engine.get_physics_frames() - began) / 60.0, cracked])
+	check(await _wait_for(func() -> bool: return tower.won, 14.0), "it breaks")
+	check(level.gun.has_core and level.gun.big_takes() == 3 and not tower.is_on() and tower.kept == 0, "and its core goes into the gun")
+	check(await _wait_for(func() -> bool: return level._wants_save == "", 8.0), "and that is saved")
+	tower._sound()
+	check(tower.stage == Tower.Stage.WAVES and tower.clock == 0.0, "he may do it again")

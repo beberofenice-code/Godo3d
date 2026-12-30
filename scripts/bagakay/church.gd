@@ -391,7 +391,7 @@ func _on_cracked() -> void:
 
 
 func _help() -> void:
-	if _level.gun and _level.gun.loaded + _level.gun.spare < Stormglass.BIG_TAKES:
+	if _level.gun and _level.gun.loaded + _level.gun.spare < _level.gun.big_takes():
 		_level.gun.add(HELPS)
 		_level.talk(["The storekeeper: \"Catch! That was the last one I had!\""])
 
