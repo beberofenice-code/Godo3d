@@ -11,7 +11,7 @@ const OPENING := "res://scenes/clip/bagakay_story.tscn"
 const MAP := preload("res://assets/bagakay/map.png")
 ## The size of the map picture: x, z, wide, deep.
 const AREA := Rect2(-62, -44, 124, 84)
-const PARTS: Array[String] = ["Streets", "Store", "Hardware", "School", "Generator", "Eatery", "Arm", "Houses", "Health", "Nest", "Park", "Church", "Hiding"]
+const PARTS: Array[String] = ["Streets", "Store", "Hardware", "School", "Generator", "Eatery", "Arm", "Houses", "Health", "Nest", "Vaccine", "Park", "Church", "Hiding"]
 const TAR := Color("0c0a10")
 const WELCOME := "Nicole's friend had called you: \"Something is wrong with her. Go to the park first. There is a weapon at the monument, and a light on the bandstand.\""
 const COLD := "Harry: \"It is noon, and it is as cold and dark as a cellar.\""

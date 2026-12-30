@@ -403,7 +403,7 @@ func _go_in() -> void:
 
 func _tell() -> void:
 	if has_told:
-		_level.talk(["The nurse: \"I set up the table. You get out of the street.\""])
+		(_level.part("Vaccine") as Vaccine).at_the_table()
 		return
 	has_told = true
 	stage = Stage.DONE
@@ -411,14 +411,12 @@ func _tell() -> void:
 		"The nurse: \"A vaccine teaches the blood to do it alone. I have made one, for a dog. It lived.\"",
 		"The nurse: \"I need something cold, a splinter of the black, and blood of somebody who sat beside her and stayed well.\"",
 		"Harry: \"Nicole's friend. They sat on one sofa that night.\"",
-		"The nurse: \"Then there is hope for this town. Give me time to set up my table.\""])
-	await pause(24.0)
-	if is_inside_tree():
-		_ring()
+		"The nurse: \"Something cold first. Two bottles in the ice box before the store, frozen, in my tin. They must not thaw.\""])
+	(_level.part("Vaccine") as Vaccine).begin()
 
 
-## And so it goes on: scripts/bagakay/park.gd.
-func _ring() -> void:
+## When she has all of it, and so it goes on: scripts/bagakay/park.gd.
+func ring() -> void:
 	if has_rung:
 		return
 	_level.doorbell.ring(HealthCenter.DOOR, true)
@@ -451,9 +449,6 @@ func next_step() -> GoalKeeper.Step:
 			return GoalKeeper.Step.new("lead", 15, "Bring the nurse back", "To the health center on the south street. She follows you, and waits when they are near.")
 		Stage.HOME:
 			return GoalKeeper.Step.new("nurse", 15, "Talk to the nurse", "In the room behind the front one.")
-		Stage.DONE:
-			if not has_rung:
-				return GoalKeeper.Step.new("nurse_table", 15, "Listen to the nurse", "She knows what a vaccine needs.")
 	return null
 
 
@@ -500,10 +495,6 @@ func after_resume() -> void:
 		one.visible = false
 	if nurse.state != Survivor.State.SAFE:
 		nurse.stay_at(INTO[-1], player)
-	if has_told and not has_rung:
-		await pause(6.0)
-		if is_inside_tree():
-			_ring()
 
 
 func _breathe_once() -> void:

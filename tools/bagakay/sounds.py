@@ -134,3 +134,16 @@ clack = lambda f, s=.12: unit(band(dice.normal(size=int(RATE * s)), f, f * 3) * 
 wake = (sweep(90, 620, .42, .8) + .5 * sweep(180, 1240, .42, .8)) * np.sin(np.pi * t(.42) / .42) ** .6
 save('storm_cell', mix(1.8, (clack(700), .10, .8), (band(dice.normal(size=int(RATE * .3)), 400, 2200) * np.linspace(1, 0, int(RATE * .3)), .14, .12), (clack(500), 1.28, 1), (clack(1400), 1.34, .6), (unit(wake), 1.33, .45), (unit(crackle(.35, 12)), 1.40, .35)), .75)
 save('storm_wake', mix(1.6, (unit((sweep(60, 480, 1.3, 1.5) + .5 * sweep(121, 962, 1.3, 1.5)) * np.sin(np.pi * t(1.3) / 1.3)), 0, .8), (unit(crackle(1.0, 40)), .4, .5), (clack(900), 1.2, .7)), .7)
+
+
+# ---- the ice box and the large one
+def growl(seconds, pitch, rough):
+    s = t(seconds); way = np.interp(s, np.linspace(0, seconds, len(pitch)), pitch) * (1 + rough * band(dice.normal(size=len(s)), 10, 45) / 3)
+    p = 2 * np.pi * np.cumsum(way) / RATE; saw = sum(np.sin(p * h) / h for h in range(1, 18))
+    out = sum(a * band(saw, f * .75, f * 1.3) for f, a in ((180, 1), (460, .9), (980, .5))) + band(dice.normal(size=len(s)), 300, 2600) * .10 * np.abs(np.sin(p / 2))
+    return out * np.sin(np.pi * np.clip(s / seconds, 0, 1)) ** .5
+
+
+save('ice_slides', mix(.42, (unit(band(dice.normal(size=int(RATE * .3)), 1400, 6500) * np.sin(np.pi * t(.3) / .3) ** 2), 0, .45), (unit(np.sin(2 * np.pi * 1900 * t(.12)) * np.exp(-t(.12) * 60)), .26, .5), (clack(380, .1), .26, .9)), .6)
+save('big_roars', streets(growl(1.5, (62, 88, 104, 92, 58), .5), .3, 1.6), .95)
+save('big_step', mix(.6, (np.sin(2 * np.pi * (46 * t(.45) + 9 * np.exp(-t(.45) * 14))) * np.exp(-t(.45) * 11), 0, 1), (clack(240, .2), 0, .4), (unit(bits(8, .7))[:int(RATE * .4)], .04, .10)), .85, 'characters/bagakay')

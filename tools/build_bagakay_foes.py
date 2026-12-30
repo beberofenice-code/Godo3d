@@ -15,7 +15,7 @@ from craben_body import *
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'characters', 'bagakay')
 TAR, WET, PALE = '#0b090d', '#1b1622', '#8f8a84'
 sin, cos, tau = math.sin, math.cos, math.tau
-SIZE = {'townsman': .97, 'townswoman': .92, 'nicole': 1.40}
+SIZE = {'townsman': .97, 'townswoman': .92, 'nicole': 1.40, 'brute': 1.30}
 T = human.trunk
 
 
@@ -172,6 +172,57 @@ def nicole():
     takes['Walk'] = b.moving(1.05, 1.25, .62, .34, .885 - .92, .010, .05, -4, 18, 8, 0, 14, 5, wear=stalks)
     takes['Hunt'] = b.moving(3.0, .66, .44, .42, .860 - .92, .022, .13, -4, 36, 20, 0, 20, 8, wear=storms)
     return b, takes, np.array([0, 1.06, .13])
+
+
+# ---------------------------------------------------------------- the large one in the yard of the school
+def brute():
+    """Broad as a door. His right arm and his back are nearly all black, with splinters that stand out of them."""
+    long = {'RightShoulder': (-.05, 1.42, 0), 'RightUpperArm': (-.235, 1.38, -.005), 'RightLowerArm': (-.32, 1.00, .0), 'RightHand': (-.35, .60, .04), 'RightMiddleProximal': (-.355, .47, .05), 'LeftShoulder': (.05, 1.42, 0), 'LeftUpperArm': (.225, 1.39, -.005), 'LeftLowerArm': (.29, 1.09, 0), 'LeftHand': (.32, .82, .03), 'LeftMiddleProximal': (.325, .74, .035)}
+    b = Body(77, long); m = b.m; HD = only('Head'); C = '#5b4a3a'
+    b.legs('#3a3f4a', '#2a2522', 1.22)
+    B = [((0, .85, 0), .215, .165, .165), ((0, .93, .004), .225, .185, .165), ((0, 1.04, .008), .235, .200, .165), ((0, 1.18, .002), .255, .180, .180), ((0, 1.31, -.008), .275, .155, .190), ((0, 1.41, -.018), .225, .115, .160), ((0, 1.48, -.016), .100, .080, .095)]
+    m.loft(B, lambda j, a: shade(C, (.06 if a < 60 or a > 300 else -.14) - .07 * (j % 2)) if j < 3 else shade(PALE, -.10 - .05 * (j % 2)), T, n=18)
+    for x, y, w, h in ((-.13, 1.22, .10, .10), (.14, .96, .12, .08), (.10, 1.32, .08, .06)): b.patch(B, x, y, w, h, '#3c2f26', T)
+    mass(b, B, 0, 1.06, .095, T, 15, .24)
+    for x, y, l, a in ((.12, 1.30, .14, 26), (-.02, 1.34, .12, -20)): scratch(b, B, x, y, l, a, T)
+    b.arm('Left', PALE, PALE, 1.35, .95, True)
+    # The black arm: thick, and thickest at the fist.
+    a, e, h, g = (b.at('Right' + n) for n in ('UpperArm', 'LowerArm', 'Hand', 'MiddleProximal')); U, L, H = only('RightUpperArm'), only('RightLowerArm'), only('RightHand')
+    w = lambda p: blend(blend({'UpperChest': .6, 'RightShoulder': .4}, U, smooth((abs(p[0]) - .14) / .09)), blend(L, H, smooth((h[1] + .03 - p[1]) / .06 + .5)), smooth((e[1] - p[1]) / .10 + .5))
+    m.tube([a + (.10, .03, 0), a + (.01, .015, 0), (a + e) / 2 + (-.012, 0, 0), e], .098, TAR, w, n=9, sub=3, material='glow')
+    m.tube([e + (0, .03, 0), (e + h) / 2 + (-.02, 0, .01), h], .108, WET, w, n=9, sub=3, material='glow')
+    m.loft([(tuple(h + (0, .07, 0)), .105, .105, .105), (tuple(h), .135, .145, .130), (tuple(g), .130, .150, .125), (tuple(g + (0, -.10, .01)), .075, .090, .070)], lambda j, q: TAR if int(q / 40) % 2 else WET, H, n=10, material='glow')
+    dice = np.random.default_rng(7)
+    def spikes(at, out, long, wide, weights):
+        out = np.asarray(out, float); out /= np.linalg.norm(out); side = np.cross(out, (0, 1, .3)); side /= np.linalg.norm(side); up = np.cross(side, out)
+        m.spike([at + side * wide, at - side * wide * .7 + up * wide * .7, at - up * wide], at + out * long, '#3d3550', weights, material='glow')
+    for i in range(16):
+        t_, q = (i + .5) / 16, i * 2.4; at = a + (h - a) * t_; out = np.array([-abs(cos(q)) - .15, .35 * sin(i * 1.7), sin(q) * .9]); spikes(at + out / np.linalg.norm(out) * .075, out + (0, .25, 0), .10 + .13 * dice.random(), .026, w)
+    for i in range(7): q = tau * i / 7; out = np.array([cos(q), -.35, sin(q)]); spikes(g + out * .10, out, .13, .030, H)
+    # Out of his back, the largest over the right shoulder.
+    m.loft([((-.09, 1.20, -.12), .10, .05, .09), ((-.10, 1.33, -.14), .13, .06, .11), ((-.12, 1.44, -.09), .11, .08, .10), ((-.12, 1.51, -.05), .05, .05, .05)], lambda j, q: TAR if int(q / 36) % 2 else WET, T, n=10, material='glow')
+    for i in range(12):
+        x = .10 - .29 * (i % 6) / 5; y = 1.22 + .10 * (i // 6) + .04 * (i % 2); spikes(np.array([x, y + .10 * (x < 0), -.17 if i < 6 else -.15]), (x * .9, .75, -.8), .13 + .16 * dice.random() + .08 * (x < -.02), .032, T)
+    b.neck(PALE, 1.35); P, face, spot = b.head(PALE, where=(.015, -.015, .025), eyes='black', mouth=False, brow='#1a1513')
+    spot(0, 1.572, .028, .034, .030, '#0a0508')
+    for i in range(5): m.box(face(-.016 + .008 * i, 1.600, .032), (.006, .012, .005), '#a89f8a', HD)
+    spot(-.050, 1.655, .030, .046, .008, TAR); spot(-.040, 1.60, .010, .05, .007, TAR)
+    for k in range(3): m.box(face(.046 + k * .010, 1.61 - k * .004, .005), (.004, .05, .003), '#4a1210', HD, euler(z=-20))
+    A = {'LeftUpperArm': (-10, 0, 20), 'LeftLowerArm': (-34, 0, 0), 'RightUpperArm': (-4, 0, -14), 'RightLowerArm': (-14, 0, 0), 'LeftMiddleProximal': (0, 0, -30)}
+    def hangs(r, k=0.): r.update({n: euler(*v) for n, v in A.items()}); r['LeftUpperArm'] = euler(x=-10 + k, z=20); r['RightUpperArm'] = euler(x=-4 - k * .7, z=-14)
+    def listens(r, p): r['Spine'] = euler(x=16 + 3 * sin(tau * p), z=-6); hangs(r, 3 * sin(tau * p)); r['Neck'] = euler(z=6); r['Head'] = euler(x=2, y=16 * sin(tau * p) ** 3)
+    def drags(r, p): r['Spine'] = euler(x=18, y=8 * sin(tau * p), z=-6 + 7 * sin(tau * p)); hangs(r, 16 * cos(tau * p)); r['Head'] = euler(x=-8, z=5 * sin(tau * p + .8))
+    def comes(r, p): r['Spine'] = euler(x=24, y=10 * sin(tau * p), z=5 * sin(tau * p)); hangs(r, 26 * cos(tau * p)); r['RightUpperArm'] = euler(x=-30 - 18 * cos(tau * p), z=-20); r['RightLowerArm'] = euler(x=-30); r['Head'] = euler(x=-20)
+    def rams(r, p): r['Spine'] = euler(x=34, y=26, z=3 * sin(tau * p)); r['Chest'] = euler(x=14, y=20); r['Head'] = euler(x=-34, y=-30); r['RightUpperArm'] = euler(x=-62, y=30, z=20); r['RightLowerArm'] = euler(x=-70); r['LeftUpperArm'] = euler(x=34 * cos(tau * p), z=26); r['LeftLowerArm'] = euler(x=-50)
+    def warns(r, p):
+        k = smooth(p / .3); r['Spine'] = euler(x=16 - 34 * k, z=3 * sin(tau * p * 5)); r['Chest'] = euler(x=-14 * k); r['Head'] = euler(x=-16 * k, z=6 * sin(tau * p * 6)); r['RightUpperArm'] = euler(x=-20 * k, z=-14 - 58 * k); r['RightLowerArm'] = euler(x=-14 - 50 * k); r['LeftUpperArm'] = euler(x=-20 * k, z=20 + 50 * k); r['LeftLowerArm'] = euler(x=-34 - 40 * k)
+    def dazed(r, p): r['Spine'] = euler(x=40, y=8 * sin(tau * p), z=9 * sin(tau * p)); hangs(r, 6 * sin(tau * p)); r['Neck'] = euler(x=16, z=16 * sin(tau * p)); r['Head'] = euler(x=18, z=14 * sin(tau * p + .7)); r['LeftUpperArm'] = euler(x=-44, z=16); r['RightUpperArm'] = euler(x=-30, z=-14)
+    takes = moves(b, A, listens, drags, comes, .19)
+    s0, h0 = b.stand(14, {**A, 'Spine': (16, 0, 0)}); s1, h1 = b.stand(12, {**A, 'Spine': (-10, -24, 0), 'Chest': (-12, -16, 0), 'RightUpperArm': (-168, 0, -26), 'RightLowerArm': (-34, 0, 0)}); s2, h2 = b.stand(40, {**A, 'Spine': (34, 18, 0), 'Chest': (22, 14, 0), 'Head': (-24, 0, 0), 'RightUpperArm': (-62, 14, 4), 'RightLowerArm': (-8, 0, 0)})
+    takes['Grab'] = b.keyed(1.5, [(0, s0, h0, 0), (.36, s1, h1, -.06), (.48, s1, h1, -.07), (.60, s2, h2, .22), (.74, s2, h2, .22), (1, s0, h0, 0)], 34)
+    takes['Ram'] = b.moving(4.6, .40, .40, .40, .850 - .92, .030, .15, -4, 34, 20, 0, 6, 4, wear=rams)
+    takes['Warns'] = b.still(1.0, .880, 0, warns); takes['Dazed'] = b.still(1.6, .820, 0, dazed)
+    return b, takes, np.array([0, 1.06, .20])
 
 
 MATERIALS = {'body': {'name': 'Body', 'doubleSided': True, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': .8}}, 'glow': {'name': 'Glow', 'doubleSided': True, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': .3}}}

@@ -113,6 +113,15 @@ func _the_nest() -> void:
 		var a := i * TAU / 9.0
 		_limb(Vector3(cos(a) * 0.05, sin(a) * 0.05, 0.36), Vector3(cos(a) * 0.62, sin(a) * 0.66, -0.12), Vector3(cos(a), sin(a), 0.9) * 0.24, 0.05, 0.022, BLACK, dice, 6)
 	_end("knot")
+	# What is left of the large one, as long as a hand.
+	_begin()
+	for i in 3:
+		var from := Vector3(-0.13 + 0.05 * i, 0.03, 0.02 * (i - 1))
+		var to := Vector3(0.12 + 0.05 * (i % 2), 0.045 + 0.05 * i, 0.05 * (i - 1))
+		_bar(from, from.lerp(to, 0.45), 0.052 - 0.008 * i, Color("17131f"))
+		_bar(from.lerp(to, 0.40), from.lerp(to, 0.80), 0.036 - 0.006 * i, Color("3d3550"))
+		_bar(from.lerp(to, 0.75), to, 0.016, Color("8d80a4"))
+	_end("black_splinter")
 	# Six pieces on a desk.
 	_begin()
 	for i in 6:

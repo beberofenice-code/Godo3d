@@ -31,7 +31,7 @@ func lay_out() -> void:
 	door.locked_message = "Somebody holds it shut from inside."
 	spot(KNOCK_AT, Vector3(1.2, 2.2, 0.7), "Knock", func() -> String: return "" if is_open else "Knock", _knock)
 	friend = _level.person("friend", "Friend", Vector3(13.6, 0.02, 24.6), PI)
-	friend.ask = func() -> String: return "Talk to Nicole's friend" if is_open else ""
+	friend.ask = _ask_friend
 	friend.does = _tell
 	spot(MIRROR, Vector3(0.9, 1.1, 0.3), "Mirror", func() -> String: return "" if has_looked else "Look into the mirror", _look)
 	var band := _level.thing(Pickup.new(), "wristband", Vector3(-7.02, 0.90, 16.52), 0.0, Vector3(0.6, 0.18, 0.4), "Wristband") as Pickup
@@ -48,6 +48,13 @@ func lay_out() -> void:
 	_hum.volume_db = -3.0
 	_hum.position = Vector3(-7.0, 1.4, 18.0)
 	add_child(_hum)
+
+
+func _ask_friend() -> String:
+	var wants := _level.part("Vaccine") as Vaccine
+	if not is_open or wants.is_drawing():
+		return ""
+	return wants.ask_friend() if wants.ask_friend() else "Talk to Nicole's friend"
 
 
 func _knock() -> void:
@@ -74,6 +81,10 @@ func _open() -> void:
 
 
 func _tell() -> void:
+	var wants := _level.part("Vaccine") as Vaccine
+	if wants.ask_friend():
+		wants.talk_to_friend()
+		return
 	if has_told:
 		_level.talk(["Nicole's friend: \"Her house is the next one. Look into the mirror, as she did.\"" if not has_rung else ("Nicole's friend: \"The health center! The nurse is alone there!\"" if not (_level.part("Health") as HealthCenter).is_read else "Nicole's friend: \"I hear you go by. I am glad every time.\"")])
 		return

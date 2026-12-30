@@ -18,6 +18,22 @@ const INFO := {
 		"name": "Wristband", "does": "WAIPU HOSPITAL. NICOLE. OCTOBER 14, 1988. She had kept it.",
 		"icon": preload("res://assets/menu/icons/film.svg"),
 	},
+	"cold_bottles": {
+		"name": "Frozen bottles", "does": "For the vaccine. They must not thaw: straight to the nurse with them.",
+		"icon": preload("res://assets/menu/icons/bottle.svg"),
+	},
+	"needle": {
+		"name": "The nurse's needle", "does": "For four small tubes of blood. She has boiled it.",
+		"icon": preload("res://assets/menu/icons/needle.svg"),
+	},
+	"black_splinter": {
+		"name": "Black splinter", "does": "Out of the large one at the school. It is cold, and it pulls at the hand.",
+		"icon": preload("res://assets/menu/icons/splinter.svg"),
+	},
+	"friends_blood": {
+		"name": "Four tubes of blood", "does": "From Nicole's friend, who was near her and stayed well.",
+		"icon": preload("res://assets/menu/icons/blood_tube.svg"),
+	},
 	"bolt_cutters": {
 		"name": "Bolt cutters", "does": "Cuts one chain. The blades will not take a second.",
 		"icon": preload("res://assets/menu/icons/bolt_cutters.svg"),
