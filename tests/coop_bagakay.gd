@@ -107,6 +107,26 @@ func _test_choose() -> void:
 	check(GameSession.players.values().map(func(one: Dictionary) -> String: return one.character_id) == ["harry", "erol"], "Harry and Erol")
 
 
+## Through the screens, as a player does: CHANGE MAP, a tap on Bagakay, START.
+func _test_screens() -> void:
+	await _open("res://scenes/ui/squad_lobby.tscn")
+	await _wait(0.5)
+	await _choose_map(2)
+	check("BAGAKAY" in _text("MapName") and net.me().character_id == "harry", "the host has chosen Bagakay")
+	_call_friend("play")
+	await until(func() -> bool: return net.all_ready() and GameSession.players.size() == 2, 40.0)
+	await _tap("Start")
+	await until(func() -> bool: return _at("LoadingScreen") and current_scene.state == LoadingScreen.State.READY, 60.0)
+	await _tap_at(Vector2(640, 200))
+	await until(func() -> bool: return _at("Bagakay"), 60.0)
+	check(_at("Bagakay") and Network.in_match(), "the host is in Bagakay")
+	await until(func() -> bool: return "starts at" in said(0), 60.0)
+	check("starts at" in said(0) and not "back in the lobby" in said(0), "and so is the friend")
+	var team: Team = current_scene.get_node("Team")
+	await until(func() -> bool: return team.mates.values()[0].is_here, 20.0)
+	check(team.mates.values()[0].is_here and team.mates.values()[0].character.character_id == "erol", "it is Erol")
+
+
 func _test_start() -> void:
 	await _go_in_town(2)
 	check(GameSession.character_id() == "harry" and await ask("return GameSession.character_id()") == "erol" and await ask("return GameSession.character_id()", 1) == "kent", "Harry, Erol and Kent")
