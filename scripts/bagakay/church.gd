@@ -22,6 +22,7 @@ const COMING := [
 	["Driver", 33.0, Vector3(-6, 0, 0), Vector3(-45.42, 0.02, -20.8)],
 	["Carpenter", 42.0, Vector3(-30, 0, 3), Vector3(-43.87, 0.02, -26.0)],
 	["Friend", 52.0, Vector3(-14, 0, 0), Vector3(-43.87, 0.02, -20.0)],
+	["Nurse", 60.0, Vector3(-22, 0, 16), Vector3(-43.87, 0.02, -24.8)],
 ]
 const FROM: Array[Vector3] = [Vector3(-23, 0, -6), Vector3(-23, 0, -30), Vector3(-34, 0, -9.4), Vector3(-20, 0, 1), Vector3(-44, 0, 0)]
 ## So many at once, and so many in all. A phone cannot draw more.

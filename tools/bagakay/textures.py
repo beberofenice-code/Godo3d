@@ -111,6 +111,8 @@ def signs():
     plate('pharmacy', 640, 130, '#e6ece6', '#2c6a44', 'BOTIKA', 100, 9, edge='#2c6a44'); plate('repair', 640, 130, '#44505a', '#e8c25a', 'VULCANIZING', 88, 10); plate('eatery', 640, 130, '#e0b24a', '#6a1f1a', 'CARINDERIA', 92, 11)
     plate('park', 640, 130, '#efe9d4', '#33402c', 'BAGAKAY TOWN PARK', 72, 12, edge='#33402c'); plate('room1', 250, 90, '#e4e0d2', '#1f3a5a', 'GRADE 1', 58, 13); plate('room2', 250, 90, '#e4e0d2', '#1f3a5a', 'GRADE 2', 58, 14); plate('room3', 250, 90, '#e4e0d2', '#1f3a5a', 'GRADE 3', 58, 15)
     plate('open', 250, 110, '#a8322a', '#f4ecd8', 'OPEN 24', 66, 16); plate('closed', 250, 110, '#d8d4c4', '#a8322a', 'CLOSED', 66, 17); plate('jeep', 500, 80, '#f0d060', '#a8322a', 'BAGAKAY – PARK', 56, 18, much=.35); plate('bus', 500, 80, '#20242a', '#e8c25a', 'OUT OF SERVICE', 50, 19, much=.3)
+    plate('health', 900, 130, '#e6ece6', '#a8322a', 'BAGAKAY HEALTH CENTER', 88, 60, edge='#2c6a5a'); plate('potnote', 300, 200, '#efe6b8', '#23303a', 'BACK SOON.\nMidwife: the key is\nunder the one I\nNEVER WATER', 34, 61, much=.2)
+    plate('eyes', 200, 270, '#e8e6da', '#1c1c20', 'E\nF  P\nT O Z\nL P E D', 54, 62, much=.4); plate('redcross', 120, 120, '#e8e6da', '#b0281e', '+', 150, 63, much=.2)
     plate('stay', 420, 300, '#d8d2bc', '#a8231c', 'STAY INSIDE\nDO NOT ANSWER\nTHE DOOR', 62, 20); plate('noone', 420, 200, '#d8d2bc', '#22201c', 'IT IS NOT\nANY OF OUR BELLS', 50, 21); plate('masses', 420, 300, '#e6dfc8', '#33211a', 'SUNDAY\n6 · 8 · 10\nRing the bell and\nwe will all come', 48, 22)
     # On a wall, by hand: no plate under it.
     def hand(name, w, h, text, size, color, seed):

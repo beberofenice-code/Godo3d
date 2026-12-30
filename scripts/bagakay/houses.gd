@@ -75,7 +75,7 @@ func _open() -> void:
 
 func _tell() -> void:
 	if has_told:
-		_level.talk(["Nicole's friend: \"Her house is the next one. Look into the mirror, as she did.\"" if not has_rung else "Nicole's friend: \"The church! The key hangs at the monument in the park!\""])
+		_level.talk(["Nicole's friend: \"Her house is the next one. Look into the mirror, as she did.\"" if not has_rung else ("Nicole's friend: \"The health center! The nurse is alone there!\"" if not (_level.part("Health") as HealthCenter).is_read else "Nicole's friend: \"I hear you go by. I am glad every time.\"")])
 		return
 	has_told = true
 	_level.talk(["Nicole's friend: \"It was me who called you. We sat on her sofa and laughed. Then she held her stomach.\"",

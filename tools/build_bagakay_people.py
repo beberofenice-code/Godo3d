@@ -77,6 +77,11 @@ def shows(who):
     return who.take(4., [(0, dict(lx=-.03, ly=1.24, lz=.40, lout=1.1, rx=-.26, ry=.94, rz=.12, up=-10, lean=3, turn=6, **STAND)), (4., {})], lambda t, k: k.update(ly=k['ly'] + .006 * wave(t, .5), turn=k['turn'] + 3 * wave(t, 4.)))
 
 
+def hangs(who):
+    """4 s in the nest: held up by the arms, the head down. She breathes, and once she looks up."""
+    return who.take(4., [(0, dict(lx=.46, ly=1.40, lz=.04, rx=-.46, ry=1.34, rz=.04, lf=.05, rf=-.03, up=-26, lean=5)), (1.6, {}), (2.2, dict(up=2, turn=8)), (2.9, {}), (4., {})], lambda t, k: k.update(lean=k['lean'] + 1.2 * wave(t, 2.)))
+
+
 GAME = {'Cower': cower, 'Idle': idle, 'Walk': hurry, 'Sit': sit}
 
 
@@ -130,6 +135,7 @@ CAST = {
     'carpenter': (lambda: {'Carpenter': dressed(man(False, plain=True, beard='#9c978c', SCRUBS='#6d6f58', SKIN='#9c6f52', HAIR='#8d887e', CLOG='#3a2a1e', UNDER='#b8b09a'), '#6d6f58', '#5a4c3e')}, GAME | {'Shows': shows}, 0),
     'teacher': (lambda: {'Teacher': dressed(woman('teacher', True, skin='#bd957a', hair='#5b5450', top='#6a5a6c', skirt='#33323c', leg='#a07f69', shoe='#221c1c', inner='#ded6c2', lip='#8f4a44', brow='#4a4340', eye='#2c1d18'), coat='#6a5a6c')}, GAME, 0),
     'cook': (lambda: {'Cook': dressed(woman('cook', True, skin='#b0805f', hair='#4a332a', top='#b8622e', skirt='#e0dac8', leg='#96694e', shoe='#3c3a38', inner='#e8e0cc', lip='#9a5048', brow='#241b18', eye='#2c1d18'), coat='#b8622e')}, GAME, 0),
+    'nurse': (lambda: {'Nurse': dressed(woman('nurse', True, skin='#c0967a', hair='#2a1d18', top='#8fb3b0', skirt='#dfe2dc', leg='#c9c2b4', shoe='#d8d6ce', inner='#eceae0', lip='#9c524a', brow='#241a16', eye='#2c1d18'), coat='#8fb3b0')}, GAME | {'Hangs': hangs}, 0),
     'driver': (lambda: {'Driver': dressed(man(False, plain=True, SCRUBS='#c08a3a', SKIN='#946447', HAIR='#17120f', CLOG='#5a4632', UNDER='#d8d2c4'), '#c08a3a', '#3c4a60')}, GAME, 0),
 }
 

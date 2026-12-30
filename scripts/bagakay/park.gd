@@ -2,7 +2,7 @@ class_name ParkChase
 extends TownPart
 ## Mission 1: in the park, on the steps of the monument, stands an open case with the Stormglass in it. As soon as he has
 ## it, it rings, and three of them come. On the bandstand lies a flashlight, still lit: he has none when he comes.
-## Mission 22: nobody stands at the door. She stands in the street. He needs the key of the church, which lies in that case, and she is behind him all the way. He can lose her: she is slower than he runs, and he can hide.
+## Mission 22: it rings at the health center, and she stands in the street. He needs the key of the church, which lies in that case, and she is behind him all the way. He can lose her: she is slower than he runs, and he can hide.
 
 const KEY := "key_church"
 const LIGHT := "flashlight"
@@ -13,7 +13,7 @@ const KEY_AT := CASE_AT + Vector3(-0.28, 0.115, 0.10)
 const RINGS_AT := Vector3(-17.0, 1.4, -21.5)
 ## Those who come for him when he has it.
 const COME_FROM: Array[Vector3] = [Vector3(-16.6, 0, -21.5), Vector3(16.6, 0, -21.5), Vector3(-8, 0, -29.6)]
-const SHE_AT := Vector3(-13.5, 0.0, 33.2)
+const SHE_AT := Vector3(44.5, 0.0, 32.0)
 ## Whoever runs away from them may go on after so long, in s.
 const TRIES_FOR := 80.0
 const ROUND: PackedVector3Array = [Vector3(0, 0, 0), Vector3(-5, 0, -9), Vector3(-6, 0, -26), Vector3(6, 0, -26), Vector3(16, 0, -21), Vector3(5, 0, -9)]
@@ -145,8 +145,7 @@ func _physics_process(delta: float) -> void:
 		if all_dead() or _tries_for > TRIES_FOR:
 			is_tried = true
 			_level.checkpoint("the park")
-	var houses := _level.part("Houses") as Houses
-	if stage == Stage.BEFORE and houses.has_rung and player.global_position.z > 28.3 and not player.frozen:
+	if stage == Stage.BEFORE and (_level.part("Nest") as Nest).has_rung and player.global_position.z > 28.3 and not player.frozen:
 		_begin()
 	elif stage == Stage.CHASE:
 		_until_finds -= delta
@@ -165,7 +164,7 @@ func _begin() -> void:
 	her.walks = ROUND
 	her.turn_up(SHE_AT, atan2(SHE_AT.x - player.global_position.x, SHE_AT.z - player.global_position.z))
 	her.rise()
-	_level.talk(["Nicole's friend, from the window: \"The church! The key is in the case where you found the gun! RUN!\""])
+	_level.talk(["The nurse, from the window: \"Run! To the church! Its key is in the gun case, in the park!\""])
 	await pause(3.6)
 	if stage == Stage.CHASE and is_instance_valid(her):
 		her.still = false
@@ -181,10 +180,10 @@ func finish() -> void:
 
 
 func next_step() -> GoalKeeper.Step:
-	if stage == Stage.DONE or not (_level.part("Houses") as Houses).has_rung:
+	if stage == Stage.DONE or not (_level.part("Nest") as Nest).has_rung:
 		return null
 	if stage == Stage.BEFORE:
-		return GoalKeeper.Step.new("rings", 22, "Go and see who rings", "Nicole's front door.")
+		return GoalKeeper.Step.new("street", 22, "Lead it away from the nurse", "Out of the health center, onto the street. Be ready to run.")
 	if not player.items.has(KEY) and not _level.door("Church").was_opened:
 		return GoalKeeper.Step.new("church_key", 22, "Get the key in the weapon case", "At the monument in the park, north of Main Street. She is slower than you when you run. Get out of her sight and hide under a car if you need breath.").at_once()
 	return GoalKeeper.Step.new("church", 22, "Run into the church and shut the doors", "West of the park, behind the wall with the opening on Main Street.").at_once()

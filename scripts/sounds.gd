@@ -53,6 +53,8 @@ const ALL: Dictionary[String, AudioStream] = {
 	"engine_start": preload("res://assets/sounds/engine_start.wav"),
 	"monitors_on": preload("res://assets/sounds/monitors_on.wav"),
 	"drawer_knock": preload("res://assets/sounds/drawer_knock.wav"),
+	"chair_scrape": preload("res://assets/sounds/chair_scrape.wav"),
+	"veins_slither": preload("res://assets/sounds/veins_slither.wav"),
 	"steam": preload("res://assets/sounds/steam.wav"),
 	"hair_burns": preload("res://assets/sounds/hair_burns.wav"),
 	"freezer_shut": preload("res://assets/sounds/freezer_shut.wav"),

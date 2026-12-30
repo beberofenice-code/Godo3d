@@ -1,10 +1,10 @@
 extends SceneTree
 ## Map 3, the town of Bagakay: its things, its ways, its missions, the doorbell, the save and the end.
 ##   godot --headless --path . --fixed-fps 60 -s tests/bagakay.gd -- start
-##   (parts: start, things, ways, hides, bell, fight, store, code, school, houses, her_ways, park, church, end, saved, death, few, cards, clip, storm, shots, she_glass, old_save, aim, generator, eatery, sick)
+##   (parts: start, things, ways, hides, bell, fight, store, code, school, houses, her_ways, park, church, end, saved, death, few, cards, clip, storm, shots, she_glass, old_save, aim, generator, eatery, sick, health, nest, nurse)
 
 const LEVEL := "res://scenes/bagakay/bagakay.tscn"
-const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "end", "saved", "death", "few", "cards", "clip", "storm", "shots", "she_glass", "old_save", "aim", "generator", "eatery", "sick"]
+const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "end", "saved", "death", "few", "cards", "clip", "storm", "shots", "she_glass", "old_save", "aim", "generator", "eatery", "sick", "health", "nest", "nurse"]
 const EYE := 1.6
 
 var level: Bagakay
@@ -196,6 +196,7 @@ func _test_things() -> void:
 	check(all.size() >= 23, "%d things to take or use" % all.size())
 	var space := level.get_world_3d().direct_space_state
 	level.part("Park")._show_key(true)
+	level.part("Nest")._show(true)
 	for one: Node3D in all:
 		var title := str(one.name) if one is not LooseThings.Lying else "%s at %s" % [one.kind, one.position]
 		if one is TownPart.Use and one.ask.call() == "":
@@ -416,8 +417,8 @@ func _test_houses() -> void:
 func _done_to(last: String) -> void:
 	if level.gun == null:
 		_armed()
-	for title: String in ["Store", "Hardware", "School", "Generator", "Eatery", "Arm", "Houses"]:
-		level.part(title).load_state({"open": true, "told": true, "looked": true, "rung": true, "on": true, "free": true, "shown": true, "done": true})
+	for title: String in ["Store", "Hardware", "School", "Generator", "Eatery", "Arm", "Houses", "Health", "Nest"]:
+		level.part(title).load_state({"left": true, "key": true, "read": true, "moved": [false, false, true], "stage": Nest.Stage.DONE, "soft": [-1.0, -1.0, -1.0, -1.0, -1.0], "rung": true, "walked": 60.0, "surprised": 2, "open": true, "told": true, "looked": true, "on": true, "free": true, "shown": true, "done": true})
 		if title == "Hardware":
 			level.door("SchoolGate").open(true)
 		if title == last:
@@ -554,6 +555,192 @@ func _test_sick() -> void:
 	check(he.state == Survivor.State.STANDS, "the carpenter stays")
 
 
+func _test_health() -> void:
+	await _load()
+	_done_to("Houses")
+	var part: HealthCenter = level.part("Health")
+	var nest: Nest = level.part("Nest")
+	await _go(Vector3(-3, 0, 25), PI)
+	check(_step() == "rings" and not nest._is_shown, "it rang: " + _step())
+	check(not nest.nurse.visible, "and nothing yet behind the pond")
+	await _go(Vector3(-3, 0, 29.6), PI)
+	await _wait(20)
+	check(part.has_left and _step() == "health", "to the health center: " + _step())
+	check(level.part("Park").stage == ParkChase.Stage.BEFORE and level.nicole.away, "she is not there yet")
+	check(nest._trail.visible and nest.nurse.visible, "the trail and the nest")
+	check(_way(Vector3(-3, 0, 30), Vector3(31.95, 0, 29)) > 20.0, "there is a way")
+	check(await _use(part.get_node("Card")), "he reads the card")
+	check("never water" in player.hud._message.text, player.hud._message.text)
+	check(await _use(level.get_node("Pot1")), "the first pot")
+	check(not part.has_key and "dry earth" in player.hud._message.text, player.hud._message.text)
+	check(await _use(level.get_node("Pot3")), "the cactus")
+	check(part.has_key and player.items.has(HealthCenter.KEY) and _step() == "health_door", "the key: " + _step())
+	await _go(Vector3(31.95, 0, 29.2), 0.0)
+	await level.door("Health").interact(player)
+	await _wait(90)
+	check(level.door("Health").is_open, "he unlocks it")
+	check(_step() == "page", "to the desk: " + _step())
+	check(await _face(part.get_node("Page")), "his hand reaches the page")
+	part.get_node("Page").interact(player)
+	await _wait(20)
+	var screen: PageScreen = level.get_node("PageScreen")
+	var all := root.get_visible_rect()
+	check(screen.is_open() and all.encloses(screen.page.get_global_rect()) and all.encloses(screen.says.get_global_rect()), "all of it is on the screen: %s %s" % [screen.page.get_global_rect(), screen.says.get_global_rect()])
+	check(screen.right() == 0, "no piece is right")
+	# One is drawn over, the others are tapped.
+	var drawn := screen.pieces.find(0)
+	await _finger_at(screen.page, screen.page.middle(drawn), true)
+	await _finger_at(screen.page, screen.page.middle(0), false)
+	check(screen.pieces[0] == 0 and screen.held < 0, "drawn over: %s" % [screen.pieces])
+	for i in range(1, 6):
+		var at := screen.pieces.find(i)
+		if at == i:
+			continue
+		for place: int in [at, i]:
+			await _finger_at(screen.page, screen.page.middle(place), true)
+			await _finger_at(screen.page, screen.page.middle(place), false)
+	check(screen.right() == 6 and screen.is_whole, "tapped: %s" % [screen.pieces])
+	check(await _wait_for(func() -> bool: return part.is_read, 3.0), "he has read it")
+	check(screen.is_open(), "and may go on reading")
+	screen.step_back()
+	check(_step() == "trail", "after the trail: " + _step())
+	check(await _wait_for(func() -> bool: return SaveGame.exists(), 12.0), "saved")
+	# It is no way out for him, and none in.
+	await _go(Vector3(29.4, 0, 23.5), PI / 2.0)
+	Input.action_press("move_forward")
+	for i in 5:
+		await _tap("jump")
+		await _wait(30)
+	Input.action_release("move_forward")
+	check(player.global_position.x > 28.7, "he does not get out through the bars: %s" % player.global_position)
+	for i in Nest.WAY.size() - 1:
+		check(_way(Nest.WAY[i], Nest.WAY[i + 1]) < Nest.WAY[i].distance_to(Nest.WAY[i + 1]) + 1.6, "one can walk along the trail, %d" % i)
+	level.free()
+	level = null
+	SaveGame.resuming = true
+	await _load()
+	check(_step() == "trail" and level.part("Nest")._trail.visible and level.part("Nest").nurse.visible, "all of it after a save: " + _step())
+	check(level.get_node("Pot3").position.z > 28.8, "the pot, too")
+
+
+func _at_the_nest() -> Nest:
+	await _load()
+	_done_to("Health")
+	await _wait(10)
+	return level.part("Nest")
+
+
+func _test_nest() -> void:
+	var part := await _at_the_nest()
+	check(_step() == "trail", "along the trail: " + _step())
+	await _go(Vector3(0, 0, -29.6), 0.0)
+	await _wait(20)
+	check(part.stage == Nest.Stage.TRAIL, "not across the water")
+	await _go(Vector3(1.0, 0, -37.4), 0.0)
+	await _wait(10)
+	check(part.stage == Nest.Stage.KNOTS and _step() == "knots", "it begins: " + _step())
+	player.switch_light(false)
+	_look(Nest.AT + Nest.KNOTS[0])
+	await _wait(60)
+	check(part.shut[0] == 0.0, "nothing without a light")
+	player.switch_light(true)
+	await _wait(60)
+	check(part.shut[0] > 0.3 and part.shut[1] == 0.0, "that one shuts: %s" % [part.shut])
+	var was := part.shut[0]
+	_look(Nest.AT + Vector3(0, 1.2, 0))
+	await _wait(60)
+	check(part.shut[0] < was, "and opens again")
+	var most := 0
+	var killed := 0
+	for i in 60 * 60:
+		most = maxi(most, part.alive().size())
+		if i % 20 == 0:
+			player.wounds.count = 0
+			for one in part.alive():
+				if one.global_position.distance_to(player.global_position) < 3.0:
+					_kill(one)
+					killed += 1
+		var next := part.shut.find_custom(func(how: float) -> bool: return how < 1.0)
+		if i > 1100 and next >= 0:
+			_look(Nest.AT + Nest.KNOTS[next])
+		if part.stage == Nest.Stage.HELD:
+			break
+		await physics_frame
+	check(part.stage == Nest.Stage.HELD and part.open_knots() == 0, "all three are shut, and it is quiet")
+	check(killed >= 3 and most <= Nest.AT_ONCE, "%d came, at most %d at once" % [killed, most])
+	check(_step() == "scissors", "the scissors: " + _step())
+	check(await _use(level.get_node("Scissors")), "he takes them")
+	check(await _wait_for(func() -> bool: return SaveGame.exists(), 12.0), "saved")
+	check(_step() == "strands", "now cut: " + _step())
+	var hand := part.get_node("Strands")
+	await _go(Vector3(0, 0, -37.9), 0.0)
+	for i in 5:
+		var at := Nest.AT + part._strands[i].position + Vector3(0, -0.04, 0.2)
+		_look(at)
+		await _wait(6)
+		check(player.interaction_target() == hand and part._looked_at() == i, "he looks at strand %d" % i)
+		if i == 0:
+			check(part._ask_strand() == "Hold the light on it", part._ask_strand())
+			hand.interact(player)
+			check(part.left() == 5, "not yet")
+		await _wait(80)
+		check(part._ask_strand() == "Cut the strand", part._ask_strand())
+		hand.interact(player)
+		check(part.left() == 4 - i, "%d are left" % part.left())
+	check(part.stage == Nest.Stage.BACK and part.nurse.state == Survivor.State.FOLLOWS, "she is free")
+	check(_step() == "lead", "back: " + _step())
+
+
+## She follows him all the way, sits down when they come, and goes in by herself.
+func _test_nurse() -> void:
+	var part := await _at_the_nest()
+	part.load_state({"stage": Nest.Stage.BACK, "soft": [-1.0, -1.0, -1.0, -1.0, -1.0], "told": false, "rung": false, "walked": 0.0, "surprised": 0})
+	part.after_resume()
+	await _go(Vector3(2.0, 0, -37.6), 0.0)
+	await _wait(10)
+	check(part.nurse.state == Survivor.State.FOLLOWS and part.nurse.global_position.distance_to(player.global_position) < 6.0, "she is there")
+	level.door("Health").open(true)
+	var way := NavigationServer3D.map_get_path(level.get_world_3d().navigation_map, Vector3(2, 0, -37.6), Vector3(31.95, 0, 29.0), true)
+	var curve := Curve3D.new()
+	for at in way:
+		curve.add_point(at)
+	var gone := 0.0
+	var farthest := 0.0
+	var came := 0
+	var sat := false
+	for i in 60 * 90:
+		if part.stage != Nest.Stage.BACK:
+			break
+		if part.alive().is_empty():
+			gone = minf(gone + 3.4 / 60.0, curve.get_baked_length())
+			player.global_position = curve.sample_baked(gone) + Vector3.UP * 0.03
+			farthest = maxf(farthest, part.nurse.global_position.distance_to(player.global_position))
+		else:
+			for one in part.alive():
+				if one.global_position.distance_to(part.nurse.global_position) < 6.0:
+					sat = sat or part.nurse._moves.current_animation == "Cower"
+					_kill(one)
+					came += 1
+		await physics_frame
+	check(part.stage == Nest.Stage.HOME, "they are back, after %.0f m" % gone)
+	check(farthest < 12.0, "she kept up: %.1f m at most" % farthest)
+	check(came == 4 and sat, "%d came, and she sat down" % came)
+	check(await _wait_for(func() -> bool: return part.nurse.state == Survivor.State.STANDS, 12.0), "she goes in")
+	check(part.nurse.global_position.distance_to(Nest.INTO[-1]) < 0.2 and level.door("Lab").is_open, "to her table: %s" % part.nurse.global_position)
+	check(_step() == "nurse", "to her: " + _step())
+	check(await _use(part.nurse), "he talks to her")
+	check(_step() == "nurse_table", "she says what she needs: " + _step())
+	check(level.part("Park").stage == ParkChase.Stage.BEFORE, "nobody in the street yet")
+	check(await _wait_for(func() -> bool: return part.has_rung, 30.0), "it rings")
+	check(level.doorbell._last.distance_to(HealthCenter.DOOR) < 0.5 and _step() == "street", "at this door: " + _step())
+	check(await _wait_for(func() -> bool: return level._wants_save == "", 12.0), "saved")
+	level.free()
+	level = null
+	SaveGame.resuming = true
+	await _load()
+	check(_step() == "street" and level.part("Nest").nurse.state == Survivor.State.STANDS, "all of it after a save: " + _step())
+
+
 ## There is room for her on the street, in the park and into the church, and none in the houses.
 func _test_her_ways() -> void:
 	await _load()
@@ -561,21 +748,22 @@ func _test_her_ways() -> void:
 	var map := level._tall_map
 	for at: Vector3 in [Vector3(0, 0, 0), Vector3(0, 0, -17), Vector3(-23, 0, -23), Vector3(-34, 0, -23), Vector3(-46, 0, -23), Vector3(-24.5, 0, -23), Vector3(23, 0, 33)]:
 		check(_way(ParkChase.SHE_AT, at, map) > 0.0, "she can walk to %s" % at)
-	for at: Vector3 in [Vector3(-3, 0, 25), Vector3(12, 0, 25), Vector3(36, 0, 9)]:
+	for at: Vector3 in [Vector3(-3, 0, 25), Vector3(12, 0, 25), Vector3(36, 0, 9), Vector3(31.5, 0, 25)]:
 		check(_way(ParkChase.SHE_AT, at, map) < 0.0, "she does not get into the house at %s" % at)
 
 
 func _test_park() -> void:
 	await _load()
-	_done_to("Houses")
-	level.door("Hers").open(true)
+	_done_to("Nest")
 	var part: ParkChase = level.part("Park")
 	var her := level.nicole
-	await _go(Vector3(-3, 0, 29.6), PI / 2.0)
+	check(_step() == "street", "out on the street: " + _step())
+	await _go(Vector3(32, 0, 29.4), -PI / 2.0)
 	check(part.stage == ParkChase.Stage.CHASE and not her.away, "she stands in the street")
 	check(her.global_position.distance_to(player.global_position) > 9.0, "%.1f m from him" % her.global_position.distance_to(player.global_position))
 	check(await _wait_for(func() -> bool: return her.state == Hunter.State.HUNT, 9.0), "and comes after him")
 	check(_step() == "church_key", "to the monument: " + _step())
+	check(_way(her.global_position, Vector3(2.6, 0, -2), level._tall_map) > 0.0, "she has a way to the park")
 	# He runs through the alley to the monument. She goes the same way.
 	await _go(Vector3(2.6, 0, -2), 0.0)
 	her.hear(player.global_position, 200.0)
@@ -604,7 +792,7 @@ func _test_park() -> void:
 
 
 func _in_church() -> Church:
-	_done_to("Houses")
+	_done_to("Nest")
 	level.part("Park").load_state({"stage": ParkChase.Stage.DONE})
 	var church: Church = level.part("Church")
 	church.load_state({"stage": Church.Stage.READY, "side": true})
@@ -623,7 +811,7 @@ func _test_church() -> void:
 	check(church.stage == Church.Stage.HOLD and level.door("Church").is_open, "three times: the doors open")
 	var most := 0
 	var killed := 0
-	for i in 60 * 90:
+	for i in 60 * 100:
 		if i % 30 == 0:
 			player.wounds.count = 0
 			most = maxi(most, church.alive().size())

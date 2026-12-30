@@ -15,6 +15,7 @@ const TOOLS := Rect2(-43, 6, 14, 11)
 const HERS := Rect2(-9, 16, 12, 12)
 const NEXT_DOOR := Rect2(8, 18, 9, 10)
 const EATERY := Rect2(4.5, 6, 7, 7.5)
+const HEALTH := Rect2(28.5, 20.5, 9, 7.6)
 
 var doors: Node3D
 ## As it was before that night, for the clip: tools/bagakay/build_clip_sets.gd.
@@ -38,7 +39,8 @@ func _initialize() -> void:
 	_streets()
 	_eatery()
 	_generator(Vector3(-15.6, 0, 14.1))
-	await put_up({"eatery": 16.0, "church": 24.0, "school": 20.0, "store": 18.0, "hardware": 18.0, "hers": 14.0, "nextdoor": 14.0})
+	_health()
+	await put_up({"eatery": 16.0, "health": 16.0, "church": 24.0, "school": 20.0, "store": 18.0, "hardware": 18.0, "hers": 14.0, "nextdoor": 14.0})
 	_floor()
 	var made := PackedScene.new()
 	made.pack(scene)
@@ -223,12 +225,12 @@ func _park() -> void:
 	bar([Vector3(0, 0.5, -11.5), Vector3(0, 11.5, -11.5)], 0.06, "paint", Color(0.85, 0.85, 0.85), 6)
 	face(Vector3(0.06, 6.1, -11.5), Vector3(1.9, 5.7, -11.3), Vector3(1.8, 6.7, -11.6), Vector3(0.06, 7.3, -11.5), "cloth", Color(0.55, 0.54, 0.52))
 	face(Vector3(1.9, 5.7, -11.3), Vector3(0.06, 6.1, -11.5), Vector3(0.06, 7.3, -11.5), Vector3(1.8, 6.7, -11.6), "cloth", Color(0.55, 0.54, 0.52))
-	for edge: Array in [[Vector3(0, 0.25, -31.3), Vector3(26, 0.5, 0.5)], [Vector3(0, 0.25, -38.2), Vector3(26, 0.5, 0.5)], [Vector3(-12.75, 0.25, -34.75), Vector3(0.5, 0.5, 6.4)], [Vector3(12.75, 0.25, -34.75), Vector3(0.5, 0.5, 6.4)]]:
+	for edge: Array in [[Vector3(0, 0.25, -31.3), Vector3(26, 0.5, 0.5)], [Vector3(0, 0.25, -36.2), Vector3(26, 0.5, 0.5)], [Vector3(-12.75, 0.25, -33.75), Vector3(0.5, 0.5, 4.4)], [Vector3(12.75, 0.25, -33.75), Vector3(0.5, 0.5, 4.4)]]:
 		box(edge[0], edge[1], "stone", Color(0.9, 0.9, 0.88))
-	solid(Vector3(0, 0.6, -34.75), Vector3(26, 1.2, 7.4))
-	flat(Rect2(-12.5, -38, 25, 6.5), 0.32, "water")
+	solid(Vector3(0, 0.6, -33.75), Vector3(26, 1.2, 5.4))
+	flat(Rect2(-12.5, -36, 25, 4.5), 0.32, "water")
 	for i in 9:
-		mark("litter" if i % 3 else "black1", Vector3(dice.randf_range(-11, 11), 0.325, dice.randf_range(-37, -32.4)), Vector3.UP, 1.6, 1.6, i)
+		mark("litter" if i % 3 else "black1", Vector3(dice.randf_range(-11, 11), 0.325, dice.randf_range(-35.4, -32.2)), Vector3.UP, 1.6, 1.6, i)
 	_bandstand(Vector3(-11, 0, -13))
 	_swings(Vector3(11.5, 0, -13.2))
 	for x: float in [-3.6, 3.6]:
@@ -736,6 +738,83 @@ func _eatery() -> void:
 	room = ""
 
 
+# ---------------------------------------------------------------- the health center
+## In front the room where the nurse saw people, and behind a wall the one where she worked: scripts/bagakay/health_center.gd.
+func _health() -> void:
+	var a := HEALTH
+	var out := Color(0.80, 0.88, 0.84)
+	var inside := Color(0.80, 0.90, 0.86)
+	walls(a, 3.0, 0.18, "stucco", "plaster", out, inside, {"s": [[0.7, 2.3, 0.95, 2.2], [2.9, 4.0, 0, 2.2], [6.2, 8.2, 0.95, 2.2]], "w": [[2.1, 3.9, 0.75, 2.2]]})
+	flat(a.grow(-0.09), 0.02, "tiles", Color(0.92, 0.98, 0.96))
+	flat(a.grow(-0.09), 2.98, "plaster", Color(0.76, 0.78, 0.74), true)
+	gable(a, 3.0, 4.6, true, 0.6, "roof", Color(0.72, 0.86, 0.78), "stucco", out)
+	box(Vector3(33.6, 2.72, 28.18), Vector3(4.6, 0.86, 0.12), "wood", Color(0.5, 0.44, 0.4))
+	mark("health", Vector3(33.6, 2.72, 28.25), Vector3.BACK, 4.2)
+	mark("potnote", Vector3(32.86, 1.5, 28.1), Vector3.BACK, 0.52)
+	door("Health", Vector3(31.95, 0, 28.01), 0.0, 1.1, 1, "wood", Color(0.56, 0.68, 0.64), doors)
+	_grille(Vector3(30.0, 1.575, 28.01), 1.6, 1.25)
+	_grille(Vector3(35.7, 1.575, 28.01), 2.0, 1.25)
+	# The west window: they pulled her out through its bars. For him they are too close.
+	for i in 7:
+		var z := 22.72 + 0.26 * i
+		var bent: float = [0.0, -0.05, -0.16, 0.0, 0.16, 0.05, 0.0][i]
+		if i != 3:
+			bar([Vector3(28.58, 0.75, z), Vector3(28.58 - absf(bent), 1.45, z + bent), Vector3(28.58, 2.2, z)], 0.014, "paint", DARK, 5)
+	bar([Vector3(28.58, 2.2, 23.5), Vector3(28.45, 1.9, 23.45), Vector3(28.2, 1.7, 23.3)], 0.014, "paint", DARK, 5)
+	solid(Vector3(28.59, 1.5, 23.5), Vector3(0.10, 1.5, 1.8))
+	for i in 9:
+		box(Vector3(28.05 + 0.09 * (i % 5), 0.03, 22.8 + 0.17 * i), Vector3(0.09, 0.012, 0.05 + 0.02 * (i % 3)), "glass", Color(1.5, 1.6, 1.7), {"turn": Basis(Vector3.UP, i * 1.7)})
+	mark("veins", Vector3(28.5, 1.0, 22.0), Vector3.LEFT, 1.5, 1.5)
+	mark("black1", Vector3(28.69, 0.5, 23.5), Vector3.RIGHT, 1.1, 0.7)
+	room = "health"
+	wall(Vector2(34.2, 20.68), Vector2(34.2, 27.92), 0, 3.0, 0.14, "plaster", "plaster", inside, inside, [[4.6, 5.7, 0, 2.2]])
+	door("Lab", Vector3(34.13, 0, 25.83), PI / 2.0, 1.1, 1, "wood", Color(0.80, 0.84, 0.80), doors, Vector2(0.16, 0))
+	# A bed pushed away from the window, a pleated screen that fell over, a desk, a cabinet, a bench to wait on.
+	var iron := Color(0.78, 0.80, 0.80)
+	for x: float in [30.72, 31.48]:
+		for z: float in [21.0, 22.7]:
+			bar([Vector3(x, 0, z), Vector3(x, 0.62, z)], 0.02, "paint", iron, 6)
+	box(Vector3(31.1, 0.62, 21.85), Vector3(0.84, 0.05, 1.85), "paint", iron, {"leave": ""})
+	box(Vector3(31.1, 0.71, 21.85), Vector3(0.80, 0.13, 1.80), "cloth", Color(0.88, 0.88, 0.82))
+	box(Vector3(31.1, 0.82, 21.2), Vector3(0.52, 0.10, 0.32), "cloth", Color(0.94, 0.93, 0.88))
+	solid(Vector3(31.1, 0.4, 21.85), Vector3(0.84, 0.8, 1.85))
+	mark("black1", Vector3(31.1, 0.78, 22.3), Vector3.UP, 0.7, 0.7)
+	for i in 3:
+		box(Vector3(29.35 + 0.5 * i, 0.05 + 0.03 * i, 25.1 + 0.14 * i), Vector3(0.05, 0.03, 1.5), "paint", iron, {"turn": Basis(Vector3.UP, 0.3)})
+	box(Vector3(29.9, 0.06, 25.25), Vector3(1.0, 0.015, 1.4), "cloth", Color(0.72, 0.82, 0.80), {"turn": Basis(Vector3.UP, 0.3)})
+	box(Vector3(33.7, 0.74, 23.4), Vector3(0.78, 0.05, 1.6), "wood", WOOD, {"leave": ""})
+	for z: float in [22.75, 24.05]:
+		box(Vector3(33.72, 0.36, z), Vector3(0.66, 0.72, 0.36), "wood", WOOD.darkened(0.1))
+	solid(Vector3(33.7, 0.4, 23.4), Vector3(0.78, 0.8, 1.6))
+	candle(Vector3(33.85, 0.77, 22.85), 0.12)
+	candles.append([Vector3(33.3, 1.35, 23.0), 1.7, 6.0])
+	box(Vector3(33.6, 0.95, 21.0), Vector3(0.95, 1.9, 0.5), "paint", Color(0.86, 0.90, 0.90), {"solid": true})
+	box(Vector3(33.6, 1.3, 21.26), Vector3(0.80, 1.0, 0.02), "glass")
+	mark("redcross", Vector3(33.6, 1.62, 21.27), Vector3.BACK, 0.3)
+	mark("eyes", Vector3(29.6, 1.65, 20.68), Vector3.BACK, 0.62)
+	_bench(Vector3(29.75, 0, 27.55), PI)
+	mark("veins", Vector3(29.5, 0.035, 23.5), Vector3.UP, 1.7, 1.7)
+	mark("black1", Vector3(30.2, 0.036, 23.3), Vector3.UP, 1.5, 0.9, 0.4)
+	mark("litter", Vector3(32.6, 0.035, 24.6), Vector3.UP, 1.5, 1.5, 0.7)
+	# Where she worked: a long table with three glasses over a burner, an ice box, a shelf.
+	box(Vector3(37.0, 0.88, 24.2), Vector3(0.74, 0.05, 2.6), "paint", iron, {"leave": ""})
+	for z: float in [23.0, 25.4]:
+		box(Vector3(37.0, 0.43, z), Vector3(0.66, 0.86, 0.06), "paint", iron)
+	solid(Vector3(37.0, 0.46, 24.2), Vector3(0.74, 0.92, 2.6))
+	for i in 3:
+		var at := Vector3(37.02, 0.905, 23.6 + 0.34 * i)
+		bar([at, at + Vector3(0, 0.10, 0), at + Vector3(0, 0.15, 0), at + Vector3(0, 0.24, 0)], [0.07, 0.06, 0.022, 0.022], "glass", Color(1.7, 1.9, 1.9), 9)
+	bar([Vector3(37.0, 0.905, 24.9), Vector3(37.0, 1.03, 24.9)], [0.05, 0.02], "paint", Color(0.62, 0.52, 0.28), 8)
+	box(Vector3(36.95, 0.93, 25.2), Vector3(0.24, 0.05, 0.32), "paper")
+	box(Vector3(36.95, 0.72, 21.25), Vector3(0.8, 1.44, 0.72), "paint", Color(0.90, 0.92, 0.92), {"solid": true})
+	bar([Vector3(36.52, 0.7, 21.0), Vector3(36.52, 1.1, 21.0)], 0.018, "paint", DARK, 5)
+	_shelf(Vector3(35.2, 0, 20.98), Vector3(1.5, 1.65, 0.5), "goods")
+	candle(Vector3(36.85, 0.905, 23.2), 0.12)
+	candles.append([Vector3(36.4, 1.5, 23.5), 1.7, 5.5])
+	mark("litter", Vector3(35.6, 0.035, 26.6), Vector3.UP, 1.3, 1.3)
+	room = ""
+
+
 # ---------------------------------------------------------------- behind the barangay hall
 ## It makes the light for main street. at: on the ground, at the wall. Its panel looks south.
 func _generator(at: Vector3) -> void:
@@ -822,7 +901,16 @@ func _closed_fronts() -> void:
 	_shut(Rect2(-58.5, 19.5, 9, 8.6), 3.4, "s", "", 0)
 	_shut(Rect2(-48.5, 20, 10, 8), 5.6, "s", "", 2)
 	_shut(Rect2(-37.5, 20.4, 9, 7.6), 3.4, "s", "", 0)
-	_shut(Rect2(28.5, 20.5, 9, 7.6), 3.4, "s", "", 2)
+	# Here stands the health center. The dice must fall as before, or the whole town would look different.
+	var kept := [faces, solids, hides, blocks_light]
+	faces = {}
+	solids = []
+	hides = []
+	_shut(HEALTH, 3.4, "s", "", 2)
+	faces = kept[0]
+	solids = kept[1]
+	hides = kept[2]
+	blocks_light = kept[3]
 	_shut(Rect2(38.5, 20.5, 9.5, 7.6), 5.6, "s", "", 1)
 	_shut(Rect2(49, 20, 10, 8), 3.4, "s", "", 0)
 	_shut(Rect2(-18.4, 17, 7.4, 11), 5.4, "s", "", 3)

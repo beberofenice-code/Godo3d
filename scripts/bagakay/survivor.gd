@@ -5,10 +5,17 @@ extends StaticBody3D
 
 signal arrived
 
-enum State { HIDES, STANDS, RUNS, SAFE, GONE }
+enum State { HIDES, STANDS, RUNS, SAFE, GONE, HANGS, FOLLOWS }
 
 const RUNS := 3.9
 const PACE := 3.0
+## Behind somebody: how near, how fast, how fast when far behind, and how often the way is looked for, in s.
+const KEEPS := 2.2
+const FOLLOWS := 3.4
+const CATCHES_UP := 5.6
+const LOOKS_EVERY := 0.35
+## So far behind there is no way: then there again, where nobody looks, in m.
+const LOST := 45.0
 const TURNS := 8.0
 const BLEND := 0.3
 const SKIN := preload("res://assets/characters/bagakay/body.tres")
@@ -18,11 +25,15 @@ var state := State.HIDES
 var ask := Callable()
 var does := Callable()
 var seat := Transform3D()
+## Sits down where it is, as long as this is true: only while following.
+var is_afraid := false
 
 var _way: PackedVector3Array = []
 var _moves: AnimationPlayer
 var _shape := CollisionShape3D.new()
 var _faces: Node3D
+var _stands_after: Node3D
+var _until_look := 0.0
 
 
 static func make(model: String, title: String, at: Vector3, facing: float) -> Survivor:
@@ -77,9 +88,73 @@ func stand_up(to: Node3D = null) -> void:
 		# Out of the bench.
 		global_position = seat.origin - seat.basis.z * 0.42
 	state = State.STANDS
+	_moves.speed_scale = 1.0
 	_faces = to
 	_tall(1.7)
 	_moves.play("Idle", BLEND)
+
+
+## In the nest.
+func hang() -> void:
+	state = State.HANGS
+	visible = true
+	_moves.play("Hangs")
+
+
+## Always behind this one, see scripts/bagakay/nest.gd.
+func follow(whom: Node3D) -> void:
+	state = State.FOLLOWS
+	visible = true
+	_faces = whom
+	is_afraid = false
+	_way.clear()
+	_tall(1.7)
+	collision_layer = LooseThings.REACH_LAYER
+	_moves.play("Idle", BLEND)
+
+
+## Along there, and then it stands and looks at this one.
+func go_along(way: PackedVector3Array, then: Node3D) -> void:
+	run_along(way)
+	_stands_after = then
+
+
+func stay_at(at: Vector3, to: Node3D) -> void:
+	visible = true
+	collision_layer = LooseThings.REACH_LAYER
+	global_position = at
+	stand_up(to)
+
+
+func _follow(delta: float) -> void:
+	var far := global_position.distance_to(_faces.global_position)
+	if is_afraid:
+		_way.clear()
+		_play_at("Cower", 1.0)
+		return
+	if far < KEEPS:
+		_way.clear()
+		_play_at("Idle", 1.0)
+		_turn(_faces.global_position - global_position, delta)
+		return
+	_until_look -= delta
+	if _until_look <= 0.0:
+		_until_look = LOOKS_EVERY
+		_way = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, _faces.global_position, true)
+		if far > LOST:
+			global_position = _way[-1] if not _way.is_empty() else _faces.global_position
+			_way.clear()
+	if _way.is_empty():
+		return
+	var speed := FOLLOWS if far < 5.0 else CATCHES_UP
+	_play_at("Walk", speed / PACE)
+	_go_on(speed * delta, delta)
+
+
+func _play_at(take: String, speed: float) -> void:
+	if _moves.current_animation != take:
+		_moves.play(take, BLEND)
+	_moves.speed_scale = speed
 
 
 ## The carpenter holds his arm out.
@@ -116,9 +191,24 @@ func be_gone() -> void:
 func _physics_process(delta: float) -> void:
 	if state == State.STANDS and _faces:
 		_turn(_faces.global_position - global_position, delta)
+	if state == State.FOLLOWS:
+		_follow(delta)
 	if state != State.RUNS:
 		return
-	var left := RUNS * delta
+	_go_on(RUNS * delta, delta)
+	if not _way.is_empty():
+		return
+	collision_layer = LooseThings.REACH_LAYER
+	if _stands_after:
+		_moves.speed_scale = 1.0
+		stand_up(_stands_after)
+		_stands_after = null
+		return
+	sit_down()
+	arrived.emit()
+
+
+func _go_on(left: float, delta: float) -> void:
 	while left > 0.0 and not _way.is_empty():
 		var to := _way[0] - global_position
 		if to.length() > left:
@@ -128,10 +218,6 @@ func _physics_process(delta: float) -> void:
 		left -= to.length()
 		global_position = _way[0]
 		_way.remove_at(0)
-	if _way.is_empty():
-		collision_layer = LooseThings.REACH_LAYER
-		sit_down()
-		arrived.emit()
 
 
 func _turn(to: Vector3, delta: float) -> void:

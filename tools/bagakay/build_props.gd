@@ -70,7 +70,125 @@ func _initialize() -> void:
 		_box(Vector3(0.078 + cos(a) * 0.028, 0.012, sin(a) * 0.028), Vector3(0.010, 0.010, 0.020), Color("a08c58"), Basis(Vector3.UP, -a))
 	_bar(Vector3(0.10, 0.008, 0), Vector3(0.19, 0.006, 0.06), 0.006, Color("a5382c"))
 	_end("church_key", 1.3)
+	_the_nest()
+	_pots()
 	quit()
+
+
+## What grew behind the pond. Its back is at z -1, where the wall is, and she hangs in the middle, open to +z.
+func _the_nest() -> void:
+	const BLACK := Color("17131b")
+	const GREY := Color("2b2430")
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 88
+	_begin()
+	# Arms out of the ground and up the wall, all of them round her.
+	for i in 26:
+		var a := lerpf(-0.35, PI + 0.35, i / 25.0) + dice.randf_range(-0.06, 0.06)
+		var near := Vector3(cos(a) * 0.62, 1.05 + sin(a) * 0.95, -0.42)
+		var far := Vector3(cos(a) * dice.randf_range(2.4, 3.9), maxf(0.0, 0.9 + sin(a) * dice.randf_range(2.2, 3.4)), -0.95 if sin(a) > 0.15 else dice.randf_range(-0.7, 0.9))
+		var bow := Vector3(0, dice.randf_range(-0.25, 0.35), dice.randf_range(0.10, 0.5))
+		_limb(near, far, bow, dice.randf_range(0.10, 0.17), 0.035, BLACK if i % 3 else GREY, dice)
+	# A ring of it, that holds the arms together.
+	for ring: Array in [[0.70, 1.02, 0.12], [1.35, 1.7, 0.075], [2.1, 2.45, 0.055]]:
+		for i in 22:
+			var a := lerpf(-0.5, PI + 0.5, i / 22.0)
+			var b := lerpf(-0.5, PI + 0.5, (i + 1) / 22.0)
+			var way := func(at: float, k: int) -> Vector3: return Vector3(cos(at) * ring[0], maxf(0.03, 1.02 + sin(at) * ring[1]), -0.50 - 0.12 * ring[0] + 0.10 * sin(k * 2.4))
+			_box_between(way.call(a, i), way.call(b, i + 1), ring[2] * (1.0 + 0.3 * sin(i * 1.7)), BLACK)
+	# What it stands on.
+	for i in 16:
+		var a := i * TAU / 16.0
+		_ball(Vector3(cos(a) * dice.randf_range(0.3, 1.7), 0.0, -0.35 + sin(a) * dice.randf_range(0.2, 0.7)), Vector3(0.42, dice.randf_range(0.10, 0.26), 0.34), BLACK if i % 2 else GREY, dice)
+	_end("nest")
+	# Across her. It sags a little.
+	_begin()
+	for k in 3:
+		_limb(Vector3(-0.80, 0.02 * k, -0.24), Vector3(0.80, 0.05 - 0.02 * k, -0.24), Vector3(0, -0.10 + 0.05 * k, 0.46), 0.052 - 0.010 * k, 0.050 - 0.010 * k, BLACK, dice, 10)
+	_end("strand")
+	# It feeds the nest.
+	_begin()
+	_ball(Vector3.ZERO, Vector3(0.40, 0.46, 0.36), GREY, dice, 11, 8)
+	for i in 9:
+		var a := i * TAU / 9.0
+		_limb(Vector3(cos(a) * 0.05, sin(a) * 0.05, 0.36), Vector3(cos(a) * 0.62, sin(a) * 0.66, -0.12), Vector3(cos(a), sin(a), 0.9) * 0.24, 0.05, 0.022, BLACK, dice, 6)
+	_end("knot")
+	# Six pieces on a desk.
+	_begin()
+	for i in 6:
+		var at := Vector3(-0.17 + 0.17 * (i % 3), 0.002 + 0.001 * i, -0.09 + 0.18 * (i / 3))
+		var turn := Basis(Vector3.UP, dice.randf_range(-0.5, 0.5))
+		_box(turn.inverse() * at, Vector3(0.14, 0.002, 0.15), Color("d9cfa6"), turn)
+		for k in 4:
+			_box(turn.inverse() * at + Vector3(0, 0.002, -0.05 + 0.033 * k), Vector3(0.10 - 0.02 * (k % 2), 0.001, 0.008), Color("39444e") if k else Color("8f3026"), turn)
+	_end("torn_page")
+	# What she had to cut bandages with.
+	_begin()
+	for s: float in [-1.0, 1.0]:
+		_bar(Vector3(-0.02, 0.010 + 0.004 * s, 0), Vector3(0.12, 0.010 + 0.004 * s, 0.016 * s), 0.009, Color("b9c2c6"))
+		_bar(Vector3(-0.02, 0.010 + 0.004 * s, 0), Vector3(-0.09, 0.010 + 0.004 * s, -0.022 * s), 0.008, Color("9aa4a8"))
+		for i in 8:
+			var a := i * TAU / 8.0
+			_box(Vector3(-0.115 + cos(a) * 0.024, 0.010, -0.030 * s + sin(a) * 0.020), Vector3(0.008, 0.008, 0.018), Color("9aa4a8"), Basis(Vector3.UP, -a))
+	_end("scissors", 1.35)
+
+
+## Three of them stand before the health center. Two have died of thirst.
+func _pots() -> void:
+	const CLAY := Color("a05a3c")
+	for kind in 3:
+		var dice := RandomNumberGenerator.new()
+		dice.seed = 5 + kind
+		_begin()
+		_turned(Transform3D.IDENTITY, [[0.0, 0.0], [0.0, 0.10], [0.22, 0.15], [0.22, 0.17], [0.27, 0.17], [0.27, 0.14], [0.23, 0.13], [0.23, 0.0]], CLAY)
+		_turned(Transform3D.IDENTITY, [[0.236, 0.13], [0.24, 0.0]], Color("33261c"))
+		match kind:
+			0:
+				for i in 11:
+					var a := i * TAU / 11.0
+					var out := Vector3(cos(a), 0, sin(a)) * dice.randf_range(0.18, 0.32)
+					_limb(Vector3(0, 0.23, 0), out + Vector3.UP * dice.randf_range(0.16, 0.30), Vector3(0, 0.16, 0), 0.014, 0.030, Color("7a6238") if i % 3 else Color("5f4a2c"), dice, 4)
+			1:
+				for i in 5:
+					var a := i * 1.3
+					var top := Vector3(cos(a) * 0.12, dice.randf_range(0.44, 0.60), sin(a) * 0.12)
+					_limb(Vector3(cos(a) * 0.04, 0.23, sin(a) * 0.04), top, Vector3(0.02, 0, 0.02), 0.012, 0.010, Color("6a6338"), dice, 4)
+					_ball(top + Vector3(0.03, -0.03, 0), Vector3(0.05, 0.04, 0.05), Color("7c3f38"), dice, 6, 4)
+			2:
+				_ball(Vector3(0, 0.40, 0), Vector3(0.095, 0.21, 0.095), Color("4f7a4a"), dice, 10, 7)
+				_limb(Vector3(0.07, 0.38, 0), Vector3(0.17, 0.52, 0.02), Vector3(0.05, -0.03, 0), 0.07, 0.055, Color("56834f"), dice, 5)
+				for i in 26:
+					var a := i * 2.4
+					var y := 0.28 + 0.24 * fmod(i * 0.37, 1.0)
+					var r := 0.098 * sqrt(maxf(0.0, 1.0 - pow((y - 0.40) / 0.21, 2.0)))
+					_bar(Vector3(cos(a) * r, y, sin(a) * r), Vector3(cos(a) * (r + 0.03), y + 0.008, sin(a) * (r + 0.03)), 0.004, Color("e6e0c0"))
+				_ball(Vector3(0.0, 0.62, 0.0), Vector3(0.04, 0.03, 0.04), Color("d8576a"), dice, 7, 4)
+		_end(["pot_fern", "pot_flowers", "pot_cactus"][kind])
+
+
+## Bowed, and thinner or thicker toward its end.
+func _limb(from: Vector3, to: Vector3, bow: Vector3, wide: float, ends: float, color: Color, dice: RandomNumberGenerator, parts := 7) -> void:
+	var last := from
+	for i in parts:
+		var t := (i + 1.0) / parts
+		var next := from.lerp(to, t) + bow * sin(t * PI)
+		_box_between(last, next, lerpf(wide, ends, t) * dice.randf_range(0.85, 1.2), color)
+		last = next
+
+
+func _ball(at: Vector3, size: Vector3, color: Color, dice: RandomNumberGenerator, sides := 8, rings := 5) -> void:
+	var all := []
+	for j in rings + 1:
+		var ring := []
+		for k in sides:
+			var a := (k + 0.5 * (j % 2)) * TAU / sides
+			var wide := sin(PI * j / rings)
+			ring.append(at + Vector3(cos(a) * wide, cos(PI * j / rings), sin(a) * wide) * size * (dice.randf_range(0.86, 1.12) if wide > 0.01 else 1.0))
+		all.append(ring)
+	for j in rings:
+		for k in sides:
+			var next := (k + 1) % sides
+			_quad([all[j + 1][k], all[j][k], all[j][next], all[j + 1][next]], color.lightened(0.06 * ((j + k) % 2)))
 
 
 func _begin() -> void:

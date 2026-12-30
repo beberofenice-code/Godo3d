@@ -98,7 +98,10 @@ The numbers are those of the thirty below. Between them there are still gaps.
 - **9, the carinderia.** Somebody knocks in there. The cook and the driver of a jeepney sit in the kitchen, and the door is nailed shut from outside. Three boards, four pulls each, and five of them come meanwhile. It was the carpenter who nailed it: "Now I cannot get in to you."
 - **10, the carpenter.** He was scratched three days ago, and black lines climb up his arm. In the light of the flashlight they draw back to the hand. So it fears the light, but light alone does not make it leave. Nicole's friend was there when it began.
 - **11 and 12, two houses.** Nicole's friend tells what happened. In her bathroom are the black mirror and her wristband from Waipu Hospital. Then it rings at that very door.
-- **22, the park.** She stands in the street. The key of the church lies in the case of the Stormglass, and she comes after him. He can hide under cars and jeepneys.
+- **13, the health center.** Nobody stands at Nicole's door: it has gone to the health center, where the nurse is alone. The key lies under one of three flower pots, the one she never waters. Inside, the bars of the window are bent outward and nobody is left. On the desk lies her page in six pieces: how a vaccine could be made, from something cold, something black, and the blood of somebody who was near and stayed well.
+- **14, the nest.** A black trail leads up the East Street, through the park and round the pond. Behind the water, at the wall, grows a nest with three knots that glow. In the light of the flashlight they shut. As long as one is open, more come: seven at most, three at once.
+- **15, the nurse.** Five strands hold her. They can only be cut while the light has turned them gray. She walks back behind him, sits down when they are near, and at her table she says what she needs. Then it rings at the door.
+- **22, the park.** Nicole stands in the street, at the health center. The key of the church lies in the case of the Stormglass, and she comes after him. He can hide under cars and jeepneys.
 - **25 to 27, the church.** He shuts the doors, bars the side door and rings the bell. The six who still live come running, and what is left of the town comes with them.
 - **29, Nicole.** She breaks the doors. Three times the bell goes through her. Then her friend speaks to her, and she goes. It is quiet, until it rings at the church door.
 
@@ -134,9 +137,9 @@ That is what the maker of the game wants. **The list below is a proposal** that 
 | 10 | The carpenter was scratched, and black lines climb up the arm: find out what it is | story | there |
 | 11 | Find Nicole's friend | rescue | there |
 | 12 | Nicole's house: the mirror and her wristband from Waipu Hospital | puzzle | there |
-| 13 | Open the health center, and read how a vaccine is made there | puzzle | new |
-| 14 | The nurse has been carried off: follow the drag marks to the nest behind the pond | fight | new |
-| 15 | Cut the nurse out of the nest, and bring her back | rescue | new |
+| 13 | Open the health center, and read how a vaccine is made there | puzzle | there |
+| 14 | The nurse has been carried off: follow the drag marks to the nest behind the pond | fight | there |
+| 15 | Cut the nurse out of the nest, and bring her back | rescue | there |
 | | **The vaccine** | | |
 | 16 | First part: cold bottles out of the ice box of the store, before they get warm | puzzle | new |
 | 17 | Second part: a black splinter from a large one that the Stormglass has turned to glass | fight | new |
