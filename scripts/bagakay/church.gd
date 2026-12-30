@@ -55,6 +55,7 @@ var _beam: MeshInstance3D
 var _side_beam: MeshInstance3D
 var _dose: Use
 var _has_told_shot := false
+var _shakes: Tween
 
 
 func lay_out() -> void:
@@ -134,6 +135,7 @@ func _bang(door: DoubleDoor) -> void:
 	if player.global_position.distance_to(door.global_position) < 12.0:
 		player.jolt(Vector3(0.015, 0.01, 0.015))
 	var shakes := create_tween()
+	_shakes = shakes
 	for leaf: String in ["LeafLeft", "LeafRight"]:
 		var one: Node3D = door.get_node_or_null(leaf)
 		if one:
@@ -360,6 +362,9 @@ func break_in() -> void:
 			return
 		_bang(door)
 		await pause([1.6, 1.1, 0.7][i])
+		if door.is_open:
+			# On the host's phone she is in already.
+			return
 	if is_inside_tree():
 		SharedWorld.agree(self, "she_enters", [Bagakay.id_of(_level.nearest(FRONT))])
 
@@ -368,6 +373,8 @@ func she_enters(who: int) -> void:
 	var door := _level.door("Church")
 	Sounds.at(door, "door_burst", DoubleDoor.MIDDLE, 4.0, 60.0)
 	_beam.visible = false
+	if _shakes:
+		_shakes.kill()
 	door.holds_them = false
 	door.open()
 	var her := _level.nicole

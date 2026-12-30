@@ -7,7 +7,7 @@ extends TownPart
 ##
 ## Twice nobody comes for a moment, after three and after six minutes, and once more before the giant. There it saves.
 
-const ORDERS := ["begin", "last_ones", "take_breath", "go_on", "call_giant", "give_up", "open_locker", "open_box"]
+const ORDERS := ["begin", "last_ones", "take_breath", "go_on", "call_giant", "give_up", "open_locker", "open_box", "win"]
 
 enum Stage { IDLE, WAVES, LAST_ONES, BREATH, GIANT }
 
@@ -333,8 +333,11 @@ func _on_called() -> void:
 
 
 func _on_won() -> void:
-	if stage != Stage.GIANT:
-		return
+	if stage == Stage.GIANT:
+		SharedWorld.agree(self, "win")
+
+
+func win() -> void:
 	for one in alive():
 		one.go_away()
 	_end()

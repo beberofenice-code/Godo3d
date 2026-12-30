@@ -167,6 +167,10 @@ func lets_go(_far: float) -> bool:
 	return false
 
 
+func is_resting() -> bool:
+	return false
+
+
 func _pose() -> int:
 	return maxi(1, POSES.find(String(_animations.current_animation)))
 

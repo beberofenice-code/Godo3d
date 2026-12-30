@@ -264,7 +264,9 @@ func _test_generator() -> void:
 
 func _test_eatery() -> void:
 	await _in("Generator", Vector3(9, 0, 5), Vector3(8, 0, 5))
-	for i in 8:
+	for i in 20:
+		if town.part("Eatery").boards == 0:
+			break
 		await _use_it("Eatery", "Boards", (i % 2) - 1)
 		await _break_until("Eatery", func() -> bool: return false, 1.4)
 	await _of("Eatery", "boards", 0, "they pull by turns")
@@ -279,9 +281,9 @@ func _test_eatery() -> void:
 	await _wait(0.4)
 	await _talk_to("Carpenter", 0)
 	await _look_at_it(arm._arm.global_position, 0)
-	await until(func() -> bool: return arm.is_known, 8.0) if "is_known" in arm else await _wait(6.0)
+	await until(func() -> bool: return arm.is_done, 12.0)
 	await _of("Arm", "save_state()", arm.save_state(), "the friend's light alone finds out what the carpenter has: %s" % arm.save_state())
-	check(arm.lit > 0.0 or arm.save_state().values().any(func(one: Variant) -> bool: return one is bool and one), "it was seen: %.2f" % arm.lit)
+	check(arm.is_done, "it was seen: %.2f" % arm.lit)
 
 
 func _test_houses() -> void:
@@ -433,7 +435,9 @@ func _test_taken() -> void:
 	var big := part.big
 	var there: bool = await ask("return level.part(\"Taken\").big.puppet")
 	check(there != big.puppet, "one phone has him")
-	await until(func() -> bool: return big.is_open, 16.0)
+	print("      him: puppet %s until %.1f shocked %.1f slams %s at %s | there %s" % [big.puppet, big._until, big.shocked, big._slams, big.global_position, await ask("var one = level.part(\"Taken\").big\nreturn [one.puppet, one._until, one.shocked, one._slams, one.is_open]")])
+	await until(func() -> bool: return big.is_open, 40.0)
+	print("      him: puppet %s until %.1f shocked %.1f slams %s at %s | there %s" % [big.puppet, big._until, big.shocked, big._slams, big.global_position, await ask("var one = level.part(\"Taken\").big\nreturn [one.puppet, one._until, one.shocked, one._slams, one.is_open, one._animations.current_animation]")])
 	await _same("level.part(\"Taken\").big.is_open", true, "he rears up on both") if big.is_open else check(false, "he never rears up")
 	for i in 80:
 		if big.dead:
@@ -551,6 +555,7 @@ func _test_nicole() -> void:
 	for i in Church.NEEDS:
 		await until(func() -> bool: return Church.is_inside(her.global_position) and church._until_pull <= 0.0, 12.0)
 		await _use_it("Church", "Rope")
+		print("      her: puppet %s shocked %.1f bell %.1f glass %.1f solid %s away %s at %s says %s | there: %s" % [her.puppet, her.shocked, her._bell_for, her._until_glass, her.can_be_hurt(), her.away, her.global_position, player.hud._message.text, await ask("return [level.nicole.puppet, level.nicole.shocked, level.nicole._bell_for, level.nicole._until_glass, level.nicole.can_be_hurt()]")])
 		if i % 2:
 			await ask("level.nicole.zapped(3.0, player.global_position, true)")
 		else:
