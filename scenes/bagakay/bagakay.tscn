@@ -27,6 +27,11 @@
 [ext_resource type="PackedScene" path="res://scenes/bagakay/page_screen.tscn" id="p_page"]
 [ext_resource type="PackedScene" path="res://scenes/bagakay/ice_screen.tscn" id="p_ice"]
 [ext_resource type="Script" path="res://scripts/bagakay/vaccine.gd" id="p_vaccine"]
+[ext_resource type="Script" path="res://scripts/bagakay/cure.gd" id="p_cure"]
+[ext_resource type="Script" path="res://scripts/bagakay/taken.gd" id="p_taken"]
+[ext_resource type="Script" path="res://scripts/bagakay/sick.gd" id="p_sick"]
+[ext_resource type="Script" path="res://scripts/bagakay/ride.gd" id="p_ride"]
+[ext_resource type="PackedScene" path="res://scenes/bagakay/mix_screen.tscn" id="p_mix"]
 [ext_resource type="Script" path="res://scripts/bagakay/houses.gd" id="p_houses"]
 [ext_resource type="Script" path="res://scripts/bagakay/park.gd" id="p_park"]
 [ext_resource type="Script" path="res://scripts/bagakay/church.gd" id="p_church"]
@@ -67,6 +72,8 @@ player = NodePath("../Player")
 [node name="PageScreen" parent="." instance=ExtResource("p_page")]
 
 [node name="IceScreen" parent="." instance=ExtResource("p_ice")]
+
+[node name="MixScreen" parent="." instance=ExtResource("p_mix")]
 
 [node name="Streets" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("p_streets")
@@ -118,6 +125,22 @@ player = NodePath("../Player")
 
 [node name="Church" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("p_church")
+player = NodePath("../Player")
+
+[node name="Cure" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("p_cure")
+player = NodePath("../Player")
+
+[node name="Taken" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("p_taken")
+player = NodePath("../Player")
+
+[node name="Sick" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("p_sick")
+player = NodePath("../Player")
+
+[node name="Ride" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("p_ride")
 player = NodePath("../Player")
 
 [node name="Hiding" type="Node3D" parent="." node_paths=PackedStringArray("player")]

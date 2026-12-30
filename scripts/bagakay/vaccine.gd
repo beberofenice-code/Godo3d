@@ -42,7 +42,6 @@ const SHE_WALKS := 1.35
 const WINDOW := Vector3(9.8, 1.5, 28.0)
 const HUM := preload("res://assets/characters/bagakay/sounds/nicole_hum.wav")
 
-const RINGS_AFTER := 20.0
 
 var stage := Stage.BEFORE
 var tin_is_out := false
@@ -261,7 +260,7 @@ func at_the_table() -> void:
 		Stage.BRING:
 			_finish()
 		Stage.DONE:
-			_level.talk(["The nurse: \"I set up the table. You get out of the street.\""])
+			(_level.part("Cure") as Cure).at_the_table()
 
 
 func _finish() -> void:
@@ -271,15 +270,8 @@ func _finish() -> void:
 	Sounds.on(player, "take")
 	_level.talk(["The nurse: \"Cold. Black. And blood. I have waited so long to see these three on one table.\"",
 		"The nurse: \"Look. The blood goes round the splinter, and it does not turn. It knows it already.\"",
-		"The nurse: \"Then there is hope for this town. Give me time to mix it.\""])
-	_level.checkpoint("the health center")
-	_ring_later(RINGS_AFTER)
-
-
-func _ring_later(seconds: float) -> void:
-	await pause(seconds)
-	if is_inside_tree():
-		_nest().ring()
+		"The nurse: \"Then there is hope for this town. Come here. I pour, and you count.\""])
+	(_level.part("Cure") as Cure).begin()
 
 
 # ---------------------------------------------------------------- 17, the large one
@@ -453,8 +445,7 @@ func next_step() -> GoalKeeper.Step:
 		Stage.BRING:
 			return GoalKeeper.Step.new("bring", 18, "Bring all of it to the nurse", "To her table in the health center.")
 		Stage.DONE:
-			if not _nest().has_rung:
-				return GoalKeeper.Step.new("nurse_table", 18, "Listen to the nurse", "She has all she needs now.")
+			pass
 	return null
 
 
@@ -488,5 +479,3 @@ func after_resume() -> void:
 		player.items.erase(SPLINTER)
 	if stage <= Stage.BLACK and not big.away:
 		big.go_away()
-	if stage == Stage.DONE and not nest.has_rung:
-		_ring_later(6.0)

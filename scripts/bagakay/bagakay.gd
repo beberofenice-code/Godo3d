@@ -11,7 +11,7 @@ const OPENING := "res://scenes/clip/bagakay_story.tscn"
 const MAP := preload("res://assets/bagakay/map.png")
 ## The size of the map picture: x, z, wide, deep.
 const AREA := Rect2(-62, -44, 124, 84)
-const PARTS: Array[String] = ["Streets", "Store", "Hardware", "School", "Generator", "Eatery", "Arm", "Houses", "Health", "Nest", "Vaccine", "Park", "Church", "Hiding"]
+const PARTS: Array[String] = ["Streets", "Store", "Hardware", "School", "Generator", "Eatery", "Arm", "Houses", "Health", "Nest", "Vaccine", "Cure", "Taken", "Sick", "Ride", "Park", "Church", "Hiding"]
 const TAR := Color("0c0a10")
 const WELCOME := "Nicole's friend had called you: \"Something is wrong with her. Go to the park first. There is a weapon at the monument, and a light on the bandstand.\""
 const COLD := "Harry: \"It is noon, and it is as cold and dark as a cellar.\""
@@ -111,7 +111,7 @@ func _ready() -> void:
 	for title in PARTS:
 		part(title).lay_out()
 	_player.wounds.died.connect(_on_died)
-	(part("Church") as Church).over.connect(_on_over)
+	(part("Ride") as Ride).over.connect(_on_over)
 	saving.find_all()
 	if SaveGame.resuming:
 		saving.resume()
@@ -257,6 +257,12 @@ func _on_died() -> void:
 	await get_tree().create_timer(DEAD_FOR - BLACK_AFTER, false).timeout
 	if not saving.go_back():
 		get_tree().reload_current_scene()
+
+
+## Somebody he was to save is lost: from the last place on, once more.
+func go_back_soon() -> void:
+	if is_deadly:
+		_on_died()
 
 
 func _on_over() -> void:

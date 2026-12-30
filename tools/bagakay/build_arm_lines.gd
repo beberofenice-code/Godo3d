@@ -1,16 +1,24 @@
 extends SceneTree
-## The black lines on the arm of the carpenter, laid onto his skin: assets/bagakay/arm_lines.res, in the space of the bone.
-## Run it again after tools/build_bagakay_people.py carpenter:
+## The black lines on an arm, laid onto it: assets/bagakay/arm_lines.res for the carpenter, one more for thinner arms, in
+## the space of the bone. Run it again after tools/build_bagakay_people.py:
 ##   godot --headless --path . -s tools/bagakay/build_arm_lines.gd
 
-const OUT := "res://assets/bagakay/arm_lines.res"
+const OUT := "res://assets/bagakay/arm_lines%s.res"
+## The others need them in the church: scripts/bagakay/sick.gd.
+const WHO := {"carpenter": "", "cook": "_slim"}
 const LINES := 6
 const STEPS := 26
 const ABOVE := 0.002
 
 
 func _initialize() -> void:
-	var body: Node3D = load("res://assets/characters/bagakay/carpenter.glb").instantiate()
+	for who: String in WHO:
+		_draw_on(who, OUT % WHO[who])
+	quit()
+
+
+func _draw_on(who: String, to: String) -> void:
+	var body: Node3D = load("res://assets/characters/bagakay/%s.glb" % who).instantiate()
 	root.add_child(body)
 	var bones: Skeleton3D = body.find_children("*", "Skeleton3D", true, false)[0]
 	var shown: MeshInstance3D = body.find_children("*", "MeshInstance3D", true, false)[0]
@@ -62,5 +70,4 @@ func _initialize() -> void:
 					tool.add_vertex(p[0])
 			last = now
 	var made := tool.commit()
-	print(made.get_aabb(), " ", error_string(ResourceSaver.save(made, OUT)))
-	quit()
+	print(made.get_aabb(), " ", error_string(ResourceSaver.save(made, to)))

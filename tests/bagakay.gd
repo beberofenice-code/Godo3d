@@ -4,7 +4,7 @@ extends SceneTree
 ##   (parts: start, things, ways, hides, bell, fight, store, code, school, houses, her_ways, park, church, end, saved, death, few, cards, clip, storm, shots, she_glass, old_save, aim, generator, eatery, sick, health, nest, nurse)
 
 const LEVEL := "res://scenes/bagakay/bagakay.tscn"
-const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "end", "saved", "death", "few", "cards", "clip", "storm", "shots", "she_glass", "old_save", "aim", "generator", "eatery", "sick", "health", "nest", "nurse", "ice", "big", "blood"]
+const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "saved", "death", "few", "cards", "clip", "storm", "shots", "she_glass", "old_save", "aim", "generator", "eatery", "sick", "health", "nest", "nurse", "ice", "big", "blood", "mix", "boils", "dose", "knocks", "jeep", "last", "vaccines", "she_cracks", "ride", "old_cure"]
 const EYE := 1.6
 
 var level: Bagakay
@@ -418,10 +418,12 @@ func _test_houses() -> void:
 func _done_to(last: String) -> void:
 	if level.gun == null:
 		_armed()
-	for title: String in ["Store", "Hardware", "School", "Generator", "Eatery", "Arm", "Houses", "Health", "Nest", "Vaccine"]:
-		level.part(title).load_state({"tin": true, "taken": 4.0, "left": true, "key": true, "read": true, "moved": [false, false, true], "stage": Nest.Stage.DONE, "soft": [-1.0, -1.0, -1.0, -1.0, -1.0], "rung": true, "walked": 60.0, "surprised": 2, "open": true, "told": true, "looked": true, "on": true, "free": true, "shown": true, "done": true})
+	for title: String in ["Store", "Hardware", "School", "Generator", "Eatery", "Arm", "Houses", "Health", "Nest", "Vaccine", "Cure", "Taken"]:
+		level.part(title).load_state({"tin": true, "taken": 4.0, "left": true, "key": true, "read": true, "moved": [false, false, true], "stage": Nest.Stage.DONE, "soft": [-1.0, -1.0, -1.0, -1.0, -1.0], "rung": true, "walked": 60.0, "surprised": 2, "found": 2, "open": true, "told": true, "looked": true, "on": true, "free": true, "shown": true, "done": true})
 		if title == "Vaccine":
 			level.part(title).stage = Vaccine.Stage.DONE
+		if title in ["Cure", "Taken"]:
+			level.part(title).stage = Cure.Stage.DONE if title == "Cure" else Taken.Stage.DONE
 		if title == "Hardware":
 			level.door("SchoolGate").open(true)
 		if title == last:
@@ -904,9 +906,8 @@ func _test_blood() -> void:
 	level.door("Health").open(true)
 	level.door("Lab").open(true)
 	check(await _use(nest.nurse), "to her table")
-	check(part.stage == Vaccine.Stage.DONE and not player.items.has("friends_blood") and _step() == "nurse_table", "she has all of it: " + _step())
-	check(await _wait_for(func() -> bool: return nest.has_rung, 30.0), "it rings")
-	check(level.doorbell._last.distance_to(HealthCenter.DOOR) < 0.5 and _step() == "street", "at this door: " + _step())
+	check(part.stage == Vaccine.Stage.DONE and not player.items.has("friends_blood") and _step() == "mix", "she has all of it: " + _step())
+	check(not nest.has_rung and level.part("Cure").stage == Cure.Stage.MIX, "and now they mix it")
 
 
 ## There is room for her on the street, in the park and into the church, and none in the houses.
@@ -922,25 +923,48 @@ func _test_her_ways() -> void:
 
 func _test_park() -> void:
 	await _load()
-	_done_to("Vaccine")
+	_done_to("Cure")
 	var part: ParkChase = level.part("Park")
 	var her := level.nicole
 	check(_step() == "street", "out on the street: " + _step())
-	await _go(Vector3(32, 0, 29.4), -PI / 2.0)
+	await _go(Vector3(-36, 0, 3.5), 0.0)
 	check(part.stage == ParkChase.Stage.CHASE and not her.away, "she stands in the street")
 	check(her.global_position.distance_to(player.global_position) > 9.0, "%.1f m from him" % her.global_position.distance_to(player.global_position))
 	check(await _wait_for(func() -> bool: return her.state == Hunter.State.HUNT, 9.0), "and comes after him")
 	check(_step() == "church_key", "to the monument: " + _step())
 	check(_way(her.global_position, Vector3(2.6, 0, -2), level._tall_map) > 0.0, "she has a way to the park")
-	# He runs through the alley to the monument. She goes the same way.
-	await _go(Vector3(2.6, 0, -2), 0.0)
+	await _go(Vector3(-14, 0, -3), 0.0)
 	her.hear(player.global_position, 200.0)
-	check(await _wait_for(func() -> bool: return her.global_position.z < 6.0, 40.0), "she comes through the alley: %s" % her.global_position)
+	check(await _wait_for(func() -> bool: return her.global_position.x > -34.0, 40.0), "she comes along the street: %s" % her.global_position)
 	her.hurt(6.0, player.global_position)
 	her.hurt(6.0, player.global_position)
 	await _wait(30)
 	check(not her.dead and not her.away, "nothing kills her")
 	check(await _use(level.get_node("ChurchKey")), "he takes the key at the monument")
+	var taken: Taken = level.part("Taken")
+	check(part.stage == ParkChase.Stage.AWAY and taken.stage == Taken.Stage.LISTEN, "she lets go of him")
+	check(_step() == "knocking0" and level.someone("Keeper").state == Survivor.State.GONE, "the storekeeper is gone: " + _step())
+	check(await _wait_for(func() -> bool: return her.away, 40.0), "and she is gone")
+	check(await _wait_for(func() -> bool: return SaveGame.exists(), 5.0), "saved")
+	level.saving.go_back()
+	await _wait(30)
+	level = current_scene
+	player = level.get_node("Player")
+	check(level.part("Park").stage == ParkChase.Stage.AWAY and _step() == "knocking0" and level.someone("Keeper").state == Survivor.State.GONE, "and it goes on from there: " + _step())
+
+
+## She is back, and he runs into the church.
+func _test_last() -> void:
+	await _load()
+	_done_to("Taken")
+	var part: ParkChase = level.part("Park")
+	var her := level.nicole
+	part.stage = ParkChase.Stage.AWAY
+	player.items.append(ParkChase.KEY)
+	await _go(Vector3(33, 0, 1.5), PI / 2.0)
+	check(await _wait_for(func() -> bool: return part.stage == ParkChase.Stage.LAST and not her.away, 9.0), "she is back")
+	check(her.global_position.distance_to(player.global_position) > 12.0, "%.1f m from him" % her.global_position.distance_to(player.global_position))
+	check(await _wait_for(func() -> bool: return her.state != Hunter.State.PATROL and her.velocity.length() > 1.0, 9.0), "and comes after him")
 	check(_step() == "church", "into the church: " + _step())
 	her.turn_up(Vector3(-4, 0, -9), 0.0)
 	await _go(Vector3(-29.2, 0, -23), PI / 2.0)
@@ -959,8 +983,220 @@ func _test_park() -> void:
 	check(SaveGame.exists(), "saved")
 
 
+## Six pourings, and then the flame.
+func _test_mix() -> void:
+	await _load()
+	_done_to("Vaccine")
+	var part: Cure = level.part("Cure")
+	part.begin()
+	level.door("Health").open(true)
+	level.door("Lab").open(true)
+	await _wait(5)
+	check(_step() == "mix", "to the table: " + _step())
+	var screen: MixScreen = level.get_node("MixScreen")
+	check(await _use(level.someone("Nurse")), "he talks to the nurse")
+	await _wait(40)
+	check(screen.is_open() and player.frozen, "at the table")
+	var tap := func(i: int) -> void:
+		var at := Vector2(MixScreen.Table.AT[i], 300)
+		await _finger_at(screen.table, at, true)
+		await _finger_at(screen.table, at, false)
+	await tap.call(0)
+	await tap.call(2)
+	check(screen.parts == [5, 0, 3], "poured by hand: %s" % [screen.parts])
+	screen.again.pressed.emit()
+	check(screen.parts == [8, 0, 0], "and all over again")
+	for one: Array in [[0, 1], [1, 2], [2, 0], [1, 2], [0, 1], [1, 2]]:
+		await tap.call(one[0])
+		await tap.call(one[1])
+	check(screen.step == MixScreen.Step.HEAT and screen.parts[1] == 4, "four parts after six: %s" % [screen.parts])
+	screen.step_back()
+	await _wait(5)
+	level.someone("Nurse").interact(player)
+	await _wait(40)
+	check(screen.step == MixScreen.Step.HEAT, "what is poured stays poured")
+	var button := screen.table.gas_button().get_center()
+	await _finger_at(screen.table, button, true)
+	check(screen.is_open_gas, "the gas is on as long as he holds it")
+	await _wait_for(func() -> bool: return screen.heat > 0.95, 5.0)
+	check(screen.done < 0.2, "too hot does not count")
+	var used := 0
+	for i in 60 * 40:
+		if screen.step != MixScreen.Step.HEAT:
+			break
+		# A thumb that is a little late.
+		if i % 12 == 0:
+			screen.is_open_gas = screen.heat + screen._speed * 0.25 < 0.63
+		used = i
+		await physics_frame
+	check(screen.step == MixScreen.Step.DONE, "warm enough after %.1f s" % (used / 60.0))
+	check(await _wait_for(func() -> bool: return part.stage == Cure.Stage.HOLD, 4.0) and not player.frozen, "it boils")
+	check(_step() == "boil", "hold them off: " + _step())
+
+
+func _test_boils() -> void:
+	await _load()
+	_done_to("Vaccine")
+	var part: Cure = level.part("Cure")
+	part.begin()
+	level.door("Health").open(true)
+	level.door("Lab").open(true)
+	part._on_mixed()
+	await _go(Vector3(35.4, 0, 25.6), 0.0)
+	check(part.is_fighting() and not level.is_quiet(), "not saved meanwhile")
+	var most := 0
+	var came := 0
+	var was_lit := 0
+	var near := 0
+	for i in 60 * 170:
+		player.wounds.count = 0
+		most = maxi(most, part.alive().size())
+		if part.is_beside_her():
+			near += 1
+		if i % 40 == 0:
+			for one in part.alive():
+				if one.global_position.distance_to(player.global_position) < 3.4:
+					_kill(one)
+					one.struck(level.gun._storm, false)
+					came += 1
+		if not part.is_lit and i % 60 == 0:
+			player.frozen = false
+			await _use(part.get_node("Flame"))
+			await _go(Vector3(35.4, 0, 25.6), 0.0)
+			was_lit += 1
+		if part.stage != Cure.Stage.HOLD:
+			break
+		await physics_frame
+	check(part.stage == Cure.Stage.GIVE, "it is ready")
+	check(most <= Cure.AT_ONCE and came >= 5, "%d came, never more than %d at once, beside her for %.1f s" % [came, most, near / 60.0])
+	check(was_lit == 2, "twice the flame went out: %d" % was_lit)
+	check(player.items.has(Cure.DOSES) and _step() == "dose", "he has the vaccine: " + _step())
+	# Alone it does not go on.
+	part.stage = Cure.Stage.HOLD
+	part.boiled = 0.1
+	part.outs = 2
+	await _go(Vector3(5, 0, 33), 0.0)
+	await _wait(60)
+	check(part.boiled == 0.1, "while he is away nothing boils")
+
+
+func _test_dose() -> void:
+	await _load()
+	_done_to("Vaccine")
+	level.part("Nest").has_rung = false
+	var part: Cure = level.part("Cure")
+	part.stage = Cure.Stage.GIVE
+	level.give(Cure.DOSES)
+	level.door("Hardware").open(true)
+	level.door("StockRoom").unlock()
+	level.door("StockRoom").open(true)
+	level.someone("Carpenter").stand_up(player)
+	await _wait(10)
+	check(await _use(level.someone("Carpenter")), "he reaches the carpenter")
+	await _wait(100)
+	var arm: CarpenterArm = level.part("Arm")
+	check(float(arm._paint.get_shader_parameter("grown")) > 0.5, "the lines are up")
+	check(await _wait_for(func() -> bool: return part.stage == Cure.Stage.DONE, 9.0), "they go")
+	check(float(arm._paint.get_shader_parameter("grown")) < 0.0, "all of them")
+	check(await _wait_for(func() -> bool: return level.part("Nest").has_rung, 25.0), "it rings")
+	check(level.doorbell._last.distance_to(Cure.DOOR) < 0.5 and _step() == "street", "at his door: %s, he is at %s" % [_step(), player.global_position])
+	await _wait(20)
+	check(SaveGame.exists() and SaveGame.read().lantern == "the hardware store", "saved")
+
+
+func _taken() -> Taken:
+	_done_to("Cure")
+	level.part("Park").stage = ParkChase.Stage.AWAY
+	player.items.append(ParkChase.KEY)
+	level.part("Taken").begin()
+	return level.part("Taken")
+
+
+func _test_knocks() -> void:
+	await _load()
+	var part := await _taken()
+	await _go(Vector3(0, 0, -17), 0.0)
+	var heard := {}
+	for i in 60 * 24:
+		if part._voice.playing:
+			heard[part._voice.global_position.snapped(Vector3.ONE)] = true
+		await physics_frame
+	check(heard.size() == 2, "it rings at two doors: %d" % heard.size())
+	check(level.doorbell.is_silent, "and nowhere else")
+	for pair: Array in Taken.DOORS:
+		for at: Vector3 in pair:
+			check(_way(Vector3(0, 0, -17), NavigationServer3D.map_get_closest_point(level.get_world_3d().navigation_map, at * Vector3(1, 0, 1))) > 0.0 \
+					and NavigationServer3D.map_get_closest_point(level.get_world_3d().navigation_map, at * Vector3(1, 0, 1)).distance_to(at * Vector3(1, 0, 1)) < Taken.FINDS - 1.5, "he can get to the door at %s" % at)
+	var on := func(at: Vector3) -> Vector3: return NavigationServer3D.map_get_closest_point(level.get_world_3d().navigation_map, at * Vector3(1, 0, 1))
+	await _go(on.call(Taken.DOORS[0][1]), 0.0)
+	await _wait(10)
+	check(part.found == 0 and part._was_wrong and part.alive().size() == 1, "at the wrong one somebody comes")
+	_kill(part.alive()[0])
+	await _go(on.call(Taken.DOORS[0][0]), 0.0)
+	await _wait(10)
+	check(part.found == 1 and _step() == "knocking1", "the first: " + _step())
+	await _go(on.call(Taken.DOORS[1][0]), 0.0)
+	await _wait(10)
+	check(part.found == 2 and _step() == "knocking2", "the second: " + _step())
+	check(part.big.away, "nobody at the jeepney yet")
+	await _go(Vector3(22, 0, -3), -PI / 2.0)
+	await _wait(10)
+	check(part.stage == Taken.Stage.FIGHT and not part.big.away and _step() == "night_driver", "he wakes: " + _step())
+
+
+func _test_jeep() -> void:
+	await _load()
+	var part := await _taken()
+	part.found = 2
+	await _go(Vector3(22, 0, -3), -PI / 2.0)
+	await _wait(120)
+	var big := part.big
+	check(part.stage == Taken.Stage.FIGHT, "it begins")
+	var at := big.global_position
+	_look(big.middle())
+	await _wait(3)
+	check(level.gun._aimed_at(player.head.global_position, -player.head.global_basis.z, 0.05) == big, "nothing is in the way of a bolt")
+	big.is_open = false
+	big._until = 9.0
+	big.hurt(5.5, player.global_position)
+	var bent := big.wounds
+	check(bent < 2.0, "bent over he hardly feels it: %.1f" % bent)
+	big._until = 0.0
+	await _wait(5)
+	check(big.is_open and part.alive().size() in [1, 2], "he blows the horn, and one comes")
+	big.hurt(5.5, player.global_position)
+	check(big.wounds - bent >= 5.4, "now it hurts: %.1f" % (big.wounds - bent))
+	await _go(part.jeepney.global_transform * Vector3(0, 0, -4.4), 0.0)
+	_look(big.middle())
+	player.wounds.count = 0
+	big.is_open = false
+	big._until = 9.0
+	check(await _wait_for(func() -> bool: return player.is_floored(), 5.0), "too near, and his arm meets him")
+	check(big.global_position.distance_to(at) < 0.05, "he does not leave his jeepney")
+	await _wait_for(func() -> bool: return not player.frozen, 6.0)
+	big.is_open = true
+	big._until = 9.0
+	big.hurt(60.0, player.global_position)
+	big.struck(level.gun._storm, true)
+	check(big.dead, "he breaks")
+	for one in part.guests:
+		if not one.away and not one.dead:
+			_kill(one)
+	check(await _wait_for(func() -> bool: return part.stage == Taken.Stage.FREE, 9.0), "it is quiet")
+	check(_step() == "pull_out", "and now: " + _step())
+	for i in Taken.PULLS:
+		check(await _use(part.get_node("PullOut")), "he pulls (%d)" % (i + 1))
+		await _wait(50)
+	check(part.stage == Taken.Stage.DONE and level.someone("Keeper").state == Survivor.State.STANDS, "the storekeeper is out")
+	await _go(Vector3(5, 0, -20), 0.0)
+	await _wait(5)
+	level.part("Park")._until_back = 60.0
+	check(await _wait_for(func() -> bool: return SaveGame.exists() and SaveGame.read().lantern == "Main Street", 5.0), "saved")
+	check(await _wait_for(func() -> bool: return level.someone("Keeper").global_position.distance_to(Taken.COLD_ROOM) < 0.6, 25.0), "and he runs home")
+
+
 func _in_church() -> Church:
-	_done_to("Nest")
+	_done_to("Taken")
 	level.part("Park").load_state({"stage": ParkChase.Stage.DONE})
 	var church: Church = level.part("Church")
 	church.load_state({"stage": Church.Stage.READY, "side": true})
@@ -1002,32 +1238,166 @@ func _test_church() -> void:
 	check(await _use(church.get_node("FrontBar")), "he bars the front doors")
 	await _wait(60)
 	check(church.stage == Church.Stage.BARRED and church._beam.visible and not level.door("Church").is_open, "barred")
-	check(await _wait_for(func() -> bool: return church.stage == Church.Stage.NICOLE and not level.nicole.away, 20.0), "and she breaks them")
-	check(level.door("Church").is_open, "the doors are open")
+	check(await _wait_for(func() -> bool: return church.stage == Church.Stage.SICK, 20.0), "and now those who are sick")
+	check(await _wait_for(func() -> bool: return SaveGame.exists(), 5.0), "saved")
+	check(await _wait_for(func() -> bool: return _step() == "sick", 5.0), "goal: " + _step())
 
 
-func _test_end() -> void:
-	await _load()
+func _seated() -> Church:
 	var church := await _in_church()
 	for one: Array in Church.COMING:
 		var who := level.someone(one[0])
 		who.seat = Transform3D(Basis(Vector3.UP, PI / 2.0), one[3])
 		who.sit_down(true)
+	return church
+
+
+func _test_vaccines() -> void:
+	await _load()
+	var church := await _seated()
+	var part: Sick = level.part("Sick")
+	level.give(Cure.DOSES)
+	church._begin_sick()
+	check(await _wait_for(func() -> bool: return part.is_on, 4.0), "it begins")
+	check(part.left() == Sick.SICK and part.cases.size() == 5, "four of five are sick")
+	await _wait(10)
+	# The light holds them back.
+	var worst: Sick.Case = null
+	for one in part.cases:
+		if one.is_sick and (worst == null or one.grown > worst.grown):
+			worst = one
+	check(await _face(worst.who), "his hand reaches %s" % worst.title)
+	check(worst.arm.get_child(0).mesh.get_aabb().size.y > 0.2, "the lines are on the arm")
+	if not player.flashlight.visible:
+		player.switch_light(true)
+	_look(worst.arm.global_position)
+	var was := worst.grown
+	await _wait(60)
+	check(worst.grown < was, "his light pushes the lines back")
+	player.switch_light(false)
+	var began := Engine.get_physics_frames()
+	var order := part.cases.duplicate()
+	order.sort_custom(func(a: Sick.Case, b: Sick.Case) -> bool: return a.grown > b.grown)
+	for one: Sick.Case in order:
+		check(await _use(one.who), "he looks at %s" % one.title)
+		await _wait(60)
+		if not one.is_sick:
+			check(one.who.get_prompt(player) == "", "%s is well" % one.title)
+			continue
+		check(await _use(one.who), "and gives it to %s" % one.title)
+		await _wait(170)
+		check(one.goes >= 0.0, "%s has it" % one.title)
+	check(part.is_done and part.left() == 0, "all four in %.0f s" % ((Engine.get_physics_frames() - began) / 60.0))
+	check(await _wait_for(func() -> bool: return church.stage == Church.Stage.NICOLE and not level.nicole.away, 40.0), "and she breaks the doors")
+	check(level.door("Church").is_open and player.items.has(Cure.DOSES), "the doors are open, and one dose is left")
+	# Too late.
+	part.begin()
+	await _wait(5)
+	for one in part.cases:
+		if one.is_sick:
+			one.grown = 1.09
+			break
+	check(await _wait_for(func() -> bool: return part._failed, 4.0), "whoever is not helped is lost")
+
+
+func _test_she_cracks() -> void:
+	await _load()
+	var church := await _seated()
+	level.give(Cure.DOSES)
 	church._break_in()
 	var her := level.nicole
 	await _wait_for(func() -> bool: return not her.away, 12.0)
-	for i in 3:
+	level.gun.loaded = 2
+	level.gun.spare = 0
+	await _wait(5)
+	check(level.gun.spare + level.gun.loaded >= 30, "somebody throws him a cell")
+	her.struck(level.gun._storm, true)
+	check(church.cracks == 0, "without the bell the shot does nothing")
+	await _wait(150)
+	for i in Church.NEEDS:
 		check(await _wait_for(func() -> bool: return church._until_pull <= 0.0 and Church.is_inside(her.global_position) and her.global_position.distance_to(Church.ROPE) < 9.0, 30.0), "she comes to him (%d)" % (i + 1))
 		player.wounds.count = 0
 		church.get_node("Rope").interact(player)
 		await _wait(20)
-		check(her.shocked > 0.0 and church.pulls == i + 1, "the bell goes through her")
-	check(church.stage == Church.Stage.QUIET, "it is quiet")
-	check(await _wait_for(func() -> bool: return her.away, 45.0), "she hears her friend, and goes")
-	check(await _wait_for(func() -> bool: return church.stage == Church.Stage.OVER, 30.0), "then it rings at the church")
+		check(her.shocked > 0.0, "the bell goes through her")
+		her.hurt(Stormglass.BIG, player.global_position)
+		her.struck(level.gun._storm, true)
+		check(church.cracks == i + 1, "and the shot cracks it")
+		await _wait(60)
+	check(await _wait_for(func() -> bool: return her.kneels, 6.0) and _step() == "last_dose", "she kneels: " + _step())
+	await _wait(60)
+	check(not her.away and await _use(church.get_node("LastDose")), "he gives her the last dose")
+	check(church.stage == Church.Stage.QUIET and not player.items.has(Cure.DOSES), "it is gone")
+	check(await _wait_for(func() -> bool: return level.people.has("Nicole"), 30.0) and her.away, "it breaks off her")
+	check(await _wait_for(func() -> bool: return church.stage == Church.Stage.OVER and not player.frozen, 30.0), "she is Nicole again")
+	check(level.part("Ride").stage == Ride.Stage.WAITS and _step() == "horn", "and now away: " + _step())
+	check(await _wait_for(func() -> bool: return SaveGame.exists() and int(SaveGame.read().states.Ride.stage) == Ride.Stage.WAITS, 5.0), "saved")
+	level.saving.go_back()
+	await _wait(30)
+	level = current_scene
+	player = level.get_node("Player")
+	check(level.part("Ride").stage == Ride.Stage.WAITS and level.people.has("Nicole") and _step() == "horn", "and it goes on from there: " + _step())
+
+
+func _test_ride() -> void:
+	await _load()
+	var church := await _seated()
+	church.stage = Church.Stage.OVER
+	church._make_her(Vector3(-38, 0.02, -23), 0.0)
+	var part: Ride = level.part("Ride")
+	part.begin()
+	await _go(Vector3(-30, 0, -21), -PI / 2.0)
+	check(await _wait_for(func() -> bool: return part.stage == Ride.Stage.BACKS, 15.0), "the jeepney comes")
+	check(level.someone("Driver").get_parent() == part.jeepney, "the driver sits in it")
+	# In its way.
+	await _go(Vector3(-21.6, 0, -14), 0.0)
+	await _wait(60 * 9)
+	check(part.stage == Ride.Stage.BACKS and part.jeepney.global_position.z > -14.0, "it waits when he stands behind it: %.1f" % part.jeepney.global_position.z)
+	await _go(Vector3(-25.5, 0, -22), -PI / 2.0)
+	check(await _wait_for(func() -> bool: return part.stage == Ride.Stage.BOARD, 15.0), "and stops before the church")
+	check(await _wait_for(func() -> bool: return part.aboard.size() == 7, 20.0), "seven get in: %d" % part.aboard.size())
+	check(_step() == "ride", "and he is last: " + _step())
+	check(await _use(part.get_node("GetIn")), "he gets in")
+	check(part.stage == Ride.Stage.RIDES and player.frozen, "off they go")
+	var from := level.doorbell.rings
+	check(await _wait_for(func() -> bool: return part.part_done() > 0.5, 40.0), "through Main Street")
+	check(level.doorbell.rings - from >= 3, "it rings at %d doors" % (level.doorbell.rings - from))
+	check(await _wait_for(func() -> bool: return part._has_rung, 40.0), "at the gate it rings once more")
+	check(level.doorbell._last.distance_to(part.jeepney.global_position) < 4.0, "in the jeepney")
+	check(await _wait_for(func() -> bool: return part.stage == Ride.Stage.DONE, 12.0), "and that is all")
 	await _wait(120)
 	check(level.has_node("Closing") and level.get_node("Closing").over, "the end")
 	check(Progress.has_finished(Bagakay.MAP_ID), "it is written down that he has finished")
+
+
+## Saves of test 71: it had rung at the health center, or he was in the church already.
+func _test_old_cure() -> void:
+	await _load()
+	_done_to("Vaccine")
+	level.part("Nest").has_rung = true
+	await _go(Vector3(33, 0, 24), 0.0)
+	level.saving.save_at("the health center", Bagakay.NAME)
+	var data := SaveGame.read()
+	for title in ["Cure", "Taken", "Sick", "Ride"]:
+		data.states.erase(title)
+	SaveGame.write(data)
+	level.saving.go_back()
+	await _wait(30)
+	level = current_scene
+	player = level.get_node("Player")
+	check(_step() == "mix" and level.part("Park").stage == ParkChase.Stage.BEFORE, "one from before goes on at the nurse's table: " + _step())
+	check(level.someone("Nurse").global_position.distance_to(Cure.SHE_STANDS) < 0.1, "she stands there")
+	data.states.Park.stage = ParkChase.Stage.DONE
+	data.states.Church.stage = Church.Stage.READY
+	data.states.Church.side = true
+	SaveGame.write(data)
+	level.saving.go_back()
+	await _wait(30)
+	level = current_scene
+	player = level.get_node("Player")
+	check(_step() == "bell", "one from the church goes on there: " + _step())
+	check(level.part("Cure").stage == Cure.Stage.DONE and level.part("Taken").stage == Taken.Stage.DONE, "and all before it is done")
+	check(player.items.has(Cure.DOSES), "he has the vaccine")
 
 
 func _test_saved() -> void:

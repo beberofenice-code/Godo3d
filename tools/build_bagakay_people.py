@@ -129,7 +129,7 @@ def huddles(who):
 
 CAST = {
     'nicole_before': (lambda: {'Nicole': dressed(woman('nicole', True, skin='#c69c7e', hair='#1c1413', top='#b99f66', skirt='#4a5a6c', leg='#b98f73', shoe='#6a4a38', inner='#e0d6bd', lip='#a5524a', brow='#1c1413', eye='#2c1d18'), coat='#b99f66'), 'Stain': stain('#c69c7e', 1.0)},
-                      {'Walk': walk, 'Sit': sit, 'Talks': talks, 'Sees': sees, 'Huddles': huddles}, 9),
+                      {'Cower': cower, 'Idle': idle, 'Walk': walk, 'Sit': sit, 'Talks': talks, 'Sees': sees, 'Huddles': huddles}, 9),
     'friend': (lambda: {'Friend': dressed(man(False, plain=True, SCRUBS='#6f8f86', SKIN='#b88a6c', HAIR='#201613', CLOG='#4a3a30', SOLE='#2a221c', UNDER='#c9c2ae'), '#6f8f86', '#46505e')}, GAME | {'Listens': listens, 'Wonders': wonders, 'Knocks': knocks}, 9),
     'keeper': (lambda: {'Keeper': dressed(man(False, plain=True, SCRUBS='#8f5a4a', SKIN='#a87a5c', HAIR='#3a3532', CLOG='#2a2a2c', UNDER='#e0dccc'), '#8f5a4a', '#4a4a46')}, GAME, 0),
     'carpenter': (lambda: {'Carpenter': dressed(man(False, plain=True, beard='#9c978c', SCRUBS='#6d6f58', SKIN='#9c6f52', HAIR='#8d887e', CLOG='#3a2a1e', UNDER='#b8b09a'), '#6d6f58', '#5a4c3e')}, GAME | {'Shows': shows}, 0),

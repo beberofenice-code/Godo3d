@@ -59,6 +59,13 @@ func _open() -> void:
 
 
 func _tell() -> void:
+	var cure: Cure = _level.part("Cure")
+	if cure.is_due():
+		cure.give()
+		return
+	if cure.stage == Cure.Stage.DONE:
+		_level.talk(["The carpenter: \"Look at it. Only an arm. I will come when the bell rings, and I will run.\""])
+		return
 	if (_level.part("Arm") as CarpenterArm).tell():
 		return
 	if has_told:

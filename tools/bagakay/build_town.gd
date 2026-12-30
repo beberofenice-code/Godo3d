@@ -42,10 +42,24 @@ func _initialize() -> void:
 	_health()
 	await put_up({"eatery": 16.0, "health": 16.0, "church": 24.0, "school": 20.0, "store": 18.0, "hardware": 18.0, "hers": 14.0, "nextdoor": 14.0})
 	_floor()
+	_solid_jeepney()
 	var made := PackedScene.new()
 	made.pack(scene)
 	print(OUT, " ", error_string(ResourceSaver.save(made, OUT, ResourceSaver.FLAG_COMPRESS)))
 	quit()
+
+
+## The driver's own jeepney is a model of its own, tools/bagakay/build_jeepney.gd: it drives in the end. Here is only what is
+## solid of it, until then: scripts/bagakay/taken.gd. Its hood is low, for what has grown out of it.
+func _solid_jeepney() -> void:
+	var body := add(StaticBody3D.new(), "Jeepney")
+	body.transform = Transform3D(Basis(Vector3.UP, 1.2), Vector3(31.5, 0, -1.6))
+	for one: Array in [[Vector3(0, 0.55, -1.7), Vector3(1.8, 1.2, 1.3)], [Vector3(0, 1.0, 0.75), Vector3(1.9, 2.1, 3.6)]]:
+		var shape := BoxShape3D.new()
+		shape.size = one[1]
+		var part: CollisionShape3D = add(CollisionShape3D.new(), "Box", body)
+		part.shape = shape
+		part.position = one[0]
 
 
 func _floor() -> void:
@@ -1081,7 +1095,6 @@ func _post(at: Vector3) -> void:
 
 
 func _streets() -> void:
-	_jeepney(Vector3(31.5, 0, -1.6), 1.2, Color(0.72, 0.32, 0.24))
 	_jeepney(Vector3(-12.5, 0, 2.0), -1.9, Color(0.28, 0.48, 0.42))
 	_jeepney(Vector3(10.5, 0, 33.8), 1.45, Color(0.70, 0.56, 0.26))
 	_tricycle(Vector3(48.5, 0, 2.6), 1.1, Color(0.30, 0.46, 0.62))

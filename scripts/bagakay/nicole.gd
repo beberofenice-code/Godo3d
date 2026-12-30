@@ -5,12 +5,16 @@ extends Sleepless
 ## makes her stop, see scripts/bagakay/church.gd. She is too tall for the doors of houses.
 
 signal went
+## The big shot, while the bell shook her.
+signal cracked
 
 ## She walks on a map of her own, tools/bagakay/bake_navigation.gd.
 const WAYS := preload("res://scenes/bagakay/navigation_tall.res")
 ## Her limbs meet him from so far, in m.
 const LIMBS := 2.5
-const BELL_HURTS := 4.2
+## So much lower she is on her knees, in m.
+const KNEELS := 0.66
+const BELL_HURTS := 6.0
 ## In a corner she would never come out of, in s.
 const GONE_AFTER := 20.0
 const SCREAMS_EVERY := 9.0
@@ -21,12 +25,15 @@ const GLASS := preload("res://assets/bagakay/glass.gdshader")
 
 ## She goes there and cares for nobody.
 var leaves_to := Vector3.INF
+## Bent down to the ground, and nothing makes her rise.
+var kneels := false
 
 var _then: Array[Vector3] = []
 var _leaves_for := 0.0
 var _until_scream := 0.0
 var _until_glass := 0.0
 var _glass_for := 0.0
+var _bell_for := 0.0
 var _glass: ShaderMaterial
 var _storm: StormEffects
 
@@ -95,8 +102,14 @@ func _enter(next: State) -> void:
 func _physics_process(delta: float) -> void:
 	_until_scream -= delta
 	_until_glass -= delta
+	_bell_for -= delta
 	if _glass_for > 0.0:
 		_wear_glass(delta)
+	if kneels and not away:
+		_animations.speed_scale = 0.0
+		_flare = 0.35 + 0.2 * sin(Time.get_ticks_msec() * 0.004)
+		_place_parts(delta)
+		return
 	if leaves_to != Vector3.INF and not away and shocked <= 0.0:
 		_leave(delta)
 		return
@@ -106,14 +119,24 @@ func _physics_process(delta: float) -> void:
 ## The bell goes through her.
 func shake(seconds := BELL_HURTS) -> void:
 	shock(seconds)
+	_bell_for = seconds
 	scream()
 
 
 ## Glass runs over her too, but she breaks out of it.
 func struck(storm: StormEffects, big: bool) -> void:
-	if not big or _until_glass > 0.0 or not can_be_hurt() or leaves_to != Vector3.INF:
+	var by_bell := _bell_for > 0.0
+	if not big or _until_glass > 0.0 and not by_bell or not can_be_hurt() or leaves_to != Vector3.INF:
 		return
 	_until_glass = GLASS_AGAIN
+	_bell_for = 0.0
+	_put_glass_on(storm)
+	shock(GLASS_HOLDS)
+	if by_bell:
+		cracked.emit()
+
+
+func _put_glass_on(storm: StormEffects) -> void:
 	_glass_for = GLASS_HOLDS
 	_storm = storm
 	_glass = ShaderMaterial.new()
@@ -121,7 +144,6 @@ func struck(storm: StormEffects, big: bool) -> void:
 	_glass.set_shader_parameter("from_y", 1.3)
 	for i in surface_materials.size():
 		_body_mesh().set_surface_override_material(i, _glass)
-	shock(GLASS_HOLDS)
 
 
 func _body_mesh() -> MeshInstance3D:
@@ -138,6 +160,34 @@ func _wear_glass(delta: float) -> void:
 	if not away:
 		_storm.crack(global_position, rotation.y)
 		scream()
+
+
+## She falls to her knees, and stays there.
+func kneel() -> void:
+	shocked = 0.0
+	still = true
+	kneels = true
+	velocity = Vector3.ZERO
+	_enter(State.PATROL)
+	_set_solid()
+	_animations.play("Rise")
+	_animations.seek(0.3, true)
+	# Her long legs are under her: nobody sees that they go into the floor.
+	create_tween().tween_property($Model, "position:y", -KNEELS, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+## All of the black on her turns to glass, and breaks. Who she was is told by scripts/bagakay/church.gd.
+func break_open(storm: StormEffects) -> void:
+	_put_glass_on(storm)
+	await get_tree().create_timer(GLASS_HOLDS - 0.15, false).timeout
+	if storm:
+		storm.shatter(global_position, rotation.y)
+	_glass_for = 0.0
+	for i in surface_materials.size():
+		_body_mesh().set_surface_override_material(i, surface_materials[i])
+	kneels = false
+	($Model as Node3D).position.y = 0.0
+	go_away()
 
 
 ## Along these places, and gone at the last one.

@@ -94,6 +94,34 @@ func stand_up(to: Node3D = null) -> void:
 	_moves.play("Idle", BLEND)
 
 
+## It cowers where it stands, as long as one of them is beside it.
+func set_afraid(on: bool) -> void:
+	if state == State.STANDS:
+		_play_at("Cower" if on else "Idle", 1.0)
+
+
+## Pulled together on the ground, or on a floor.
+func cower_at(at: Vector3, facing: float) -> void:
+	state = State.HIDES
+	visible = true
+	global_position = at
+	rotation.y = facing
+	_tall(1.1)
+	collision_layer = LooseThings.REACH_LAYER
+	_moves.speed_scale = 1.0
+	_moves.play("Cower")
+
+
+## In the jeepney, which drives: it sits still in it.
+func ride(place: Transform3D) -> void:
+	state = State.SAFE
+	visible = true
+	collision_layer = 0
+	transform = place
+	_moves.speed_scale = 1.0
+	_moves.play("Sit")
+
+
 ## In the nest.
 func hang() -> void:
 	state = State.HANGS
@@ -175,6 +203,7 @@ func run_along(way: PackedVector3Array) -> void:
 func sit_down(at_once := false) -> void:
 	state = State.SAFE
 	visible = true
+	collision_layer = LooseThings.REACH_LAYER
 	global_transform = seat
 	_tall(1.3)
 	_moves.speed_scale = 1.0

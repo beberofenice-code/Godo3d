@@ -147,3 +147,14 @@ def growl(seconds, pitch, rough):
 save('ice_slides', mix(.42, (unit(band(dice.normal(size=int(RATE * .3)), 1400, 6500) * np.sin(np.pi * t(.3) / .3) ** 2), 0, .45), (unit(np.sin(2 * np.pi * 1900 * t(.12)) * np.exp(-t(.12) * 60)), .26, .5), (clack(380, .1), .26, .9)), .6)
 save('big_roars', streets(growl(1.5, (62, 88, 104, 92, 58), .5), .3, 1.6), .95)
 save('big_step', mix(.6, (np.sin(2 * np.pi * (46 * t(.45) + 9 * np.exp(-t(.45) * 14))) * np.exp(-t(.45) * 11), 0, 1), (clack(240, .2), 0, .4), (unit(bits(8, .7))[:int(RATE * .4)], .04, .10)), .85, 'characters/bagakay')
+
+
+# ---- the jeepney
+def horn(seconds, at=1.):
+    s = t(seconds); p = 2 * np.pi * s * (1 + .004 * np.sin(2 * np.pi * 7 * s)); on = np.minimum(1, s * 60) * np.minimum(1, (seconds - s) * 30)
+    return on * sum(np.sin(p * f * at * h) / h ** .8 for f in (349, 440) for h in range(1, 9))
+
+
+save('jeep_horn', streets(horn(1.1), .3, 1.4), .8)
+save('jeep_calls', streets(mix(1.5, (horn(.28), 0, 1), (horn(.75), .45, 1)), .25, 1.4), .8)
+save('man_screams', band(streets(voice(1.7, (170, 330, 390, 350, 180), .35, 1.8), .6, 2.4), 150, 2600), .75)

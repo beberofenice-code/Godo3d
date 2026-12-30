@@ -2,7 +2,9 @@ class_name ParkChase
 extends TownPart
 ## Mission 1: in the park, on the steps of the monument, stands an open case with the Stormglass in it. As soon as he has
 ## it, it rings, and three of them come. On the bandstand lies a flashlight, still lit: he has none when he comes.
-## Mission 22: it rings at the health center, and she stands in the street. He needs the key of the church, which lies in that case, and she is behind him all the way. He can lose her: she is slower than he runs, and he can hide.
+## Mission 22: it rings at the hardware store, and she stands in the street. He needs the key of the church, which lies in that
+## case, and she is behind him all the way. He can lose her: she is slower than he runs, and he can hide. When he has it she
+## lets go of him, see scripts/bagakay/taken.gd. Mission 25: she is back, and he runs for the church.
 
 const KEY := "key_church"
 const LIGHT := "flashlight"
@@ -13,14 +15,20 @@ const KEY_AT := CASE_AT + Vector3(-0.28, 0.115, 0.10)
 const RINGS_AT := Vector3(-17.0, 1.4, -21.5)
 ## Those who come for him when he has it.
 const COME_FROM: Array[Vector3] = [Vector3(-16.6, 0, -21.5), Vector3(16.6, 0, -21.5), Vector3(-8, 0, -29.6)]
-const SHE_AT := Vector3(44.5, 0.0, 32.0)
+const SHE_AT := Vector3(-49.5, 0.0, 0.5)
+## And the second time, on the way to the church.
+const BACK_AT: Array[Vector3] = [Vector3(52, 0, 0), Vector3(23, 0, 14), Vector3(5, 0, 0)]
+const BACK_AFTER := 6.0
+## The street before the hardware store.
+const OUTSIDE := 5.4
 ## Whoever runs away from them may go on after so long, in s.
 const TRIES_FOR := 80.0
 const ROUND: PackedVector3Array = [Vector3(0, 0, 0), Vector3(-5, 0, -9), Vector3(-6, 0, -26), Vector3(6, 0, -26), Vector3(16, 0, -21), Vector3(5, 0, -9)]
 ## Out in the open she finds him again after so long, in s.
 const FINDS := 16.0
 
-enum Stage { BEFORE, CHASE, DONE }
+## AWAY: she has the storekeeper. LAST: she is back.
+enum Stage { BEFORE, CHASE, DONE, AWAY, LAST }
 
 var stage := Stage.BEFORE
 ## He has the Stormglass, and all who came for it are broken.
@@ -28,6 +36,7 @@ var is_tried := false
 var _tries_for := 0.0
 
 var _until_finds := FINDS
+var _until_back := BACK_AFTER
 var _key: Pickup
 var _gun: Pickup
 var _lamp: Pickup
@@ -45,6 +54,7 @@ func lay_out() -> void:
 	key.item = KEY
 	key.prompt = "Take the key of the church"
 	key.taken_message = "The key of the church. An old one, on a red string."
+	key.taken.connect(_on_key)
 	_show_key(false)
 
 
@@ -135,7 +145,7 @@ func first_step() -> GoalKeeper.Step:
 
 
 func is_fighting() -> bool:
-	return stage == Stage.CHASE or _level.gun != null and not is_tried
+	return stage in [Stage.CHASE, Stage.LAST] or _level.gun != null and not is_tried
 
 
 func _physics_process(delta: float) -> void:
@@ -145,9 +155,13 @@ func _physics_process(delta: float) -> void:
 		if all_dead() or _tries_for > TRIES_FOR:
 			is_tried = true
 			_level.checkpoint("the park")
-	if stage == Stage.BEFORE and (_level.part("Nest") as Nest).has_rung and player.global_position.z > 28.3 and not player.frozen:
+	if stage == Stage.BEFORE and (_level.part("Nest") as Nest).has_rung and player.global_position.z < OUTSIDE and not player.frozen:
 		_begin()
-	elif stage == Stage.CHASE:
+	elif stage == Stage.AWAY and (_level.part("Taken") as Taken).stage == Taken.Stage.DONE and not player.frozen:
+		_until_back -= delta
+		if _until_back <= 0.0:
+			_come_back()
+	elif stage in [Stage.CHASE, Stage.LAST]:
 		_until_finds -= delta
 		if _until_finds <= 0.0:
 			_until_finds = FINDS
@@ -164,9 +178,14 @@ func _begin() -> void:
 	her.walks = ROUND
 	her.turn_up(SHE_AT, atan2(SHE_AT.x - player.global_position.x, SHE_AT.z - player.global_position.z))
 	her.rise()
-	_level.talk(["The nurse, from the window: \"Run! To the church! Its key is in the gun case, in the park!\""])
+	_level.talk(["The carpenter, behind the door: \"Run! To the church! Its key is in the gun case, in the park!\""])
+	await _comes_after(Stage.CHASE)
+
+
+func _comes_after(its: Stage) -> void:
+	var her := _level.nicole
 	await pause(3.6)
-	if stage == Stage.CHASE and is_instance_valid(her):
+	if stage == its and is_instance_valid(her):
 		her.still = false
 		her.turn_up(her.global_position, her.rotation.y)
 		her.scream()
@@ -174,23 +193,57 @@ func _begin() -> void:
 		_level.doorbell.is_silent = false
 
 
+func _on_key() -> void:
+	if stage != Stage.CHASE:
+		return
+	stage = Stage.AWAY
+	_until_back = BACK_AFTER
+	(_level.part("Taken") as Taken).begin()
+
+
+func _come_back() -> void:
+	stage = Stage.LAST
+	_until_finds = FINDS
+	player.wounds.count = mini(player.wounds.count, 1)
+	var at := BACK_AT[0]
+	for one in BACK_AT:
+		var far := one.distance_to(player.global_position)
+		if far > 14.0 and far < 30.0:
+			at = one
+			break
+	var her := _level.nicole
+	her.patrol = ROUND
+	her.walks = ROUND
+	her.turn_up(at, atan2(at.x - player.global_position.x, at.z - player.global_position.z))
+	her.rise()
+	_level.talk(["Harry: \"There she is again. To the church!\""])
+	await _comes_after(Stage.LAST)
+
+
 ## He is in the church, and the doors are shut.
 func finish() -> void:
 	stage = Stage.DONE
+
+
+## Only while she is after him the doors of the church mean anything.
+func is_last() -> bool:
+	return stage == Stage.LAST
 
 
 func next_step() -> GoalKeeper.Step:
 	if stage == Stage.DONE or not (_level.part("Nest") as Nest).has_rung:
 		return null
 	if stage == Stage.BEFORE:
-		return GoalKeeper.Step.new("street", 22, "Lead it away from the nurse", "Out of the health center, onto the street. Be ready to run.")
-	if not player.items.has(KEY) and not _level.door("Church").was_opened:
+		return GoalKeeper.Step.new("street", 22, "Lead it away from the carpenter", "Out of the hardware store, onto Main Street. Be ready to run.")
+	if stage == Stage.CHASE:
 		return GoalKeeper.Step.new("church_key", 22, "Get the key in the weapon case", "At the monument in the park, north of Main Street. She is slower than you when you run. Get out of her sight and hide under a car if you need breath.").at_once()
-	return GoalKeeper.Step.new("church", 22, "Run into the church and shut the doors", "West of the park, behind the wall with the opening on Main Street.").at_once()
+	if stage == Stage.LAST:
+		return GoalKeeper.Step.new("church", 25, "Run into the church and shut the doors", "On the west street, west of the park. She is slower than you when you run.").at_once()
+	return null
 
 
 func save_state() -> Dictionary:
-	return {"stage": stage if stage != Stage.CHASE else Stage.BEFORE, "tried": is_tried}
+	return {"stage": Stage.BEFORE if stage == Stage.CHASE else Stage.AWAY if stage == Stage.LAST else stage, "tried": is_tried}
 
 
 func load_state(state: Dictionary) -> void:

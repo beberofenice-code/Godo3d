@@ -415,20 +415,7 @@ func _tell() -> void:
 	(_level.part("Vaccine") as Vaccine).begin()
 
 
-## When she has all of it, and so it goes on: scripts/bagakay/park.gd.
-func ring() -> void:
-	if has_rung:
-		return
-	_level.doorbell.ring(HealthCenter.DOOR, true)
-	await pause(2.4)
-	if not is_inside_tree():
-		return
-	has_rung = true
-	_level.talk(["The nurse: \"Do not open. Please.\"", "Harry: \"It knows that we are here. I lead it away from you.\""])
-	_level.checkpoint("the health center")
-
-
-## At the door of the health center.
+## For the last time: scripts/bagakay/cure.gd rings, and scripts/bagakay/park.gd goes on.
 var has_rung := false
 
 

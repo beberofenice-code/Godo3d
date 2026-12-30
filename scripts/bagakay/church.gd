@@ -1,12 +1,12 @@
 class_name Church
 extends TownPart
 ## Missions 25 to 29, the church. He shuts the doors on Nicole, bars the side door and rings the bell. Those who still live come
-## running, and what is left of the town comes with them. When all of them are in he bars the front doors. She breaks them. The
-## bell is what she cannot stand: three times, and she hears her friend, and goes. Then it is quiet, and it rings at the door.
+## running, and what is left of the town comes with them. When all of them are in he bars the front doors, and gives the sick
+## the vaccine, see scripts/bagakay/sick.gd. Then she breaks the doors. The bell shakes her, and while it does the big shot of
+## the Stormglass cracks the black on her: three times. She falls to her knees, and he gives her the last dose. How they leave,
+## scripts/bagakay/ride.gd tells.
 
-signal over
-
-enum Stage { BEFORE, SHUT_IN, READY, HOLD, SHUTS, BARRED, NICOLE, QUIET, OVER }
+enum Stage { BEFORE, SHUT_IN, READY, HOLD, SHUTS, BARRED, SICK, NICOLE, DOSE, QUIET, OVER }
 
 const INSIDE := Rect2(-54, -36, 23.6, 20.6)
 const ROPE := Vector3(-32.9, 0, -32.8)
@@ -29,14 +29,18 @@ const FROM: Array[Vector3] = [Vector3(-23, 0, -6), Vector3(-23, 0, -30), Vector3
 const AT_ONCE := 4
 const IN_ALL := 9
 const EVERY := 6.5
+const HER := "Nicole"
 ## The bell carries so far into her, in m.
 const BELL_REACHES := 26.0
 const BELL_RESTS := 5.5
-const ENDS := "THE END"
+## With less than one big shot left, somebody throws him a cell.
+const HELPS := 30
 
 var stage := Stage.BEFORE
 var side_barred := false
 var pulls := 0
+## So often the big shot has met her while the bell shook her.
+var cracks := 0
 var is_in: Array[String] = []
 
 var _since := 0.0
@@ -47,6 +51,8 @@ var _rope: MeshInstance3D
 var _bell := AudioStreamPlayer3D.new()
 var _beam: MeshInstance3D
 var _side_beam: MeshInstance3D
+var _dose: Use
+var _has_told_shot := false
 
 
 func lay_out() -> void:
@@ -69,6 +75,8 @@ func lay_out() -> void:
 	_beam.visible = false
 	_side_beam.visible = false
 	_level.door("Church").closed.connect(_on_shut)
+	_level.nicole.cracked.connect(_on_cracked)
+	(_level.part("Sick") as Sick).over.connect(_break_in)
 	var side := _level.door("ChurchSide")
 	side.bolted = true
 	side.bolt_side = -1.0
@@ -83,14 +91,14 @@ static func is_inside(at: Vector3) -> bool:
 
 
 func is_fighting() -> bool:
-	return stage in [Stage.HOLD, Stage.SHUTS, Stage.BARRED, Stage.NICOLE, Stage.QUIET]
+	return stage in [Stage.HOLD, Stage.SHUTS, Stage.BARRED, Stage.NICOLE, Stage.DOSE, Stage.QUIET]
 
 
 # ---------------------------------------------------------------- the doors
 
 ## He has shut them, from inside, and she is not in here with him.
 func _on_shut() -> void:
-	if stage != Stage.BEFORE or not is_inside(player.global_position) or is_inside(_level.nicole.global_position) and not _level.nicole.away:
+	if stage != Stage.BEFORE or not (_level.part("Park") as ParkChase).is_last() or not is_inside(player.global_position) or is_inside(_level.nicole.global_position) and not _level.nicole.away:
 		return
 	(_level.part("Park") as ParkChase).finish()
 	stage = Stage.SHUT_IN
@@ -248,7 +256,9 @@ func _physics_process(delta: float) -> void:
 		Stage.BARRED:
 			call_all(delta)
 			if _since > 5.0 and alive().is_empty():
-				_break_in()
+				_begin_sick()
+		Stage.NICOLE:
+			_help()
 
 
 func _let_them_come(delta: float) -> void:
@@ -309,11 +319,23 @@ func _wake_again(one: Infected) -> void:
 		one.stand_again()
 
 
+# ---------------------------------------------------------------- those who are sick
+
+func _begin_sick() -> void:
+	stage = Stage.SICK
+	player.wounds.count = 0
+	_level.checkpoint("the church")
+	await pause(1.2)
+	if is_inside_tree() and stage == Stage.SICK:
+		(_level.part("Sick") as Sick).begin()
+
+
 # ---------------------------------------------------------------- she comes
 
 func _break_in() -> void:
 	stage = Stage.NICOLE
 	pulls = 0
+	cracks = 0
 	_until_pull = 0.0
 	var door := _level.door("Church")
 	_level.talk(["Nicole's friend: \"Quiet. Something is on the steps.\""])
@@ -342,10 +364,36 @@ func _hurt_her() -> void:
 		player.hud.show_message("She is too far away. Let her come closer.")
 		return
 	her.shake()
-	if pulls < NEEDS:
-		_level.talk([["It goes right through her.", "Her limbs let go of the pews. Once more."][pulls - 1]])
+	if not _has_told_shot:
+		_has_told_shot = true
+		_level.talk(["It goes right through her. NOW, the big shot!"])
+
+
+## While the bell shakes her the glass goes deep.
+func _on_cracked() -> void:
+	if stage != Stage.NICOLE:
 		return
-	_end()
+	cracks += 1
+	Settings.buzz(80)
+	if cracks < NEEDS:
+		_level.talk([["The black on her cracks. Again: the bell, and then the shot.", "Two of her limbs hang down. Once more!"][cracks - 1]])
+		return
+	stage = Stage.DOSE
+	var her := _level.nicole
+	await pause(Nicole.GLASS_HOLDS + 0.1)
+	if not is_inside_tree():
+		return
+	her.scream()
+	her.kneel()
+	_level.talk(["She falls to her knees. There is one dose left."])
+	_dose = spot(her.global_position + Vector3.UP * 0.9, Vector3(1.8, 1.8, 1.8), "LastDose",
+			func() -> String: return "Give her the dose" if stage == Stage.DOSE else "", _end)
+
+
+func _help() -> void:
+	if _level.gun and _level.gun.loaded + _level.gun.spare < Stormglass.BIG_TAKES:
+		_level.gun.add(HELPS)
+		_level.talk(["The storekeeper: \"Catch! That was the last one I had!\""])
 
 
 # ---------------------------------------------------------------- the end
@@ -353,32 +401,34 @@ func _hurt_her() -> void:
 func _end() -> void:
 	stage = Stage.QUIET
 	player.wounds.deadly = false
+	player.items.erase(Cure.DOSES)
+	Sounds.on(player, "blade_clink", -8.0)
 	var her := _level.nicole
 	Music.hush()
-	await pause(2.6)
 	player.frozen = true
-	her.shocked = 0.0
-	her.still = true
-	her._set_solid()
+	player.hud.show_working(true)
 	var friend := _level.someone("Friend")
 	friend.stand_up(her)
 	_look_at(her)
-	await _level.talk(["Nicole's friend: \"Nicole. It is me.\"", "Nicole's friend: \"We were on your sofa. You told me about the sea. Do you remember?\"", "She hears it. All of her stands still."])
+	await _level.talk(["Nicole's friend: \"Nicole. It is me.\"", "Nicole's friend: \"We were on your sofa. You told me about the sea. Do you remember?\"", "She hears it."])
+	var at := her.global_position
+	var to := player.global_position - at
+	var facing := atan2(-to.x, -to.z)
+	await her.break_open(_level.gun._storm if _level.gun else null)
+	_make_her(at, facing)
+	_look_at(_level.someone(HER))
+	await pause(1.6)
+	await _level.talk(["Nicole: \"It rang. I only wanted to see who it was.\"", "Nicole's friend: \"I know. Come. I have got you.\""])
 	_look_at(null)
-	her.leave([Vector3(-33.6, 0, -23), Vector3(-24.5, 0, -23)] as Array[Vector3])
-	await her.went
-	var door := _level.door("Church")
-	await door.shut(0.8)
-	_beam.visible = true
-	await _level.talk(["The teacher: \"Is it over?\"", "The storekeeper: \"Listen. No bell. For the first time in days, no bell.\""])
-	await pause(2.6)
-	_level.doorbell.ring(FRONT + Vector3(0.6, 1.4, 0), true, preload("res://assets/bagakay/sounds/doorbell_last.wav"))
-	_look_at(door)
-	for one: Array in COMING:
-		_level.someone(one[0]).stand_up(door)
-	await pause(4.2)
+	player.hud.show_working(false)
+	player.frozen = false
 	stage = Stage.OVER
-	over.emit()
+	(_level.part("Ride") as Ride).begin()
+
+
+## As she was before: only a woman, on the floor of a church.
+func _make_her(at: Vector3, facing: float) -> void:
+	_level.person("nicole_before", HER, at, facing)
 
 
 var _watches: Node3D
@@ -412,14 +462,16 @@ func next_step() -> GoalKeeper.Step:
 			return GoalKeeper.Step.new("shut", 27, "Bar the front doors", "From inside. Nobody may stand in the doorway.").at_once()
 		Stage.BARRED:
 			return GoalKeeper.Step.new("barred", 27, "Finish those that are inside", "Two more hits, and it is quiet.").at_once()
+		Stage.DOSE:
+			return GoalKeeper.Step.new("last_dose", 29, "Give Nicole the last dose", "She kneels, and does not get up. Go close to her.").at_once()
 		Stage.NICOLE:
-			return GoalKeeper.Step.new("her", 29, "Ring the bell when she is near (%d of %d)" % [pulls, NEEDS], "The rope is in the tower room. The bell stops her for a moment. Run round the pews until you can pull again.").at_once()
+			return GoalKeeper.Step.new("her", 29, "Ring the bell, then hit her with the big shot (%d of %d)" % [cracks, NEEDS], "The rope is in the tower room. Pull it when she is near: she stands still for six seconds. Then SCOPE, and hold FIRE. Run round the pews until you can pull again.").at_once()
 	return null
 
 
 ## The fight itself is not saved: he starts at the rope again.
 func save_state() -> Dictionary:
-	return {"stage": stage if stage <= Stage.READY else Stage.READY, "side": side_barred}
+	return {"stage": stage if stage <= Stage.READY or stage == Stage.OVER else Stage.READY if stage < Stage.SICK else Stage.SICK, "side": side_barred}
 
 
 func load_state(state: Dictionary) -> void:
@@ -429,6 +481,17 @@ func load_state(state: Dictionary) -> void:
 
 func after_resume() -> void:
 	_show_bars()
+	if stage >= Stage.SICK:
+		for one: Array in COMING:
+			var who := _level.someone(one[0])
+			who.seat = Transform3D(Basis(Vector3.UP, PI / 2.0), one[3])
+			who.sit_down(true)
+	if stage == Stage.OVER:
+		_make_her(Vector3(-38.0, 0.02, -23.0), -PI / 2.0)
+		return
+	if stage == Stage.SICK:
+		_beam.visible = true
+		_wait_and_begin()
 	if stage != Stage.BEFORE:
 		var door := _level.door("Church")
 		if door.is_open:
@@ -437,3 +500,9 @@ func after_resume() -> void:
 		door.opens_by_hand = false
 		door.locked_message = "Not now. She is out there."
 		_level.doorbell.is_silent = true
+
+
+func _wait_and_begin() -> void:
+	await pause(3.0)
+	if is_inside_tree() and stage == Stage.SICK:
+		(_level.part("Sick") as Sick).begin()

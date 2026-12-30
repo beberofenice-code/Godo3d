@@ -30,6 +30,10 @@ const INFO := {
 		"name": "Black splinter", "does": "Out of the large one at the school. It is cold, and it pulls at the hand.",
 		"icon": preload("res://assets/menu/icons/splinter.svg"),
 	},
+	"vaccine": {
+		"name": "Vaccine", "does": "Six doses, mixed in Bagakay. It makes the black lines go, for good.",
+		"icon": preload("res://assets/menu/icons/vaccine.svg"),
+	},
 	"friends_blood": {
 		"name": "Four tubes of blood", "does": "From Nicole's friend, who was near her and stayed well.",
 		"icon": preload("res://assets/menu/icons/blood_tube.svg"),

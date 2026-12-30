@@ -33,19 +33,33 @@ func _carpenter() -> Survivor:
 	return _level.someone("Carpenter")
 
 
+## He holds it out once more, for scripts/bagakay/cure.gd.
+func show_again() -> void:
+	_carpenter().stand_up(player)
+	_carpenter().show_arm()
+
+
+func set_lines(grown: float) -> void:
+	_paint.set_shader_parameter("grown", grown)
+
+
 ## The lines wind up from his hand to the elbow: tools/bagakay/build_arm_lines.gd.
 func _draw_on() -> void:
-	var bones: Skeleton3D = _carpenter().find_children("*", "Skeleton3D", true, false)[0]
-	_arm.bone_name = BONE
-	bones.add_child(_arm)
+	put_on(_carpenter(), _arm, _paint, preload("res://assets/bagakay/arm_lines.res"))
+
+
+static func put_on(who: Survivor, arm: BoneAttachment3D, look: ShaderMaterial, lines: Mesh) -> void:
+	var bones: Skeleton3D = who.find_children("*", "Skeleton3D", true, false)[0]
+	arm.bone_name = BONE
+	bones.add_child(arm)
 	var shown := MeshInstance3D.new()
 	shown.name = "Lines"
-	shown.mesh = preload("res://assets/bagakay/arm_lines.res")
-	shown.material_override = _paint
+	shown.mesh = lines
+	shown.material_override = look
 	shown.layers = 4
 	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shown.visibility_range_end = 12.0
-	_arm.add_child(shown)
+	arm.add_child(shown)
 
 
 func is_due() -> bool:
