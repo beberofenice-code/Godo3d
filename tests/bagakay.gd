@@ -197,6 +197,7 @@ func _test_things() -> void:
 	var space := level.get_world_3d().direct_space_state
 	level.part("Park")._show_key(true)
 	level.part("Nest")._show(true)
+	level.part("Vaccine")._show_splinter(true)
 	for one: Node3D in all:
 		var title := str(one.name) if one is not LooseThings.Lying else "%s at %s" % [one.kind, one.position]
 		if one is TownPart.Use and one.ask.call() == "":
