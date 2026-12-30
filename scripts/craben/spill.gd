@@ -29,6 +29,7 @@ var dead := false
 
 var _bit := false
 var _climbs := false
+var _climb: Tween
 var _draws_back := 0.0
 
 @onready var _model: Node3D = $Model
@@ -64,17 +65,19 @@ func climb_out(brim: Vector3, floor_at: Vector3) -> void:
 	_set_solid()
 	_rise.play()
 	_model.scale = Vector3(0.6, 1.3, 0.6)
-	var climb := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	climb.tween_property(self, "global_position", brim, RISES).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	climb.parallel().tween_property(_model, "scale", Vector3.ONE, RISES)
-	climb.tween_property(self, "global_position:x", floor_at.x, JUMPS_DOWN)
-	climb.parallel().tween_property(self, "global_position:z", floor_at.z, JUMPS_DOWN)
-	climb.parallel().tween_property(self, "global_position:y", floor_at.y, JUMPS_DOWN).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	climb.tween_callback(_on_floor)
+	_climb = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_climb.tween_property(self, "global_position", brim, RISES).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_climb.parallel().tween_property(_model, "scale", Vector3.ONE, RISES)
+	_climb.tween_property(self, "global_position:x", floor_at.x, JUMPS_DOWN)
+	_climb.parallel().tween_property(self, "global_position:z", floor_at.z, JUMPS_DOWN)
+	_climb.parallel().tween_property(self, "global_position:y", floor_at.y, JUMPS_DOWN).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	_climb.tween_callback(_on_floor)
 
 
 func _on_floor() -> void:
 	_climbs = false
+	if dead:
+		return
 	_start = global_transform
 	_set_solid()
 	_steps.play()
@@ -182,6 +185,9 @@ func first_hit() -> String:
 ## Only a puddle is left.
 func _run_off() -> void:
 	dead = true
+	_climbs = false
+	if _climb and _climb.is_valid():
+		_climb.kill()
 	state = State.HURT
 	remove_from_group("threats")
 	remove_from_group("hunters")

@@ -238,6 +238,16 @@ func _test_films() -> void:
 	await _same("player.items.has(\"key_craben_pharmacy\")", true, "with the key in the bag")
 	await _wait(6.5)
 	await _same("level.get_node(\"Films\").spills.all(func(one: Spill) -> bool: return not one.away)", true, "all are out")
+	# Swinging a pipe at a small one in co-op must not hang in _sweep().
+	player.fight.take("pipe", 8)
+	await ask("player.fight.take(\"pipe\", 8)")
+	var first: Spill = level.get_node("Films/Spill1")
+	var off := (Vector3(25.0, 0.0, -37.0) - first.global_position) * Vector3(1, 0, 1)
+	await _put(first.global_position + off.normalized() * 0.5, -1, atan2(off.x, off.z))
+	player.fight._with = player.fight.in_hand()
+	player.fight._land()
+	await _same("level.get_node(\"Films/Spill1\").dead", true, "a swing of the pipe kills a puppet spill")
+	await ask("var alive: Array = level.get_node(\"Films\").spills.filter(func(one: Spill) -> bool: return not one.dead)\nif alive:\n\tvar one: Spill = alive[0]\n\tvar off := (Vector3(25.0, 0.0, -37.0) - one.global_position) * Vector3(1, 0, 1)\n\tplayer.wake_at(one.global_position + off.normalized() * 0.5, atan2(off.x, off.z), false)\n\tplayer.fight._with = player.fight.in_hand()\n\tplayer.fight._land()")
 	for i in 4:
 		await _kill("Films/Spill%d" % (i + 1))
 	await _same("level.get_node(\"Films\").stage == CrabenFilms.Stage.DONE", true, "and all four puddles count for both")

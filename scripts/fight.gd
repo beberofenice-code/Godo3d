@@ -284,7 +284,7 @@ func _land() -> void:
 			LooseThings.it.heard(at, info.loud, hit)
 			has_hit(hit)
 			if info.move == "swing":
-				_sweep(info)
+				_sweep(info, hit)
 			_wear(_with)
 		return
 	var ahead := -_player.head.global_basis.z
@@ -296,28 +296,33 @@ func _land() -> void:
 
 
 ## All the small ones at his feet go with it.
-func _sweep(info: Dictionary) -> void:
-	while true:
-		var other := _in_reach(info.near, true)
-		if other == null or not other.hurt(info.hurts, _player.global_position):
-			return
-		LooseThings.it.burst(other.middle(), false)
+func _sweep(info: Dictionary, already: Hunter) -> void:
+	var eye := _player.head.global_position
+	for one: Hunter in _player.get_tree().get_nodes_in_group("hunters"):
+		if one != already and one.is_swept and _reaches(one, eye, info.near) and one.hurt(info.hurts, _player.global_position):
+			LooseThings.it.burst(one.middle(), false)
 
 
 ## The nearest of them before him that nothing stands in front of.
-func _in_reach(near: float, only_small := false) -> Hunter:
+func _in_reach(near: float) -> Hunter:
 	var eye := _player.head.global_position
 	var best: Hunter = null
 	var least := near
 	for one: Hunter in _player.get_tree().get_nodes_in_group("hunters"):
-		if not one.can_be_hurt() or only_small and not one.is_swept:
-			continue
 		var to := one.middle() - eye
-		var flat := Vector2(to.x, to.z)
-		if flat.length() < least and absf(to.y) < near and absf(flat.angle_to(_flat_look())) < (WIDE_NEAR if flat.length() < NEAR else WIDE) and _ray(eye, one.middle()).is_empty():
-			least = flat.length()
+		var flat := Vector2(to.x, to.z).length()
+		if flat < least and _reaches(one, eye, near):
+			least = flat
 			best = one
 	return best
+
+
+func _reaches(one: Hunter, eye: Vector3, near: float) -> bool:
+	if not one.can_be_hurt():
+		return false
+	var to := one.middle() - eye
+	var flat := Vector2(to.x, to.z)
+	return flat.length() < near and absf(to.y) < near and absf(flat.angle_to(_flat_look())) < (WIDE_NEAR if flat.length() < NEAR else WIDE) and _ray(eye, one.middle()).is_empty()
 
 
 func _flat_look() -> Vector2:
