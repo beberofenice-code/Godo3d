@@ -63,6 +63,8 @@ var frozen := false
 var stamina := 1.0
 ## How far a step on the floor under him can be heard, in m, where that floor is noisy.
 var loud_floor := 0.0
+## The floor under him rings.
+var on_steel := false
 ## Where he hides now, or null. He is frozen too, but can look about.
 var hidden_in: HidingPlace
 ## The puzzle or the console he works at, or null. He is frozen too, but can be seen, heard and caught.
@@ -355,6 +357,8 @@ func _bob_head(delta: float) -> void:
 	# One boot is heard for both dips of his head, or it would patter: it comes down at the lowest point of the first.
 	if on >= STEP_AT and _stride < STEP_AT or on >= 2.0 + STEP_AT:
 		Sounds.on(self, Sounds.boot(), Sounds.step_db(crouched, speed > walk_speed + 0.5))
+		if on_steel:
+			Sounds.on(self, "steel_step", Sounds.step_db(crouched, speed > walk_speed + 0.5) - 3.0)
 	_stride = fmod(on, 2.0)
 	_sway = lerpf(_sway, clampf(speed / walk_speed, 0.0, 1.5), 1.0 - exp(-8.0 * delta))
 	var size: float = _sway * (1.0 - Settings.value("less_bob"))

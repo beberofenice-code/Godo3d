@@ -1,6 +1,6 @@
 class_name Tower
 extends TownPart
-## The watchtower in the park. It is none of the thirty missions: whoever has the Stormglass and the light may climb it and
+## The watchtower in the park, all of steel. It is none of the thirty missions: whoever has the Stormglass and the light may climb it and
 ## sound its siren, as long as nobody is after him and Nicole has not come for him yet. Then all that is left of the town
 ## comes, for ten minutes, and each minute there are more. In the end comes the giant, see scripts/bagakay/giant.gd. What is
 ## left of it goes into the gun: the big shot costs less from then on.
@@ -205,6 +205,8 @@ func _sound() -> void:
 
 func _physics_process(delta: float) -> void:
 	_wear_down(delta)
+	var above := player.global_position - AT
+	player.on_steel = above.y > 0.1 and absf(above.x) < 3.1 and absf(above.z) < 3.1
 	if stage == Stage.IDLE:
 		_look_out()
 		return

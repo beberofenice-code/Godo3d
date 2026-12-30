@@ -409,7 +409,7 @@ func _strike_with(one: Blow, delta: float) -> void:
 
 
 func _land_there(one: Blow) -> void:
-	Sounds.at(self, "giant_slams", to_local(one.at), 3.0, 60.0)
+	Sounds.at(self, "steel_hit" if one.at.y > 0.5 else "giant_slams", to_local(one.at), 3.0, 60.0)
 	if _storm:
 		_storm.ring(one.at + Vector3.UP * 0.2, 0.9)
 	var to := player.global_position - one.at

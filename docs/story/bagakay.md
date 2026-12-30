@@ -172,7 +172,7 @@ Decided by the maker of the game: the last dose heals Nicole, and she leaves the
 
 ## The tower in the park
 
-None of the thirty missions, but an extra one: whoever has the Stormglass and the flashlight may climb the watchtower in the park (4.5 m high, stairs inside) and sound its siren. It works as long as nobody is after him and Nicole has not come into the park yet.
+None of the thirty missions, but an extra one: whoever has the Stormglass and the flashlight may climb the watchtower in the park (4.5 m high, stairs inside, all of riveted steel, so that it is seen to stand up to a giant) and sound its siren. It works as long as nobody is after him and Nicole has not come into the park yet.
 
 - **Ten minutes.** Everything left of the town comes up the stairs. In the first minute there are 6 of them, in the last one 27, 156 in all, and they get faster. On a phone never more than 5 are there at once.
 - **What helps him.** The yellow locker gives 30 shots every 20 seconds, the white box a bandage every 75 seconds. After 3, 6 and 10 minutes nobody comes for 11 seconds, and the game saves.

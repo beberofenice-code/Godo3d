@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..'
 T, COLS = 512, 4
 # In this order in the picture. How many m one picture covers. What is to be tinted is nearly white.
 WIDE = {'asphalt': 5, 'concrete': 3, 'pavement': 2.4, 'grass': 4, 'stucco': 3.2, 'brick': 2, 'plaster': 3.2, 'tiles': 2, 'boards': 2, 'roof': 2.4, 'tin': 2, 'paint': 2,
-        'rubber': 1, 'glass': 2, 'wood': 1.2, 'block': 1.6, 'stone': 3, 'cloth': 1, 'leaf': 1.2, 'goods': 1.6, 'tools': 1.6, 'paper': 1, 'board': 4, 'glow': 1, 'black': 1.4, 'water': 4, 'shutter': 2, 'soil': 3}
+        'rubber': 1, 'glass': 2, 'wood': 1.2, 'block': 1.6, 'stone': 3, 'cloth': 1, 'leaf': 1.2, 'goods': 1.6, 'tools': 1.6, 'paper': 1, 'board': 4, 'glow': 1, 'black': 1.4, 'water': 4, 'shutter': 2, 'soil': 3, 'tread': 1.0, 'steel': 1.6}
 
 
 def cracks(n, seed, scale=4, thin=80): return np.clip(1 - np.abs(noise(n, scale, seed, soft=1.3) - .5) * thin, 0, 1)
@@ -76,6 +76,18 @@ def pictures():
     a = plain(T, '22302e', 59, .12); o['water'] = mix(a, rgb('5b6b62'), np.clip(noise(T, 6, 60) * 2.4 - 1.35, 0, 1) * .6)
     wave = (y * 16) % 1; o['shutter'] = drips(stain(plain(T, 'b2b0a8', 61, .05) * (.60 + .5 * np.sin(wave * np.pi))[..., None], '7a4a2a', 62, 4, .58, .8), 63, 8, 0, 380, '6b3c20', .5)
     a = plain(T, '5a4a38', 64, .2); b = noise(T, 60, 65, soft=.7); o['soil'] = np.clip(a * (.6 + .8 * b[..., None]), 0, 1)
+    # Steel: a plate to walk on, with its raised bars lying crosswise, and one with a seam and rivets.
+    k = 10; ix, iy = (x * k).astype(int), (y * k).astype(int); fx, fy = x * k % 1 - .5, y * k % 1 - .5; s = np.where((ix + iy) % 2 == 0, 1, -1) * .7071; along, across = (fx + s / .7071 * fy) * .7071, (fx - s / .7071 * fy) * .7071
+    f = np.clip((1 - np.hypot(along / .40, across / .13)) * 5, 0, 1); lit = np.roll(np.roll(f, 2, 0), 2, 1); a = plain(T, '83898c', 66, .06) * (1 - .45 * np.clip(lit - f, 0, 1) + .50 * f)[..., None]
+    a = stain(a, '4a4c4c', 67, 3, .56, .5); o['tread'] = stain(a, '6a4128', 68, 6, .80, .6)
+    a = plain(T, 'c6cbcd', 69, .035) * (.94 + .10 * streaks(T, 70, 1, 90))[..., None]; edge = np.minimum(np.minimum(x, 1 - x), np.minimum(y % .5, .5 - y % .5)); a = a * (1 - .55 * (edge < .006))[..., None]
+    for px in np.arange(.0625, 1, .125):
+        for py in (.045, .455, .545, .955):
+            d = np.hypot(x - px, y - py); h = np.hypot(x - px - .004, y - py - .005); a = a * (1 - .5 * np.clip((.020 - h) * 260, 0, 1) * (d > .015))[..., None]; a = np.where((d < .015)[..., None], a * (1.12 - 16 * (x - px + y - py))[..., None], a)
+    for px in (.045, .955):
+        for py in np.arange(.10, 1, .10):
+            d = np.hypot(x - px, y - py); a = np.where((d < .015)[..., None], a * (1.12 - 16 * (x - px + y - py))[..., None], a)
+    o['steel'] = drips(stain(a, '7a4a2c', 71, 5, .80, .5), 72, 7, 0, 260, '7a4a2c', .35)
     return o
 
 

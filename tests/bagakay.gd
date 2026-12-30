@@ -1884,6 +1884,7 @@ func _to_the_tower() -> Tower:
 func _test_tower() -> void:
 	var tower := await _to_the_tower()
 	check(absf(player.global_position.y - Tower.HIGH) < 0.1, "he stands %.2f m up" % player.global_position.y)
+	check(player.on_steel, "and the steel rings under his boots")
 	var map := level.get_world_3d().navigation_map
 	var from: float = Time.get_ticks_msec()
 	while NavigationServer3D.map_get_closest_point(map, Vector3(0, 0, -9)) == Vector3.ZERO and Time.get_ticks_msec() - from < 8000:
@@ -1942,6 +1943,7 @@ func _test_tower() -> void:
 	# He runs away.
 	await _go(Vector3(-21, 0, 0))
 	await _wait(20)
+	check(not player.on_steel, "the street does not ring")
 	check(not tower.is_on() and tower.alive().is_empty() and level.doorbell.is_silent == tower._bells, "whoever leaves it has given up")
 
 

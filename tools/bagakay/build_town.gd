@@ -290,22 +290,43 @@ func _bandstand(at: Vector3) -> void:
 		three((p - at) * out + at + Vector3.UP * 2.8, (q - at) * out + at + Vector3.UP * 2.8, at + Vector3.UP * 4.2, "boards", WOOD)
 
 
-## The watchtower of the park: a square of posts, three flights of stairs round its inside, and a floor at the height of a
-## giant's head. What stops him from falling, rails, is not in here: a shot goes between them, see _tower_rails().
+## The watchtower of the park, of steel, and as heavy as it looks: riveted girders on concrete, crossed braces, plates over the
+## corners, three flights of stairs round its inside, and a floor at the height of a giant's head. What stops him from
+## falling, rails, is not in here: a shot goes between them, see _tower_rails().
 func _tower(at: Vector3) -> void:
-	const TIMBER := Color(0.50, 0.42, 0.34)
-	const FLOOR := Color(0.60, 0.52, 0.43)
+	const STEEL := Color(0.52, 0.56, 0.60)
+	const HEAVY := Color(0.38, 0.42, 0.46)
+	const WARNS := Color(0.92, 0.72, 0.16)
 	var high := TOWER_HIGH
 	for x: float in [-1.0, 1.0]:
 		for z: float in [-1.0, 1.0]:
-			box(at + Vector3(2.68 * x, 3.55, 2.68 * z), Vector3(0.22, 7.1, 0.22), "wood", TIMBER, {"solid": true})
-			box(at + Vector3(2.68 * x, 0.15, 2.68 * z), Vector3(0.46, 0.30, 0.46), "concrete")
-			# From the floor to the roof, and under the floor, slanting.
-			bar([at + Vector3(2.68 * x, 3.2, 2.68 * z), at + Vector3(1.5 * x, high - 0.16, 2.68 * z)], 0.055, "wood", TIMBER, 4)
-	for z: float in [-2.68, 2.68]:
-		bar([at + Vector3(-2.6, 0.5, z), at + Vector3(2.6, 3.9, z)], 0.045, "paint", RUST, 4)
-	bar([at + Vector3(2.72, 0.5, -2.6), at + Vector3(2.72, 3.9, 2.6)], 0.045, "paint", RUST, 4)
-	bar([at + Vector3(-2.72, 2.6, -2.6), at + Vector3(-2.72, 3.9, 2.6)], 0.045, "paint", RUST, 4)
+			var foot := at + Vector3(2.70 * x, 0, 2.70 * z)
+			box(foot + Vector3.UP * 3.55, Vector3(0.30, 7.1, 0.30), "steel", STEEL, {"solid": true})
+			box(foot + Vector3.UP * 0.20, Vector3(0.74, 0.40, 0.74), "concrete", WHITE, {"solid": true})
+			box(foot + Vector3.UP * 0.43, Vector3(0.54, 0.06, 0.54), "steel", HEAVY, {"leave": ""})
+			for i in 4:
+				var bolt := foot + Vector3(0.21 if i % 2 else -0.21, 0.45, 0.21 if i > 1 else -0.21)
+				bar([bolt, bolt + Vector3.UP * 0.07], 0.032, "paint", Color(0.35, 0.36, 0.37), 6)
+			# Plates over the corners, where the braces meet.
+			for y: float in [0.75, 3.95, 6.7]:
+				box(foot + Vector3(-0.20 * x, y, 0.165 * z), Vector3(0.72, 0.62, 0.03), "steel", HEAVY, {"leave": ""})
+				box(foot + Vector3(0.165 * x, y, -0.20 * z), Vector3(0.03, 0.62, 0.72), "steel", HEAVY, {"leave": ""})
+			# Struts from the posts to the floor.
+			bar([foot + Vector3(0, 3.5, 0), foot + Vector3(-1.1 * x, high - 0.20, 0)], 0.075, "steel", HEAVY, 4)
+			bar([foot + Vector3(0, 3.5, 0), foot + Vector3(0, high - 0.20, -1.1 * z)], 0.075, "steel", HEAVY, 4)
+	# Crossed on all four sides. On the south they stay out of the way in.
+	for k in 4:
+		var side := Basis(Vector3.UP, k * PI / 2.0)
+		var low := 2.35 if k == 0 else 0.75
+		bar([at + side * Vector3(-2.55, low, 2.74), at + side * Vector3(2.55, 3.95, 2.74)], 0.06, "steel", STEEL, 4)
+		bar([at + side * Vector3(2.55, low, 2.66), at + side * Vector3(-2.55, 3.95, 2.66)], 0.06, "steel", STEEL, 4)
+		# What carries the floor, and the roof.
+		if k != 0:
+			box(at + side * Vector3(0, 0.62, 2.70), Vector3(5.1, 0.16, 0.12), "steel", HEAVY, {"turn": side, "leave": "", "solid": true})
+		box(at + side * Vector3(0, 7.03, 2.70), Vector3(6.4, 0.26, 0.20), "steel", HEAVY, {"turn": side, "leave": ""})
+	for one: Array in [[Vector3(-0.85, high - 0.27, 2.70), Vector3(4.3, 0.26, 0.20)], [Vector3(2.0, high - 0.27, 2.70), Vector3(1.6, 0.26, 0.20)], [Vector3(-2.70, high - 0.27, 0), Vector3(0.20, 0.26, 5.7)],
+			[Vector3(-0.03, high - 0.27, -1.30), Vector3(2.62, 0.26, 0.16)], [Vector3(2.70, high - 0.27, 1.3), Vector3(0.20, 0.26, 2.8)]]:
+		box(at + one[0], one[1], "steel", HEAVY, {"leave": ""})
 	# Three flights, each over 2.8 m, and what lies between them.
 	var rise := high / 3.0
 	for i in 3:
@@ -317,40 +338,48 @@ func _tower(at: Vector3) -> void:
 		var lean := turn * Basis(Vector3.BACK, atan2(rise, 2.8))
 		solid((from + to) / 2.0 - lean.y * 0.06, Vector3(from.distance_to(to), 0.12, 1.1), lean)
 		for k in 9:
-			box(from + along * (2.8 * (k + 0.5) / 9.0) + Vector3.UP * (rise * (k + 0.5) / 9.0 - 0.01), Vector3(0.33, 0.05, 1.06), "wood", FLOOR.darkened(0.08 * (k % 3)), {"turn": turn, "leave": ""})
-		for side: float in [-0.56, 0.56]:
-			bar([from + out * side - Vector3.UP * 0.02, to + out * side - Vector3.UP * 0.02], 0.06, "wood", TIMBER, 4)
+			var step := from + along * (2.8 * (k + 0.5) / 9.0) + Vector3.UP * (rise * (k + 0.5) / 9.0 - 0.01)
+			box(step, Vector3(0.33, 0.05, 1.06), "tread", WHITE, {"turn": turn, "leave": ""})
+			box(step - along * 0.15 + Vector3.UP * 0.027, Vector3(0.035, 0.006, 1.06), "paint", WARNS, {"turn": turn, "leave": "y-"})
+		for side: float in [-0.57, 0.57]:
+			# The strings: plates on edge.
+			box((from + to) / 2.0 + out * side - Vector3.UP * 0.06, Vector3(from.distance_to(to) + 0.1, 0.26, 0.05), "steel", HEAVY, {"turn": lean, "leave": ""})
 		if i < 2:
-			box(to + along * 0.55 - Vector3.UP * 0.06, Vector3(1.1, 0.12, 1.1), "wood", FLOOR, {"solid": true, "leave": ""})
+			box(to + along * 0.55 - Vector3.UP * 0.06, Vector3(1.1, 0.12, 1.1), "tread", WHITE, {"solid": true, "leave": ""})
 	for one: Rect2 in TOWER_FLOORS:
 		var c := one.get_center()
-		box(at + Vector3(c.x, high - 0.07, c.y), Vector3(one.size.x, 0.14, one.size.y), "wood", FLOOR, {"solid": true, "leave": ""})
-	# Boards, so that he sees how near the edge he is.
-	for i in 14:
-		box(at + Vector3(-2.79 + 0.43 * i, high + 0.004, 1.4 if i > 9 else 0.8), Vector3(0.025, 0.004, 3.1 if i > 9 else 4.3), "wood", TIMBER.darkened(0.45), {"leave": "y-"})
+		box(at + Vector3(c.x, high - 0.07, c.y), Vector3(one.size.x, 0.14, one.size.y), "tread", WHITE, {"solid": true, "leave": ""})
+	# The plates of the floor meet, and its edge over the stairs is yellow.
+	for x: float in [-1.55, -0.1]:
+		box(at + Vector3(x, high + 0.003, 0.8), Vector3(0.03, 0.004, 4.36), "steel", HEAVY.darkened(0.4), {"leave": "y-"})
+	box(at + Vector3(0, high + 0.003, 0.9), Vector3(5.9, 0.004, 0.03), "steel", HEAVY.darkened(0.4), {"leave": "y-"})
+	box(at + Vector3(-0.05, high + 0.005, -1.26), Vector3(2.6, 0.006, 0.10), "paint", WARNS, {"leave": "y-"})
+	box(at + Vector3(2.15, high + 0.005, -0.06), Vector3(1.6, 0.006, 0.10), "paint", WARNS, {"leave": "y-"})
 	for one: Array in TOWER_RAILS:
 		var a: Vector3 = at + one[0]
 		var b: Vector3 = at + one[1]
 		for y: float in [0.55, 1.05]:
-			bar([a + Vector3.UP * y, b + Vector3.UP * y], 0.035, "wood", TIMBER, 4)
+			bar([a + Vector3.UP * y, b + Vector3.UP * y], 0.030 if y < 1.0 else 0.042, "paint", WARNS if y > 1.0 else HEAVY, 6)
 		var many := maxi(1, roundi(a.distance_to(b) / 1.2))
 		for k in many + 1:
 			var p := a.lerp(b, float(k) / many)
-			bar([p, p + Vector3.UP * 1.08], 0.035, "wood", TIMBER, 4)
-	# The roof, on beams.
-	for s: float in [-1.0, 1.0]:
-		box(at + Vector3(0, 7.05, 2.68 * s), Vector3(6.2, 0.18, 0.18), "wood", TIMBER, {"leave": ""})
-		box(at + Vector3(2.68 * s, 7.05, 0), Vector3(0.18, 0.18, 6.2), "wood", TIMBER, {"leave": ""})
+			bar([p, p + Vector3.UP * 1.05], 0.036, "paint", HEAVY, 6)
+		# A plate along the foot of it.
+		if a.y > at.y + 4.4 and b.y > at.y + 4.4:
+			box((a + b) / 2.0 + Vector3.UP * 0.08, Vector3(absf(a.x - b.x) + 0.03, 0.16, absf(a.z - b.z) + 0.03), "steel", HEAVY, {"leave": ""})
+	# The roof, of riveted plates, over four ribs.
 	for k in 4:
 		var way := Basis(Vector3.UP, k * PI / 2.0)
 		var p := at + way * Vector3(-3.5, 6.95, 3.5)
 		var q := at + way * Vector3(3.5, 6.95, 3.5)
-		three(p, q, at + Vector3.UP * 8.7, "roof", ROOF_RED)
-		three(q, p, at + Vector3.UP * 8.6, "boards", WOOD)
+		three(p, q, at + Vector3.UP * 8.7, "steel", Color(0.46, 0.51, 0.55))
+		three(q, p, at + Vector3.UP * 8.6, "steel", Color(0.40, 0.43, 0.46))
+		bar([p + Vector3.UP * 0.02, at + Vector3.UP * 8.62], 0.07, "steel", HEAVY, 4)
+		bar([p, q], 0.05, "steel", HEAVY, 4)
 	# A panel on the west side, for the locker and the first aid, and the mast of the siren on the corner.
-	box(at + Vector3(-2.96, high + 1.05, 0.55), Vector3(0.05, 1.5, 2.1), "boards", Color(0.78, 0.74, 0.66), {"solid": true, "leave": ""})
+	box(at + Vector3(-2.96, high + 1.05, 0.55), Vector3(0.05, 1.5, 2.1), "steel", STEEL, {"solid": true, "leave": ""})
 	box(at + Vector3(-2.5, high + 0.6, 2.55), Vector3(0.40, 1.2, 0.36), "paint", Color(0.70, 0.24, 0.16), {"solid": true})
-	bar([at + Vector3(-2.72, high + 1.2, 2.72), at + Vector3(-2.72, high + 4.9, 2.72)], 0.05, "paint", RUST, 6)
+	bar([at + Vector3(-2.72, high + 1.2, 2.72), at + Vector3(-2.72, high + 4.9, 2.72)], 0.05, "steel", HEAVY, 6)
 	for s: float in [-1.0, 1.0]:
 		var horn := at + Vector3(-2.72, high + 4.75, 2.72)
 		var out := Vector3(s, 0, 1).normalized()
