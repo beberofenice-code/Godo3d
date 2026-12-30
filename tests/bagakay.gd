@@ -4,7 +4,7 @@ extends SceneTree
 ##   (parts: start, things, ways, hides, bell, fight, store, code, school, houses, her_ways, park, church, end, saved, death, few, cards, clip, storm, shots, she_glass, old_save, aim, generator, eatery, sick, health, nest, nurse)
 
 const LEVEL := "res://scenes/bagakay/bagakay.tscn"
-const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "saved", "death", "few", "cards", "clip", "storm", "shots", "she_glass", "old_save", "aim", "generator", "eatery", "sick", "health", "nest", "nurse", "ice", "big", "blood", "mix", "boils", "dose", "knocks", "jeep", "last", "vaccines", "she_cracks", "ride", "old_cure"]
+const ALL := ["start", "things", "ways", "hides", "bell", "fight", "store", "code", "school", "houses", "her_ways", "park", "church", "saved", "death", "few", "cards", "clip", "storm", "shots", "she_glass", "old_save", "aim", "generator", "eatery", "sick", "health", "nest", "nurse", "ice", "big", "blood", "mix", "boils", "dose", "knocks", "jeep", "last", "vaccines", "she_cracks", "ride", "old_cure", "refill"]
 const EYE := 1.6
 
 var level: Bagakay
@@ -1816,3 +1816,45 @@ func _test_old_save() -> void:
 	for title: String in ["Generator", "Eatery", "Arm"]:
 		level.part(title).after_resume()
 	check(level.part("Generator").is_on and level.part("Eatery").is_free and level.part("Arm").is_done and _step() == "house", "from later on nobody is sent back: " + _step())
+
+
+func _test_refill() -> void:
+	await _load()
+	var part: Refill = level.part("Refill")
+	var box: Node3D = level.get_node("RefillBox")
+	level.is_deadly = false
+	check(await _use(box), "his hand reaches it")
+	check("lightning gun" in _shown(), "without the gun: " + _shown())
+	_armed()
+	level.gun.loaded = 8
+	level.gun.spare = 2
+	await _use(box)
+	check(level.gun.spare == 2 and part.is_ready(), "not with ten shots: " + _shown())
+	level.gun.loaded = 0
+	level.gun.spare = 0
+	_done_to("Generator")
+	check(await _wait_for(func() -> bool: return _shown() == Refill.SAYS_WHERE, 30.0), "with none it says where: " + _shown())
+	await _use(box)
+	check(level.gun.spare + level.gun.loaded == Refill.GIVES and not part.is_ready(), "%d shots" % (level.gun.spare + level.gun.loaded))
+	check(await _wait_for(func() -> bool: return level.gun.loaded == Refill.GIVES, 4.0), "and they go into the empty gun by themselves")
+	level.gun.loaded = 3
+	await _use(box)
+	check(level.gun.spare == 0 and "Ready in 2:" in _shown(), "it needs a while: " + _shown())
+	part.needs = 60.0
+	var kept := part.save_state()
+	part.load_state({"needs": 0.0})
+	check(part.is_ready(), "ready")
+	part.load_state(kept)
+	check(is_equal_approx(part.needs, 60.0) and part._lamp.albedo_color == Refill.WAITS, "a save knows how long it still needs")
+	part.needs = 0.5
+	await _wait(40)
+	check(part.is_ready() and part._lamp.albedo_color == Refill.READY, "ready again")
+	await _use(box)
+	check(level.gun.loaded + level.gun.spare == 3 + Refill.GIVES, "and it gives again")
+	var way := NavigationServer3D.map_get_path(level.get_world_3d().navigation_map, Vector3(0, 0, 0), Refill.AT * Vector3(1, 0, 1) + Vector3(0, 0, 1.0), true)
+	check(way.size() > 1 and way[-1].distance_to(Refill.AT * Vector3(1, 0, 1) + Vector3(0, 0, 1.0)) < 0.6, "there is a way to it")
+
+
+## What the HUD says to him just now.
+func _shown() -> String:
+	return player.hud._message.text

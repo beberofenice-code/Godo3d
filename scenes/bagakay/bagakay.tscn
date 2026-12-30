@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://scripts/bagakay/vaccine.gd" id="p_vaccine"]
 [ext_resource type="Script" path="res://scripts/bagakay/cure.gd" id="p_cure"]
 [ext_resource type="Script" path="res://scripts/bagakay/taken.gd" id="p_taken"]
+[ext_resource type="Script" path="res://scripts/bagakay/refill.gd" id="p_refill"]
 [ext_resource type="Script" path="res://scripts/bagakay/sick.gd" id="p_sick"]
 [ext_resource type="Script" path="res://scripts/bagakay/ride.gd" id="p_ride"]
 [ext_resource type="PackedScene" path="res://scenes/bagakay/mix_screen.tscn" id="p_mix"]
@@ -133,6 +134,10 @@ player = NodePath("../Player")
 
 [node name="Taken" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("p_taken")
+player = NodePath("../Player")
+
+[node name="Refill" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("p_refill")
 player = NodePath("../Player")
 
 [node name="Sick" type="Node3D" parent="." node_paths=PackedStringArray("player")]

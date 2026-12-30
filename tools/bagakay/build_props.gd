@@ -72,7 +72,30 @@ func _initialize() -> void:
 	_end("church_key", 1.3)
 	_the_nest()
 	_pots()
+	_refill_box()
 	quit()
+
+
+## For the wall, its back at z 0: a yellow cabinet, open in the middle, with three cells in it and a cable up the wall.
+func _refill_box() -> void:
+	const YELLOW := Color("c9962c")
+	const STEEL := Color("4a5459")
+	_begin()
+	_box(Vector3(0, 0, 0.02), Vector3(0.62, 0.86, 0.04), STEEL)
+	for s: float in [-1.0, 1.0]:
+		_box(Vector3(0.285 * s, 0, 0.12), Vector3(0.05, 0.86, 0.20), YELLOW)
+	_box(Vector3(0, 0.315, 0.12), Vector3(0.52, 0.23, 0.20), YELLOW)
+	_box(Vector3(0, -0.355, 0.12), Vector3(0.52, 0.15, 0.20), YELLOW)
+	for i in 5:
+		_box(Vector3(-0.2 + 0.1 * i, -0.355, 0.221), Vector3(0.045, 0.10, 0.004), Color("201c16"), Basis(Vector3.BACK, -0.5))
+	for x: float in [-0.16, 0.0, 0.16]:
+		var here := Transform3D(Basis.IDENTITY, Vector3(x, 0, 0.12))
+		_turned(here, [[-0.28, 0.0], [-0.28, 0.058], [-0.22, 0.058], [-0.22, 0.046]], Color("2a3034"))
+		_turned(here, [[-0.22, 0.044], [0.12, 0.044]], Color("8ff0ff"))
+		_turned(here, [[0.12, 0.046], [0.12, 0.058], [0.20, 0.058]], Color("2a3034"))
+	_bar(Vector3(0.18, 0.42, 0.05), Vector3(0.18, 1.6, 0.03), 0.03, Color("191919"))
+	_bar(Vector3(0.18, 1.6, 0.03), Vector3(-1.9, 1.6, 0.03), 0.03, Color("191919"))
+	_end("refill_box")
 
 
 ## What grew behind the pond. Its back is at z -1, where the wall is, and she hangs in the middle, open to +z.

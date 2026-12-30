@@ -11,7 +11,7 @@ const OPENING := "res://scenes/clip/bagakay_story.tscn"
 const MAP := preload("res://assets/bagakay/map.png")
 ## The size of the map picture: x, z, wide, deep.
 const AREA := Rect2(-62, -44, 124, 84)
-const PARTS: Array[String] = ["Streets", "Store", "Hardware", "School", "Generator", "Eatery", "Arm", "Houses", "Health", "Nest", "Vaccine", "Cure", "Taken", "Sick", "Ride", "Park", "Church", "Hiding"]
+const PARTS: Array[String] = ["Streets", "Store", "Hardware", "School", "Generator", "Eatery", "Arm", "Houses", "Health", "Nest", "Vaccine", "Cure", "Taken", "Sick", "Ride", "Park", "Church", "Refill", "Hiding"]
 const TAR := Color("0c0a10")
 const WELCOME := "Nicole's friend had called you: \"Something is wrong with her. Go to the park first. There is a weapon at the monument, and a light on the bandstand.\""
 const COLD := "Harry: \"It is noon, and it is as cold and dark as a cellar.\""
@@ -37,7 +37,7 @@ const ROOMS := {
 	"16 ALLEY": Rect2(-9, 6, 28, 22),
 }
 const NAMES := {"CHURCH": Vector2(-43, -23), "PARK": Vector2(0, -26), "SCHOOL": Vector2(43, -33.4), "STORE": Vector2(36, 11), "HARDWARE\nSTORE": Vector2(-36, 11), "NICOLE'S\nHOUSE": Vector2(-3, 21.6),
-	"CARINDERIA": Vector2(8, 8.2), "GENERATOR": Vector2(-14.4, 15.6), "FRIEND": Vector2(12.6, 23), "HEALTH\nCENTER": Vector2(33, 24), "MAIN STREET": Vector2(4, 0.4), "SOUTH STREET": Vector2(4, 33.2), "GATE": Vector2(56.6, 0.4)}
+	"CARINDERIA": Vector2(8, 8.2), "GENERATOR\n+ REFILL": Vector2(-14.4, 15.6), "FRIEND": Vector2(12.6, 23), "HEALTH\nCENTER": Vector2(33, 24), "MAIN STREET": Vector2(4, 0.4), "SOUTH STREET": Vector2(4, 33.2), "GATE": Vector2(56.6, 0.4)}
 ## Where somebody goes who is sent away.
 const CORNERS: Array[Vector3] = [Vector3(50, 0, 0), Vector3(30, 0, 2), Vector3(23, 0, 0), Vector3(23, 0, 16), Vector3(23, 0, -20), Vector3(5, 0, 0), Vector3(0, 0, -9), Vector3(-6, 0, -26), Vector3(6, 0, -26), Vector3(-23, 0, 0), Vector3(-23, 0, 14),
 	Vector3(-23, 0, -18), Vector3(-44, 0, 0), Vector3(5, 0, 32), Vector3(23, 0, 33), Vector3(44, 0, 33), Vector3(-14, 0, 33), Vector3(-40, 0, 32)]

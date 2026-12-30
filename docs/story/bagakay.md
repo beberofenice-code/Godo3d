@@ -169,3 +169,7 @@ That is what the maker of the game wants. **The list below is a proposal** that 
 | 30 | Out of Bagakay with everybody. And it rings once more | end | there |
 
 Decided by the maker of the game: the last dose heals Nicole, and she leaves the town with the others.
+
+## The refill box
+
+On the back wall of the barangay hall, next to the generator, with a sign and a lamp: blue when it is ready, red when it is empty. To somebody with fewer than ten shots left it gives fifteen, and then it needs three minutes. When he runs low and nobody is after him, a message says where it is. It is on the map. `scripts/bagakay/refill.gd`.
