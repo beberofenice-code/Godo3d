@@ -25,6 +25,8 @@ const BIG_AT := Vector3(48.4, 0.0, -21.6)
 const WAKES := 12.5
 const YARD := Rect2(28, -28.4, 31, 22.0)
 const HELPERS := 2
+## From the nurse, before it.
+const CELL := 30
 const HELP_AT: Array[float] = [0.66, 0.33]
 const YARD_FROM: Array[Vector3] = [Vector3(30, 0, -26.9), Vector3(56, 0, -26.9), Vector3(31, 0, -8.5), Vector3(56.5, 0, -9)]
 
@@ -33,8 +35,8 @@ const TUBES := 4
 const TUBE := 3.6
 const HAND := 2.0
 ## She walks along the street, and stays before the window.
-const SHE_FROM := Vector3(1.5, 0.0, 29.3)
-const SHE_STOPS := Vector3(8.0, 0.0, 29.1)
+const SHE_FROM := Vector3(1.5, 0.0, 29.0)
+const SHE_STOPS := Vector3(9.1, 0.0, 28.95)
 const SHE_GOES := Vector3(-14.0, 0.0, 31.5)
 const SHE_WALKS := 1.35
 const WINDOW := Vector3(9.8, 1.5, 28.0)
@@ -248,7 +250,9 @@ func at_the_table() -> void:
 			_level.talk(["The nurse: \"%s\"" % ("Hard as stone! You must have run all the way." if degrees >= 6 else "Still frozen. Just."),
 				"The nurse: \"Now the black. The small ones have too little of it. But there is a large one, in the yard of the school.\"",
 				"The nurse: \"When your gun turns it to glass, a splinter of it will stay black. Bring me that.\"",
-				"The nurse: \"And take my needle, for Nicole's friend. Four small tubes. I have boiled it.\""])
+				"The nurse: \"And take my needle, for Nicole's friend. Four small tubes. I have boiled it.\"",
+				"The nurse: \"This lay in my drawer. It fits your gun. You will need all of it.\""])
+			_level.gun.add(CELL)
 			_level.checkpoint("the health center")
 		Stage.BLACK, Stage.FIGHT, Stage.SPLINTER:
 			_level.talk(["The nurse: \"The large one, in the yard of the school. I hear it from here, at night.\""])
@@ -351,6 +355,9 @@ func talk_to_friend() -> void:
 			"Nicole's friend: \"Take what you need. But put out your light. She walks by this window. Every night.\""])
 	else:
 		_level.talk(["Nicole's friend: \"Go on. And no light.\""])
+	var door := _level.door("NextDoor")
+	if door.is_open:
+		door.shut(0.6)
 	if not _her.visible:
 		_her.global_position = SHE_FROM
 		_her.visible = true

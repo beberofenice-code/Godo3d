@@ -101,6 +101,9 @@ The numbers are those of the thirty below. Between them there are still gaps.
 - **13, the health center.** Nobody stands at Nicole's door: it has gone to the health center, where the nurse is alone. The key lies under one of three flower pots, the one she never waters. Inside, the bars of the window are bent outward and nobody is left. On the desk lies her page in six pieces: how a vaccine could be made, from something cold, something black, and the blood of somebody who was near and stayed well.
 - **14, the nest.** A black trail leads up the East Street, through the park and round the pond. Behind the water, at the wall, grows a nest with three knots that glow. In the light of the flashlight they shut. As long as one is open, more come: seven at most, three at once.
 - **15, the nurse.** Five strands hold her. They can only be cut while the light has turned them gray. She walks back behind him, sits down when they are near, and at her table she says what she needs. Then it rings at the door.
+- **16, the bottles.** The nurse's tin has frozen in, in the ice box before the store. Blocks of ice slide out of its way, each only the way it lies: nine moves. The bottles are ten below zero and lose two every nine seconds. At zero they are of no use, and he takes two more.
+- **17, the splinter.** The large one stands in the yard of the school, broad as a door, with one arm all black. Small bolts hardly scratch it. It roars and runs straight ahead: whoever steps aside lets it run into a wall, and then everything hurts it twice. When it breaks, one splinter stays black.
+- **18, the blood.** Nicole's friend was scratched that night and never changed. Four tubes, in the dark: she walks by the window, humming, and with his light on she stops and looks in. "Does it bring her back?" "I do not know." At the nurse's table it rings at the door.
 - **22, the park.** Nicole stands in the street, at the health center. The key of the church lies in the case of the Stormglass, and she comes after him. He can hide under cars and jeepneys.
 - **25 to 27, the church.** He shuts the doors, bars the side door and rings the bell. The seven who still live come running, and what is left of the town comes with them.
 - **29, Nicole.** She breaks the doors. Three times the bell goes through her. Then her friend speaks to her, and she goes. It is quiet, until it rings at the church door.
@@ -141,9 +144,9 @@ That is what the maker of the game wants. **The list below is a proposal** that 
 | 14 | The nurse has been carried off: follow the drag marks to the nest behind the pond | fight | there |
 | 15 | Cut the nurse out of the nest, and bring her back | rescue | there |
 | | **The vaccine** | | |
-| 16 | First part: cold bottles out of the ice box of the store, before they get warm | puzzle | new |
-| 17 | Second part: a black splinter from a large one that the Stormglass has turned to glass | fight | new |
-| 18 | Third part: blood of Nicole's friend, who sat beside her that night and never fell ill | story | new |
+| 16 | First part: cold bottles out of the ice box of the store, before they get warm | puzzle | there |
+| 17 | Second part: a black splinter from a large one that the Stormglass has turned to glass | fight | there |
+| 18 | Third part: blood of Nicole's friend, who sat beside her that night and never fell ill | story | there |
 | 19 | Mix it: three glasses, the right amounts, the right heat | puzzle | new |
 | 20 | Hold the health center until it is ready | fight | new |
 | 21 | Give it to the carpenter. The lines go back | rescue | new |

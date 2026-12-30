@@ -746,11 +746,12 @@ func _test_ice() -> void:
 	await _load()
 	_done_to("Nest")
 	var part: Vaccine = level.part("Vaccine")
-	level.part("Nest").has_rung = false
 	level.part("Nest").nurse.stay_at(Nest.INTO[-1], player)
 	level.door("Health").open(true)
 	level.door("Lab").open(true)
-	part.begin()
+	# Saved before there was a vaccine to be made: it had rung already.
+	part.after_resume()
+	check(part.stage == Vaccine.Stage.ICE and not level.part("Nest").has_rung, "an older save goes on here")
 	await _wait(10)
 	check(_step() == "ice", "to the ice box: " + _step())
 	check(await _use(part.get_node("IceBox")), "his hand reaches it")
@@ -793,7 +794,7 @@ func _test_ice() -> void:
 	var far := _way(Vector3(30.2, 0, 4.2), Nest.INTO[-1])
 	check(far > 0.0 and far / 3.0 < 5 * Vaccine.THAWS_EVERY * 0.7, "%.0f m are %.0f s, of %.0f" % [far, far / 3.0, 5 * Vaccine.THAWS_EVERY])
 	check(await _use(level.part("Nest").nurse), "to the nurse")
-	check(part.stage == Vaccine.Stage.BLACK and player.items.has("needle") and not player.items.has("cold_bottles") and _step() == "yard", "then the splinter: " + _step())
+	check(part.stage == Vaccine.Stage.BLACK and player.items.has("needle") and level.gun.spare >= 30 and not player.items.has("cold_bottles") and _step() == "yard", "then the splinter: " + _step())
 
 
 func _at_the_big_one() -> Vaccine:
@@ -886,6 +887,7 @@ func _test_blood() -> void:
 	check(part._her.global_position.distance_to(Vaccine.SHE_STOPS) < 3.0, "before the window: %s" % part._her.global_position)
 	player.switch_light(false)
 	check(await _wait_for(func() -> bool: return part.taken >= 1.0, 6.0), "in the dark it goes on")
+	check(not level.door("NextDoor").is_open, "behind a shut door")
 	var was := player.global_position
 	await _go(Vector3(14.9, 0, 27.5))
 	await _wait(5)
