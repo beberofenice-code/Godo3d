@@ -5,19 +5,21 @@ extends SceneTree
 
 const OUT := "res://assets/bagakay/arm_lines%s.res"
 ## The others need them in the church: scripts/bagakay/sick.gd.
-const WHO := {"carpenter": "", "cook": "_slim"}
+const WHO := {"carpenter": "", "teacher": "_slim"}
 const LINES := 6
 const STEPS := 26
 const ABOVE := 0.002
+const ABOVE_CLOTH := 0.008
 
 
 func _initialize() -> void:
 	for who: String in WHO:
-		_draw_on(who, OUT % WHO[who])
+		_draw_on(who, OUT % WHO[who], 0.10 if who == "carpenter" else 0.16)
 	quit()
 
 
-func _draw_on(who: String, to: String) -> void:
+## wide: how far from the bone the skin or a sleeve may be, in m.
+func _draw_on(who: String, to: String, wide: float) -> void:
 	var body: Node3D = load("res://assets/characters/bagakay/%s.glb" % who).instantiate()
 	root.add_child(body)
 	var bones: Skeleton3D = body.find_children("*", "Skeleton3D", true, false)[0]
@@ -38,7 +40,7 @@ func _draw_on(who: String, to: String) -> void:
 	for i in range(0, faces.size(), 3):
 		var c := (faces[i] + faces[i + 1] + faces[i + 2]) / 3.0
 		var t := (c - hand).dot(up)
-		if t > -0.08 and t < long + 0.12 and (c - hand - up * t).length() < 0.10:
+		if t > -0.08 and t < long + 0.12 and (c - hand - up * t).length() < wide:
 			near.append_array([faces[i], faces[i + 1], faces[i + 2]])
 	print("%d triangles of the arm, %.2f m long" % [near.size() / 3, long])
 	var side := up.cross(Vector3.RIGHT if absf(up.x) < 0.8 else Vector3.BACK).normalized()
@@ -60,7 +62,7 @@ func _draw_on(who: String, to: String) -> void:
 			if most == 0.0:
 				last = []
 				continue
-			var now := [axis + out * (most + ABOVE), out, up.cross(out).normalized(), t * 0.95 + 0.05 * (line % 3) * t]
+			var now := [axis + out * (most + (ABOVE if wide < 0.12 else ABOVE_CLOTH)), out, up.cross(out).normalized(), t * 0.95 + 0.05 * (line % 3) * t]
 			if last:
 				for one: Array in [[last, -1.0], [last, 1.0], [now, 1.0], [last, -1.0], [now, 1.0], [now, -1.0]]:
 					var p: Array = one[0]

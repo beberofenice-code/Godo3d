@@ -104,9 +104,16 @@ The numbers are those of the thirty below. Between them there are still gaps.
 - **16, the bottles.** The nurse's tin has frozen in, in the ice box before the store. Blocks of ice slide out of its way, each only the way it lies: nine moves. The bottles are ten below zero and lose two every nine seconds. At zero they are of no use, and he takes two more.
 - **17, the splinter.** The large one stands in the yard of the school, broad as a door, with one arm all black. Small bolts hardly scratch it. It roars and runs straight ahead: whoever steps aside lets it run into a wall, and then everything hurts it twice. When it breaks, one splinter stays black.
 - **18, the blood.** Nicole's friend was scratched that night and never changed. Four tubes, in the dark: she walks by the window, humming, and with his light on she stops and looks in. "Does it bring her back?" "I do not know." At the nurse's table it rings at the door.
-- **22, the park.** Nicole stands in the street, at the health center. The key of the church lies in the case of the Stormglass, and she comes after him. He can hide under cars and jeepneys.
-- **25 to 27, the church.** He shuts the doors, bars the side door and rings the bell. The seven who still live come running, and what is left of the town comes with them.
-- **29, Nicole.** She breaks the doors. Three times the bell goes through her. Then her friend speaks to her, and she goes. It is quiet, until it rings at the church door.
+- **19, the table.** Three glasses that hold 8, 5 and 3 parts, and exactly 4 are needed. Then the flame: he holds the gas and keeps the needle in the green for seven seconds.
+- **20, it boils.** About a minute, and they smell it. It goes on only while he is near the nurse and none of them stands beside her. Twice the flame goes out. Never more than three at once. Then there are six doses.
+- **21, the carpenter.** The first dose is for him. The black lines go down his arm and out of his fingers. Then it rings at his door.
+- **22, the park.** Nicole stands in Main Street, at the bus. The key of the church lies in the case of the Stormglass, and she comes after him. He can hide under cars and jeepneys. When he has the key, a man screams, and she lets go of him.
+- **23, the knocking.** She has the storekeeper. It rings at two doors, one after the other, and at only one of them somebody knocks back: there he has to go. At the wrong one somebody comes. Subtitles say where it rings from, for those who play without sound. Twice, then only the jeepney on Main Street is left.
+- **24, the night driver.** He has grown into the hood of the driver's jeepney. He cannot leave it, but his arms reach far. Bent over he hardly feels a thing. When he blows the horn he rears up and is open, and the horn calls others. Then Harry pulls the storekeeper out at the back.
+- **25 to 27, the church.** Nicole is back. He runs into the church, shuts the doors, bars the side door and rings the bell. The seven who still live come running, and what is left of the town comes with them.
+- **28, the sick.** Four of five have black lines, each at its own height and speed, different every time. He looks at their arms, holds the lines back with his light, and gives the vaccine to whoever is worst first. If the lines reach a heart, it begins again. Nicole's friend is well.
+- **29, Nicole.** She breaks the doors. The bell shakes her for six seconds, and only then the big shot cracks the black on her. Three times, then she falls to her knees, and he gives her the last dose. It breaks off her like glass, and a woman sits on the floor of the church.
+- **30, the way out.** The driver gets his jeepney and backs up to the church. All get in, Nicole too. Harry hangs on at the back. It rings at every door they pass. At the gate it is quiet, and then it rings once more: in the jeepney.
 
 ### The two clips
 
@@ -147,18 +154,18 @@ That is what the maker of the game wants. **The list below is a proposal** that 
 | 16 | First part: cold bottles out of the ice box of the store, before they get warm | puzzle | there |
 | 17 | Second part: a black splinter from a large one that the Stormglass has turned to glass | fight | there |
 | 18 | Third part: blood of Nicole's friend, who sat beside her that night and never fell ill | story | there |
-| 19 | Mix it: three glasses, the right amounts, the right heat | puzzle | new |
-| 20 | Hold the health center until it is ready | fight | new |
-| 21 | Give it to the carpenter. The lines go back | rescue | new |
+| 19 | Mix it: three glasses, the right amounts, the right heat | puzzle | there |
+| 20 | Hold the health center until it is ready | fight | there |
+| 21 | Give it to the carpenter. The lines go back | rescue | there |
 | | **Those who were taken** | | |
 | 22 | Nicole stands in the street: run | chase | there |
-| 23 | She has taken the storekeeper: find out where, by the doorbell | puzzle | new |
-| 24 | Get the storekeeper out of the jeepney, past the driver who has grown into it | fight, rescue | new |
+| 23 | She has taken the storekeeper: find out where, by the doorbell | puzzle | there |
+| 24 | Get the storekeeper out of the jeepney, past the driver who has grown into it | fight, rescue | there |
 | 25 | Get into the church and shut its doors | chase | there |
 | 26 | Ring the bell, so that all who live come | puzzle | there |
 | 27 | Hold the church | fight | there |
-| 28 | Vaccinate those who are sick, before the black lines reach the heart | rescue, puzzle | new |
-| 29 | Nicole breaks the doors: the bell, the Stormglass, and the last dose | fight | half there |
-| 30 | Out of Bagakay with everybody. And it rings once more | end | new |
+| 28 | Vaccinate those who are sick, before the black lines reach the heart | rescue, puzzle | there |
+| 29 | Nicole breaks the doors: the bell, the Stormglass, and the last dose | fight | there |
+| 30 | Out of Bagakay with everybody. And it rings once more | end | there |
 
-Open question for the maker of the game: does the last dose heal Nicole, or is it too late for her? Now she only goes away.
+A proposal, until the maker of the game says otherwise: the last dose heals Nicole, and she leaves the town with the others.
