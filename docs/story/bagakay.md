@@ -102,7 +102,7 @@ The numbers are those of the thirty below. Between them there are still gaps.
 - **14, the nest.** A black trail leads up the East Street, through the park and round the pond. Behind the water, at the wall, grows a nest with three knots that glow. In the light of the flashlight they shut. As long as one is open, more come: seven at most, three at once.
 - **15, the nurse.** Five strands hold her. They can only be cut while the light has turned them gray. She walks back behind him, sits down when they are near, and at her table she says what she needs. Then it rings at the door.
 - **22, the park.** Nicole stands in the street, at the health center. The key of the church lies in the case of the Stormglass, and she comes after him. He can hide under cars and jeepneys.
-- **25 to 27, the church.** He shuts the doors, bars the side door and rings the bell. The six who still live come running, and what is left of the town comes with them.
+- **25 to 27, the church.** He shuts the doors, bars the side door and rings the bell. The seven who still live come running, and what is left of the town comes with them.
 - **29, Nicole.** She breaks the doors. Three times the bell goes through her. Then her friend speaks to her, and she goes. It is quiet, until it rings at the church door.
 
 ### The two clips

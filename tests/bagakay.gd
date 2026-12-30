@@ -170,7 +170,7 @@ func _test_start() -> void:
 	for title in Bagakay.PARTS:
 		for one: Infected in level.part(title).guests:
 			stands += int(not one.away)
-	check(stands == 17, "%d stand in the town" % stands)
+	check(stands == 18, "%d stand in the town" % stands)
 	check(level.is_quiet(), "nobody is after him")
 	var pause: PauseMenu = root.find_children("*", "PauseMenu", true, false)[0]
 	pause.pause()

@@ -279,7 +279,8 @@ func _on_arrived(who: String) -> void:
 	is_in.append(who)
 	var says: String = {"Keeper": "The storekeeper: \"I heard it! I heard the bell!\"", "Teacher": "The teacher: \"They are right behind me!\"",
 			"Cook": "The cook: \"We left the lights on!\"", "Driver": "The driver: \"Leave the doors open! There are more of us!\"",
-			"Carpenter": "The carpenter: \"I ran. I have not run in thirty years.\"", "Friend": "Nicole's friend: \"I saw her. She only looked at me.\""}[who]
+			"Carpenter": "The carpenter: \"I ran. I have not run in thirty years.\"", "Friend": "Nicole's friend: \"I saw her. She only looked at me.\"",
+			"Nurse": "The nurse: \"I brought my bag. Is anybody hurt?\""}[who]
 	if stage == Stage.HOLD:
 		_level.talk([says])
 
