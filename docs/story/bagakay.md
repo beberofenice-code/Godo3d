@@ -168,4 +168,4 @@ That is what the maker of the game wants. **The list below is a proposal** that 
 | 29 | Nicole breaks the doors: the bell, the Stormglass, and the last dose | fight | there |
 | 30 | Out of Bagakay with everybody. And it rings once more | end | there |
 
-A proposal, until the maker of the game says otherwise: the last dose heals Nicole, and she leaves the town with the others.
+Decided by the maker of the game: the last dose heals Nicole, and she leaves the town with the others.
