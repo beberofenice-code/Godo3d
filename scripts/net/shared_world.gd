@@ -234,7 +234,8 @@ func _take(path: String, changed: Dictionary, from: int) -> void:
 	_marks[path] = (_bag() if path == ITEMS else _read(path)).hash()
 
 
-func _change(node: Node, now: Dictionary) -> void:
+func _change(node: Variant, now: Dictionary) -> void:
+	# Untyped: it may be gone.
 	if not is_instance_valid(node) or node.is_queued_for_deletion():
 		return
 	if node is Pickup:
