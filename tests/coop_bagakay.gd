@@ -281,7 +281,12 @@ func _test_eatery() -> void:
 	await _wait(0.4)
 	await _talk_to("Carpenter", 0)
 	await _look_at_it(arm._arm.global_position, 0)
-	await until(func() -> bool: return arm.is_done, 12.0)
+	# One of those before may have thrown them down: then they look again.
+	for i in 24:
+		if arm.is_done:
+			break
+		await _look_at_it(arm._arm.global_position, 0)
+		await _wait(0.5)
 	await _of("Arm", "save_state()", arm.save_state(), "the friend's light alone finds out what the carpenter has: %s" % arm.save_state())
 	check(arm.is_done, "it was seen: %.2f" % arm.lit)
 
