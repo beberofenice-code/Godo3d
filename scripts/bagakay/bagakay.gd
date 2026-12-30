@@ -5,7 +5,7 @@ extends SquadLevel
 ## like Craben, at the places the missions name. In co-op Erol and Kent are with him, see scripts/net/squad_level.gd.
 
 const MAP_ID := "bagakay"
-const OF_ALL := ["speaks_to", "is_spoken_to"]
+const OF_ALL := ["speaks_to", "is_spoken_to", "says_all"]
 const NAME := "TOWN OF BAGAKAY"
 const START := "the town gate"
 const OPENING := "res://scenes/clip/bagakay_story.tscn"
@@ -202,6 +202,10 @@ func person(model: String, title: String, at: Vector3, facing: float) -> Survivo
 	people[title] = one
 	one.interacted.connect(func(who: Player) -> void: SharedWorld.order(self, "speaks_to", [title, id_of(who)]))
 	return one
+
+
+func says_all(text: String) -> void:
+	_player.hud.show_message(text)
 
 
 func someone(title: String) -> Survivor:

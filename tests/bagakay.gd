@@ -1261,7 +1261,7 @@ func _test_vaccines() -> void:
 	var church := await _seated()
 	var part: Sick = level.part("Sick")
 	level.give(Cure.DOSES)
-	church._begin_sick()
+	church.begin_sick()
 	check(await _wait_for(func() -> bool: return part.is_on, 4.0), "it begins")
 	check(part.left() == Sick.SICK and part.cases.size() == 5, "four of five are sick")
 	await _wait(10)
@@ -1308,7 +1308,7 @@ func _test_she_cracks() -> void:
 	await _load()
 	var church := await _seated()
 	level.give(Cure.DOSES)
-	church._break_in()
+	church.break_in()
 	var her := level.nicole
 	await _wait_for(func() -> bool: return not her.away, 12.0)
 	level.gun.loaded = 2

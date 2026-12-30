@@ -310,6 +310,12 @@ func _stands_free() -> bool:
 	return not _player.frozen and _player.is_on_floor()
 
 
+## For a scene that concerns all of them: whoever lies on the floor or is out is on his feet again.
+func all_get_up() -> void:
+	if Network.in_match() and Rescue.it.state != Rescue.State.UP:
+		Rescue.it.come_back(global_transform)
+
+
 ## Back to the last save, or to the start if there is none.
 func _on_died() -> void:
 	if Network.in_match():

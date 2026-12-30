@@ -4,6 +4,7 @@ extends CanvasLayer
 
 const FONT := preload("res://assets/menu/fonts/barlow_condensed_600.woff2")
 const MENU := "res://scenes/ui/main_menu.tscn"
+const HOST_GOES_AFTER := 3.0
 const TITLE := "THE END"
 const LAST := "Nobody in Bagakay ever found the doorbell."
 
@@ -40,7 +41,11 @@ func _ready() -> void:
 
 func play(player: Player) -> void:
 	Progress.finish(Bagakay.MAP_ID)
-	SaveGame.erase()
+	if Team.it and Team.it.is_over:
+		# With friends, see scripts/bagakay/ride.gd. His own save stays.
+		_leave_match()
+	else:
+		SaveGame.erase()
 	player.hud.show_working(true)
 	player.hud.hide()
 	Music.fade_out()
@@ -55,6 +60,20 @@ func play(player: Player) -> void:
 	await _fade(_last, 1.4)
 	await get_tree().create_timer(10.0).timeout
 	_leave()
+
+
+## The rest everybody sees on his own phone. The host goes last, or it would end the match for them before they know.
+func _leave_match() -> void:
+	if not Network.in_match():
+		return
+	if Network.it.is_host():
+		# There is nothing left to go on with.
+		SaveGame.erase_squad(Bagakay.MAP_ID)
+		await get_tree().create_timer(HOST_GOES_AFTER).timeout
+	else:
+		await get_tree().process_frame
+	if Network.in_match():
+		Network.it.leave()
 
 
 func _fade(what: CanvasItem, seconds: float) -> void:

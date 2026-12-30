@@ -6,6 +6,8 @@ extends TownPart
 
 signal over
 
+const ORDERS := ["come", "halt", "set_off"]
+
 enum Stage { BEFORE, WAITS, BACKS, BOARD, RIDES, DONE }
 
 const COMES_FROM := Vector3(-21.6, 0, 3.0)
@@ -18,6 +20,8 @@ const BACK := Vector3(0, 0, 3.3)
 const GETS_IN := 1.5
 ## Whoever has not found the way by then is in it anyway, in s.
 const LATEST := 16.0
+## Nobody is left behind.
+const ALL_NEAR := 9.0
 const BENCH := 0.62
 const SITS := 0.50
 const FIRST := -0.05
@@ -102,7 +106,7 @@ func _physics_process(delta: float) -> void:
 			if driver.state != Survivor.State.GONE and (driver.global_position.x > -27.5 or _since > COMES_AFTER - 1.0):
 				driver.be_gone()
 			if _since > COMES_AFTER:
-				_come()
+				SharedWorld.agree(self, "come")
 		Stage.BACKS:
 			_back_up(delta)
 		Stage.BOARD:
@@ -113,7 +117,9 @@ func _physics_process(delta: float) -> void:
 
 # ---------------------------------------------------------------- it comes
 
-func _come() -> void:
+func come() -> void:
+	if stage != Stage.WAITS:
+		return
 	stage = Stage.BACKS
 	jeepney = (_level.part("Taken") as Taken).give_jeepney()
 	jeepney.global_transform = Transform3D(Basis(Vector3.UP, PI), COMES_FROM)
@@ -134,12 +140,20 @@ func _come() -> void:
 func _back_up(delta: float) -> void:
 	_engine.global_position = jeepney.global_position
 	var left := jeepney.global_position.z - STOPS_AT.z
-	var behind := jeepney.to_local(player.global_position)
-	if absf(behind.x) < 1.6 and behind.z > 0.0 and behind.z < 2.6 + KEEPS_OFF:
+	if _level.any_in(_is_behind):
 		return
 	jeepney.global_position.z -= minf(left, clampf(left * 0.9 + 0.3, 0.0, BACKS_AT) * delta)
-	if left > 0.02:
-		return
+	if left <= 0.02:
+		SharedWorld.agree(self, "halt")
+
+
+func _is_behind(at: Vector3) -> bool:
+	var behind := jeepney.to_local(at)
+	return absf(behind.x) < 1.6 and behind.z > 0.0 and behind.z < 2.6 + KEEPS_OFF
+
+
+func halt() -> void:
+	jeepney.global_position = STOPS_AT
 	stage = Stage.BOARD
 	_since = 0.0
 	Sounds.at(self, "jeep_calls", jeepney.global_position, 4.0, 80.0)
@@ -158,7 +172,7 @@ func _back_up(delta: float) -> void:
 func _put_in_later(who: Survivor, i: int) -> void:
 	var at := jeepney.global_transform * BACK
 	var waits := 0.0
-	while waits < LATEST and who.global_position.distance_to(at) > GETS_IN:
+	while stage == Stage.BOARD and waits < LATEST and who.global_position.distance_to(at) > GETS_IN:
 		await get_tree().physics_frame
 		if not is_inside_tree():
 			return
@@ -181,15 +195,19 @@ func _board() -> void:
 
 func _get_in() -> void:
 	if aboard.size() < _riders().size():
-		player.hud.show_message("First the others.")
-		return
-	_ride()
+		say_to_him("First the others.")
+	elif not _level.all_in(func(at: Vector3) -> bool: return at.distance_to(jeepney.global_position) < ALL_NEAR):
+		say_to_him(NOT_ALL)
+	else:
+		SharedWorld.agree(self, "set_off")
 
 
 # ---------------------------------------------------------------- out of Bagakay
 
-func _ride() -> void:
+func set_off() -> void:
 	stage = Stage.RIDES
+	_level.all_get_up()
+	_take_friends_along()
 	player.frozen = true
 	player.hud.show_working(true)
 	player.hud.show_black(true)
@@ -219,6 +237,21 @@ func _ride() -> void:
 	_level.talk(["The driver: \"Hold on! I do not stop for anybody!\"", "Harry: \"They only stand there. As if they had forgotten something.\""])
 
 
+## They hang on behind beside him, on the jeepney of this phone. From here on each phone drives by itself, and nobody is
+## sent back to the lobby when the host is at the end first.
+func _take_friends_along() -> void:
+	if not Network.in_match():
+		return
+	Team.it.is_over = true
+	var side := -1.0
+	for mate in Team.others():
+		var place := Node3D.new()
+		jeepney.add_child(place)
+		place.position = Vector3(side * 0.62, 0.25, 2.85)
+		mate.seat = place
+		side = -side
+
+
 func part_done() -> float:
 	return driven / _curve.get_baked_length()
 
@@ -228,6 +261,9 @@ func _put_on_way() -> void:
 	var way := (_curve.sample_baked(minf(driven + 1.2, _curve.get_baked_length()), true) - _curve.sample_baked(maxf(0.0, driven - 1.2), true)).normalized()
 	jeepney.global_transform = Transform3D(Basis.looking_at(way, Vector3.UP), here + Vector3.UP * 0.018 * sin(driven * 2.6) * minf(1.0, _speed))
 	player.global_position = here
+	if Network.in_match():
+		# So the others see him look ahead.
+		player.rotation.y = jeepney.rotation.y
 	_engine.global_position = here
 
 

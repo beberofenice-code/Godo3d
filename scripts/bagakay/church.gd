@@ -6,6 +6,8 @@ extends TownPart
 ## the Stormglass cracks the black on her: three times. She falls to her knees, and he gives her the last dose. How they leave,
 ## scripts/bagakay/ride.gd tells.
 
+const ORDERS := ["shut_in", "bar_it", "all_in_here", "begin_sick", "start_sick", "break_in", "she_enters", "shake_her", "cracked_once", "she_kneels", "it_is_over"]
+
 enum Stage { BEFORE, SHUT_IN, READY, HOLD, SHUTS, BARRED, SICK, NICOLE, DOSE, QUIET, OVER }
 
 const INSIDE := Rect2(-54, -36, 23.6, 20.6)
@@ -76,7 +78,7 @@ func lay_out() -> void:
 	_side_beam.visible = false
 	_level.door("Church").closed.connect(_on_shut)
 	_level.nicole.cracked.connect(_on_cracked)
-	(_level.part("Sick") as Sick).over.connect(_break_in)
+	(_level.part("Sick") as Sick).over.connect(func() -> void: SharedWorld.agree(self, "break_in"))
 	var side := _level.door("ChurchSide")
 	side.bolted = true
 	side.bolt_side = -1.0
@@ -98,8 +100,15 @@ func is_fighting() -> bool:
 
 ## He has shut them, from inside, and she is not in here with him.
 func _on_shut() -> void:
-	if stage != Stage.BEFORE or not (_level.part("Park") as ParkChase).is_last() or not is_inside(player.global_position) or is_inside(_level.nicole.global_position) and not _level.nicole.away:
+	if stage != Stage.BEFORE or not (_level.part("Park") as ParkChase).is_last() or not SharedWorld.leads() or is_inside(_level.nicole.global_position) and not _level.nicole.away:
 		return
+	if _level.all_in(is_inside):
+		SharedWorld.order(self, "shut_in")
+	elif _level.any_in(is_inside):
+		SharedWorld.order(_level, "says_all", [NOT_ALL])
+
+
+func shut_in() -> void:
 	(_level.part("Park") as ParkChase).finish()
 	stage = Stage.SHUT_IN
 	var door := _level.door("Church")
@@ -167,12 +176,19 @@ func _ask_front() -> String:
 
 
 func _bar_front() -> void:
-	if not is_inside(player.global_position):
+	if not is_inside(whose().global_position):
 		return
-	var door := _level.door("Church")
 	if get_tree().get_nodes_in_group("threats").any(func(one: Node3D) -> bool: return one.global_position.distance_to(FRONT) < 1.9):
-		player.hud.show_message("One of them is in the doorway.")
+		say_to_him("One of them is in the doorway.")
 		return
+	if not _level.all_in(is_inside):
+		say_to_him(NOT_ALL)
+		return
+	SharedWorld.agree(self, "bar_it")
+
+
+func bar_it() -> void:
+	var door := _level.door("Church")
 	stage = Stage.BARRED
 	_since = 0.0
 	if door.is_open:
@@ -204,7 +220,7 @@ func _ask_rope() -> String:
 
 func _pull() -> void:
 	if stage == Stage.SHUT_IN:
-		player.hud.show_message("First bar the side door. Not only the good ones hear this bell.")
+		say_to_him("First bar the side door. Not only the good ones hear this bell.")
 		return
 	_until_pull = BELL_RESTS if stage == Stage.NICOLE else PULL_EVERY
 	_ring()
@@ -244,7 +260,7 @@ func _begin() -> void:
 
 func _physics_process(delta: float) -> void:
 	_until_pull = maxf(0.0, _until_pull - delta)
-	if player.frozen and stage != Stage.OVER and stage != Stage.QUIET:
+	if is_held_up() and stage != Stage.OVER and stage != Stage.QUIET:
 		return
 	_since += delta
 	match stage:
@@ -256,7 +272,7 @@ func _physics_process(delta: float) -> void:
 		Stage.BARRED:
 			call_all(delta)
 			if _since > 5.0 and alive().is_empty():
-				_begin_sick()
+				SharedWorld.agree(self, "begin_sick")
 		Stage.NICOLE:
 			_help()
 
@@ -269,8 +285,15 @@ func _let_them_come(delta: float) -> void:
 	_send_more(delta)
 	call_all(delta)
 	if is_in.size() == COMING.size():
-		stage = Stage.SHUTS
-		_level.talk(["The teacher: \"That is all of us. Shut the doors! SHUT THEM!\""])
+		SharedWorld.agree(self, "all_in_here")
+
+
+func all_in_here() -> void:
+	for one: Array in COMING:
+		if one[0] not in is_in:
+			is_in.append(one[0])
+	stage = Stage.SHUTS
+	_level.talk(["The teacher: \"That is all of us. Shut the doors! SHUT THEM!\""])
 
 
 func _call_in(one: Array, who: Survivor) -> void:
@@ -297,42 +320,34 @@ func _on_arrived(who: String) -> void:
 
 func _send_more(delta: float) -> void:
 	_until_next -= delta
-	if _until_next > 0.0 or _sent >= IN_ALL or alive().size() >= AT_ONCE:
+	if not SharedWorld.leads() or _until_next > 0.0 or _sent >= IN_ALL or alive().size() >= AT_ONCE:
 		return
 	_until_next = EVERY
 	for one in guests:
-		if one.away or one.dead and one.global_position.distance_to(player.global_position) > 3.0 and not _in_sight(one):
-			_wake_again(one)
+		if one.away or one.dead and _level.how_near(one.global_position) > 3.0 and not _level.is_looked_at(one.global_position, 0.8):
 			_sent += 1
 			send(one, FROM)
 			return
 
 
-func _in_sight(one: Infected) -> bool:
-	var to := one.global_position - player.head.global_position
-	return (-player.head.global_basis.z).angle_to(to) < 0.8
-
-
-## The same body, another neighbor.
-func _wake_again(one: Infected) -> void:
-	if one.dead:
-		one.stand_again()
-
-
 # ---------------------------------------------------------------- those who are sick
 
-func _begin_sick() -> void:
+func begin_sick() -> void:
 	stage = Stage.SICK
 	player.wounds.count = 0
 	_level.checkpoint("the church")
 	await pause(1.2)
 	if is_inside_tree() and stage == Stage.SICK:
-		(_level.part("Sick") as Sick).begin()
+		SharedWorld.agree(self, "start_sick")
+
+
+func start_sick() -> void:
+	(_level.part("Sick") as Sick).begin()
 
 
 # ---------------------------------------------------------------- she comes
 
-func _break_in() -> void:
+func break_in() -> void:
 	stage = Stage.NICOLE
 	pulls = 0
 	cracks = 0
@@ -345,15 +360,22 @@ func _break_in() -> void:
 			return
 		_bang(door)
 		await pause([1.6, 1.1, 0.7][i])
+	if is_inside_tree():
+		SharedWorld.agree(self, "she_enters", [Bagakay.id_of(_level.nearest(FRONT))])
+
+
+func she_enters(who: int) -> void:
+	var door := _level.door("Church")
 	Sounds.at(door, "door_burst", DoubleDoor.MIDDLE, 4.0, 60.0)
 	_beam.visible = false
 	door.holds_them = false
 	door.open()
 	var her := _level.nicole
 	her.patrol = [Vector3(-34, 0, -23), Vector3(-46, 0, -23)]
+	SharedHunters.hand(her, who)
 	her.turn_up(Vector3(-27.6, 0, -23), PI / 2.0)
 	her.scream()
-	her.hear(player.global_position, 200.0)
+	_level.tell_of(her, 200.0)
 	_level.talk(["The storekeeper: \"The bell! She stopped before, when it rang! RING THE BELL!\""])
 
 
@@ -361,9 +383,17 @@ func _hurt_her() -> void:
 	var her := _level.nicole
 	if her.away or her.global_position.distance_to(ROPE) > BELL_REACHES or not is_inside(her.global_position):
 		pulls -= 1
-		player.hud.show_message("She is too far away. Let her come closer.")
+		say_to_him("She is too far away. Let her come closer.")
 		return
-	her.shake()
+	SharedWorld.agree(self, "shake_her")
+
+
+func shake_her() -> void:
+	var her := _level.nicole
+	if her.puppet:
+		her.scream()
+	else:
+		her.shake()
 	if not _has_told_shot:
 		_has_told_shot = true
 		_level.talk(["It goes right through her. NOW, the big shot!"])
@@ -371,7 +401,12 @@ func _hurt_her() -> void:
 
 ## While the bell shakes her the glass goes deep.
 func _on_cracked() -> void:
-	if stage != Stage.NICOLE:
+	if stage == Stage.NICOLE:
+		SharedWorld.order(self, "cracked_once", [cracks + 1])
+
+
+func cracked_once(which: int) -> void:
+	if stage != Stage.NICOLE or which != cracks + 1:
 		return
 	cracks += 1
 	Settings.buzz(80)
@@ -379,10 +414,15 @@ func _on_cracked() -> void:
 		_level.talk([["The black on her cracks. Again: the bell, and then the shot.", "Two of her limbs hang down. Once more!"][cracks - 1]])
 		return
 	stage = Stage.DOSE
-	var her := _level.nicole
 	await pause(Nicole.GLASS_HOLDS + 0.1)
-	if not is_inside_tree():
-		return
+	if is_inside_tree():
+		SharedWorld.agree(self, "she_kneels", [_level.nicole.global_position, _level.nicole.rotation.y])
+
+
+func she_kneels(at: Vector3, facing: float) -> void:
+	var her := _level.nicole
+	her.global_position = at
+	her.rotation.y = facing
 	her.scream()
 	her.kneel()
 	_level.talk(["She falls to her knees. There is one dose left."])
@@ -398,7 +438,9 @@ func _help() -> void:
 
 # ---------------------------------------------------------------- the end
 
+## Whoever gives it to her: all of them see it.
 func _end() -> void:
+	_level.all_get_up()
 	stage = Stage.QUIET
 	player.wounds.deadly = false
 	player.items.erase(Cure.DOSES)
@@ -412,13 +454,18 @@ func _end() -> void:
 	_look_at(her)
 	await _level.talk(["Nicole's friend: \"Nicole. It is me.\"", "Nicole's friend: \"We were on your sofa. You told me about the sea. Do you remember?\"", "She hears it."])
 	var at := her.global_position
-	var to := player.global_position - at
+	var to := whose().global_position - at
 	var facing := atan2(-to.x, -to.z)
-	await her.break_open(_level.gun._storm if _level.gun else null)
+	await her.break_open(StormEffects.it)
 	_make_her(at, facing)
 	_look_at(_level.someone(HER))
 	await pause(1.6)
 	await _level.talk(["Nicole: \"It rang. I only wanted to see who it was.\"", "Nicole's friend: \"I know. Come. I have got you.\""])
+	if is_inside_tree():
+		SharedWorld.agree(self, "it_is_over")
+
+
+func it_is_over() -> void:
 	_look_at(null)
 	player.hud.show_working(false)
 	player.frozen = false
@@ -505,4 +552,4 @@ func after_resume() -> void:
 func _wait_and_begin() -> void:
 	await pause(3.0)
 	if is_inside_tree() and stage == Stage.SICK:
-		(_level.part("Sick") as Sick).begin()
+		SharedWorld.agree(self, "start_sick")

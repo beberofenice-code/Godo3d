@@ -7,6 +7,8 @@ extends TownPart
 ##
 ## Twice nobody comes for a moment, after three and after six minutes, and once more before the giant. There it saves.
 
+const ORDERS := ["begin", "last_ones", "take_breath", "go_on", "call_giant", "give_up", "open_locker", "open_box"]
+
 enum Stage { IDLE, WAVES, LAST_ONES, BREATH, GIANT }
 
 ## As in tools/bagakay/build_town.gd.
@@ -68,6 +70,7 @@ func lay_out() -> void:
 	giant = (load("res://scenes/characters/giant.tscn") as PackedScene).instantiate()
 	giant.name = "Giant"
 	giant.player = player
+	giant.level = _level
 	giant.position = Giant.POND - Vector3.UP * Giant.DEEP
 	add_child(giant)
 	giant.go_away()
@@ -178,9 +181,14 @@ func _step() -> String:
 func _sound() -> void:
 	var why := _why_not()
 	if why:
-		player.hud.show_message(why)
-		return
-	_level.saving.save_at("the tower", Bagakay.NAME)
+		say_to_him(why)
+	else:
+		SharedWorld.agree(self, "begin", [kept])
+
+
+func begin(from: int) -> void:
+	kept = from
+	_level.write_down("the tower")
 	Sounds.at(self, "tower_siren", AT + Vector3(-2.7, HIGH + 4.7, 2.7), 6.0, 200.0)
 	Settings.buzz(200)
 	_bells = _level.doorbell.is_silent
@@ -194,7 +202,7 @@ func _sound() -> void:
 	_waiting = 0
 	_due = 0.0
 	if kept >= MINUTES:
-		_call_giant()
+		SharedWorld.agree(self, "call_giant")
 		return
 	stage = Stage.WAVES
 	_until_call = 0.0
@@ -210,8 +218,12 @@ func _physics_process(delta: float) -> void:
 	if stage == Stage.IDLE:
 		_look_out()
 		return
-	if player.is_away() and not player.is_floored():
+	if player.is_away() and not player.is_floored() and not Network.in_match():
 		return
+	even_out(delta)
+	var pace := HUNTS * (1.0 + FASTER * minute())
+	for one in guests:
+		one.hunt_speed = pace
 	_watch_him()
 	match stage:
 		Stage.WAVES:
@@ -221,23 +233,43 @@ func _physics_process(delta: float) -> void:
 			call_all(delta)
 			var done := int(clock / 60.0)
 			if done in BREATHS and done > kept:
-				stage = Stage.LAST_ONES
+				SharedWorld.agree(self, "last_ones", [clock])
 		Stage.LAST_ONES:
 			_send_waiting()
 			call_all(delta)
 			if _waiting == 0 and alive().is_empty():
-				_begin_breath()
+				SharedWorld.agree(self, "take_breath")
 		Stage.BREATH:
 			_breath -= delta
 			if _breath <= 0.0:
-				if kept >= MINUTES:
-					_call_giant()
-				else:
-					stage = Stage.WAVES
-					_level.talk(["Harry: \"Here they come again. More of them.\""])
+				SharedWorld.agree(self, "call_giant" if kept >= MINUTES else "go_on")
 		Stage.GIANT:
 			_send_waiting()
 			call_all(delta)
+
+
+## The ten minutes are the host's, and the rest too.
+func even() -> Array:
+	return [clock, _breath, broken, _waiting, stage]
+
+
+func be_even(how: Array) -> void:
+	if how[4] != stage:
+		return
+	clock = how[0]
+	_breath = how[1]
+	broken = how[2]
+	_waiting = how[3]
+
+
+func last_ones(at: float) -> void:
+	clock = at
+	stage = Stage.LAST_ONES
+
+
+func go_on() -> void:
+	stage = Stage.WAVES
+	_level.talk(["Harry: \"Here they come again. More of them.\""])
 
 
 func _count_in(delta: float) -> void:
@@ -253,14 +285,11 @@ func _most() -> int:
 
 
 func _send_waiting() -> void:
-	if _waiting == 0 or alive().size() >= _most():
+	if _waiting == 0 or not SharedWorld.leads() or alive().size() >= _most():
 		return
 	for one in guests:
 		if not (one.away or one.dead and not one.is_physics_processing()):
 			continue
-		if one.dead:
-			one.stand_again()
-		one.hunt_speed = HUNTS * (1.0 + FASTER * minute())
 		send(one, FROM)
 		_counted.erase(one)
 		_waiting -= 1
@@ -268,7 +297,7 @@ func _send_waiting() -> void:
 
 
 func _on_broken() -> void:
-	if not is_on():
+	if not is_on() or not SharedWorld.leads():
 		return
 	for one in guests:
 		if one.dead and one not in _counted:
@@ -276,7 +305,7 @@ func _on_broken() -> void:
 			broken += 1
 
 
-func _begin_breath() -> void:
+func take_breath() -> void:
 	stage = Stage.BREATH
 	_breath = BREATH_FOR
 	kept = int(clock / 60.0 + 0.01)
@@ -291,7 +320,7 @@ func _begin_breath() -> void:
 	_level.checkpoint("the tower")
 
 
-func _call_giant() -> void:
+func call_giant() -> void:
 	stage = Stage.GIANT
 	_waiting = 0
 	giant.climb_out(AT)
@@ -327,20 +356,29 @@ func _give_core() -> void:
 		_level.gun.has_core = true
 
 
-## Whoever runs away lets them have the tower.
+## Whoever runs away lets them have the tower. With friends it is lost once nobody is there any more.
 func _watch_him() -> void:
+	if Network.in_match() and SharedWorld.leads() and not _level.any_in(func(at: Vector3) -> bool: return ((at - AT) * Vector3(1, 0, 1)).length() < LEFT):
+		SharedWorld.order(self, "give_up")
+		return
+	if player.is_down():
+		return
 	var far := (player.global_position - AT) * Vector3(1, 0, 1)
 	if far.length() < LEAVES:
 		_has_warned = false
-	elif far.length() > LEFT:
-		for one in alive():
-			one.go_away()
-		giant.go_away()
-		_end()
-		_level.talk(["You have left the tower. The siren is silent."])
+	elif far.length() > LEFT and not Network.in_match():
+		give_up()
 	elif not _has_warned:
 		_has_warned = true
 		player.hud.show_message("Go back to the tower, or all of it was for nothing.")
+
+
+func give_up() -> void:
+	for one in alive():
+		one.go_away()
+	giant.go_away()
+	_end()
+	_level.talk(["You have left the tower. The siren is silent."])
 
 
 func _end() -> void:
@@ -377,15 +415,20 @@ func _ask_locker() -> String:
 
 func _take_cell() -> void:
 	if not is_on():
-		player.hud.show_message("Locked. It opens when the siren sounds.")
+		say_to_him("Locked. It opens when the siren sounds.")
 	elif _locker > 0.0:
-		player.hud.show_message("Ready in %d seconds." % ceili(_locker))
+		say_to_him("Ready in %d seconds." % ceili(_locker))
 	else:
-		_locker = LOCKER_NEEDS
-		_level.gun.add(GIVES)
-		Sounds.at(self, "locker", AT + Vector3(-2.9, HIGH + 1.2, 1.05))
-		player.hud.show_message("%d shots for the Stormglass." % GIVES)
-		_paint()
+		SharedWorld.agree(self, "open_locker")
+
+
+## Everybody gets some.
+func open_locker() -> void:
+	_locker = LOCKER_NEEDS
+	_level.gun.add(GIVES)
+	Sounds.at(self, "locker", AT + Vector3(-2.9, HIGH + 1.2, 1.05))
+	player.hud.show_message("%d shots for the Stormglass." % GIVES)
+	_paint()
 
 
 func _ask_heals() -> String:
@@ -394,13 +437,17 @@ func _ask_heals() -> String:
 
 func _take_bandage() -> void:
 	if _heals > 0.0:
-		player.hud.show_message("Ready in %d seconds." % ceili(_heals))
+		say_to_him("Ready in %d seconds." % ceili(_heals))
 	elif player.items.has(Wounds.BANDAGE):
-		player.hud.show_message("You still have a bandage.")
+		say_to_him("You still have a bandage.")
 	else:
-		_heals = HEALS_NEEDS
-		_level.give(Wounds.BANDAGE, "A bandage. It heals one wound.")
-		_paint()
+		SharedWorld.agree(self, "open_box")
+
+
+func open_box() -> void:
+	_heals = HEALS_NEEDS
+	_level.give(Wounds.BANDAGE, "A bandage. It heals one wound.")
+	_paint()
 
 
 func _paint() -> void:
@@ -450,5 +497,4 @@ func after_resume() -> void:
 	for one in guests:
 		if one.dead:
 			one.stand_again()
-		else:
-			one.go_away()
+		one.go_away()
