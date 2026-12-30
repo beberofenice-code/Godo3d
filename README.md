@@ -163,6 +163,13 @@ The town where Nicole lives, several years after Waipu: `docs/story/bagakay.md` 
 - With a gun the touch buttons change (`TouchControls.WITH_GUN`, by a sketch of the maker of the game): FIRE, SCOPE, RELOAD, and three boxes for gun, blade and throwing. HIDE GUN on the left side (H on a keyboard) puts the weapon and all of these away until the next tap, `Fight.hide_or_show()`. `Fight.weapon` says what FIRE does. `Revolver._aim()` holds the scope and what helps the thumbs: it finds the nearest one when raised, follows, and turns slower over them.
 - `stormglass.gd` is the lightning carbine of mission 1, a `Revolver` with a cell of thirty. `storm_effects.gd` holds its bolts, rings and splinters, made once and used again; `Infected.struck()` and `Nicole.struck()` say what it does to them. `tools/bagakay/build_stormglass.gd` builds the gun, its cell and its case.
 - `story_clip.gd` is the story in two clips. Nicole's house as it was that evening comes from `tools/bagakay/build_clip_sets.gd`.
+- **Co-op in Bagakay** works as in Craben. What both maps share is `scripts/net/squad_level.gd`: the squad's save, all down, who stands where, and who is hunted next.
+  - `TownPart.spot()` and `use()` ask the host first, and then it is used on every phone. Decisions such as "all of them are broken" come from the host with `SharedWorld.agree()`. Clocks run on every phone, and the host says twice a second or so how they stand (`even()`, `be_even()`).
+  - The people of the town (`survivor.gd`) stand on every phone by themselves. Only the nurse, who follows somebody, is put right by the host.
+  - The Stormglass hits with `zapped()`: whoever has the monster takes the blow, and `how_it_falls()` tells the others that it turns to glass. `StormEffects` is one node of the level, and friends see each other's bolts.
+  - The large one, the driver in the hood and the giant tell which animation they play (`Overgrown.POSES`). The giant always belongs to the host's phone: it goes for one after the other, and each phone looks whether its own player stands under an arm.
+  - In the jeepney the match is over, and every phone goes on to the end by itself.
+  - `tests/coop_bagakay.gd` plays the missions, the tower and the ride with two copies of the game, from a town where the parts before are done (`tests/bagakay_until.gd`).
 - `tests/bagakay.gd` checks the things, the ways, the hiding places and the doorbell, and plays all the missions to the end.
 
 ## The quarantine shift

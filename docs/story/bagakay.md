@@ -78,7 +78,7 @@
 Everything in this part is a **proposal**. The maker of the game has not decided it, and each point can be changed.
 
 - Harry, who got out of Craben, is the player. Nicole's friend has called him.
-- It is played alone for now. It saves by itself, like Craben, in a file of its own.
+- It is played alone, or with one or two friends: then Erol and Kent come along with Harry. It saves by itself, like Craben, in a file of its own, and for a squad on the host's phone.
 - The convenience store is called BAGAKAY 24. The name in the story belongs to a company, and the game is public.
 - The park has a monument, a flagpole, a pond and a bandstand, in the manner of Luneta Park. The schoolyard is empty: the children had left with the last bus.
 - The year is not named. The clip only says "several years later".
