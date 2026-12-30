@@ -39,7 +39,8 @@ func _ready() -> void:
 	%Solo.pressed.connect(_play_alone)
 	%Copy.pressed.connect(_copy_code)
 	%CopyInvite.pressed.connect(_copy_code)
-	%ChangeMap.pressed.connect(_change_map)
+	%ChangeMap.pressed.connect(func() -> void: %MapPanel.open(_open_maps(), _map()))
+	%MapPanel.chosen.connect(_change_map)
 	%Story.pressed.connect(_choose_shift.bind(false))
 	%Shift.pressed.connect(_choose_shift.bind(true))
 	%Start.pressed.connect(_on_start)
@@ -75,6 +76,8 @@ func say(text: String) -> void:
 func go_back() -> void:
 	if %InvitePanel.visible:
 		%InvitePanel.hide()
+	elif %MapPanel.visible:
+		%MapPanel.hide()
 	elif %LookOver.visible:
 		%LookOver.hide()
 	elif join_panel.visible:
@@ -180,9 +183,15 @@ func _on_start() -> void:
 		_net.set_ready(not _net.me().get("ready", false))
 
 
-func _change_map() -> void:
-	var open := maps.filter(func(map: MapData) -> bool: return map.can_enter() and not map.is_solo)
-	_net.change_map(open[(open.find(GameSession.selected_map) + 1) % open.size()])
+## All that a squad can go to.
+func _open_maps() -> Array[MapData]:
+	return maps.filter(func(map: MapData) -> bool: return map.can_enter() and not map.is_solo)
+
+
+func _change_map(map: MapData) -> void:
+	if map == _map():
+		return
+	_net.change_map(map)
 	say(_how_far() if _net.goes_on_from else "")
 	_show_team()
 
@@ -300,7 +309,9 @@ func _show_start(here: bool, hosting: bool) -> void:
 
 func _show_map(hosting: bool) -> void:
 	var map := _map()
-	var more := maps.filter(func(one: MapData) -> bool: return one.can_enter() and not one.is_solo).size() > 1
+	var more := _open_maps().size() > 1
+	if not hosting:
+		%MapPanel.hide()
 	%Banner.texture = map.banner
 	%MapName.text = "MAP: " + map.display_name.to_upper()
 	%MapFacts.text = "%d FLOORS · %s" % [map.levels.split("·").size(), map.sectors]

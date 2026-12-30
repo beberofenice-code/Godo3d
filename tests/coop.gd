@@ -184,11 +184,19 @@ func _test_screen() -> void:
 	check(current_scene.get_node("%InvitePanel").visible and _text("BigCode") == RoomCode.shown(net.code), "TAP TO INVITE shows the code in large")
 	await _tap("CloseInvite")
 	check(not current_scene.get_node("%InvitePanel").visible, "and CLOSE closes it")
+	var chooser: MapPanel = current_scene.get_node("%MapPanel")
 	await _tap("ChangeMap")
-	await _wait(0.2)
-	check(GameSession.selected_map.map_id == "craben_hospital" and net.me().character_id == "harry" and current_scene.get_node("%Shift").disabled, "CHANGE MAP goes to Craben, with Harry and without shifts")
-	await _tap("ChangeMap")
-	await _wait(0.2)
+	check(chooser.visible and chooser.cards.size() == 3, "CHANGE MAP shows all three maps")
+	var screen: Node = (load("res://scenes/ui/map_select.tscn") as PackedScene).instantiate()
+	check(screen.maps == current_scene.maps, "the same as on the map screen")
+	screen.free()
+	await _tap_node(chooser.get_node("%CloseMaps"))
+	check(not chooser.visible and GameSession.selected_map.map_id == "waipu_hospital", "CLOSE changes nothing")
+	await _choose_map(2)
+	check(GameSession.selected_map.map_id == "bagakay" and net.me().character_id == "harry" and "BAGAKAY" in _text("MapName") and not chooser.visible, "a tap on Bagakay takes it")
+	await _choose_map(1)
+	check(GameSession.selected_map.map_id == "craben_hospital" and net.me().character_id == "harry" and current_scene.get_node("%Shift").disabled, "then Craben, with Harry and without shifts")
+	await _choose_map(0)
 	check(GameSession.selected_map.map_id == "waipu_hospital" and not current_scene.get_node("%Shift").disabled, "and back to Waipu")
 	await _tap_node(current_scene.get_node("%Picks").get_child(2))
 	check(current_scene.get_node("%OnWifi").button_pressed and not current_scene.get_node("%Online").button_pressed and not net.wants_online, "and the room is on this Wi-Fi, not on the internet")
@@ -271,6 +279,13 @@ func _test_sizes() -> void:
 		await _wait(0.1)
 		check(current_scene.get_node("%ChangeMap").is_visible_in_tree(), "with two maps he can change")
 		_check_sizes(shape, "the lobby online, with two maps", current_scene.get_node("SafeArea64"))
+		current_scene.get_node("%MapPanel").open(current_scene._open_maps().slice(0, 3), current_scene._map())
+		await _wait(0.1)
+		_check_sizes(shape, "the chooser with three maps", current_scene.get_node("%MapPanel"))
+		for card: Button in current_scene.get_node("%MapPanel").cards:
+			var last: Control = card.get_child(1).get_child(-1)
+			check(card.get_global_rect().encloses(last.get_global_rect()), "all the words are on the card")
+		current_scene.get_node("%MapPanel").hide()
 		current_scene._invite()
 		await _wait(0.1)
 		_check_sizes(shape, "the code to send", current_scene.get_node("%InvitePanel"))
@@ -888,6 +903,14 @@ func _text(title: String) -> String:
 
 func _tap(title: String) -> void:
 	await _tap_node(current_scene.get_node("%" + title))
+
+
+## In the chooser: 0 Waipu, 1 Craben, 2 Bagakay.
+func _choose_map(which: int) -> void:
+	await _tap("ChangeMap")
+	await _wait(0.2)
+	await _tap_node(current_scene.get_node("%MapPanel").cards[which])
+	await _wait(0.2)
 
 
 func _tap_node(control: Control) -> void:

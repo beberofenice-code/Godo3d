@@ -23,11 +23,13 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/squad_stage.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/ui/squad_bay.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://scenes/ui/join_panel.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/ui/map_panel.tscn" id="map_panel"]
+[ext_resource type="Resource" path="res://maps/bagakay.tres" id="bagakay"]
 
 [node name="SquadLobby" type="CanvasLayer"]
 script = ExtResource("7")
 characters = Array[ExtResource("4")]([ExtResource("1"), ExtResource("2"), ExtResource("3"), ExtResource("erol"), ExtResource("kent"), ExtResource("harry")])
-maps = Array[ExtResource("6")]([ExtResource("5"), ExtResource("craben")])
+maps = Array[ExtResource("6")]([ExtResource("5"), ExtResource("craben"), ExtResource("bagakay")])
 loading_scene = "res://scenes/ui/loading_screen.tscn"
 map_select_scene = "res://scenes/ui/map_select.tscn"
 back_scene = "res://scenes/ui/main_menu.tscn"
@@ -534,6 +536,10 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="JoinPanel" parent="." instance=ExtResource("18")]
+unique_name_in_owner = true
+visible = false
+
+[node name="MapPanel" parent="." instance=ExtResource("map_panel")]
 unique_name_in_owner = true
 visible = false
 
