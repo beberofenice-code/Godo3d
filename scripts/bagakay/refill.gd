@@ -1,7 +1,7 @@
 class_name Refill
 extends TownPart
 ## The refill box on the back wall of the barangay hall, next to the generator. To somebody with few shots left it gives some
-## more, and then it needs a while. So nobody is ever stuck without the Stormglass.
+## more, and then it needs a while. In co-op it does so for each of them. So nobody is ever stuck without the Stormglass.
 
 const AT := Vector3(-11.9, 1.25, 13.5)
 const GIVES := 15
@@ -20,7 +20,7 @@ var _lamp := StandardMaterial3D.new()
 
 
 func lay_out() -> void:
-	use("refill_box", AT, 0.0, Vector3(0.8, 1.0, 0.4), "RefillBox", _ask, _refill, true)
+	use("refill_box", AT, 0.0, Vector3(0.8, 1.0, 0.4), "RefillBox", _ask, _refill, true).alone = true
 	_lamp.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var glass := BoxMesh.new()
 	glass.size = Vector3(0.40, 0.035, 0.012)

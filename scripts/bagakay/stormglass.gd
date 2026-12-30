@@ -92,8 +92,10 @@ func _ready() -> void:
 	name = "Stormglass"
 	_light.light_color = Color(0.45, 0.85, 1.0)
 	_shine.material_override.set_shader_parameter("bright", 0.0)
-	_storm = StormEffects.new()
-	add_child(_storm)
+	_storm = StormEffects.it
+	if _storm == null:
+		_storm = StormEffects.new()
+		add_child(_storm)
 	_steam = _make_steam()
 
 
@@ -224,6 +226,7 @@ func _fire() -> void:
 		_storm.bolt(_muzzle(), end, 0.30)
 		if wall:
 			_storm.spark(end)
+		_tell_friends(end, false)
 	LooseThings.it.heard(_player.global_position, BOLT_LOUD, one)
 	_after_shot()
 
@@ -255,13 +258,13 @@ func _fire_big() -> void:
 		_player.fight.has_hit(one)
 		for other in near:
 			_storm.bolt(from, other.middle(), 0.35)
-			other.hurt(LEAP, from)
-			_strike(other, false)
+			_strike(other, LEAP, from, false)
 	else:
 		var wall := _ray(eye, eye + ahead * FAR)
 		var end: Vector3 = wall.position if wall else eye + ahead * FAR
 		_storm.bolt(_muzzle(), end, 0.7)
 		_storm.ring(end, 0.8)
+		_tell_friends(end, true)
 	LooseThings.it.heard(_player.global_position, BIG_LOUD, one)
 	_steam.restart()
 	_after_shot()
@@ -273,14 +276,21 @@ func _hit(one: Hunter, much: float, big: bool) -> void:
 	_storm.spark(at)
 	if big:
 		_storm.ring(at, 0.8)
-	if one.hurt(much, _player.global_position):
-		_strike(one, big)
+	_strike(one, much, _player.global_position, big)
+	_tell_friends(at, big)
 
 
-## Whoever knows what the storm does to him.
-func _strike(one: Hunter, big: bool) -> void:
-	if one.has_method("struck"):
-		one.struck(_storm, big)
+## Whoever knows what the storm does to him. In co-op the phone that has him does it.
+func _strike(one: Hunter, much: float, from: Vector3, big: bool) -> void:
+	if one.has_method("zapped"):
+		one.call("zapped", much, from, big)
+	else:
+		one.hurt(much, from)
+
+
+## They see where it went.
+func _tell_friends(end: Vector3, big: bool) -> void:
+	SharedWorld.tell(LooseThings.it, "storm_there", [_muzzle(), end, big])
 
 
 func _after_shot() -> void:

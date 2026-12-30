@@ -66,6 +66,11 @@ class Blow:
 			one.visible = false
 
 
+## In co-op it goes for one after the other, and the host's phone always has it. The others are told where its arms come
+## down, and each phone looks whether its own player stands there.
+var level: SquadLevel
+var _aimed: Node3D
+
 ## In the middle of the tower, on the ground.
 var tower := Vector3.ZERO
 var does := Does.RISES
@@ -173,6 +178,8 @@ func first_hit() -> String:
 # ---------------------------------------------------------------- its part
 
 func climb_out(at: Vector3) -> void:
+	SharedHunters.hand(self, 1)
+	_aimed = null
 	tower = at
 	times_open = 0
 	_reached = 0
@@ -227,6 +234,9 @@ func _go_on(next: Does) -> void:
 func _physics_process(delta: float) -> void:
 	if dead or away:
 		super(delta)
+		return
+	if puppet:
+		_be_shown(delta)
 		return
 	_since_floored = 0.0 if player.is_floored() else _since_floored + delta
 	_flare = move_toward(_flare, 0.0, 1.6 * delta)
@@ -309,9 +319,22 @@ func _turn_slowly(to: float, delta: float) -> void:
 	rotation.y = rotate_toward(rotation.y, to, 1.6 * delta)
 
 
+## Whom it goes for: him, or a friend.
+func _him() -> Node3D:
+	if level == null or not Network.in_match():
+		return player
+	if not is_instance_valid(_aimed) or _aimed not in level.standing():
+		_aimed = level.next_one()
+	return _aimed
+
+
+func _is_out_of_reach() -> bool:
+	return _him() == player and (player.is_away() or _since_floored < 1.0)
+
+
 ## Round the tower, until it stands where he is nearest.
 func _walk(delta: float) -> void:
-	var to := player.global_position - tower
+	var to := _him().global_position - tower
 	var wants := atan2(to.x, to.z)
 	if Vector2(to.x, to.z).length() < 0.4:
 		wants = _around
@@ -329,7 +352,9 @@ func _walk(delta: float) -> void:
 		if _animations.current_animation != "Idle":
 			_animations.play("Idle", 0.4)
 	_turn_slowly(_facing(), delta)
-	if player.is_away() or _since_floored < 1.0:
+	if _is_out_of_reach():
+		if Network.in_match():
+			_aimed = level.next_one()
 		return
 	if (_spent > WALKS_LEAST and absf(off) < 0.3) or _spent > WALKS_MOST:
 		if _reached >= REACHES:
@@ -346,29 +371,33 @@ func _walk(delta: float) -> void:
 
 ## At the tower, or at him, once he is down on the ground on its side.
 func _facing() -> float:
-	var to := (player.global_position if _flat_distance(player.global_position) > 1.5 else tower) - global_position
+	var him := _him().global_position
+	var to := (him if _flat_distance(him) > 1.5 else tower) - global_position
 	return atan2(-to.x, -to.z)
 
 
 func _reach(delta: float) -> void:
 	_turn_slowly(_facing(), delta * 0.6)
 	_until_blow -= delta
-	if _to_come > 0 and _until_blow <= 0.0 and not player.is_floored() and not player.is_away():
+	if _to_come > 0 and _until_blow <= 0.0 and not _is_out_of_reach():
 		_to_come -= 1
 		_until_blow = NEXT_ONE
-		_begin_blow()
+		var at := _floor_under(_him().global_position)
+		SharedHunters.act(self, "show_blow", [at, _flat_distance(at) > ARM])
+		show_blow(at, _flat_distance(at) > ARM)
+		_aimed = null
 	elif _to_come == 0 and blows.all(func(one: Blow) -> bool: return one.age < 0.0) or _spent > 7.0:
 		_go_on(Does.WALKS)
 
 
-func _begin_blow() -> void:
+func show_blow(at: Vector3, thrown: bool) -> void:
 	for one in blows:
 		if one.age >= 0.0:
 			continue
 		one.age = 0.0
 		one.has_hit = false
-		one.at = _floor_under(player.global_position)
-		one.thrown = _flat_distance(one.at) > ARM
+		one.at = at
+		one.thrown = thrown
 		one.ring.global_position = one.at + Vector3.UP * 0.03
 		one.ring.visible = true
 		one.paint.set_shader_parameter("part", 0.0)
@@ -444,14 +473,64 @@ func _lay(part: MeshInstance3D, from: Vector3, to: Vector3) -> void:
 
 func _begin_open() -> void:
 	_reached = 0
-	times_open += 1
-	is_open = true
 	_animations.speed_scale = 1.0
 	_animations.play("Opens", 0.2)
+	_go_on(Does.OPENS)
+	_roar_open()
+
+
+func _roar_open() -> void:
+	times_open += 1
+	is_open = true
 	Sounds.at(self, "giant_roars", Vector3.UP * 4.5, 6.0, 120.0)
 	Settings.buzz(120)
-	_go_on(Does.OPENS)
 	has_called.emit()
+
+
+# ---------------------------------------------------------------- co-op
+
+func shows() -> Array[String]:
+	return ["show_crack", "show_blow"]
+
+
+func show_crack(gone: int) -> void:
+	super(gone)
+	for one in blows:
+		one.hide()
+
+
+func lets_go(_far: float) -> bool:
+	return false
+
+
+func _notice() -> void:
+	pass
+
+
+func _pose() -> int:
+	return maxi(1, POSES.find(String(_animations.current_animation)))
+
+
+func _begin_shown(title: String) -> void:
+	_animations.play(title, 0.35)
+	is_open = title == "Opens"
+	if is_open:
+		_roar_open()
+	elif title == "Leans" and global_position.y > -1.0:
+		Sounds.at(self, "giant_reaches", Vector3.UP * 4.5, 4.0, 60.0)
+
+
+func _be_shown(delta: float) -> void:
+	_flare = move_toward(_flare, 1.0 if is_open else 0.0, 1.6 * delta)
+	if _cracks_for > 0.0:
+		_wear_crack(delta)
+	_animations.speed_scale = _shown_speed
+	if POSES[_shown] == "Walk":
+		_tread(_told_speed * delta)
+	for one in blows:
+		if one.age >= 0.0:
+			_strike_with(one, delta)
+	_place_parts(delta)
 
 
 func _open_up() -> void:
@@ -475,6 +554,8 @@ func half_wide() -> float:
 
 
 func hurt(much: float, from: Vector3) -> bool:
+	if puppet:
+		return super(much, from)
 	if does == Does.RISES:
 		return false
 	if not is_open:

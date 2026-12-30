@@ -6,6 +6,7 @@ extends TownPart
 ## case, and she is behind him all the way. He can lose her: she is slower than he runs, and he can hide. When he has it she
 ## lets go of him, see scripts/bagakay/taken.gd. Mission 25: she is back, and he runs for the church.
 
+const ORDERS := ["all_broken", "begin_chase", "come_back"]
 const KEY := "key_church"
 const LIGHT := "flashlight"
 const LIGHT_AT := Vector3(-11.0, 0.21, -13.0)
@@ -123,10 +124,10 @@ func _on_armed() -> void:
 		var one := guests[i]
 		if one.dead:
 			continue
-		if one.drinks or one.away or one.global_position.distance_to(player.global_position) > 9.0:
+		if one.drinks or one.away or _level.how_near(one.global_position) > 9.0:
 			send(one, [COME_FROM[i]])
 		else:
-			one.hear(player.global_position, 60.0)
+			_level.tell_of(one, 60.0)
 	_level.talk(["Harry: \"They heard that. Come on, then.\""])
 
 
@@ -153,30 +154,38 @@ func _physics_process(delta: float) -> void:
 		call_all(delta)
 		_tries_for += delta
 		if all_dead() or _tries_for > TRIES_FOR:
-			is_tried = true
-			_level.checkpoint("the park")
-	if stage == Stage.BEFORE and (_level.part("Nest") as Nest).has_rung and player.global_position.z < OUTSIDE and not player.frozen:
-		_begin()
-	elif stage == Stage.AWAY and (_level.part("Taken") as Taken).stage == Taken.Stage.DONE and not player.frozen:
+			SharedWorld.agree(self, "all_broken")
+	if stage == Stage.BEFORE and (_level.part("Nest") as Nest).has_rung and not is_held_up() and _level.any_in(func(at: Vector3) -> bool: return at.z < OUTSIDE):
+		SharedWorld.agree(self, "begin_chase", [Bagakay.id_of(_level.nearest(SHE_AT))])
+	elif stage == Stage.AWAY and (_level.part("Taken") as Taken).stage == Taken.Stage.DONE and not is_held_up():
 		_until_back -= delta
 		if _until_back <= 0.0:
-			_come_back()
+			_look_for_place()
 	elif stage in [Stage.CHASE, Stage.LAST]:
 		_until_finds -= delta
 		if _until_finds <= 0.0:
 			_until_finds = FINDS
 			if player.hidden_in == null:
-				_level.nicole.hear(player.global_position, 70.0)
+				_level.tell_of(_level.nicole, 70.0)
 
 
-func _begin() -> void:
+func all_broken() -> void:
+	is_tried = true
+	_level.checkpoint("the park")
+
+
+func begin_chase(who: int) -> void:
+	if stage != Stage.BEFORE:
+		return
 	stage = Stage.CHASE
 	_show_key(true)
 	player.wounds.count = mini(player.wounds.count, 1)
 	var her := _level.nicole
 	her.patrol = ROUND
 	her.walks = ROUND
-	her.turn_up(SHE_AT, atan2(SHE_AT.x - player.global_position.x, SHE_AT.z - player.global_position.z))
+	SharedHunters.hand(her, who)
+	var way := SHE_AT - _level.whom(who).global_position
+	her.turn_up(SHE_AT, atan2(way.x, way.z))
 	her.rise()
 	_level.talk(["The carpenter, behind the door: \"Run! To the church! Its key is in the gun case, in the park!\""])
 	await _comes_after(Stage.CHASE)
@@ -189,7 +198,7 @@ func _comes_after(its: Stage) -> void:
 		her.still = false
 		her.turn_up(her.global_position, her.rotation.y)
 		her.scream()
-		her.hear(player.global_position, 200.0)
+		_level.tell_of(her, 200.0)
 		_level.doorbell.is_silent = false
 
 
@@ -201,20 +210,28 @@ func _on_key() -> void:
 	(_level.part("Taken") as Taken).begin()
 
 
-func _come_back() -> void:
-	stage = Stage.LAST
-	_until_finds = FINDS
-	player.wounds.count = mini(player.wounds.count, 1)
+func _look_for_place() -> void:
+	if not SharedWorld.leads():
+		return
 	var at := BACK_AT[0]
 	for one in BACK_AT:
-		var far := one.distance_to(player.global_position)
+		var far := _level.how_near(one)
 		if far > 14.0 and far < 30.0:
 			at = one
 			break
+	SharedWorld.order(self, "come_back", [at, Bagakay.id_of(_level.nearest(at))])
+
+
+func come_back(at: Vector3, who: int) -> void:
+	stage = Stage.LAST
+	_until_finds = FINDS
+	player.wounds.count = mini(player.wounds.count, 1)
 	var her := _level.nicole
 	her.patrol = ROUND
 	her.walks = ROUND
-	her.turn_up(at, atan2(at.x - player.global_position.x, at.z - player.global_position.z))
+	SharedHunters.hand(her, who)
+	var way := at - _level.whom(who).global_position
+	her.turn_up(at, atan2(way.x, way.z))
 	her.rise()
 	_level.talk(["Harry: \"There she is again. To the church!\""])
 	await _comes_after(Stage.LAST)

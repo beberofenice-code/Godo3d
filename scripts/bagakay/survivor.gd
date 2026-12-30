@@ -4,6 +4,8 @@ extends StaticBody3D
 ## church rings they come running and sit down in a pew.
 
 signal arrived
+## Somebody speaks to them, see Bagakay.speaks_to().
+signal interacted(who: Player)
 
 enum State { HIDES, STANDS, RUNS, SAFE, GONE, HANGS, FOLLOWS }
 
@@ -72,9 +74,9 @@ func get_prompt(_who: Player) -> String:
 	return ask.call() if ask.is_valid() else ""
 
 
-func interact(_who: Player) -> void:
-	if get_prompt(_who):
-		does.call()
+func interact(who: Player) -> void:
+	if get_prompt(who):
+		interacted.emit(who)
 
 
 func _tall(high: float) -> void:

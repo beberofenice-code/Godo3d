@@ -4,6 +4,7 @@ extends TownPart
 ## it: in the light of his lamp they shut, and as long as one is open more of them come. Then he frees the nurse. What holds
 ## her can only be cut while the light is on it. She walks back behind him, and sits down when one of them is near.
 
+const ORDERS := ["begin_knots", "shut_one", "all_shut", "cut_one", "go_in"]
 const AT := Vector3(0.0, 0.0, -39.5)
 const SCISSORS := "scissors"
 const TRAIL := preload("res://assets/bagakay/trail.gdshader")
@@ -104,7 +105,7 @@ func lay_out() -> void:
 	nurse.ask = func() -> String: return "Talk to the nurse" if stage >= Stage.HOME and nurse.state == Survivor.State.STANDS else ""
 	nurse.does = _tell
 	nurse.be_gone()
-	spot(AT + Vector3(0, 1.25, 0.25), Vector3(1.7, 2.1, 0.9), "Strands", _ask_strand, _cut)
+	spot(AT + Vector3(0, 1.25, 0.25), Vector3(1.7, 2.1, 0.9), "Strands", _ask_strand, _cut).alone = true
 	_show(false)
 
 
@@ -192,12 +193,13 @@ func _physics_process(delta: float) -> void:
 		_hang()
 	if stage in [Stage.TRAIL, Stage.KNOTS, Stage.HELD]:
 		_breathe()
-	if player.frozen:
+	if is_held_up():
 		return
+	even_out(delta)
 	match stage:
 		Stage.TRAIL:
-			if player.global_position.z < -30.5 and player.global_position.distance_to(AT) < NEAR:
-				_begin()
+			if _level.any_in(func(at: Vector3) -> bool: return at.z < -30.5 and at.distance_to(AT) < NEAR):
+				SharedWorld.agree(self, "begin_knots")
 		Stage.KNOTS:
 			_shut_them(delta)
 		Stage.HELD:
@@ -218,7 +220,26 @@ func _breathe() -> void:
 
 
 # ---------------------------------------------------------------- 14, the knots
-func _begin() -> void:
+func even() -> Array:
+	return [shut, soft, nurse.global_position, Bagakay.id_of(_goes_with) if _goes_with else 0]
+
+
+func be_even(how: Array) -> void:
+	for i in shut.size():
+		if shut[i] < 1.0:
+			shut[i] = minf(0.99, how[0][i])
+	for i in soft.size():
+		if soft[i] >= 0.0 and how[1][i] >= 0.0:
+			soft[i] = how[1][i]
+	if stage != Stage.BACK or nurse.state != Survivor.State.FOLLOWS:
+		return
+	if _goes_with == null or Bagakay.id_of(_goes_with) != how[3]:
+		_walk_behind(_level.whom(how[3]))
+	if nurse.global_position.distance_to(how[2]) > 1.2:
+		nurse.global_position = how[2]
+
+
+func begin_knots() -> void:
 	stage = Stage.KNOTS
 	_sent = 0
 	_until_next = 1.2
@@ -228,13 +249,6 @@ func _begin() -> void:
 
 func open_knots() -> int:
 	return shut.filter(func(how: float) -> bool: return how < 1.0).size()
-
-
-func _is_lit(at: Vector3, reach: float, wide: float) -> bool:
-	if not player.has_light or not player.flashlight.visible:
-		return false
-	var to := at - player.head.global_position
-	return to.length() < reach and (-player.head.global_basis.z).angle_to(to) < wide
 
 
 func _hiss(at: Vector3, delta: float) -> void:
@@ -249,25 +263,37 @@ func _shut_them(delta: float) -> void:
 		if shut[i] >= 1.0:
 			continue
 		var at := AT + KNOTS[i]
-		var on_it := _is_lit(at, REACH, HITS)
-		shut[i] = clampf(shut[i] + (delta / TAKES if on_it else -delta / TAKES * OPENS), 0.0, 1.0)
+		var on_it := _level.is_lit(at, REACH, HITS)
+		shut[i] = clampf(shut[i] + (delta / TAKES if on_it else -delta / TAKES * OPENS), 0.0, 1.0 if SharedWorld.leads() else 0.99)
 		if on_it:
 			_hiss(at, delta)
 		if shut[i] >= 1.0:
-			Sounds.at(self, "veins_slither", at, 3.0, 40.0)
-			LooseThings.it.burst(at, false)
-			Settings.buzz(60)
-			_level.talk(["That knot is shut. %s" % ("Two are left." if open_knots() == 2 else "One is left." if open_knots() == 1 else "It was the last one.")])
+			SharedWorld.order(self, "shut_one", [i])
 	call_all(delta)
+	if not SharedWorld.leads():
+		return
 	_until_next -= delta
 	if open_knots() > 0 and _until_next <= 0.0 and _sent < IN_ALL and alive().size() < AT_ONCE:
 		_until_next = EVERY
 		send(guests[_sent], FROM)
 		_sent += 1
 	if open_knots() == 0 and alive().is_empty():
-		stage = Stage.HELD
-		_level.talk(["The nurse: \"Get me out of this. Please. My scissors, they fell down there.\""])
-		_level.checkpoint("the nest")
+		SharedWorld.order(self, "all_shut")
+
+
+func shut_one(i: int) -> void:
+	shut[i] = 1.0
+	var at := AT + KNOTS[i]
+	Sounds.at(self, "veins_slither", at, 3.0, 40.0)
+	LooseThings.it.burst(at, false)
+	Settings.buzz(60)
+	_level.talk(["That knot is shut. %s" % ("Two are left." if open_knots() == 2 else "One is left." if open_knots() == 1 else "It was the last one.")])
+
+
+func all_shut() -> void:
+	stage = Stage.HELD
+	_level.talk(["The nurse: \"Get me out of this. Please. My scissors, they fell down there.\""])
+	_level.checkpoint("the nest")
 
 
 # ---------------------------------------------------------------- 15, what holds her
@@ -276,15 +302,15 @@ func left() -> int:
 
 
 ## Which strand he looks at, or -1.
-func _looked_at() -> int:
+func _looked_at(who: Node3D = player) -> int:
 	var best := -1
 	var least := CUT_HITS
-	var eye := player.head.global_position
+	var eye := Bagakay.eye_of(who)
 	for i in soft.size():
 		if soft[i] < 0.0:
 			continue
 		var to := AT + _strands[i].position + Vector3(0, -0.04, 0.2) - eye
-		var off := (-player.head.global_basis.z).angle_to(to)
+		var off := _level.looks_from(who).angle_to(to)
 		if to.length() < CUT_FROM and off < least:
 			least = off
 			best = i
@@ -292,12 +318,14 @@ func _looked_at() -> int:
 
 
 func _soften(delta: float) -> void:
-	var here := _looked_at()
-	var has_light := player.has_light and player.flashlight.visible
+	var held: Array[int] = []
+	for who in _level.standing():
+		if _level.has_lamp_on(who):
+			held.append(_looked_at(who))
 	for i in soft.size():
 		if soft[i] < 0.0:
 			continue
-		var on_it := has_light and i == here
+		var on_it := i in held
 		soft[i] = clampf(soft[i] + (delta / SOFT_AFTER if on_it else -delta * HARD_AGAIN), 0.0, 1.0)
 		if on_it and soft[i] < 1.0:
 			_hiss(AT + _strands[i].position, delta)
@@ -323,31 +351,46 @@ func _cut() -> void:
 	if soft[here] < 0.95:
 		player.hud.show_message("In the dark it is as hard as wire." if not player.flashlight.visible else "Not yet. It must turn gray first.")
 		return
+	SharedWorld.order(self, "cut_one", [here, Bagakay.id_of(player)])
+
+
+func cut_one(here: int, who: int) -> void:
+	if stage != Stage.HELD or soft[here] < 0.0:
+		return
 	soft[here] = -1.0
 	_strands[here].visible = false
 	Sounds.at(self, "chain_cut", AT + Vector3.UP * 1.3, -4.0, 20.0)
 	LooseThings.it.burst(AT + _strands[here].position + Vector3(0, 0, 0.2), false)
 	Settings.buzz(35)
 	if left() == 0:
-		_free()
+		_free(_level.whom(who))
 
 
-func _free() -> void:
+func _free(who: Node3D) -> void:
 	stage = Stage.BACK
 	walked = 0.0
 	_surprised = 0
 	Sounds.at(self, "cloth", FREE_AT, 0.0)
-	_set_free()
+	_set_free(who)
 	_level.talk(["The nurse: \"I counted the drops, to stay awake. Nobody comes out of there. And you came.\"",
 		"The nurse: \"Take me back to my health center. I walk behind you. If they come, I sit down, and you shoot.\""])
 	_level.checkpoint("the nest")
 
 
-func _set_free() -> void:
+## Whom she walks behind.
+var _goes_with: Node3D
+
+
+func _walk_behind(who: Node3D) -> void:
+	_goes_with = who
+	nurse.follow(who)
+
+
+func _set_free(who: Node3D) -> void:
 	for one in _strands:
 		one.visible = false
 	nurse.global_position = FREE_AT
-	nurse.follow(player)
+	_walk_behind(who)
 	_was = FREE_AT
 
 
@@ -358,6 +401,10 @@ func _lead(delta: float) -> void:
 	nurse.is_afraid = is_afraid
 	walked += _was.distance_to(nurse.global_position)
 	_was = nurse.global_position
+	if SharedWorld.leads() and (not is_instance_valid(_goes_with) or _goes_with not in _level.standing()):
+		_walk_behind(_level.nearest(nurse.global_position))
+	if not is_instance_valid(_goes_with):
+		return
 	if _surprised < SURPRISES.size() and walked > SURPRISES[_surprised][0]:
 		_surprise(SURPRISES[_surprised][1])
 		_surprised += 1
@@ -366,29 +413,30 @@ func _lead(delta: float) -> void:
 		if is_afraid:
 			_until_she_calls = 12.0
 			_level.talk(["The nurse: \"There! They are coming!\""])
-		elif nurse.global_position.distance_to(player.global_position) > CALLS_FROM:
+		elif nurse.global_position.distance_to(_goes_with.global_position) > CALLS_FROM:
 			_until_she_calls = 9.0
 			_level.talk(["The nurse: \"Wait for me!\""])
-	if alive().is_empty() and nurse.global_position.distance_to(HOME) < HOME_NEAR and player.global_position.distance_to(HOME) < HOME_NEAR + 3.0:
-		_go_in()
+	if alive().is_empty() and nurse.global_position.distance_to(HOME) < HOME_NEAR and _goes_with.global_position.distance_to(HOME) < HOME_NEAR + 3.0:
+		SharedWorld.agree(self, "go_in")
 
 
 func _surprise(many: int) -> void:
-	var from := Bagakay.CORNERS.filter(func(at: Vector3) -> bool: return at.distance_to(player.global_position) > 11.0)
-	from.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(player.global_position) < b.distance_to(player.global_position))
+	if not SharedWorld.leads():
+		return
+	var from := _level.corners(Bagakay.CORNERS, 11.0)
 	for one in guests:
 		if many == 0:
 			return
 		if one.dead and one.is_physics_processing():
 			continue
-		if one.dead:
-			one.stand_again()
-		if one.away:
-			send(one, from.slice(0, 3))
+		if one.dead or one.away:
+			send(one, from)
 			many -= 1
 
 
-func _go_in() -> void:
+func go_in() -> void:
+	if stage != Stage.BACK:
+		return
 	stage = Stage.HOME
 	var door := _level.door("Health")
 	if not door.is_open:
@@ -473,7 +521,7 @@ func after_resume() -> void:
 			_strands[i].visible = soft[i] >= 0.0
 		return
 	if stage == Stage.BACK:
-		_set_free()
+		_set_free(player)
 		if player.global_position.distance_to(FREE_AT) > 6.0:
 			nurse.global_position = player.global_position
 			_was = nurse.global_position

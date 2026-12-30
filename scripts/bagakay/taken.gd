@@ -7,6 +7,7 @@ extends TownPart
 
 enum Stage { BEFORE, LISTEN, FIGHT, FREE, DONE }
 
+const ORDERS := ["ring_there", "was_here", "was_not_here", "wake_him", "go_quiet"]
 const JEEPNEY := preload("res://scenes/bagakay/jeepney.scn")
 const DRIVER := preload("res://scenes/characters/night_driver.tscn")
 const JEEP := Transform3D(Basis(Vector3.UP, 1.2), Vector3(31.5, 0, -1.6))
@@ -101,7 +102,7 @@ func right() -> Vector3:
 
 func _physics_process(delta: float) -> void:
 	_until_pull = maxf(0.0, _until_pull - delta)
-	if player.frozen:
+	if is_held_up():
 		return
 	match stage:
 		Stage.LISTEN:
@@ -109,41 +110,57 @@ func _physics_process(delta: float) -> void:
 		Stage.FIGHT:
 			call_all(delta)
 			if big.dead and alive().is_empty():
-				_is_quiet()
+				SharedWorld.agree(self, "go_quiet")
 
 
 func _far(at: Vector3) -> float:
 	return Vector2(at.x - player.global_position.x, at.z - player.global_position.z).length()
 
 
+## Is one of them there?
+func _somebody_near(at: Vector3, far: float) -> bool:
+	return _level.any_in(func(his: Vector3) -> bool: return Vector2(at.x - his.x, at.z - his.z).length() < far)
+
+
 func _listen(delta: float) -> void:
+	if not SharedWorld.leads():
+		return
 	_until_ring -= delta
 	if _until_ring <= 0.0:
 		_until_ring = RINGS_EVERY
-		_ring(right() if _rings_right or found == DOORS.size() or _was_wrong else DOORS[found][1], _rings_right or found == DOORS.size() or _was_wrong)
+		var knocks := _rings_right or found == DOORS.size() or _was_wrong
+		SharedWorld.order(self, "ring_there", [right() if knocks else DOORS[found][1], knocks])
 		_rings_right = not _rings_right
 	if found == DOORS.size():
-		if _far(JEEP.origin) < WAKES_HIM:
-			_wake_him()
+		if _somebody_near(JEEP.origin, WAKES_HIM):
+			SharedWorld.order(self, "wake_him", [Bagakay.id_of(_level.nearest(JEEP.origin))])
 		return
-	if _far(right()) < FINDS:
-		_level.talk([FOUND[found]])
-		found += 1
-		_was_wrong = false
-		_until_ring = 4.0
-		_rings_right = true
-		Settings.buzz(40)
-		_level.checkpoint("Main Street" if found == DOORS.size() else "the east street")
-	elif not _was_wrong and _far(DOORS[found][1]) < FINDS:
-		_was_wrong = true
-		_level.talk(["Nobody. Here it only rang."])
-		for one in guests:
-			if one.away:
-				send(one, FROM)
-				break
+	if _somebody_near(right(), FINDS):
+		SharedWorld.order(self, "was_here")
+	elif not _was_wrong and _somebody_near(DOORS[found][1], FINDS):
+		SharedWorld.order(self, "was_not_here")
 
 
-func _ring(at: Vector3, knocks: bool) -> void:
+func was_here() -> void:
+	_level.talk([FOUND[found]])
+	found += 1
+	_was_wrong = false
+	_until_ring = 4.0
+	_rings_right = true
+	Settings.buzz(40)
+	_level.checkpoint("Main Street" if found == DOORS.size() else "the east street")
+
+
+func was_not_here() -> void:
+	_was_wrong = true
+	_level.talk(["Nobody. Here it only rang."])
+	for one in guests:
+		if one.away:
+			send(one, FROM)
+			break
+
+
+func ring_there(at: Vector3, knocks: bool) -> void:
 	_voice.global_position = at
 	_voice.play()
 	if not knocks:
@@ -167,8 +184,9 @@ func _tell_where(at: Vector3, what: String) -> void:
 
 
 # ---------------------------------------------------------------- 24, the jeepney
-func _wake_him() -> void:
+func wake_him(who: int) -> void:
 	stage = Stage.FIGHT
+	SharedHunters.hand(big, who)
 	big.rise_from(JEEP * Transform3D(Basis(), HOOD))
 	_put_keeper_in()
 	_level.talk(["The storekeeper: \"In here! In the back! Look out, that is not the hood, THAT IS HIM!\""])
@@ -180,12 +198,9 @@ func _put_keeper_in() -> void:
 
 
 func _on_horn() -> void:
-	for one in guests:
-		if one.dead and not one.is_physics_processing():
-			one.stand_again()
 	if alive().size() < AT_ONCE:
 		for one in guests:
-			if one.away:
+			if one.away or one.dead and not one.is_physics_processing():
 				send(one, FROM)
 				return
 
@@ -194,7 +209,7 @@ func _on_big_died() -> void:
 	_level.talk(["The horn stops."])
 
 
-func _is_quiet() -> void:
+func go_quiet() -> void:
 	stage = Stage.FREE
 	pulls = 0
 	_level.talk(["The storekeeper: \"Is he gone? I cannot move. It is all around my legs. Pull!\""])
@@ -203,17 +218,16 @@ func _is_quiet() -> void:
 func _ask_pull() -> String:
 	if stage != Stage.FREE or pulls >= PULLS:
 		return ""
-	return "Pull him out" if _until_pull <= 0.0 else "..."
+	return "Pull him out" if _until_pull <= 0.0 else RESTS
 
 
 func _pull() -> void:
-	if _until_pull > 0.0:
-		return
 	_until_pull = PULL_EVERY
 	pulls += 1
 	Sounds.at(self, "veins_slither", to_local(JEEP * INSIDE), 2.0, 25.0)
 	Settings.buzz(40)
-	player.jolt(Vector3(0.006, 0.004, 0.006))
+	if is_me():
+		player.jolt(Vector3(0.006, 0.004, 0.006))
 	if pulls < PULLS:
 		return
 	_keeper().stay_at(JEEP * BACK, player)

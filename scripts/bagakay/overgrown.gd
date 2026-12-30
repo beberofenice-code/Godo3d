@@ -74,6 +74,9 @@ func _physics_process(delta: float) -> void:
 	_until_ram -= delta
 	if _cracks_for > 0.0:
 		_wear_crack(delta)
+	if puppet and not dead and not away:
+		_be_shown(delta)
+		return
 	if ram != Ram.NONE and not dead and not away and shocked <= 0.0:
 		_flare = move_toward(_flare, 0.0, 1.6 * delta)
 		_since_reel += delta
@@ -189,6 +192,9 @@ func is_swaying() -> bool:
 func hurt(much: float, from: Vector3) -> bool:
 	if dead:
 		return false
+	if puppet:
+		# The phone that has it knows how much of that it feels.
+		return super(much, from)
 	if much < BIG_FROM:
 		much *= SMALL
 	if is_swaying():
@@ -220,14 +226,25 @@ func struck(storm: StormEffects, big: bool) -> void:
 	var gone := int((1.0 - part_left()) * THIRDS)
 	if gone <= _cracked:
 		return
+	SharedHunters.act(self, "show_crack", [gone])
+	_put_crack_on(gone)
+	ram = Ram.NONE
+	_until_ram = 2.0
+	shock(CRACK_HOLDS)
+
+
+## The others see it, too.
+func show_crack(gone: int) -> void:
+	_storm = StormEffects.it
+	_put_crack_on(gone)
+
+
+func _put_crack_on(gone: int) -> void:
 	_cracked = gone
 	_crack_glass = ShaderMaterial.new()
 	_crack_glass.shader = GLASS
 	_wear([_crack_glass])
 	_cracks_for = CRACK_HOLDS
-	ram = Ram.NONE
-	_until_ram = 2.0
-	shock(CRACK_HOLDS)
 
 
 func _wear_crack(delta: float) -> void:
@@ -244,6 +261,81 @@ func _wear_crack(delta: float) -> void:
 		Sounds.at(self, "big_roars", Vector3.UP * 1.9, 2.0, 60.0)
 
 
+# ---------------------------------------------------------------- co-op
+
+## What it does cannot be told from its speed: which animation, how fast, and how much it has had.
+const POSES: Array[String] = ["", "Warns", "Ram", "Dazed", "Idle", "Grab", "Leans", "Opens", "Walk"]
+
+
+## Once the storm was in it, it breaks, whatever comes last.
+func how_it_falls() -> int:
+	return 1 if _storm else super()
+
+
+func shows() -> Array[String]:
+	return ["show_crack"]
+
+
+func tell() -> Array:
+	return super() + [_pose(), snappedf(_animations.speed_scale, 0.05), snappedf(wounds, 0.1)]
+
+
+## 0: as all the others, by its speed.
+func _pose() -> int:
+	return 0 if ram == Ram.NONE and shocked <= 0.0 else maxi(0, POSES.find(String(_animations.current_animation)))
+
+
+func _take(says: Array) -> void:
+	super(says)
+	if says.size() < 8:
+		return
+	wounds = says[7]
+	_shown_speed = says[6]
+	if says[5] != _shown:
+		_shown = says[5]
+		_begin_shown(POSES[_shown])
+
+
+var _shown := 0
+var _shown_speed := 1.0
+
+
+func _begin_shown(title: String) -> void:
+	if title:
+		_animations.play(title, 0.15)
+	if title == "Warns":
+		Sounds.at(self, "big_roars", Vector3.UP * 1.9, 4.0, 60.0)
+	elif title == "Dazed":
+		dazed.emit()
+
+
+## On the phones that do not have it.
+func _be_shown(delta: float) -> void:
+	if _shown == 0:
+		super._physics_process(delta)
+		return
+	_notice()
+	_flare = move_toward(_flare, 0.6 if POSES[_shown] == "Dazed" else 0.0, 1.6 * delta)
+	_animations.speed_scale = _shown_speed
+	if POSES[_shown] == "Ram":
+		_until_step -= delta
+		if _until_step <= 0.0:
+			_until_step = STEP_EVERY
+			_steps.play()
+	_place_parts(delta)
+
+
+func lets_go(far: float) -> bool:
+	return ram == Ram.NONE and shocked <= 0.0 and super(far)
+
+
+func take_over(from: Dictionary) -> void:
+	super(from)
+	ram = Ram.NONE
+	_shown = 0
+	_until_ram = 2.5
+
+
 ## Whatever he struck it with at last: it is so full of the black that it breaks like the others.
 func _lie(delta: float) -> void:
 	if not is_glass and _storm and _dead_for > 0.05:
@@ -257,4 +349,5 @@ func begin_again(at: Vector3, facing: float) -> void:
 	_cracked = 0
 	_until_ram = 2.5
 	wounds = 0.0
+	_shown = 0
 	turn_up(at, facing)

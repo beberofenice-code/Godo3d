@@ -39,6 +39,14 @@
 [ext_resource type="Script" path="res://scripts/bagakay/church.gd" id="p_church"]
 [ext_resource type="Script" path="res://scripts/bagakay/bagakay_hiding.gd" id="p_bagakay_hiding"]
 
+[ext_resource type="Script" path="res://scripts/net/team.gd" id="team"]
+[ext_resource type="Script" path="res://scripts/net/shared_world.gd" id="shared"]
+[ext_resource type="Script" path="res://scripts/net/shared_hunters.gd" id="shared_hunters"]
+[ext_resource type="Script" path="res://scripts/net/rescue.gd" id="rescue"]
+[ext_resource type="Script" path="res://scripts/net/pings.gd" id="pings"]
+[ext_resource type="AudioStream" path="res://assets/sounds/ping.wav" id="ping"]
+[ext_resource type="AudioStream" path="res://assets/sounds/ping_threat.wav" id="ping_threat"]
+
 [node name="Bagakay" type="Node3D"]
 script = ExtResource("1")
 
@@ -173,3 +181,34 @@ stream = ExtResource("14")
 volume_db = -13.0
 autoplay = true
 bus = &"SFX"
+
+[node name="Team" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("team")
+player = NodePath("../Player")
+lobby_scene = "res://scenes/ui/squad_lobby.tscn"
+
+[node name="Shared" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("shared")
+player = NodePath("../Player")
+scripted = true
+
+[node name="Hunters" type="Node" parent="."]
+script = ExtResource("shared_hunters")
+scripted = true
+
+[node name="Rescue" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("rescue")
+player = NodePath("../Player")
+place = "safe place"
+
+[node name="Pings" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("pings")
+player = NodePath("../Player")
+
+[node name="Here" type="AudioStreamPlayer" parent="Pings"]
+stream = ExtResource("ping")
+volume_db = -8.0
+
+[node name="Threat" type="AudioStreamPlayer" parent="Pings"]
+stream = ExtResource("ping_threat")
+volume_db = -5.0

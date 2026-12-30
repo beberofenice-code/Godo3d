@@ -48,6 +48,8 @@ func is_swaying() -> bool:
 
 
 func hurt(much: float, from: Vector3) -> bool:
+	if puppet:
+		return super(much, from)
 	if not is_open and much < life:
 		much *= SHUT_TAKES
 	elif much < BIG_FROM:
@@ -67,6 +69,13 @@ func _physics_process(delta: float) -> void:
 		_wear_crack(delta)
 	global_position = _seat.origin
 	velocity = Vector3.ZERO
+	if puppet:
+		_animations.speed_scale = _shown_speed
+		if is_open:
+			_flare = maxf(_flare, 0.7)
+		_place_parts(delta)
+		return
+	_go_to_nearest(delta)
 	if shocked > 0.0:
 		shocked -= delta
 		_animations.speed_scale = 0.0
@@ -118,6 +127,69 @@ func _change() -> void:
 	_until = OPEN_FOR if is_open else BENDS_FOR
 	if is_open:
 		_animations.play("Warns", 0.15)
-		Sounds.at(self, "jeep_horn", Vector3.UP, 6.0, 70.0)
-		Settings.buzz(60)
-		horn_blown.emit()
+		_blow_horn()
+
+
+func _blow_horn() -> void:
+	Sounds.at(self, "jeep_horn", Vector3.UP, 6.0, 70.0)
+	Settings.buzz(60)
+	horn_blown.emit()
+
+
+# ---------------------------------------------------------------- co-op
+
+## He looks at whoever is nearest: then the phone of that one has him.
+var _until_turn := 0.0
+
+
+func _go_to_nearest(delta: float) -> void:
+	_until_turn -= delta
+	if _until_turn > 0.0 or _slams or shocked > 0.0 or not Network.in_match():
+		return
+	_until_turn = 0.8
+	var least := INF if player.is_down() else global_position.distance_to(player.global_position) - 0.8
+	var to: Teammate
+	for mate in Team.others():
+		var far := global_position.distance_to(mate.global_position)
+		if far < least and not mate.is_down() and not mate.is_out():
+			least = far
+			to = mate
+	if to:
+		SharedHunters.it.pass_to(self, to.peer)
+
+
+## Nobody takes him away by being seen.
+func _notice() -> void:
+	pass
+
+
+func lets_go(_far: float) -> bool:
+	return false
+
+
+func _pose() -> int:
+	return maxi(1, POSES.find(String(_animations.current_animation)))
+
+
+## He is open as long as he rears up.
+func _begin_shown(title: String) -> void:
+	_animations.play(title, 0.15)
+	if title == strike:
+		_grab.play()
+	var was := is_open
+	is_open = title == "Warns"
+	if is_open and not was:
+		_blow_horn()
+
+
+func hand_over() -> Dictionary:
+	return super().merged({"until": _until, "open": is_open})
+
+
+func take_over(from: Dictionary) -> void:
+	super(from)
+	_slams = false
+	_until = from.get("until", BENDS_FOR)
+	is_open = from.get("open", false)
+	_animations.speed_scale = 1.0
+	_animations.play("Warns" if is_open else "Dazed", 0.2)

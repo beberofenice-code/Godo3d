@@ -6,6 +6,7 @@ extends TownPart
 
 enum Stage { BEFORE, ICE, CARRY, BLACK, FIGHT, SPLINTER, BLOOD, BRING, DONE }
 
+const ORDERS := ["take_bottles", "get_warmer", "begin_fight", "stop_drawing", "she_stops", "fill"]
 const BIG := preload("res://scenes/characters/overgrown.tscn")
 const BOTTLES := "cold_bottles"
 const NEEDLE := "needle"
@@ -80,7 +81,7 @@ func lay_out() -> void:
 	big.died.connect(_on_big_died)
 	big.dazed.connect(_on_dazed)
 	guests.append(big)
-	spot(ICE_BOX, Vector3(1.7, 1.4, 1.1), "IceBox", _ask_box, _open_box)
+	spot(ICE_BOX, Vector3(1.7, 1.4, 1.1), "IceBox", _ask_box, _open_box).alone = true
 	var letters := Label3D.new()
 	letters.text = "ICE"
 	letters.font = preload("res://assets/menu/fonts/barlow_condensed_700.woff2")
@@ -94,7 +95,7 @@ func lay_out() -> void:
 	letters.position = ICE_BOX + Vector3(0, 0.05, -0.405)
 	letters.rotation.y = PI
 	add_child(letters)
-	_screen.solved.connect(_take_bottles)
+	_screen.solved.connect(func() -> void: SharedWorld.order(self, "take_bottles"))
 	_splinter = _level.thing(Pickup.new(), "black_splinter", BIG_AT, 30.0, Vector3(0.8, 0.45, 0.8), "Splinter") as Pickup
 	_splinter.item = SPLINTER
 	_splinter.prompt = "Take the black splinter"
@@ -156,14 +157,14 @@ func begin() -> void:
 func _physics_process(delta: float) -> void:
 	if _her.visible:
 		_walk_her(delta)
-	if player.frozen:
+	if is_held_up():
 		return
 	match stage:
 		Stage.CARRY:
 			_carry(delta)
 		Stage.BLACK:
-			if _is_in_yard() and player.global_position.distance_to(BIG_AT) < WAKES:
-				_begin_fight()
+			if _level.any_in(func(at: Vector3) -> bool: return YARD.has_point(Vector2(at.x, at.z)) and at.distance_to(BIG_AT) < WAKES):
+				SharedWorld.agree(self, "begin_fight", [Bagakay.id_of(_level.nearest(BIG_AT))])
 		Stage.FIGHT:
 			_fight(delta)
 		Stage.BLOOD:
@@ -178,7 +179,7 @@ func _ask_box() -> String:
 
 func _open_box() -> void:
 	if tin_is_out:
-		_take_bottles()
+		SharedWorld.order(self, "take_bottles")
 		return
 	if _level.get_tree().get_nodes_in_group("hunters").any(func(one: Hunter) -> bool: return not one.away and not (one is Infected and (one.dead or one.drinks)) and one.global_position.distance_to(player.global_position) < 7.0):
 		_level.talk(["Not while they are here."])
@@ -187,9 +188,10 @@ func _open_box() -> void:
 	_screen.open(player, ICE_BOX)
 
 
-func _take_bottles() -> void:
+func take_bottles() -> void:
 	if stage != Stage.ICE:
 		return
+	_screen.step_back()
 	tin_is_out = true
 	stage = Stage.CARRY
 	degrees = COLDEST
@@ -203,6 +205,8 @@ func _take_bottles() -> void:
 
 func _carry(delta: float) -> void:
 	call_all(delta)
+	if not SharedWorld.leads():
+		return
 	_carried += delta
 	if _sent < CARRY_SENDS.size() and _carried > CARRY_SENDS[_sent]:
 		_send_one(Bagakay.CORNERS)
@@ -211,6 +215,10 @@ func _carry(delta: float) -> void:
 	if _thaws > 0.0:
 		return
 	_thaws = THAWS_EVERY * Difficulty.of("breath")
+	SharedWorld.order(self, "get_warmer")
+
+
+func get_warmer() -> void:
 	degrees -= STEP
 	Sounds.on(player, "lamp_click", -6.0)
 	if degrees > 0:
@@ -224,15 +232,11 @@ func _carry(delta: float) -> void:
 
 ## Somebody who is not here, from one of these places.
 func _send_one(from: Array[Vector3]) -> void:
-	var near := from.filter(func(at: Vector3) -> bool: return at.distance_to(player.global_position) > 9.0)
-	near.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(player.global_position) < b.distance_to(player.global_position))
 	for one in guests:
 		if one == big or one.dead and one.is_physics_processing():
 			continue
-		if one.dead:
-			one.stand_again()
-		if one.away:
-			send(one, near.slice(0, 3))
+		if one.dead or one.away:
+			send(one, _level.corners(from, 9.0))
 			return
 
 
@@ -275,28 +279,27 @@ func _finish() -> void:
 
 
 # ---------------------------------------------------------------- 17, the large one
-func _is_in_yard() -> bool:
-	return YARD.has_point(Vector2(player.global_position.x, player.global_position.z))
-
-
-func _begin_fight() -> void:
+func begin_fight(who: int) -> void:
 	stage = Stage.FIGHT
 	_helped = 0
 	for one in guests:
 		if one != big and not one.away and not one.dead:
 			one.go_away()
-	var way := player.global_position - BIG_AT
+	var way := _level.whom(who).global_position - BIG_AT
+	SharedHunters.hand(big, who)
 	big.begin_again(BIG_AT, atan2(-way.x, -way.z))
 	if big.drinks:
 		big._wake_up()
-	big._storm = _level.gun._storm
-	big.hear(player.global_position, 120.0)
+	big._storm = StormEffects.it
+	_level.tell_of(big, 120.0)
 	Sounds.at(self, "big_roars", BIG_AT + Vector3.UP * 2.0, 6.0, 70.0)
 	_level.talk(["Harry: \"That one is as broad as a door.\"", "When it roars and lowers its shoulder, step aside. Let it run into something."])
 
 
 func _fight(delta: float) -> void:
 	call_all(delta)
+	if not SharedWorld.leads():
+		return
 	if _helped < HELP_AT.size() and big.part_left() < HELP_AT[_helped]:
 		_helped += 1
 		for i in HELPERS:
@@ -338,6 +341,7 @@ func ask_friend() -> String:
 
 func talk_to_friend() -> void:
 	_is_drawing = true
+	_draws = whose()
 	_is_seen = 0.0
 	_said_light = false
 	_friend().stand_up(player)
@@ -358,20 +362,48 @@ func talk_to_friend() -> void:
 		_hum.play()
 
 
-func _draw(delta: float) -> void:
-	var friend := _friend()
-	if player.global_position.distance_to(friend.global_position) > HAND + 0.6:
-		_is_drawing = false
-		_she_leaves = true
+## Who sits beside them.
+var _draws: Node3D
+
+
+func stop_drawing() -> void:
+	_is_drawing = false
+	_she_leaves = true
+	if _draws == player:
 		player.hud.show_message("Stay beside them.")
+
+
+func she_stops() -> void:
+	_said_light = true
+	Sounds.at(self, "knock", WINDOW, 2.0, 20.0)
+	if player.global_position.distance_to(WINDOW) < 8.0:
+		player.jolt(Vector3(0.012, 0.006, 0.01))
+	_level.talk(["Nicole's friend: \"Your light! Out with it! She has stopped!\""])
+
+
+## Any lamp in that room.
+func _is_bright() -> bool:
+	return _level.standing().any(func(one: Node3D) -> bool: return _level.has_lamp_on(one) and one.global_position.distance_to(_friend().global_position) < 7.0)
+
+
+func even() -> Array:
+	return [taken]
+
+
+func be_even(how: Array) -> void:
+	if _is_drawing:
+		taken = clampf(how[0], int(taken), int(taken) + 0.99)
+
+
+func _draw(delta: float) -> void:
+	even_out(delta)
+	if not is_instance_valid(_draws) or _draws not in _level.standing() or _draws.global_position.distance_to(_friend().global_position) > HAND + 0.6:
+		SharedWorld.agree(self, "stop_drawing")
 		return
-	if player.flashlight.visible:
+	if _is_bright():
 		_is_seen += delta
 		if _is_seen > 1.6 and not _said_light and _her.global_position.distance_to(SHE_STOPS) < 3.0:
-			_said_light = true
-			Sounds.at(self, "knock", WINDOW, 2.0, 20.0)
-			player.jolt(Vector3(0.012, 0.006, 0.01))
-			_level.talk(["Nicole's friend: \"Your light! Out with it! She has stopped!\""])
+			SharedWorld.agree(self, "she_stops")
 		elif _is_seen > 7.0:
 			_is_seen = 0.0
 			_said_light = false
@@ -379,9 +411,13 @@ func _draw(delta: float) -> void:
 	_is_seen = 0.0
 	_said_light = false
 	var before := int(taken)
-	taken = minf(TUBES, taken + delta / TUBE)
-	if int(taken) == before:
-		return
+	taken = minf(before + (1.0 if SharedWorld.leads() else 0.99), taken + delta / TUBE)
+	if int(taken) != before:
+		SharedWorld.order(self, "fill", [int(taken)])
+
+
+func fill(tubes: int) -> void:
+	taken = tubes
 	Sounds.on(player, "blade_clink", -10.0)
 	Settings.buzz(20)
 	if int(taken) < TUBES:
@@ -409,7 +445,7 @@ func _walk_her(delta: float) -> void:
 		if _her_moves.current_animation != "Idle":
 			_her_moves.play("Idle", 0.5)
 		# With his light on she looks in.
-		var at := WINDOW if player.flashlight.visible else WINDOW + Vector3(6, 0, 3)
+		var at := WINDOW if _is_bright() else WINDOW + Vector3(6, 0, 3)
 		_turn_her(at - _her.global_position, delta)
 	else:
 		if _her_moves.current_animation != "Walk":

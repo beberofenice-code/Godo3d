@@ -3,6 +3,7 @@ extends TownPart
 ## Mission 9, the carinderia: two people sit in its kitchen, and the door is nailed shut from outside. Every pull at a board
 ## is heard in the street. It opens when the boards are off and nobody is left who came.
 
+const ORDERS := ["let_out"]
 const DOOR := Vector3(9.95, 0, 10.0)
 const BOARDS := 3
 const PULLS := 4
@@ -62,13 +63,12 @@ func _lamps() -> bool:
 func _ask_boards() -> String:
 	if is_free or boards == 0:
 		return ""
-	return "Pull off the boards" if _until_pull <= 0.0 else "..."
+	return "Pull off the boards" if _until_pull <= 0.0 else RESTS
 
 
 func _pull() -> void:
-	if _until_pull > 0.0 or not _lamps():
-		if not _lamps():
-			_level.talk(["A voice behind the boards: \"Not in the dark! They sit in the dark!\""])
+	if not _lamps():
+		_level.talk(["A voice behind the boards: \"Not in the dark! They sit in the dark!\""])
 		return
 	if not is_on:
 		is_on = true
@@ -77,8 +77,9 @@ func _pull() -> void:
 		_level.talk(["A voice behind the boards: \"They will hear that! Hurry!\""])
 	_until_pull = PULL_EVERY
 	pulls += 1
-	LooseThings.it.heard(player.global_position, PULL_LOUD)
-	player.jolt(Vector3(0.006, 0.004, 0.006))
+	LooseThings.it.heard(whose().global_position, PULL_LOUD)
+	if is_me():
+		player.jolt(Vector3(0.006, 0.004, 0.006))
 	var plank := _planks[boards - 1]
 	if pulls < PULLS:
 		Sounds.at(self, "drawer_knock", DOOR + Vector3.UP * 1.2, 0.0, 30.0)
@@ -101,19 +102,21 @@ func _pull() -> void:
 
 func _physics_process(delta: float) -> void:
 	_until_pull = maxf(0.0, _until_pull - delta)
-	if is_free or player.frozen:
+	if is_free or is_held_up():
 		return
 	if not is_on:
 		_knock(delta)
 		return
 	call_all(delta)
+	if not SharedWorld.leads():
+		return
 	_until_next -= delta
 	if _until_next <= 0.0 and _sent < IN_ALL and alive().size() < AT_ONCE:
 		_until_next = EVERY
 		send(guests[_sent], FROM)
 		_sent += 1
 	if boards == 0 and _sent >= IN_ALL and alive().is_empty():
-		_free()
+		SharedWorld.agree(self, "let_out")
 
 
 ## Somebody knocks from inside, as long as he does not come. It leads him there.
@@ -129,7 +132,7 @@ func _knock(delta: float) -> void:
 			_level.talk(["A voice in the kitchen: \"Is somebody there? We are in here! Two of us!\""])
 
 
-func _free() -> void:
+func let_out() -> void:
 	is_on = false
 	is_free = true
 	_level.talk(["A voice behind the door: \"Is it quiet? It is quiet. Open!\""])

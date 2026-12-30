@@ -6,6 +6,7 @@ extends TownPart
 
 enum Stage { BEFORE, MIX, HOLD, GIVE, DONE }
 
+const ORDERS := ["begin_boiling", "go_out", "is_ready"]
 const DOSES := "vaccine"
 const SHE_STANDS := Vector3(36.0, 0.02, 23.4)
 const TABLE := Vector3(37.0, 1.0, 24.0)
@@ -43,7 +44,7 @@ var _bubbles := AudioStreamPlayer3D.new()
 func lay_out() -> void:
 	for i in AT_ONCE + 1:
 		guest("Cure%d" % (i + 1), Vector3(-40 + i, 0, 39.5), 0.0, [Vector3(33, 0, 32)], false)
-	_screen.solved.connect(_on_mixed)
+	_screen.solved.connect(func() -> void: SharedWorld.order(self, "begin_boiling"))
 	spot(FLAME, Vector3(0.9, 0.7, 0.9), "Flame", func() -> String: return "Light the flame" if stage == Stage.HOLD and not is_lit else "", _light_it)
 	_flame.light_color = Color(0.35, 0.55, 1.0)
 	_flame.light_energy = 0.0
@@ -71,7 +72,8 @@ func begin() -> void:
 func at_the_table() -> void:
 	match stage:
 		Stage.MIX:
-			_screen.open(player, TABLE)
+			if _level.by == Bagakay.id_of(player):
+				_screen.open(player, TABLE)
 		Stage.HOLD:
 			_level.talk(["The nurse: \"I watch the glass. You watch the door!\""])
 		Stage.GIVE:
@@ -80,9 +82,11 @@ func at_the_table() -> void:
 			_level.talk(["The nurse: \"Keep the other five cold, and close to you.\""])
 
 
-func _on_mixed() -> void:
+func begin_boiling() -> void:
 	if stage != Stage.MIX:
 		return
+	# Somebody else was at it, too.
+	_screen.step_back()
 	stage = Stage.HOLD
 	boiled = 0.0
 	outs = 0
@@ -98,9 +102,10 @@ func _physics_process(delta: float) -> void:
 	_flame.light_energy = move_toward(_flame.light_energy, (0.9 + 0.2 * sin(Time.get_ticks_msec() * 0.02)) if stage == Stage.HOLD and is_lit else 0.0, delta * 6.0)
 	if _goes >= 0.0:
 		_heal(delta)
-	if player.frozen:
+	if is_held_up():
 		return
 	if stage == Stage.HOLD:
+		even_out(delta)
 		_hold(delta)
 
 
@@ -108,14 +113,22 @@ func is_beside_her() -> bool:
 	return alive().any(func(one: Infected) -> bool: return one.global_position.distance_to(_nurse().global_position) < BESIDE_HER)
 
 
+func even() -> Array:
+	return [boiled]
+
+
+func be_even(how: Array) -> void:
+	boiled = how[0]
+
+
 func _hold(delta: float) -> void:
 	call_all(delta)
 	_until_next -= delta
-	if _until_next <= 0.0 and _sent < IN_ALL and alive().size() < AT_ONCE and boiled < 0.95:
+	if _until_next <= 0.0 and _sent < IN_ALL and alive().size() < AT_ONCE and boiled < 0.95 and SharedWorld.leads():
 		_until_next = EVERY
 		_send_one()
 	var is_near := is_beside_her()
-	var is_alone := player.global_position.distance_to(_nurse().global_position) > LEAVES
+	var is_alone := _level.how_near(_nurse().global_position) > LEAVES
 	_nurse().set_afraid(is_near)
 	_until_she_calls -= delta
 	if _until_she_calls <= 0.0 and (is_near or is_alone or not is_lit):
@@ -124,22 +137,26 @@ func _hold(delta: float) -> void:
 	if is_near or is_alone or not is_lit:
 		return
 	boiled = minf(1.0, boiled + delta / BOILS)
+	if not SharedWorld.leads():
+		return
 	if outs < GOES_OUT.size() and boiled > GOES_OUT[outs]:
-		outs += 1
-		is_lit = false
-		_until_she_calls = 0.0
-		Sounds.at(self, "power_down", FLAME, -8.0)
+		SharedWorld.order(self, "go_out")
 	if boiled >= 1.0 and alive().is_empty():
-		_is_ready()
+		SharedWorld.order(self, "is_ready")
+
+
+func go_out() -> void:
+	outs += 1
+	is_lit = false
+	_until_she_calls = 0.0
+	Sounds.at(self, "power_down", FLAME, -8.0)
 
 
 func _send_one() -> void:
 	for one in guests:
 		if one.dead and one.is_physics_processing():
 			continue
-		if one.dead:
-			one.stand_again()
-		if one.away:
+		if one.dead or one.away:
 			_sent += 1
 			send(one, FROM)
 			return
@@ -151,7 +168,7 @@ func _light_it() -> void:
 	Settings.buzz(25)
 
 
-func _is_ready() -> void:
+func is_ready() -> void:
 	stage = Stage.GIVE
 	_nurse().set_afraid(false)
 	_level.give(DOSES)

@@ -1045,7 +1045,7 @@ func _test_boils() -> void:
 	part.begin()
 	level.door("Health").open(true)
 	level.door("Lab").open(true)
-	part._on_mixed()
+	part.begin_boiling()
 	await _go(Vector3(35.4, 0, 25.6), 0.0)
 	check(part.is_fighting() and not level.is_quiet(), "not saved meanwhile")
 	var most := 0

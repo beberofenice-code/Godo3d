@@ -176,7 +176,7 @@ func _walk() -> void:
 
 ## In the hospital, whichever it is.
 func inside() -> bool:
-	return at("Greybox") or at("Craben")
+	return at("Greybox") or at("Craben") or at("Bagakay")
 
 
 func player() -> Player:

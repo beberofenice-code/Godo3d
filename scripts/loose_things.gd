@@ -6,7 +6,7 @@ extends Node3D
 ## In co-op everybody carries his own, but what lies there is there for all: who takes it first has it. The phone of the one
 ## who throws says where it ends.
 
-const ORDERS := ["fly", "land", "shatter", "hand_out", "shot_there"]
+const ORDERS := ["fly", "land", "shatter", "hand_out", "shot_there", "storm_there"]
 
 const FALLS := 11.0
 ## Off a wall or the floor, a part of the speed is left. Slower than this, in m/s, it lies still.
@@ -398,6 +398,17 @@ func load_state(state: Dictionary) -> void:
 ## Orders keep it the same for everybody in co-op.
 func shared_state() -> Dictionary:
 	return {}
+
+
+## The same with the lightning gun of Bagakay.
+func storm_there(from: Vector3, to: Vector3, big: bool) -> void:
+	if StormEffects.it == null:
+		return
+	StormEffects.it.bolt(from, to, 0.7 if big else 0.30)
+	StormEffects.it.spark(to)
+	if big:
+		StormEffects.it.ring(to, 0.8)
+	Sounds.at(self, "storm_big" if big else "storm_bolt", to_local(from), 0.0, 60.0)
 
 
 ## A friend has fired there: it bangs and flashes for a moment.

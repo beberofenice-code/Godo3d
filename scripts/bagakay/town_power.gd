@@ -3,6 +3,7 @@ extends TownPart
 ## Mission 8, the generator behind the barangay hall. Its wires are torn out, and a note says how they belong. Once it runs
 ## the lamps over main street shine, and those who heard it come.
 
+const ORDERS := ["start_it"]
 const AT := Vector3(-15.6, 0, 14.1)
 const PANEL := AT + Vector3(0.9, 1.25, 0.25)
 const COME := 3
@@ -27,8 +28,8 @@ func lay_out() -> void:
 	RenderingServer.global_shader_parameter_set("bagakay_lamps", 0.0)
 	for i in COME:
 		guest("Hears%d" % (i + 1), Vector3(-30 + i, 0, 40), 0.0, [Vector3(-8, 0, 15.4)], false)
-	spot(PANEL, Vector3(0.8, 0.9, 0.3), "Panel", func() -> String: return "" if is_on else "Look at the wires", _work)
-	_screen.solved.connect(_on_solved)
+	spot(PANEL, Vector3(0.8, 0.9, 0.3), "Panel", func() -> String: return "" if is_on else "Look at the wires", _work).alone = true
+	_screen.solved.connect(func() -> void: SharedWorld.order(self, "start_it"))
 	_engine.stream = preload("res://assets/sounds/engine_loop.wav")
 	_engine.bus = &"SFX"
 	_engine.unit_size = 3.0
@@ -94,9 +95,11 @@ func _work() -> void:
 	_screen.open(player, PANEL)
 
 
-func _on_solved() -> void:
+func start_it() -> void:
 	if is_on:
 		return
+	# Somebody else was at it, too.
+	_screen.step_back()
 	is_on = true
 	Sounds.at(self, "engine_start", AT + Vector3.UP, 2.0, 60.0)
 	await pause(1.6)
@@ -106,7 +109,7 @@ func _on_solved() -> void:
 	_level.talk(["The lamps over Main Street shine.", "Harry: \"Light. And everybody has heard it.\""])
 	for i in COME:
 		await pause(1.6)
-		if is_inside_tree() and not player.frozen:
+		if is_inside_tree() and not is_held_up():
 			send(guests[i], FROM)
 	_level.checkpoint("the generator")
 
@@ -128,7 +131,7 @@ func _shine(how: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if is_on and not alive().is_empty() and not player.frozen:
+	if is_on and not alive().is_empty() and not is_held_up():
 		call_all(delta)
 
 

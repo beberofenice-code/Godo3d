@@ -16,6 +16,9 @@ const SPLINTERS_LAST := 1.5
 const BANNER_LASTS := 1.1
 const FONT := preload("res://assets/menu/fonts/barlow_condensed_600.woff2")
 
+## Of the level: there is one for all guns, and a friend's shots are seen in it too.
+static var it: StormEffects
+
 var broken := 0
 
 var _bolts: Array[MeshInstance3D] = []
@@ -29,6 +32,15 @@ var _sparks := CPUParticles3D.new()
 var _light := OmniLight3D.new()
 var _banner := PanelContainer.new()
 var _shown := 0.0
+
+
+func _enter_tree() -> void:
+	it = self
+
+
+func _exit_tree() -> void:
+	if it == self:
+		it = null
 
 
 func _ready() -> void:

@@ -3,6 +3,7 @@ extends TownPart
 ## Missions 4 and 5, the hardware store: the stock room has a lock with a code, and the carpenter sits behind it with the bolt cutters.
 ## The code is the minute at which it rings every morning. The book in the store says when that is, and so does the school.
 
+const ORDERS := ["unlock_stock"]
 const CUTTERS := "bolt_cutters"
 const CODE := "0610"
 const LOCK := Vector3(-32.45, 1.4, 12.385)
@@ -24,7 +25,7 @@ func lay_out() -> void:
 	var door := _level.door("StockRoom")
 	door.opens_by_hand = false
 	door.locked_message = "It opens with the lock on the wall."
-	use("keypad", LOCK, 180.0, Vector3(0.4, 0.5, 0.25), "StockLock", func() -> String: return "" if is_open else "Use the lock", _use_lock, true)
+	use("keypad", LOCK, 180.0, Vector3(0.4, 0.5, 0.25), "StockLock", func() -> String: return "" if is_open else "Use the lock", _use_lock, true).alone = true
 	_screen.solved.connect(_on_code)
 	carpenter = _level.person("carpenter", "Carpenter", Vector3(-36.6, 0.02, 14.7), 2.4)
 	carpenter.ask = func() -> String: return "Talk to the carpenter" if is_open else ""
@@ -42,7 +43,12 @@ func _use_lock() -> void:
 
 
 func _on_code(with: String) -> void:
-	if with != CODE or is_open:
+	if with == CODE and not is_open:
+		SharedWorld.order(self, "unlock_stock")
+
+
+func unlock_stock() -> void:
+	if is_open:
 		return
 	is_open = true
 	_screen.step_back()

@@ -15,7 +15,7 @@ const TRUSTS := 3.0
 
 const ORDERS := ["give", "wants", "call_on", "fall", "show"]
 ## What a phone may ask of a hunter that it does not keep.
-const CALLS := ["listen_there", "hear", "lure", "guard", "guard_no_longer_than", "add_to_round", "sleep", "wake", "call_to", "peel_off", "hurt", "shock"]
+const CALLS := ["listen_there", "hear", "lure", "guard", "guard_no_longer_than", "add_to_round", "sleep", "wake", "call_to", "peel_off", "hurt", "shock", "zapped"]
 
 static var it: SharedHunters
 
@@ -150,7 +150,7 @@ func pass_on(hunter: Hunter, method: String, args: Array) -> void:
 		return
 	var i := hunters.find(hunter)
 	# A sound can be told again a moment later. A blow counts each time.
-	if method == "hurt" or _may_ask([i, method]):
+	if method == "hurt" or method == "zapped" or _may_ask([i, method]):
 		SharedWorld.tell(self, "call_on", [i, method, args])
 
 

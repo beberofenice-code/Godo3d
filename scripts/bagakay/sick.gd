@@ -6,6 +6,7 @@ extends TownPart
 
 signal over
 
+const ORDERS := ["choose", "stop_giving", "has_got_it", "too_late"]
 ## Who may have it. Nicole's friend is well, and the carpenter has had his.
 const MAY := {"Keeper": ["the storekeeper", ""], "Cook": ["the cook", "_slim"], "Teacher": ["the teacher", "_slim"], "Driver": ["the driver", ""], "Nurse": ["the nurse", "_slim"]}
 const SICK := 4
@@ -39,6 +40,8 @@ var is_done := false
 var cases: Array[Case] = []
 
 var _giving: Case
+## Who gives it.
+var _gives_it: Node3D
 var _gives := 0.0
 var _failed := false
 var _until_hiss := 0.0
@@ -55,8 +58,17 @@ func begin() -> void:
 	_failed = false
 	if cases.is_empty():
 		_draw_them()
-	var order := range(cases.size())
-	order.shuffle()
+	for one in cases:
+		one.grown = -0.1
+		one.who.ask = Callable()
+	if SharedWorld.leads():
+		var order := range(cases.size())
+		order.shuffle()
+		SharedWorld.order(self, "choose", [order])
+
+
+## The host has drawn the lots.
+func choose(order: Array) -> void:
 	for i in cases.size():
 		var one := cases[order[i]]
 		one.is_sick = i < SICK
@@ -118,15 +130,24 @@ func _use(one: Case) -> void:
 		return
 	_giving = one
 	_gives = 0.0
-	Sounds.on(player, "blade_clink", -10.0)
-	player.hud.show_message("Stay close...")
+	_gives_it = _level.whom(_level.by)
+	if _gives_it == player:
+		Sounds.on(player, "blade_clink", -10.0)
+		player.hud.show_message("Stay close...")
 
 
 func _is_lit(one: Case) -> bool:
-	if not player.has_light or not player.flashlight.visible or player.frozen:
-		return false
-	var to := one.arm.global_position - player.head.global_position
-	return to.length() < REACH and (-player.head.global_basis.z).angle_to(to) < HITS
+	return _level.is_lit(one.arm.global_position, REACH, HITS)
+
+
+func even() -> Array:
+	return cases.map(func(one: Case) -> float: return one.grown)
+
+
+func be_even(how: Array) -> void:
+	for i in mini(how.size(), cases.size()):
+		if cases[i].is_sick and cases[i].goes < 0.0:
+			cases[i].grown = how[i]
 
 
 func _physics_process(delta: float) -> void:
@@ -137,8 +158,9 @@ func _physics_process(delta: float) -> void:
 			one.goes += delta
 			one.grown = move_toward(one.grown, -0.1, delta * 1.2 / GOES)
 			_paint(one)
-	if player.frozen:
+	if is_held_up():
 		return
+	even_out(delta)
 	_until_hiss -= delta
 	for one in cases:
 		if one.is_sick and one.goes < 0.0:
@@ -162,18 +184,28 @@ func _climb(one: Case, delta: float) -> void:
 		one.has_called = true
 		_says(one, "It is at my shoulder! Please!")
 	if one.grown >= HEART:
-		_too_late(one)
+		SharedWorld.agree(self, "too_late", [cases.find(one)])
 
 
 func _give(delta: float) -> void:
-	if player.global_position.distance_to(_giving.who.global_position) > STAYS:
-		_giving = null
-		player.hud.show_message("Too far away. Once more.")
+	if not SharedWorld.leads():
+		return
+	if not is_instance_valid(_gives_it) or _gives_it not in _level.standing() or _gives_it.global_position.distance_to(_giving.who.global_position) > STAYS:
+		SharedWorld.order(self, "stop_giving")
 		return
 	_gives += delta
-	if _gives < GIVES_FOR:
-		return
-	var one := _giving
+	if _gives >= GIVES_FOR:
+		SharedWorld.order(self, "has_got_it", [cases.find(_giving)])
+
+
+func stop_giving() -> void:
+	_giving = null
+	if _gives_it == player:
+		player.hud.show_message("Too far away. Once more.")
+
+
+func has_got_it(which: int) -> void:
+	var one := cases[which]
 	_giving = null
 	one.goes = 0.0
 	Sounds.at(self, "veins_slither", to_local(one.who.global_position + Vector3.UP), -2.0, 20.0)
@@ -185,7 +217,8 @@ func _give(delta: float) -> void:
 	_finish()
 
 
-func _too_late(one: Case) -> void:
+func too_late(which: int) -> void:
+	var one := cases[which]
 	_failed = true
 	_giving = null
 	_level.talk(["The lines have reached the heart of %s." % one.name])

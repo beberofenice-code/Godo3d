@@ -3,6 +3,7 @@ extends TownPart
 ## Mission 10: the carpenter was scratched, and black lines climb up his arm. In the light of the lamp they draw back. That is
 ## the first thing anybody finds out about it.
 
+const ORDERS := ["find_out"]
 const LINES := preload("res://assets/bagakay/arm_lines.gdshader")
 ## So long he has to hold the light on it, in s. Away from it they come back, slower.
 const TAKES := 4.0
@@ -84,6 +85,7 @@ func tell() -> bool:
 func _physics_process(delta: float) -> void:
 	if not has_shown or is_done:
 		return
+	even_out(delta)
 	var who := _carpenter()
 	if who.state == Survivor.State.STANDS:
 		who.show_arm()
@@ -95,17 +97,22 @@ func _physics_process(delta: float) -> void:
 		_until_hiss = 1.5
 		Sounds.at(self, "hair_burns", _arm.global_position, -10.0, 12.0)
 	if lit >= 1.0:
-		_find_out()
+		SharedWorld.agree(self, "find_out")
+
+
+func even() -> Array:
+	return [lit]
+
+
+func be_even(how: Array) -> void:
+	lit = how[0]
 
 
 func _is_lit() -> bool:
-	if not player.has_light or not player.flashlight.visible or player.frozen:
-		return false
-	var to := _arm.global_position - player.head.global_position
-	return to.length() < REACH and (-player.head.global_basis.z).angle_to(to) < HITS
+	return _level.is_lit(_arm.global_position, REACH, HITS)
 
 
-func _find_out() -> void:
+func find_out() -> void:
 	is_done = true
 	_carpenter().stand_up(player)
 	_level.talk(["The black lines draw back, down to his hand. They run from the light.",

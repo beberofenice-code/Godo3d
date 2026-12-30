@@ -110,7 +110,7 @@ func _physics_process(delta: float) -> void:
 		_flare = 0.35 + 0.2 * sin(Time.get_ticks_msec() * 0.004)
 		_place_parts(delta)
 		return
-	if leaves_to != Vector3.INF and not away and shocked <= 0.0:
+	if leaves_to != Vector3.INF and not away and not puppet and shocked <= 0.0:
 		_leave(delta)
 		return
 	super(delta)
@@ -130,10 +130,39 @@ func struck(storm: StormEffects, big: bool) -> void:
 		return
 	_until_glass = GLASS_AGAIN
 	_bell_for = 0.0
+	SharedHunters.act(self, "show_glass")
 	_put_glass_on(storm)
 	shock(GLASS_HOLDS)
 	if by_bell:
 		cracked.emit()
+
+
+func zapped(much: float, from: Vector3, big: bool) -> bool:
+	if puppet:
+		SharedHunters.it.pass_on(self, "zapped", [much, from, big])
+		return can_be_hurt()
+	if not hurt(much, from):
+		return false
+	struck(StormEffects.it, big)
+	return true
+
+
+func shows() -> Array[String]:
+	return ["show_glass", "go_away"]
+
+
+func show_glass() -> void:
+	_put_glass_on(StormEffects.it)
+	shocked = GLASS_HOLDS
+
+
+func go_away() -> void:
+	leaves_to = Vector3.INF
+	super()
+
+
+func lets_go(far: float) -> bool:
+	return leaves_to == Vector3.INF and shocked <= 0.0 and not kneels and super(far)
 
 
 func _put_glass_on(storm: StormEffects) -> void:
@@ -209,7 +238,7 @@ func _leave(delta: float) -> void:
 	if _flat_distance(leaves_to) < 1.2 and _then:
 		leaves_to = _then.pop_front()
 	elif _flat_distance(leaves_to) < 1.2 or _stuck > 5.0 or _leaves_for > GONE_AFTER:
-		leaves_to = Vector3.INF
+		SharedHunters.act(self, "go_away")
 		go_away()
 		went.emit()
 

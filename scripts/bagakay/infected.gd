@@ -21,6 +21,8 @@ var climbs := false
 var _is_far := false
 var _glass: ShaderMaterial
 var _storm: StormEffects
+## What hits it now is the storm, see zapped().
+var _by_storm := false
 var _since_struck := 0.0
 
 
@@ -47,19 +49,28 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not away and not dead and player and (Engine.get_physics_frames() + get_index()) % LOOK_EVERY == 0:
-		var far := state == State.PATROL and global_position.distance_to(player.global_position) > FAR
+		var far := state == State.PATROL and _nearest_far() > FAR
 		if far != _is_far:
 			_is_far = far
 			show_body(not far)
 			_animations.active = not far
 	if _is_far:
 		return
-	if climbs and not dead and not away:
+	if climbs and not dead and not away and not puppet:
 		_unseen = minf(_unseen, 0.5)
 		_stuck = minf(_stuck, 5.0)
 		if state in [State.PATROL, State.LISTEN, State.SEARCH] and not drinks:
 			_enter(State.HUNT)
 	super(delta)
+
+
+## To him, and on the phone that has it to his friends too: it goes on for them.
+func _nearest_far() -> float:
+	var far := global_position.distance_to(player.global_position)
+	if not puppet:
+		for mate in Team.others():
+			far = minf(far, global_position.distance_to(mate.global_position))
+	return far
 
 
 func _other_floor(at: Vector3) -> bool:
@@ -97,6 +108,35 @@ func _wear(looks: Array[Material]) -> void:
 	var body: MeshInstance3D = $Model.find_children("*", "MeshInstance3D", true, false)[0]
 	for i in surface_materials.size():
 		body.set_surface_override_material(i, looks[i % looks.size()])
+
+
+## The Stormglass has hit it. True: it has felt that.
+func zapped(much: float, from: Vector3, big: bool) -> bool:
+	if puppet:
+		if can_be_hurt():
+			_flare = 1.0
+			SharedHunters.it.pass_on(self, "zapped", [much, from, big])
+			return true
+		return false
+	_by_storm = true
+	var did := hurt(much, from)
+	_by_storm = false
+	if did:
+		struck(StormEffects.it, big)
+	return did
+
+
+## Told to all when it has had enough: 1 is glass.
+func how_it_falls() -> int:
+	return 1 if _by_storm else 0
+
+
+func fall_at(at: Vector3, facing: float, how := 0) -> void:
+	if dead:
+		return
+	super(at, facing, how)
+	if how == 1:
+		struck(StormEffects.it, true)
 
 
 ## A bolt of the Stormglass has met it. If that was the last one, it turns to glass where it stands.

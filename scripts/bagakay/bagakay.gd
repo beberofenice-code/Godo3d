@@ -1,10 +1,11 @@
 class_name Bagakay
-extends Node3D
+extends SquadLevel
 ## Map 3, the town of Bagakay, several years after Waipu Hospital: docs/story/bagakay.md. The town itself is one scene of
 ## tools/bagakay/build_town.gd. Harry walks through it in its missions, each a node of its own (PARTS). It saves by itself,
-## like Craben, at the places the missions name.
+## like Craben, at the places the missions name. In co-op Erol and Kent are with him, see scripts/net/squad_level.gd.
 
 const MAP_ID := "bagakay"
+const OF_ALL := ["speaks_to", "is_spoken_to"]
 const NAME := "TOWN OF BAGAKAY"
 const START := "the town gate"
 const OPENING := "res://scenes/clip/bagakay_story.tscn"
@@ -42,8 +43,6 @@ const NAMES := {"CHURCH": Vector2(-43, -23), "PARK": Vector2(-2, -26), "TOWER": 
 const CORNERS: Array[Vector3] = [Vector3(50, 0, 0), Vector3(30, 0, 2), Vector3(23, 0, 0), Vector3(23, 0, 16), Vector3(23, 0, -20), Vector3(5, 0, 0), Vector3(0, 0, -9), Vector3(-6, 0, -26), Vector3(6, 0, -26), Vector3(-23, 0, 0), Vector3(-23, 0, 14),
 	Vector3(-23, 0, -18), Vector3(-44, 0, 0), Vector3(5, 0, 32), Vector3(23, 0, 33), Vector3(44, 0, 33), Vector3(-14, 0, 33), Vector3(-40, 0, 32)]
 const STORM_SAYS := "The Stormglass. Hold FIRE to shoot. With SCOPE, holding it is the big shot."
-const DEAD_FOR := 2.6
-const BLACK_AFTER := 1.7
 ## So long a line stays: for each letter, and at least, in s.
 const LETTER := 0.055
 const LINE := 2.4
@@ -51,18 +50,15 @@ const LINE := 2.4
 ## The clips are due: a new game from the menu.
 static var is_due := false
 
-## Off in tests that look at something else.
-var is_deadly := true
 var gun: Stormglass
 var people: Dictionary[String, Survivor] = {}
 
-var _wants_save := ""
 var _tall_map := RID()
 var _tall_region := RID()
 var _said := 0
+## Whose hand it was, see TownPart.is_used().
+var by := 1
 
-@onready var _player: Player = $Player
-@onready var saving: LevelSave = $Saving
 @onready var nicole: Nicole = $Nicole
 @onready var doorbell: Doorbell = $Doorbell
 
@@ -70,7 +66,7 @@ var _said := 0
 ## Before the player and the HUD wake up.
 func _enter_tree() -> void:
 	SaveGame.keep_apart(MAP_ID)
-	GameSession.selected_character = load(SaveGame.character_path("harry"))
+	_come_in()
 	Sleepless.is_known = false
 	_set_steps(Nicole.WAYS.cell_size)
 	Power.set_on(true, self)
@@ -104,6 +100,7 @@ func _ready() -> void:
 	_player.wounds = Wounds.new()
 	_player.add_child(_player.wounds)
 	_player.wounds.deadly = is_deadly
+	add_child(StormEffects.new())
 	_player.has_light = false
 	_player.flashlight.visible = false
 	_make_ways()
@@ -114,14 +111,9 @@ func _ready() -> void:
 	(part("Ride") as Ride).over.connect(_on_over)
 	saving.find_all()
 	if SaveGame.resuming:
-		saving.resume()
-		_wants_save = ""
-		if _player.items.has(Revolver.KIND):
-			_player.items.erase(Revolver.KIND)
-			_player.items.append(Stormglass.STORM)
-		for title in PARTS:
-			(part(title) as TownPart).after_resume()
+		_go_on(_after_resume)
 		return
+	_begin_together()
 	if is_due:
 		await _tell()
 	await get_tree().create_timer(1.0, false).timeout
@@ -129,6 +121,15 @@ func _ready() -> void:
 	await get_tree().create_timer(6.5, false).timeout
 	if _player.hud.is_silent():
 		_player.hud.show_subtitle(COLD)
+
+
+func _after_resume() -> void:
+	_wants_save = ""
+	if _player.items.has(Revolver.KIND):
+		_player.items.erase(Revolver.KIND)
+		_player.items.append(Stormglass.STORM)
+	for title in PARTS:
+		(part(title) as TownPart).after_resume()
 
 
 ## Nicole needs more room than the others: a map of ways of her own.
@@ -199,6 +200,7 @@ func person(model: String, title: String, at: Vector3, facing: float) -> Survivo
 	var one := Survivor.make(model, title, at, facing)
 	add_child(one)
 	people[title] = one
+	one.interacted.connect(func(who: Player) -> void: SharedWorld.order(self, "speaks_to", [title, id_of(who)]))
 	return one
 
 
@@ -206,17 +208,31 @@ func someone(title: String) -> Survivor:
 	return people[title]
 
 
+## Somebody wants to talk to one of them. The host says whether they have an answer just now.
+func speaks_to(title: String, who: int) -> void:
+	if SharedWorld.leads() and people[title].ask.is_valid() and people[title].ask.call():
+		SharedWorld.order(self, "is_spoken_to", [title, who])
+
+
+func is_spoken_to(title: String, who: int) -> void:
+	by = who
+	people[title].does.call()
+
+
 # ---------------------------------------------------------------- saved
 
-## From here on. It waits until nobody is after him.
-func checkpoint(place: String) -> void:
-	_wants_save = place
-
-
 func _physics_process(_delta: float) -> void:
-	if _wants_save and is_quiet() and not _player.frozen and _player.is_on_floor():
-		saving.save_at(_wants_save, NAME)
-		_wants_save = ""
+	if _wants_save and is_quiet() and _stands_free():
+		write_down(_wants_save)
+
+
+func floor_name() -> String:
+	return NAME
+
+
+## A save does not change that. In the end nothing can kill him any more.
+func _is_deadly_now() -> bool:
+	return _player.wounds.deadly
 
 
 func is_quiet() -> bool:
@@ -230,7 +246,26 @@ func is_held() -> bool:
 
 
 func save_state() -> Dictionary:
-	return {"light": _player.has_light, "lit": _player.flashlight.visible, "gun": [gun.loaded, gun.spare, Stormglass.STORM] if gun else [], "bullets": _in_pocket}
+	return {"light": _player.has_light, "lit": _player.flashlight.visible, "gun": _shots(), "bullets": _in_pocket}
+
+
+func _shots() -> Array:
+	return [gun.loaded, gun.spare, Stormglass.STORM] if gun else []
+
+
+func own_things() -> Dictionary:
+	return {"belt": _player.fight.to_save(), "gun": _shots(), "lit": _player.flashlight.visible, "bullets": _in_pocket}
+
+
+func _give_own(states: Dictionary, own: Dictionary) -> void:
+	states.LooseThings.belt = own.belt
+	states["."].gun = own.gun
+	states["."].lit = own.lit
+	states["."].bullets = own.get("bullets", 0)
+
+
+func _gun_of(states: Dictionary) -> Array:
+	return states.get(".", {}).get("gun", [])
 
 
 func load_state(state: Dictionary) -> void:
@@ -251,17 +286,13 @@ func give_light() -> void:
 		_player.items.append(ParkChase.LIGHT)
 
 
-func _on_died() -> void:
-	await get_tree().create_timer(BLACK_AFTER, false).timeout
-	_player.hud.show_black(true)
-	await get_tree().create_timer(DEAD_FOR - BLACK_AFTER, false).timeout
-	if not saving.go_back():
-		get_tree().reload_current_scene()
-
-
 ## Somebody he was to save is lost: from the last place on, once more.
 func go_back_soon() -> void:
-	if is_deadly:
+	if not is_deadly:
+		return
+	if Network.in_match():
+		SharedWorld.agree(self, "wake_all")
+	else:
 		_on_died()
 
 
@@ -271,10 +302,35 @@ func _on_over() -> void:
 	end.play(_player)
 
 
-# ---------------------------------------------------------------- eyes
+## Three of these places that are so far away from all of them, in m, the nearest first.
+func corners(from: Array[Vector3], least: float) -> Array[Vector3]:
+	var near := from.filter(func(at: Vector3) -> bool: return how_near(at) > least)
+	near.sort_custom(func(a: Vector3, b: Vector3) -> bool: return how_near(a) < how_near(b))
+	return near.slice(0, 3)
 
-func sees(at: Vector3) -> bool:
-	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(_player.head.global_position, at + Vector3.UP, 1)).is_empty()
+
+# ---------------------------------------------------------------- the light of their lamps
+
+## Does the lamp of any of them shine on this place, from so near, in m, and with it so near the middle of the light, in rad?
+func is_lit(at: Vector3, reach_of: float, wide: float) -> bool:
+	return standing().any(func(one: Node3D) -> bool: return is_lit_by(one, at, reach_of, wide))
+
+
+func is_lit_by(one: Node3D, at: Vector3, reach_of: float, wide: float) -> bool:
+	if not has_lamp_on(one):
+		return false
+	var to := at - eye_of(one)
+	return to.length() < reach_of and looks_from(one).angle_to(to) < wide
+
+
+func has_lamp_on(one: Node3D) -> bool:
+	if one is Player:
+		return one.has_light and one.flashlight.visible and not one.is_away()
+	return (one as Teammate).has_lamp_on()
+
+
+func looks_from(one: Node3D) -> Vector3:
+	return -(one.head.global_basis.z if one is Player else (one as Teammate)._light.global_basis.z)
 
 
 # ---------------------------------------------------------------- things
@@ -299,6 +355,11 @@ func thing(body: StaticBody3D, model: String, at: Vector3, turn: float, reach: V
 	body.position = at
 	body.rotation.y = deg_to_rad(turn)
 	add_child(body)
+	if body is CaseNote:
+		# One reads, and all know it.
+		body.read.connect(func() -> void: SharedWorld.tell(self, "was_read", [str(get_path_to(body))]))
+	if SharedWorld.it:
+		SharedWorld.it.add(body)
 	return body
 
 
@@ -376,6 +437,8 @@ func cell(at: Vector3, turn: float, count: int, title: String) -> void:
 
 
 func give_gun(loaded: int, spare: int) -> void:
+	if gun:
+		gun.queue_free()
 	gun = Stormglass.new()
 	gun.loaded = loaded
 	gun.spare = spare

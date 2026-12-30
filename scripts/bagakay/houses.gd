@@ -101,7 +101,8 @@ func _look() -> void:
 	has_looked = true
 	_hum.stop()
 	Sounds.on(player, "growth", -2.0)
-	player.jolt(Vector3(0.02, 0.01, 0.02))
+	if is_me():
+		player.jolt(Vector3(0.02, 0.01, 0.02))
 	_level.talk(["The glass is black in the middle, as if it had grown there. Under it is only his own face.",
 		"Harry: \"It is black, like what I saw in Craben. It was in her all those years.\""])
 

@@ -6,6 +6,9 @@ extends Node3D
 
 signal rang(at: Vector3)
 
+## In co-op the host says where it rings.
+const ORDERS := ["ring"]
+
 const NEAR := preload("res://assets/bagakay/sounds/doorbell.wav")
 const FAR := preload("res://assets/bagakay/sounds/doorbell_far.wav")
 const BUS := &"SFX"
@@ -39,12 +42,12 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if is_silent or player.frozen:
+	if is_silent or player.frozen and not Network.in_match():
 		return
 	_until -= delta
 	if _until <= 0.0:
 		_until = randf_range(PAUSE.x, PAUSE.y)
-		ring(_somewhere())
+		SharedWorld.agree(self, "ring", [_somewhere()])
 
 
 ## Now, and here.
