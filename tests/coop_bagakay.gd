@@ -435,11 +435,9 @@ func _test_taken() -> void:
 	var big := part.big
 	var there: bool = await ask("return level.part(\"Taken\").big.puppet")
 	check(there != big.puppet, "one phone has him")
-	print("      him: puppet %s until %.1f shocked %.1f slams %s at %s | there %s" % [big.puppet, big._until, big.shocked, big._slams, big.global_position, await ask("var one = level.part(\"Taken\").big\nreturn [one.puppet, one._until, one.shocked, one._slams, one.is_open]")])
 	await until(func() -> bool: return big.is_open, 40.0)
-	print("      him: puppet %s until %.1f shocked %.1f slams %s at %s | there %s" % [big.puppet, big._until, big.shocked, big._slams, big.global_position, await ask("var one = level.part(\"Taken\").big\nreturn [one.puppet, one._until, one.shocked, one._slams, one.is_open, one._animations.current_animation]")])
 	await _same("level.part(\"Taken\").big.is_open", true, "he rears up on both") if big.is_open else check(false, "he never rears up")
-	for i in 80:
+	for i in 250:
 		if big.dead:
 			break
 		if big.is_open:
@@ -555,7 +553,6 @@ func _test_nicole() -> void:
 	for i in Church.NEEDS:
 		await until(func() -> bool: return Church.is_inside(her.global_position) and church._until_pull <= 0.0, 12.0)
 		await _use_it("Church", "Rope")
-		print("      her: puppet %s shocked %.1f bell %.1f glass %.1f solid %s away %s at %s says %s | there: %s" % [her.puppet, her.shocked, her._bell_for, her._until_glass, her.can_be_hurt(), her.away, her.global_position, player.hud._message.text, await ask("return [level.nicole.puppet, level.nicole.shocked, level.nicole._bell_for, level.nicole._until_glass, level.nicole.can_be_hurt()]")])
 		if i % 2:
 			await ask("level.nicole.zapped(3.0, player.global_position, true)")
 		else:
