@@ -654,6 +654,10 @@ func _test_stands20() -> void:
 	await _load(16, Vector3(-18, 8, -20))
 	await _wait(20)
 	var map := player.get_world_3d().navigation_map
+	# It is made ready on another thread, in real time, and a test runs faster than that.
+	var began := Time.get_ticks_msec()
+	while NavigationServer3D.map_get_closest_point(map, Vector3(-18, 8, -21)) == Vector3.ZERO and Time.get_ticks_msec() - began < 10000:
+		await process_frame
 	var places: Array = FreeWard.FROM + SealedRoom.DRAGGERS_FROM + [Director.COMES_FROM, SealedRoom.HER_PLACE, SevenNames.NURSE_FROM, LastRun.RUNS_FROM]
 	for at: Vector3 in places:
 		var near := NavigationServer3D.map_get_closest_point(map, at)
